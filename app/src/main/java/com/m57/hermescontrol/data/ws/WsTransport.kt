@@ -18,7 +18,6 @@ import com.m57.hermescontrol.data.ws.contract.PromptImageRef
 import com.m57.hermescontrol.data.ws.contract.PromptSubmitParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.SessionCorrectionParams
-import com.m57.hermescontrol.data.ws.contract.VoicePromptExtras
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -608,7 +607,9 @@ internal class WsTransport(
         queued: Boolean = false,
         attachments: List<PromptImageRef>? = null,
         submissionId: String? = null,
-        voice: VoicePromptExtras? = null,
+        surface: String? = null,
+        voiceContext: String? = null,
+        voiceTurn: Boolean? = null,
     ): String =
         synchronized(outboundLock) {
             send(
@@ -621,13 +622,13 @@ internal class WsTransport(
                             queued = queued.takeIf { it },
                             attachments = attachments,
                             submissionId = submissionId?.takeIf { it.isNotBlank() },
+                            surface = surface,
+                            voiceContext = voiceContext,
+                            voiceTurn = voiceTurn,
                             clarifyBatch =
                                 true.takeIf {
                                     rpcChannel.sessionAuthority && rpcChannel.canonicalClarifyBatch
                                 },
-                            surface = voice?.surface,
-                            voiceContext = voice?.voiceContext,
-                            voiceTurn = voice?.voiceTurn,
                         ).let { rpcChannel.encodeParams(RpcMethods.PROMPT_SUBMIT, it) },
                 ),
                 onSent = onSent,

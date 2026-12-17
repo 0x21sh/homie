@@ -27,6 +27,7 @@ import androidx.core.content.FileProvider
 import com.m57.hermescontrol.ExternalActivityLifecycleGuard
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.ui.chat.SpeechInputHelper
 import com.m57.hermescontrol.ui.chat.VoiceNoteRecorder
 import kotlinx.coroutines.delay
@@ -37,7 +38,7 @@ import java.util.Locale
 import kotlin.math.sqrt
 
 class ChatMediaLaunchers(
-    val isListening: Boolean,
+    val isListening: Boolean = false,
     val isRecordingVoice: Boolean,
     val isVoiceNoteLocked: Boolean,
     val onMicTap: () -> Unit,
@@ -56,6 +57,7 @@ class ChatMediaLaunchers(
 fun rememberChatMediaLaunchers(
     dictationTarget: String?,
     onDictation: (target: String, text: String) -> Unit,
+    voiceInputMode: VoiceInputMode = VoiceInputMode.ON_DEVICE,
     onAddAttachment: (uri: String, name: String, mimeType: String, size: Long) -> Unit,
     onAddAttachments: (List<Attachment>) -> Unit,
     onVoiceNoteRecorded: (file: File) -> Unit,
@@ -64,33 +66,40 @@ fun rememberChatMediaLaunchers(
     isTranscribingVoiceNote: Boolean,
     context: Context = LocalContext.current,
 ): ChatMediaLaunchers {
-    var isListening by remember { mutableStateOf(false) }
-    var pendingDictationTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
 
     val currentDictationTarget by rememberUpdatedState(dictationTarget)
     val currentOnDictation by rememberUpdatedState(onDictation)
+    val currentVoiceInputMode by rememberUpdatedState(voiceInputMode)
     val currentOnAddAttachment by rememberUpdatedState(onAddAttachment)
     val currentOnAddAttachments by rememberUpdatedState(onAddAttachments)
     val currentOnVoiceNoteRecorded by rememberUpdatedState(onVoiceNoteRecorded)
     val currentOnShowMessage by rememberUpdatedState(onShowMessage)
     val currentLaunchExternalActivity by rememberUpdatedState(launchExternalActivity)
 
-    val micListeningPrompt = stringResource(R.string.chat_mic_listening)
-    val sttNotAvailableMsg = stringResource(R.string.stt_not_available)
     val sttPermissionDeniedMsg = stringResource(R.string.stt_permission_denied)
+    val sttNotAvailableMsg = stringResource(R.string.stt_not_available)
+    val micListeningPrompt = stringResource(R.string.chat_mic_listening)
     val cameraErrorMsg = stringResource(R.string.chat_camera_error)
     val voiceRecordFailedMsg = stringResource(R.string.chat_voice_record_failed)
 
-    // Hold-to-record voice note recorder: the clip uploads to the dashboard
-    // for server-side transcription, unlike the flat tap path below, which
-    // still drives the on-device recognizer.
+    // Voice-note recorder: in Gateway mode, tap starts a locked recording and
+    // press-and-hold starts an unlocked one; both upload the clip to the
+    // gateway for server-side transcription via /api/audio/transcribe.
     val voiceNoteRecorder = remember { VoiceNoteRecorder(context) }
+    var isListening by remember { mutableStateOf(false) }
+    // Dictation text is only accepted for the chat that started it (a session switch drops it).
+    var pendingDictationTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var isRecordingVoice by remember { mutableStateOf(false) }
 
-    // Locked = the recording continues after the finger lifts (slide up
-    // during the hold); the action button then submits it.
+    // Locked = the recording continues after the finger lifts (tap, or slide
+    // up during a hold); the action button then submits it.
     var isVoiceNoteLocked by remember { mutableStateOf(false) }
+
+    // Tracks which tap-initiated flow was waiting on RECORD_AUDIO permission.
+    // A prompt opened by a hold stays NONE because the finger has already
+    // lifted by the time the dialog finishes.
+    var pendingMicAction by remember { mutableStateOf(PendingMicAction.NONE) }
 
     fun finishVoiceRecording() {
         val recordedFile = voiceNoteRecorder.stop()
@@ -120,7 +129,7 @@ fun rememberChatMediaLaunchers(
         }
     }
 
-    // Speech-to-text recognition launcher (issue #194)
+    // On-device speech-to-text launcher (issues #194, #2088)
     val speechLauncher =
         rememberLauncherForActivityResult(
             ActivityResultContracts.StartActivityForResult(),
@@ -141,51 +150,57 @@ fun rememberChatMediaLaunchers(
             }
         }
 
-    fun launchDictation() {
+    fun launchOnDeviceSpeech() {
         if (pendingDictationTarget == null || pendingDictationTarget != currentDictationTarget) {
             pendingDictationTarget = null
             return
         }
-        if (!SpeechInputHelper.isSpeechInputAvailable(context)) {
+        if (SpeechInputHelper.isSpeechInputAvailable(context)) {
+            val intent = SpeechInputHelper.createSpeechIntent(micListeningPrompt)
+            isListening = true
+            currentLaunchExternalActivity {
+                try {
+                    speechLauncher.launch(intent)
+                } catch (_: ActivityNotFoundException) {
+                    pendingDictationTarget = null
+                    isListening = false
+                    currentOnShowMessage(sttNotAvailableMsg)
+                }
+            }
+        } else {
             pendingDictationTarget = null
             currentOnShowMessage(sttNotAvailableMsg)
-            return
-        }
-        isListening = true
-        currentLaunchExternalActivity {
-            try {
-                speechLauncher.launch(SpeechInputHelper.createSpeechIntent(micListeningPrompt))
-            } catch (_: ActivityNotFoundException) {
-                pendingDictationTarget = null
-                isListening = false
-                currentOnShowMessage(sttNotAvailableMsg)
-            }
         }
     }
 
-    // Mic permission launcher
-    val micPermissionLauncher =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestPermission(),
-        ) { granted ->
-            ExternalActivityLifecycleGuard.externalActivityReturned()
-            if (granted) {
-                launchDictation()
-            } else {
-                pendingDictationTarget = null
-                currentOnShowMessage(sttPermissionDeniedMsg)
-            }
-        }
-
-    // Hold-to-record permission: unlike the launcher above, granting does NOT
-    // auto-start dictation — the user records by holding the mic again.
+    // Shared RECORD_AUDIO permission launcher for the tap and hold paths.
     val voiceNotePermissionLauncher =
         rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission(),
         ) { granted ->
             ExternalActivityLifecycleGuard.externalActivityReturned()
+            val action = pendingMicAction
+            pendingMicAction = PendingMicAction.NONE
             if (!granted) {
+                pendingDictationTarget = null
                 currentOnShowMessage(sttPermissionDeniedMsg)
+            } else {
+                when (action) {
+                    PendingMicAction.TAP_VOICE_NOTE -> {
+                        if (voiceNoteRecorder.start()) {
+                            isRecordingVoice = true
+                            isVoiceNoteLocked = true
+                        } else {
+                            currentOnShowMessage(voiceRecordFailedMsg)
+                        }
+                    }
+
+                    PendingMicAction.TAP_ON_DEVICE_STT -> {
+                        launchOnDeviceSpeech()
+                    }
+
+                    PendingMicAction.NONE -> {}
+                }
             }
         }
 
@@ -255,9 +270,9 @@ fun rememberChatMediaLaunchers(
         }
 
     val onMicTap: () -> Unit = {
-        if (isTranscribingVoiceNote) {
-            // Single-flight: a server transcription owns the voice pipeline
-            // until it lands (review, PR #1250).
+        if (isTranscribingVoiceNote || isListening) {
+            // Single-flight: a server transcription or on-device speech dialog
+            // already owns the voice pipeline.
         } else if (isVoiceNoteLocked) {
             // The locked recording's action button submits the note.
             finishVoiceRecording()
@@ -265,10 +280,8 @@ fun rememberChatMediaLaunchers(
             // A tap while recording discards the in-flight voice note.
             voiceNoteRecorder.cancel()
             isRecordingVoice = false
-        } else if (isListening) {
-            isListening = false
-            pendingDictationTarget = null
-        } else if (pendingDictationTarget == null && currentDictationTarget != null) {
+            isVoiceNoteLocked = false
+        } else if (currentVoiceInputMode == VoiceInputMode.ON_DEVICE) {
             pendingDictationTarget = currentDictationTarget
             if (
                 ContextCompat.checkSelfPermission(
@@ -276,20 +289,41 @@ fun rememberChatMediaLaunchers(
                     Manifest.permission.RECORD_AUDIO,
                 ) == PackageManager.PERMISSION_GRANTED
             ) {
-                launchDictation()
+                launchOnDeviceSpeech()
             } else {
+                pendingMicAction = PendingMicAction.TAP_ON_DEVICE_STT
                 currentLaunchExternalActivity {
-                    micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    voiceNotePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
+            }
+        } else if (
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.RECORD_AUDIO,
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            // Tap starts a locked voice note directly: no on-device speech
+            // recognizer is involved, so the button works on de-Googled
+            // devices and the recording panel exposes Cancel and Send.
+            if (voiceNoteRecorder.start()) {
+                isRecordingVoice = true
+                isVoiceNoteLocked = true
+            } else {
+                currentOnShowMessage(voiceRecordFailedMsg)
+            }
+        } else {
+            pendingMicAction = PendingMicAction.TAP_VOICE_NOTE
+            currentLaunchExternalActivity {
+                voiceNotePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
             }
         }
     }
 
     val onMicHoldStart: () -> Unit = {
-        if (isTranscribingVoiceNote) {
-            // Single-flight: no new recording while a transcription runs.
-        } else if (voiceNoteRecorder.isActive || isListening) {
-            // A voice note or a dictation session is already running.
+        if (isTranscribingVoiceNote || isListening) {
+            // Single-flight: no new recording while a transcription or dictation runs.
+        } else if (voiceNoteRecorder.isActive || isRecordingVoice) {
+            // A voice note is already running.
         } else if (
             ContextCompat.checkSelfPermission(
                 context,
@@ -305,6 +339,7 @@ fun rememberChatMediaLaunchers(
             // The denial message comes from voiceNotePermissionLauncher's
             // result callback only — showing it here fired it before the
             // dialog even opened (review, PR #1250).
+            pendingMicAction = PendingMicAction.NONE
             currentLaunchExternalActivity {
                 voiceNotePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
             }
@@ -383,9 +418,9 @@ fun rememberChatMediaLaunchers(
         }
     }
 
-    return remember(isListening, isRecordingVoice, isVoiceNoteLocked, isTranscribingVoiceNote) {
+    return remember(isListening, isRecordingVoice, isVoiceNoteLocked, isTranscribingVoiceNote, voiceInputMode) {
         ChatMediaLaunchers(
-            isListening = isListening || isRecordingVoice,
+            isListening = isListening,
             isRecordingVoice = isRecordingVoice,
             isVoiceNoteLocked = isVoiceNoteLocked,
             onMicTap = onMicTap,
@@ -399,6 +434,12 @@ fun rememberChatMediaLaunchers(
             amplitudeProvider = { recordingAmplitude.value },
         )
     }
+}
+
+private enum class PendingMicAction {
+    NONE,
+    TAP_VOICE_NOTE,
+    TAP_ON_DEVICE_STT,
 }
 
 /** Telegram samples their amplitude pipeline roughly this fast. */

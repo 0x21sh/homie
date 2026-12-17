@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.model.BusySendMode
+import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.theme.CustomThemeOptions
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
@@ -253,6 +254,8 @@ internal fun ChatSection(
     onAutoSendDictationChange: (Boolean) -> Unit = {},
     busySendMode: BusySendMode = BusySendMode.CORRECT,
     onBusySendModeChange: (BusySendMode) -> Unit = {},
+    voiceInputMode: VoiceInputMode = VoiceInputMode.ON_DEVICE,
+    onVoiceInputModeChange: (VoiceInputMode) -> Unit = {},
 ) {
     val currentIndex = chatFontSliderScales.indices.minBy { abs(chatFontSliderScales[it] - chatFontScale) }
     val locale = LocalConfiguration.current.locales[0]
@@ -275,7 +278,7 @@ internal fun ChatSection(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
-                SettingsSegmentedCard(index = 0, count = 3) {
+                SettingsSegmentedCard(index = 0, count = 4) {
                     var busyModeExpanded by remember { mutableStateOf(false) }
                     Text(
                         text = stringResource(R.string.chat_busy_mode_title),
@@ -318,7 +321,37 @@ internal fun ChatSection(
                     )
                 }
 
-                SettingsSegmentedCard(index = 1, count = 3) {
+                SettingsSegmentedCard(index = 1, count = 4) {
+                    Text(
+                        text = stringResource(R.string.settings_voice_input_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text =
+                            stringResource(
+                                when (voiceInputMode) {
+                                    VoiceInputMode.GATEWAY -> R.string.settings_voice_input_desc_gateway
+                                    VoiceInputMode.ON_DEVICE -> R.string.settings_voice_input_desc_on_device
+                                },
+                            ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    ExpressiveChoiceRow(
+                        options =
+                            listOf(
+                                stringResource(R.string.settings_voice_input_gateway),
+                                stringResource(R.string.settings_voice_input_on_device),
+                            ),
+                        selectedIndex = VoiceInputMode.entries.indexOf(voiceInputMode),
+                        onSelect = { onVoiceInputModeChange(VoiceInputMode.entries[it]) },
+                        modifier = Modifier.fillMaxWidth().testTag("voice_input_mode_selector"),
+                    )
+                }
+
+                SettingsSegmentedCard(index = 2, count = 4) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -393,8 +426,8 @@ internal fun ChatSection(
                     subtitle = stringResource(R.string.settings_desc_auto_send_dictation),
                     checked = autoSendDictation,
                     onCheckedChange = onAutoSendDictationChange,
-                    index = 2,
-                    count = 3,
+                    index = 3,
+                    count = 4,
                     modifier = Modifier.testTag("settings_auto_send_dictation"),
                 )
             }

@@ -53,7 +53,6 @@ import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.ProfileInfo
-import com.m57.hermescontrol.data.voice.gemini.GeminiLivePreferences
 import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
 import com.m57.hermescontrol.launchExternalActivityWithLease
 import com.m57.hermescontrol.theme.parseHexColor
@@ -114,20 +113,9 @@ fun EditBotBottomSheet(
     var hideServerAvatar by remember { mutableStateOf(false) }
     var showPetPicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
-    var showVoiceDialog by remember { mutableStateOf(false) }
     var isUploadingImage by remember { mutableStateOf(false) }
     var uploadError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-    var botVoice by remember { mutableStateOf(GeminiLivePreferences(context).botVoice(bot.name)) }
-    if (showVoiceDialog) {
-        BotVoiceDialog(
-            botId = bot.name,
-            onDismiss = {
-                showVoiceDialog = false
-                botVoice = GeminiLivePreferences(context).botVoice(bot.name)
-            },
-        )
-    }
     val scope = rememberCoroutineScope()
     val uploadFailedMessage = stringResource(R.string.bots_avatar_upload_failed)
     val photoPickerLauncher =
@@ -346,44 +334,6 @@ fun EditBotBottomSheet(
                     Icon(
                         imageVector = Icons.Filled.ChevronRight,
                         contentDescription = stringResource(R.string.bots_model_label),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = stringResource(R.string.bots_voice_label),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Surface(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable { showVoiceDialog = true }
-                        .testTag("bot_voice_row"),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = botVoice ?: stringResource(R.string.bots_voice_default),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = stringResource(R.string.bots_voice_label),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

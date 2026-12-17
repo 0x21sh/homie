@@ -70,6 +70,8 @@ object WsMethods {
     const val PROMPT_RECEIPT = "prompt.receipt"
     const val PROMPT_BTW = "prompt.btw"
     const val PROMPT_BACKGROUND = "prompt.background"
+    const val PROMPT_HISTORY_LIST = "prompt.history.list"
+    const val PROMPT_HISTORY_ADD = "prompt.history.add"
 
     /** Release the queued input a Stop held (`session.interrupt` with `hold_queue`). */
     const val PROMPT_RESUME_QUEUE = "prompt.resume_queue"
@@ -143,6 +145,12 @@ object WsMethods {
 
     /** Attach an image already on the gateway (staged over HTTP when too large for a frame). */
     const val IMAGE_ATTACH = "image.attach"
+
+    /** Upload audio/video bytes (base64) from a remote client. */
+    const val MEDIA_ATTACH_BYTES = "media.attach_bytes"
+
+    /** Attach an audio/video file already on the gateway (staged over HTTP when too large for a frame). */
+    const val MEDIA_ATTACH = "media.attach"
 
     /** Stage a non-image file (data URL) for agent access. */
     const val FILE_ATTACH = "file.attach"
@@ -228,6 +236,7 @@ object WsMethods {
     // ── Hosted Rooms (issue #416) ───────────────────────────────────────
     const val GROUPS_CAPABILITIES = "groups.capabilities"
     const val GROUPS_LIST = "groups.list"
+    const val GROUPS_LIST_ALL = "groups.list_all"
     const val GROUPS_CREATE = "groups.create"
     const val GROUPS_DISBAND = "groups.disband"
     const val GROUPS_RENAME = "groups.rename"
@@ -376,6 +385,7 @@ object WsMethods {
             COMMAND_DISPATCH,
             SLASH_EXEC,
             IMAGE_ATTACH_BYTES,
+            MEDIA_ATTACH_BYTES,
             FILE_ATTACH,
             PROCESS_LIST,
             PROCESS_KILL,
