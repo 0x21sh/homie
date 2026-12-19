@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.m57.hermescontrol.theme.GlyphWhite
 import com.m57.hermescontrol.theme.HomeBubble
-import com.m57.hermescontrol.theme.HomeChip
+import com.m57.hermescontrol.theme.HomeBubbleUser
 import com.m57.hermescontrol.theme.HomeField
 import com.m57.hermescontrol.theme.HomeHairline
 import com.m57.hermescontrol.theme.HomeInk
@@ -80,16 +80,16 @@ internal fun composerPalette(scheme: ColorScheme): ComposerPalette {
 @ReadOnlyComposable
 internal fun composerPalette(): ComposerPalette = composerPalette(MaterialTheme.colorScheme)
 
-/** Dark chat composer: gray pill, white ink, no theme primary. */
+/** Dark chat composer: muted Slate surfaces with soft-white ink and desaturated slate-blue action button. */
 internal fun homeChatPalette(): ComposerPalette =
     ComposerPalette(
         card = HomeField,
         cardBorder = HomeHairline,
         text = HomeInk,
         placeholder = HomeMuted,
-        control = HomeChip,
+        control = HomeBubble,
         onControl = HomeInk,
         onControlVariant = HomeMuted,
-        action = HomeBubble,
+        action = HomeBubbleUser,
         onAction = HomeInk,
     )

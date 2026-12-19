@@ -95,17 +95,18 @@ fun parseProjectColor(raw: String?): Color? {
 /** Pure white glyph for filled accent controls (composer action button) when it is legible on the preset primary. */
 val GlyphWhite = Color(0xFFFFFFFF)
 
-// Bot shell: black canvas, gray chips, white ink. The home and chat use these directly.
-val HomeCanvas = Color(0xFF101114)
-val HomeChatCanvas = Color(0xFF141416)
-val HomeInk = Color(0xFFFFFFFF)
-val HomeMuted = Color(0xFF8E8E93)
-val HomeBubble = Color(0xFF2C2C2E)
+// Bot shell: muted Slate Dark palette (aligned with DefaultScheme) to avoid harsh pure black/white contrast.
+val HomeCanvas = Color(0xFF0F1416)
+val HomeChatCanvas = Color(0xFF171C1E)
+val HomeInk = Color(0xFFDEE3E5)
+val HomeMuted = Color(0xFFBEC8CA)
+val HomeBubble = Color(0xFF252B2D)
 
-// Outgoing (user) chat bubble: a friendly blue instead of the gray chip tone,
-// which hid the black timestamp/delivery row below the message.
-val HomeBubbleUser = Color(0xFF0067CD)
-val HomeChip = Color(0xFF1C1C1E)
+// Outgoing (user) chat bubble: desaturated slate blue instead of vivid royal blue (7.1:1 contrast with HomeInk).
+val HomeBubbleUser = Color(0xFF2F4A61)
+val HomeChip = Color(0xFF1B2022)
 val HomeInboxUnread = Color(0xFFFF9F0A)
-val HomeField = Color(0xFF2A2A2C)
-val HomeHairline = Color(0xFF3A3A3C)
+val HomeField = Color(0xFF1B2022)
+val HomeHairline = Color(0xFF303638)
+val HomeAccent = Color(0xFFA3C9EC)
+val HomeSecondary = Color(0xFFB2CBD0)
