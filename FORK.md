@@ -5,8 +5,8 @@ Bei jedem Upstream-Merge: Punkt für Punkt prüfen, dass nichts verloren geht.
 
 ## Remotes & Sync-Stand
 
-- `upstream` = Hy4ri/hermes-mobile, `origin` = 0x21sh/homie
-- Letzter Sync-Stand: Tag `fork-sync-v5.0.1` (nach jedem Merge neuen Tag `fork-sync-vX.Y.Z` setzen)
+- Upstream = https://github.com/Hy4ri/hermes-mobile (kein Git-Remote eingerichtet; Sync per `git fetch <URL> main`), `origin` = 0x21sh/homie
+- Letzter Sync-Stand: Upstream v5.2.1 (Branch `chore/merge-upstream-5.2.1`); davor Tag `fork-sync-v5.0.1` (nach jedem Merge neuen Tag `fork-sync-vX.Y.Z` setzen)
 - `git rerere` ist aktiviert (gelöste Konflikte werden wiederverwendet)
 
 ## Merge-Regeln
@@ -46,11 +46,11 @@ Bei jedem Upstream-Merge: Punkt für Punkt prüfen, dass nichts verloren geht.
 - [ ] Haptisches Feedback in Menüs, Home, Bot Settings
 - [ ] Komfort-Einstellungen im Login-Screen
 
-### Gemini Live (Voice)
-- [ ] `data/voice/gemini/*` (CallManager, Session, Support, Transcript, Preview)
-- [ ] `ui/bots/BotVoiceDialog.kt`, `ui/chat/components/VoiceCallControls.kt`
-- [ ] Voice-live REST-Routen + `voice-live`-Kontext bei `prompt.submit`
-- [ ] Phone-Button im Composer startet Gemini Live
+### Voice
+- Live Voice kommt komplett vom Upstream (`voice/live/*`, `ChatVoiceLiveDelegate`, `VoiceLive*`-UI). Der eigene Gemini-Live-Code des Forks
+  (`data/voice/gemini/*`, `BotVoiceDialog`, `VoiceCallControls`, `VoiceCallSection`) wurde mit dem Merge auf 5.2.1 entfernt.
+- [ ] Mikrofon: Tap = On-Device-Diktat (Standard `VoiceInputMode.ON_DEVICE`, Fork-Abweichung), Halten = Sprachnotiz; Diktat läuft über
+  `dictationTarget`/`onDictation` und kann automatisch senden (`autoSendDictation`)
 
 ### i18n
 - [ ] Fork-Strings in 12 Locales übersetzt (Ziel: in `strings_fork.xml` auslagern)

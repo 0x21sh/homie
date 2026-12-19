@@ -5,6 +5,8 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.SessionStatsResponse
 import com.m57.hermescontrol.data.model.StatusResponse
+import com.m57.hermescontrol.data.model.TtsMode
+import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.HermesApiService
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
@@ -79,6 +81,12 @@ class SettingsViewModelTest {
         every { AuthManager.getThemePreset() } returns ThemePreset.DEFAULT
         every { AuthManager.isTypingEffectEnabled() } returns true
         every { AuthManager.getBusySendMode() } returns com.m57.hermescontrol.data.model.BusySendMode.CORRECT
+        every { AuthManager.getVoiceInputMode() } returns com.m57.hermescontrol.data.model.VoiceInputMode.GATEWAY
+        every { AuthManager.setVoiceInputMode(any()) } returns Unit
+        every { AuthManager.getTtsMode() } returns com.m57.hermescontrol.data.model.TtsMode.GATEWAY
+        every { AuthManager.setTtsMode(any()) } returns Unit
+        every { AuthManager.isAutoSpeakRepliesEnabled() } returns false
+        every { AuthManager.setAutoSpeakRepliesEnabled(any()) } returns Unit
         every { AuthManager.setBusySendMode(any()) } returns Unit
         every { AuthManager.getTypingEffectDelayMs() } returns 30
         every { AuthManager.getChatFontScale() } returns 1.0f
@@ -340,5 +348,38 @@ class SettingsViewModelTest {
         assertEquals(updated, viewModel.uiState.value.profiles)
         assertEquals("prof-3", viewModel.uiState.value.selectedProfileId)
         assertEquals("http://10.0.0.3:9119/", viewModel.uiState.value.baseUrl)
+    }
+
+    @Test
+    fun onVoiceInputModeChangePersistsAndUpdatesState() {
+        val viewModel = createViewModel()
+        assertEquals(VoiceInputMode.GATEWAY, viewModel.uiState.value.voiceInputMode)
+
+        viewModel.onVoiceInputModeChange(VoiceInputMode.ON_DEVICE)
+
+        assertEquals(VoiceInputMode.ON_DEVICE, viewModel.uiState.value.voiceInputMode)
+        verify { AuthManager.setVoiceInputMode(VoiceInputMode.ON_DEVICE) }
+    }
+
+    @Test
+    fun onTtsModeChangePersistsAndUpdatesState() {
+        val viewModel = createViewModel()
+        assertEquals(TtsMode.GATEWAY, viewModel.uiState.value.ttsMode)
+
+        viewModel.onTtsModeChange(TtsMode.ON_DEVICE)
+
+        assertEquals(TtsMode.ON_DEVICE, viewModel.uiState.value.ttsMode)
+        verify { AuthManager.setTtsMode(TtsMode.ON_DEVICE) }
+    }
+
+    @Test
+    fun onAutoSpeakRepliesChangePersistsAndUpdatesState() {
+        val viewModel = createViewModel()
+        assertEquals(false, viewModel.uiState.value.autoSpeakReplies)
+
+        viewModel.onAutoSpeakRepliesChange(true)
+
+        assertEquals(true, viewModel.uiState.value.autoSpeakReplies)
+        verify { AuthManager.setAutoSpeakRepliesEnabled(true) }
     }
 }

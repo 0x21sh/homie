@@ -36,7 +36,44 @@ private fun ComposerExpressivePreview() {
                     ComposerFixture(draft = "Review the changes", connected = true)
                     ComposerFixture(draft = "", connected = true, streaming = true)
                     ComposerFixture(draft = "Waiting for connection", connected = false)
+                    ComposerFixture(
+                        draft = "Draft kept while recording",
+                        connected = true,
+                        recording = true,
+                        locked = true,
+                    )
+                    ComposerFixture(draft = "", connected = true, transcribing = true)
                 }
+            }
+        }
+    }
+}
+
+@Preview(name = "Suggestion Light", widthDp = 360)
+@Preview(name = "Suggestion Dark", widthDp = 360, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Suggestion Narrow Arabic large text", widthDp = 320, fontScale = 1.5f, locale = "ar")
+@Composable
+private fun ComposerPromptSuggestionPreview() {
+    val direction =
+        if (LocalConfiguration.current.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) {
+            LayoutDirection.Rtl
+        } else {
+            LayoutDirection.Ltr
+        }
+    val sample =
+        if (direction == LayoutDirection.Rtl) {
+            "شغّل الاختبارات وتحقق من أن كل شيء يعمل بشكل سليم"
+        } else {
+            "Run the unit tests and open a draft PR with the diff"
+        }
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+        HermesControlTheme {
+            Surface {
+                ComposerFixture(
+                    draft = "",
+                    connected = true,
+                    promptSuggestion = sample,
+                )
             }
         }
     }
@@ -48,12 +85,15 @@ private fun ComposerFixture(
     draft: String,
     connected: Boolean,
     streaming: Boolean = false,
+    recording: Boolean = false,
+    locked: Boolean = false,
+    transcribing: Boolean = false,
+    promptSuggestion: String? = null,
 ) {
     ChatInputBar(
         inputState = rememberTextFieldState(draft),
         onSend = {},
         onMicTap = {},
-        isListening = false,
         isAgentTyping = streaming,
         canInterrupt = streaming,
         isConnected = connected,
@@ -61,5 +101,9 @@ private fun ComposerFixture(
         isSessionReady = connected,
         currentSessionModel = "openai/gpt-5.5",
         reasoningLevel = "medium",
+        isRecordingVoice = recording,
+        isVoiceNoteLocked = locked,
+        isTranscribingVoiceNote = transcribing,
+        promptSuggestion = promptSuggestion,
     )
 }

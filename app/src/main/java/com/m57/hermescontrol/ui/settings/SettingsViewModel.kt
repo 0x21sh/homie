@@ -9,6 +9,8 @@ import com.m57.hermescontrol.data.local.BotAvatarDiskCache
 import com.m57.hermescontrol.data.local.ComposerDraftStore
 import com.m57.hermescontrol.data.local.SessionListCacheStore
 import com.m57.hermescontrol.data.model.BusySendMode
+import com.m57.hermescontrol.data.model.TtsMode
+import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
@@ -44,6 +46,9 @@ data class SettingsUiState(
     val isSaved: Boolean = false,
     val typingEffectEnabled: Boolean = false,
     val busySendMode: BusySendMode = BusySendMode.CORRECT,
+    val voiceInputMode: VoiceInputMode = VoiceInputMode.ON_DEVICE,
+    val ttsMode: TtsMode = TtsMode.GATEWAY,
+    val autoSpeakReplies: Boolean = false,
     val typingEffectDelayMs: Int = 30,
     val chatFontScale: Float = 1.0f,
     val chatPinchZoomEnabled: Boolean = false,
@@ -102,6 +107,9 @@ class SettingsViewModel(
         val themePreset = AuthManager.getThemePreset()
         val typingEffectEnabled = AuthManager.isTypingEffectEnabled()
         val busySendMode = AuthManager.getBusySendMode()
+        val voiceInputMode = AuthManager.getVoiceInputMode()
+        val ttsMode = AuthManager.getTtsMode()
+        val autoSpeakReplies = AuthManager.isAutoSpeakRepliesEnabled()
         val typingEffectDelayMs = AuthManager.getTypingEffectDelayMs()
         val chatFontScale = AuthManager.getChatFontScale()
         val chatPinchZoomEnabled = AuthManager.isChatPinchZoomEnabled()
@@ -137,6 +145,9 @@ class SettingsViewModel(
                 themePreset = themePreset,
                 typingEffectEnabled = typingEffectEnabled,
                 busySendMode = busySendMode,
+                voiceInputMode = voiceInputMode,
+                ttsMode = ttsMode,
+                autoSpeakReplies = autoSpeakReplies,
                 typingEffectDelayMs = typingEffectDelayMs,
                 chatFontScale = chatFontScale,
                 chatPinchZoomEnabled = chatPinchZoomEnabled,
@@ -367,6 +378,21 @@ class SettingsViewModel(
     fun onBusySendModeChange(mode: BusySendMode) {
         _uiState.update { it.copy(busySendMode = mode, isSaved = false) }
         AuthManager.setBusySendMode(mode)
+    }
+
+    fun onVoiceInputModeChange(mode: VoiceInputMode) {
+        _uiState.update { it.copy(voiceInputMode = mode, isSaved = false) }
+        AuthManager.setVoiceInputMode(mode)
+    }
+
+    fun onTtsModeChange(mode: TtsMode) {
+        _uiState.update { it.copy(ttsMode = mode, isSaved = false) }
+        AuthManager.setTtsMode(mode)
+    }
+
+    fun onAutoSpeakRepliesChange(enabled: Boolean) {
+        _uiState.update { it.copy(autoSpeakReplies = enabled, isSaved = false) }
+        AuthManager.setAutoSpeakRepliesEnabled(enabled)
     }
 
     fun onTypingEffectDelayMsChange(delayMs: Int) {

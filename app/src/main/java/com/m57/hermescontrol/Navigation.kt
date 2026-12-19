@@ -63,6 +63,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -81,6 +83,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.update.WhatsNewNotice
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
@@ -514,12 +517,24 @@ internal fun AdaptiveNavigationShell(
     content: @Composable () -> Unit,
 ) {
     var drawerSheetWidth by remember { mutableIntStateOf(0) }
+    val focusManager = LocalFocusManager.current
+    val softwareKeyboard = LocalSoftwareKeyboardController.current
+    val dismissKeyboard: () -> Unit = {
+        focusManager.clearFocus(force = true)
+        softwareKeyboard?.hide()
+    }
+    // #2079: opening the modal drawer must not leave the IME covering the sheet.
+    LaunchedEffect(drawerState.targetValue, drawerState.isOpen) {
+        if (drawerState.targetValue == DrawerValue.Open || drawerState.isOpen) {
+            dismissKeyboard()
+        }
+    }
     Row(modifier = Modifier.fillMaxSize()) {
         if (wideWindow && sidebarVisible) {
             PermanentDrawerSheet(
                 modifier = Modifier.width(SidebarWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
             ) {
-                drawerBody {}
+                drawerBody { dismissKeyboard() }
             }
         }
         // A closed modal sheet sits at -sheetWidth inside this Box. Without the clip it draws
@@ -535,7 +550,10 @@ internal fun AdaptiveNavigationShell(
                                 .onSizeChanged { drawerSheetWidth = it.width }
                                 .verticalScroll(rememberScrollState()),
                     ) {
-                        drawerBody(onModalItemClick)
+                        drawerBody {
+                            dismissKeyboard()
+                            onModalItemClick()
+                        }
                     }
                 },
                 content = content,
@@ -702,8 +720,6 @@ private fun NavigationDrawerBody(
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
     val inboxBadgeState by CronInboxBadgeStore.state.collectAsState()
-    val cronInboxUnread = inboxBadgeState.unreadCountFor(dataScope)
-
     if (hasToken && (!lockState.locked || ProfileLock.allows(BotHomeScreen))) {
         NavigationDrawerItem(
             icon = { Icon(Icons.Filled.Home, contentDescription = null) },
@@ -716,6 +732,10 @@ private fun NavigationDrawerBody(
         )
     }
 
+    val attentionMarks by SessionAttentionStore.marks.collectAsState()
+    val inboxUnreadTotal =
+        inboxBadgeState.unreadCountFor(dataScope) +
+            (dataScope?.persistentKey()?.let { attentionMarks[it]?.size } ?: 0)
     for (section in DrawerSection.entries) {
         val entries =
             ScreenRegistry.ALL_SCREENS.filter {
@@ -742,10 +762,10 @@ private fun NavigationDrawerBody(
                     icon = { Icon(entry.icon, contentDescription = null) },
                     label = { Text(stringResource(entry.labelRes)) },
                     badge =
-                        if (entry.key == CronJobsScreen && cronInboxUnread > 0) {
+                        if (entry.key == InboxScreen && inboxUnreadTotal > 0) {
                             {
-                                Badge(modifier = Modifier.testTag("nav_drawer_cron_inbox_badge")) {
-                                    Text(if (cronInboxUnread > 99) "99+" else cronInboxUnread.toString())
+                                Badge(modifier = Modifier.testTag("nav_drawer_inbox_badge")) {
+                                    Text(if (inboxUnreadTotal > 99) "99+" else inboxUnreadTotal.toString())
                                 }
                             }
                         } else {

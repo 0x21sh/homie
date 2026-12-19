@@ -81,9 +81,7 @@ import com.m57.hermescontrol.ui.memory.MemoryScreen
 import com.m57.hermescontrol.ui.profiles.ProfilesScreen
 import com.m57.hermescontrol.ui.projects.ProjectsScreen
 import com.m57.hermescontrol.ui.sessions.SessionsScreen
-import com.m57.hermescontrol.ui.skills.SkillsScreen
 import com.m57.hermescontrol.ui.skills.SkillsViewModel
-import com.m57.hermescontrol.ui.toolsets.ToolsetsScreen
 import com.m57.hermescontrol.ui.webhooks.WebhooksScreen
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -160,7 +158,7 @@ internal fun BotSettingsDestination(destination: BotSettingsKey) {
         }
 
         BotSettingsPage.TOOLSETS -> {
-            ToolsetsScreen(onBack = onBack)
+            BotToolsetsPage(onBack = onBack)
         }
 
         BotSettingsPage.MEMORY -> {
@@ -196,7 +194,7 @@ internal fun BotSettingsDestination(destination: BotSettingsKey) {
                 viewModel(viewModelStoreOwner = rememberBotSettingsOwner(scope)) {
                     SkillsViewModel(application, ApiClient.hermesApiForScope(scope))
                 }
-            SkillsScreen(viewModel = skills, onBack = onBack)
+            BotSkillsPage(viewModel = skills, onBack = onBack)
         }
     }
 }

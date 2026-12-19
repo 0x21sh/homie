@@ -155,7 +155,6 @@
     <string name="bots_edit_delete_confirm_title">%1$s löschen?</string>
     <string name="bots_edit_delete_confirm_msg">Das Agentenprofil und seine Konfiguration werden dauerhaft gelöscht.</string>
     <string name="screen_webhooks">Webhooks</string>
-    <string name="screen_gateway">Gateway</string>
     <string name="screen_toolsets">Toolsets</string>
     <string name="screen_plugins">Plugins</string>
     <string name="screen_config">Konfiguration</string>
@@ -483,7 +482,7 @@
     <string name="connect_action_show_manual">Stattdessen manuell eingeben</string>
     <string name="connect_placeholder_token">API-Token</string>
     <string name="connect_server_url_label">Server-URL</string>
-    <string name="connect_placeholder_server_url">https://host:9119/ oder http://127.0.0.1:9119/</string>
+    <string name="connect_placeholder_server_url">https://host:9120/ oder http://127.0.0.1:9120/</string>
     <string name="connect_error_url_invalid">Gib eine gültige Server-URL ein (https:// oder http://)</string>
     <string name="connect_error_lan_permission_denied">Zugriff auf das lokale Netzwerk verweigert. Erteile die Berechtigung „Lokales Netzwerk“ in den Einstellungen oder verbinde dich stattdessen mit einer Remote-Gateway-URL.</string>
     <string name="action_connect">Verbinden</string>
@@ -670,7 +669,6 @@
     <string name="skills_status_enabled">Aktiviert</string>
     <string name="skills_status_disabled">Deaktiviert</string>
     <string name="skills_category_all">Alle</string>
-    <string name="skills_screen_title">Skills</string>
     <string name="skills_search_placeholder">Skills suchen…</string>
     <string name="skills_edit_title">Bearbeiten: %1$s</string>
 
@@ -1316,15 +1314,6 @@
     <string name="mcp_servers_oauth_dialog_open_browser">Browser öffnen</string>
 
      <!-- Gateway Screen -->
-    <string name="gateway_status_running">GATEWAY LÄUFT</string>
-    <string name="gateway_status_stopped">GATEWAY GESTOPPT</string>
-    <string name="gateway_label_version">Version: %1$s</string>
-    <string name="gateway_sec_controls">Steuerung</string>
-    <string name="gateway_action_start">Starten</string>
-    <string name="gateway_action_stop">Stoppen</string>
-    <string name="gateway_action_restart">Neu starten</string>
-    <string name="gateway_sec_active_platforms">Aktive Plattformen</string>
-
     <!-- Host pressure banner (issue #903) -->
     <string name="pressure_banner_disk_critical">Die Festplatte des Agents ist fast voll — neue Nachrichten, Erinnerungen und Einstellungen lassen sich möglicherweise nicht speichern</string>
     <string name="pressure_banner_disk_elevated">Die Festplatte des Agents füllt sich — erwäge, alte Sessions zu löschen oder den Speicher zu erweitern</string>
@@ -2284,7 +2273,7 @@
     <string name="auth_login_setup_guide_title">So richtest du das Hermes-Dashboard ein</string>
     <string name="auth_login_setup_step_start">Führe diesen Befehl auf dem Computer aus, auf dem Hermes läuft. Wähle beim ersten Mal „Username &amp; password“ und lege deine Zugangsdaten fest.</string>
     <string name="auth_login_setup_step_connect_play">Verwende nach Möglichkeit HTTPS oder einen SSH-Tunnel. Um HTTP in einem vertrauenswürdigen Netzwerk zu nutzen, gib die vollständige http://-Dashboard-URL ein und bestätige vor dem Verbinden.</string>
-    <string name="auth_login_setup_step_connect">Gib hier in der App im Feld „Server-URL“ die IP-Adresse des Computers und Port 9119 ein, zum Beispiel %1$s. Gib anschließend den Benutzernamen und das Passwort aus Schritt 1 ein, um dich anzumelden.</string>
+    <string name="auth_login_setup_step_connect">Gib hier in der App im Feld „Server-URL“ die IP-Adresse des Computers und Port 9120 ein, zum Beispiel %1$s. Gib anschließend den Benutzernamen und das Passwort aus Schritt 1 ein, um dich anzumelden.</string>
     <string name="auth_login_setup_full_guide">Vollständige Einrichtungsanleitung</string>
     <string name="analytics_days_short">%1$dT</string>
     <string name="analytics_daily_details">Tagesaufschlüsselung</string>
@@ -2553,50 +2542,6 @@
     <string name="bots_avatar_upload_photo">Foto hochladen</string>
     <string name="bots_avatar_upload_failed">Foto konnte nicht geladen werden</string>
 
-    <!-- Gemini Live voice calls -->
-    <string name="voice_call_channel">Sprachanrufe</string>
-    <string name="voice_call_notification_title">Sprachanruf mit Hermes</string>
-    <string name="voice_call_notification_text">Gemini Live hört zu</string>
-    <string name="voice_call_hang_up">Auflegen</string>
-    <string name="voice_call_start">Sprachanruf (Gemini Live)</string>
-    <string name="voice_call_mic_denied">Sprachanrufe brauchen Zugriff auf das Mikrofon.</string>
-    <string name="voice_call_connecting">Verbinde …</string>
-    <string name="voice_call_reconnecting">Verbinde neu …</string>
-    <string name="voice_call_muted">Stummgeschaltet</string>
-    <string name="voice_call_hermes_working">Hermes arbeitet daran</string>
-    <string name="voice_call_speaking">Spricht</string>
-    <string name="voice_call_listening">Hört zu</string>
-    <string name="voice_call_mute">Mikrofon stummschalten</string>
-    <string name="voice_call_unmute">Mikrofon einschalten</string>
-    <string name="voice_call_dismiss">Schließen</string>
-    <string name="voice_call_transcript_user">Du: %1$s</string>
-    <string name="voice_call_transcript_voice">Stimme: %1$s</string>
-    <string name="voice_live_no_server_key">Kein Gemini-Schlüssel auf dem Server</string>
-    <string name="voice_call_error_key_rejected">Google hat den Gemini-Schlüssel des Servers abgelehnt</string>
-    <string name="voice_call_error_failed">Anruf konnte nicht gestartet werden: %1$s</string>
-    <string name="voice_call_error_setup_timeout">Gemini hat nicht rechtzeitig geantwortet</string>
-    <string name="voice_call_error_quota">Das Kontingent des Gemini-Schlüssels ist für dieses Modell aufgebraucht</string>
-    <string name="voice_call_error_connection">Verbindung zu Gemini Live verloren</string>
-    <string name="voice_call_error_audio">Mikrofon oder Lautsprecher nicht verfügbar</string>
-    <string name="voice_call_ended_stop_phrase">Anruf beendet (Stoppsatz)</string>
-    <string name="voice_call_ended">Anruf beendet</string>
-    <string name="voice_call_settings_title">Sprachanruf (Gemini Live)</string>
-    <string name="voice_call_settings_server">Serverstatus</string>
-    <string name="voice_call_settings_checking">Wird geprüft …</string>
-    <string name="voice_call_settings_ready">Bereit</string>
-    <string name="voice_call_settings_unreachable">Server nicht erreichbar</string>
-    <string name="voice_call_settings_keys_note">Der Gemini-Schlüssel bleibt auf dem Hermes-Server. Die App fragt nie danach.</string>
-    <string name="voice_call_settings_server_default">Server-Standard (%1$s)</string>
-    <string name="voice_call_settings_model">Modell</string>
-    <string name="voice_call_settings_voice">Stimme</string>
-    <string name="voice_call_settings_stop_phrase">Stoppsatz</string>
-    <string name="voice_call_settings_stop_phrase_desc">Nur diesen Satz zu sagen beendet den Anruf. Immer aktiv: %1$s</string>
-    <string name="voice_call_settings_stop_phrase_hint">Eigener Satz (optional)</string>
-    <string name="bots_voice_label">Anruf-Stimme</string>
-    <string name="bots_voice_title">Anruf-Stimme</string>
-    <string name="bots_voice_default">Standard</string>
-    <string name="bots_voice_done">Fertig</string>
-    <string name="bots_voice_preview">Hörprobe von %1$s abspielen</string>
     <string name="chat_message_copy">Nachricht kopieren</string>
     <string name="chat_message_select_text">Text auswählen</string>
 </resources>

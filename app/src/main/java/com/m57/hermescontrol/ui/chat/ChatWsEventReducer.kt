@@ -177,6 +177,7 @@ object ChatWsEventReducer {
         currentSessionId: String? = null,
         mediaUrl: (path: String) -> String? = { null },
         allowModelUpdate: Boolean = true,
+        alternateSessionId: String? = null,
     ): ReducerResult {
         val eventSessionId =
             when (event) {
@@ -185,6 +186,7 @@ object ChatWsEventReducer {
                 is WsEvent.MessageInterim -> event.sessionId
                 is WsEvent.ThinkingDelta -> event.sessionId
                 is WsEvent.ReasoningDelta -> event.sessionId
+                is WsEvent.ReasoningAvailable -> event.sessionId
                 is WsEvent.MessageComplete -> event.sessionId
                 is WsEvent.MessageDone -> event.sessionId
                 is WsEvent.ToolStart -> event.sessionId
@@ -197,7 +199,10 @@ object ChatWsEventReducer {
                 is WsEvent.SubagentEvent -> event.sessionId
                 is WsEvent.ReviewSummary -> event.sessionId
                 is WsEvent.BtwComplete -> event.sessionId
+                is WsEvent.PromptSuggestion -> event.sessionId
                 is WsEvent.SessionUsage -> event.sessionId
+                is WsEvent.SessionControlUpdated -> event.sessionId
+                is WsEvent.TodoUpdated -> event.sessionId
                 is WsEvent.TranscriptResyncRequired -> event.sessionId
                 is WsEvent.MessageReactionUpdated -> event.sessionId
                 is WsEvent.VaultUnlockRequest -> event.sessionId
@@ -210,8 +215,20 @@ object ChatWsEventReducer {
                 is WsEvent.PluginCard -> event.sessionId
                 else -> null
             }
-        if (eventSessionId != null && (currentSessionId == null || eventSessionId != currentSessionId)) {
-            return ReducerResult(state = state, streamingState = streamingState)
+        val secondaryEventSessionId = (event as? WsEvent.MessageComplete)?.storedSessionId
+        if (eventSessionId != null) {
+            val matchesPrimary =
+                (currentSessionId != null && eventSessionId == currentSessionId) ||
+                    (alternateSessionId != null && eventSessionId == alternateSessionId)
+            val matchesSecondary =
+                secondaryEventSessionId != null &&
+                    (
+                        (currentSessionId != null && secondaryEventSessionId == currentSessionId) ||
+                            (alternateSessionId != null && secondaryEventSessionId == alternateSessionId)
+                    )
+            if (!matchesPrimary && !matchesSecondary) {
+                return ReducerResult(state = state, streamingState = streamingState)
+            }
         }
         val result = reduceInternal(state, streamingState, event, mediaUrl, allowModelUpdate)
         val hydratedTodos =
@@ -278,7 +295,13 @@ object ChatWsEventReducer {
 
             is WsEvent.BtwComplete -> onBtwComplete(state, streamingState, event)
 
+            // Handled by ChatViewModel (needs latest completed turn_id and idle state).
+            is WsEvent.PromptSuggestion -> ReducerResult(state = state, streamingState = streamingState)
+
             is WsEvent.SessionUsage -> onSessionUsage(state, streamingState, event, allowModelUpdate)
+
+            // Handled by ChatViewModel -> ChatSessionControlDelegate (#1247).
+            is WsEvent.SessionControlUpdated -> ReducerResult(state = state, streamingState = streamingState)
 
             is WsEvent.TodoUpdated -> onTodoUpdated(state, streamingState, event)
 
@@ -743,6 +766,17 @@ object ChatWsEventReducer {
             if (sid != null && updatedTargetMsg != null) {
                 effects.add(ReducerEffect.PersistMessage(updatedTargetMsg, sid))
             }
+            if (!event.paused) {
+                val spokenOrphan =
+                    updatedMessages.lastOrNull {
+                        it.role == MessageRole.ASSISTANT &&
+                            it.id in streamingState.sealedOrphanIds &&
+                            it.content.isNotBlank()
+                    }
+                if (spokenOrphan != null) {
+                    effects.add(ReducerEffect.AutoSpeakReply(spokenOrphan.id, spokenOrphan.content))
+                }
+            }
             effects.add(ReducerEffect.RefreshSessions)
             effects.add(ReducerEffect.RefreshContextUsage)
             return ReducerResult(
@@ -793,6 +827,9 @@ object ChatWsEventReducer {
         val sid = state.currentSessionId
         if (sid != null) {
             effects.add(ReducerEffect.PersistMessage(msg, sid))
+        }
+        if (!event.paused) {
+            effects.add(ReducerEffect.AutoSpeakReply(msg.id, msg.content))
         }
         effects.add(ReducerEffect.RefreshSessions)
         // Refresh the context meter immediately on completion instead of
@@ -934,6 +971,9 @@ object ChatWsEventReducer {
         val sid = state.currentSessionId
         if (sid != null) {
             effects.add(ReducerEffect.PersistMessage(msg, sid))
+        }
+        if (msg.content.isNotBlank()) {
+            effects.add(ReducerEffect.AutoSpeakReply(msg.id, msg.content))
         }
         return ReducerResult(
             state =
@@ -1593,25 +1633,44 @@ object ChatWsEventReducer {
         val summary = event.payload?.get("summary") as? String
         val durationSeconds = (event.payload?.get("duration_seconds") as? Number)?.toDouble()
         val model = event.payload?.get("model") as? String
-        val subagentId =
-            event.payload?.get(
-                "subagent_id",
-            ) as? String ?: event.payload?.get("child_session_id") as? String
-        val childSessionId = event.payload?.get("child_session_id") as? String
+        val explicitSubagentId = (event.payload?.get("subagent_id") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+        val childSessionId = (event.payload?.get("child_session_id") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+        val subagentId = explicitSubagentId ?: childSessionId
+        val toolName = (event.payload?.get("tool_name") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+        val toolPreview =
+            (event.payload?.get("tool_preview") as? String ?: text)?.trim()?.takeIf { it.isNotEmpty() }
+        val payloadToolCount = (event.payload?.get("tool_count") as? Number)?.toInt()
 
         val indicators = state.subagentIndicators.toMutableList()
         val idx =
-            if (subagentId != null) {
-                indicators.indexOfLast { it.subagentId == subagentId }
-            } else if (goal != null) {
-                indicators.indexOfLast { it.goal == goal }
-            } else {
-                -1
+            when {
+                explicitSubagentId != null -> {
+                    indicators.indexOfLast {
+                        it.subagentId == explicitSubagentId ||
+                            (childSessionId != null && it.childSessionId == childSessionId)
+                    }
+                }
+
+                childSessionId != null -> {
+                    indicators.indexOfLast {
+                        it.childSessionId == childSessionId || it.subagentId == childSessionId
+                    }
+                }
+
+                goal != null -> {
+                    indicators.indexOfLast { it.goal == goal }
+                }
+
+                else -> {
+                    -1
+                }
             }
 
-        val existingLogs = if (idx >= 0) indicators[idx].logs else emptyList()
-        val newLogs = existingLogs.toMutableList()
-        if (!text.isNullOrBlank() && newLogs.lastOrNull()?.text != text) {
+        val existing = indicators.getOrNull(idx)
+        val newLogs = (existing?.logs ?: emptyList()).toMutableList()
+        val isThinkingEvent = event.type == "subagent.thinking"
+        val isToolEvent = event.type == "subagent.tool"
+        if (!isThinkingEvent && !isToolEvent && !text.isNullOrBlank() && newLogs.lastOrNull()?.text != text) {
             newLogs.add(SubagentLogLine(text = text, isError = status == "failed"))
         }
         if (event.type == "subagent.complete" && !summary.isNullOrBlank() && newLogs.lastOrNull()?.text != summary) {
@@ -1619,27 +1678,58 @@ object ChatWsEventReducer {
         }
         val trimmedLogs = newLogs.takeLast(30)
 
+        val newThinkingChunks = (existing?.thinkingChunks ?: emptyList()).toMutableList()
+        if (isThinkingEvent) {
+            val chunk = (text ?: event.payload?.get("preview") as? String)?.trim()
+            if (!chunk.isNullOrEmpty() && newThinkingChunks.lastOrNull() != chunk) {
+                newThinkingChunks.add(chunk)
+            }
+        }
+        val trimmedThinking = newThinkingChunks.takeLast(30)
+
+        val newToolCalls = (existing?.toolCalls ?: emptyList()).toMutableList()
+        if (isToolEvent && toolName != null) {
+            val toolCall = SubagentToolCall(toolName = toolName, preview = toolPreview)
+            val last = newToolCalls.lastOrNull()
+            if (last != toolCall) {
+                if (last != null && last.toolName == toolName && last.preview == null && toolPreview != null) {
+                    newToolCalls[newToolCalls.lastIndex] = toolCall
+                } else {
+                    newToolCalls.add(toolCall)
+                }
+            }
+        }
+        val trimmedToolCalls = newToolCalls.takeLast(20)
+
         val finalStatus =
             if (event.type == "subagent.complete") {
                 status ?: "completed"
             } else {
-                status ?: (if (idx >= 0) indicators[idx].status else "running")
+                status ?: (existing?.status ?: "running")
             }
 
         val indicator =
             SubagentIndicator(
-                type = event.type,
-                goal = goal ?: (if (idx >= 0) indicators[idx].goal else null),
-                taskIndex = taskIndex ?: (if (idx >= 0) indicators[idx].taskIndex else null),
-                taskCount = taskCount ?: (if (idx >= 0) indicators[idx].taskCount else null),
-                text = summary ?: text ?: (if (idx >= 0) indicators[idx].text else null),
+                type = if (existing?.isComplete == true) existing.type else event.type,
+                goal = goal ?: existing?.goal,
+                taskIndex = taskIndex ?: existing?.taskIndex,
+                taskCount = taskCount ?: existing?.taskCount,
+                text =
+                    if (isThinkingEvent || isToolEvent) {
+                        existing?.text
+                    } else {
+                        summary ?: text ?: existing?.text
+                    },
                 status = finalStatus,
-                summary = summary ?: (if (idx >= 0) indicators[idx].summary else null),
-                subagentId = subagentId ?: (if (idx >= 0) indicators[idx].subagentId else null),
-                childSessionId = childSessionId ?: (if (idx >= 0) indicators[idx].childSessionId else null),
+                summary = summary ?: existing?.summary,
+                subagentId = explicitSubagentId ?: existing?.subagentId ?: subagentId,
+                childSessionId = childSessionId ?: existing?.childSessionId,
                 logs = trimmedLogs,
-                durationSeconds = durationSeconds ?: (if (idx >= 0) indicators[idx].durationSeconds else null),
-                model = model ?: (if (idx >= 0) indicators[idx].model else null),
+                thinkingChunks = trimmedThinking,
+                toolCalls = trimmedToolCalls,
+                toolCount = payloadToolCount ?: existing?.toolCount,
+                durationSeconds = durationSeconds ?: existing?.durationSeconds,
+                model = model ?: existing?.model,
                 lastEventTimestamp = System.currentTimeMillis(),
                 controlState =
                     if (event.type == "subagent.complete" ||
@@ -1648,7 +1738,7 @@ object ChatWsEventReducer {
                     ) {
                         null
                     } else {
-                        indicators.getOrNull(idx)?.controlState
+                        existing?.controlState
                     },
             )
 
@@ -1668,15 +1758,11 @@ object ChatWsEventReducer {
         state: ChatUiState,
         streamingState: StreamingState,
         event: WsEvent.TodoUpdated,
-    ): ReducerResult {
-        if (event.sessionId != null && state.currentSessionId != null && event.sessionId != state.currentSessionId) {
-            return ReducerResult(state = state, streamingState = streamingState)
-        }
-        return ReducerResult(
+    ): ReducerResult =
+        ReducerResult(
             state = state.copy(todos = event.todos),
             streamingState = streamingState,
         )
-    }
 
     private fun onSessionUsage(
         state: ChatUiState,
@@ -1727,6 +1813,12 @@ sealed class ReducerEffect {
     /** Drop a never-confirmed local row from Room (the DAO refuses rows that carry a REST identity). */
     data class DeleteLocalMessage(
         val messageId: String,
+    ) : ReducerEffect()
+
+    /** A newly completed assistant reply eligible for opt-in auto-speak playback. */
+    data class AutoSpeakReply(
+        val messageId: String,
+        val content: String,
     ) : ReducerEffect()
 }
 

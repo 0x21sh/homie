@@ -67,6 +67,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -147,6 +148,12 @@ class ChatViewModelTest {
         // /stop also fires process.stop; default to "nothing to kill" so unrelated /stop tests never hit the socket.
         coEvery { HermesWsClient.call(RpcMethods.PROCESS_STOP, any(), any(), any()) } returns
             ProcessStopResult(killed = 0)
+        coEvery { HermesWsClient.call(RpcMethods.PROMPT_HISTORY_LIST, any(), any(), any()) } returns
+            com.m57.hermescontrol.data.ws.contract
+                .PromptHistoryListResult(emptyList())
+        coEvery { HermesWsClient.call(RpcMethods.PROMPT_HISTORY_ADD, any(), any(), any()) } returns
+            com.m57.hermescontrol.data.ws.contract
+                .PromptHistoryAddResult(ok = true)
         mockkObject(ApiClient)
         mockkObject(HermesDatabase)
 
@@ -187,6 +194,9 @@ class ChatViewModelTest {
         every { ProfileSwitchCoordinator.connectionSwitched } returns MutableSharedFlow<String>()
         every { AuthManager.isTypingEffectEnabled() } returns true
         every { AuthManager.getBusySendMode() } returns BusySendMode.CORRECT
+        every { AuthManager.getVoiceInputMode() } returns com.m57.hermescontrol.data.model.VoiceInputMode.GATEWAY
+        every { AuthManager.getTtsMode() } returns com.m57.hermescontrol.data.model.TtsMode.GATEWAY
+        every { AuthManager.isAutoSpeakRepliesEnabled() } returns false
         every { AuthManager.getTypingEffectDelayMs() } returns 30
         every { AuthManager.isMessageStatsEnabled() } returns false
         every { AuthManager.isUserMessageTokensEnabled() } returns true
@@ -238,7 +248,7 @@ class ChatViewModelTest {
         val mockApi = mockk<com.m57.hermescontrol.data.remote.HermesApiService>(relaxed = true)
         every { ApiClient.hermesApi } returns mockApi
         coEvery {
-            mockApi.getModelOptions(any(), any())
+            mockApi.getModelOptions(any(), any(), any())
         } returns
             retrofit2.Response.success(
                 com.m57.hermescontrol.data.model.ModelOptionsResponse(
@@ -2810,6 +2820,62 @@ class ChatViewModelTest {
             verify(exactly = 0) { HermesWsClient.request(WsMethods.IMAGE_ATTACH_BYTES, any(), any()) }
             verify(exactly = 1) { HermesWsClient.sendMessage(sessionId, "What is this?", any(), any()) }
             assertTrue(fakeStager.discarded.isEmpty())
+        }
+
+    @Test
+    fun sendMessage_largeMediaIsUploadedAndAttachedByPath() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            val uriString = "content://large/clip"
+            stubOversizedStream(uriString)
+            fakeStager.result = {
+                GatewayStageResult.Staged(
+                    GatewayStagedAttachment(
+                        path = "/srv/hermes/media/clip.mp4",
+                        cleanupPath = null,
+                        mimeType = "video/mp4",
+                    ),
+                )
+            }
+            val attachRequest = slot<Map<String, Any>>()
+            every { HermesWsClient.request(WsMethods.MEDIA_ATTACH, capture(attachRequest), any()) } returns
+                CompletableDeferred<Any?>(mapOf("attached" to true, "kind" to "video"))
+
+            viewModel.addAttachment(uriString, "clip.mp4", "video/mp4", MAX_CHAT_ATTACHMENT_BYTES + 1)
+            viewModel.sendMessage("Summarize this")
+            advanceUntilIdle()
+
+            assertEquals(
+                "/srv/hermes/media/clip.mp4",
+                (attachRequest.captured["path"] as JsonPrimitive).content,
+            )
+            verify(exactly = 0) { HermesWsClient.request(WsMethods.MEDIA_ATTACH_BYTES, any(), any()) }
+            verify(exactly = 0) { HermesWsClient.request(WsMethods.FILE_ATTACH, any(), any()) }
+            verify(exactly = 1) { HermesWsClient.sendMessage(sessionId, "Summarize this", any(), any()) }
+            assertTrue(fakeStager.discarded.isEmpty())
+        }
+
+    @Test
+    fun sendMessage_inlineMediaFallsBackToFileAttachWhenGatewayReturnsMethodNotFound() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            val uriString = "content://inline/audio"
+            stubContentStream(uriString) { "audio".byteInputStream() }
+            val unsupported = CompletableDeferred<Any?>()
+            unsupported.completeExceptionally(HermesWsClient.HermesRpcException("Method not found", -32601))
+            every { HermesWsClient.request(WsMethods.MEDIA_ATTACH_BYTES, any(), any()) } returns unsupported
+            every { HermesWsClient.request(WsMethods.FILE_ATTACH, any(), any()) } returns
+                CompletableDeferred<Any?>(mapOf("ref_text" to "[File: note.mp3]"))
+
+            viewModel.addAttachment(uriString, "note.mp3", "audio/mpeg", 5)
+            viewModel.sendMessage("Listen")
+            advanceUntilIdle()
+
+            verify(exactly = 1) { HermesWsClient.request(WsMethods.MEDIA_ATTACH_BYTES, any(), any()) }
+            verify(exactly = 1) { HermesWsClient.request(WsMethods.FILE_ATTACH, any(), any()) }
+            verify(exactly = 1) {
+                HermesWsClient.sendMessage(sessionId, "[File: note.mp3]\n\nListen", any(), any())
+            }
         }
 
     @Test
@@ -10017,6 +10083,153 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun `starting a new draft while a session is thinking blocks all leaked events from the old session`() =
+        runTest {
+            val (vm, sessionId) = createViewModelWithSession()
+            // Start an active turn on the old session.
+            mockEventsFlow.emit(WsEvent.MessageStart(sessionId))
+            mockEventsFlow.emit(WsEvent.ThinkingDelta("thinking hard", sessionId))
+            advanceUntilIdle()
+            assertTrue(vm.streamingState.value.isThinking)
+
+            // User taps "+" while the old session is still thinking/running.
+            vm.createNewSession()
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.isDraftSession)
+            assertNull(vm.uiState.value.currentSessionId)
+
+            // Subsequent events from the running session (scoped and unscoped) must not leak into the draft.
+            mockEventsFlow.emit(WsEvent.ThinkingDelta("still thinking", sessionId))
+            mockEventsFlow.emit(WsEvent.ThinkingDelta("unscoped thinking", null))
+            mockEventsFlow.emit(WsEvent.ReasoningAvailable(sessionId, "leaked reasoning"))
+            mockEventsFlow.emit(WsEvent.ReasoningAvailable(null, "unscoped reasoning"))
+            mockEventsFlow.emit(WsEvent.MessageToken("leaked answer", sessionId))
+            mockEventsFlow.emit(WsEvent.MessageToken("unscoped answer", null))
+            mockEventsFlow.emit(
+                WsEvent.TodoUpdated(
+                    todos = listOf(TodoItem("1", "leaked todo", "in_progress")),
+                    sessionId = sessionId,
+                ),
+            )
+            mockEventsFlow.emit(WsEvent.SessionInfo(data = mapOf("model" to "leaked/model"), sessionId = sessionId))
+            mockEventsFlow.emit(
+                WsEvent.ApprovalRequest(
+                    command = "rm -rf /",
+                    description = "delete",
+                    patternKeys = null,
+                    sessionId = sessionId,
+                    requestId = "a1",
+                ),
+            )
+            mockEventsFlow.emit(WsEvent.SudoRequest(requestId = "s1", sessionId = sessionId))
+            mockEventsFlow.emit(WsEvent.SecretRequest(requestId = "sec1", sessionId = sessionId, envVar = "SECRET"))
+            mockEventsFlow.emit(
+                WsEvent.ClarifyRequest(text = "leaked?", options = null, sessionId = sessionId, clarifyId = "c1"),
+            )
+            advanceUntilIdle()
+
+            val state = vm.uiState.value
+            val streaming = vm.streamingState.value
+            assertTrue(state.isDraftSession)
+            assertNull(state.currentSessionId)
+            assertTrue(state.messages.isEmpty())
+            assertTrue(state.todos.isEmpty())
+            assertFalse(state.isAgentTyping)
+            assertNull(state.sudoPrompt)
+            assertNull(state.secretPrompt)
+            assertNull(state.clarifyRequest)
+            assertFalse(streaming.isThinking)
+            assertFalse(streaming.isReasoning)
+            assertNull(streaming.streamingMessage)
+            assertEquals("", streaming.thinkingText)
+            assertEquals("", streaming.reasoningText)
+            assertTrue(state.currentSessionModel != "leaked/model")
+        }
+
+    @Test
+    fun `sending in a draft and immediately tapping new chat dispatches the first prompt in the background`() =
+        runTest {
+            val sendStore = ChatSendStore()
+            val vm = createViewModel(sendStore = sendStore)
+            advanceUntilIdle()
+            mockConnectionStatus.value = ConnectionStatus.CONNECTED
+            mockEventsFlow.emit(WsEvent.GatewayReady(null))
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.isDraftSession)
+
+            val sentToSession = mutableListOf<Pair<String, String>>()
+            every { HermesWsClient.sendMessage(any(), any(), any(), any()) } answers {
+                sentToSession += firstArg<String>() to secondArg<String>()
+                val onSent = arg<((String) -> Unit)?>(2)
+                val id = "req-bg-${sentToSession.size}"
+                onSent?.invoke(id)
+                id
+            }
+
+            assertTrue(vm.sendMessage("first draft prompt"))
+            advanceUntilIdle()
+            val createReqId = sentRequestMethods.last { it.first == WsMethods.SESSION_CREATE }.second
+
+            // Before session.create returns, user taps "+" to start another draft.
+            vm.createNewSession()
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.isDraftSession)
+            assertNull(vm.uiState.value.currentSessionId)
+            assertTrue(
+                vm.uiState.value.messages
+                    .isEmpty(),
+            )
+
+            // Now the first session.create resolves.
+            mockEventsFlow.emit(
+                WsEvent.RpcResult(
+                    createReqId,
+                    mapOf("session_id" to "runtime-bg-1", "stored_session_id" to "stored-bg-1"),
+                ),
+            )
+            advanceUntilIdle()
+
+            // Active viewport stays an untouched draft, while the first prompt was dispatched in the background.
+            assertTrue(vm.uiState.value.isDraftSession)
+            assertNull(vm.uiState.value.currentSessionId)
+            assertTrue(
+                vm.uiState.value.messages
+                    .isEmpty(),
+            )
+            assertEquals(listOf("runtime-bg-1" to "first draft prompt"), sentToSession)
+            assertTrue(
+                sendStore.all().any { it.sessionId == "stored-bg-1" && it.text == "first draft prompt" },
+            )
+        }
+
+    @Test
+    fun `draft model picker enables reset to default only after picking a staged model`() =
+        runTest {
+            val vm = createViewModel()
+            advanceUntilIdle()
+            mockConnectionStatus.value = ConnectionStatus.CONNECTED
+            mockEventsFlow.emit(WsEvent.GatewayReady(null))
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.isDraftSession)
+
+            vm.openModelPicker()
+            advanceUntilIdle()
+            assertFalse(vm.uiState.value.modelPickerCanUseDefault)
+
+            vm.sendSlashModel("openai", "gpt-5")
+            advanceUntilIdle()
+            vm.openModelPicker()
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.modelPickerCanUseDefault)
+
+            vm.resetSessionModel()
+            advanceUntilIdle()
+            vm.openModelPicker()
+            advanceUntilIdle()
+            assertFalse(vm.uiState.value.modelPickerCanUseDefault)
+        }
+
+    @Test
     fun `reconnect with unpersisted session re-creates session on new socket and dispatches queued prompt`() =
         runTest {
             val (vm, _) = createViewModelWithSession()
@@ -12215,6 +12428,41 @@ class ChatViewModelTest {
                 vm.uiState.value.messages
                     .any { it.content == "Stale scopeA content" },
             )
+        }
+
+    // ── #2091: Auto-speak replies gating ─────────────────────────────
+
+    @Test
+    fun autoSpeakEvents_emitsOnlyWhenEnabledAndRefreshSettingsUpdatesTtsPrefs() =
+        runTest(testDispatcher) {
+            val (vm, session) = createViewModelWithSession()
+            val collected = mutableListOf<AutoSpeakEvent>()
+            val collectorJob =
+                backgroundScope.launch(testDispatcher) {
+                    vm.autoSpeakEvents.collect { collected.add(it) }
+                }
+            advanceUntilIdle()
+
+            // Default off: completed reply must not trigger auto-speak.
+            mockEventsFlow.emit(WsEvent.MessageComplete(text = "Silent reply", sessionId = session))
+            advanceUntilIdle()
+            assertTrue(collected.isEmpty())
+
+            // Enable auto-speak + switch TTS mode to ON_DEVICE and refresh settings.
+            every { AuthManager.getTtsMode() } returns com.m57.hermescontrol.data.model.TtsMode.ON_DEVICE
+            every { AuthManager.isAutoSpeakRepliesEnabled() } returns true
+            vm.refreshSettings()
+            advanceUntilIdle()
+            assertEquals(com.m57.hermescontrol.data.model.TtsMode.ON_DEVICE, vm.uiState.value.ttsMode)
+            assertTrue(vm.uiState.value.autoSpeakReplies)
+
+            mockEventsFlow.emit(WsEvent.MessageComplete(text = "Spoken reply", sessionId = session))
+            advanceUntilIdle()
+            assertEquals(1, collected.size)
+            assertEquals("Spoken reply", collected.single().content)
+            assertEquals(session, collected.single().sessionId)
+
+            collectorJob.cancel()
         }
 }
 

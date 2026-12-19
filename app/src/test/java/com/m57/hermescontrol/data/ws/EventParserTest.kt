@@ -994,4 +994,90 @@ class EventParserTest {
             rowEvent,
         )
     }
+
+    @Test
+    fun testParsePromptSuggestion_validAndMissingFields() {
+        val valid =
+            EventParser.parseParams(
+                mapOf(
+                    "type" to "prompt.suggestion",
+                    "session_id" to "sess-42",
+                    "payload" to
+                        mapOf(
+                            "text" to "  Run the tests next  ",
+                            "turn_id" to "turn-7",
+                        ),
+                ),
+            )
+        assertEquals(
+            WsEvent.PromptSuggestion(
+                text = "Run the tests next",
+                turnId = "turn-7",
+                sessionId = "sess-42",
+            ),
+            valid,
+        )
+
+        val blankText =
+            EventParser.parseParams(
+                mapOf(
+                    "type" to "prompt.suggestion",
+                    "session_id" to "sess-42",
+                    "payload" to mapOf("text" to "   ", "turn_id" to "turn-7"),
+                ),
+            )
+        assertTrue(blankText is WsEvent.Unknown)
+
+        val missingTurnId =
+            EventParser.parseParams(
+                mapOf(
+                    "type" to "prompt.suggestion",
+                    "session_id" to "sess-42",
+                    "payload" to mapOf("text" to "Continue"),
+                ),
+            )
+        assertTrue(missingTurnId is WsEvent.Unknown)
+    }
+
+    @Test
+    fun parseParams_parsesSubagentThinkingAndToolEvents() {
+        val thinking =
+            EventParser.parseParams(
+                mapOf(
+                    "type" to "subagent.thinking",
+                    "session_id" to "sess-parent",
+                    "payload" to
+                        mapOf(
+                            "child_session_id" to "child-1",
+                            "text" to "Inspecting parser contract",
+                        ),
+                ),
+            )
+        assertTrue(thinking is WsEvent.SubagentEvent)
+        val thinkingEvent = thinking as WsEvent.SubagentEvent
+        assertEquals("subagent.thinking", thinkingEvent.type)
+        assertEquals("sess-parent", thinkingEvent.sessionId)
+        assertEquals("Inspecting parser contract", thinkingEvent.payload?.get("text"))
+
+        val tool =
+            EventParser.parseParams(
+                mapOf(
+                    "type" to "subagent.tool",
+                    "session_id" to "sess-parent",
+                    "payload" to
+                        mapOf(
+                            "subagent_id" to "sub-1",
+                            "tool_name" to "read_file",
+                            "tool_preview" to "EventParser.kt",
+                            "tool_count" to 3,
+                        ),
+                ),
+            )
+        assertTrue(tool is WsEvent.SubagentEvent)
+        val toolEvent = tool as WsEvent.SubagentEvent
+        assertEquals("subagent.tool", toolEvent.type)
+        assertEquals("sess-parent", toolEvent.sessionId)
+        assertEquals("read_file", toolEvent.payload?.get("tool_name"))
+        assertEquals("EventParser.kt", toolEvent.payload?.get("tool_preview"))
+    }
 }

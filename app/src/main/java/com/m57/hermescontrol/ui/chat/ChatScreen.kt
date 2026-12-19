@@ -1,10 +1,13 @@
 package com.m57.hermescontrol.ui.chat
 
+import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -73,6 +76,8 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -81,6 +86,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -109,7 +115,6 @@ import com.m57.hermescontrol.data.session.ActiveSessionHolder
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
-import com.m57.hermescontrol.data.voice.gemini.GeminiLiveCallManager
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
@@ -156,13 +161,16 @@ import com.m57.hermescontrol.ui.chat.components.ReactionHeartsOverlay
 import com.m57.hermescontrol.ui.chat.components.ReloginDialog
 import com.m57.hermescontrol.ui.chat.components.ReplyErrorCard
 import com.m57.hermescontrol.ui.chat.components.SearchBarRow
+import com.m57.hermescontrol.ui.chat.components.SessionControlSheet
+import com.m57.hermescontrol.ui.chat.components.SessionControlStrip
 import com.m57.hermescontrol.ui.chat.components.SessionIntegrationsSheet
 import com.m57.hermescontrol.ui.chat.components.SideQuestionSheet
 import com.m57.hermescontrol.ui.chat.components.SpeechRequest
 import com.m57.hermescontrol.ui.chat.components.SpeechText
 import com.m57.hermescontrol.ui.chat.components.SubagentInspectionSheet
 import com.m57.hermescontrol.ui.chat.components.TaskProgressChip
-import com.m57.hermescontrol.ui.chat.components.VoiceCallPill
+import com.m57.hermescontrol.ui.chat.components.VoiceLiveFloatingPill
+import com.m57.hermescontrol.ui.chat.components.VoiceLiveSheet
 import com.m57.hermescontrol.ui.chat.components.activeConnectionProfile
 import com.m57.hermescontrol.ui.chat.components.appendSharedComposerDraft
 import com.m57.hermescontrol.ui.chat.components.appendSpeechComposerDraft
@@ -175,9 +183,9 @@ import com.m57.hermescontrol.ui.chat.components.rememberChatScrollController
 import com.m57.hermescontrol.ui.chat.components.rememberChatSpeech
 import com.m57.hermescontrol.ui.chat.components.rememberChatTimelineListState
 import com.m57.hermescontrol.ui.chat.components.rememberPersistentComposerDraft
-import com.m57.hermescontrol.ui.chat.components.rememberVoiceCallStarter
 import com.m57.hermescontrol.ui.chat.components.replaceComposerDraft
 import com.m57.hermescontrol.ui.chat.components.restoreRejectedComposerDraft
+import com.m57.hermescontrol.ui.chat.components.shouldShowLiveCallButton
 import com.m57.hermescontrol.ui.chat.components.shouldShowProgressChip
 import com.m57.hermescontrol.ui.chat.components.tailContentKey
 import com.m57.hermescontrol.ui.chat.fullbleed.FullBleedChatList
@@ -255,6 +263,7 @@ fun ChatScreen(
         .collectAsStateWithLifecycle()
     val updateConfirmation by viewModel.serverUpdate.confirmation.collectAsStateWithLifecycle()
     val connectionOperationState by viewModel.connectionOperationState.collectAsStateWithLifecycle()
+    val sessionControlState by viewModel.sessionControlState.collectAsStateWithLifecycle()
     val settingsViewModel: SettingsViewModel = viewModel()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     ChatKeepScreenAwakeEffect(enabled = settingsState.keepScreenAwake)
@@ -284,6 +293,8 @@ fun ChatScreen(
     val displayedMessages = transcriptState.messages
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val softwareKeyboard = LocalSoftwareKeyboardController.current
 
     DisposableEffect(lifecycleOwner) {
         val observer =
@@ -330,7 +341,7 @@ fun ChatScreen(
     }
 
     val browserEvent = connectorsState.browserLaunchEvent
-    val speechController = rememberChatSpeech()
+    val speechController = rememberChatSpeech(ttsMode = state.ttsMode)
     val speakingMessageId by speechController.speakingId.collectAsStateWithLifecycle()
     val preparingSpeechId by speechController.preparingId.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
@@ -572,11 +583,17 @@ fun ChatScreen(
     }
     val reloginState by viewModel.reloginState.collectAsStateWithLifecycle()
     var showSubagentInspectionSheet by rememberSaveable { mutableStateOf(false) }
+    var showSessionControlSheet by rememberSaveable { mutableStateOf(false) }
     var showConnectionSwitcher by rememberSaveable { mutableStateOf(false) }
     var showMcpToggle by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(showSubagentInspectionSheet) {
         if (showSubagentInspectionSheet) {
             viewModel.hydrateSubagents()
+        }
+    }
+    LaunchedEffect(showSessionControlSheet) {
+        if (showSessionControlSheet) {
+            viewModel.hydrateSessionControl(background = false)
         }
     }
     LaunchedEffect(showMcpToggle) {
@@ -597,11 +614,6 @@ fun ChatScreen(
     var viewingImage by rememberSaveable { mutableStateOf<ImageViewerModel?>(null) }
     var viewingArtifact by remember { mutableStateOf<ArtifactModel?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val voiceCall by GeminiLiveCallManager.state.collectAsStateWithLifecycle()
-    val startVoiceCall =
-        rememberVoiceCallStarter(viewModel) { message ->
-            scrollScope.launch { snackbarHostState.showSnackbar(message) }
-        }
     val imagePaste =
         rememberChatImagePaste(viewModel) { message ->
             scrollScope.launch { snackbarHostState.showSnackbar(message) }
@@ -610,6 +622,8 @@ fun ChatScreen(
     fun submitComposer() {
         if (!imagePaste.isReceiving && viewModel.sendMessage(inputState.text.toString())) {
             composerDraft.accepted()
+            focusManager.clearFocus(force = true)
+            softwareKeyboard?.hide()
             scrollController.jumpToBottom(animated = true)
         }
     }
@@ -653,10 +667,78 @@ fun ChatScreen(
         }
     }
 
+    val voiceLiveStatus by viewModel.voiceLiveStatus.collectAsStateWithLifecycle()
+    val voiceLiveState by viewModel.voiceLiveState.collectAsStateWithLifecycle()
+    LaunchedEffect(voiceLiveState.isActive, speechController) {
+        if (voiceLiveState.isActive) {
+            speechController.stop()
+        }
+    }
+    val currentAutoSpeak by rememberUpdatedState(state.autoSpeakReplies)
+    val currentVoiceLiveActive by rememberUpdatedState(voiceLiveState.isActive)
+    val currentSpeechScopeKey by rememberUpdatedState(
+        "${dataScope?.inMemoryKey(localKey = activeSessionId ?: "none")}",
+    )
+    val currentActiveSessionId by rememberUpdatedState(activeSessionId)
+    LaunchedEffect(viewModel, speechController, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.autoSpeakEvents.collect { event ->
+                if (!currentAutoSpeak || currentVoiceLiveActive) return@collect
+                if (event.sessionId != null &&
+                    currentActiveSessionId != null &&
+                    event.sessionId != currentActiveSessionId
+                ) {
+                    return@collect
+                }
+                val spokenText = SpeechText.stripMarkdownForSpeech(event.content)
+                if (spokenText.isNotBlank()) {
+                    speechController.speak(
+                        SpeechRequest(
+                            scopeKey = currentSpeechScopeKey,
+                            messageId = event.messageId,
+                            text = spokenText,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+    LaunchedEffect(voiceLiveState.errorMessage) {
+        val err = voiceLiveState.errorMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(err)
+        viewModel.dismissLiveCallError()
+    }
+    val liveCallPermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestMultiplePermissions(),
+        ) { results ->
+            if (results[Manifest.permission.RECORD_AUDIO] == true) {
+                viewModel.startLiveCall()
+            }
+        }
+    val requestStartLiveCall: () -> Unit = {
+        val hasMic =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+        if (hasMic) {
+            viewModel.startLiveCall()
+        } else {
+            val perms =
+                buildList {
+                    add(Manifest.permission.RECORD_AUDIO)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        add(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            liveCallPermissionLauncher.launch(perms.toTypedArray())
+        }
+    }
+
     val dictationTarget = state.dictationTargetKey()
     val mediaLaunchers =
         rememberChatMediaLaunchers(
             dictationTarget = dictationTarget,
+            voiceInputMode = state.voiceInputMode,
             onDictation = { target, text ->
                 val latest = viewModel.uiState.value
                 if (latest.dictationTargetKey() == target && latest.composerScope == AuthManager.currentDataScope()) {
@@ -697,6 +779,7 @@ fun ChatScreen(
             state.secretPrompt == null &&
             !showContextSheet &&
             !showSubagentInspectionSheet &&
+            !showSessionControlSheet &&
             !showConnectionSwitcher &&
             !showMcpToggle &&
             state.btwState == null &&
@@ -765,7 +848,8 @@ fun ChatScreen(
                 state.pendingSends.isNotEmpty() || state.pendingPrefillText != null ||
                 state.pendingSharedText != null || state.composerTextToRestore != null || shareDestination != null,
         deferTileNavigation =
-            state.isLoading || mediaLaunchers.isListening || state.isTranscribingVoiceNote,
+            state.isLoading || mediaLaunchers.isListening || mediaLaunchers.isRecordingVoice ||
+                state.isTranscribingVoiceNote,
         onClearDraft = { inputState.replaceComposerDraft("") },
         onOpenAttention = { attentionJump = it },
     )
@@ -1066,9 +1150,17 @@ fun ChatScreen(
                     onMicHoldEnd = mediaLaunchers.onMicHoldEnd,
                     onMicHoldCancel = mediaLaunchers.onMicHoldCancel,
                     onMicLock = mediaLaunchers.onMicLock,
-                    isListening = mediaLaunchers.isListening || state.isTranscribingVoiceNote,
                     isRecordingVoice = mediaLaunchers.isRecordingVoice,
                     isVoiceNoteLocked = mediaLaunchers.isVoiceNoteLocked,
+                    isTranscribingVoiceNote = state.isTranscribingVoiceNote,
+                    showLiveCallButton =
+                        shouldShowLiveCallButton(
+                            isConnected = state.isConnected,
+                            status = voiceLiveStatus,
+                            isRecordingVoice = mediaLaunchers.isRecordingVoice,
+                            isTranscribingVoiceNote = state.isTranscribingVoiceNote,
+                        ) && !voiceLiveState.isActive,
+                    onLiveCallTap = requestStartLiveCall,
                     amplitudeProvider = mediaLaunchers.amplitudeProvider,
                     onStopGeneration = { viewModel.interruptSession() },
                     isAgentTyping = state.isAgentTyping,
@@ -1078,6 +1170,9 @@ fun ChatScreen(
                     sessionPreparationFailed = state.resumeError != null,
                     commandCatalog = state.commandCatalog,
                     slashUsageCounts = state.slashUsageCounts,
+                    promptHistory = state.promptHistory,
+                    promptSuggestion = state.promptSuggestion,
+                    onDismissPromptSuggestion = viewModel::dismissPromptSuggestion,
                     pendingAttachments = state.pendingAttachments,
                     onCameraTap = mediaLaunchers.onCameraTap,
                     onImageTap = mediaLaunchers.onImageTap,
@@ -1109,8 +1204,6 @@ fun ChatScreen(
                     isFastModeChanging = state.isFastModeChanging,
                     onToggleFastMode = { viewModel.toggleFastMode() },
                     homeBar = true,
-                    onVoiceCallTap = startVoiceCall,
-                    voiceCallActive = voiceCall.active,
                     askLabel = stringResource(R.string.home_ask_bot, agentName),
                 )
             }
@@ -1146,6 +1239,12 @@ fun ChatScreen(
                             showSubagentInspectionSheet = true
                             scrollController.resumeFollowing()
                         },
+                    )
+
+                    // Issue #1247: compact live strip for active session goal, loop, or heartbeat.
+                    SessionControlStrip(
+                        state = sessionControlState,
+                        onClick = { showSessionControlSheet = true },
                     )
 
                     credentialWarning?.let { warning ->
@@ -1478,12 +1577,14 @@ fun ChatScreen(
                     }
                 }
 
-                VoiceCallPill(
-                    state = voiceCall,
-                    onToggleMute = { GeminiLiveCallManager.setMuted(!voiceCall.muted) },
-                    onHangUp = GeminiLiveCallManager::hangUp,
-                    onDismiss = GeminiLiveCallManager::dismiss,
-                )
+                if (voiceLiveState.isActive && !voiceLiveState.isExpanded) {
+                    VoiceLiveFloatingPill(
+                        state = voiceLiveState,
+                        onExpand = { viewModel.setLiveCallExpanded(true) },
+                        onToggleMute = viewModel::toggleLiveCallMute,
+                        onHangUp = viewModel::endLiveCall,
+                    )
+                }
 
                 // Workspace: pickable until the first message, then a read-only badge (#1527).
                 LaunchedEffect(state.isConnected, state.hasConversation) {
@@ -1707,6 +1808,22 @@ fun ChatScreen(
                 )
             }
 
+            if (showSessionControlSheet) {
+                SessionControlSheet(
+                    state = sessionControlState,
+                    sessionBusy =
+                        streamingState.streamingMessage != null ||
+                            streamingState.isThinking ||
+                            streamingState.isReasoning ||
+                            state.isSending,
+                    onRefresh = { viewModel.hydrateSessionControl(background = false) },
+                    onAction = { action, args -> viewModel.runSessionControlAction(action, args) },
+                    onDismissError = viewModel::dismissSessionControlError,
+                    onDismissNotice = viewModel::dismissSessionControlNotice,
+                    onDismiss = { showSessionControlSheet = false },
+                )
+            }
+
             if (showSubagentInspectionSheet) {
                 SubagentInspectionSheet(
                     indicators = state.subagentIndicators,
@@ -1817,6 +1934,16 @@ fun ChatScreen(
                 onDismiss = {
                     showMcpToggle = false
                 },
+            )
+        }
+
+        if (voiceLiveState.isActive && voiceLiveState.isExpanded) {
+            VoiceLiveSheet(
+                state = voiceLiveState,
+                onCollapse = { viewModel.setLiveCallExpanded(false) },
+                onToggleMute = viewModel::toggleLiveCallMute,
+                onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
+                onHangUp = viewModel::endLiveCall,
             )
         }
     }

@@ -2,6 +2,7 @@ package com.m57.hermescontrol.data.ws
 
 import android.util.Log
 import com.m57.hermescontrol.data.model.parseMessageReactions
+import com.m57.hermescontrol.data.ws.contract.SessionControlParser
 import com.m57.hermescontrol.ui.chat.extractTodosFromMap
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -194,7 +195,13 @@ object EventParser {
                 WsEvent.ToolGenerating(name, sessionId, toolId)
             }
 
-            "subagent.spawn_requested", "subagent.start", "subagent.progress", "subagent.complete" -> {
+            "subagent.spawn_requested",
+            "subagent.start",
+            "subagent.progress",
+            "subagent.thinking",
+            "subagent.tool",
+            "subagent.complete",
+            -> {
                 WsEvent.SubagentEvent(eventType, payload, sessionId)
             }
 
@@ -347,6 +354,7 @@ object EventParser {
             "pairing.changed",
             "projects.changed",
             "pet.changed",
+            "model_catalog.changed",
             -> {
                 WsEvent.ChangeEvent(eventType, payload)
             }
@@ -400,6 +408,16 @@ object EventParser {
                 WsEvent.BtwComplete(taskId, question, text, sessionId)
             }
 
+            "prompt.suggestion" -> {
+                val text = (payload?.get("text") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+                val turnId = turnIdOf(payload?.get("turn_id"))
+                if (text == null || turnId == null) {
+                    WsEvent.Unknown(rawJson)
+                } else {
+                    WsEvent.PromptSuggestion(text = text, turnId = turnId, sessionId = sessionId)
+                }
+            }
+
             "session.updated" -> {
                 WsEvent.SessionUpdated(payload)
             }
@@ -428,6 +446,15 @@ object EventParser {
 
             "session.usage" -> {
                 WsEvent.SessionUsage(payload, sessionId)
+            }
+
+            "session.control.update" -> {
+                val snapshot = SessionControlParser.parseSnapshot(payload?.get("control"))
+                if (snapshot == null) {
+                    WsEvent.Unknown(rawJson)
+                } else {
+                    WsEvent.SessionControlUpdated(snapshot, sessionId)
+                }
             }
 
             "todo.updated" -> {

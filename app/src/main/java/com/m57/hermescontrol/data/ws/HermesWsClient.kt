@@ -12,7 +12,6 @@ import com.m57.hermescontrol.data.ws.contract.ClientHelloParams
 import com.m57.hermescontrol.data.ws.contract.PromptImageRef
 import com.m57.hermescontrol.data.ws.contract.RpcMethod
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
-import com.m57.hermescontrol.data.ws.contract.VoicePromptExtras
 import com.m57.hermescontrol.notification.DetachedReplyAdmissions
 import com.m57.hermescontrol.notification.ReplyAdmissionKey
 import com.m57.hermescontrol.profilelock.ProfileLock
@@ -603,7 +602,19 @@ object HermesWsClient {
         text: String,
         onSent: ((String) -> Unit)? = null,
         queued: Boolean = false,
-    ): String = transport.sendMessage(sessionId, text, onSent, queued)
+        surface: String? = null,
+        voiceContext: String? = null,
+        voiceTurn: Boolean? = null,
+    ): String =
+        transport.sendMessage(
+            sessionId,
+            text,
+            onSent,
+            queued,
+            surface = surface,
+            voiceContext = voiceContext,
+            voiceTurn = voiceTurn,
+        )
 
     fun sendMessage(
         sessionId: String,
@@ -611,17 +622,20 @@ object HermesWsClient {
         onSent: ((String) -> Unit)?,
         queued: Boolean,
         submissionId: String,
-    ): String = transport.sendMessage(sessionId, text, onSent, queued, submissionId = submissionId)
-
-    /** A turn from a live voice call (`surface: "voice-live"`); [submissionId] on the authority route. */
-    fun sendVoiceMessage(
-        sessionId: String,
-        text: String,
-        onSent: ((String) -> Unit)?,
-        queued: Boolean,
-        submissionId: String?,
-        voice: VoicePromptExtras,
-    ): String = transport.sendMessage(sessionId, text, onSent, queued, submissionId = submissionId, voice = voice)
+        surface: String? = null,
+        voiceContext: String? = null,
+        voiceTurn: Boolean? = null,
+    ): String =
+        transport.sendMessage(
+            sessionId,
+            text,
+            onSent,
+            queued,
+            submissionId = submissionId,
+            surface = surface,
+            voiceContext = voiceContext,
+            voiceTurn = voiceTurn,
+        )
 
     fun sendMessageWithImages(
         sessionId: String,

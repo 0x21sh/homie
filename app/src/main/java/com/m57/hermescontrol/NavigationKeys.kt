@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object SettingsScreen : NavKey
 
-@Serializable data object SkillsScreen : NavKey
+@Serializable data object CapabilitiesScreen : NavKey
 
 @Serializable data object CronJobsScreen : NavKey
 
@@ -24,6 +24,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object GatewayScreen : NavKey
 
 @Serializable data object HistoryScreen : NavKey
+
+@Serializable data object InboxScreen : NavKey
 
 @Serializable data object ProjectsScreen : NavKey
 
@@ -68,8 +70,6 @@ internal data class BotSettingsKey(
     val groupName: String,
 ) : NavKey
 
-@Serializable data object ToolsetsScreen : NavKey
-
 @Serializable data class ToolsetDetailKey(
     val name: String,
     val label: String? = null,
@@ -84,8 +84,6 @@ internal data class BotSettingsKey(
 
 @Serializable data object ConfigScreen : NavKey
 
-@Serializable data object ConnectorsScreen : NavKey
-
 @Serializable data object MemoryScreen : NavKey
 
 @Serializable data object WebhooksScreen : NavKey
@@ -97,8 +95,6 @@ internal data class BotSettingsKey(
 @Serializable data object PairingScreen : NavKey
 
 @Serializable data object LogsScreen : NavKey
-
-@Serializable data object PluginsScreen : NavKey
 
 @Serializable data object ChannelsScreen : NavKey
 
