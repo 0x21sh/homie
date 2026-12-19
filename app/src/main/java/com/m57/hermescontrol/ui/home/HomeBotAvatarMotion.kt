@@ -14,7 +14,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import android.provider.Settings
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -32,8 +34,20 @@ private const val IDLE_CYCLE_MS = 10_000
 
 @Composable
 internal fun rememberHomeBotAvatarMotion(): InfiniteTransition? {
+    val context = LocalContext.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    return if (lifecycleState == Lifecycle.State.RESUMED && LocalWindowInfo.current.isWindowFocused) {
+    val animationsEnabled =
+        remember(context, lifecycleState) {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) > 0f
+        }
+    return if (animationsEnabled &&
+        lifecycleState == Lifecycle.State.RESUMED &&
+        LocalWindowInfo.current.isWindowFocused
+    ) {
         rememberInfiniteTransition(label = "home bot avatars")
     } else {
         null
