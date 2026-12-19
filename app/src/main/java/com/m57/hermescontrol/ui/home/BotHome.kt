@@ -582,7 +582,10 @@ private fun BotRow(
                     layout(placeable.width, placeable.height - trim) { placeable.place(0, -trim / 2) }
                 }.clickable(onClick = onClick)
                 .semantics { workDescription?.let { stateDescription = it } }
-                .padding(horizontal = 16.dp, vertical = 3.5.dp),
+                // The avatar slot is 88dp but the visible circle only 52dp, so ~18dp of transparent edge
+                // already pads the left side. Drop the start padding so the visible gaps match the
+                // 16dp on the right (18dp left vs 16dp right: centred, a hair to the left).
+                .padding(start = 0.dp, end = 16.dp, top = 3.5.dp, bottom = 3.5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (photoPending) {
