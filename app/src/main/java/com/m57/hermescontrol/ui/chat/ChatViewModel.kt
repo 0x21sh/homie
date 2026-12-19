@@ -265,7 +265,7 @@ data class ChatUiState(
     val isMainTurnBusy: Boolean = false,
     val isSending: Boolean = false,
     val busySendMode: BusySendMode = BusySendMode.CORRECT,
-    val voiceInputMode: VoiceInputMode = VoiceInputMode.ON_DEVICE,
+    val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,
     val pendingSends: List<PendingSend> = emptyList(),
@@ -4595,6 +4595,10 @@ class ChatViewModel(
             _uiState.update { it.copy(errorMessage = VOICE_NOTE_OFFLINE_MESSAGE) }
             return
         }
+        if (_uiState.value.voiceInputMode == VoiceInputMode.VOICE_MESSAGE) {
+            sendVoiceMessage(file)
+            return
+        }
         val recordedSessionId = _uiState.value.currentSessionId
         val recordedRuntimeSessionId = runtimeSessionId
         // The recording also belongs to the connection/profile scope it was
@@ -4665,6 +4669,13 @@ class ChatViewModel(
         // pending), so the data scope is the ownership check that catches
         // that move (review, PR #1250).
         val scopeChanged = AuthManager.currentDataScope() != recordedDataScope
+        if (!sessionChanged && !scopeChanged && !AuthManager.isAutoSendDictationEnabled()) {
+            // Fork (homie): dictation lands in the composer for review, like the official app.
+            _uiState.update {
+                it.copy(pendingSharedText = it.pendingSharedText?.let { draft -> "$draft $transcript" } ?: transcript)
+            }
+            return
+        }
         if (sessionChanged || scopeChanged || !sendMessage(transcript)) {
             _uiState.update {
                 it.copy(
@@ -4672,6 +4683,20 @@ class ChatViewModel(
                     errorMessage = VOICE_NOTE_UNSENT_MESSAGE,
                 )
             }
+        }
+    }
+
+    /** Fork (homie): sends the recording as an audio attachment right away (voice message mode). */
+    private fun sendVoiceMessage(file: File) {
+        val attachment = runCatching { HomieVoiceMessage.stage(getApplication(), file) }.getOrNull()
+        if (attachment == null) {
+            file.delete()
+            _uiState.update { it.copy(errorMessage = VOICE_NOTE_FAILED_MESSAGE) }
+            return
+        }
+        addAttachments(listOf(attachment))
+        if (!sendMessage(HomieVoiceMessage.PROMPT)) {
+            _uiState.update { it.copy(errorMessage = VOICE_NOTE_UNSENT_MESSAGE) }
         }
     }
 

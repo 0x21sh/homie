@@ -9,4 +9,7 @@ enum class VoiceInputMode {
 
     /** Dictate via Android's on-device speech recognizer (`ACTION_RECOGNIZE_SPEECH`, e.g. Google or FUTO). */
     ON_DEVICE,
+
+    /** Fork (homie): record and send the audio right away as a voice message, without waiting for text. */
+    VOICE_MESSAGE,
 }

@@ -46,7 +46,7 @@ data class SettingsUiState(
     val isSaved: Boolean = false,
     val typingEffectEnabled: Boolean = false,
     val busySendMode: BusySendMode = BusySendMode.CORRECT,
-    val voiceInputMode: VoiceInputMode = VoiceInputMode.ON_DEVICE,
+    val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,
     val typingEffectDelayMs: Int = 30,

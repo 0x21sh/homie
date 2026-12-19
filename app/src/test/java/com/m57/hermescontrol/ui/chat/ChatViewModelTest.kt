@@ -205,6 +205,7 @@ class ChatViewModelTest {
         every { AuthManager.isModelProviderShown() } returns false
         every { AuthManager.isGroupConsecutiveTools() } returns false
         every { AuthManager.isCompactChatActivityEnabled() } returns false
+        every { AuthManager.isAutoSendDictationEnabled() } returns true
         every { AuthManager.isAutoReconnect() } returns false
         every { AuthManager.isRestoreLastSession() } returns false
         every { AuthManager.getLastOpenedSessionId() } returns null
