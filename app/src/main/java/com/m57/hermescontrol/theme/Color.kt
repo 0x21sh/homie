@@ -96,7 +96,7 @@ fun parseProjectColor(raw: String?): Color? {
 val GlyphWhite = Color(0xFFFFFFFF)
 
 // Bot shell: muted Slate Dark palette (aligned with DefaultScheme) to avoid harsh pure black/white contrast.
-val HomeCanvas = Color(0xFF0F1416)
+val HomeCanvas = Color(0xFF171C1E)
 val HomeChatCanvas = Color(0xFF171C1E)
 val HomeInk = Color(0xFFDEE3E5)
 val HomeMuted = Color(0xFFBEC8CA)
