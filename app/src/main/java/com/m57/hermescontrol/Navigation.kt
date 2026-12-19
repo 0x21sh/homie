@@ -488,7 +488,7 @@ fun MainNavigation(sessionId: String? = null) {
             }
         }
 
-        ShareBotPickerEffect(hasToken)
+        ShareBotPickerEffect(hasToken, homeShowsBots = currentScreen == BotHomeScreen)
         if (!BuildConfig.PLAY_DISTRIBUTION && ShareInbox.pending == null && ShareInbox.destination == null) {
             WhatsNewNotice.release?.let { release ->
                 WhatsNewDialog(

@@ -85,6 +85,7 @@ import com.m57.hermescontrol.theme.homeBot
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
+import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.DisableDrawerGestures
@@ -189,6 +190,9 @@ fun BotHome(
                         state.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) }
                     }
                 HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
+            }
+            if (ShareInbox.pending != null && ShareInbox.destination == null) {
+                ShareHomeBanner(onCancel = ShareInbox::discardPending)
             }
             if (searchQuery.isNotEmpty()) {
                 val searchScope = dataScope
@@ -693,6 +697,37 @@ private fun openBot(
             return@launch
         }
         openBotChat(owner, profile)
+        // Shared content waits for a bot: tapping one here is the pick, no dialog needed.
+        if (owner == AuthManager.currentDataScope()) ShareInbox.addressTo(owner)
+    }
+}
+
+/** Shown on the home screen while shared content waits for a bot; the bots below are the choices. */
+@Composable
+private fun ShareHomeBanner(onCancel: () -> Unit) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.share_choose_bot),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Text(
+                stringResource(R.string.share_open_as_draft),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        }
+        TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
     }
 }
 

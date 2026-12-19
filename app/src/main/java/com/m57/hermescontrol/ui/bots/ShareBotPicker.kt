@@ -43,7 +43,10 @@ import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 @Composable
-internal fun ShareBotPickerEffect(hasToken: Boolean) {
+internal fun ShareBotPickerEffect(
+    hasToken: Boolean,
+    homeShowsBots: Boolean = false,
+) {
     val scope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val destination = ShareInbox.destination
     LaunchedEffect(scope, destination) {
@@ -51,7 +54,8 @@ internal fun ShareBotPickerEffect(hasToken: Boolean) {
     }
 
     val owner = scope ?: return
-    if (hasToken && ShareInbox.pending != null && destination == null) {
+    // On the bot home the bots themselves are the choice (see BotHome), so no dialog on top.
+    if (hasToken && !homeShowsBots && ShareInbox.pending != null && destination == null) {
         ShareBotPicker(owner, onDismiss = ShareInbox::discardPending)
     }
 }
