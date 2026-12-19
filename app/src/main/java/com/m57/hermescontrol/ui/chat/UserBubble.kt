@@ -54,9 +54,9 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.theme.LocalBotBubbleColor
-import com.m57.hermescontrol.theme.LocalIsHomeChat
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.theme.LocalIsHomeChat
 import com.m57.hermescontrol.theme.UserMessageBubbleShape
 import com.m57.hermescontrol.theme.userBubbleColors
 import com.m57.hermescontrol.ui.chat.components.MessageTapMenu
