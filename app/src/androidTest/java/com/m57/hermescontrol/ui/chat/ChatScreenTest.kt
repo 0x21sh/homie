@@ -31,6 +31,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -82,6 +83,8 @@ class ChatScreenTest {
             ).asStateFlow()
         every { mockViewModel.connectionOperationState } returns
             MutableStateFlow(ConnectionOperationUiState()).asStateFlow()
+        every { mockViewModel.sessionControlState } returns
+            MutableStateFlow(SessionControlUiState()).asStateFlow()
         // ActionProgressDialog collects the controller's StateFlow — a relaxed
         // mock proxy would crash the cast inside collectAsStateWithLifecycle.
         // A real controller (never started here) stays invisible.
@@ -91,6 +94,7 @@ class ChatScreenTest {
         every { mockViewModel.petUnread } returns MutableStateFlow(false).asStateFlow()
         every { mockViewModel.voiceLiveStatus } returns MutableStateFlow<VoiceLiveStatusResponse?>(null).asStateFlow()
         every { mockViewModel.voiceLiveState } returns MutableStateFlow(VoiceLiveUiState()).asStateFlow()
+        every { mockViewModel.autoSpeakEvents } returns emptyFlow()
 
         composeTestRule.setContent {
             ChatScreen(
@@ -140,12 +144,15 @@ class ChatScreenTest {
             ).asStateFlow()
         every { mockViewModel.connectionOperationState } returns
             MutableStateFlow(ConnectionOperationUiState()).asStateFlow()
+        every { mockViewModel.sessionControlState } returns
+            MutableStateFlow(SessionControlUiState()).asStateFlow()
         every { mockViewModel.serverUpdate } returns
             HermesUpdateController(scope = CoroutineScope(Dispatchers.Main))
         every { mockViewModel.petState } returns MutableStateFlow(PetState.IDLE).asStateFlow()
         every { mockViewModel.petUnread } returns MutableStateFlow(false).asStateFlow()
         every { mockViewModel.voiceLiveStatus } returns MutableStateFlow<VoiceLiveStatusResponse?>(null).asStateFlow()
         every { mockViewModel.voiceLiveState } returns MutableStateFlow(VoiceLiveUiState()).asStateFlow()
+        every { mockViewModel.autoSpeakEvents } returns emptyFlow()
 
         composeTestRule.setContent {
             ChatScreen(
@@ -235,12 +242,15 @@ class ChatScreenTest {
             ).asStateFlow()
         every { mockViewModel.connectionOperationState } returns
             MutableStateFlow(ConnectionOperationUiState()).asStateFlow()
+        every { mockViewModel.sessionControlState } returns
+            MutableStateFlow(SessionControlUiState()).asStateFlow()
         every { mockViewModel.serverUpdate } returns
             HermesUpdateController(scope = CoroutineScope(Dispatchers.Main))
         every { mockViewModel.petState } returns MutableStateFlow(PetState.IDLE).asStateFlow()
         every { mockViewModel.petUnread } returns MutableStateFlow(false).asStateFlow()
         every { mockViewModel.voiceLiveStatus } returns MutableStateFlow<VoiceLiveStatusResponse?>(null).asStateFlow()
         every { mockViewModel.voiceLiveState } returns MutableStateFlow(VoiceLiveUiState()).asStateFlow()
+        every { mockViewModel.autoSpeakEvents } returns emptyFlow()
         every { mockViewModel.sendMessage(any()) } returns sendResult
         return mockViewModel
     }

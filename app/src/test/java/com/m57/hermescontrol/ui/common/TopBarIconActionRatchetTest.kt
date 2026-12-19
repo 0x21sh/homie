@@ -108,9 +108,9 @@ class TopBarIconActionRatchetTest {
                 "ui/sessions/SessionsScreen.kt",
                 "ui/chat/ChatScreen.kt",
                 "ui/logs/LogsScreen.kt",
+                "ui/capabilities/CapabilitiesScreen.kt",
                 "ui/skills/SkillsScreen.kt",
                 "ui/achievements/AchievementsScreen.kt",
-                "ui/bots/group/GroupChatScreen.kt",
             )
 
         /**
@@ -145,6 +145,7 @@ class TopBarIconActionRatchetTest {
                     "Chat composer, bubble, or viewer: separate card (#1651 phase 4)",
                 "ui/chat/components/ReplyErrorCard.kt" to
                     "Chat composer, bubble, or viewer: separate card (#1651 phase 4)",
+                // Fork (homie): local group chat stack kept, upstream #2099 removed it.
                 "ui/bots/group/components/GroupChatComposer.kt" to
                     "Chat composer, bubble, or viewer: separate card (#1651 phase 4)",
                 "ui/bots/group/components/GroupMessageCard.kt" to

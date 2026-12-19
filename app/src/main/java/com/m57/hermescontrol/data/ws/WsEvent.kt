@@ -2,6 +2,7 @@ package com.m57.hermescontrol.data.ws
 
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.ConnectionOperationSnapshot
+import com.m57.hermescontrol.data.ws.contract.SessionControlSnapshot
 import com.m57.hermescontrol.ui.chat.TodoItem
 
 /** Parsed WebSocket events emitted by [HermesWsClient]. */
@@ -160,8 +161,10 @@ sealed class WsEvent {
     /**
      * Subagent execution and delegation events.
      *
-     * Events: `subagent.spawn_requested`, `subagent.start`, `subagent.progress`, `subagent.complete`
-     * Payload includes goal, task_index, task_count, subagent_id, child_session_id, text, status, summary, duration_seconds.
+     * Events: `subagent.spawn_requested`, `subagent.start`, `subagent.progress`,
+     * `subagent.thinking`, `subagent.tool`, `subagent.complete`
+     * Payload includes goal, task_index, task_count, subagent_id, child_session_id,
+     * text, status, summary, duration_seconds, tool_name, tool_preview, tool_count.
      */
     data class SubagentEvent(
         val type: String,
@@ -226,6 +229,17 @@ sealed class WsEvent {
         val sessionId: String? = null,
     ) : WsEvent()
 
+    /**
+     * Composer prompt suggestion emitted after a finished turn while the session is idle.
+     * Accepting fills the composer draft and never auto-sends.
+     * Payload: { text: "...", turn_id: "..." }
+     */
+    data class PromptSuggestion(
+        val text: String,
+        val turnId: String,
+        val sessionId: String? = null,
+    ) : WsEvent()
+
     data class ConnectionRequest(
         val snapshot: ConnectionOperationSnapshot,
     ) : WsEvent()
@@ -284,6 +298,16 @@ sealed class WsEvent {
     data class TodoUpdated(
         val todos: List<TodoItem> = emptyList(),
         val revision: Int? = null,
+        val sessionId: String? = null,
+    ) : WsEvent()
+
+    /**
+     * Live session control snapshot push for active goals, loops, and heartbeats (#1247).
+     * Event: `session.control.update`
+     * Payload: `{ "control": SessionControlSnapshot }`
+     */
+    data class SessionControlUpdated(
+        val control: SessionControlSnapshot,
         val sessionId: String? = null,
     ) : WsEvent()
 

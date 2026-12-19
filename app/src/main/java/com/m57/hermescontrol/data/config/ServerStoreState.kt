@@ -2,6 +2,7 @@ package com.m57.hermescontrol.data.config
 
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.PinnedModel
+import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.CustomThemeOptions
@@ -30,6 +31,8 @@ data class ServerStoreState(
     val typingEffectEnabled: Boolean = true,
     val busySendMode: BusySendMode = BusySendMode.CORRECT,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.ON_DEVICE,
+    val ttsMode: TtsMode = TtsMode.GATEWAY,
+    val autoSpeakReplies: Boolean = false,
     val typingEffectDelayMs: Int = 30,
     // Comfort defaults: larger chat text, grouped tool calls, compact activity, dynamic colors.
     val chatFontScale: Float = 1.2f,

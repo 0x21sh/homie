@@ -120,7 +120,6 @@
 <string name="bots_edit_delete_confirm_title">هل تريد حذف %1$s؟</string>
 <string name="bots_edit_delete_confirm_msg">سيؤدي هذا إلى حذف الملف التعريفي للوكيل وإعداداته نهائياً.</string>
 <string name="screen_webhooks">خطافات الويب (Webhooks)</string>
-<string name="screen_gateway">البوابة</string>
 <string name="screen_toolsets">مجموعات الأدوات</string>
 <string name="screen_plugins">الإضافات</string>
 <string name="screen_config">الإعدادات</string>
@@ -175,6 +174,8 @@
 <string name="chat_input_placeholder_waiting">في انتظار الرد\u2026</string>
 <string name="chat_input_placeholder_queue">في قائمة الانتظار \u2014 سيتم الإرسال عند تفرغ الوكيل\u2026</string>
 <string name="chat_input_placeholder_type_message">اكتب رسالة\u2026</string>
+<string name="chat_prompt_suggestion_cd">اقتراح للرسالة: %1$s. انقر للتعبئة.</string>
+<string name="chat_prompt_suggestion_dismiss">إغلاق الاقتراح</string>
 <string name="chat_tool_execution_error">خطأ في التنفيذ: %1$s</string>
 <string name="chat_tool_exit_code">رمز الخروج: %1$d</string>
 <string name="chat_tool_output_omitted">تم حذف %1$d حرف من مخرجات العملية</string>
@@ -500,7 +501,6 @@
 <string name="skills_status_enabled">مفعَّلة</string>
 <string name="skills_status_disabled">معطَّلة</string>
 <string name="skills_category_all">الكل</string>
-<string name="skills_screen_title">المهارات</string>
 <string name="skills_search_placeholder">البحث في المهارات\u2026</string>
 <string name="skills_edit_title">تعديل: %1$s</string>
 <string name="skills_preview_title">معاينة: %1$s</string>
@@ -1053,14 +1053,6 @@
 <string name="mcp_servers_oauth_dialog_error">خطأ: %1$s</string>
 <string name="mcp_servers_oauth_dialog_desc">تم فتح صفحة المصادقة في متصفحك. أكمل تسجيل الدخول، ثم عُد إلى هنا.</string>
 <string name="mcp_servers_oauth_dialog_open_browser">فتح المتصفح</string>
-<string name="gateway_status_running">البوابة تعمل</string>
-<string name="gateway_status_stopped">البوابة متوقفة</string>
-<string name="gateway_label_version">الإصدار: %1$s</string>
-<string name="gateway_sec_controls">عناصر التحكم</string>
-<string name="gateway_action_start">بدء</string>
-<string name="gateway_action_stop">إيقاف</string>
-<string name="gateway_action_restart">إعادة التشغيل</string>
-<string name="gateway_sec_active_platforms">المنصات النشطة</string>
 <string name="pressure_banner_disk_critical">قرص الوكيل ممتلئ تقريباً — قد يتعذر حفظ الرسائل والذكريات والإعدادات الجديدة</string>
 <string name="pressure_banner_disk_elevated">قرص الوكيل يوشك على الامتلاء — يُرجى مسح الجلسات القديمة أو زيادة سعة التخزين</string>
 <string name="pressure_banner_disk_free_suffix"> · %1$d ميغابايت متوفرة</string>

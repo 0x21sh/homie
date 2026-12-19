@@ -106,6 +106,7 @@
 
     <!-- Screen Names -->
     <string name="screen_chat">Chat</string>
+    <string name="screen_capabilities">Capabilities</string>
     <string name="screen_skills">Skills</string>
     <string name="bot_settings_profile">Profile</string>
     <string name="group_list_title">Group chats</string>
@@ -168,7 +169,6 @@
     <string name="bots_edit_delete_confirm_title">Delete %1$s?</string>
     <string name="bots_edit_delete_confirm_msg">This will permanently delete the agent profile and its configuration.</string>
     <string name="screen_webhooks">Webhooks</string>
-    <string name="screen_gateway">Gateway</string>
     <string name="screen_toolsets">Toolsets</string>
     <string name="screen_plugins">Plugins</string>
     <string name="screen_config">Config</string>
@@ -217,6 +217,7 @@
     <string name="screen_kanban">Kanban</string>
     <string name="screen_achievements">Achievements</string>
     <string name="screen_history">History</string>
+    <string name="screen_inbox">Inbox</string>
     <string name="screen_projects">Projects</string>
     <string name="projects_action_new">New project</string>
     <string name="projects_action_create">Create</string>
@@ -354,6 +355,8 @@
     <string name="chat_input_placeholder_waiting">Waiting for response\u2026</string>
     <string name="chat_input_placeholder_queue">Queued \u2014 sends when agent is free\u2026</string>
     <string name="chat_input_placeholder_type_message">Type a message\u2026</string>
+    <string name="chat_prompt_suggestion_cd">Suggested prompt: %1$s. Tap to fill.</string>
+    <string name="chat_prompt_suggestion_dismiss">Dismiss suggestion</string>
     <string name="chat_busy_mode_title">While the agent is working</string>
     <string name="chat_busy_mode_desc">Choose how a new message reaches the current chat. Idle messages send normally.</string>
     <string name="chat_busy_correct">Correct current turn</string>
@@ -365,6 +368,13 @@
     <string name="settings_voice_input_on_device">On-device</string>
     <string name="settings_voice_input_desc_gateway">Records a voice note and transcribes it through your Hermes gateway.</string>
     <string name="settings_voice_input_desc_on_device">Uses your device\'s speech recognizer (e.g. Google or FUTO) without server-side STT.</string>
+    <string name="settings_tts_mode_title">Text-to-speech</string>
+    <string name="settings_tts_mode_gateway">Gateway</string>
+    <string name="settings_tts_mode_on_device">On-device</string>
+    <string name="settings_tts_mode_desc_gateway">Sends replies to your Hermes gateway for TTS synthesis and audio playback.</string>
+    <string name="settings_tts_mode_desc_on_device">Uses your device\'s system text-to-speech engine (e.g. Marmalade TTS) for instant local playback.</string>
+    <string name="settings_auto_speak_title">Auto-read replies</string>
+    <string name="settings_auto_speak_desc">Automatically start speaking when a new reply finishes.</string>
     <string name="chat_busy_interrupt_warning">Hard interrupt can stop child agents. Queue and guide let current work continue.</string>
     <string name="chat_pending_sends">Pending messages</string>
     <string name="chat_pending_sheet_hint">Waiting on this device. Send one now or dismiss it.</string>
@@ -405,6 +415,7 @@
     <string name="content_desc_stop_speaking">Stop speaking</string>
     <string name="tts_preparing">Generating audio</string>
     <string name="tts_error_synthesis">Could not synthesize the message audio</string>
+    <string name="tts_error_on_device_unavailable">On-device text-to-speech is not available</string>
     <string name="content_desc_edit">Edit</string>
     <string name="chat_msg_tokens">%1$s tok</string>
     <string name="chat_msg_tps">%1$s t/s</string>
@@ -778,7 +789,6 @@
     <string name="skills_status_enabled">Enabled</string>
     <string name="skills_status_disabled">Disabled</string>
     <string name="skills_category_all">All</string>
-    <string name="skills_screen_title">Skills</string>
     <string name="skills_search_placeholder">Search skills\u2026</string>
     <string name="skills_edit_title">Edit: %1$s</string>
     <string name="skills_preview_title">Preview: %1$s</string>
@@ -1454,15 +1464,6 @@
     <string name="mcp_servers_oauth_dialog_open_browser">Open browser</string>
 
      <!-- Gateway Screen -->
-    <string name="gateway_status_running">GATEWAY RUNNING</string>
-    <string name="gateway_status_stopped">GATEWAY STOPPED</string>
-    <string name="gateway_label_version">Version: %1$s</string>
-    <string name="gateway_sec_controls">Controls</string>
-    <string name="gateway_action_start">Start</string>
-    <string name="gateway_action_stop">Stop</string>
-    <string name="gateway_action_restart">Restart</string>
-    <string name="gateway_sec_active_platforms">Active Platforms</string>
-
     <!-- Host pressure banner (issue #903) -->
     <string name="pressure_banner_disk_critical">Agent\'s disk is almost full — new messages, memories, and settings may fail to save</string>
     <string name="pressure_banner_disk_elevated">Agent\'s disk is filling up — consider clearing old sessions or expanding storage</string>
@@ -1579,6 +1580,39 @@
     <string name="cron_inbox_minutes_ago">%1$dm ago</string>
     <string name="cron_inbox_hours_ago">%1$dh ago</string>
     <string name="cron_inbox_days_ago">%1$dd ago</string>
+
+    <!-- Unified Inbox & Global Agents Screen -->
+    <string name="inbox_tab_inbox">Inbox</string>
+    <string name="inbox_tab_agents">Agents</string>
+    <string name="inbox_action_dismiss">Dismiss</string>
+    <string name="inbox_filter_all">All</string>
+    <string name="inbox_filter_action">Needs action</string>
+    <string name="inbox_filter_cron">Cron</string>
+    <string name="inbox_filter_finished">Finished</string>
+    <string name="inbox_section_needs_action">Needs action (%1$d)</string>
+    <string name="inbox_section_finished">Finished runs (%1$d)</string>
+    <string name="inbox_section_cron">Cron inbox (%1$d)</string>
+    <string name="inbox_empty_title">All caught up</string>
+    <string name="inbox_empty_desc">Approvals, input requests, finished runs, and cron inbox deliveries will appear here.</string>
+    <string name="inbox_load_failed">Failed to load inbox</string>
+    <string name="inbox_status_waiting">Waiting</string>
+    <string name="inbox_status_finished">Finished</string>
+    <string name="inbox_status_failed">Failed</string>
+    <string name="inbox_agents_section_sessions">Active sessions (%1$d)</string>
+    <string name="inbox_agents_section_processes">Background processes (%1$d)</string>
+    <plurals name="inbox_agents_subagent_count">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="other">%1$d subagents</item>
+    </plurals>
+    <plurals name="inbox_agents_process_count">
+        <item quantity="one">%1$d process</item>
+        <item quantity="other">%1$d processes</item>
+    </plurals>
+    <string name="inbox_agents_unknown_command">Background process</string>
+    <string name="inbox_agents_empty_title">No active agents</string>
+    <string name="inbox_agents_empty_desc">Running agent sessions, subagents, and background processes will appear here.</string>
+    <string name="inbox_agents_unsupported_desc">This gateway does not expose the global background process list.</string>
+    <string name="inbox_agents_load_failed">Failed to load agents</string>
 
     <!-- Achievements Screen -->
     <string name="achievements_empty_title">No achievements yet</string>
@@ -2041,6 +2075,8 @@
     <string name="subagent_transcript_empty">No transcript output available.</string>
     <string name="subagent_transcript_retry">Retry</string>
     <string name="subagent_transcript_truncated">Rolling 16KB tail (older output truncated)</string>
+    <string name="subagent_thinking_header">Thinking (%1$d)</string>
+    <string name="subagent_tools_more">+%1$d more</string>
     <string name="system_auth_required">Auth required</string>
     <string name="system_checkpoint_prune">Checkpoint prune</string>
     <string name="system_config_migrate">Config migrate</string>
@@ -2938,4 +2974,45 @@
     <string name="voice_live_mute">Mute microphone</string>
     <string name="voice_live_unmute">Unmute microphone</string>
     <string name="voice_live_hang_up">Hang up</string>
+    <string name="session_control_sheet_title">Session control</string>
+    <string name="session_control_refresh">Refresh session control</string>
+    <string name="session_control_dismiss">Dismiss</string>
+    <string name="session_control_empty">No active goal, loop, or heartbeat in this session.</string>
+    <string name="session_control_more_badge">+%1$d</string>
+    <string name="session_control_goal_label">Goal</string>
+    <string name="session_control_loop_label">Loop</string>
+    <string name="session_control_heartbeat_label">Heartbeat</string>
+    <string name="session_control_turns_ratio">%1$d/%2$d turns</string>
+    <string name="session_control_turns_count">%1$d turns</string>
+    <string name="session_control_ticks_ratio">%1$d/%2$d ticks</string>
+    <string name="session_control_ticks_count">%1$d ticks</string>
+    <string name="session_control_fires_count">%1$d fires</string>
+    <string name="session_control_interval_seconds">Every %1$ds</string>
+    <string name="session_control_interval_minutes">Every %1$dm</string>
+    <string name="session_control_interval_hours">Every %1$dh</string>
+    <string name="session_control_deferred_by_goal">Deferred while goal is active</string>
+    <string name="session_control_awaiting_response">Awaiting response</string>
+    <string name="session_control_wait_barrier_until">Waiting until %1$s</string>
+    <string name="session_control_wait_barrier_target">Waiting on %1$s %2$s</string>
+    <string name="session_control_action_pause">Pause</string>
+    <string name="session_control_action_resume">Resume</string>
+    <string name="session_control_action_stop">Stop</string>
+    <string name="session_control_action_clear">Clear</string>
+    <string name="session_control_action_confirm_clear">Confirm clear</string>
+    <string name="session_control_action_unwait">Unwait</string>
+    <string name="session_control_subgoals_header">Subgoals (%1$d)</string>
+    <string name="session_control_subgoal_placeholder">Add subgoal criterion…</string>
+    <string name="session_control_subgoal_add">Add</string>
+    <string name="session_control_subgoal_remove">Remove subgoal</string>
+    <string name="session_control_subgoals_clear">Clear all</string>
+    <string name="session_control_gates_header">Verification gates (%1$d)</string>
+    <string name="session_control_gate_attempts">%1$d/%2$d tries</string>
+    <string name="session_control_gate_exit">exit %1$d</string>
+    <string name="session_control_contract_header">Contract</string>
+    <string name="session_control_contract_outcome">Outcome</string>
+    <string name="session_control_contract_verification">Verification</string>
+    <string name="session_control_contract_constraints">Constraints</string>
+    <string name="session_control_contract_boundaries">Boundaries</string>
+    <string name="session_control_contract_stop_when">Stop when</string>
+    <string name="session_control_busy_clear_hint">Wait for the current turn to finish before clearing the goal.</string>
 </resources>

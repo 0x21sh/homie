@@ -24,6 +24,7 @@ import com.m57.hermescontrol.data.model.SessionCompressResponse
 import com.m57.hermescontrol.data.model.SessionMessagesResponse
 import com.m57.hermescontrol.data.model.SessionTimelineEntry
 import com.m57.hermescontrol.data.model.Toolset
+import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.UsageSnapshotResponse
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.data.model.VoiceLiveHistoryContent
@@ -92,6 +93,7 @@ import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.SessionBranchParams
 import com.m57.hermescontrol.data.ws.contract.SessionBranchWholeParams
 import com.m57.hermescontrol.data.ws.contract.SessionCompressParams
+import com.m57.hermescontrol.data.ws.contract.SessionControlArgs
 import com.m57.hermescontrol.data.ws.contract.SessionCorrectionParams
 import com.m57.hermescontrol.data.ws.contract.SessionCreateParams
 import com.m57.hermescontrol.data.ws.contract.SessionIdParams
@@ -139,9 +141,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
@@ -240,6 +245,12 @@ private sealed interface PrepareAttachmentResult {
     ) : PrepareAttachmentResult
 }
 
+data class AutoSpeakEvent(
+    val sessionId: String?,
+    val messageId: String,
+    val content: String,
+)
+
 data class ChatUiState(
     val messages: List<ChatMessage> = emptyList(),
     val currentSessionId: String? = null,
@@ -255,6 +266,8 @@ data class ChatUiState(
     val isSending: Boolean = false,
     val busySendMode: BusySendMode = BusySendMode.CORRECT,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.ON_DEVICE,
+    val ttsMode: TtsMode = TtsMode.GATEWAY,
+    val autoSpeakReplies: Boolean = false,
     val pendingSends: List<PendingSend> = emptyList(),
     /** The owner's shared queue is held after a Stop; a Resume or a new prompt releases it. */
     val queueHeld: Boolean = false,
@@ -423,6 +436,8 @@ data class ChatUiState(
     val pendingPrefillText: String? = null,
     /** Shared-in text (#1601), appended to the live draft by the screen; never replaces it. */
     val pendingSharedText: String? = null,
+    /** Tap-to-fill composer prompt suggestion for the latest finished turn. */
+    val promptSuggestion: String? = null,
 ) {
     /** Convenience — derived from [connectionStatus]. */
     val isConnected: Boolean get() = connectionStatus == ConnectionStatus.CONNECTED
@@ -667,6 +682,9 @@ class ChatViewModel(
     val voiceLiveStatus: StateFlow<VoiceLiveStatusResponse?> = voiceLiveDelegate.status
     val voiceLiveState: StateFlow<VoiceLiveUiState> = voiceLiveDelegate.uiState
 
+    private val _autoSpeakEvents = MutableSharedFlow<AutoSpeakEvent>(extraBufferCapacity = 4)
+    val autoSpeakEvents: Flow<AutoSpeakEvent> = _autoSpeakEvents.asSharedFlow()
+
     fun refreshVoiceLiveStatus() = voiceLiveDelegate.refreshStatus()
 
     fun startLiveCall(engineOverride: VoiceLiveMode? = null) = voiceLiveDelegate.startCall(engineOverride)
@@ -870,6 +888,8 @@ class ChatViewModel(
             }
         }
 
+    private var activeMainTurnId: String? = null
+    private var lastCompletedMainTurnId: String? = null
     private var lastMainCompletionAt = 0L
     private var lastSubmissionKey: String? = null
     private var lastSubmissionAt = 0L
@@ -1292,6 +1312,15 @@ class ChatViewModel(
             runtimeSessionId = { runtimeSessionId },
         )
 
+    private val sessionControlDelegate =
+        ChatSessionControlDelegate(
+            scope = viewModelScope,
+            ioDispatcher = ioDispatcher,
+            runtimeSessionId = { runtimeSessionId },
+        )
+
+    val sessionControlState: StateFlow<SessionControlUiState> = sessionControlDelegate.state
+
     private val streamingController =
         ChatStreamingController(
             scope = viewModelScope,
@@ -1431,6 +1460,7 @@ class ChatViewModel(
                         }
                     _uiState.update { it.copy(isLoading = false) }
                     subagentsDelegate.closeSubagentTranscript()
+                    sessionControlDelegate.reset()
                     // The runtime session id is only valid while the socket
                     // owns it — a dropped connection may mean the gateway
                     // closed/pruned the session (or restarted, wiping the
@@ -1724,6 +1754,9 @@ class ChatViewModel(
         } else if (event is WsEvent.ConnectionUpdate) {
             if (!isCurrentSession(event.snapshot.sessionId)) return
             connectionOperationDelegate.acceptUpdate(event.snapshot)
+        } else if (event is WsEvent.SessionControlUpdated) {
+            if (!isCurrentSession(event.sessionId)) return
+            sessionControlDelegate.applyUpdate(event.control)
         }
 
         // The interrupted partial is already sealed. Discard trailing deltas before
@@ -1856,17 +1889,26 @@ class ChatViewModel(
             }
 
             is WsEvent.MessageToken -> {
-                if (isCurrentSession(event.sessionId)) mainTurnBusy = true
+                if (isCurrentSession(event.sessionId)) {
+                    mainTurnBusy = true
+                    dismissPromptSuggestion()
+                }
                 streamingController.handleMessageToken(effectiveEvent as WsEvent.MessageToken)
             }
 
             is WsEvent.ThinkingDelta -> {
-                if (isCurrentSession(event.sessionId)) mainTurnBusy = true
+                if (isCurrentSession(event.sessionId)) {
+                    mainTurnBusy = true
+                    dismissPromptSuggestion()
+                }
                 streamingController.handleThinkingDelta(event)
             }
 
             is WsEvent.ReasoningDelta -> {
-                if (isCurrentSession(event.sessionId)) mainTurnBusy = true
+                if (isCurrentSession(event.sessionId)) {
+                    mainTurnBusy = true
+                    dismissPromptSuggestion()
+                }
                 streamingController.handleReasoningDelta(event)
             }
 
@@ -1875,6 +1917,8 @@ class ChatViewModel(
                     if (replyPaused) continueReplyPause()
                     mainTurnEpoch++
                     mainTurnBusy = true
+                    activeMainTurnId = event.turnId
+                    dismissPromptSuggestion()
                     activeTurnModelGeneration = modelGeneration
                     // The server accepted a prompt for this session — its DB row
                     // now exists (created lazily at prompt.submit), so a reconnect
@@ -1893,13 +1937,18 @@ class ChatViewModel(
                     }
                     mainTurnBusy = false
                     lastMainCompletionAt = System.currentTimeMillis()
+                    val completedTurnId =
+                        (event.rawPayload?.get("turn_id") as? String)?.takeIf { it.isNotEmpty() }
+                    lastCompletedMainTurnId = completedTurnId ?: activeMainTurnId
+                    activeMainTurnId = null
                     event.sessionId?.let { sid ->
-                        (event.rawPayload?.get("turn_id") as? String)?.let { tid ->
+                        completedTurnId?.let { tid ->
                             streamSegmentGate.markTurnCompleted(sid, tid)
                         }
                     }
                     retireReceiptForPersistedTurn(parsePersistedTurn(event.rawPayload))
                     refreshSendReceipts()
+                    sessionControlDelegate.refreshAfterTurn(event.sessionId ?: runtimeSessionId)
                     // Buffers cleared before reduce; ViewModel resets them after
                     streamingController.resetStreaming()
                 }
@@ -1909,14 +1958,31 @@ class ChatViewModel(
                 if (isCurrentSession(event.sessionId)) {
                     mainTurnBusy = false
                     lastMainCompletionAt = System.currentTimeMillis()
+                    if (activeMainTurnId != null) {
+                        lastCompletedMainTurnId = activeMainTurnId
+                        activeMainTurnId = null
+                    }
                     refreshSendReceipts()
                     streamingController.resetStreaming()
+                }
+            }
+
+            is WsEvent.PromptSuggestion -> {
+                if (
+                    isCurrentSession(event.sessionId) &&
+                    !mainTurnBusy &&
+                    lastCompletedMainTurnId != null &&
+                    event.turnId == lastCompletedMainTurnId &&
+                    event.text.isNotBlank()
+                ) {
+                    _uiState.update { it.copy(promptSuggestion = event.text) }
                 }
             }
 
             is WsEvent.MessageInterim -> {
                 if (isCurrentSession(event.sessionId)) {
                     mainTurnBusy = true
+                    dismissPromptSuggestion()
                     streamingController.clearStreamingBuffers()
                 }
             }
@@ -1924,6 +1990,7 @@ class ChatViewModel(
             is WsEvent.ToolStart -> {
                 if (isCurrentSession(event.sessionId)) {
                     mainTurnBusy = true
+                    dismissPromptSuggestion()
                     // Issue #771: the reducer keeps the streaming message (and its
                     // reasoning) alive across the tool call so the finalized answer
                     // retains the thinking card. Only the token buffers are cleared
@@ -2331,6 +2398,18 @@ class ChatViewModel(
 
                 is ReducerEffect.DeleteLocalMessage -> {
                     viewModelScope.launch(ioDispatcher) { repo.deleteMessage(effect.messageId) }
+                }
+
+                is ReducerEffect.AutoSpeakReply -> {
+                    if (_uiState.value.autoSpeakReplies && !voiceLiveState.value.isActive) {
+                        _autoSpeakEvents.tryEmit(
+                            AutoSpeakEvent(
+                                sessionId = _uiState.value.currentSessionId,
+                                messageId = effect.messageId,
+                                content = effect.content,
+                            ),
+                        )
+                    }
                 }
             }
         }
@@ -2980,6 +3059,7 @@ class ChatViewModel(
                 finishResumeWhenHydrated(generation)
                 publishPendingSends()
                 subagentsDelegate.hydrateSubagents(runtimeSessionId ?: sessionId)
+                sessionControlDelegate.hydrate(runtimeSessionId ?: sessionId, background = true)
                 // Reconnect replay: resume payload can carry `pending_approval`
                 // (server `_session_info_payload`); surface it, then ask for
                 // the full queue in case more are parked.
@@ -4290,12 +4370,19 @@ class ChatViewModel(
      * 6. For each file → await `file.attach` (requires session_id), collect @file: refs
      * 7. Send `prompt.submit` with text + @file: refs and any authority image refs
      */
+    fun dismissPromptSuggestion() {
+        if (_uiState.value.promptSuggestion != null) {
+            _uiState.update { it.copy(promptSuggestion = null) }
+        }
+    }
+
     fun sendMessage(
         text: String,
         modeOverride: BusySendMode? = null,
     ): Boolean {
         if (!canSubmitMessage()) return false
         if (text.isBlank() && _uiState.value.pendingAttachments.isEmpty()) return false
+        dismissPromptSuggestion()
 
         val trimmed = text.trim()
         if (trimmed.startsWith("/", ignoreCase = true)) {
@@ -6879,6 +6966,25 @@ class ChatViewModel(
         subagentsDelegate.hydrateSubagents(sessionId ?: runtimeSessionId)
     }
 
+    fun hydrateSessionControl(background: Boolean = false) {
+        sessionControlDelegate.hydrate(runtimeSessionId, background = background)
+    }
+
+    fun runSessionControlAction(
+        action: String,
+        args: SessionControlArgs? = null,
+    ) {
+        sessionControlDelegate.runAction(action, args)
+    }
+
+    fun dismissSessionControlError() {
+        sessionControlDelegate.dismissError()
+    }
+
+    fun dismissSessionControlNotice() {
+        sessionControlDelegate.dismissNotice()
+    }
+
     fun refreshBackgroundProcesses() {
         processesDelegate.refresh()
     }
@@ -7239,6 +7345,8 @@ class ChatViewModel(
                 typingEffectEnabled = AuthManager.isTypingEffectEnabled(),
                 busySendMode = AuthManager.getBusySendMode(),
                 voiceInputMode = AuthManager.getVoiceInputMode(),
+                ttsMode = AuthManager.getTtsMode(),
+                autoSpeakReplies = AuthManager.isAutoSpeakRepliesEnabled(),
                 typingEffectDelayMs = AuthManager.getTypingEffectDelayMs(),
                 messageStatsEnabled = AuthManager.isMessageStatsEnabled(),
                 showUserMessageTokens = AuthManager.isUserMessageTokensEnabled(),
@@ -8308,7 +8416,10 @@ class ChatViewModel(
         queueDrainJob = null
         connectionOperationDelegate.reset()
         subagentsDelegate.closeSubagentTranscript()
+        sessionControlDelegate.reset()
         mainTurnBusy = false
+        activeMainTurnId = null
+        lastCompletedMainTurnId = null
         lastMainCompletionAt = 0L
         cancelResumeRetry()
         contextUsageJob?.cancel()
@@ -8410,6 +8521,7 @@ class ChatViewModel(
                 resumeError = null,
                 isResumeRetrying = false,
                 pendingPrefillText = null,
+                promptSuggestion = null,
                 stagedProject = null,
                 sessionProjectId = null,
                 isMovingProject = false,
@@ -9855,6 +9967,7 @@ class ChatViewModel(
         super.onCleared()
         voiceLiveDelegate.endCall("viewmodel_cleared")
         subagentsDelegate.closeSubagentTranscript()
+        sessionControlDelegate.reset()
         // PERF-16: Don't disconnect the global HermesWsClient singleton when
         // leaving the Chat screen — it's used by background notification reply.
     }
