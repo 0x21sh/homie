@@ -539,6 +539,7 @@ class AndroidWebRtcPeerBridge(
 ) : WebRtcPeerBridge {
     private val appContext = context.applicationContext
     private var factory: PeerConnectionFactory? = null
+    private var audioDeviceModule: JavaAudioDeviceModule? = null
     private var audioSource: AudioSource? = null
     private var audioTrack: AudioTrack? = null
     private var peerConnection: PeerConnection? = null
@@ -568,7 +569,7 @@ class AndroidWebRtcPeerBridge(
                 .builder()
                 .setAudioDeviceModule(audioDeviceModule)
                 .createPeerConnectionFactory()
-        audioDeviceModule.release()
+        this.audioDeviceModule = audioDeviceModule
         factory = pcFactory
 
         val rtcConfig =
@@ -696,6 +697,8 @@ class AndroidWebRtcPeerBridge(
         audioSource = null
         runCatching { factory?.dispose() }
         factory = null
+        runCatching { audioDeviceModule?.release() }
+        audioDeviceModule = null
     }
 
     private suspend fun createOfferAsync(pc: PeerConnection): SessionDescription {
