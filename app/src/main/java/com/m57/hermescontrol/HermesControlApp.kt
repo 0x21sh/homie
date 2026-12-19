@@ -9,6 +9,7 @@ import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
+import com.m57.hermescontrol.data.local.AgentBubbleStyle
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.BotAvatarDiskCache
@@ -67,6 +68,7 @@ class HermesControlApp :
             }
         }
         AgentDisplayName.init(this)
+        AgentBubbleStyle.init(this)
         ComposerDraftStore.get(this)
         LauncherShortcuts.initialize(this, appScope)
         AnalyticsWidgetLifecycle.initialize(this, appScope)

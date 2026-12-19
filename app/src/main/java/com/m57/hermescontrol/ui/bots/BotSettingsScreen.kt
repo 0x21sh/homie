@@ -128,6 +128,7 @@ internal fun BotSettingsDestination(destination: BotSettingsKey) {
                     mobileIcon = bot?.let { bots.iconFor(it.name) },
                     onOpenPage = openPage,
                     onEdit = bot?.let { { showEditor = true } },
+                    extraContent = { BotChatStyleCard(scope.connectionProfileId, scope.activeProfileId) },
                 )
             }
             if (showEditor && bot != null) {
@@ -235,6 +236,7 @@ private fun BotSettingsOverview(
     mobileIcon: BotIcon?,
     onOpenPage: (BotSettingsPage) -> Unit,
     onEdit: (() -> Unit)? = null,
+    extraContent: @Composable () -> Unit = {},
 ) {
     val spacing = LocalSpacing.current
     Column(
@@ -282,6 +284,8 @@ private fun BotSettingsOverview(
                 ),
             onOpenPage = onOpenPage,
         )
+
+        extraContent()
     }
 }
 
