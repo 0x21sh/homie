@@ -80,12 +80,12 @@ import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
+import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.HomeInboxUnread
 import com.m57.hermescontrol.theme.homeBot
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
-import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.DisableDrawerGestures
