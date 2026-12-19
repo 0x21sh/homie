@@ -65,6 +65,7 @@ import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.theme.homeBot
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -87,6 +88,14 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 @Composable
 internal fun BotSettingsDestination(destination: BotSettingsKey) {
+    // Bot settings are part of the bot shell, so they use the same Slate palette as home and chat.
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme.homeBot()) {
+        BotSettingsContent(destination)
+    }
+}
+
+@Composable
+private fun BotSettingsContent(destination: BotSettingsKey) {
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val lock by ProfileLock.state.collectAsStateWithLifecycle()
     val scope = dataScope

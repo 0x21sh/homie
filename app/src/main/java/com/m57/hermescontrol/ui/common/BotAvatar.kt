@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,6 +57,9 @@ import com.m57.hermescontrol.theme.StatusGreen
 import com.m57.hermescontrol.theme.parseHexColor
 import com.m57.hermescontrol.ui.pet.create.decodeDataUriBitmap
 
+/** Share of a pack icon's canvas that holds visible artwork; the rest is transparent margin. */
+private const val PACK_ICON_VISIBLE_FRACTION = 0.6f
+
 /**
  * Reusable Material3 avatar component for Bot Mode agents.
  *
@@ -76,6 +80,7 @@ fun BotAvatar(
     eyeClosure: (() -> Float)? = null,
     animateImage: Boolean = true,
     packIconSize: Dp = size,
+    trimPackIconPadding: Boolean = false,
     contentDescription: String? = name,
 ) {
     val fallbackColor = MaterialTheme.colorScheme.primaryContainer
@@ -89,8 +94,13 @@ fun BotAvatar(
     val imageUrl = avatar?.image_url?.takeIf { it.isNotBlank() }
     var imageFailed by remember(imageUrl) { mutableStateOf(false) }
     val showImage = imageUrl != null && !imageFailed
-    val displaySize = if (mobileIcon != null && !showImage) packIconSize else size
-    val shape = remember(avatar?.shape, displaySize) { resolveAvatarShape(avatar?.shape, displaySize) }
+    val showPackIcon = mobileIcon != null && !showImage
+    // Trimmed pack icons keep the footprint of [size] and let their transparent margin overflow it,
+    // so callers can lay them out like photos instead of compensating with offsets.
+    val trimPack = showPackIcon && trimPackIconPadding
+    val displaySize = if (showPackIcon && !trimPack) packIconSize else size
+    val iconDrawSize = if (trimPack) size / PACK_ICON_VISIBLE_FRACTION else displaySize
+    val shape = remember(avatar?.shape, iconDrawSize) { resolveAvatarShape(avatar?.shape, iconDrawSize) }
 
     Box(
         modifier =
@@ -102,8 +112,8 @@ fun BotAvatar(
         if (mobileIcon != null && !showImage) {
             MobileBotIcon(
                 icon = mobileIcon,
-                modifier = Modifier.clip(shape),
-                size = displaySize,
+                modifier = Modifier.wrapContentSize(unbounded = true).clip(shape),
+                size = iconDrawSize,
                 contentDescription = mobileIconDescription,
                 eyeClosure = eyeClosure,
             )

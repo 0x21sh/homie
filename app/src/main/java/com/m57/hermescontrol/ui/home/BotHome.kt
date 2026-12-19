@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -37,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -49,7 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -91,6 +90,7 @@ import com.m57.hermescontrol.ui.common.DisableDrawerGestures
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
+import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.ToastEffect
@@ -251,23 +251,25 @@ fun BotHome(
                                 onClick = viewModel::toggleShowHidden,
                             )
                         }
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                                    .clickable(role = Role.Button) {
-                                        haptic()
-                                        showCreate = true
-                                    },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Add,
-                                contentDescription = stringResource(R.string.bots_action_create),
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            )
+                        HermesTooltip(stringResource(R.string.bots_action_create)) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(48.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                                        .clickable(role = Role.Button) {
+                                            haptic()
+                                            showCreate = true
+                                        },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Add,
+                                    contentDescription = stringResource(R.string.bots_action_create),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
                         }
                     }
                 }
@@ -294,9 +296,12 @@ fun BotHome(
                         Box(
                             modifier =
                                 Modifier
-                                    // Round like the avatar, so the tap ripple is not a square.
-                                    .clip(CircleShape)
-                                    .clickable(role = Role.Button) {
+                                    // Unbounded ripple stays round and never clips the pack icon's overflow.
+                                    .clickable(
+                                        interactionSource = null,
+                                        indication = ripple(bounded = false),
+                                        role = Role.Button,
+                                    ) {
                                         haptic()
                                         openBot(scope, viewModel, center, openError)
                                     }.semantics {
@@ -326,8 +331,8 @@ fun BotHome(
                                     mobileIcon = centerIcon,
                                     mobileIconDescription = center.effectiveTitle,
                                     animateImage = false,
-                                    // Pack icons carry transparent padding, so they draw larger than photos.
-                                    packIconSize = 200.dp,
+                                    // Same 128 dp footprint as a photo; the transparent margin overflows it.
+                                    trimPackIconPadding = true,
                                 )
                             } else {
                                 HoodieBotLogo(
@@ -419,23 +424,25 @@ fun BotHome(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
-                            .clickable(role = Role.Button) {
-                                haptic()
-                                onOpenDrawer()
-                            },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.GridView,
-                        contentDescription = stringResource(R.string.content_desc_open_drawer),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
+                HermesTooltip(stringResource(R.string.content_desc_open_drawer)) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .clickable(role = Role.Button) {
+                                    haptic()
+                                    onOpenDrawer()
+                                },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.GridView,
+                            contentDescription = stringResource(R.string.content_desc_open_drawer),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
                 OutlinedTextField(
                     value = searchText,
@@ -484,25 +491,27 @@ fun BotHome(
                 // Group chats sit opposite the drawer button, as an icon in the same style.
                 val groupScope = dataScope
                 if (!lockState.locked && groupScope != null) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
-                                .clickable(role = Role.Button) {
-                                    haptic()
-                                    if (AuthManager.currentDataScope() == groupScope) {
-                                        NavigationController.navigateTo(GroupListKey(groupScope.inMemoryKey()))
-                                    }
-                                }.testTag("home_group_chats"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Group,
-                            contentDescription = stringResource(R.string.group_list_title),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
+                    HermesTooltip(stringResource(R.string.group_list_title)) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                                    .clickable(role = Role.Button) {
+                                        haptic()
+                                        if (AuthManager.currentDataScope() == groupScope) {
+                                            NavigationController.navigateTo(GroupListKey(groupScope.inMemoryKey()))
+                                        }
+                                    }.testTag("home_group_chats"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Group,
+                                contentDescription = stringResource(R.string.group_list_title),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 }
             }
@@ -533,29 +542,31 @@ private fun CronInboxButton() {
         } else {
             null
         }
-    Box(
-        modifier =
-            Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .clickable(role = Role.Button) { NavigationController.navigateTo(CronInboxScreen) }
-                .semantics {
-                    val descriptions = listOfNotNull(attentionDescription, unreadDescription)
-                    if (descriptions.isNotEmpty()) stateDescription = descriptions.joinToString(". ")
-                }.testTag("home_cron_inbox"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_home_cron_inbox),
-            contentDescription = stringResource(R.string.cron_inbox_title),
-            tint = MaterialTheme.colorScheme.onSurface,
-        )
-        if (unreadCount > 0 || attentionCount > 0) {
-            Badge(
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 7.dp).size(8.dp),
-                containerColor = HomeInboxUnread,
+    HermesTooltip(stringResource(R.string.cron_inbox_title)) {
+        Box(
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .clickable(role = Role.Button) { NavigationController.navigateTo(CronInboxScreen) }
+                    .semantics {
+                        val descriptions = listOfNotNull(attentionDescription, unreadDescription)
+                        if (descriptions.isNotEmpty()) stateDescription = descriptions.joinToString(". ")
+                    }.testTag("home_cron_inbox"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_home_cron_inbox),
+                contentDescription = stringResource(R.string.cron_inbox_title),
+                tint = MaterialTheme.colorScheme.onSurface,
             )
+            if (unreadCount > 0 || attentionCount > 0) {
+                Badge(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 7.dp).size(8.dp),
+                    containerColor = HomeInboxUnread,
+                )
+            }
         }
     }
 }
@@ -579,22 +590,16 @@ private fun BotRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .layout { measurable, constraints ->
-                    // Icons carry transparent padding, so trim row pitch by ~1/4 of the visible gap.
-                    val placeable = measurable.measure(constraints)
-                    val trim = 12.dp.roundToPx()
-                    layout(placeable.width, placeable.height - trim) { placeable.place(0, -trim / 2) }
-                }.clickable(role = Role.Button, onClick = onClick)
+                .clickable(role = Role.Button, onClick = onClick)
                 .semantics { workDescription?.let { stateDescription = it } }
-                // The avatar slot is 88dp but the visible circle only 52dp, so ~18dp of transparent edge
-                // already pads the left side. Drop the start padding so the visible gaps match the
-                // 16dp on the right (18dp left vs 16dp right: centred, a hair to the left).
-                .padding(start = 0.dp, end = 16.dp, top = 3.5.dp, bottom = 3.5.dp),
+                // Material 3 two-line list item: 16 dp side insets, 72 dp tall with a 52 dp avatar.
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (photoPending) {
             // Photo lookup running: keep the slot empty instead of flashing the pack icon.
-            Spacer(Modifier.size(88.dp))
+            Spacer(Modifier.size(HomeBotAvatarSize))
         } else {
             HomeBotAvatar(
                 profile = profile,
@@ -603,13 +608,7 @@ private fun BotRow(
                 motion = avatarMotion,
             )
         }
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .offset(x = (-6).dp)
-                    .padding(end = 12.dp),
-        ) {
+        Column(modifier = Modifier.weight(1f)) {
             HomeBotName(name = profile.effectiveTitle, isWorking = isWorking, workPhase = workPhase)
             if (preview.isNotBlank()) {
                 Text(

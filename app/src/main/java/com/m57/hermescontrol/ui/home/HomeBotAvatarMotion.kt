@@ -8,12 +8,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -108,21 +105,22 @@ internal fun HomeBotAvatar(
         } else {
             null
         }
-    Box(modifier = Modifier.size(88.dp), contentAlignment = Alignment.Center) {
-        BotAvatar(
-            name = profile.effectiveTitle,
-            // The home list always shows round avatars, whatever shape the bot editor stored.
-            avatar = avatar?.copy(shape = "circle"),
-            modifier = if (tilt == null) Modifier else Modifier.graphicsLayer { rotationZ = tilt.value },
-            // Pack icons have transparent padding. Photos and placeholders fill their entire bounds.
-            size = 52.dp,
-            showPresence = false,
-            mobileIcon = mobileIcon,
-            eyeClosure = blink?.let { { it.value } },
-            animateImage = !isDefaultBot,
-            packIconSize = 88.dp,
-        )
-    }
+    BotAvatar(
+        name = profile.effectiveTitle,
+        // The home list always shows round avatars, whatever shape the bot editor stored.
+        avatar = avatar?.copy(shape = "circle"),
+        modifier = if (tilt == null) Modifier else Modifier.graphicsLayer { rotationZ = tilt.value },
+        size = HomeBotAvatarSize,
+        showPresence = false,
+        mobileIcon = mobileIcon,
+        eyeClosure = blink?.let { { it.value } },
+        animateImage = !isDefaultBot,
+        // Pack icons and photos share one 52 dp footprint; the icon's transparent margin overflows it.
+        trimPackIconPadding = true,
+    )
 }
+
+/** Visible avatar size in the home bot list, for photos and pack icons alike. */
+internal val HomeBotAvatarSize = 52.dp
 
 private fun idleStartOffset(botId: String): StartOffset = StartOffset(Random(botId.hashCode()).nextInt(1800))
