@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): bubble chat switch in the bot settings. -->
+<resources>
+    <string name="homie_bot_bubble_chat">Bubble chat</string>
+    <string name="homie_bot_bubble_chat_desc">Show this agent\'s replies in their own bubble</string>
+</resources>

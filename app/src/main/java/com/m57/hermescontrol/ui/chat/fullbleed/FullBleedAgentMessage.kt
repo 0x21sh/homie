@@ -120,43 +120,45 @@ internal fun FullBleedAgentMessage(
             remember(message.content, message.attachments) {
                 splitByMedia(message.content, message.attachments)
             }
-        segments.forEach { segment ->
-            when (segment) {
-                is MessageSegment.Text -> {
-                    MessageTapMenu(content = message.content, enabled = !message.isStreaming) {
-                        SelectionContainer {
-                            MarkdownText(
-                                text = segment.text,
-                                textColor = textColor,
-                                isStreaming = message.isStreaming,
-                                searchQuery = searchQuery,
-                                isCurrentMatch = isCurrentMatch,
-                                onImageClick = onImageClick,
-                                onArtifactClick = onArtifactClick,
-                            )
+        AgentBubbleContainer {
+            segments.forEach { segment ->
+                when (segment) {
+                    is MessageSegment.Text -> {
+                        MessageTapMenu(content = message.content, enabled = !message.isStreaming) {
+                            SelectionContainer {
+                                MarkdownText(
+                                    text = segment.text,
+                                    textColor = textColor,
+                                    isStreaming = message.isStreaming,
+                                    searchQuery = searchQuery,
+                                    isCurrentMatch = isCurrentMatch,
+                                    onImageClick = onImageClick,
+                                    onArtifactClick = onArtifactClick,
+                                )
+                            }
                         }
                     }
-                }
 
-                is MessageSegment.Media -> {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    InlineAttachment(
-                        attachment = segment.attachment,
-                        textColor = textColor,
-                        onOpen = onOpenAttachment,
-                        onSave = onSaveAttachment,
-                        savingPath = savingAttachmentPath,
-                        openingPath = openingAttachmentPath,
-                        canSave = canSaveAttachment,
-                        onImageClick = onImageClick,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    is MessageSegment.Media -> {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        InlineAttachment(
+                            attachment = segment.attachment,
+                            textColor = textColor,
+                            onOpen = onOpenAttachment,
+                            onSave = onSaveAttachment,
+                            savingPath = savingAttachmentPath,
+                            openingPath = openingAttachmentPath,
+                            canSave = canSaveAttachment,
+                            onImageClick = onImageClick,
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                    }
                 }
             }
-        }
 
-        if (!message.isStreaming) {
-            MessageReactionChips(message.reactions, Modifier.padding(top = 2.dp))
+            if (!message.isStreaming) {
+                MessageReactionChips(message.reactions, Modifier.padding(top = 2.dp))
+            }
         }
 
         AnimatedVisibility(
