@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.common
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,10 @@ import com.m57.hermescontrol.R
 val FloatingControlSize: Dp = 48.dp
 
 /** Background of floating controls: lifted off the transcript, slightly see-through. */
+@Composable
+private fun floatingControlBorder(): BorderStroke =
+    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+
 @Composable
 fun floatingControlColor(): Color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.94f)
 
@@ -110,6 +115,7 @@ fun FloatingCircleButton(
             shape = CircleShape,
             color = floatingControlColor(),
             contentColor = MaterialTheme.colorScheme.onSurface,
+            border = floatingControlBorder(),
             shadowElevation = 6.dp,
             modifier =
                 modifier
@@ -136,6 +142,7 @@ fun FloatingPill(
         shape = CircleShape,
         color = floatingControlColor(),
         contentColor = MaterialTheme.colorScheme.onSurface,
+        border = floatingControlBorder(),
         shadowElevation = 6.dp,
         modifier = modifier.heightIn(min = FloatingControlSize),
     ) {

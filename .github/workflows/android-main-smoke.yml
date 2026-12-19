@@ -39,11 +39,14 @@ jobs:
           CODE: ${{ steps.version.outputs.code }}
         run: ./gradlew :app:assembleRelease --no-build-cache -PversionName="$VERSION" -PversionCode="$CODE"
 
-      # A combined Gradle graph can compile both variants in the same JVM
-      # at once and exhaust the Kotlin daemon heap.
+      # A combined Gradle graph or warm release daemon can exhaust the Kotlin
+      # daemon heap when compiling debug unit tests right after assembleRelease.
+      - name: Stop Gradle daemons before smoke tests
+        run: ./gradlew --stop
+
       - name: Run gateway contract smoke tests
         run: |
-          ./gradlew testDebugUnitTest \
+          ./gradlew testDebugUnitTest -Dkotlin.daemon.jvmargs=-Xmx3072m \
             --tests '*GatewayContractTest' --tests '*GatewayRouteContractTest'
 
       - name: Verify release candidate identity
