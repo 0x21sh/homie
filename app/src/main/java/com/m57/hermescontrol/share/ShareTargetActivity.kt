@@ -20,6 +20,8 @@ class ShareTargetActivity : Activity() {
             startActivity(
                 Intent(incoming).apply {
                     setClass(this@ShareTargetActivity, MainActivity::class.java)
+                    // MainActivity drops intents flagged as a recents relaunch; a share is never one.
+                    flags = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY.inv()
                     addFlags(
                         Intent.FLAG_ACTIVITY_NEW_TASK or
                             Intent.FLAG_ACTIVITY_CLEAR_TOP or

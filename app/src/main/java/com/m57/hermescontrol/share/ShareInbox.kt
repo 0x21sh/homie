@@ -47,7 +47,11 @@ object ShareInbox {
     @Synchronized
     internal fun offer(share: IncomingShare) {
         if (share.text == null && share.attachments.isEmpty() && share.failed.isEmpty()) return
-        state = state.copy(waiting = state.waiting?.plus(share) ?: share)
+        // A fresh share while an earlier one is still addressed means that chat never took it.
+        // Holding the new one back would swallow it silently (no picker), so ask again for both.
+        val unclaimed = state.addressed?.content
+        val queued = state.waiting?.plus(share) ?: share
+        state = InboxState(waiting = unclaimed?.plus(queued) ?: queued)
     }
 
     @Synchronized
