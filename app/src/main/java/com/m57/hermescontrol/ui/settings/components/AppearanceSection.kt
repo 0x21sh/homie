@@ -255,7 +255,7 @@ internal fun ChatSection(
     onAutoSendDictationChange: (Boolean) -> Unit = {},
     busySendMode: BusySendMode = BusySendMode.CORRECT,
     onBusySendModeChange: (BusySendMode) -> Unit = {},
-    voiceInputMode: VoiceInputMode = VoiceInputMode.ON_DEVICE,
+    voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     onVoiceInputModeChange: (VoiceInputMode) -> Unit = {},
     ttsMode: TtsMode = TtsMode.GATEWAY,
     onTtsModeChange: (TtsMode) -> Unit = {},
@@ -338,6 +338,7 @@ internal fun ChatSection(
                                 when (voiceInputMode) {
                                     VoiceInputMode.GATEWAY -> R.string.settings_voice_input_desc_gateway
                                     VoiceInputMode.ON_DEVICE -> R.string.settings_voice_input_desc_on_device
+                                    VoiceInputMode.VOICE_MESSAGE -> R.string.homie_voice_input_desc_voice_message
                                 },
                             ),
                         style = MaterialTheme.typography.bodySmall,
@@ -349,6 +350,7 @@ internal fun ChatSection(
                             listOf(
                                 stringResource(R.string.settings_voice_input_gateway),
                                 stringResource(R.string.settings_voice_input_on_device),
+                                stringResource(R.string.homie_voice_input_voice_message),
                             ),
                         selectedIndex = VoiceInputMode.entries.indexOf(voiceInputMode),
                         onSelect = { onVoiceInputModeChange(VoiceInputMode.entries[it]) },

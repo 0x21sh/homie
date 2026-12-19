@@ -57,7 +57,7 @@ class ChatMediaLaunchers(
 fun rememberChatMediaLaunchers(
     dictationTarget: String?,
     onDictation: (target: String, text: String) -> Unit,
-    voiceInputMode: VoiceInputMode = VoiceInputMode.ON_DEVICE,
+    voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     onAddAttachment: (uri: String, name: String, mimeType: String, size: Long) -> Unit,
     onAddAttachments: (List<Attachment>) -> Unit,
     onVoiceNoteRecorded: (file: File) -> Unit,

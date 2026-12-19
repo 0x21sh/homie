@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): Sprachnachricht-Modus der Mikrofon-Taste. -->
+<resources>
+    <string name="homie_voice_input_voice_message">Sprachnachricht</string>
+    <string name="homie_voice_input_desc_voice_message">Schickt die Aufnahme sofort als Audio. Der Agent bekommt die Sprachnachricht selbst, keinen Text.</string>
+</resources>
