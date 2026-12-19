@@ -61,6 +61,43 @@ class HomeBotWorkStatusTest {
         )
     }
 
+    @Test
+    fun marksUnreadFinishedSessionsRespectingLocalReads() {
+        val unread = SessionInfo("chat-1", last_active = 200.0, unread = true)
+        val read = SessionInfo("chat-2", last_active = 200.0, unread = false)
+        val working =
+            SessionInfo(
+                "chat-3",
+                last_active = 200.0,
+                last_activity_at = 990.0,
+                last_activity_description = "Working",
+                unread = true,
+            )
+
+        assertTrue(hasSharedUnread(listOf(unread), emptyMap(), nowSeconds = 1_000.0))
+        assertFalse(hasSharedUnread(listOf(read), emptyMap(), nowSeconds = 1_000.0))
+        assertFalse(hasSharedUnread(listOf(unread), mapOf("chat-1" to 200.0), nowSeconds = 1_000.0))
+        assertTrue(hasSharedUnread(listOf(unread), mapOf("chat-1" to 199.0), nowSeconds = 1_000.0))
+        assertFalse(hasSharedUnread(listOf(working), emptyMap(), nowSeconds = 1_000.0))
+    }
+
+    @Test
+    fun fetchHomeBotStatusesSeparatesWorkingAndUnread() =
+        runTest {
+            val result =
+                fetchHomeBotStatuses(listOf("alfred", "cody", "licht", "idle")) { profile ->
+                    when (profile) {
+                        "alfred" -> true to false
+                        "cody" -> false to true
+                        "licht" -> true to true
+                        else -> false to false
+                    }
+                }
+
+            assertEquals(setOf("alfred", "licht"), result.working)
+            assertEquals(setOf("cody", "licht"), result.unread)
+        }
+
     private fun snapshot(vararg statuses: Pair<String, SessionLiveStatus>) =
         LiveSessionSnapshot(statusByStoredId = mapOf(*statuses))
 }
