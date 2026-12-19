@@ -555,20 +555,9 @@ class AndroidWebRtcPeerBridge(
     }
 
     override suspend fun createOfferAndSetLocal(iceGatherTimeoutMs: Long): String {
-        ensureWebRtcInitialized(appContext)
-        val audioDeviceModule =
-            JavaAudioDeviceModule
-                .builder(appContext)
-                .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
-                .setUseHardwareAcousticEchoCanceler(true)
-                .setUseHardwareNoiseSuppressor(true)
-                .createAudioDeviceModule()
-        val pcFactory =
-            PeerConnectionFactory
-                .builder()
-                .setAudioDeviceModule(audioDeviceModule)
-                .createPeerConnectionFactory()
-        audioDeviceModule.release()
+        // The factory (and its audio device module) is process-wide on purpose: disposing it at
+        // hang-up tears down native audio threads while their callbacks can still be in flight.
+        val pcFactory = sharedFactory(appContext)
         factory = pcFactory
 
         val rtcConfig =
@@ -694,7 +683,6 @@ class AndroidWebRtcPeerBridge(
         audioTrack = null
         runCatching { audioSource?.dispose() }
         audioSource = null
-        runCatching { factory?.dispose() }
         factory = null
     }
 
@@ -774,6 +762,30 @@ class AndroidWebRtcPeerBridge(
 
     private companion object {
         private val webrtcInitialized = AtomicBoolean(false)
+        private val factoryLock = Any()
+        private var sharedFactoryInstance: PeerConnectionFactory? = null
+        private var sharedAudioDeviceModule: JavaAudioDeviceModule? = null
+
+        fun sharedFactory(context: Context): PeerConnectionFactory =
+            synchronized(factoryLock) {
+                sharedFactoryInstance ?: createSharedFactory(context).also { sharedFactoryInstance = it }
+            }
+
+        private fun createSharedFactory(context: Context): PeerConnectionFactory {
+            ensureWebRtcInitialized(context)
+            val adm =
+                JavaAudioDeviceModule
+                    .builder(context)
+                    .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+                    .setUseHardwareAcousticEchoCanceler(true)
+                    .setUseHardwareNoiseSuppressor(true)
+                    .createAudioDeviceModule()
+            sharedAudioDeviceModule = adm
+            return PeerConnectionFactory
+                .builder()
+                .setAudioDeviceModule(adm)
+                .createPeerConnectionFactory()
+        }
 
         fun ensureWebRtcInitialized(context: Context) {
             if (webrtcInitialized.compareAndSet(false, true)) {
