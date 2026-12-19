@@ -19,6 +19,7 @@ import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
+import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.sharedStatusOf
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.ChangeEvents
@@ -46,16 +47,22 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val BOT_STATUS_REFRESH_MS = 5_000L
 private const val BOT_STATUS_TIMEOUT_MS = 3_000L
+private const val BOT_STATUS_SESSION_LIMIT = 20
+
+internal data class HomeBotStatus(
+    val working: Set<String> = emptySet(),
+    val unread: Set<String> = emptySet(),
+)
 
 @Composable
-internal fun rememberWorkingHomeBots(
+internal fun rememberHomeBotStatuses(
     rosterOwner: DataScope?,
     profiles: List<ProfileInfo>,
-): Set<String> {
+): HomeBotStatus {
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connection by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var workingBots by remember(dataScope, connection, rosterOwner, profiles) { mutableStateOf(emptySet<String>()) }
+    var status by remember(dataScope, connection, rosterOwner, profiles) { mutableStateOf(HomeBotStatus()) }
 
     LaunchedEffect(dataScope, connection, rosterOwner, profiles, lifecycle) {
         val scope = dataScope ?: return@LaunchedEffect
@@ -63,7 +70,7 @@ internal fun rememberWorkingHomeBots(
             return@LaunchedEffect
         }
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            workingBots = emptySet()
+            status = HomeBotStatus()
             val ticks =
                 flow {
                     while (true) {
@@ -78,7 +85,8 @@ internal fun rememberWorkingHomeBots(
                             it is WsEvent.MessageComplete || it is WsEvent.MessageDone
                     }.map { Unit }
             val sharedChanges = ChangeEventHub.events.filter { it.type == ChangeEvents.SESSIONS }.map { Unit }
-            merge(ticks, turnChanges, sharedChanges).conflate().collect {
+            val localReadChanges = SessionReadMarker.shared.localReads.map { Unit }
+            merge(ticks, turnChanges, sharedChanges, localReadChanges).conflate().collect {
                 val generation = HermesWsClient.connectionGeneration
 
                 suspend fun fetch(profile: String?): LiveSessionSnapshot? =
@@ -97,28 +105,58 @@ internal fun rememberWorkingHomeBots(
                 val scopedSocket = haveSocket && HermesWsClient.sessionAuthority
                 val legacy = if (haveSocket && !scopedSocket) quietSnapshot { fetch(null) } else null
                 val legacyWorking = workingHomeBotsFromUnscopedSnapshot(profiles, legacy)
-                val working =
-                    fetchWorkingHomeBots(profiles.map { it.name }) { profile ->
-                        if (!ProfileLock.allowsActiveProfile(profile)) return@fetchWorkingHomeBots false
+                val readsSnapshot = SessionReadMarker.shared.localReads.value
+                val fetched =
+                    fetchHomeBotStatuses(profiles.map { it.name }) { profile ->
+                        if (!ProfileLock.allowsActiveProfile(profile)) return@fetchHomeBotStatuses (false to false)
                         val snapshot = if (scopedSocket) quietSnapshot { fetch(profile) } else legacy
+                        val sharedSessions = readSharedBotSessions(scope, profile)
                         val socketWorking =
                             if (scopedSocket) {
                                 snapshot?.statusByStoredId?.containsValue(SessionLiveStatus.WORKING) == true
                             } else {
                                 profile in legacyWorking
                             }
-                        socketWorking || hasSharedBotWork(readSharedBotSessions(scope, profile), snapshot)
+                        val isWorking = socketWorking || hasSharedBotWork(sharedSessions, snapshot)
+                        val isUnread = hasSharedUnread(sharedSessions, readsSnapshot)
+                        isWorking to isUnread
                     }
                 if (AuthManager.currentDataScope() == scope &&
                     (!haveSocket || HermesWsClient.connectionGeneration == generation)
                 ) {
-                    workingBots = working.filterTo(mutableSetOf(), ProfileLock::allowsActiveProfile)
+                    status =
+                        HomeBotStatus(
+                            working = fetched.working.filterTo(mutableSetOf(), ProfileLock::allowsActiveProfile),
+                            unread = fetched.unread.filterTo(mutableSetOf(), ProfileLock::allowsActiveProfile),
+                        )
                 }
             }
         }
     }
-    return workingBots
+    return status
 }
+
+/** One active turn or unread session is enough to flag its owning profile on Home. */
+internal suspend fun fetchHomeBotStatuses(
+    profiles: List<String>,
+    resolve: suspend (profile: String) -> Pair<Boolean, Boolean>,
+): HomeBotStatus =
+    coroutineScope {
+        val requests = Semaphore(4)
+        val working = mutableSetOf<String>()
+        val unread = mutableSetOf<String>()
+        profiles
+            .map { profile ->
+                async {
+                    requests.withPermit { profile to resolve(profile) }
+                }
+            }.awaitAll()
+            .forEach { (profile, flags) ->
+                if (flags.first) working.add(profile)
+                if (flags.second) unread.add(profile)
+            }
+        HomeBotStatus(working = working, unread = unread)
+    }
 
 /** One live turn is enough to mark its owning profile as working, even in an older chat. */
 internal suspend fun fetchWorkingHomeBots(
@@ -146,7 +184,7 @@ private suspend fun readSharedBotSessions(
     val result =
         withTimeoutOrNull(BOT_STATUS_TIMEOUT_MS) {
             safeApiRead(retries = 0) {
-                ApiClient.hermesApi.getSessions(limit = 8, scope = scope, profile = profile)
+                ApiClient.hermesApi.getSessions(limit = BOT_STATUS_SESSION_LIMIT, scope = scope, profile = profile)
             }
         }
     return (result as? NetworkResult.Success)?.data?.sessions.orEmpty()
@@ -161,6 +199,17 @@ internal fun hasSharedBotWork(
     sessions.any { session ->
         snapshot?.statusByStoredId?.get(session.id)?.isWaiting != true &&
             sharedStatusOf(session, localReadAt = null, nowSeconds = nowSeconds) == SessionLiveStatus.WORKING
+    }
+
+/** True when any shared session for this profile is finished and unread on this phone. */
+internal fun hasSharedUnread(
+    sessions: List<SessionInfo>,
+    localReads: Map<String, Double>,
+    nowSeconds: Double = System.currentTimeMillis() / 1_000.0,
+): Boolean =
+    sessions.any { session ->
+        sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
+            SessionLiveStatus.DONE
     }
 
 /** Legacy gateways may return a process-wide list. Match stored IDs before attributing work. */

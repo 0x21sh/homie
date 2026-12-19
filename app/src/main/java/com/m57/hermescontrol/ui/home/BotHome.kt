@@ -142,9 +142,12 @@ fun BotHome(
         remember(center, others, lockState) {
             (listOfNotNull(center) + others).filter { ProfileLock.allowsActiveProfile(it.name) }
         }
-    val workingBots = rememberWorkingHomeBots(state.connectionOwner, profilesOnHome)
+    val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
+    val workingBots = botStatuses.working
+    val unreadBots = botStatuses.unread
     val workPhase = rememberHomeBotWorkPhase(avatarMotion, workingBots.isNotEmpty())
     val centerIsWorking = center != null && center.name in workingBots
+    val centerHasUnread = center != null && center.name in unreadBots
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadBots() }
 
     if (showCreate) {
@@ -283,14 +286,11 @@ fun BotHome(
                         val centerAvatar = center.resolvedBotAvatar(state.avatarDataUrls)
                         val centerImageUrl = centerAvatar?.image_url?.takeIf { it.isNotBlank() }
                         val centerIcon = state.iconFor(center.name)
-                        val workDescription =
-                            if (centerIsWorking) {
-                                stringResource(
-                                    R.string.bots_status_working,
-                                )
-                            } else {
-                                null
-                            }
+                        val statusDescription =
+                            listOfNotNull(
+                                if (centerIsWorking) stringResource(R.string.bots_status_working) else null,
+                                if (centerHasUnread) stringResource(R.string.bots_status_unread) else null,
+                            ).joinToString(", ").takeIf { it.isNotEmpty() }
                         Box(
                             modifier =
                                 Modifier
@@ -301,7 +301,7 @@ fun BotHome(
                                         openBot(scope, viewModel, center, openError)
                                     }.semantics {
                                         contentDescription = center.effectiveTitle
-                                        workDescription?.let { stateDescription = it }
+                                        statusDescription?.let { stateDescription = it }
                                     },
                         ) {
                             if (centerAvatar != null && centerImageUrl != null) {
@@ -352,7 +352,10 @@ fun BotHome(
                         modifier = Modifier.height(12.dp).padding(top = 4.dp),
                         contentAlignment = Alignment.TopCenter,
                     ) {
-                        if (centerIsWorking) HomeBotWorkDots(workPhase)
+                        when {
+                            centerIsWorking -> HomeBotWorkDots(workPhase)
+                            centerHasUnread -> HomeBotUnreadDot()
+                        }
                     }
                 }
 
@@ -399,6 +402,7 @@ fun BotHome(
                                     photoPending = profile.name !in state.avatarResolved,
                                     avatarMotion = avatarMotion,
                                     isWorking = profile.name in workingBots,
+                                    hasUnread = profile.name in unreadBots,
                                     workPhase = workPhase,
                                     onClick = {
                                         haptic()
@@ -568,13 +572,18 @@ private fun BotRow(
     photoPending: Boolean,
     avatarMotion: InfiniteTransition?,
     isWorking: Boolean,
+    hasUnread: Boolean,
     workPhase: State<Float>?,
     onClick: () -> Unit,
 ) {
     val recentSession = profile.mostRecentBotSession()
     val preview = recentSession?.preview?.takeIf { it.isNotBlank() } ?: profile.effectiveDescription
     val stamp = formatBotTime(recentSession?.lastActivity ?: 0.0)
-    val workDescription = if (isWorking) stringResource(R.string.bots_status_working) else null
+    val statusDescription =
+        listOfNotNull(
+            if (isWorking) stringResource(R.string.bots_status_working) else null,
+            if (hasUnread) stringResource(R.string.bots_status_unread) else null,
+        ).joinToString(", ").takeIf { it.isNotEmpty() }
     Row(
         modifier =
             Modifier
@@ -585,7 +594,7 @@ private fun BotRow(
                     val trim = 12.dp.roundToPx()
                     layout(placeable.width, placeable.height - trim) { placeable.place(0, -trim / 2) }
                 }.clickable(role = Role.Button, onClick = onClick)
-                .semantics { workDescription?.let { stateDescription = it } }
+                .semantics { statusDescription?.let { stateDescription = it } }
                 // The avatar slot is 88dp but the visible circle only 52dp, so ~18dp of transparent edge
                 // already pads the left side. Drop the start padding so the visible gaps match the
                 // 16dp on the right (18dp left vs 16dp right: centred, a hair to the left).
@@ -610,7 +619,12 @@ private fun BotRow(
                     .offset(x = (-6).dp)
                     .padding(end = 12.dp),
         ) {
-            HomeBotName(name = profile.effectiveTitle, isWorking = isWorking, workPhase = workPhase)
+            HomeBotName(
+                name = profile.effectiveTitle,
+                isWorking = isWorking,
+                hasUnread = hasUnread,
+                workPhase = workPhase,
+            )
             if (preview.isNotBlank()) {
                 Text(
                     text = preview,
@@ -635,6 +649,7 @@ private fun BotRow(
 private fun HomeBotName(
     name: String,
     isWorking: Boolean,
+    hasUnread: Boolean,
     workPhase: State<Float>?,
 ) {
     Row(
@@ -646,12 +661,23 @@ private fun HomeBotName(
             modifier = Modifier.weight(1f, fill = false),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (hasUnread) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (isWorking) HomeBotWorkDots(workPhase)
+        when {
+            isWorking -> HomeBotWorkDots(workPhase)
+            hasUnread -> HomeBotUnreadDot()
+        }
     }
+}
+
+@Composable
+private fun HomeBotUnreadDot() {
+    Badge(
+        modifier = Modifier.size(8.dp),
+        containerColor = HomeInboxUnread,
+    )
 }
 
 private fun openBot(
