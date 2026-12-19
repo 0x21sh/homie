@@ -176,7 +176,7 @@ fun UserBubble(
                     val bubbleDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
                     CompositionLocalProvider(LocalLayoutDirection provides bubbleDirection) {
                         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                            SelectionContainer {
+                            val bubbleText: @Composable () -> Unit = {
                                 Text(
                                     text = highlightedText,
                                     color = userBubbleTextColor,
@@ -190,6 +190,11 @@ fun UserBubble(
                                                 },
                                         ),
                                 )
+                            }
+                            if (message.isStreaming) {
+                                SelectionContainer { bubbleText() }
+                            } else {
+                                bubbleText()
                             }
                             // Render inline attachments
                             InlineAttachmentList(

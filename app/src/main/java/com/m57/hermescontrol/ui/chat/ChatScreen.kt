@@ -80,6 +80,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -947,13 +949,15 @@ fun ChatScreen(
                     // attach (+) and voice-call buttons (issue #589).
                     // Connection status dot — red when offline, hidden when connected
                     if (!state.isConnected) {
+                        val disconnectedLabel = stringResource(R.string.chat_status_disconnected)
                         Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier =
                                 Modifier
                                     .size(10.dp)
                                     .clip(CircleShape)
-                                    .background(LocalHermesStatusColors.current.error),
+                                    .background(LocalHermesStatusColors.current.error)
+                                    .semantics { contentDescription = disconnectedLabel },
                         )
                     }
                     // Terminal backend chip (issue #860) — ssh/docker/... next to the
@@ -1034,13 +1038,20 @@ fun ChatScreen(
                     DropdownMenu(
                         expanded = showSessionMenu,
                         onDismissRequest = {
-                            if (showAdvancedSettings) showAdvancedSettings = false else showSessionMenu = false
+                            showSessionMenu = false
+                            showAdvancedSettings = false
                         },
                         scrollState = sessionMenuScroll,
                         offset = DpOffset(0.dp, 12.dp),
                     ) {
+                        val exportShareTitle = stringResource(R.string.chat_export_share_chooser)
+                        val exportFailedMessage = stringResource(R.string.chat_export_failed)
                         if (!showAdvancedSettings) {
                             ChatOverflowMenuContent(
+                                hasCurrentSession = state.currentSessionId != null,
+                                isSearchActive = searchState.isActive,
+                                isHistoricalTimeline = timelineState.isHistorical,
+                                canManageSession = savedSessionId != null,
                                 onOpenBotSettings =
                                     openBotSettings?.let { open ->
                                         {
@@ -1048,13 +1059,61 @@ fun ChatScreen(
                                             open()
                                         }
                                     },
+                                onOpenTimeline = {
+                                    showSessionMenu = false
+                                    viewModel.openTimeline()
+                                },
+                                onToggleSearch = {
+                                    showSessionMenu = false
+                                    viewModel.toggleSearch()
+                                },
+                                onExportChat = {
+                                    showSessionMenu = false
+                                    val sessionId = state.currentSessionId
+                                    if (sessionId != null) {
+                                        scrollScope.launch {
+                                            try {
+                                                val result =
+                                                    HermesWsClient.call(
+                                                        RpcMethods.SESSION_EXPORT,
+                                                        SessionExportParams(
+                                                            sessionId = sessionId,
+                                                            format = "md",
+                                                            redact = true,
+                                                        ),
+                                                    )
+                                                val text = result.content ?: result.file ?: "Chat export completed"
+                                                val sendIntent =
+                                                    Intent().apply {
+                                                        action = Intent.ACTION_SEND
+                                                        putExtra(Intent.EXTRA_TEXT, text)
+                                                        type = "text/plain"
+                                                    }
+                                                launchExternalActivity {
+                                                    context.startActivity(
+                                                        Intent.createChooser(sendIntent, exportShareTitle),
+                                                    )
+                                                }
+                                            } catch (e: Exception) {
+                                                val msg = e.message ?: "Unknown error"
+                                                Toast
+                                                    .makeText(
+                                                        context,
+                                                        String.format(exportFailedMessage, msg),
+                                                        Toast.LENGTH_SHORT,
+                                                    ).show()
+                                            }
+                                        }
+                                    }
+                                },
+                                onManageSession = {
+                                    showSessionMenu = false
+                                    showTitleActions = true
+                                },
                                 onOpenAdvancedSettings = { showAdvancedSettings = true },
                             )
                             return@DropdownMenu
                         }
-
-                        val exportShareTitle = stringResource(R.string.chat_export_share_chooser)
-                        val exportFailedMessage = stringResource(R.string.chat_export_failed)
 
                         val activeConnection =
                             activeConnectionProfile(settingsState.profiles, settingsState.selectedProfileId)
@@ -1065,10 +1124,6 @@ fun ChatScreen(
                                 showSessionMenu = false
                                 showConnectionSwitcher = true
                             },
-                            hasCurrentSession = state.currentSessionId != null,
-                            isSearchActive = searchState.isActive,
-                            isHistoricalTimeline = timelineState.isHistorical,
-                            canManageSession = savedSessionId != null,
                             keepScreenAwake = settingsState.keepScreenAwake,
                             keepConnectedInBackground = settingsState.keepConnectedInBackground,
                             onBack = { showAdvancedSettings = false },
@@ -1076,60 +1131,9 @@ fun ChatScreen(
                                 showSessionMenu = false
                                 showMcpToggle = true
                             },
-                            onOpenTimeline = {
-                                showSessionMenu = false
-                                viewModel.openTimeline()
-                            },
-                            onToggleSearch = {
-                                showSessionMenu = false
-                                viewModel.toggleSearch()
-                            },
                             onOpenIntegrations = {
                                 showSessionMenu = false
                                 connectorsViewModel.show()
-                            },
-                            onExportChat = {
-                                showSessionMenu = false
-                                val sessionId = state.currentSessionId
-                                if (sessionId != null) {
-                                    scrollScope.launch {
-                                        try {
-                                            val result =
-                                                HermesWsClient.call(
-                                                    RpcMethods.SESSION_EXPORT,
-                                                    SessionExportParams(
-                                                        sessionId = sessionId,
-                                                        format = "md",
-                                                        redact = true,
-                                                    ),
-                                                )
-                                            val text = result.content ?: result.file ?: "Chat export completed"
-                                            val sendIntent =
-                                                Intent().apply {
-                                                    action = Intent.ACTION_SEND
-                                                    putExtra(Intent.EXTRA_TEXT, text)
-                                                    type = "text/plain"
-                                                }
-                                            launchExternalActivity {
-                                                context.startActivity(
-                                                    Intent.createChooser(sendIntent, exportShareTitle),
-                                                )
-                                            }
-                                        } catch (e: Exception) {
-                                            val msg = e.message ?: "Unknown error"
-                                            Toast
-                                                .makeText(
-                                                    context,
-                                                    String.format(exportFailedMessage, msg),
-                                                    Toast.LENGTH_SHORT,
-                                                ).show()
-                                        }
-                                    }
-                                }
-                            },
-                            onManageSession = {
-                                showSessionMenu = false
-                                showTitleActions = true
                             },
                             onKeepScreenAwakeChange = settingsViewModel::onKeepScreenAwakeChange,
                             onKeepConnectedInBackgroundChange = settingsViewModel::onKeepConnectedInBackgroundChange,

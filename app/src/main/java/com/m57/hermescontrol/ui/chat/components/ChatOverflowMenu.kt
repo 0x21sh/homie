@@ -48,7 +48,15 @@ import com.m57.hermescontrol.ui.chat.ChatKeepScreenAwakeMenuItem
  */
 @Composable
 internal fun ChatOverflowMenuContent(
+    hasCurrentSession: Boolean,
+    isSearchActive: Boolean,
+    isHistoricalTimeline: Boolean,
+    canManageSession: Boolean,
     onOpenBotSettings: (() -> Unit)?,
+    onOpenTimeline: () -> Unit,
+    onToggleSearch: () -> Unit,
+    onExportChat: () -> Unit,
+    onManageSession: () -> Unit,
     onOpenAdvancedSettings: () -> Unit,
 ) {
     // Same destination as tapping the bot name in the chat header. Hidden while a
@@ -61,7 +69,58 @@ internal fun ChatOverflowMenuContent(
             onClick = onOpenBotSettings,
             modifier = Modifier.testTag("chat_menu_bot_settings"),
         )
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
     }
+
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.chat_action_timeline)) },
+        leadingIcon = { Icon(Icons.Filled.History, contentDescription = null) },
+        enabled = hasCurrentSession,
+        onClick = onOpenTimeline,
+        modifier = Modifier.testTag("chat_menu_timeline"),
+    )
+
+    DropdownMenuItem(
+        text = {
+            Text(
+                stringResource(
+                    if (isSearchActive) {
+                        R.string.chat_action_close_search
+                    } else {
+                        R.string.chat_action_search
+                    },
+                ),
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = if (isSearchActive) Icons.Filled.Close else Icons.Filled.Search,
+                contentDescription = null,
+            )
+        },
+        enabled = !isHistoricalTimeline,
+        onClick = onToggleSearch,
+        modifier = Modifier.testTag("chat_menu_search"),
+    )
+
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.chat_action_export)) },
+        leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+        enabled = hasCurrentSession,
+        onClick = onExportChat,
+        modifier = Modifier.testTag("chat_menu_export_chat"),
+    )
+
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.chat_session_actions_open)) },
+        leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+        enabled = canManageSession,
+        onClick = onManageSession,
+        modifier = Modifier.testTag("chat_menu_session_actions"),
+    )
+
+    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
     DropdownMenuItem(
         text = { Text(stringResource(R.string.chat_menu_advanced_settings)) },
         leadingIcon = { Icon(Icons.Filled.Tune, contentDescription = null) },
@@ -76,24 +135,21 @@ internal fun ChatAdvancedSettingsMenuContent(
     profileLocked: Boolean,
     activeConnectionName: String?,
     onOpenConnectionSwitcher: () -> Unit,
-    hasCurrentSession: Boolean,
-    isSearchActive: Boolean,
-    isHistoricalTimeline: Boolean,
-    canManageSession: Boolean,
     keepScreenAwake: Boolean,
     keepConnectedInBackground: Boolean,
     onBack: () -> Unit,
     onOpenMcpToggle: () -> Unit,
-    onOpenTimeline: () -> Unit,
-    onToggleSearch: () -> Unit,
     onOpenIntegrations: () -> Unit,
-    onExportChat: () -> Unit,
-    onManageSession: () -> Unit,
     onKeepScreenAwakeChange: (Boolean) -> Unit,
     onKeepConnectedInBackgroundChange: (Boolean) -> Unit,
 ) {
     DropdownMenuItem(
-        text = { Text(stringResource(R.string.chat_menu_advanced_settings)) },
+        text = {
+            Text(
+                text = stringResource(R.string.chat_menu_advanced_settings),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            )
+        },
         leadingIcon = {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
@@ -148,42 +204,6 @@ internal fun ChatAdvancedSettingsMenuContent(
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
     }
 
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.chat_action_timeline)) },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Filled.History,
-                contentDescription = null,
-            )
-        },
-        enabled = hasCurrentSession,
-        onClick = onOpenTimeline,
-        modifier = Modifier.testTag("chat_menu_timeline"),
-    )
-
-    DropdownMenuItem(
-        text = {
-            Text(
-                stringResource(
-                    if (isSearchActive) {
-                        R.string.chat_action_close_search
-                    } else {
-                        R.string.chat_action_search
-                    },
-                ),
-            )
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = if (isSearchActive) Icons.Filled.Close else Icons.Filled.Search,
-                contentDescription = null,
-            )
-        },
-        enabled = !isHistoricalTimeline,
-        onClick = onToggleSearch,
-        modifier = Modifier.testTag("chat_menu_search"),
-    )
-
     // #1643: integrations manage credentials; hidden while a profile lock is on.
     if (!profileLocked) {
         DropdownMenuItem(
@@ -197,35 +217,6 @@ internal fun ChatAdvancedSettingsMenuContent(
             onClick = onOpenIntegrations,
             modifier = Modifier.testTag("chat_menu_session_integrations"),
         )
-    }
-
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.chat_action_export)) },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Filled.Share,
-                contentDescription = null,
-            )
-        },
-        enabled = hasCurrentSession,
-        onClick = onExportChat,
-        modifier = Modifier.testTag("chat_menu_export_chat"),
-    )
-
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.chat_session_actions_open)) },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Filled.Settings,
-                contentDescription = null,
-            )
-        },
-        enabled = canManageSession,
-        onClick = onManageSession,
-        modifier = Modifier.testTag("chat_menu_session_actions"),
-    )
-
-    if (!profileLocked) {
         DropdownMenuItem(
             text = { Text(stringResource(R.string.chat_menu_mcp_toolsets)) },
             leadingIcon = {
@@ -237,9 +228,8 @@ internal fun ChatAdvancedSettingsMenuContent(
             onClick = onOpenMcpToggle,
             modifier = Modifier.testTag("chat_menu_mcp_toolsets"),
         )
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
     }
-
-    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
     ChatKeepScreenAwakeMenuItem(
         checked = keepScreenAwake,
@@ -266,7 +256,15 @@ private fun ChatOverflowMenuPreview() {
             ) {
                 Column(modifier = Modifier.widthIn(min = 240.dp, max = 300.dp).padding(vertical = 4.dp)) {
                     ChatOverflowMenuContent(
+                        hasCurrentSession = true,
+                        isSearchActive = false,
+                        isHistoricalTimeline = false,
+                        canManageSession = true,
                         onOpenBotSettings = {},
+                        onOpenTimeline = {},
+                        onToggleSearch = {},
+                        onExportChat = {},
+                        onManageSession = {},
                         onOpenAdvancedSettings = {},
                     )
                 }
