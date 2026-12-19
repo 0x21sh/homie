@@ -66,7 +66,6 @@ import com.m57.hermescontrol.ui.settings.components.VaultEditDialog
 import com.m57.hermescontrol.ui.settings.components.VaultItemsSection
 import com.m57.hermescontrol.ui.settings.components.VaultSourcesSection
 import com.m57.hermescontrol.ui.settings.components.VaultUnlockDialog
-import com.m57.hermescontrol.ui.settings.components.VoiceCallSection
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 
@@ -284,6 +283,8 @@ internal fun SettingsChatPage(
             ChatSection(
                 busySendMode = state.busySendMode,
                 onBusySendModeChange = viewModel::onBusySendModeChange,
+                voiceInputMode = state.voiceInputMode,
+                onVoiceInputModeChange = viewModel::onVoiceInputModeChange,
                 typingEffectEnabled = state.typingEffectEnabled,
                 onTypingEffectEnabledChange = viewModel::onTypingEffectEnabledChange,
                 typingEffectDelayMs = state.typingEffectDelayMs,
@@ -309,7 +310,6 @@ internal fun SettingsChatPage(
                 autoSendDictation = state.autoSendDictation,
                 onAutoSendDictationChange = viewModel::onAutoSendDictationChange,
             )
-            VoiceCallSection()
         }
     }
 }

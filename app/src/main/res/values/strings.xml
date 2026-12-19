@@ -360,6 +360,11 @@
     <string name="chat_busy_queue">Queue next turn</string>
     <string name="chat_busy_guide">Guide at next safe point</string>
     <string name="chat_busy_interrupt">Hard interrupt, then send</string>
+    <string name="settings_voice_input_title">Voice input</string>
+    <string name="settings_voice_input_gateway">Gateway</string>
+    <string name="settings_voice_input_on_device">On-device</string>
+    <string name="settings_voice_input_desc_gateway">Records a voice note and transcribes it through your Hermes gateway.</string>
+    <string name="settings_voice_input_desc_on_device">Uses your device\'s speech recognizer (e.g. Google or FUTO) without server-side STT.</string>
     <string name="chat_busy_interrupt_warning">Hard interrupt can stop child agents. Queue and guide let current work continue.</string>
     <string name="chat_pending_sends">Pending messages</string>
     <string name="chat_pending_sheet_hint">Waiting on this device. Send one now or dismiss it.</string>
@@ -583,7 +588,7 @@
     <string name="connect_action_show_manual">Enter manually instead</string>
     <string name="connect_placeholder_token">API token</string>
     <string name="connect_server_url_label">Server URL</string>
-    <string name="connect_placeholder_server_url">https://host:9119/ or http://127.0.0.1:9119/</string>
+    <string name="connect_placeholder_server_url">https://host:9120/ or http://127.0.0.1:9120/</string>
     <string name="connect_http_confirm_title">Use unencrypted HTTP?</string>
     <string name="connect_http_confirm_body">%1$s does not use encryption. Anyone who can see this connection can read your credentials and messages. Use HTTPS or an SSH tunnel unless you trust this network.</string>
     <string name="connect_http_confirm_action">Allow HTTP for this gateway</string>
@@ -1039,6 +1044,7 @@
     <string name="model_provider_limited_until">Limited until %1$s</string>
     <string name="model_provider_quota_left">%1$d%% left</string>
     <string name="model_provider_quota_left_resets">%1$d%% left · resets %2$s</string>
+    <string name="model_provider_usage_unavailable">Usage unavailable</string>
     <string name="model_show_unconfigured">Show unconfigured providers</string>
 
     <!-- Sessions (History) Screen -->
@@ -1515,6 +1521,7 @@
     <string name="cron_edit_hint_run_continuity">Inject this job\'s previous output into each run</string>
     <string name="cron_badge_continuity">Continuity</string>
     <string name="cron_detail_dispatch_error">Dispatch Error</string>
+    <string name="cron_detail_delivery">Delivery</string>
     <string name="cron_badge_dispatch_error">Fire failed</string>
     <string name="cron_edit_monitor_mode">Monitor mode</string>
     <string name="cron_edit_monitor_off">Off</string>
@@ -1738,7 +1745,7 @@
     <string name="auth_login_setup_guide_title">How to set up the Hermes dashboard</string>
     <string name="auth_login_setup_step_start">On the computer that runs Hermes, run this command. The first time, choose Username &amp; password, then pick yours.</string>
     <string name="auth_login_setup_step_connect_play">Use HTTPS or an SSH tunnel when possible. To use HTTP on a trusted network, enter the full http:// dashboard URL and confirm before connecting.</string>
-    <string name="auth_login_setup_step_connect">Back in this app, type the computer\'s IP address and port 9119 in the Server URL field, for example %1$s. Then enter the username and password from step&#160;1 here to sign in.</string>
+    <string name="auth_login_setup_step_connect">Back in this app, type the computer\'s IP address and port 9120 in the Server URL field, for example %1$s. Then enter the username and password from step&#160;1 here to sign in.</string>
     <string name="auth_login_setup_full_guide">Full setup guide</string>
 
     <!-- Landing Screen -->
@@ -1764,6 +1771,11 @@
     <string name="providers_device_code_hint">Enter this code at the verification URL on another device, then wait — this screen polls automatically.</string>
     <string name="providers_expires_in">Expires in %1$s</string>
     <string name="providers_flow_success">OAuth connected successfully.</string>
+    <string name="providers_action_accounts">Accounts</string>
+    <string name="providers_action_add_account">Add account</string>
+    <string name="providers_cli_login_hint">Hermes runs this provider\'s sign-in on the gateway host. Open the sign-in page or paste a code if the CLI asks for one.</string>
+    <string name="providers_cli_login_waiting">Waiting for the sign-in to finish on the host…</string>
+    <string name="providers_cli_login_failed">The sign-in did not finish. Start it again.</string>
     <string name="providers_action_fix">Fix</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="action_done">Done</string>
@@ -1850,6 +1862,12 @@
     <string name="analytics_models_stale">Model analytics couldn’t refresh. Showing the last successful result for this range.</string>
     <string name="analytics_daily_cost">Daily estimated cost</string>
     <string name="analytics_loading_usage">Loading usage analytics…</string>
+    <string name="analytics_scope_active_profile">Active profile</string>
+    <string name="analytics_scope_all_profiles">All profiles (%1$d)</string>
+    <string name="analytics_scope_all_profiles_desc">Combined analytics across %1$d profiles</string>
+    <string name="analytics_scope_active_profile_desc">Analytics for profile %1$s</string>
+    <string name="analytics_partial_profiles_loaded">Showing %1$d of %2$d profiles. Some profiles failed to load.</string>
+    <string name="analytics_partial_profiles_loading">Loading %1$d of %2$d profiles…</string>
     <string name="analytics_no_cost_data">No cost recorded in this period.</string>
     <string name="analytics_skill_uses">%1$d uses \u2022 %2$d%% of total</string>
     <string name="analytics_tool_uses">%1$d calls \u2022 %2$d%% of total</string>
@@ -2389,6 +2407,7 @@
     <string name="plugins_auto_update_hint_disabled">Automatic checks are disabled for this profile.</string>
     <string name="plugins_update_all_summary_title">Update results</string>
     <string name="plugins_update_all_summary_counts">%1$d updated, %2$d need review, %3$d failed</string>
+    <string name="plugins_platforms_restarted">Platform adapters restarted without a gateway restart: %1$s</string>
     <string name="plugins_update_all_review_hint">These plugins need your review before their update can apply.</string>
     <string name="plugins_update_all_updated">updated</string>
     <string name="plugins_update_all_current">already current</string>
@@ -2906,52 +2925,17 @@
     <string name="bots_default_logo_description">Hermes default hoodie character</string>
     <string name="agent_switcher_label">Switch agent</string>
     <string name="agent_switcher_no_profiles">No agents available</string>
-
-    <!-- Gemini Live voice calls -->
-    <string name="voice_call_channel">Voice calls</string>
-    <string name="voice_call_notification_title">Voice call with Hermes</string>
-    <string name="voice_call_notification_text">Gemini Live is listening</string>
-    <string name="voice_call_hang_up">Hang up</string>
-    <string name="voice_call_start">Voice call (Gemini Live)</string>
-    <string name="voice_call_mic_denied">Voice calls need microphone access.</string>
-    <string name="voice_call_connecting">Connecting…</string>
-    <string name="voice_call_reconnecting">Reconnecting…</string>
-    <string name="voice_call_muted">Muted</string>
-    <string name="voice_call_hermes_working">Hermes is working on it</string>
-    <string name="voice_call_speaking">Speaking</string>
-    <string name="voice_call_listening">Listening</string>
-    <string name="voice_call_mute">Mute microphone</string>
-    <string name="voice_call_unmute">Unmute microphone</string>
-    <string name="voice_call_dismiss">Dismiss</string>
-    <string name="voice_call_transcript_user">You: %1$s</string>
-    <string name="voice_call_transcript_voice">Voice: %1$s</string>
-    <string name="voice_live_no_server_key">No Gemini key on the server</string>
-    <string name="voice_call_error_key_rejected">Google rejected the server\'s Gemini key</string>
-    <string name="voice_call_error_failed">Could not start the call: %1$s</string>
-    <string name="voice_call_error_setup_timeout">Gemini did not answer in time</string>
-    <string name="voice_call_error_quota">The server\'s Gemini key is out of quota for this model</string>
-    <string name="voice_call_error_connection">Lost the connection to Gemini Live</string>
-    <string name="voice_call_error_audio">Microphone or speaker unavailable</string>
-    <string name="voice_call_ended_stop_phrase">Call ended (stop phrase)</string>
-    <string name="voice_call_ended">Call ended</string>
-    <string name="voice_call_settings_title">Voice call (Gemini Live)</string>
-    <string name="voice_call_settings_server">Server status</string>
-    <string name="voice_call_settings_checking">Checking…</string>
-    <string name="voice_call_settings_ready">Ready</string>
-    <string name="voice_call_settings_unreachable">Could not reach the server</string>
-    <string name="voice_call_settings_keys_note">The Gemini key stays on the Hermes server. The app never asks for it.</string>
-    <string name="voice_call_settings_server_default">Server default (%1$s)</string>
-    <string name="voice_call_settings_model">Model</string>
-    <string name="voice_call_settings_voice">Voice</string>
-    <string name="voice_call_settings_stop_phrase">Stop phrase</string>
-    <string name="voice_call_settings_stop_phrase_desc">Saying only this phrase ends the call. Always active: %1$s</string>
-    <string name="voice_call_settings_stop_phrase_hint">Your own phrase (optional)</string>
-    <string name="bots_voice_label">Call voice</string>
-    <string name="bots_voice_title">Call voice</string>
-    <string name="bots_voice_default">Default</string>
-    <string name="bots_voice_done">Done</string>
-    <string name="bots_voice_preview">Play sample of %1$s</string>
-    <string name="bots_voice_sample">Say in one short sentence, in English: Hello, this is how I sound.</string>
     <string name="chat_message_copy">Copy message</string>
     <string name="chat_message_select_text">Select text</string>
+    <string name="voice_live_start_call">Start Live Voice call</string>
+    <string name="voice_live_phase_connecting">Connecting…</string>
+    <string name="voice_live_phase_listening">Listening</string>
+    <string name="voice_live_phase_thinking">Hermes is working…</string>
+    <string name="voice_live_phase_speaking">Speaking</string>
+    <string name="voice_live_phase_error">Call ended with an error</string>
+    <string name="voice_live_collapse">Collapse to chat</string>
+    <string name="voice_live_audio_route">Audio output: %1$s</string>
+    <string name="voice_live_mute">Mute microphone</string>
+    <string name="voice_live_unmute">Unmute microphone</string>
+    <string name="voice_live_hang_up">Hang up</string>
 </resources>

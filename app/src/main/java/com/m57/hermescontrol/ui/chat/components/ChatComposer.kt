@@ -102,7 +102,6 @@ fun ChatInputBar(
     inputState: TextFieldState,
     onSend: () -> Unit,
     onMicTap: () -> Unit,
-    isListening: Boolean,
     isAgentTyping: Boolean,
     canInterrupt: Boolean = false,
     isConnected: Boolean,
@@ -110,6 +109,7 @@ fun ChatInputBar(
     isSessionReady: Boolean,
     sessionPreparationFailed: Boolean = false,
     slashUsageCounts: Map<String, Int> = emptyMap(),
+    promptHistory: List<String> = emptyList(),
     pendingAttachments: List<Attachment> = emptyList(),
     onCameraTap: () -> Unit = {},
     onImageTap: () -> Unit = {},
@@ -138,13 +138,15 @@ fun ChatInputBar(
     onMicLock: () -> Unit = {},
     isVoiceNoteLocked: Boolean = false,
     isRecordingVoice: Boolean = false,
+    isTranscribingVoiceNote: Boolean = false,
+    enableVoiceNoteHold: Boolean = true,
+    showLiveCallButton: Boolean = false,
+    onLiveCallTap: () -> Unit = {},
     amplitudeProvider: () -> Float = { 0f },
     onStopGeneration: () -> Unit = {},
     receiveContentListener: ReceiveContentListener? = null,
     isReceivingContent: Boolean = false,
     homeBar: Boolean = false,
-    onVoiceCallTap: (() -> Unit)? = null,
-    voiceCallActive: Boolean = false,
     askLabel: String? = null,
 ) {
     val inputText = inputState.text.toString()
@@ -177,13 +179,20 @@ fun ChatInputBar(
     // late, after the slots already collapsed) and recording-end thaws them.
     val holdShowSend = remember { mutableStateOf(false) }
     val holdCanInterrupt = remember { mutableStateOf(false) }
-    // Snapshot at hold start: whether the keyboard was up (for the restore
+    // Snapshot at hold/tap start: whether the keyboard was up (for the restore
     // safety net) and the trailing slot layout (frozen while recording, see
     // above).
-    val handleMicHoldStart = {
+    val snapshotComposerForRecording = {
         restoreInputFocus = inputFocused
         holdShowSend.value = hasDraft
         holdCanInterrupt.value = canInterrupt
+    }
+    val handleMicTap = {
+        if (!isRecordingVoice) snapshotComposerForRecording()
+        onMicTap()
+    }
+    val handleMicHoldStart = {
+        snapshotComposerForRecording()
         onMicHoldStart()
     }
     // A hold can arm and still fail to start the recorder (permission denied,
@@ -220,11 +229,15 @@ fun ChatInputBar(
     LaunchedEffect(isVoiceNoteLocked) {
         if (isVoiceNoteLocked && !voiceLockHintDone) {
             voiceLockHintDone = true
-            context
-                .getSharedPreferences(VOICE_PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(VOICE_LOCK_HINT_KEY, true)
-                .apply()
+            // Layoutlib previews stub SharedPreferences.Editor methods as null;
+            // a failed hint-pref write must never crash the composer.
+            runCatching {
+                context
+                    .getSharedPreferences(VOICE_PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(VOICE_LOCK_HINT_KEY, true)
+                    .apply()
+            }
         }
     }
     val recording = isRecordingVoice
@@ -318,6 +331,48 @@ fun ChatInputBar(
                                             onClick = { inputState.replaceComposerDraft(cmd) },
                                         )
                                     }
+                                }
+                            }
+                        }
+                    }
+
+                    // Prompt-history autocomplete: shared typed prompts from other surfaces
+                    // (prompt.history.list) matching the current draft prefix.
+                    val historyMatches = promptHistorySuggestions(promptHistory, inputText)
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = historyMatches.isNotEmpty(),
+                        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
+                        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically(),
+                    ) {
+                        androidx.compose.material3.Surface(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                                    .testTag("prompt_history_suggestions"),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            border =
+                                BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                                ),
+                        ) {
+                            LazyColumn(
+                                modifier = Modifier.heightIn(max = 160.dp),
+                            ) {
+                                items(historyMatches, key = { it }) { entry ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                entry,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        },
+                                        onClick = { inputState.replaceComposerDraft(entry) },
+                                    )
                                 }
                             }
                         }
@@ -506,7 +561,11 @@ fun ChatInputBar(
                         isConnected = isConnected,
                         currentSessionModel = currentSessionModel,
                         reasoningLevel = reasoningLevel,
-                        isListening = isListening,
+                        isRecordingVoice = isRecordingVoice,
+                        isTranscribingVoiceNote = isTranscribingVoiceNote,
+                        enableVoiceNoteHold = enableVoiceNoteHold,
+                        showLiveCallButton = showLiveCallButton,
+                        onLiveCallTap = onLiveCallTap,
                         canSend = canSend,
                         showSend = composerShowSend,
                         onSend = onSend,
@@ -515,7 +574,7 @@ fun ChatInputBar(
                         onAttachTap = { showAttachmentTray = !showAttachmentTray },
                         onModelTap = onModelTap,
                         onReasoningSelected = onReasoningTap,
-                        onMicTap = onMicTap,
+                        onMicTap = handleMicTap,
                         onMicHoldStart = handleMicHoldStart,
                         onMicHoldEnd = handleMicHoldEnd,
                         onMicHoldCancel = handleMicHoldCancel,
@@ -534,9 +593,6 @@ fun ChatInputBar(
                         reasoningWireLevel = reasoningWireLevel,
                         pendingReasoningLevel = pendingReasoningLevel,
                         isSessionReady = isSessionReady,
-                        showVoiceCall = homeBar,
-                        onVoiceCallTap = onVoiceCallTap,
-                        voiceCallActive = voiceCallActive,
                     )
 
                     AttachmentTray(
@@ -707,4 +763,23 @@ fun AttachmentChip(
             }
         }
     }
+}
+
+private const val PROMPT_HISTORY_SUGGESTION_LIMIT = 5
+
+/**
+ * Prompt-history completions for [draft]: newest-first entries starting with the
+ * draft (leading whitespace ignored), excluding an exact match. Pure so the
+ * matching rule is unit-testable without composing.
+ */
+internal fun promptHistorySuggestions(
+    history: List<String>,
+    draft: String,
+): List<String> {
+    val prefix = draft.trimStart()
+    if (prefix.isEmpty() || prefix.startsWith("/")) return emptyList()
+    return history
+        .filter { it.length > prefix.length && it.startsWith(prefix, ignoreCase = true) }
+        .distinct()
+        .take(PROMPT_HISTORY_SUGGESTION_LIMIT)
 }

@@ -63,6 +63,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -514,12 +516,24 @@ internal fun AdaptiveNavigationShell(
     content: @Composable () -> Unit,
 ) {
     var drawerSheetWidth by remember { mutableIntStateOf(0) }
+    val focusManager = LocalFocusManager.current
+    val softwareKeyboard = LocalSoftwareKeyboardController.current
+    val dismissKeyboard: () -> Unit = {
+        focusManager.clearFocus(force = true)
+        softwareKeyboard?.hide()
+    }
+    // #2079: opening the modal drawer must not leave the IME covering the sheet.
+    LaunchedEffect(drawerState.targetValue, drawerState.isOpen) {
+        if (drawerState.targetValue == DrawerValue.Open || drawerState.isOpen) {
+            dismissKeyboard()
+        }
+    }
     Row(modifier = Modifier.fillMaxSize()) {
         if (wideWindow && sidebarVisible) {
             PermanentDrawerSheet(
                 modifier = Modifier.width(SidebarWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
             ) {
-                drawerBody {}
+                drawerBody { dismissKeyboard() }
             }
         }
         // A closed modal sheet sits at -sheetWidth inside this Box. Without the clip it draws
@@ -535,7 +549,10 @@ internal fun AdaptiveNavigationShell(
                                 .onSizeChanged { drawerSheetWidth = it.width }
                                 .verticalScroll(rememberScrollState()),
                     ) {
-                        drawerBody(onModalItemClick)
+                        drawerBody {
+                            dismissKeyboard()
+                            onModalItemClick()
+                        }
                     }
                 },
                 content = content,

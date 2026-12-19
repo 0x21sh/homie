@@ -722,7 +722,12 @@ class BotsViewModel(
                 var offset = 0
                 var pages = 0
                 while (pages < 20) {
-                    val page = hostedRoomsSource.list(profile = profile, offset = offset)
+                    val page =
+                        if (caps.listAllSupported) {
+                            hostedRoomsSource.listAll(profile = profile, offset = offset)
+                        } else {
+                            hostedRoomsSource.list(profile = profile, offset = offset)
+                        }
                     collected += page.rooms
                     val next = page.nextOffset
                     if (next == null || next <= offset) break
@@ -731,7 +736,7 @@ class BotsViewModel(
                 }
                 HostedRoomsFetchResult(
                     capabilities = caps,
-                    rooms = collected.filter { it.disbandedAt == null },
+                    rooms = collected.distinctBy(HostedRoom::roomId).filter { it.disbandedAt == null },
                     error = null,
                 )
             }
@@ -1287,10 +1292,11 @@ class BotsViewModel(
                     // build them the same way the member editor does.
                     val members =
                         botNames.map { botName ->
-                            val bot = currentProfiles.find { it.name == botName } ?: ProfileInfo(botName)
-                            canonicalLocalHostedMember(bot)
-                                .copy(displayName = bot.effectiveTitle.takeIf { it.isNotBlank() })
-                                .toInput()
+                            val bot = currentProfiles.find { it.name == botName }
+                            canonicalLocalHostedMember(
+                                profileName = bot?.name ?: botName,
+                                displayName = bot?.effectiveTitle?.takeIf { it.isNotBlank() },
+                            ).toInput()
                         }
                     val receipt =
                         hostedRoomsSource.create(
@@ -1389,8 +1395,14 @@ class BotsViewModel(
     ) {
         viewModelScope.launch(ioDispatcher) {
             try {
+                val targetProfile =
+                    _uiState.value.hostedRooms
+                        .firstOrNull { it.roomId == roomId }
+                        ?.profile
+                        ?.takeIf { it.isNotBlank() }
+                        ?: currentHostedProfile()
                 hostedRoomsSource.disband(
-                    profile = currentHostedProfile(),
+                    profile = targetProfile,
                     roomId = roomId,
                     cancelId = hostedRoomIdFactory(),
                 )
