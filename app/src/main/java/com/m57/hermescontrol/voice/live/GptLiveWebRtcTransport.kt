@@ -672,18 +672,33 @@ class AndroidWebRtcPeerBridge(
 
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
-        runCatching { dataChannel?.unregisterObserver() }
-        runCatching { dataChannel?.close() }
-        runCatching { dataChannel?.dispose() }
+        // close() is reached from libwebrtc's own callback threads (DataChannel.Observer.onMessage
+        // for `session.closed`, onStateChange, onIceConnectionChange). Disposing the DataChannel
+        // and PeerConnection synchronously there frees objects that the same native thread is
+        // still executing in (SIGSEGV in libjingle). Detach the handles and tear them down on a
+        // dedicated thread instead. The shared factory is intentionally never disposed.
+        val dc = dataChannel
+        val pc = peerConnection
+        val track = audioTrack
+        val source = audioSource
         dataChannel = null
-        runCatching { peerConnection?.close() }
-        runCatching { peerConnection?.dispose() }
         peerConnection = null
-        runCatching { audioTrack?.dispose() }
         audioTrack = null
-        runCatching { audioSource?.dispose() }
         audioSource = null
         factory = null
+        listener = null
+        Thread(
+            {
+                runCatching { dc?.unregisterObserver() }
+                runCatching { dc?.close() }
+                runCatching { dc?.dispose() }
+                runCatching { pc?.close() }
+                runCatching { pc?.dispose() }
+                runCatching { track?.dispose() }
+                runCatching { source?.dispose() }
+            },
+            "homie-webrtc-teardown",
+        ).start()
     }
 
     private suspend fun createOfferAsync(pc: PeerConnection): SessionDescription {
