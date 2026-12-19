@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,6 +56,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -62,7 +64,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -169,7 +170,6 @@ fun BotHome(
 
     MaterialTheme(
         colorScheme = MaterialTheme.colorScheme.homeBot(),
-        shapes = MaterialTheme.shapes.homeBot(),
     ) {
         Column(
             modifier =
@@ -177,6 +177,7 @@ fun BotHome(
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
                     .statusBarsPadding()
+                    .navigationBarsPadding()
                     .imePadding(),
         ) {
             if (!lockState.locked) {
@@ -256,7 +257,7 @@ fun BotHome(
                                     .size(48.dp)
                                     .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.surfaceContainer)
-                                    .clickable {
+                                    .clickable(role = Role.Button) {
                                         haptic()
                                         showCreate = true
                                     },
@@ -295,10 +296,13 @@ fun BotHome(
                                 Modifier
                                     // Round like the avatar, so the tap ripple is not a square.
                                     .clip(CircleShape)
-                                    .clickable {
+                                    .clickable(role = Role.Button) {
                                         haptic()
                                         openBot(scope, viewModel, center, openError)
-                                    }.semantics { workDescription?.let { stateDescription = it } },
+                                    }.semantics {
+                                        contentDescription = center.effectiveTitle
+                                        workDescription?.let { stateDescription = it }
+                                    },
                         ) {
                             if (centerAvatar != null && centerImageUrl != null) {
                                 BotAvatar(
@@ -337,7 +341,7 @@ fun BotHome(
                             text = center.effectiveTitle,
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 17.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
@@ -419,9 +423,9 @@ fun BotHome(
                     modifier =
                         Modifier
                             .size(48.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceContainer)
-                            .clickable {
+                            .clickable(role = Role.Button) {
                                 haptic()
                                 onOpenDrawer()
                             },
@@ -484,9 +488,9 @@ fun BotHome(
                         modifier =
                             Modifier
                                 .size(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.surfaceContainer)
-                                .clickable {
+                                .clickable(role = Role.Button) {
                                     haptic()
                                     if (AuthManager.currentDataScope() == groupScope) {
                                         NavigationController.navigateTo(GroupListKey(groupScope.inMemoryKey()))
@@ -580,7 +584,7 @@ private fun BotRow(
                     val placeable = measurable.measure(constraints)
                     val trim = 12.dp.roundToPx()
                     layout(placeable.width, placeable.height - trim) { placeable.place(0, -trim / 2) }
-                }.clickable(onClick = onClick)
+                }.clickable(role = Role.Button, onClick = onClick)
                 .semantics { workDescription?.let { stateDescription = it } }
                 // The avatar slot is 88dp but the visible circle only 52dp, so ~18dp of transparent edge
                 // already pads the left side. Drop the start padding so the visible gaps match the
@@ -611,7 +615,7 @@ private fun BotRow(
                 Text(
                     text = preview,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -621,7 +625,7 @@ private fun BotRow(
             Text(
                 text = stamp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
     }
@@ -641,7 +645,7 @@ private fun HomeBotName(
             text = name,
             modifier = Modifier.weight(1f, fill = false),
             color = MaterialTheme.colorScheme.onSurface,
-            fontSize = 17.sp,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -56,6 +56,7 @@ import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.theme.LocalIsHomeChat
 import com.m57.hermescontrol.theme.UserMessageBubbleShape
 import com.m57.hermescontrol.theme.userBubbleColors
 import com.m57.hermescontrol.ui.chat.components.MessageTapMenu
@@ -144,10 +145,8 @@ fun UserBubble(
             contentAlignment = Alignment.CenterEnd,
         ) {
             val colors = MaterialTheme.colorScheme
-            // The fork's dark home canvas keeps its own bubble colors; other themes use the shared style.
-            val homeDark =
-                colors.background == com.m57.hermescontrol.theme.HomeChatCanvas &&
-                    colors.background.luminance() < 0.5f
+            // The fork's dark home chat keeps its own bubble colors; other themes use the shared style.
+            val homeDark = LocalIsHomeChat.current
             val bubbleColors = userBubbleColors(colors, LocalChatBubbleStyle.current)
             // The color picked in the bot profile wins over the theme's bubble color.
             val botColor = LocalBotBubbleColor.current
