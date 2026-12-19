@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.chat.components
 
 import android.content.ClipData
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,11 +11,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,6 +42,9 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -50,6 +59,8 @@ import com.m57.hermescontrol.ui.common.rememberHapticClick
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
+private val MessageMenuCorner = 16.dp
+
 /**
  * The part of the window the message menu may use, in window pixels. The chat list sets it to the visible
  * transcript, so the menu never lands on the floating header or on the composer.
@@ -57,8 +68,8 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 val LocalMessageMenuArea = compositionLocalOf<MutableState<Rect?>?> { null }
 
 /**
- * Places the menu next to the tap and keeps it inside [area] (or the window when no area is known):
- * below the tap when it fits, above otherwise.
+ * Places the menu next to the press point and keeps it inside [area] (or the window when no area is known):
+ * below the press when it fits, above otherwise.
  */
 internal class MessageMenuPositionProvider(
     private val tap: IntOffset,
@@ -87,14 +98,17 @@ internal class MessageMenuPositionProvider(
 }
 
 /**
- * Tapping a message opens a small menu: copy the whole message at once, or open it in a
- * selection view to copy single passages. [content] is the raw message text.
+ * Long-pressing a message opens a small menu: copy the whole message at once, or open it in a
+ * selection view to copy single passages. [content] is the raw message text for copying;
+ * [selectionContent] optionally renders formatted content inside the selection dialog instead of
+ * raw Markdown.
  */
 @Composable
 fun MessageTapMenu(
     content: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    selectionContent: (@Composable () -> Unit)? = null,
     block: @Composable () -> Unit,
 ) {
     val clipboard = LocalClipboard.current
@@ -102,23 +116,45 @@ fun MessageTapMenu(
     val haptic = rememberHapticClick()
     val area = LocalMessageMenuArea.current?.value
     val density = LocalDensity.current
+    val copyLabel = stringResource(R.string.chat_message_copy)
+    val selectTextLabel = stringResource(R.string.chat_message_select_text)
     var menuOpen by remember { mutableStateOf(false) }
     var selecting by remember { mutableStateOf(false) }
     var tap by remember { mutableStateOf(IntOffset.Zero) }
 
+    val copyMessage: () -> Unit = {
+        scope.launch {
+            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, content)))
+        }
+    }
+
     Box(
         modifier =
             if (enabled && content.isNotBlank()) {
-                // Not clickable(): it would merge the bubble's child semantics into one node.
-                modifier.pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = {
-                            tap = IntOffset(it.x.toInt(), it.y.toInt())
-                            haptic()
-                            menuOpen = true
-                        },
-                    )
-                }
+                // Use long-press so scrolling and link taps never trigger the menu accidentally,
+                // and expose the same actions via semantics for TalkBack and keyboard users.
+                modifier
+                    .semantics {
+                        customActions =
+                            listOf(
+                                CustomAccessibilityAction(copyLabel) {
+                                    copyMessage()
+                                    true
+                                },
+                                CustomAccessibilityAction(selectTextLabel) {
+                                    selecting = true
+                                    true
+                                },
+                            )
+                    }.pointerInput(Unit) {
+                        detectTapGestures(
+                            onLongPress = {
+                                tap = IntOffset(it.x.toInt(), it.y.toInt())
+                                haptic()
+                                menuOpen = true
+                            },
+                        )
+                    }
             } else {
                 modifier
             },
@@ -140,23 +176,24 @@ fun MessageTapMenu(
                 properties = PopupProperties(focusable = true),
             ) {
                 Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = RoundedCornerShape(MessageMenuCorner),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                     tonalElevation = 3.dp,
                     shadowElevation = 6.dp,
                 ) {
-                    Column(modifier = Modifier.width(IntrinsicSize.Max).padding(vertical = 8.dp)) {
+                    Column(modifier = Modifier.width(IntrinsicSize.Max).padding(vertical = 6.dp)) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.chat_message_copy)) },
+                            text = { Text(copyLabel) },
+                            leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
                             onClick = {
                                 menuOpen = false
-                                scope.launch {
-                                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, content)))
-                                }
+                                copyMessage()
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.chat_message_select_text)) },
+                            text = { Text(selectTextLabel) },
+                            leadingIcon = { Icon(Icons.Filled.SelectAll, contentDescription = null) },
                             onClick = {
                                 menuOpen = false
                                 selecting = true
@@ -172,7 +209,8 @@ fun MessageTapMenu(
         Dialog(onDismissRequest = { selecting = false }) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     SelectionContainer(
@@ -181,7 +219,11 @@ fun MessageTapMenu(
                                 .heightIn(max = 420.dp)
                                 .verticalScroll(rememberScrollState()),
                     ) {
-                        Text(text = content, style = MaterialTheme.typography.bodyMedium)
+                        if (selectionContent != null) {
+                            selectionContent()
+                        } else {
+                            Text(text = content, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                     TextButton(
                         onClick = { selecting = false },

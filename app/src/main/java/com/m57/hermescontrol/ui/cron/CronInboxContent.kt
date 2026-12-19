@@ -34,11 +34,16 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.InboxAttentionItem
 import com.m57.hermescontrol.data.ws.InboxAttentionSnapshot
@@ -70,6 +76,7 @@ import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
+import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -236,15 +243,53 @@ private fun SwipeToDeleteInboxItem(
     content: @Composable () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
     val currentOnDelete by rememberUpdatedState(onDelete)
     val dismissState = rememberSwipeToDismissBoxState()
     val deleteLabel = stringResource(R.string.cron_inbox_action_delete)
+    var confirmDelete by remember { mutableStateOf(false) }
     LaunchedEffect(dismissState.currentValue) {
         if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-            currentOnDelete()
-            if (running) dismissState.reset()
+            if (running) {
+                currentOnDelete()
+                dismissState.reset()
+            } else {
+                confirmDelete = true
+            }
         }
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = {
+                confirmDelete = false
+                scope.launch { dismissState.reset() }
+            },
+            title = { Text(deleteLabel) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        currentOnDelete()
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        scope.launch { dismissState.reset() }
+                    },
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
     SwipeToDismissBox(
         state = dismissState,
@@ -255,7 +300,7 @@ private fun SwipeToDeleteInboxItem(
                     customActions =
                         listOf(
                             CustomAccessibilityAction(deleteLabel) {
-                                currentOnDelete()
+                                if (running) currentOnDelete() else confirmDelete = true
                                 true
                             },
                         )

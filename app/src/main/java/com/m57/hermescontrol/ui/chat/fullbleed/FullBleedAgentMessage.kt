@@ -124,17 +124,26 @@ internal fun FullBleedAgentMessage(
             segments.forEach { segment ->
                 when (segment) {
                     is MessageSegment.Text -> {
-                        MessageTapMenu(content = message.content, enabled = !message.isStreaming) {
-                            SelectionContainer {
-                                MarkdownText(
-                                    text = segment.text,
-                                    textColor = textColor,
-                                    isStreaming = message.isStreaming,
-                                    searchQuery = searchQuery,
-                                    isCurrentMatch = isCurrentMatch,
-                                    onImageClick = onImageClick,
-                                    onArtifactClick = onArtifactClick,
-                                )
+                        val renderedMarkdown: @Composable () -> Unit = {
+                            MarkdownText(
+                                text = segment.text,
+                                textColor = textColor,
+                                isStreaming = message.isStreaming,
+                                searchQuery = searchQuery,
+                                isCurrentMatch = isCurrentMatch,
+                                onImageClick = onImageClick,
+                                onArtifactClick = onArtifactClick,
+                            )
+                        }
+                        MessageTapMenu(
+                            content = message.content,
+                            enabled = !message.isStreaming,
+                            selectionContent = renderedMarkdown,
+                        ) {
+                            if (message.isStreaming) {
+                                SelectionContainer { renderedMarkdown() }
+                            } else {
+                                renderedMarkdown()
                             }
                         }
                     }
