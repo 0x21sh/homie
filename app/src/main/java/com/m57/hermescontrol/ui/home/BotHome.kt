@@ -121,7 +121,8 @@ fun BotHome(
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connectionOwner = dataScope?.connectionOwner()
     var searchText by rememberSaveable(connectionOwner?.inMemoryKey()) { mutableStateOf("") }
-    val searchQuery = searchText.trim()
+    val choosingShareBot = ShareInbox.pending != null && ShareInbox.destination == null
+    val searchQuery = if (choosingShareBot) "" else searchText.trim()
     val focusManager = LocalFocusManager.current
     val haptic = rememberHapticClick()
     var openingSearchResult by remember { mutableStateOf(false) }
@@ -191,7 +192,7 @@ fun BotHome(
                     }
                 HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
             }
-            if (ShareInbox.pending != null && ShareInbox.destination == null) {
+            if (choosingShareBot && !lockState.locked) {
                 ShareHomeBanner(onCancel = ShareInbox::discardPending)
             }
             if (searchQuery.isNotEmpty()) {

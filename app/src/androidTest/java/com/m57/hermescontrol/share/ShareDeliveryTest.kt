@@ -1,0 +1,103 @@
+package com.m57.hermescontrol.share
+
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.m57.hermescontrol.ChatScreen
+import com.m57.hermescontrol.MainActivity
+import com.m57.hermescontrol.NavigationController
+import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.local.AuthManager
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ShareDeliveryTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    @After
+    fun clearInbox() {
+        ShareInbox.clear()
+    }
+
+    @Test
+    fun warmShareWithClipboardTextShowsTheBotPickerOnHome() {
+        MockWebServer().use { server ->
+            server.dispatcher =
+                object : Dispatcher() {
+                    override fun dispatch(request: RecordedRequest): MockResponse =
+                        when (request.requestUrl?.encodedPath) {
+                            "/api/profiles" -> {
+                                MockResponse().setBody(
+                                    """{"profiles":[{"name":"default","display_name":"Share Test Bot"}]}""",
+                                )
+                            }
+
+                            "/api/sessions" -> {
+                                MockResponse().setBody("""{"sessions":[]}""")
+                            }
+
+                            else -> {
+                                MockResponse().setResponseCode(404)
+                            }
+                        }
+                }
+            server.start()
+            runBlocking {
+                AuthManager.init(context)
+                withTimeout(10_000) {
+                    AuthManager.initializationState.first {
+                        it ==
+                            AuthManager.InitializationState.Ready
+                    }
+                }
+            }
+            AuthManager.setBaseUrl(server.url("/").toString().trimEnd('/'))
+            AuthManager.setToken("local-test-token")
+            try {
+                context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                val chooseBot = context.getString(R.string.share_choose_bot)
+                compose.waitUntil(
+                    20_000,
+                ) { compose.onAllNodes(hasText("Share Test Bot")).fetchSemanticsNodes().isNotEmpty() }
+                context.startActivity(
+                    Intent(context, ShareTargetActivity::class.java).apply {
+                        action = Intent.ACTION_SEND
+                        type = "text/plain"
+                        clipData = ClipData.newPlainText("link", "https://example.test/clip-share")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    },
+                )
+                compose.waitUntil(12_000) { ShareInbox.pending != null }
+                assertEquals("https://example.test/clip-share", ShareInbox.pending?.text)
+                compose.waitUntil(12_000) { compose.onAllNodes(hasText(chooseBot)).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithText(chooseBot).assertIsDisplayed()
+                compose.onNodeWithText("Share Test Bot").performClick()
+                compose.waitUntil(12_000) { ShareInbox.destination?.activeProfileId == "default" }
+                assertEquals(ChatScreen, NavigationController.backStack?.lastOrNull())
+            } finally {
+                AuthManager.setToken(null)
+            }
+        }
+    }
+}

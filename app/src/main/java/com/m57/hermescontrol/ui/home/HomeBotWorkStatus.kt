@@ -215,7 +215,7 @@ internal fun hasSharedUnread(
         session.hidden != true &&
             session.archived != true &&
             session.source != "cron" &&
-                sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
+            sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
             SessionLiveStatus.DONE
     }
 

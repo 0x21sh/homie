@@ -18,10 +18,11 @@ class ShareTargetActivity : Activity() {
             (incoming?.action == Intent.ACTION_SEND || incoming?.action == Intent.ACTION_SEND_MULTIPLE)
         ) {
             startActivity(
-                Intent(incoming).apply {
-                    setClass(this@ShareTargetActivity, MainActivity::class.java)
-                    // MainActivity drops intents flagged as a recents relaunch; a share is never one.
-                    flags = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY.inv()
+                // Keep the content and read grant, not the sender's task flags or selector.
+                Intent(incoming.action, null, this, MainActivity::class.java).apply {
+                    type = incoming.type
+                    putExtras(incoming)
+                    clipData = incoming.clipData
                     addFlags(
                         Intent.FLAG_ACTIVITY_NEW_TASK or
                             Intent.FLAG_ACTIVITY_CLEAR_TOP or

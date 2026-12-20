@@ -120,6 +120,19 @@ class SessionCardTest {
     }
 
     @Test
+    fun unreadUsesTheTimestampInsteadOfASeparateBadge() {
+        setCard(
+            session = SessionInfo(id = "unread", last_active = nowMillis / 1000.0 - 120),
+            project = null,
+            liveStatus = SessionLiveStatus.DONE,
+        )
+        composeTestRule
+            .onNodeWithTag("session_age_unread", useUnmergedTree = true)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Unread"))
+        composeTestRule.onNodeWithTag("session_live_status_unread", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
     fun rendersProjectAgePreviewAndFooter() {
         setCard(
             session =

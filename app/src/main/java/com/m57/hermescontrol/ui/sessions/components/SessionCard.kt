@@ -44,6 +44,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -59,6 +60,7 @@ import com.m57.hermescontrol.data.model.LiveWorkCounts
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.data.model.SessionTreeItem
+import com.m57.hermescontrol.theme.HomeInboxUnread
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.theme.parseProjectColor
@@ -196,6 +198,8 @@ fun SessionCard(
     val spacing = LocalSpacing.current
     val statusColors = LocalHermesStatusColors.current
     val palette = sessionCardPalette()
+    val isUnread = liveStatus == SessionLiveStatus.DONE
+    val workStatus = liveStatus.takeUnless { isUnread }
     var menuExpanded by remember { mutableStateOf(false) }
 
     Card(
@@ -211,8 +215,8 @@ fun SessionCard(
         border =
             if (isSelected) {
                 BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-            } else if (!isSelecting && liveStatus != null) {
-                statusBadgeColors(liveStatus.badgeType(), statusColors)?.let { (fill, _) -> BorderStroke(2.dp, fill) }
+            } else if (!isSelecting && workStatus != null) {
+                statusBadgeColors(workStatus.badgeType(), statusColors)?.let { (fill, _) -> BorderStroke(2.dp, fill) }
             } else {
                 null
             },
@@ -238,6 +242,7 @@ fun SessionCard(
                         isFork = isFork && !isSelecting,
                         forkDepth = forkDepth,
                         isPinned = isPinned,
+                        isUnread = isUnread,
                         nowMillis = nowMillis,
                         palette = palette,
                     )
@@ -279,7 +284,7 @@ fun SessionCard(
                     SessionCardFooter(
                         session = session,
                         showSource = !isSelecting,
-                        liveStatus = liveStatus,
+                        liveStatus = workStatus,
                         liveWork = liveWork?.takeUnless { it.isEmpty },
                         palette = palette,
                     )
@@ -313,6 +318,7 @@ private fun SessionCardHeader(
     isFork: Boolean,
     forkDepth: Int,
     isPinned: Boolean,
+    isUnread: Boolean,
     nowMillis: Long,
     palette: SessionCardPalette,
 ) {
@@ -370,15 +376,19 @@ private fun SessionCardHeader(
         val age = sessionAge(session.activityEpochSeconds(), Instant.ofEpochMilli(nowMillis), ZoneId.systemDefault())
         if (age != null) {
             val description = sessionAgeDescription(age)
+            val unreadDescription = stringResource(R.string.bots_status_unread)
             Text(
                 text = sessionAgeLabel(age),
                 style = MaterialTheme.typography.labelMedium,
-                color = palette.secondary,
+                color = if (isUnread) HomeInboxUnread else palette.secondary,
                 maxLines = 1,
                 modifier =
                     Modifier
                         .testTag("session_age_${session.id}")
-                        .semantics { contentDescription = description },
+                        .semantics {
+                            contentDescription = description
+                            if (isUnread) stateDescription = unreadDescription
+                        },
             )
         }
     }

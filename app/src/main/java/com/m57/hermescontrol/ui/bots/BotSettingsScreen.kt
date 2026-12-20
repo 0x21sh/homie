@@ -43,6 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -62,8 +64,11 @@ import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
+import com.m57.hermescontrol.data.session.SessionReadMarker
+import com.m57.hermescontrol.data.session.isSessionUnread
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.theme.HomeInboxUnread
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen
 import com.m57.hermescontrol.ui.common.BotAvatar
@@ -81,8 +86,13 @@ import com.m57.hermescontrol.ui.memory.MemoryScreen
 import com.m57.hermescontrol.ui.profiles.ProfilesScreen
 import com.m57.hermescontrol.ui.projects.ProjectsScreen
 import com.m57.hermescontrol.ui.sessions.SessionsScreen
+import com.m57.hermescontrol.ui.sessions.activityEpochSeconds
 import com.m57.hermescontrol.ui.skills.SkillsViewModel
 import com.m57.hermescontrol.ui.webhooks.WebhooksScreen
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 @Composable
@@ -397,6 +407,7 @@ private fun BotRecentChats(
 ) {
     var refresh by remember { mutableIntStateOf(0) }
     val result by rememberRecentBotChats(scope, refresh)
+    val localReads by SessionReadMarker.shared.localReads.collectAsStateWithLifecycle()
     HermesScaffold(
         title = { Text(stringResource(R.string.bot_settings_chats)) },
         navigationIcon = NavIcon.Back(onBack),
@@ -427,7 +438,7 @@ private fun BotRecentChats(
                         contentPadding = PaddingValues(spacing.md),
                     ) {
                         items(sessions, key = { it.id }) { session ->
-                            BotRecentChatRow(session) {
+                            BotRecentChatRow(session, isUnread = isSessionUnread(session, localReads[session.id])) {
                                 if (AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
                                     NavigationController.openChatSession(session.id, scope = scope)
                                 }
@@ -444,10 +455,12 @@ private fun BotRecentChats(
 @Composable
 private fun BotRecentChatRow(
     session: SessionInfo,
+    isUnread: Boolean,
     onClick: () -> Unit,
 ) {
     val preview = session.preview?.takeIf { it.isNotBlank() }
     val title = session.botChatTitle
+    val unreadDescription = stringResource(R.string.bots_status_unread)
     val haptic = rememberHapticClick()
     ListItem(
         onClick = {
@@ -466,7 +479,20 @@ private fun BotRecentChatRow(
                 { Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             },
         leadingContent = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null) },
-        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+        trailingContent = {
+            session.activityEpochSeconds()?.let { timestamp ->
+                val zone = ZoneId.systemDefault()
+                val time = Instant.ofEpochMilli((timestamp * 1000).toLong()).atZone(zone)
+                val pattern = if (time.toLocalDate() == LocalDate.now(zone)) "HH:mm" else "dd.MM. HH:mm"
+                Text(
+                    time.format(DateTimeFormatter.ofPattern(pattern)),
+                    modifier = Modifier.semantics { if (isUnread) stateDescription = unreadDescription },
+                    color = if (isUnread) HomeInboxUnread else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                )
+            }
+        },
     )
 }
 
