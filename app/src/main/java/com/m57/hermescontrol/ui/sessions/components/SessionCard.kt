@@ -377,8 +377,9 @@ private fun SessionCardHeader(
         if (age != null) {
             val description = sessionAgeDescription(age)
             val unreadDescription = stringResource(R.string.bots_status_unread)
+            val stamp = sessionAgeLabel(age)
             Text(
-                text = sessionAgeLabel(age),
+                text = if (isUnread) "•\u00A0$stamp" else stamp,
                 style = MaterialTheme.typography.labelMedium,
                 color = if (isUnread) HomeInboxUnread else palette.secondary,
                 maxLines = 1,

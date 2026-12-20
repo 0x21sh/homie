@@ -484,8 +484,9 @@ private fun BotRecentChatRow(
                 val zone = ZoneId.systemDefault()
                 val time = Instant.ofEpochMilli((timestamp * 1000).toLong()).atZone(zone)
                 val pattern = if (time.toLocalDate() == LocalDate.now(zone)) "HH:mm" else "dd.MM. HH:mm"
+                val stamp = time.format(DateTimeFormatter.ofPattern(pattern))
                 Text(
-                    time.format(DateTimeFormatter.ofPattern(pattern)),
+                    text = if (isUnread) "•\u00A0$stamp" else stamp,
                     modifier = Modifier.semantics { if (isUnread) stateDescription = unreadDescription },
                     color = if (isUnread) HomeInboxUnread else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,

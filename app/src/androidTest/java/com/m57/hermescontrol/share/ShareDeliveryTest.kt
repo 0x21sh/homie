@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -92,7 +94,8 @@ class ShareDeliveryTest {
                 assertEquals("https://example.test/clip-share", ShareInbox.pending?.text)
                 compose.waitUntil(12_000) { compose.onAllNodes(hasText(chooseBot)).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithText(chooseBot).assertIsDisplayed()
-                compose.onNodeWithText("Share Test Bot").performClick()
+                // The center bot is opened by its avatar; the name below it is just a label.
+                compose.onNode(hasContentDescription("Share Test Bot") and hasClickAction()).performClick()
                 compose.waitUntil(12_000) { ShareInbox.destination?.activeProfileId == "default" }
                 assertEquals(ChatScreen, NavigationController.backStack?.lastOrNull())
             } finally {

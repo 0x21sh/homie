@@ -640,9 +640,8 @@ private fun BotRow(
             }
         }
         if (stamp.isNotEmpty()) {
-            // Unread chats colour the time orange instead of adding a dot next to the name.
             Text(
-                text = stamp,
+                text = if (hasUnread) "•\u00A0$stamp" else stamp,
                 color = if (hasUnread) HomeInboxUnread else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (hasUnread) FontWeight.SemiBold else null,
