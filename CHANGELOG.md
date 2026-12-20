@@ -10,8 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
-- Home screen: the new-bot, menu, group-chat and cron-inbox icons sit directly on the screen colour instead
-  of a grey circle. The activity ring around a working bot stays.
+- Home screen: the default bot logo no longer sits on a light grey disc; it draws straight on the screen
+  colour. The activity ring around a working bot stays.
 - Bot names on the home screen are bold.
 
 ## [1.0.2] – 2026-12-14
