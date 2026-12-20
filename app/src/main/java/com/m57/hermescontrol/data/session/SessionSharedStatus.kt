@@ -32,8 +32,15 @@ fun sharedStatusOf(
     ) {
         return SessionLiveStatus.WORKING
     }
-    if (row.unread != true) return null
-    val lastActive = row.last_active ?: row.started_at
-    if (localReadAt != null && (lastActive == null || localReadAt >= lastActive)) return null
-    return SessionLiveStatus.DONE
+    return if (isSessionUnread(row, localReadAt)) SessionLiveStatus.DONE else null
+}
+
+/** Read state is independent of work state, and an older listing must not undo a local read. */
+internal fun isSessionUnread(
+    row: SessionInfo,
+    localReadAt: Double?,
+): Boolean {
+    if (row.unread != true) return false
+    val lastActive = row.last_active?.takeIf { it > 0.0 } ?: row.started_at
+    return localReadAt == null || (lastActive != null && lastActive > localReadAt)
 }

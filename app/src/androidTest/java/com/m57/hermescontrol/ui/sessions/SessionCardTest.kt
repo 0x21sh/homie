@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -23,8 +26,12 @@ import androidx.test.filters.MediumTest
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.theme.HomeInboxUnread
+import com.m57.hermescontrol.theme.HomeIndicatorBurntOrange
+import com.m57.hermescontrol.theme.HomeIndicatorDeepOrange
 import com.m57.hermescontrol.ui.sessions.components.SessionCard
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -117,6 +124,33 @@ class SessionCardTest {
         )
 
         assertTrue(bounds("session_live_status_long").top >= bounds("session_footer_count_long").bottom)
+    }
+
+    @Test
+    fun unreadShowsADotDirectlyBeforeTheTimestampInsteadOfASeparateBadge() {
+        setCard(
+            session = SessionInfo(id = "unread", last_active = nowMillis / 1000.0 - 120),
+            project = null,
+            liveStatus = SessionLiveStatus.DONE,
+        )
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeTestRule
+            .onNodeWithTag("session_age_unread", useUnmergedTree = true)
+            .assertTextEquals("•\u00A02m")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Unread"))
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val input = layouts.single().layoutInput
+        val dotStyle = input.text.spanStyles.single()
+        assertNotEquals(dotStyle.item.color, input.style.color)
+        assertTrue(dotStyle.item.color in setOf(HomeInboxUnread, HomeIndicatorBurntOrange, HomeIndicatorDeepOrange))
+        assertEquals(0, dotStyle.start)
+        assertEquals(1, dotStyle.end)
+        val marker = layouts.single().placeholderRects.singleOrNull()
+        requireNotNull(marker) { "Unread marker must have its own layout size" }
+        val expectedDiameter = with(input.density) { input.style.fontSize.toPx() } * 0.5f
+        assertEquals(expectedDiameter, marker.width, 1f)
+        assertEquals(expectedDiameter, marker.height, 1f)
+        composeTestRule.onNodeWithTag("session_live_status_unread", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

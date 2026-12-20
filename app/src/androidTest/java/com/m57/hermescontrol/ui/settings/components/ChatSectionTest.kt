@@ -135,7 +135,7 @@ class ChatSectionTest {
     }
 
     @Test
-    fun fontSizeSlider_selectsEachTenthAboveDefault() {
+    fun fontSizeSlider_selectsHalfStepsAboveDefault() {
         var selectedScale = 1.0f
         composeTestRule.setContent {
             var scale by remember { mutableFloatStateOf(1.0f) }
@@ -155,12 +155,12 @@ class ChatSectionTest {
         }
 
         val slider = composeTestRule.onNodeWithTag("settings_chat_font_size").performScrollTo()
-        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(3f) }
-        composeTestRule.runOnIdle { assertEquals(1.1f, selectedScale, 0.001f) }
         slider.performSemanticsAction(SemanticsActions.SetProgress) { it(4f) }
-        composeTestRule.runOnIdle { assertEquals(1.2f, selectedScale, 0.001f) }
+        composeTestRule.runOnIdle { assertEquals(1.05f, selectedScale, 0.001f) }
         slider.performSemanticsAction(SemanticsActions.SetProgress) { it(5f) }
-        composeTestRule.runOnIdle { assertEquals(1.3f, selectedScale, 0.001f) }
+        composeTestRule.runOnIdle { assertEquals(1.10f, selectedScale, 0.001f) }
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(6f) }
+        composeTestRule.runOnIdle { assertEquals(1.15f, selectedScale, 0.001f) }
     }
 
     @Test

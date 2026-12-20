@@ -252,14 +252,28 @@ class ShareStagingTest {
         val other = DataScope("other", "https://other.example", "research")
         ShareInbox.offer(IncomingShare(text = "first"))
         assertTrue(ShareInbox.addressTo(original))
-        ShareInbox.offer(IncomingShare(text = "second"))
-        assertFalse(ShareInbox.addressTo(other))
+        assertNull(ShareInbox.pending)
 
         ShareInbox.releaseIfScopeChanged(other)
         assertNull(ShareInbox.takeFor(original))
         assertNull(ShareInbox.takeFor(other))
         assertTrue(ShareInbox.addressTo(other))
-        assertEquals("first\n\nsecond", ShareInbox.takeFor(other)?.text)
+        assertEquals("first", ShareInbox.takeFor(other)?.text)
+    }
+
+    @Test
+    fun `a new share while an earlier one was never taken reopens the picker with both`() {
+        val chat = DataScope("gateway", "https://gateway.example", "research")
+        ShareInbox.offer(IncomingShare(text = "first"))
+        assertTrue(ShareInbox.addressTo(chat))
+        assertNull(ShareInbox.pending)
+
+        ShareInbox.offer(IncomingShare(text = "second"))
+        assertEquals("first\n\nsecond", ShareInbox.pending?.text)
+        assertNull(ShareInbox.destination)
+        assertNull(ShareInbox.takeFor(chat))
+        assertTrue(ShareInbox.addressTo(chat))
+        assertEquals("first\n\nsecond", ShareInbox.takeFor(chat)?.text)
     }
 
     @Test

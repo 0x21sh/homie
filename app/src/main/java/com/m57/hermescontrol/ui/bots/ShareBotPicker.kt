@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.m57.hermescontrol.BotHomeScreen
 import com.m57.hermescontrol.ChatScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
@@ -43,7 +44,10 @@ import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 @Composable
-internal fun ShareBotPickerEffect(hasToken: Boolean) {
+internal fun ShareBotPickerEffect(
+    hasToken: Boolean,
+    homeShowsBots: Boolean = false,
+) {
     val scope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val destination = ShareInbox.destination
     LaunchedEffect(scope, destination) {
@@ -51,7 +55,15 @@ internal fun ShareBotPickerEffect(hasToken: Boolean) {
     }
 
     val owner = scope ?: return
-    if (hasToken && ShareInbox.pending != null && destination == null) {
+    val locked by ProfileLock.state.collectAsStateWithLifecycle()
+    val choosing = hasToken && ShareInbox.pending != null && destination == null
+    LaunchedEffect(choosing, locked.locked, homeShowsBots) {
+        if (choosing && !locked.locked && !homeShowsBots) {
+            NavigationController.navigateTo(BotHomeScreen)
+        }
+    }
+    // A locked profile cannot open Home. Offer only the permitted bot through the lock-aware dialog.
+    if (choosing && locked.locked) {
         ShareBotPicker(owner, onDismiss = ShareInbox::discardPending)
     }
 }

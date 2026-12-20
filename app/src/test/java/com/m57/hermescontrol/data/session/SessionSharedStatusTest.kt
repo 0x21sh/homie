@@ -72,6 +72,13 @@ class SessionSharedStatusTest {
     }
 
     @Test
+    fun `zero last active uses session start when comparing a local read`() {
+        val unread = row(lastActive = 0.0, unread = true).copy(started_at = 7_000.0)
+        assertEquals(true, isSessionUnread(unread, localReadAt = 6_000.0))
+        assertEquals(false, isSessionUnread(unread, localReadAt = 7_000.0))
+    }
+
+    @Test
     fun `activity after the local read is DONE again`() {
         assertEquals(SessionLiveStatus.DONE, sharedStatusOf(row(lastActive = 7_000.0, unread = true), 6_000.0, now))
     }

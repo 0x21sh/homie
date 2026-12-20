@@ -47,7 +47,11 @@ object ShareInbox {
     @Synchronized
     internal fun offer(share: IncomingShare) {
         if (share.text == null && share.attachments.isEmpty() && share.failed.isEmpty()) return
-        state = state.copy(waiting = state.waiting?.plus(share) ?: share)
+        // A fresh share while an earlier one is still addressed means that chat never took it.
+        // Holding the new one back would swallow it silently (no picker), so ask again for both.
+        val unclaimed = state.addressed?.content
+        val queued = state.waiting?.plus(share) ?: share
+        state = InboxState(waiting = unclaimed?.plus(queued) ?: queued)
     }
 
     @Synchronized
@@ -104,9 +108,26 @@ private fun readIncomingShare(
     context: Context,
     intent: Intent,
 ): IncomingShare? {
+    val clip = intent.clipData
+    // Some senders put a link or selected text only in ClipData. Do not coerce URI items
+    // into text: that can read a provider and would duplicate attachments as links.
+    val clipText =
+        clip?.let {
+            (0 until it.itemCount)
+                .mapNotNull { index ->
+                    it
+                        .getItemAt(index)
+                        .text
+                        ?.toString()
+                        ?.trim()
+                        ?.takeIf(String::isNotEmpty)
+                }.distinct()
+                .joinToString("\n")
+                .takeIf(String::isNotEmpty)
+        }
     val text =
         composeSharedText(
-            text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString(),
+            text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.takeIf(String::isNotBlank) ?: clipText,
             subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString(),
         )
     val uris = LinkedHashSet<String>()

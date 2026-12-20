@@ -80,6 +80,7 @@ import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
+import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.HomeInboxUnread
 import com.m57.hermescontrol.theme.homeBot
 import com.m57.hermescontrol.ui.bots.BotsViewModel
@@ -94,6 +95,7 @@ import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.UnreadTimestamp
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
@@ -120,7 +122,8 @@ fun BotHome(
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connectionOwner = dataScope?.connectionOwner()
     var searchText by rememberSaveable(connectionOwner?.inMemoryKey()) { mutableStateOf("") }
-    val searchQuery = searchText.trim()
+    val choosingShareBot = ShareInbox.pending != null && ShareInbox.destination == null
+    val searchQuery = if (choosingShareBot) "" else searchText.trim()
     val focusManager = LocalFocusManager.current
     val haptic = rememberHapticClick()
     var openingSearchResult by remember { mutableStateOf(false) }
@@ -189,6 +192,9 @@ fun BotHome(
                         state.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) }
                     }
                 HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
+            }
+            if (choosingShareBot && !lockState.locked) {
+                ShareHomeBanner(onCancel = ShareInbox::discardPending)
             }
             if (searchQuery.isNotEmpty()) {
                 val searchScope = dataScope
@@ -291,52 +297,66 @@ fun BotHome(
                                 if (centerIsWorking) stringResource(R.string.bots_status_working) else null,
                                 if (centerHasUnread) stringResource(R.string.bots_status_unread) else null,
                             ).joinToString(", ").takeIf { it.isNotEmpty() }
-                        Box(
-                            modifier =
-                                Modifier
-                                    // Round like the avatar, so the tap ripple is not a square.
-                                    .clip(CircleShape)
-                                    .clickable(role = Role.Button) {
-                                        haptic()
-                                        openBot(scope, viewModel, center, openError)
-                                    }.semantics {
-                                        contentDescription = center.effectiveTitle
-                                        statusDescription?.let { stateDescription = it }
-                                    },
-                        ) {
-                            if (centerAvatar != null && centerImageUrl != null) {
-                                BotAvatar(
-                                    name = center.effectiveTitle,
-                                    // Match the round default avatar even if the stored shape differs.
-                                    avatar = centerAvatar.copy(shape = "circle"),
-                                    size = 128.dp,
-                                    showPresence = false,
-                                    animateImage = false,
-                                )
-                            } else if (center.name !in state.avatarResolved) {
-                                // Photo lookup still running: stay empty rather than flash the stock icon.
-                                Spacer(Modifier.size(128.dp))
-                            } else if (centerIcon != null) {
-                                // The bot's chosen pack icon wins over the stock hoodie, like in the bot rows.
-                                BotAvatar(
-                                    name = center.effectiveTitle,
-                                    avatar = centerAvatar?.copy(shape = "circle"),
-                                    size = 128.dp,
-                                    showPresence = false,
-                                    mobileIcon = centerIcon,
-                                    mobileIconDescription = center.effectiveTitle,
-                                    animateImage = false,
-                                    // Pack icons carry transparent padding, so they draw larger than photos.
-                                    packIconSize = 200.dp,
-                                )
-                            } else {
-                                HoodieBotLogo(
-                                    size = 128.dp,
-                                    contentDescription = stringResource(R.string.bots_default_logo_description),
-                                )
+                        Box(contentAlignment = Alignment.Center) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .padding(HomeBotOrbitMargin)
+                                        // Round like the avatar, so the tap ripple is not a square.
+                                        .clip(CircleShape)
+                                        .clickable(role = Role.Button) {
+                                            haptic()
+                                            openBot(scope, viewModel, center, openError)
+                                        }.semantics {
+                                            contentDescription = center.effectiveTitle
+                                            statusDescription?.let { stateDescription = it }
+                                        },
+                            ) {
+                                if (centerAvatar != null && centerImageUrl != null) {
+                                    BotAvatar(
+                                        name = center.effectiveTitle,
+                                        // Match the round default avatar even if the stored shape differs.
+                                        avatar = centerAvatar.copy(shape = "circle"),
+                                        size = 128.dp,
+                                        showPresence = false,
+                                        animateImage = false,
+                                    )
+                                } else if (center.name !in state.avatarResolved) {
+                                    // Photo lookup still running: stay empty rather than flash the stock icon.
+                                    Spacer(Modifier.size(128.dp))
+                                } else if (centerIcon != null) {
+                                    // The bot's chosen pack icon wins over the stock hoodie, like in the bot rows.
+                                    BotAvatar(
+                                        name = center.effectiveTitle,
+                                        avatar = centerAvatar?.copy(shape = "circle"),
+                                        size = 128.dp,
+                                        showPresence = false,
+                                        mobileIcon = centerIcon,
+                                        mobileIconDescription = center.effectiveTitle,
+                                        animateImage = false,
+                                        // Pack icons carry transparent padding, so they draw larger than photos.
+                                        packIconSize = HomeHeroPackIconSize,
+                                    )
+                                } else {
+                                    HoodieBotLogo(
+                                        size = 128.dp,
+                                        contentDescription = stringResource(R.string.bots_default_logo_description),
+                                    )
+                                }
+                            }
+                            if (centerIsWorking) {
+                                val artworkSize =
+                                    if (centerIcon != null && centerImageUrl == null &&
+                                        center.name in state.avatarResolved
+                                    ) {
+                                        homePackArtworkDiameter(HomeHeroPackIconSize)
+                                    } else {
+                                        128.dp
+                                    }
+                                HomeBotWorkOrbit(center.name, artworkSize, workPhase)
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             text = center.effectiveTitle,
                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -347,15 +367,6 @@ fun BotHome(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                    }
-                    Box(
-                        modifier = Modifier.height(12.dp).padding(top = 4.dp),
-                        contentAlignment = Alignment.TopCenter,
-                    ) {
-                        when {
-                            centerIsWorking -> HomeBotWorkDots(workPhase)
-                            centerHasUnread -> HomeBotUnreadDot()
-                        }
                     }
                 }
 
@@ -601,16 +612,27 @@ private fun BotRow(
                 .padding(start = 0.dp, end = 16.dp, top = 3.5.dp, bottom = 3.5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (photoPending) {
+        Box(Modifier.size(HomeBotRowAvatarSlot), contentAlignment = Alignment.Center) {
             // Photo lookup running: keep the slot empty instead of flashing the pack icon.
-            Spacer(Modifier.size(88.dp))
-        } else {
-            HomeBotAvatar(
-                profile = profile,
-                avatar = avatar,
-                mobileIcon = mobileIcon,
-                motion = avatarMotion,
-            )
+            if (!photoPending) {
+                HomeBotAvatar(
+                    profile = profile,
+                    avatar = avatar,
+                    mobileIcon = mobileIcon,
+                    motion = avatarMotion,
+                )
+            }
+            if (isWorking) {
+                val artworkSize =
+                    if (mobileIcon ==
+                        null
+                    ) {
+                        HomeBotRowAvatarSize
+                    } else {
+                        homePackArtworkDiameter(HomeBotRowAvatarSlot)
+                    }
+                HomeBotWorkOrbit(profile.name, artworkSize, workPhase)
+            }
         }
         Column(
             modifier =
@@ -619,11 +641,13 @@ private fun BotRow(
                     .offset(x = (-6).dp)
                     .padding(end = 12.dp),
         ) {
-            HomeBotName(
-                name = profile.effectiveTitle,
-                isWorking = isWorking,
-                hasUnread = hasUnread,
-                workPhase = workPhase,
+            Text(
+                text = profile.effectiveTitle,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             if (preview.isNotBlank()) {
                 Text(
@@ -636,48 +660,13 @@ private fun BotRow(
             }
         }
         if (stamp.isNotEmpty()) {
-            Text(
-                text = stamp,
+            UnreadTimestamp(
+                timestamp = stamp,
+                unread = hasUnread,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
             )
         }
     }
-}
-
-@Composable
-private fun HomeBotName(
-    name: String,
-    isWorking: Boolean,
-    hasUnread: Boolean,
-    workPhase: State<Float>?,
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = name,
-            modifier = Modifier.weight(1f, fill = false),
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = if (hasUnread) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        when {
-            isWorking -> HomeBotWorkDots(workPhase)
-            hasUnread -> HomeBotUnreadDot()
-        }
-    }
-}
-
-@Composable
-private fun HomeBotUnreadDot() {
-    Badge(
-        modifier = Modifier.size(8.dp),
-        containerColor = HomeInboxUnread,
-    )
 }
 
 private fun openBot(
@@ -693,6 +682,37 @@ private fun openBot(
             return@launch
         }
         openBotChat(owner, profile)
+        // Shared content waits for a bot: tapping one here is the pick, no dialog needed.
+        if (owner == AuthManager.currentDataScope()) ShareInbox.addressTo(owner)
+    }
+}
+
+/** Shown on the home screen while shared content waits for a bot; the bots below are the choices. */
+@Composable
+private fun ShareHomeBanner(onCancel: () -> Unit) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.share_choose_bot),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Text(
+                stringResource(R.string.share_open_as_draft),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        }
+        TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
     }
 }
 

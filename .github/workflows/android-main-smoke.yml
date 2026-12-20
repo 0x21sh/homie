@@ -34,6 +34,7 @@ jobs:
         run: python3 .github/scripts/release_version.py "v$(cat release-version.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Build unsigned release variant
+        if: vars.HOMIE_RELEASE_BUILD_SOURCE != 'dev'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           CODE: ${{ steps.version.outputs.code }}
@@ -50,6 +51,7 @@ jobs:
             --tests '*GatewayContractTest' --tests '*GatewayRouteContractTest'
 
       - name: Verify release candidate identity
+        if: vars.HOMIE_RELEASE_BUILD_SOURCE != 'dev'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           CODE: ${{ steps.version.outputs.code }}
@@ -60,6 +62,7 @@ jobs:
             --aapt "$ANDROID_HOME/build-tools/37.0.0/aapt"
 
       - name: Upload the unsigned release candidate
+        if: vars.HOMIE_RELEASE_BUILD_SOURCE != 'dev'
         uses: actions/upload-artifact@v7
         with:
           name: homie-release-candidate-${{ github.run_attempt }}

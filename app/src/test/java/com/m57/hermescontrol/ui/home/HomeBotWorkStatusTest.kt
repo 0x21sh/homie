@@ -82,6 +82,21 @@ class HomeBotWorkStatusTest {
     }
 
     @Test
+    fun unreadDotIgnoresSessionsThatNeverShowInTheChatList() {
+        fun row(
+            id: String,
+            hidden: Boolean? = null,
+            archived: Boolean? = null,
+            source: String? = null,
+        ) = SessionInfo(id, last_active = 200.0, unread = true, hidden = hidden, archived = archived, source = source)
+
+        assertFalse(hasSharedUnread(listOf(row("a", hidden = true)), emptyMap(), nowSeconds = 1_000.0))
+        assertFalse(hasSharedUnread(listOf(row("b", archived = true)), emptyMap(), nowSeconds = 1_000.0))
+        assertFalse(hasSharedUnread(listOf(row("c", source = "cron")), emptyMap(), nowSeconds = 1_000.0))
+        assertTrue(hasSharedUnread(listOf(row("c", source = "cron"), row("d")), emptyMap(), nowSeconds = 1_000.0))
+    }
+
+    @Test
     fun fetchHomeBotStatusesSeparatesWorkingAndUnread() =
         runTest {
             val result =

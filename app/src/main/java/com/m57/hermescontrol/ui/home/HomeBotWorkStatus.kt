@@ -201,14 +201,21 @@ internal fun hasSharedBotWork(
             sharedStatusOf(session, localReadAt = null, nowSeconds = nowSeconds) == SessionLiveStatus.WORKING
     }
 
-/** True when any shared session for this profile is finished and unread on this phone. */
+/**
+ * True when any shared session for this profile is finished and unread on this phone. Only chats the
+ * user can open count: hidden, archived and cron sessions never show in the bot's chat list, so an
+ * unread flag on one of them would leave a dot with nothing to read behind it.
+ */
 internal fun hasSharedUnread(
     sessions: List<SessionInfo>,
     localReads: Map<String, Double>,
     nowSeconds: Double = System.currentTimeMillis() / 1_000.0,
 ): Boolean =
     sessions.any { session ->
-        sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
+        session.hidden != true &&
+            session.archived != true &&
+            session.source != "cron" &&
+            sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
             SessionLiveStatus.DONE
     }
 
