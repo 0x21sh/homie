@@ -346,6 +346,47 @@ class ChatVoiceLiveDelegateTest {
             assertFalse(service.running)
         }
 
+    @Test
+    fun `a delegation without any words asks the voice to say so instead of dropping it`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val submitted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { prompt, _, _ ->
+                        submitted += prompt
+                        VoiceLiveSubmitResult(accepted = true)
+                    },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                delegationId = "del-empty",
+                context = emptyList(),
+                options = null,
+            )
+            advanceUntilIdle()
+
+            // Nothing is submitted, but the model is told to admit it and the user sees why.
+            assertTrue(submitted.isEmpty())
+            assertEquals(1, transport.instructions.size)
+            assertTrue(transport.instructions.single().contains("did not reach the agent"))
+            assertEquals("Voice request did not reach Hermes — say it once more.", delegate.uiState.value.errorMessage)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+
+            delegate.dismissError()
+            assertNull(delegate.uiState.value.errorMessage)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            delegate.endCall()
+        }
+
     private fun geminiAvailableStatus(): VoiceLiveStatusResponse =
         VoiceLiveStatusResponse(
             ok = true,
@@ -397,6 +438,7 @@ class ChatVoiceLiveDelegateTest {
         var startedHistory: List<VoiceLiveHistoryMessage>? = null
         val thoughtNotes = mutableListOf<Pair<String?, String>>()
         val spokenLines = mutableListOf<Pair<String?, String>>()
+        val instructions = mutableListOf<String>()
         var droppedQueuedCount = 0
         var closed = false
         override var connected: Boolean = false
@@ -433,7 +475,9 @@ class ChatVoiceLiveDelegateTest {
             remainingItems: Int,
         ) {}
 
-        override fun instruct(content: String) {}
+        override fun instruct(content: String) {
+            instructions += content
+        }
 
         override fun setMuted(muted: Boolean) {}
 

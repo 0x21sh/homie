@@ -96,6 +96,8 @@ class GptLiveWebRtcTransport(
     private val coroutineScope: CoroutineScope,
     private val iceGatherTimeoutMs: Long = ICE_GATHER_TIMEOUT_MS,
     private val closeTimeoutMs: Long = CLOSE_TIMEOUT_MS,
+    private val holdScheduler: HoldScheduler? = null,
+    private val log: (String) -> Unit = VoiceLiveLog::info,
 ) : VoiceLiveTransport {
     constructor(
         context: Context,
@@ -161,6 +163,44 @@ class GptLiveWebRtcTransport(
     private var heldNote: Pair<String?, String>? = null
     private var closeTimerJob: Job? = null
     private val transcript = ArrayList<LiveTranscriptFragment>()
+
+    /**
+     * Utterance tracking and the delegation hold (see [VoiceLiveDelegationHold]): GPT-Live opens its
+     * hand-off on a pause and never sends the request text, so a delegation waits for the user's
+     * transcript to settle before Hermes sees it.
+     */
+    private val hold =
+        VoiceLiveDelegationHold(
+            host =
+                object : DelegationHoldHost {
+                    override fun activeDelegationId(): String? = this@GptLiveWebRtcTransport.activeDelegationId
+
+                    override fun asideExpired() {
+                        log("aside expired: dropping the held note")
+                        synchronized(stateLock) { heldNote = null }
+                    }
+
+                    override fun delegationRecovered(id: String) {
+                        activeDelegationId = id
+                    }
+
+                    override fun finalized(): Boolean = finalized.get() || hangingUp.get()
+
+                    override fun contextWindow(): List<LiveTranscriptFragment> =
+                        this@GptLiveWebRtcTransport.contextWindow()
+
+                    override fun onDelegation(
+                        id: String,
+                        context: List<LiveTranscriptFragment>,
+                        options: VoiceLiveDelegationOptions?,
+                    ) {
+                        activeDelegationId = id
+                        coroutineScope.launch { handlers.onDelegation(id, context, options) }
+                    }
+                },
+            scheduler = holdScheduler ?: CoroutineHoldScheduler(coroutineScope),
+            log = log,
+        )
 
     override val connected: Boolean
         get() = started && peer?.isDataChannelOpen == true
@@ -311,9 +351,12 @@ class GptLiveWebRtcTransport(
         }
     }
 
+    override fun userWordsSettled(): Boolean = hold.settled()
+
     override fun dropQueuedSpeech() {
         synchronized(stateLock) { heldNote = null }
         relaying = false
+        hold.releaseAsides()
     }
 
     override fun setMuted(muted: Boolean) {
@@ -385,10 +428,10 @@ class GptLiveWebRtcTransport(
                         ?.jsonPrimitive
                         ?.contentOrNull
                 if (!id.isNullOrBlank()) {
-                    activeDelegationId = id
-                    val snapshot = contextWindow()
-                    coroutineScope.launch {
-                        handlers.onDelegation(id, snapshot, null)
+                    if (!hold.joinsRecovery(id)) {
+                        // Active immediately: an aside goes to it while the hold waits for the words.
+                        activeDelegationId = id
+                        hold.delegationCreated(id)
                     }
                 }
             }
@@ -433,6 +476,8 @@ class GptLiveWebRtcTransport(
                 text = delta,
                 startMs = startMs,
                 endMs = endMs,
+                // The utterance number lets a held delegation cut the request at where the user began.
+                utterance = if (isUser) hold.openUtterance() else null,
                 relayed = !isUser && relaying,
             )
         synchronized(stateLock) {
@@ -446,6 +491,13 @@ class GptLiveWebRtcTransport(
             deliverHeldNote()
         }
         handlers.onTranscript(fragment)
+
+        if (isUser) {
+            hold.heardUser(delta)
+        } else if (delta.isNotBlank() && !fragment.relayed) {
+            // Only the voice's own words promise work; text it was handed to read does not.
+            hold.heardVoice(delta)
+        }
     }
 
     private fun deliverHeldNote() {
@@ -466,7 +518,7 @@ class GptLiveWebRtcTransport(
             buildJsonObject {
                 put("type", "session.thinking.append")
                 put("event_id", nextEventId("think"))
-                if (delegationId != null) put("delegation_id", delegationId)
+                hold.wireId(delegationId)?.let { put("delegation_id", it) }
                 put("content", text)
             },
         )
@@ -481,7 +533,7 @@ class GptLiveWebRtcTransport(
                 buildJsonObject {
                     put("type", "session.commentary.append")
                     put("event_id", nextEventId("say"))
-                    if (delegationId != null) put("delegation_id", delegationId)
+                    hold.wireId(delegationId)?.let { put("delegation_id", it) }
                     put("content", chunk)
                 },
             )
@@ -515,6 +567,8 @@ class GptLiveWebRtcTransport(
         if (!finalized.compareAndSet(false, true)) return
         closeTimerJob?.cancel()
         closeTimerJob = null
+        hold.dispose()
+        log("closed reason=$reason usageSeconds=${usageSeconds ?: -1}")
         triggerReleaseOnce()
         val bridge = peer
         peer = null

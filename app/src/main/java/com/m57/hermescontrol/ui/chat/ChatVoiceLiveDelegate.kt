@@ -18,8 +18,10 @@ import com.m57.hermescontrol.voice.live.VoiceLiveCallController
 import com.m57.hermescontrol.voice.live.VoiceLiveCallServiceController
 import com.m57.hermescontrol.voice.live.VoiceLiveCaption
 import com.m57.hermescontrol.voice.live.VoiceLiveDelegationAction
+import com.m57.hermescontrol.voice.live.VoiceLiveDelegationHold
 import com.m57.hermescontrol.voice.live.VoiceLiveDelegationOptions
 import com.m57.hermescontrol.voice.live.VoiceLiveHandlers
+import com.m57.hermescontrol.voice.live.VoiceLiveLog
 import com.m57.hermescontrol.voice.live.VoiceLivePhase
 import com.m57.hermescontrol.voice.live.VoiceLiveReplyAction
 import com.m57.hermescontrol.voice.live.VoiceLiveReplyLedger
@@ -272,8 +274,12 @@ class ChatVoiceLiveDelegate(
     }
 
     fun dismissError() {
-        if (_uiState.value.phase == VoiceLivePhase.ERROR) {
-            _uiState.value = VoiceLiveUiState()
+        val state = _uiState.value
+        when {
+            state.phase == VoiceLivePhase.ERROR -> _uiState.value = VoiceLiveUiState()
+
+            // A non-fatal notice (a delegation that carried no request) only clears its message.
+            state.errorMessage != null -> _uiState.update { it.copy(errorMessage = null) }
         }
     }
 
@@ -377,11 +383,33 @@ class ChatVoiceLiveDelegate(
                 }
 
                 val heard = LiveVoicePromptBuilder.delegationPrompt(context, delegatedThrough)
-                val words = LiveVoicePromptBuilder.delegationTurn(heard, options, transport.userWordsSettled())
+                val settled = transport.userWordsSettled()
+                val words = LiveVoicePromptBuilder.delegationTurn(heard, options, settled)
                 val prompt = words.prompt.trim()
-                if (prompt.isEmpty()) return
+                val source =
+                    when {
+                        delegationId.startsWith(VoiceLiveDelegationHold.RECOVERED_PREFIX) -> "recovered"
+                        options?.action == VoiceLiveDelegationAction.ASIDE -> "aside"
+                        else -> "vendor"
+                    }
+                if (prompt.isEmpty()) {
+                    // Never drop a delegation silently: the voice already said it would do the work.
+                    VoiceLiveLog.info(
+                        "delegate id=$delegationId source=$source outcome=discarded reason=empty_prompt " +
+                            "settled=$settled fragments=${context.size} restatement=${words.restatement.length}",
+                    )
+                    transport.instruct(DELEGATION_NOT_HEARD_INSTRUCTION)
+                    _uiState.update { state ->
+                        if (state.isActive) state.copy(errorMessage = DELEGATION_NOT_HEARD_MESSAGE) else state
+                    }
+                    return
+                }
 
                 if (LiveVoicePromptBuilder.isStopPhrase(prompt)) {
+                    VoiceLiveLog.info(
+                        "delegate id=$delegationId source=$source outcome=discarded reason=stop_phrase " +
+                            "promptChars=${prompt.length}",
+                    )
                     endCall("stop_phrase")
                     return
                 }
@@ -402,7 +430,19 @@ class ChatVoiceLiveDelegate(
 
                 val voiceContext = (heard.context + words.restatement).trim().ifEmpty { null }
                 val submitResult = submitDelegatedPrompt(prompt, voiceContext, generation)
-                if (generation != delegationGen.get()) return
+                if (generation != delegationGen.get()) {
+                    VoiceLiveLog.info(
+                        "delegate id=$delegationId source=$source outcome=superseded " +
+                            "promptChars=${prompt.length} generation=$generation",
+                    )
+                    return
+                }
+                val outcome = if (submitResult.accepted) "sent" else "rejected"
+                VoiceLiveLog.info(
+                    "delegate id=$delegationId source=$source outcome=$outcome " +
+                        "promptChars=${prompt.length} settled=$settled generation=$generation " +
+                        "voiceContextChars=${voiceContext?.length ?: 0}",
+                )
                 if (submitResult.voiceStopped) {
                     endCall("voice_stopped")
                 } else if (!submitResult.accepted) {
@@ -584,5 +624,13 @@ class ChatVoiceLiveDelegate(
 
     private companion object {
         const val MAX_CAPTIONS = 60
+
+        /** The voice promised work it never handed off and the transcript stayed empty: say so honestly. */
+        const val DELEGATION_NOT_HEARD_INSTRUCTION =
+            "The user's request did not reach the agent, so you have no prompt for it. Do not say you are " +
+                "doing anything and do not promise anything. Say honestly, in the user's own language, that " +
+                "you did not understand it and ask them to say it once more."
+
+        const val DELEGATION_NOT_HEARD_MESSAGE = "Voice request did not reach Hermes — say it once more."
     }
 }

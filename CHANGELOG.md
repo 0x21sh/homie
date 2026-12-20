@@ -6,6 +6,16 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- GPT-Live calls no longer lose a spoken request: a delegation waits until your words have settled, and a
+  request the voice only promised out loud is recovered instead of never reaching Hermes. An empty
+  delegation now says it was not understood instead of being dropped silently.
+- German voice commands are recognised for stopping the call, cancelling the task, status questions and
+  "Ja, mach ich" style promises.
+
 ## [1.0.2] – 2026-12-14
 
 - Choose a profile photo when creating a bot.
