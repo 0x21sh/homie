@@ -358,7 +358,6 @@ fun BotHome(
                     ) {
                         when {
                             centerIsWorking -> HomeBotWorkDots(workPhase)
-                            centerHasUnread -> HomeBotUnreadDot()
                         }
                     }
                 }
@@ -640,10 +639,12 @@ private fun BotRow(
             }
         }
         if (stamp.isNotEmpty()) {
+            // Unread chats colour the time orange instead of adding a dot next to the name.
             Text(
                 text = stamp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (hasUnread) HomeInboxUnread else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (hasUnread) FontWeight.SemiBold else null,
             )
         }
     }
@@ -669,19 +670,8 @@ private fun HomeBotName(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        when {
-            isWorking -> HomeBotWorkDots(workPhase)
-            hasUnread -> HomeBotUnreadDot()
-        }
+        if (isWorking) HomeBotWorkDots(workPhase)
     }
-}
-
-@Composable
-private fun HomeBotUnreadDot() {
-    Badge(
-        modifier = Modifier.size(8.dp),
-        containerColor = HomeInboxUnread,
-    )
 }
 
 private fun openBot(
