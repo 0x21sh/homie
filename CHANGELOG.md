@@ -6,6 +6,14 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Home screen: the new-bot, menu, group-chat and cron-inbox icons sit directly on the screen colour instead
+  of a grey circle. The activity ring around a working bot stays.
+- Bot names on the home screen are bold.
+
 ## [1.0.2] – 2026-12-14
 
 - Choose a profile photo when creating a bot.

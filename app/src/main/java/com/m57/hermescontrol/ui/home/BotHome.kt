@@ -265,7 +265,8 @@ fun BotHome(
                                 Modifier
                                     .size(48.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                                    // The icon sits on the canvas itself; only the ripple marks the tap area.
+                                    .background(Color.Transparent)
                                     .clickable(role = Role.Button) {
                                         haptic()
                                         showCreate = true
@@ -362,7 +363,7 @@ fun BotHome(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -439,7 +440,7 @@ fun BotHome(
                         Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .background(Color.Transparent)
                             .clickable(role = Role.Button) {
                                 haptic()
                                 onOpenDrawer()
@@ -504,7 +505,7 @@ fun BotHome(
                             Modifier
                                 .size(48.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .background(Color.Transparent)
                                 .clickable(role = Role.Button) {
                                     haptic()
                                     if (AuthManager.currentDataScope() == groupScope) {
@@ -553,7 +554,7 @@ private fun CronInboxButton() {
             Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(Color.Transparent)
                 .clickable(role = Role.Button) { NavigationController.navigateTo(CronInboxScreen) }
                 .semantics {
                     val descriptions = listOfNotNull(attentionDescription, unreadDescription)
@@ -645,7 +646,7 @@ private fun BotRow(
                 text = profile.effectiveTitle,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
