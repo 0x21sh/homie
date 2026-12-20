@@ -31,6 +31,8 @@ import com.m57.hermescontrol.ui.common.hasBlinkingEyes
 import kotlin.random.Random
 
 private const val IDLE_CYCLE_MS = 10_000
+internal val HomeBotRowAvatarSize = 52.dp
+internal val HomeBotRowAvatarSlot = 88.dp
 
 @Composable
 internal fun rememberHomeBotAvatarMotion(): InfiniteTransition? {
@@ -108,19 +110,19 @@ internal fun HomeBotAvatar(
         } else {
             null
         }
-    Box(modifier = Modifier.size(88.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(HomeBotRowAvatarSlot), contentAlignment = Alignment.Center) {
         BotAvatar(
             name = profile.effectiveTitle,
             // The home list always shows round avatars, whatever shape the bot editor stored.
             avatar = avatar?.copy(shape = "circle"),
             modifier = if (tilt == null) Modifier else Modifier.graphicsLayer { rotationZ = tilt.value },
             // Pack icons have transparent padding. Photos and placeholders fill their entire bounds.
-            size = 52.dp,
+            size = HomeBotRowAvatarSize,
             showPresence = false,
             mobileIcon = mobileIcon,
             eyeClosure = blink?.let { { it.value } },
             animateImage = !isDefaultBot,
-            packIconSize = 88.dp,
+            packIconSize = HomeBotRowAvatarSlot,
         )
     }
 }

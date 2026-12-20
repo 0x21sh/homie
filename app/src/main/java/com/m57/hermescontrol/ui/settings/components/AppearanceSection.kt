@@ -224,7 +224,8 @@ internal fun ThemePreset.label(): String =
         },
     )
 
-private val chatFontSliderScales = listOf(0.85f, 0.9f, 1.0f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f)
+// Keep 0.85×…1.50×, but offer the half-step (0.05×) between the former 0.10× stops.
+private val chatFontSliderScales = (85..150 step 5).map { it / 100f }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

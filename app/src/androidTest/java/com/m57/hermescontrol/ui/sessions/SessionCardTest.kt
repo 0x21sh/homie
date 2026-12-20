@@ -27,8 +27,11 @@ import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.HomeInboxUnread
+import com.m57.hermescontrol.theme.HomeIndicatorBurntOrange
+import com.m57.hermescontrol.theme.HomeIndicatorDeepOrange
 import com.m57.hermescontrol.ui.sessions.components.SessionCard
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -136,12 +139,17 @@ class SessionCardTest {
             .assertTextEquals("•\u00A02m")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Unread"))
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertEquals(
-            HomeInboxUnread,
-            layouts
-                .single()
-                .layoutInput.style.color,
-        )
+        val input = layouts.single().layoutInput
+        val dotStyle = input.text.spanStyles.single()
+        assertNotEquals(dotStyle.item.color, input.style.color)
+        assertTrue(dotStyle.item.color in setOf(HomeInboxUnread, HomeIndicatorBurntOrange, HomeIndicatorDeepOrange))
+        assertEquals(0, dotStyle.start)
+        assertEquals(1, dotStyle.end)
+        val marker = layouts.single().placeholderRects.singleOrNull()
+        requireNotNull(marker) { "Unread marker must have its own layout size" }
+        val expectedDiameter = with(input.density) { input.style.fontSize.toPx() } * 0.5f
+        assertEquals(expectedDiameter, marker.width, 1f)
+        assertEquals(expectedDiameter, marker.height, 1f)
         composeTestRule.onNodeWithTag("session_live_status_unread", useUnmergedTree = true).assertDoesNotExist()
     }
 

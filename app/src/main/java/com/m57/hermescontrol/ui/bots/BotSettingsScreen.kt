@@ -68,7 +68,6 @@ import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.isSessionUnread
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.HermesControlTheme
-import com.m57.hermescontrol.theme.HomeInboxUnread
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen
 import com.m57.hermescontrol.ui.common.BotAvatar
@@ -78,6 +77,7 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.UnreadTimestamp
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.cron.CronJobsScreen
@@ -485,12 +485,11 @@ private fun BotRecentChatRow(
                 val time = Instant.ofEpochMilli((timestamp * 1000).toLong()).atZone(zone)
                 val pattern = if (time.toLocalDate() == LocalDate.now(zone)) "HH:mm" else "dd.MM. HH:mm"
                 val stamp = time.format(DateTimeFormatter.ofPattern(pattern))
-                Text(
-                    text = if (isUnread) "•\u00A0$stamp" else stamp,
+                UnreadTimestamp(
+                    timestamp = stamp,
+                    unread = isUnread,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics { if (isUnread) stateDescription = unreadDescription },
-                    color = if (isUnread) HomeInboxUnread else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
                 )
             }
         },

@@ -60,12 +60,12 @@ import com.m57.hermescontrol.data.model.LiveWorkCounts
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.data.model.SessionTreeItem
-import com.m57.hermescontrol.theme.HomeInboxUnread
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.theme.parseProjectColor
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
+import com.m57.hermescontrol.ui.common.UnreadTimestamp
 import com.m57.hermescontrol.ui.common.statusBadgeColors
 import com.m57.hermescontrol.ui.sessions.SessionProject
 import com.m57.hermescontrol.ui.sessions.activityEpochSeconds
@@ -378,11 +378,10 @@ private fun SessionCardHeader(
             val description = sessionAgeDescription(age)
             val unreadDescription = stringResource(R.string.bots_status_unread)
             val stamp = sessionAgeLabel(age)
-            Text(
-                text = if (isUnread) "•\u00A0$stamp" else stamp,
-                style = MaterialTheme.typography.labelMedium,
-                color = if (isUnread) HomeInboxUnread else palette.secondary,
-                maxLines = 1,
+            UnreadTimestamp(
+                timestamp = stamp,
+                unread = isUnread,
+                color = palette.secondary,
                 modifier =
                     Modifier
                         .testTag("session_age_${session.id}")

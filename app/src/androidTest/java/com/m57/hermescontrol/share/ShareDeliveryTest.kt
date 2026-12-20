@@ -6,8 +6,10 @@ import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -56,7 +58,14 @@ class ShareDeliveryTest {
                             }
 
                             "/api/sessions" -> {
-                                MockResponse().setBody("""{"sessions":[]}""")
+                                val nowSeconds = System.currentTimeMillis() / 1000
+                                val rows =
+                                    if (request.requestUrl?.queryParameter("profile") == "default") {
+                                        """[{"id":"working","last_activity_at":$nowSeconds,"last_activity_description":"Working"}]"""
+                                    } else {
+                                        "[]"
+                                    }
+                                MockResponse().setBody("""{"sessions":$rows}""")
                             }
 
                             else -> {
@@ -82,6 +91,11 @@ class ShareDeliveryTest {
                 compose.waitUntil(
                     20_000,
                 ) { compose.onAllNodes(hasText("Share Test Bot")).fetchSemanticsNodes().isNotEmpty() }
+                val orbitTag = "home_bot_work_orbit_default"
+                compose.waitUntil(12_000) {
+                    compose.onAllNodes(hasTestTag(orbitTag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNodeWithTag(orbitTag, useUnmergedTree = true).assertIsDisplayed()
                 context.startActivity(
                     Intent(context, ShareTargetActivity::class.java).apply {
                         action = Intent.ACTION_SEND
