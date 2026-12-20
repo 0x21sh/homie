@@ -9,6 +9,10 @@ on:
       tag:
         description: "Release tag (e.g. v1.0.0)"
         required: true
+      candidate_sha256:
+        description: "Optional SHA-256 of the APK built on dev for the selected tag"
+        required: false
+        type: string
 
 concurrency:
   group: release-${{ github.event.inputs.tag || github.ref_name }}
@@ -21,10 +25,11 @@ jobs:
   sign-release:
     name: Promote and Sign Release APK
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || vars.HOMIE_RELEASE_BUILD_SOURCE != 'dev'
     timeout-minutes: 15
     permissions:
       actions: read
-      contents: read
+      contents: write
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       prerelease: ${{ steps.version.outputs.prerelease }}
@@ -59,7 +64,29 @@ jobs:
           git checkout --detach "$SHA"
           printf 'sha=%s\n' "$SHA" >> "$GITHUB_OUTPUT"
 
+      - name: Download the exact candidate staged by the dev build operator
+        if: inputs.candidate_sha256 != '' || vars.HOMIE_RELEASE_BUILD_SOURCE == 'dev'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          VERSION: ${{ steps.version.outputs.version }}
+          CODE: ${{ steps.version.outputs.code }}
+          APK_SHA256: ${{ inputs.candidate_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$APK_SHA256" =~ ^[0-9a-f]{64}$ && "$(cat release-version.txt)" == "$VERSION" ]]
+          STAGING="candidate-$TAG-$SOURCE_SHA"
+          gh release view "$STAGING" --json isDraft --jq '.isDraft' | grep -Fx true
+          gh release download "$STAGING" --dir candidate \
+            --pattern "homie-$TAG-unsigned.apk" --pattern version.txt
+          python3 .github/scripts/verify_dev_candidate.py \
+            "candidate/homie-$TAG-unsigned.apk" candidate/version.txt "$VERSION" "$CODE" "$SOURCE_SHA" "$APK_SHA256"
+          mv -- "candidate/homie-$TAG-unsigned.apk" candidate/app-release-unsigned.apk
+
       - name: Find candidate for the exact tagged main commit
+        if: inputs.candidate_sha256 == '' && vars.HOMIE_RELEASE_BUILD_SOURCE != 'dev'
         id: candidate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -95,6 +122,7 @@ jobs:
           echo "Promoting artifact $ARTIFACT_ID from main run $RUN_ID (attempt $ATTEMPT, $SOURCE_SHA)"
 
       - name: Download the verified main candidate
+        if: steps.candidate.outputs.artifact-id != ''
         uses: actions/download-artifact@v8
         with:
           github-token: ${{ github.token }}
@@ -224,7 +252,8 @@ jobs:
             exit 1
           fi
 
-      - name: Attest verified APK
+      - name: Attest GitHub-built APK
+        if: inputs.candidate_sha256 == ''
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: release/*.apk
