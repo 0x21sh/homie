@@ -286,6 +286,7 @@ class GptLiveWebRtcTransport(
             sessionId = response.session?.id
             wireProtocol = VoiceLiveWireCodec.parseProtocol(response.protocol)
             greeting = response.greeting?.trim().orEmpty()
+            log("session opened protocol=${wireProtocol.wire} resumed=${response.resumed} model=${response.model}")
             response.authFallback?.let { handlers.onAuthFallback(it) }
 
             bridge.setRemoteAnswer(answerSdp)
@@ -396,6 +397,8 @@ class GptLiveWebRtcTransport(
         val rawObj = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return
         val event = VoiceLiveWireCodec.decodeServerEvent(rawObj)
         val type = event["type"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        // Event types only, never content: shows which dialect and events the vendor really sends.
+        log("event raw=${rawObj["type"]?.jsonPrimitive?.contentOrNull} decoded=$type")
 
         if (hangingUp.get() && type != "session.closed") return
 
