@@ -183,6 +183,8 @@ internal fun BotProfileOverview(
                 size = 104.dp,
                 showPresence = false,
                 mobileIcon = mobileIcon,
+                // Canvas colour, not primaryContainer (= chat bubble colour in HomeBotTheme).
+                backgroundColor = MaterialTheme.colorScheme.background,
             )
             Text(
                 text = name,
