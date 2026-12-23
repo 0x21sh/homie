@@ -1,6 +1,11 @@
 package com.m57.hermescontrol.theme.presets
 
 import androidx.compose.ui.graphics.Color
+import com.m57.hermescontrol.theme.DarkCanvasBase
+import com.m57.hermescontrol.theme.DarkCanvasHigh
+import com.m57.hermescontrol.theme.DarkCanvasHighest
+import com.m57.hermescontrol.theme.DarkCanvasLow
+import com.m57.hermescontrol.theme.DarkCanvasLowest
 import com.m57.hermescontrol.theme.HermesStatusColors
 import com.m57.hermescontrol.theme.PaletteColors
 import com.m57.hermescontrol.theme.buildTheme
@@ -9,11 +14,11 @@ import com.m57.hermescontrol.theme.buildTheme
 // Slate Dark — named swatches
 // ---------------------------------------------------------------------
 
-private val SlateDarkBg0 = Color(0xFF0F1416)
-private val SlateDarkBg1 = Color(0xFF171C1E)
-private val SlateDarkBg2 = Color(0xFF1B2022)
-private val SlateDarkBg3 = Color(0xFF252B2D)
-private val SlateDarkBg4 = Color(0xFF303638)
+private val SlateDarkBg0 = DarkCanvasLowest
+private val SlateDarkBg1 = DarkCanvasBase
+private val SlateDarkBg2 = DarkCanvasLow
+private val SlateDarkBg3 = DarkCanvasHigh
+private val SlateDarkBg4 = DarkCanvasHighest
 private val SlateDarkFg1 = Color(0xFFDEE3E5)
 private val SlateDarkFg2 = Color(0xFFCEE7EC)
 private val SlateDarkFg3 = Color(0xFFBEC8CA)
