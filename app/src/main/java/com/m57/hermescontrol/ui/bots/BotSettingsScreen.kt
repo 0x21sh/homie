@@ -137,8 +137,19 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 }
             }
             ToastEffect(toastMessage = bots.toastMessage, onClearToast = botsViewModel::clearToast)
-            BotSettingsScaffold(R.string.bot_settings_title, onBack) {
-                BotSettingsOverview(
+            HermesScaffold(
+                title = {},
+                navigationIcon = NavIcon.Back(onBack),
+                drawerGesturesEnabled = false,
+                actions = {
+                    BotProfileActions(
+                        botId = scope.activeProfileId,
+                        name = name,
+                        onDelete = bot?.let { b -> { botsViewModel.deleteBot(b.name) { onBack() } } },
+                    )
+                },
+            ) {
+                BotProfileOverview(
                     name = name,
                     avatar = bot?.resolvedBotAvatar(bots.avatarDataUrls),
                     mobileIcon = bot?.let { bots.iconFor(it.name) },

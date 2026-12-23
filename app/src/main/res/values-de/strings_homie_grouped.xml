@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): GrokBot-style grouped settings cards. -->
+<resources>
+    <string name="grouped_close">Schließen</string>
+    <string name="grouped_account_plan">Abo &amp; Nutzung</string>
+    <string name="grouped_general">Allgemein</string>
+    <string name="grouped_notifications">Benachrichtigungen</string>
+    <string name="grouped_appearance">Erscheinungsbild</string>
+    <string name="grouped_language">Sprache</string>
+    <string name="grouped_haptics">Haptik</string>
+    <string name="grouped_privacy">Datenschutz &amp; Datenfreigabe</string>
+    <string name="grouped_apps">Apps</string>
+    <string name="grouped_apps_connect">Apps verbinden</string>
+    <string name="grouped_text_messages">Textnachrichten</string>
+    <string name="grouped_text_messages_desc">Schreib deinem Haupt-Bot von überall aus</string>
+    <string name="grouped_bot">Bot</string>
+    <string name="grouped_permissions">Berechtigungen</string>
+    <string name="grouped_timezone">Zeitzone</string>
+    <string name="grouped_devices">Geräte verwalten</string>
+    <string name="grouped_memory">Memory importieren</string>
+    <string name="grouped_vault">Tresor</string>
+    <string name="grouped_certificates">Client-Zertifikate</string>
+    <string name="grouped_advanced">Erweitert</string>
+    <string name="grouped_all_settings">Alle Einstellungen</string>
+    <string name="grouped_share">Teilen</string>
+    <string name="grouped_more">Mehr</string>
+    <string name="grouped_copy_id">ID kopieren</string>
+    <string name="grouped_delete_bot">Bot löschen</string>
+    <string name="grouped_delete_bot_confirm">%1$s löschen? Das lässt sich nicht rückgängig machen.</string>
+    <string name="grouped_delete">Löschen</string>
+    <string name="grouped_edit">Bearbeiten</string>
+    <string name="grouped_library">Bibliothek</string>
+    <string name="grouped_computer">Computer</string>
+    <string name="grouped_configure_bot">Bot konfigurieren</string>
+    <string name="grouped_bot_notifications_help">Benachrichtigen, wenn eine Antwort fertig ist und die App im Hintergrund läuft.</string>
+</resources>

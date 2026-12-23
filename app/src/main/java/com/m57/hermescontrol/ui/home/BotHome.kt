@@ -179,7 +179,7 @@ fun BotHome(
     ) {
         if (showAppsSheet) HomeAppsSheet(onDismiss = { showAppsSheet = false })
         if (showProfileSheet) {
-            HomeProfileSheet(
+            HomeSettingsSheet(
                 title = center?.effectiveTitle ?: stringResource(R.string.screen_settings),
                 avatar = { HomeProfileAvatar(center, state.avatarDataUrls, size = 48.dp) },
                 onDismiss = { showProfileSheet = false },
