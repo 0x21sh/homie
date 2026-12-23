@@ -122,6 +122,47 @@ class HomeBotWorkStatusTest {
             assertEquals(setOf("cody", "licht"), result.unread)
         }
 
+    /**
+     * Verification scenarios A–D: the main profile socket receives the process-wide
+     * live snapshot of every profile; only the profiles owning a WORKING session may light up.
+     */
+    @Test
+    fun indicatorScenariosOnlyLightWorkingProfiles() {
+        val sessionsByProfile =
+            mapOf(
+                "default" to listOf(SessionInfo("main-chat")),
+                "alfred" to listOf(SessionInfo("alfred-chat")),
+                "cody" to listOf(SessionInfo("cody-chat")),
+                "licht" to listOf(SessionInfo("licht-chat")),
+            )
+
+        fun lit(snap: LiveSessionSnapshot) =
+            sessionsByProfile.filter { (p, s) -> profileOwnsWorkingSession(ProfileInfo(p), s, snap) }.keys
+
+        val allIdle =
+            snapshot(
+                "main-chat" to SessionLiveStatus.WAITING,
+                "alfred-chat" to SessionLiveStatus.WAITING,
+                "cody-chat" to SessionLiveStatus.WAITING,
+                "licht-chat" to SessionLiveStatus.WAITING,
+            )
+        // A: nobody works
+        assertEquals(emptySet<String>(), lit(allIdle))
+        assertEquals(emptySet<String>(), lit(LiveSessionSnapshot()))
+        // B: only alfred works -> main profile stays calm
+        val onlyAlfred = LiveSessionSnapshot(allIdle.statusByStoredId + ("alfred-chat" to SessionLiveStatus.WORKING))
+        assertEquals(setOf("alfred"), lit(onlyAlfred))
+        // C: several profiles work at once
+        val several =
+            LiveSessionSnapshot(
+                onlyAlfred.statusByStoredId + ("licht-chat" to SessionLiveStatus.WORKING),
+            )
+        assertEquals(setOf("alfred", "licht"), lit(several))
+        // D: alfred finishes -> only licht remains
+        val alfredDone = LiveSessionSnapshot(several.statusByStoredId + ("alfred-chat" to SessionLiveStatus.WAITING))
+        assertEquals(setOf("licht"), lit(alfredDone))
+    }
+
     private fun snapshot(vararg statuses: Pair<String, SessionLiveStatus>) =
         LiveSessionSnapshot(statusByStoredId = mapOf(*statuses))
 }
