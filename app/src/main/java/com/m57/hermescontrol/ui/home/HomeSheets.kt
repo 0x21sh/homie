@@ -41,7 +41,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.m57.hermescontrol.GroupListKey
+import com.m57.hermescontrol.InboxScreen
+import com.m57.hermescontrol.LocalModelsScreen
+import com.m57.hermescontrol.ModelScreen
 import com.m57.hermescontrol.NavigationController
+import com.m57.hermescontrol.ProvidersScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.ScreenRegistry
@@ -59,9 +63,9 @@ private data class HomeAppTile(
 )
 
 /**
- * Fork (homie): "Apps entdecken" behind the home grid button. Lists every destination the old
- * navigation drawer offered (same sections, same profile-lock filter) as a tile grid, so the
- * home flow no longer needs the drawer.
+ * Fork (homie): "Apps entdecken" behind the home grid button. Offers every destination the old
+ * navigation drawer offered (same profile-lock filter) without section titles: pinned rows, a
+ * "More" divider, then rows of three. The home flow no longer needs the drawer.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,44 +73,40 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     val lockState by ProfileLock.state.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val sections =
-        com.m57.hermescontrol.DrawerSection.entries.mapNotNull { section ->
-            val tiles =
+    // Same inventory as the old drawer sections (same profile-lock filter), flattened in section order.
+    val tiles =
+        buildList {
+            com.m57.hermescontrol.DrawerSection.entries.forEach { section ->
                 ScreenRegistry.ALL_SCREENS
                     .filter {
                         val entrySection = if (lockState.locked) it.lockedDrawerSection else it.drawerSection
                         entrySection == section && ProfileLock.allows(it.key)
-                    }.map { HomeAppTile(it.key, it.labelRes, it.icon) }
-                    .toMutableList()
-            val groupScope = dataScope
-            val converse = section == com.m57.hermescontrol.DrawerSection.CONVERSE
-            if (converse && !lockState.locked && groupScope != null) {
-                tiles +=
-                    HomeAppTile(
-                        GroupListKey(groupScope.inMemoryKey()),
-                        R.string.group_list_title,
-                        Icons.Outlined.Group,
+                    }.mapTo(this) { HomeAppTile(it.key, it.labelRes, it.icon) }
+                val groupScope = dataScope
+                val converse = section == com.m57.hermescontrol.DrawerSection.CONVERSE
+                if (converse && !lockState.locked && groupScope != null) {
+                    add(
+                        HomeAppTile(
+                            GroupListKey(groupScope.inMemoryKey()),
+                            R.string.group_list_title,
+                            Icons.Outlined.Group,
+                        ),
                     )
-            }
-            if (tiles.isEmpty()) null else section.titleRes to tiles
-        }.map { it.first to it.second.toList() }.toMutableList().also { list ->
-            // Settings has no drawer section (it was the drawer footer); it goes first, ahead of the server config tile.
-            if (ProfileLock.allows(SettingsScreen)) {
-                val settingsTile = HomeAppTile(SettingsScreen, R.string.screen_settings, Icons.Outlined.Settings)
-                if (list.isEmpty()) {
-                    list += R.string.home_apps_section_more to listOf(settingsTile)
-                } else {
-                    list[0] = list[0].first to (listOf(settingsTile) + list[0].second)
                 }
             }
+            // Settings has no drawer section (it was the drawer footer).
+            if (ProfileLock.allows(SettingsScreen)) {
+                add(HomeAppTile(SettingsScreen, R.string.screen_settings, Icons.Outlined.Settings))
+            }
         }
+    val layout = homeAppsLayout(tiles, HomeAppsPinnedRows) { homeAppSlot(it.key) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 96.dp),
+            columns = GridCells.Fixed(HOME_APPS_GRID_SPAN),
             modifier = Modifier.fillMaxWidth().testTag("home_apps_sheet"),
             contentPadding =
                 androidx.compose.foundation.layout
@@ -123,52 +123,85 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            sections.forEach { (titleRes, tiles) ->
+            layout.pinnedRows.forEach { row ->
+                items(
+                    row,
+                    key = { it.key.toString() },
+                    span = { GridItemSpan(HOME_APPS_GRID_SPAN / row.size) },
+                ) { tile ->
+                    HomeAppTileCell(tile, onDismiss)
+                }
+            }
+            if (layout.more.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        text = stringResource(titleRes),
-                        modifier = Modifier.padding(top = 12.dp, start = 4.dp).semantics { heading() },
+                        text = stringResource(R.string.home_apps_section_more),
+                        modifier =
+                            Modifier
+                                .padding(top = 16.dp, start = 4.dp, bottom = 4.dp)
+                                .semantics { heading() }
+                                .testTag("home_apps_more"),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                items(tiles, key = { it.key.toString() }) { tile ->
-                    Column(
-                        modifier =
-                            Modifier
-                                .clip(HomeSheetTileShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .clickable(role = Role.Button) {
-                                    onDismiss()
-                                    NavigationController.navigateTo(tile.key)
-                                }.heightIn(min = 88.dp)
-                                .padding(8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Box(
-                            Modifier
-                                .size(40.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                tile.icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                        Spacer(Modifier.size(6.dp))
-                        Text(
-                            text = stringResource(tile.label),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                items(
+                    layout.more,
+                    key = { it.key.toString() },
+                    span = { GridItemSpan(HOME_APPS_GRID_SPAN / HOME_APPS_MORE_COLUMNS) },
+                ) { tile ->
+                    HomeAppTileCell(tile, onDismiss)
                 }
             }
         }
+    }
+}
+
+/** Fork (homie): pinned rows of "Apps entdecken", top to bottom. */
+private val HomeAppsPinnedRows: List<List<Any>> =
+    listOf(
+        listOf(InboxScreen, GroupListKey::class),
+        listOf(ModelScreen, LocalModelsScreen, ProvidersScreen),
+        listOf(SettingsScreen),
+    )
+
+/** Six columns so rows of one, two and three tiles share the grid evenly. */
+private const val HOME_APPS_GRID_SPAN = 6
+
+/** Group-chat keys carry their data scope; they all occupy the same pinned slot. */
+private fun homeAppSlot(key: NavKey): Any = if (key is GroupListKey) GroupListKey::class else key
+
+@Composable
+private fun HomeAppTileCell(
+    tile: HomeAppTile,
+    onDismiss: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(HomeSheetTileShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(role = Role.Button) {
+                    onDismiss()
+                    NavigationController.navigateTo(tile.key)
+                }.heightIn(min = 88.dp)
+                .padding(8.dp)
+                .testTag("home_app_tile"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+            Icon(tile.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+        }
+        Spacer(Modifier.size(6.dp))
+        Text(
+            text = stringResource(tile.label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
