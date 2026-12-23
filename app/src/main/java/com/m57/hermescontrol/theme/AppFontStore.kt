@@ -7,8 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Central in-memory holder for the app font selected in Settings > Appearance.
  *
- * The Appearance picker reports changes here; applying the font app-wide and
- * persisting the choice across restarts is handled by the follow-up task.
+ * Seeded from ServerStore by AuthManager; MainActivity feeds it into the theme typography.
  */
 object AppFontStore {
     private val _font = MutableStateFlow(AppFont.DEFAULT)

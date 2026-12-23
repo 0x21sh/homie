@@ -57,6 +57,7 @@ import com.m57.hermescontrol.notification.replyNotificationScopeId
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.shortcuts.LauncherShortcuts
 import com.m57.hermescontrol.shortcuts.ShortcutRefreshEvents
+import com.m57.hermescontrol.theme.AppFontStore
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.authlogin.AuthLoginScreen
 import com.m57.hermescontrol.ui.common.ErrorState
@@ -168,12 +169,14 @@ class MainActivity : ComponentActivity() {
         val themePreset by AuthManager.themePresetFlow.collectAsState()
         val customTheme by AuthManager.customThemeFlow.collectAsState()
         val chatFontScale by AuthManager.chatFontScaleFlow.collectAsState()
+        val appFont by AppFontStore.font.collectAsState()
         HermesControlTheme(
             themePreference = themePreference,
             useDynamicColors = useDynamicColors,
             themePreset = themePreset,
             chatFontScale = chatFontScale,
             customTheme = customTheme,
+            appFont = appFont,
         ) {
             AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {
                 Surface(

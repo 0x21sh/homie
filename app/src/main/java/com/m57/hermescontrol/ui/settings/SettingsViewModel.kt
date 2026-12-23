@@ -21,7 +21,6 @@ import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.theme.AppFont
-import com.m57.hermescontrol.theme.AppFontStore
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.coroutines.CoroutineDispatcher
@@ -108,7 +107,7 @@ class SettingsViewModel(
         val themePreference = AuthManager.getThemePreference()
         val useDynamicColors = AuthManager.isUseDynamicColors()
         val themePreset = AuthManager.getThemePreset()
-        val appFontFamily = AppFontStore.font.value
+        val appFontFamily = AuthManager.getAppFont()
         val typingEffectEnabled = AuthManager.isTypingEffectEnabled()
         val busySendMode = AuthManager.getBusySendMode()
         val voiceInputMode = AuthManager.getVoiceInputMode()
@@ -372,7 +371,7 @@ class SettingsViewModel(
 
     fun onAppFontChange(family: AppFont) {
         _uiState.update { it.copy(appFontFamily = family, isSaved = false) }
-        AppFontStore.setFont(family)
+        AuthManager.setAppFont(family)
     }
 
     fun onAppLanguageChange(code: String) {

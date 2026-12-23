@@ -36,6 +36,8 @@ data class ServerStoreState(
     val typingEffectDelayMs: Int = 30,
     // Comfort defaults: larger chat text, grouped tool calls, compact activity, dynamic colors.
     val chatFontScale: Float = 1.2f,
+    // App-wide font family id (see theme/AppFont); unknown ids fall back to sans-serif.
+    val appFontId: String = "sans-serif",
     // Two-finger pinch on the transcript steps through the same text-size
     // presets as Settings → Chat. Opt-in: off by default.
     val chatPinchZoomEnabled: Boolean = false,
