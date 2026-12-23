@@ -320,6 +320,7 @@ fun BotHome(
                                         size = 128.dp,
                                         showPresence = false,
                                         animateImage = false,
+                                        backgroundColor = MaterialTheme.colorScheme.background,
                                     )
                                 } else if (center.name !in state.avatarResolved) {
                                     // Photo lookup still running: stay empty rather than flash the stock icon.
@@ -336,6 +337,7 @@ fun BotHome(
                                         animateImage = false,
                                         // Pack icons carry transparent padding, so they draw larger than photos.
                                         packIconSize = HomeHeroPackIconSize,
+                                        backgroundColor = MaterialTheme.colorScheme.background,
                                     )
                                 } else {
                                     HoodieBotLogo(

@@ -6,6 +6,13 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Home screen: the default bot icon and the bot list avatars sit directly on the screen background
+  instead of drawing the profile's chat-bubble colour as a circle behind them.
+
 ## [1.0.2] – 2026-12-14
 
 - Choose a profile photo when creating a bot.
