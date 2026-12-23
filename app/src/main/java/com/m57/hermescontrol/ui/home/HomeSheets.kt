@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.GroupListKey
 import com.m57.hermescontrol.InboxScreen
 import com.m57.hermescontrol.LocalModelsScreen
@@ -90,6 +92,17 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showAll by remember { mutableStateOf(false) }
     val allTiles = rememberHomeAppTiles()
+    val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
+    val profileLocked = ProfileLock.state.collectAsStateWithLifecycle().value.locked
+    // Same target as the profile name in the chat header: Bot Settings of the active profile.
+    // Always shown (not filtered by Simple Mode), hidden only while the profile lock is on.
+    val openProfileSettings: (() -> Unit)? =
+        dataScope?.takeUnless { profileLocked }?.let { scope ->
+            {
+                onDismiss()
+                NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey()))
+            }
+        }
     // Bottom-left panel: Simple Mode shows the curated set, Advanced every app.
     val tiles = allTiles.filter { simpleMode.isKeyVisible(it.key) }
     val layout = homeAppsLayout(tiles, HomeAppsPinnedRows) { homeAppSlot(it.key) }
@@ -136,9 +149,19 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
             homeAppsGridItems(layout, onDismiss)
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    HomeAllAppsButton(
+                    if (openProfileSettings != null) {
+                        HomeSheetPill(
+                            icon = Icons.Outlined.ManageAccounts,
+                            label = stringResource(R.string.home_apps_profile_settings),
+                            onClick = openProfileSettings,
+                            modifier = Modifier.align(Alignment.CenterStart).testTag("home_apps_profile_settings"),
+                        )
+                    }
+                    HomeSheetPill(
+                        icon = Icons.Outlined.Apps,
+                        label = stringResource(R.string.home_apps_all_options),
                         onClick = { showAll = true },
-                        modifier = Modifier.align(Alignment.CenterEnd),
+                        modifier = Modifier.align(Alignment.CenterEnd).testTag("home_apps_all_button"),
                     )
                 }
             }
@@ -283,9 +306,11 @@ private fun HomeSimpleModeToggle(simpleModeEnabled: Boolean) {
     }
 }
 
-/** Fork (homie): bottom-right entry of the apps sheet that opens the full app window. */
+/** Fork (homie): pill entry in the apps sheet footer (profile settings left, all options right). */
 @Composable
-private fun HomeAllAppsButton(
+private fun HomeSheetPill(
+    icon: ImageVector,
+    label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -295,19 +320,18 @@ private fun HomeAllAppsButton(
                 .clip(RoundedCornerShape(50))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(role = Role.Button, onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 10.dp)
-                .testTag("home_apps_all_button"),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.Outlined.Apps,
+            icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.size(8.dp))
         Text(
-            text = stringResource(R.string.home_apps_all_options),
+            text = label,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )

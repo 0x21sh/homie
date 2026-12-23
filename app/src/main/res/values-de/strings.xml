@@ -2581,6 +2581,7 @@
     <string name="home_apps_show_advanced">Alle Apps anzeigen (Advanced)</string>
     <string name="home_apps_show_simple">Weniger Apps anzeigen (Simple)</string>
     <string name="home_apps_all_options">Alle Optionen</string>
+    <string name="home_apps_profile_settings">Profil-Einstellungen</string>
     <string name="home_apps_all_title">Alle Apps</string>
     <!-- Fork (homie): Long-Press-Menü der Bot-Liste auf der Startseite -->
     <string name="home_bot_menu_open">Bot-Optionen</string>
