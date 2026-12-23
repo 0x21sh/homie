@@ -2370,6 +2370,12 @@
     <string name="settings_connection_group_transport">Transport</string>
     <string name="settings_appearance_group_theme">Design</string>
     <string name="settings_appearance_group_preset">Farbschema</string>
+    <string name="settings_appearance_group_font">Schrift</string>
+    <string name="settings_item_font_family">Schriftart</string>
+    <string name="settings_font_family_monospace">Monospace</string>
+    <string name="settings_font_family_sans_serif">Sans Serif</string>
+    <string name="settings_font_family_manrope">Manrope</string>
+    <string name="settings_font_family_nunito">Nunito</string>
     <string name="content_desc_session_options">Sitzungsoptionen</string>
     <string name="plugins_updates_heading">Plugin-Updates</string>
     <string name="plugins_update_all">Alle aktualisieren</string>

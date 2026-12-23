@@ -29,6 +29,7 @@ import com.m57.hermescontrol.data.ws.contract.ProviderAuthHealth
 import com.m57.hermescontrol.data.ws.contract.ProviderAuthRefreshParams
 import com.m57.hermescontrol.data.ws.contract.ProviderAuthStatusParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
+import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.coroutines.CoroutineDispatcher
@@ -50,6 +51,7 @@ data class SettingsUiState(
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val useDynamicColors: Boolean = false,
     val themePreset: ThemePreset = ThemePreset.DEFAULT,
+    val appFontFamily: AppFont = AppFont.DEFAULT,
     val isTesting: Boolean = false,
     val testResult: String? = null,
     val isSaved: Boolean = false,
@@ -152,6 +154,7 @@ class SettingsViewModel(
         val themePreference = AuthManager.getThemePreference()
         val useDynamicColors = AuthManager.isUseDynamicColors()
         val themePreset = AuthManager.getThemePreset()
+        val appFontFamily = AuthManager.getAppFont()
         val typingEffectEnabled = AuthManager.isTypingEffectEnabled()
         val promptSuggestionsEnabled = AuthManager.isPromptSuggestionsEnabled()
         val busySendMode = AuthManager.getBusySendMode()
@@ -191,6 +194,7 @@ class SettingsViewModel(
                 themePreference = themePreference,
                 useDynamicColors = useDynamicColors,
                 themePreset = themePreset,
+                appFontFamily = appFontFamily,
                 typingEffectEnabled = typingEffectEnabled,
                 promptSuggestionsEnabled = promptSuggestionsEnabled,
                 busySendMode = busySendMode,
@@ -412,6 +416,11 @@ class SettingsViewModel(
     fun onThemePresetChange(preset: ThemePreset) {
         _uiState.update { it.copy(themePreset = preset, isSaved = false) }
         AuthManager.setThemePreset(preset)
+    }
+
+    fun onAppFontChange(family: AppFont) {
+        _uiState.update { it.copy(appFontFamily = family, isSaved = false) }
+        AuthManager.setAppFont(family)
     }
 
     fun onAppLanguageChange(code: String) {

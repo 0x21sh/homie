@@ -28,6 +28,8 @@ import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.tunnel.SshTunnelStore
 import com.m57.hermescontrol.notification.NotificationEnrollmentCleanup
 import com.m57.hermescontrol.profilelock.ProfileLock
+import com.m57.hermescontrol.theme.AppFont
+import com.m57.hermescontrol.theme.AppFontStore
 import com.m57.hermescontrol.theme.CustomThemeOptions
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
@@ -270,6 +272,7 @@ object AuthManager {
                         _themePresetFlow.value = state.themePreset
                         _customThemeFlow.value = state.customTheme
                         _chatFontScaleFlow.value = state.chatFontScale
+                        AppFontStore.setFont(AppFont.fromId(state.appFontId))
                         _chatPinchZoomEnabledFlow.value = state.chatPinchZoomEnabled
                         _hapticFeedbackEnabledFlow.value = state.hapticFeedbackEnabled
                         scope.launch {
@@ -279,6 +282,7 @@ object AuthManager {
                                 _themePresetFlow.value = latest.themePreset
                                 _customThemeFlow.value = latest.customTheme
                                 _chatFontScaleFlow.value = latest.chatFontScale
+                                AppFontStore.setFont(AppFont.fromId(latest.appFontId))
                                 _chatPinchZoomEnabledFlow.value = latest.chatPinchZoomEnabled
                                 _hapticFeedbackEnabledFlow.value = latest.hapticFeedbackEnabled
                                 syncCookieStoreForProfile(latest.selectedProfileId)
@@ -1167,6 +1171,13 @@ object AuthManager {
     // ── Chat Font Scale (issue #1004) ───────────────────────────────────
 
     fun getChatFontScale(): Float = serverStore.getLatestState().chatFontScale
+
+    fun getAppFont(): AppFont = AppFont.fromId(serverStore.getLatestState().appFontId)
+
+    fun setAppFont(font: AppFont) {
+        AppFontStore.setFont(font)
+        serverStore.update { it.copy(appFontId = font.id) }
+    }
 
     fun setChatFontScale(scale: Float) {
         serverStore.update { it.copy(chatFontScale = scale) }

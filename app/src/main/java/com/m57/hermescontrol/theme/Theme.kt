@@ -78,6 +78,7 @@ fun HermesControlTheme(
     themePreset: ThemePreset = ThemePreset.DEFAULT,
     chatFontScale: Float = LocalChatFontScale.current,
     customTheme: CustomThemeOptions = CustomThemeOptions(),
+    appFont: AppFont = AppFont.DEFAULT,
     content: @Composable () -> Unit,
 ) {
     val darkTheme =
@@ -125,7 +126,7 @@ fun HermesControlTheme(
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
-            typography = Typography,
+            typography = remember(appFont) { typographyFor(appFont.family) },
             shapes = HermesShapes,
             content = content,
         )
