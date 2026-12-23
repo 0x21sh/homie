@@ -95,16 +95,24 @@ fun parseProjectColor(raw: String?): Color? {
 /** Pure white glyph for filled accent controls (composer action button) when it is legible on the preset primary. */
 val GlyphWhite = Color(0xFFFFFFFF)
 
-// Bot shell: muted Slate Dark palette (aligned with DefaultScheme) to avoid harsh pure black/white contrast.
-val HomeCanvas = Color(0xFF171C1E)
-val HomeChatCanvas = Color(0xFF171C1E)
+// Central dark canvas: the background upstream gets from dynamicDarkColorScheme() with the stock system
+// palette (measured #121318) — neutral, no green cast, not pure black. Dark* steps follow that scheme.
+val DarkCanvasBase = Color(0xFF121318)
+val DarkCanvasLowest = Color(0xFF0D0E13)
+val DarkCanvasLow = Color(0xFF1A1B20)
+val DarkCanvasHigh = Color(0xFF282A2F)
+val DarkCanvasHighest = Color(0xFF33353A)
+
+// Bot shell: neutral Slate Dark palette (aligned with DefaultScheme) to avoid harsh pure black/white contrast.
+val HomeCanvas = DarkCanvasBase
+val HomeChatCanvas = DarkCanvasBase
 val HomeInk = Color(0xFFDEE3E5)
 val HomeMuted = Color(0xFFBEC8CA)
-val HomeBubble = Color(0xFF252B2D)
+val HomeBubble = DarkCanvasHigh
 
 // Outgoing (user) chat bubble: desaturated slate blue instead of vivid royal blue (7.1:1 contrast with HomeInk).
 val HomeBubbleUser = Color(0xFF2F4A61)
-val HomeChip = Color(0xFF1B2022)
+val HomeChip = DarkCanvasLow
 val HomeInboxUnread = Color(0xFFFF9F0A)
 internal val HomeIndicatorBurntOrange = Color(0xFFA44400)
 internal val HomeIndicatorDeepOrange = Color(0xFF431600)
@@ -112,7 +120,7 @@ internal val HomeOrbitLightTrack = Color(0xFFC4C4C4)
 internal val HomeOrbitLightArc = Color(0xFFF5F5F5)
 internal val HomeOrbitDarkTrack = Color(0xFF202020)
 internal val HomeOrbitDarkArc = Color(0xFF080808)
-val HomeField = Color(0xFF1B2022)
-val HomeHairline = Color(0xFF303638)
+val HomeField = DarkCanvasLow
+val HomeHairline = DarkCanvasHighest
 val HomeAccent = Color(0xFFA3C9EC)
 val HomeSecondary = Color(0xFFB2CBD0)
