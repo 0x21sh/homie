@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ import androidx.navigation3.runtime.NavKey
 import com.m57.hermescontrol.GroupListKey
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.ScreenRegistry
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
@@ -87,8 +89,13 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                         Icons.Outlined.Group,
                     )
             }
-            if (tiles.isEmpty()) null else section to tiles
-        }
+            if (tiles.isEmpty()) null else section.titleRes to tiles
+        } +
+            // Settings has no drawer section (it was the drawer footer), so it gets its own one.
+            listOfNotNull(
+                (R.string.home_apps_section_more to listOf(HomeAppTile(SettingsScreen, R.string.screen_settings, Icons.Outlined.Settings)))
+                    .takeIf { ProfileLock.allows(SettingsScreen) },
+            )
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -112,10 +119,10 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            sections.forEach { (section, tiles) ->
+            sections.forEach { (titleRes, tiles) ->
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        text = stringResource(section.titleRes),
+                        text = stringResource(titleRes),
                         modifier = Modifier.padding(top = 12.dp, start = 4.dp).semantics { heading() },
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

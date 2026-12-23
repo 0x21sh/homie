@@ -962,6 +962,8 @@ fun ChatScreen(
                             size = 40.dp,
                             showPresence = false,
                             animateImage = false,
+                            // Like home: no per-bot colour disc, only the icon on the pill colour.
+                            backgroundColor = Color.Transparent,
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                     }

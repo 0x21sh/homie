@@ -2573,4 +2573,5 @@
     <string name="voice_call_entry">Sprachchat · %1$s</string>
     <string name="chat_agent_status_working">Prüft die Nachrichten</string>
     <string name="chat_voice_send">Sprachnachricht senden</string>
+    <string name="home_apps_section_more">Mehr</string>
 </resources>

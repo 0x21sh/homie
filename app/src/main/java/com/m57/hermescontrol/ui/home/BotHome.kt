@@ -127,7 +127,6 @@ fun BotHome(
     var openingSearchResult by remember { mutableStateOf(false) }
     val petPickerState by viewModel.petPickerState.collectAsStateWithLifecycle()
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
-    var showProfileSheet by remember { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val openError = stringResource(R.string.bots_open_profile_failed)
@@ -178,13 +177,6 @@ fun BotHome(
         colorScheme = MaterialTheme.colorScheme.homeBot(),
     ) {
         if (showAppsSheet) HomeAppsSheet(onDismiss = { showAppsSheet = false })
-        if (showProfileSheet) {
-            HomeSettingsSheet(
-                title = center?.effectiveTitle ?: stringResource(R.string.screen_settings),
-                avatar = { HomeProfileAvatar(center, state.avatarDataUrls, size = 48.dp) },
-                onDismiss = { showProfileSheet = false },
-            )
-        }
         Column(
             modifier =
                 modifier
@@ -250,26 +242,9 @@ fun BotHome(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // GrokBot-style: round profile avatar top left opens the settings sheet.
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .clickable(
-                                    role = Role.Button,
-                                    onClickLabel = stringResource(R.string.home_profile_open),
-                                ) {
-                                    haptic()
-                                    showProfileSheet = true
-                                }.testTag("home_profile_button"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        HomeProfileAvatar(center, state.avatarDataUrls, size = 36.dp)
-                    }
+                    if (!lockState.locked) CronInboxButton()
                     Spacer(Modifier.weight(1f))
                     if (!lockState.locked) {
-                        CronInboxButton()
                         if (state.hasHiddenBots) {
                             HermesIconButton(
                                 imageVector =
@@ -750,26 +725,4 @@ private fun formatBotTime(epochSeconds: Double): String {
     val dateTime = Instant.ofEpochMilli((epochSeconds * 1000).toLong()).atZone(zone)
     val pattern = if (dateTime.toLocalDate() == LocalDate.now(zone)) "HH:mm" else "dd.MM."
     return dateTime.format(DateTimeFormatter.ofPattern(pattern))
-}
-
-/** Fork (homie): small round avatar of the active (default) bot for the home top bar and sheet. */
-@Composable
-private fun HomeProfileAvatar(
-    profile: ProfileInfo?,
-    avatarDataUrls: Map<String, String>,
-    size: androidx.compose.ui.unit.Dp,
-) {
-    val avatar = profile?.resolvedBotAvatar(avatarDataUrls)
-    if (profile != null && avatar?.image_url?.isNotBlank() == true) {
-        BotAvatar(
-            name = profile.effectiveTitle,
-            avatar = avatar.copy(shape = "circle"),
-            size = size,
-            showPresence = false,
-            animateImage = false,
-            contentDescription = null,
-        )
-    } else {
-        HoodieBotLogo(size = size, contentDescription = "")
-    }
 }

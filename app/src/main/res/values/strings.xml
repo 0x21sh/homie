@@ -3197,4 +3197,5 @@
     <string name="voice_call_entry">Voice chat · %1$s</string>
     <string name="chat_agent_status_working">Checking the messages</string>
     <string name="chat_voice_send">Send voice message</string>
+    <string name="home_apps_section_more">More</string>
 </resources>
