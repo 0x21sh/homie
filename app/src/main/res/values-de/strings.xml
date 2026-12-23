@@ -2601,4 +2601,5 @@
     <string name="home_bot_menu_hide">Bot ausblenden</string>
     <string name="home_bot_menu_unhide">Bot einblenden</string>
     <string name="settings_custom_color_wheel">Farbrad: tippen oder ziehen, um eine Farbe zu wählen</string>
+    <string name="model_settings_for">Einstellungen für:</string>
 </resources>

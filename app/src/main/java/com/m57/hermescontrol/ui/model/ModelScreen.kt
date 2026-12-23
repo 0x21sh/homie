@@ -132,8 +132,12 @@ fun ModelScreen(
             }
         }
 
-    LaunchedEffect(Unit) {
-        viewModel.loadAll()
+    // Fork (homie): reload when the profile changes (e.g. via the header selector).
+    var loadedProfileId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(dataScope?.activeProfileId) {
+        val profileId = dataScope?.activeProfileId
+        viewModel.loadAll(refresh = loadedProfileId != null && loadedProfileId != profileId)
+        loadedProfileId = profileId
     }
 
     LaunchedEffect(dataScope, selectedTab) {
@@ -171,6 +175,7 @@ fun ModelScreen(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         modifier = modifier,
+        header = { ModelProfileSelector() },
     ) {
         tabState.SaveableStateProvider(selectedTab.name) {
             when (selectedTab) {
@@ -1095,6 +1100,7 @@ internal fun ModelChrome(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     HermesScaffold(
@@ -1105,6 +1111,7 @@ internal fun ModelChrome(
         onRefresh = onRefresh,
     ) {
         Column(Modifier.fillMaxSize()) {
+            header?.invoke()
             PrimaryTabRow(
                 selectedTabIndex = selectedTab.ordinal,
                 modifier = Modifier.fillMaxWidth().testTag("model_tabs"),

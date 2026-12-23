@@ -3225,4 +3225,5 @@
     <string name="home_bot_menu_hide">Hide bot</string>
     <string name="home_bot_menu_unhide">Show bot</string>
     <string name="settings_custom_color_wheel">Color wheel: tap or drag to pick a color</string>
+    <string name="model_settings_for">Settings for:</string>
 </resources>
