@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): strings of the redesigned history/sessions list. -->
+<resources>
+    <string name="sessions_day_today">Today</string>
+    <string name="sessions_day_yesterday">Yesterday</string>
+    <string name="sessions_day_this_week">Last 7 days</string>
+    <string name="sessions_day_this_month">Last 30 days</string>
+    <string name="sessions_day_older">Older</string>
+    <string name="sessions_day_unknown">Unknown date</string>
+    <string name="sessions_summary_line">%1$s chats · %2$s messages loaded</string>
+    <string name="sessions_pinned_expand">Expand pinned sessions</string>
+    <string name="sessions_pinned_collapse">Collapse pinned sessions</string>
+</resources>

@@ -5,12 +5,8 @@ import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -30,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -67,6 +62,8 @@ import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.languageLabel
 import com.m57.hermescontrol.ui.settings.components.SUPPORT_URL
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
+import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
+import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.settings.components.label
 import kotlin.math.roundToInt
 
@@ -110,14 +107,7 @@ fun SettingsScreen(
         // Redesign phase 1: settings is a destination, not a root, so it gets the up arrow.
         navigationIcon = NavIcon.Back { NavigationController.goBack() },
     ) {
-        Column(
-            modifier =
-                modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        SettingsPageColumn(modifier = modifier) {
             if (profileLocked) {
                 ProfileLockCard()
             }
@@ -225,19 +215,14 @@ internal fun InfoRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * Single free-form settings card. Fork (homie): delegates to [SettingsSegmentedCard] so free-form
+ * cards share the exact shape and surface of the segmented list rows instead of a fixed 16dp radius.
+ */
 @Composable
 internal fun SectionCard(content: @Composable () -> Unit) {
-    val colors = ListItemDefaults.segmentedColors()
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = colors.containerColor,
-        contentColor = colors.contentColor,
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            content()
-        }
+    SettingsSegmentedCard(index = 0, count = 1) {
+        content()
     }
 }
 

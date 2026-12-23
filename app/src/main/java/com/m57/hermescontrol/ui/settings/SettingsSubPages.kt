@@ -2,17 +2,12 @@ package com.m57.hermescontrol.ui.settings
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.ButtonDefaults
@@ -63,6 +58,7 @@ import com.m57.hermescontrol.ui.settings.components.LauncherIconSection
 import com.m57.hermescontrol.ui.settings.components.NotificationsSection
 import com.m57.hermescontrol.ui.settings.components.ServerTrustSection
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
+import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.TestConnectionButton
 import com.m57.hermescontrol.ui.settings.components.TestResultCard
 import com.m57.hermescontrol.ui.settings.components.VaultEditDialog
@@ -92,14 +88,7 @@ internal fun SettingsConnectionPage(
         // Global Connections enables drawer navigation; settings drill-down disables it (issue #619).
         drawerGesturesEnabled = onOpenDrawer != null,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -119,7 +108,7 @@ internal fun SettingsConnectionPage(
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_transport))
                 SshTunnelButton(baseUrl = state.baseUrl, onSaved = {})
@@ -128,7 +117,7 @@ internal fun SettingsConnectionPage(
             if (providerAuthHealth.isNotEmpty()) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     SettingsGroupHeader(title = stringResource(R.string.provider_auth_title))
                     SectionCard {
@@ -208,14 +197,7 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -263,14 +245,7 @@ internal fun SettingsAppearancePage(
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             AppearanceSection(
                 themePreference = state.themePreference,
                 onThemeChange = viewModel::onThemeChange,
@@ -307,14 +282,7 @@ internal fun SettingsLanguagePage(
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             LanguageSection(
                 appLanguage = state.appLanguage,
                 onAppLanguageChange = viewModel::onAppLanguageChange,
@@ -339,14 +307,7 @@ internal fun SettingsChatPage(
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             ChatSection(
                 busySendMode = state.busySendMode,
                 onBusySendModeChange = viewModel::onBusySendModeChange,
@@ -430,90 +391,87 @@ internal fun SettingsNotificationsPage(
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-        ) {
-            SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_alerts))
-            NotificationsSection(
-                notifySessionCompletions = state.notifySessionCompletions,
-                onNotifySessionCompletionsChange = viewModel::onNotifySessionCompletionsChange,
-                notifyCronCompletions = state.notifyCronCompletions,
-                onNotifyCronCompletionsChange = viewModel::onNotifyCronCompletionsChange,
-                notifyCronAcrossConnections = state.notifyCronAcrossConnections,
-                onNotifyCronAcrossConnectionsChange = viewModel::onNotifyCronAcrossConnectionsChange,
-                notifyKanbanAlerts = state.notifyKanbanAlerts,
-                onNotifyKanbanAlertsChange = viewModel::onNotifyKanbanAlertsChange,
-                keepConnectedInBackground = state.keepConnectedInBackground,
-            )
+        SettingsPageColumn {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_alerts))
+                NotificationsSection(
+                    notifySessionCompletions = state.notifySessionCompletions,
+                    onNotifySessionCompletionsChange = viewModel::onNotifySessionCompletionsChange,
+                    notifyCronCompletions = state.notifyCronCompletions,
+                    onNotifyCronCompletionsChange = viewModel::onNotifyCronCompletionsChange,
+                    notifyCronAcrossConnections = state.notifyCronAcrossConnections,
+                    onNotifyCronAcrossConnectionsChange = viewModel::onNotifyCronAcrossConnectionsChange,
+                    notifyKanbanAlerts = state.notifyKanbanAlerts,
+                    onNotifyKanbanAlertsChange = viewModel::onNotifyKanbanAlertsChange,
+                    keepConnectedInBackground = state.keepConnectedInBackground,
+                )
+            }
 
-            Spacer(modifier = Modifier.height(16.dp))
-            SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_push_connector))
-            ConnectorPushSection(
-                profileName = profileName,
-                status = connectorStatus,
-                relayUrlInput = relayUrlInput,
-                onRelayUrlInputChange = { relayUrlInput = it },
-                onPair = {
-                    val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
-                    scope.launch {
-                        connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
-                        HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
-                            connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
-                            return@launch
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_push_connector))
+                ConnectorPushSection(
+                    profileName = profileName,
+                    status = connectorStatus,
+                    relayUrlInput = relayUrlInput,
+                    onRelayUrlInputChange = { relayUrlInput = it },
+                    onPair = {
+                        val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
+                        scope.launch {
+                            connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
+                            HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
+                                connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
+                                return@launch
+                            }
+                            val result = ConnectorPushManager.pair(context, currentOwner, relayUrlInput)
+                            val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
+                            connectorStatus =
+                                result.fold(
+                                    onSuccess = { refreshed },
+                                    onFailure = { err ->
+                                        refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
+                                    },
+                                )
                         }
-                        val result = ConnectorPushManager.pair(context, currentOwner, relayUrlInput)
-                        val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
-                        connectorStatus =
-                            result.fold(
-                                onSuccess = { refreshed },
-                                onFailure = { err ->
-                                    refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
-                                },
-                            )
-                    }
-                },
-                onUnpair = {
-                    val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
-                    scope.launch {
-                        connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
-                        val result = ConnectorPushManager.unpair(context, currentOwner)
-                        val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
-                        connectorStatus =
-                            result.fold(
-                                onSuccess = { refreshed },
-                                onFailure = { err ->
-                                    refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
-                                },
-                            )
-                    }
-                },
-                onRefresh = ::refreshConnector,
-                pairAllSummary = pairAllSummary,
-                onPairAll = {
-                    val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
-                    scope.launch {
-                        connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
-                        HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
-                            connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
-                            return@launch
+                    },
+                    onUnpair = {
+                        val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
+                        scope.launch {
+                            connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
+                            val result = ConnectorPushManager.unpair(context, currentOwner)
+                            val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
+                            connectorStatus =
+                                result.fold(
+                                    onSuccess = { refreshed },
+                                    onFailure = { err ->
+                                        refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
+                                    },
+                                )
                         }
-                        val result = HomiePushPairing.pairAll(context, currentOwner, relayUrlInput)
-                        val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
-                        connectorStatus =
-                            result.fold(
-                                onSuccess = { refreshed },
-                                onFailure = { err ->
-                                    refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
-                                },
-                            )
-                        result.onSuccess { pairAllSummary = HomiePushPairing.describe(context, it) }
-                    }
-                },
-            )
+                    },
+                    onRefresh = ::refreshConnector,
+                    pairAllSummary = pairAllSummary,
+                    onPairAll = {
+                        val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
+                        scope.launch {
+                            connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
+                            HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
+                                connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
+                                return@launch
+                            }
+                            val result = HomiePushPairing.pairAll(context, currentOwner, relayUrlInput)
+                            val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
+                            connectorStatus =
+                                result.fold(
+                                    onSuccess = { refreshed },
+                                    onFailure = { err ->
+                                        refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
+                                    },
+                                )
+                            result.onSuccess { pairAllSummary = HomiePushPairing.describe(context, it) }
+                        }
+                    },
+                )
+            }
         }
     }
 }
@@ -534,14 +492,7 @@ internal fun SettingsBehaviorPage(
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_behavior_group_language))
                 LanguageSection(
@@ -575,14 +526,7 @@ internal fun SettingsAboutPage(onBack: () -> Unit) {
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             if (BuildConfig.PLAY_DISTRIBUTION) {
                 AboutSection()
             } else {
@@ -680,14 +624,7 @@ internal fun SettingsVaultPage(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             VaultSourcesSection(
                 sources = state.sources,
                 isActionInProgress = state.isActionInProgress,

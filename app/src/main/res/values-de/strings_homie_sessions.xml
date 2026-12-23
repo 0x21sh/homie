@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): Texte der überarbeiteten Verlaufs-/Sessions-Liste. -->
+<resources>
+    <string name="sessions_day_today">Heute</string>
+    <string name="sessions_day_yesterday">Gestern</string>
+    <string name="sessions_day_this_week">Letzte 7 Tage</string>
+    <string name="sessions_day_this_month">Letzte 30 Tage</string>
+    <string name="sessions_day_older">Älter</string>
+    <string name="sessions_day_unknown">Ohne Datum</string>
+    <string name="sessions_summary_line">%1$s Chats · %2$s Nachrichten geladen</string>
+    <string name="sessions_pinned_expand">Angeheftete Chats ausklappen</string>
+    <string name="sessions_pinned_collapse">Angeheftete Chats einklappen</string>
+</resources>
