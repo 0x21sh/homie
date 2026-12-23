@@ -2600,4 +2600,5 @@
     <string name="home_bot_menu_unpin">Lösen</string>
     <string name="home_bot_menu_hide">Bot ausblenden</string>
     <string name="home_bot_menu_unhide">Bot einblenden</string>
+    <string name="settings_custom_color_wheel">Farbrad: tippen oder ziehen, um eine Farbe zu wählen</string>
 </resources>

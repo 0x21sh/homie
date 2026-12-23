@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,12 +27,10 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -87,7 +83,6 @@ import com.m57.hermescontrol.theme.resolveCustomThemePalette
 import com.m57.hermescontrol.theme.resolveDynamicColorScheme
 import com.m57.hermescontrol.theme.userBubbleColors
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
-import com.m57.hermescontrol.ui.common.rememberControlledSliderState
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 @Composable
@@ -674,7 +669,6 @@ private fun ThemeSample(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CustomColorControls(
     hsv: AccentHsv,
@@ -684,9 +678,7 @@ private fun CustomColorControls(
     onCommit: () -> Unit = {},
 ) {
     val spacing = LocalSpacing.current
-    val hueLabel = stringResource(R.string.settings_custom_accent_hue)
-    val saturationLabel = stringResource(R.string.settings_custom_accent_saturation)
-    val brightnessLabel = stringResource(R.string.settings_custom_accent_brightness)
+    val wheelLabel = stringResource(R.string.settings_custom_color_wheel)
     val hexInvalid = hex != null && parseAccentHex(hex) == null
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         OutlinedTextField(
@@ -712,38 +704,15 @@ private fun CustomColorControls(
             singleLine = true,
             isError = hexInvalid,
         )
-        Column {
-            Text(hueLabel, style = MaterialTheme.typography.labelLarge)
-            Slider(
-                state = rememberControlledSliderState(hsv.hue, 0f..360f),
-                onValueChange = { onHsvChange(hsv.copy(hue = it)) },
-                onValueChangeFinished = onCommit,
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = hueLabel },
-                track = { HueTrack() },
-            )
-            Text(saturationLabel, style = MaterialTheme.typography.labelLarge)
-            Slider(
-                state = rememberControlledSliderState(hsv.saturation),
-                onValueChange = { onHsvChange(hsv.copy(saturation = it)) },
-                onValueChangeFinished = onCommit,
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = saturationLabel },
-            )
-            Text(brightnessLabel, style = MaterialTheme.typography.labelLarge)
-            Slider(
-                state = rememberControlledSliderState(hsv.value),
-                onValueChange = { onHsvChange(hsv.copy(value = it)) },
-                onValueChangeFinished = onCommit,
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = brightnessLabel },
-            )
-        }
+        ColorWheel(
+            hsv = hsv,
+            label = wheelLabel,
+            onPick = { picked ->
+                // Keep the user's brightness unless the color was (near) black, which the wheel cannot show.
+                onHsvChange(picked.copy(value = if (hsv.value < 0.2f) 1f else hsv.value))
+            },
+            onPickFinished = onCommit,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
     }
-}
-
-private val hueSpectrum = (0..360 step 60).map { Color.hsv(it.toFloat(), 1f, 1f) }
-
-@Composable
-private fun HueTrack() {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val brush = remember(rtl) { Brush.horizontalGradient(if (rtl) hueSpectrum.asReversed() else hueSpectrum) }
-    Box(Modifier.fillMaxWidth().height(8.dp).background(brush, CircleShape))
 }
