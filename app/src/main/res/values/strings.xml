@@ -120,6 +120,7 @@
     <string name="bot_settings_usage">Usage</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">Bot Settings</string>
+    <string name="kanban_orchestration_profile_default">(Default)</string>
     <string name="bot_settings_untitled_chat">Untitled chat</string>
     <string name="bot_settings_chats">Chats</string>
     <string name="bot_settings_routines">Routines</string>

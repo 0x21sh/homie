@@ -103,7 +103,8 @@
     <string name="bot_settings_knowledge">Wissen</string>
     <string name="bot_settings_usage">Nutzung</string>
     <string name="group_name_exists">Eine Gruppe mit diesem Namen gibt es bereits.</string>
-    <string name="bot_settings_title">Bot Settings</string>
+    <string name="bot_settings_title">Bot-Einstellungen</string>
+    <string name="kanban_orchestration_profile_default">(Standard)</string>
     <string name="bot_settings_untitled_chat">Chat ohne Titel</string>
     <string name="bot_settings_chats">Chats</string>
     <string name="bot_settings_routines">Routinen</string>
@@ -2118,7 +2119,7 @@
     <string name="sessions_undo_failed">Rückgängig fehlgeschlagen. Aktualisiere den Verlauf, um den aktuellen Status zu prüfen.</string>
     <string name="settings_keep_screen_awake_desc">Display-Timeout verhindern, solange der Chat sichtbar ist. Verbraucht mehr Akku.</string>
     <string name="settings_keep_screen_awake_title">Bildschirm eingeschaltet lassen</string>
-    <string name="settings_notify_kanban_alerts_desc">Benachrichtigungen anzeigen, wenn Kanban-Aufgaben abgeschlossen werden oder Aufmerksamkeit erfordern</string>
+    <string name="settings_notify_kanban_alerts_desc">Benachrichtigen, wenn Aufgaben auf bis zu %1$d aktiven Boards fertig werden oder Aufmerksamkeit brauchen. Nachholen setzt ein Gateway voraus, das einen Board-Event-Cursor meldet.</string>
     <string name="settings_notify_kanban_alerts_title">Kanban-Benachrichtigungen</string>
     <string name="subagent_control_error">Aktion konnte nicht bestätigt werden. Verbindung prüfen und erneut versuchen.</string>
     <string name="subagent_control_not_found">Der Subagent ist bereits beendet oder nicht verfügbar.</string>
@@ -2585,7 +2586,7 @@
     <string name="settings_simple_mode_title">Simple-Mode-Sichtbarkeit</string>
     <string name="settings_simple_mode_summary">%1$d von %2$d Apps sichtbar</string>
     <string name="settings_simple_mode_summary_off">Aus, alle Apps sichtbar</string>
-    <string name="settings_simple_mode_enabled">Simple Mode</string>
+    <string name="settings_simple_mode_enabled">Einfacher Modus</string>
     <string name="settings_simple_mode_enabled_desc">„Apps entdecken“ zeigt nur die unten gewählten Apps</string>
     <string name="settings_simple_mode_group_apps">Sichtbare Apps</string>
     <string name="settings_simple_mode_min_one">Mindestens eine App bleibt sichtbar</string>
@@ -2593,7 +2594,7 @@
     <!-- Fork (homie): Long-Press-Menü der Bot-Liste auf der Startseite -->
     <string name="home_bot_menu_open">Bot-Optionen</string>
     <string name="home_bot_menu_new_session">Neue Session</string>
-    <string name="home_bot_menu_sessions">Sessions</string>
+    <string name="home_bot_menu_sessions">Sitzungen</string>
     <string name="home_bot_menu_routines">Routinen</string>
     <string name="home_bot_menu_profile">Link zum Profil</string>
     <string name="home_bot_menu_pin">Anheften</string>
