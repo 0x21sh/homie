@@ -72,6 +72,8 @@ data class ServerStoreState(
     val appLanguage: String = "system",
     // Local on-device hidden profile names (filtered out from list views unless revealed).
     val hiddenProfiles: List<String> = emptyList(),
+    // Fork (homie): bots pinned to the top of the home list via the long-press menu.
+    val pinnedProfiles: List<String> = emptyList(),
     // App version the silent update check (issue #867) last completed for.
     // Null / mismatched with BuildConfig.VERSION_NAME → the About tab runs
     // its one-time check again (re-check on app version bump).

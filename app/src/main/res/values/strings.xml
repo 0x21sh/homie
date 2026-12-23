@@ -3198,4 +3198,14 @@
     <string name="chat_agent_status_working">Checking the messages</string>
     <string name="chat_voice_send">Send voice message</string>
     <string name="home_apps_section_more">More</string>
+    <!-- Fork (homie): long-press menu on the home bot list -->
+    <string name="home_bot_menu_open">Bot options</string>
+    <string name="home_bot_menu_new_session">New session</string>
+    <string name="home_bot_menu_sessions">Sessions</string>
+    <string name="home_bot_menu_routines">Routines</string>
+    <string name="home_bot_menu_profile">Link to profile</string>
+    <string name="home_bot_menu_pin">Pin</string>
+    <string name="home_bot_menu_unpin">Unpin</string>
+    <string name="home_bot_menu_hide">Hide bot</string>
+    <string name="home_bot_menu_unhide">Show bot</string>
 </resources>

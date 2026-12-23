@@ -2574,4 +2574,14 @@
     <string name="chat_agent_status_working">Prüft die Nachrichten</string>
     <string name="chat_voice_send">Sprachnachricht senden</string>
     <string name="home_apps_section_more">Mehr</string>
+    <!-- Fork (homie): Long-Press-Menü der Bot-Liste auf der Startseite -->
+    <string name="home_bot_menu_open">Bot-Optionen</string>
+    <string name="home_bot_menu_new_session">Neue Session</string>
+    <string name="home_bot_menu_sessions">Sessions</string>
+    <string name="home_bot_menu_routines">Routinen</string>
+    <string name="home_bot_menu_profile">Link zum Profil</string>
+    <string name="home_bot_menu_pin">Anheften</string>
+    <string name="home_bot_menu_unpin">Lösen</string>
+    <string name="home_bot_menu_hide">Bot ausblenden</string>
+    <string name="home_bot_menu_unhide">Bot einblenden</string>
 </resources>

@@ -187,6 +187,7 @@ data class BotsUiState(
     val searchQuery: String = "",
     val showHidden: Boolean = false,
     val hiddenProfiles: Set<String> = emptySet(),
+    val pinnedProfiles: Set<String> = emptySet(),
     val selectedTab: BotsTab = BotsTab.BOTS,
     val hostedCapabilities: HostedCapabilities? = null,
     val hostedRooms: List<HostedRoom> = emptyList(),
@@ -400,6 +401,7 @@ data class BotsUiState(
                         profile.effectiveDescription.lowercase().contains(query)
                 }.sortedWith(
                     compareByDescending<ProfileInfo> { it.name == activeProfileName }
+                        .thenByDescending { it.name in pinnedProfiles }
                         .thenByDescending {
                             it.canonical_session?.last_active
                                 ?: it.last_session?.last_active
@@ -438,7 +440,12 @@ class BotsViewModel(
     )
 
     init {
-        _uiState.update { it.copy(hiddenProfiles = AuthManager.getHiddenProfiles().toSet()) }
+        _uiState.update {
+            it.copy(
+                hiddenProfiles = AuthManager.getHiddenProfiles().toSet(),
+                pinnedProfiles = AuthManager.getPinnedProfiles().toSet(),
+            )
+        }
         if (autoLoad) {
             viewModelScope.launch {
                 combine(AuthManager.dataScopeFlow, HermesWsClient.connectionStatus) { owner, status ->
@@ -767,6 +774,18 @@ class BotsViewModel(
 
     fun setSelectedTab(tab: BotsTab) {
         _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    /** Pins or unpins [name] on the home list (local, on-device). */
+    fun togglePinned(name: String) {
+        AuthManager.togglePinnedProfile(name)
+        _uiState.update { it.copy(pinnedProfiles = AuthManager.getPinnedProfiles().toSet()) }
+    }
+
+    /** Hides or reveals [name] on the home list (local, on-device). */
+    fun toggleHidden(name: String) {
+        if (AuthManager.isProfileHidden(name)) AuthManager.unhideProfile(name) else AuthManager.hideProfile(name)
+        _uiState.update { it.copy(hiddenProfiles = AuthManager.getHiddenProfiles().toSet()) }
     }
 
     fun toggleShowHidden() {

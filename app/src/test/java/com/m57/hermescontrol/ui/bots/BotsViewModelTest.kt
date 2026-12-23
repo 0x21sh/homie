@@ -87,6 +87,7 @@ class BotsViewModelTest {
         mockkObject(ApiClient)
         mockkObject(HermesWsClient)
         every { AuthManager.getHiddenProfiles() } returns emptyList()
+        every { AuthManager.getPinnedProfiles() } returns emptyList()
         every { AuthManager.currentDataScope() } returns null
         api = mockk(relaxed = true)
         every { ApiClient.hermesApi } returns api

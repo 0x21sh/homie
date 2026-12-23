@@ -523,6 +523,15 @@ object AuthManager {
         }
     }
 
+    fun getPinnedProfiles(): List<String> = serverStore.getLatestState().pinnedProfiles
+
+    fun togglePinnedProfile(name: String) {
+        serverStore.update { s ->
+            val pinned = if (name in s.pinnedProfiles) s.pinnedProfiles - name else s.pinnedProfiles + name
+            s.copy(pinnedProfiles = pinned.distinct())
+        }
+    }
+
     fun setHiddenProfiles(hidden: List<String>) {
         serverStore.update { it.copy(hiddenProfiles = hidden.distinct()) }
     }

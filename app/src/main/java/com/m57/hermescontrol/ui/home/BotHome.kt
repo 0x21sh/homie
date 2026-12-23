@@ -2,7 +2,9 @@ package com.m57.hermescontrol.ui.home
 
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -442,6 +444,21 @@ fun BotHome(
                                         haptic()
                                         openBot(scope, viewModel, profile, openError)
                                     },
+                                    menu = { expanded, onDismiss ->
+                                        HomeBotContextMenu(
+                                            expanded = expanded,
+                                            onDismiss = onDismiss,
+                                            isPinned = profile.name in state.pinnedProfiles,
+                                            isHidden = profile.isHidden || profile.name in state.hiddenProfiles,
+                                            onAction = { action ->
+                                                when (action) {
+                                                    HomeBotMenuAction.PIN -> viewModel.togglePinned(profile.name)
+                                                    HomeBotMenuAction.HIDE -> viewModel.toggleHidden(profile.name)
+                                                    else -> openBotTarget(scope, viewModel, profile, openError, action)
+                                                }
+                                            },
+                                        )
+                                    },
                                 )
                             }
                         }
@@ -578,6 +595,7 @@ private fun CronInboxButton() {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BotRow(
     profile: ProfileInfo,
@@ -589,7 +607,11 @@ private fun BotRow(
     hasUnread: Boolean,
     workPhase: State<Float>?,
     onClick: () -> Unit,
+    menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit = { _, _ -> },
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val longPressHaptic = rememberHapticClick()
+    val menuLabel = stringResource(R.string.home_bot_menu_open)
     val recentSession = profile.mostRecentBotSession()
     val preview = recentSession?.preview?.takeIf { it.isNotBlank() } ?: profile.effectiveDescription
     val stamp = formatBotTime(recentSession?.lastActivity ?: 0.0)
@@ -607,7 +629,15 @@ private fun BotRow(
                     val placeable = measurable.measure(constraints)
                     val trim = 12.dp.roundToPx()
                     layout(placeable.width, placeable.height - trim) { placeable.place(0, -trim / 2) }
-                }.clickable(role = Role.Button, onClick = onClick)
+                }.combinedClickable(
+                    role = Role.Button,
+                    onClick = onClick,
+                    onLongClickLabel = menuLabel,
+                    onLongClick = {
+                        longPressHaptic()
+                        menuOpen = true
+                    },
+                )
                 .semantics { statusDescription?.let { stateDescription = it } }
                 // The avatar slot is 88dp but the visible circle only 52dp, so ~18dp of transparent edge
                 // already pads the left side. Drop the start padding so the visible gaps match the
@@ -644,6 +674,7 @@ private fun BotRow(
                     .offset(x = (-6).dp)
                     .padding(end = 12.dp),
         ) {
+            menu(menuOpen) { menuOpen = false }
             Text(
                 text = profile.effectiveTitle,
                 color = MaterialTheme.colorScheme.onSurface,
