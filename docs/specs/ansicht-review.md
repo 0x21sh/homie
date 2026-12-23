@@ -1,6 +1,6 @@
 # Ansicht (einfach/erweitert) – Funktions- und Menü-Review
 
-Ticket t_fe04a7c5. Branch `feat/global-view-mode`, Basis `feat/settings-design-sweep` + `feat/settings-section-order`.
+Ticket t_fe04a7c5. Branch `feat/global-view-mode-1.0.10`, Basis = Stand Release 1.0.10 (`576812d0`).
 
 ## Konfigurationsmodell
 
@@ -59,18 +59,18 @@ Legende Urteil: **S** = bleibt immer sichtbar, **E** = nur erweitert (einfach: e
 | App (Key) | Zielgruppe | Urteil | Umsetzung |
 |---|---|---|---|
 | Inbox, Gruppenchats, Modelle, Kanban, Dateien, Erfolge, Einstellungen | Endbenutzer | S | – |
-| Config, Pairing, Keys, Channels, System, Logs, Local Models, Providers, Capabilities, Webhooks, Analytics, Billing, Connections | technisch | E | „Alle Optionen“-Fenster: in einfacher Ansicht unter eingeklappter Gruppe „Technik“ |
-| Sheet selbst (Auge, `SimpleModeStore`) | – | S | **unverändert**: das Auge bestimmt weiterhin allein, was im Sheet steht |
+| Config, Pairing, Keys, Channels, System, Logs, Local Models, Providers, Capabilities, Webhooks, Analytics, Billing, Connections | technisch | E | Auge offen (alle Apps) + einfache Ansicht: am Listenende in eingeklappter Gruppe „Technik“; erweiterte Ansicht: normal in der Liste |
+| Auge geschlossen (`SimpleModeStore`, kuratierte Auswahl), Stift → `SettingsSimpleMode` | – | S | **unverändert**: die vom Nutzer gewählte Auswahl wird von der Ansicht nie gefiltert |
+| Profil-Einstellungen-Kachel | Endbenutzer | S | – |
 
 
 ### Bot-/Profilseite (`ui/bots/BotProfileOverview.kt`, Aufrufer `BotSettingsScreen.kt` `BotSettingsPage.OVERVIEW`)
 
 | Zeile | Ziel | Zielgruppe | Urteil | Umsetzung |
 |---|---|---|---|---|
-| Chats, Gruppenchats, Erinnerung, Projekte | Bibliothek | Endbenutzer | S | – |
-| Routinen, Benachrichtigungen | Konfiguration | Endbenutzer | S | – |
-| Profil (Server-Profil/Config), Nutzung (Analytics) | „Computer“ | technisch | E | einfache Ansicht: eingeklappte Karte „Erweiterte Bot-Einstellungen“ |
-| Skills, Toolsets, Webhooks | Konfiguration | technisch | E | dto. |
+| Chats, Gruppenchats | Chats | Endbenutzer | S | – |
+| Routinen, Erinnerung, Projekte, Benachrichtigungen | Bot konfigurieren | Endbenutzer | S | – |
+| Profil (Server-Profil/Config), Skills, Nutzung (Analytics), Toolsets, Webhooks | Bot konfigurieren | technisch | E | einfache Ansicht: eingeklappte Karte „Erweiterte Bot-Einstellungen“ am Ende; erweitert: an alter Stelle |
 | Bearbeiten, Löschen | Kopf | Endbenutzer | S | – |
 | `BotSettingsOverview` + Hub-Seiten `AUTOMATION`/`CAPABILITIES`/`KNOWLEDGE` (`BotSettingsScreen.kt`) | Legacy-Übersicht | – | T | nur noch von einer Preview erreicht; **nicht** entfernt, weil `BotSettingsScreen.kt`/`NavigationKeys.kt` Merge-Hotspots sind und die Enum-Werte serialisiert werden. Folgeaufgabe |
 

@@ -63,6 +63,7 @@ import com.m57.hermescontrol.data.local.SimpleModeStore
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.HermesTooltip
+import com.m57.hermescontrol.ui.viewmode.isTechnicalDestination
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
 private val HomeSheetTileShape = RoundedCornerShape(20.dp)
@@ -113,7 +114,7 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
         if (advancedView || simpleMode.enabled) {
             emptyList()
         } else {
-            tiles.filter { (it.id as? NavKey)?.let(com.m57.hermescontrol.ui.viewmode::isTechnicalDestination) == true }
+            tiles.filter { (it.id as? NavKey)?.let { key -> isTechnicalDestination(key) } == true }
         }
     val columns = homeAppsColumns(tiles.size - technical.size)
     ModalBottomSheet(
