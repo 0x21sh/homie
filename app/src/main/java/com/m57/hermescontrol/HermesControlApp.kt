@@ -71,6 +71,7 @@ class HermesControlApp :
         AgentDisplayName.init(this)
         AgentBubbleStyle.init(this)
         ComposerKeyboardBehavior.init(this)
+        com.m57.hermescontrol.data.local.SimpleModeStore.init(this)
         ComposerDraftStore.get(this)
         LauncherShortcuts.initialize(this, appScope)
         AnalyticsWidgetLifecycle.initialize(this, appScope)

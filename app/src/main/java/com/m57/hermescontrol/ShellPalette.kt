@@ -19,6 +19,7 @@ internal fun usesShellPalette(key: Any): Boolean =
         SettingsLanguage,
         SettingsChat,
         SettingsBehavior,
+        SettingsSimpleMode,
         SettingsNotifications,
         SettingsSecurity,
         SettingsVault,
