@@ -408,12 +408,12 @@ internal fun settingsSections(
 
     return listOf(
         SettingsSection(
-            title = stringResource(R.string.settings_group_workspace),
-            items = workspaceItems,
-        ),
-        SettingsSection(
             title = stringResource(R.string.settings_group_experience),
             items = experienceItems,
+        ),
+        SettingsSection(
+            title = stringResource(R.string.settings_group_workspace),
+            items = workspaceItems,
         ),
         SettingsSection(
             title = stringResource(R.string.settings_group_app),
