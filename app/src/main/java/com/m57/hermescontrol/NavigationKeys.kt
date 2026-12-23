@@ -82,13 +82,21 @@ internal data class BotSettingsKey(
 
 @Serializable data object AchievementsScreen : NavKey
 
-@Serializable data object ConfigScreen : NavKey
-
 @Serializable data object MemoryScreen : NavKey
 
 @Serializable data object WebhooksScreen : NavKey
 
 @Serializable data object ModelScreen : NavKey
+
+@Serializable data object ChannelsScreen : NavKey
+
+@Serializable data object SystemScreen : NavKey
+
+@Serializable data object SystemLogsKey : NavKey
+
+// Fork (homie): standalone drawer destinations kept after upstream folded them
+// into the System / Models / Channels / Analytics hubs (upstream v5.3.x).
+@Serializable data object ConfigScreen : NavKey
 
 @Serializable data object LocalModelsScreen : NavKey
 
@@ -96,11 +104,9 @@ internal data class BotSettingsKey(
 
 @Serializable data object LogsScreen : NavKey
 
-@Serializable data object ChannelsScreen : NavKey
-
 @Serializable data object KeysScreen : NavKey
 
-@Serializable data object SystemScreen : NavKey
+@Serializable data object BillingScreen : NavKey
 
 @Serializable data object KanbanScreen : NavKey
 
@@ -112,8 +118,6 @@ internal data class BotSettingsKey(
 @Serializable data object ProvidersScreen : NavKey
 
 @Serializable data object AnalyticsScreen : NavKey
-
-@Serializable data object BillingScreen : NavKey
 
 @Serializable data object FilesScreen : NavKey
 

@@ -14,7 +14,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -39,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.m57.hermescontrol.AchievementsScreen
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
@@ -52,6 +55,7 @@ import com.m57.hermescontrol.SettingsSecurity
 import com.m57.hermescontrol.SettingsVault
 import com.m57.hermescontrol.applock.LocalAppLockController
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.wrapped.Wrapped2026Notice
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.profilelock.ProfileLockCard
 import com.m57.hermescontrol.theme.ThemePreference
@@ -96,6 +100,7 @@ fun SettingsScreen(
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_URL)))
                 }
             },
+            onRecapClick = { Wrapped2026Notice.openManually() },
         )
 
     HermesScaffold(
@@ -322,8 +327,9 @@ internal fun settingsSections(
     state: SettingsUiState,
     profileLocked: Boolean,
     appLockEnabled: Boolean = false,
-    showSupportRow: Boolean = !BuildConfig.PLAY_DISTRIBUTION,
+    showSupportRow: Boolean = true,
     onSupportClick: () -> Unit = {},
+    onRecapClick: (() -> Unit)? = null,
 ): List<SettingsSection> {
     val workspaceItems =
         listOfNotNull(
@@ -378,11 +384,25 @@ internal fun settingsSections(
     val appItems =
         listOfNotNull(
             SettingsRow(
+                icon = Icons.Filled.EmojiEvents,
+                label = stringResource(R.string.screen_achievements),
+                summary = stringResource(R.string.settings_summary_achievements),
+                onClick = { NavigationController.navigateTo(AchievementsScreen) },
+            ),
+            SettingsRow(
                 icon = Icons.Filled.Info,
                 label = stringResource(R.string.settings_sec_about),
                 summary = "v${BuildConfig.VERSION_NAME}",
                 onClick = { NavigationController.navigateTo(SettingsAbout) },
             ),
+            onRecapClick?.let { click ->
+                SettingsRow(
+                    icon = Icons.Filled.DateRange,
+                    label = stringResource(R.string.wrapped_2026_settings_title),
+                    summary = stringResource(R.string.wrapped_2026_settings_summary),
+                    onClick = click,
+                )
+            },
             SettingsRow(
                 icon = Icons.Filled.FavoriteBorder,
                 label = stringResource(R.string.settings_support_title),

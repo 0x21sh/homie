@@ -5,8 +5,10 @@ import androidx.annotation.VisibleForTesting
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
+import com.m57.hermescontrol.data.model.ReplyToTarget
 import com.m57.hermescontrol.data.remote.OkHttpProvider
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
+import com.m57.hermescontrol.data.ws.contract.CanonicalAttachment
 import com.m57.hermescontrol.data.ws.contract.ClientCapabilitiesParams
 import com.m57.hermescontrol.data.ws.contract.ClientHelloParams
 import com.m57.hermescontrol.data.ws.contract.PromptImageRef
@@ -605,6 +607,8 @@ object HermesWsClient {
         surface: String? = null,
         voiceContext: String? = null,
         voiceTurn: Boolean? = null,
+        goalResume: String? = null,
+        replyTo: ReplyToTarget? = null,
     ): String =
         transport.sendMessage(
             sessionId,
@@ -614,6 +618,8 @@ object HermesWsClient {
             surface = surface,
             voiceContext = voiceContext,
             voiceTurn = voiceTurn,
+            goalResume = goalResume,
+            replyTo = replyTo,
         )
 
     fun sendMessage(
@@ -625,6 +631,8 @@ object HermesWsClient {
         surface: String? = null,
         voiceContext: String? = null,
         voiceTurn: Boolean? = null,
+        goalResume: String? = null,
+        replyTo: ReplyToTarget? = null,
     ): String =
         transport.sendMessage(
             sessionId,
@@ -635,6 +643,8 @@ object HermesWsClient {
             surface = surface,
             voiceContext = voiceContext,
             voiceTurn = voiceTurn,
+            goalResume = goalResume,
+            replyTo = replyTo,
         )
 
     fun sendMessageWithImages(
@@ -644,13 +654,26 @@ object HermesWsClient {
         onSent: ((String) -> Unit)? = null,
         queued: Boolean = false,
         submissionId: String? = null,
-    ): String = transport.sendMessage(sessionId, text, onSent, queued, attachments, submissionId)
+        goalResume: String? = null,
+        replyTo: ReplyToTarget? = null,
+    ): String =
+        transport.sendMessage(
+            sessionId,
+            text,
+            onSent,
+            queued,
+            attachments,
+            submissionId,
+            goalResume = goalResume,
+            replyTo = replyTo,
+        )
 
     fun sendRedirect(
         sessionId: String,
         text: String,
         onSent: ((String) -> Unit)? = null,
-    ): String = transport.sendRedirect(sessionId, text, onSent)
+        attachments: List<CanonicalAttachment>? = null,
+    ): String = transport.sendRedirect(sessionId, text, attachments, onSent)
 
     @VisibleForTesting
     internal fun getSeqWatermarks(): Map<String, Int> = replayTracker.getSeqWatermarks()

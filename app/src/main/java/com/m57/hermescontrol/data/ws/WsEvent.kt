@@ -387,6 +387,17 @@ sealed class WsEvent {
         val label: String? = null,
         /** One-line risk note shown under the card. */
         val risk: String? = null,
+        /** Timing metadata from `CanonicalPendingPrompt` (v1.0.8). */
+        val createdAt: Double? = null,
+        val deadlineAt: Double? = null,
+        val remainingSeconds: Double? = null,
+        val restored: Boolean = false,
+        /** Optional execution-boundary, explanation, connector effect, and rule proposal metadata. */
+        val runsOn: String? = null,
+        val boundary: ApprovalBoundary? = null,
+        val why: String? = null,
+        val ruleProposal: RuleProposal? = null,
+        val effect: ApprovalEffect? = null,
     ) : WsEvent()
 
     // ── Sudo / secret requests ─────────────────────────────────────────
@@ -626,6 +637,12 @@ sealed class WsEvent {
         val state: String? = null,
         val done: Int? = null,
         val total: Int? = null,
+    ) : WsEvent()
+
+    // ── Provider OAuth health ────────────────────────────────────────────
+
+    data class ProviderAuthChanged(
+        val health: com.m57.hermescontrol.data.ws.contract.ProviderAuthHealth,
     ) : WsEvent()
 
     // ── Fallback ─────────────────────────────────────────────────────────

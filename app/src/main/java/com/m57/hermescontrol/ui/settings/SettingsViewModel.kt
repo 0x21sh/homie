@@ -12,14 +12,23 @@ import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.data.remote.ApiClient
+import com.m57.hermescontrol.data.remote.NativeSessionStore
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
+import com.m57.hermescontrol.data.remote.OkHttpProvider
 import com.m57.hermescontrol.data.remote.ServerEndpoint
+import com.m57.hermescontrol.data.remote.logoutNativeSession
+import com.m57.hermescontrol.data.remote.nativeAuthClient
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.ws.HermesWsClient
+import com.m57.hermescontrol.data.ws.ProviderAuthHealthStore
+import com.m57.hermescontrol.data.ws.contract.ProviderAuthHealth
+import com.m57.hermescontrol.data.ws.contract.ProviderAuthRefreshParams
+import com.m57.hermescontrol.data.ws.contract.ProviderAuthStatusParams
+import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.coroutines.CoroutineDispatcher
@@ -45,6 +54,7 @@ data class SettingsUiState(
     val testResult: String? = null,
     val isSaved: Boolean = false,
     val typingEffectEnabled: Boolean = false,
+    val promptSuggestionsEnabled: Boolean = true,
     val busySendMode: BusySendMode = BusySendMode.CORRECT,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
@@ -82,6 +92,8 @@ data class SettingsUiState(
     val showDeleteConfirm: Boolean = false,
     val profileToDeleteId: String? = null,
     val profileToDeleteName: String = "",
+    // Provider OAuth health
+    val refreshingProvider: String? = null,
 )
 
 class SettingsViewModel(
@@ -89,10 +101,45 @@ class SettingsViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+    val providerAuthHealth: StateFlow<List<ProviderAuthHealth>> = ProviderAuthHealthStore.providers
 
     init {
         viewModelScope.launch(ioDispatcher) {
             loadSettings()
+        }
+    }
+
+    fun loadProviderAuthHealth() {
+        viewModelScope.launch(ioDispatcher) {
+            runCatching {
+                val result =
+                    HermesWsClient.call(
+                        RpcMethods.PROVIDER_AUTH_STATUS,
+                        ProviderAuthStatusParams(),
+                        suppressErrorEvent = true,
+                    )
+                ProviderAuthHealthStore.replaceAll(result.providers)
+            }
+        }
+    }
+
+    fun refreshProviderAuth(provider: String) {
+        if (_uiState.value.refreshingProvider != null) return
+        _uiState.update { it.copy(refreshingProvider = provider) }
+        viewModelScope.launch(ioDispatcher) {
+            try {
+                runCatching {
+                    val result =
+                        HermesWsClient.call(
+                            RpcMethods.PROVIDER_AUTH_REFRESH,
+                            ProviderAuthRefreshParams(provider = provider),
+                            suppressErrorEvent = true,
+                        )
+                    ProviderAuthHealthStore.upsert(result.health)
+                }
+            } finally {
+                _uiState.update { it.copy(refreshingProvider = null) }
+            }
         }
     }
 
@@ -106,6 +153,7 @@ class SettingsViewModel(
         val useDynamicColors = AuthManager.isUseDynamicColors()
         val themePreset = AuthManager.getThemePreset()
         val typingEffectEnabled = AuthManager.isTypingEffectEnabled()
+        val promptSuggestionsEnabled = AuthManager.isPromptSuggestionsEnabled()
         val busySendMode = AuthManager.getBusySendMode()
         val voiceInputMode = AuthManager.getVoiceInputMode()
         val ttsMode = AuthManager.getTtsMode()
@@ -144,6 +192,7 @@ class SettingsViewModel(
                 useDynamicColors = useDynamicColors,
                 themePreset = themePreset,
                 typingEffectEnabled = typingEffectEnabled,
+                promptSuggestionsEnabled = promptSuggestionsEnabled,
                 busySendMode = busySendMode,
                 voiceInputMode = voiceInputMode,
                 ttsMode = ttsMode,
@@ -375,6 +424,11 @@ class SettingsViewModel(
         AuthManager.setTypingEffectEnabled(enabled)
     }
 
+    fun onPromptSuggestionsEnabledChange(enabled: Boolean) {
+        _uiState.update { it.copy(promptSuggestionsEnabled = enabled, isSaved = false) }
+        AuthManager.setPromptSuggestionsEnabled(enabled)
+    }
+
     fun onBusySendModeChange(mode: BusySendMode) {
         _uiState.update { it.copy(busySendMode = mode, isSaved = false) }
         AuthManager.setBusySendMode(mode)
@@ -513,6 +567,16 @@ class SettingsViewModel(
 
     /** Clear all auth credentials — logs out and returns to landing screen. */
     fun logout() {
+        val profileId = AuthManager.getSelectedProfileId() ?: AuthManager.DEFAULT_PROFILE_ID
+        val endpoint = runCatching { ServerEndpoint.parseForBuild(AuthManager.getBaseUrl()) }.getOrNull()
+        val nativeTokens = endpoint?.let { NativeSessionStore.get(profileId, it.baseUrl) }
+        if (endpoint != null && nativeTokens != null) {
+            viewModelScope.launch(ioDispatcher + NonCancellable) {
+                runCatching {
+                    logoutNativeSession(OkHttpProvider.base.nativeAuthClient(), endpoint, nativeTokens)
+                }
+            }
+        }
         AuthManager.setToken(null)
         AuthManager.setSessionCookie(null)
         AuthManager.setWsAuthParam("token")
@@ -520,6 +584,7 @@ class SettingsViewModel(
         SessionListCacheStore.clear()
         BotAvatarDiskCache.clear()
         SessionAttentionStore.clearAll()
+        ProviderAuthHealthStore.clear()
         HermesWsClient.disconnect(clearPendingMessages = true)
         // The tunnel only carries this dashboard's traffic; drop it with the session.
         SshTunnelController.stop()
@@ -543,6 +608,7 @@ class SettingsViewModel(
         AuthManager.setUseDynamicColors(state.useDynamicColors)
         AuthManager.setThemePreset(state.themePreset)
         AuthManager.setTypingEffectEnabled(state.typingEffectEnabled)
+        AuthManager.setPromptSuggestionsEnabled(state.promptSuggestionsEnabled)
         AuthManager.setTypingEffectDelayMs(state.typingEffectDelayMs)
         AuthManager.setMessageStatsEnabled(state.messageStatsEnabled)
         AuthManager.setUserMessageTokensEnabled(state.showUserMessageTokens)

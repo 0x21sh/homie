@@ -1526,6 +1526,42 @@
     },
     {
       "method": "POST",
+      "path": "/api/ops/transfer/pack",
+      "normalized_path": "/api/ops/transfer/pack",
+      "source": "hermes_cli/web_routers/transfer.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ops/transfer/pack/discard",
+      "normalized_path": "/api/ops/transfer/pack/discard",
+      "source": "hermes_cli/web_routers/transfer.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/transfer/profiles",
+      "normalized_path": "/api/ops/transfer/profiles",
+      "source": "hermes_cli/web_routers/transfer.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ops/transfer/profiles",
+      "normalized_path": "/api/ops/transfer/profiles",
+      "source": "hermes_cli/web_routers/transfer.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/transfer/profiles/status",
+      "normalized_path": "/api/ops/transfer/profiles/status",
+      "source": "hermes_cli/web_routers/transfer.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ops/transfer/profiles/undo",
+      "normalized_path": "/api/ops/transfer/profiles/undo",
+      "source": "hermes_cli/web_routers/transfer.py"
+    },
+    {
+      "method": "POST",
       "path": "/api/ops/transfer/restore",
       "normalized_path": "/api/ops/transfer/restore",
       "source": "hermes_cli/web_routers/transfer.py"
@@ -2438,6 +2474,12 @@
     },
     {
       "method": "POST",
+      "path": "/api/webapp/experiments/evaluate",
+      "normalized_path": "/api/webapp/experiments/evaluate",
+      "source": "hermes_cli/web_routers/webapp.py"
+    },
+    {
+      "method": "POST",
       "path": "/api/webapp/socket-ticket",
       "normalized_path": "/api/webapp/socket-ticket",
       "source": "hermes_cli/web_routers/webapp.py"
@@ -2506,6 +2548,12 @@
       "method": "GET",
       "path": "/auth/native/authorize",
       "normalized_path": "/auth/native/authorize",
+      "source": "hermes_cli/dashboard_auth/routes.py"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/native/logout",
+      "normalized_path": "/auth/native/logout",
       "source": "hermes_cli/dashboard_auth/routes.py"
     },
     {

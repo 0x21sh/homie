@@ -64,7 +64,9 @@ object WsMethods {
     const val PROJECTS_ADD_FOLDER = "projects.add_folder"
     const val PROJECTS_REMOVE_FOLDER = "projects.remove_folder"
     const val PROJECTS_SET_PRIMARY = "projects.set_primary"
+    const val PROJECTS_SET_AGENTS = "projects.set_agents"
     const val PROJECTS_DISCOVER_REPOS = "projects.discover_repos"
+    const val FREE_TIER_STATUS = "free_tier.status"
 
     // ── Interaction ───────────────────────────────────────────────────────
     const val PROMPT_SUBMIT = "prompt.submit"
@@ -86,6 +88,15 @@ object WsMethods {
 
     /** List unresolved approvals for a session (reconnect replay). */
     const val APPROVAL_PENDING = "approval.pending"
+
+    /** Save an expired approval's proposed rule for next time without re-running the action. */
+    const val APPROVAL_SAVE_RULE = "approval.save_rule"
+
+    /** Current OAuth auth-health snapshots for watched providers in the active profile. */
+    const val PROVIDER_AUTH_STATUS = "provider.auth.status"
+
+    /** Re-read, verify, and hot-swap OAuth credentials for a provider. */
+    const val PROVIDER_AUTH_REFRESH = "provider.auth.refresh"
 
     // ── Legacy credential-prompt replies (older-gateway fallback) ─────────
     // Current gateways send sudo/secret/vault prompts as JSON-RPC
@@ -331,7 +342,9 @@ object WsMethods {
             PROJECTS_ADD_FOLDER,
             PROJECTS_REMOVE_FOLDER,
             PROJECTS_SET_PRIMARY,
+            PROJECTS_SET_AGENTS,
             PROJECTS_DISCOVER_REPOS,
+            FREE_TIER_STATUS,
             PLUGINS_MANAGE, // methods_tools.py: @_scoped_rpc
             SUBAGENT_ROSTER, // methods_subagents.py: _profile_db(scope) limits rows to the profile's state.db
             MCP_SERVERS_STATUS, // methods_tools.py: @_scoped_rpc("status") — profile-scoped runtime rows (#419)

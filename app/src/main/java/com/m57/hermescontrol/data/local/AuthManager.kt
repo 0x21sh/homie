@@ -1049,6 +1049,12 @@ object AuthManager {
         serverStore.update { it.copy(typingEffectEnabled = enabled) }
     }
 
+    fun isPromptSuggestionsEnabled(): Boolean = serverStore.getLatestState().promptSuggestionsEnabled
+
+    fun setPromptSuggestionsEnabled(enabled: Boolean) {
+        serverStore.update { it.copy(promptSuggestionsEnabled = enabled) }
+    }
+
     // ── App display language ───────────────────────────────────────────
     // "system" follows the device locale; any other value is a BCP-47 code.
 
@@ -1228,5 +1234,19 @@ object AuthManager {
 
     fun setLastSeenVersion(version: String) {
         serverStore.update { it.copy(lastSeenVersion = version) }
+    }
+
+    /** Whether the user dismissed or acted on the 2026 Wrapped year-end recap sheet. */
+    fun getYearEnd2026Seen(): Boolean = serverStore.getLatestState().yearEnd2026Seen
+
+    fun setYearEnd2026Seen(seen: Boolean) {
+        serverStore.update { it.copy(yearEnd2026Seen = seen) }
+    }
+
+    /** Whether the user dismissed the seasonal 2026 Wrapped banner in Chat. */
+    fun getYearEnd2026BannerDismissed(): Boolean = serverStore.getLatestState().yearEnd2026BannerDismissed
+
+    fun setYearEnd2026BannerDismissed(dismissed: Boolean) {
+        serverStore.update { it.copy(yearEnd2026BannerDismissed = dismissed) }
     }
 }

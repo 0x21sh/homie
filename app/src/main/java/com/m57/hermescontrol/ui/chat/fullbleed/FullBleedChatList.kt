@@ -408,6 +408,10 @@ fun FullBleedChatList(
                                             messageStatsEnabled = messageStatsEnabled,
                                             showUserMessageTokens = showUserMessageTokens,
                                             pendingSendState = transcript.pendingSendStates[userMessage.id],
+                                            onReply =
+                                                actions.onReplyToMessage?.let { cb ->
+                                                    { cb(userMessage) }
+                                                },
                                         )
                                         if (userMessage.reactions.isNotEmpty()) {
                                             MessageReactionChips(
@@ -580,6 +584,10 @@ fun FullBleedChatList(
                                                                 isPreparingSpeech =
                                                                     transcript.preparingSpeechId == proseMessage.id,
                                                                 onToggleSpeak = toggleSpeakAction,
+                                                                onReply =
+                                                                    actions.onReplyToMessage?.let { cb ->
+                                                                        { cb(proseMessage) }
+                                                                    },
                                                                 messageStatsEnabled = messageStatsEnabled,
                                                                 showAssistantMessageTokens = showAssistantMessageTokens,
                                                                 showTokensPerSecond = showTokensPerSecond,
@@ -731,6 +739,7 @@ private fun renderUserBubble(
     messageStatsEnabled: Boolean,
     showUserMessageTokens: Boolean,
     pendingSendState: PendingSendState?,
+    onReply: (() -> Unit)? = null,
 ) {
     UserBubble(
         message = message,
@@ -744,6 +753,7 @@ private fun renderUserBubble(
         onImageClick = onImageClick,
         messageStatsEnabled = messageStatsEnabled,
         showUserMessageTokens = showUserMessageTokens,
+        onReply = onReply,
         pendingSendState = pendingSendState,
     )
 }

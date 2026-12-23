@@ -29,6 +29,7 @@ data class ServerStoreState(
     val showUnconfiguredProviders: Boolean = false,
     val wsAuthParam: String = "token",
     val typingEffectEnabled: Boolean = true,
+    val promptSuggestionsEnabled: Boolean = true,
     val busySendMode: BusySendMode = BusySendMode.CORRECT,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
@@ -83,6 +84,10 @@ data class ServerStoreState(
     val dismissedUpdateTag: String? = null,
     // App version whose post-update "What's new" dialog was already handled.
     val lastSeenVersion: String? = null,
+    // Whether the user dismissed or acted on the 2026 Wrapped year-end recap sheet.
+    val yearEnd2026Seen: Boolean = false,
+    // Whether the user dismissed the seasonal 2026 Wrapped banner in Chat.
+    val yearEnd2026BannerDismissed: Boolean = false,
     val customAccentRgb: Int? = null,
     val chatBubbleStyle: ChatBubbleStyle = ChatBubbleStyle.SOLID,
     val customBackgroundRgb: Int? = null,

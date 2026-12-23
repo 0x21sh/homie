@@ -262,6 +262,8 @@ internal fun ChatSection(
     onTtsModeChange: (TtsMode) -> Unit = {},
     autoSpeakReplies: Boolean = false,
     onAutoSpeakRepliesChange: (Boolean) -> Unit = {},
+    promptSuggestionsEnabled: Boolean = true,
+    onPromptSuggestionsEnabledChange: (Boolean) -> Unit = {},
 ) {
     val currentIndex = chatFontSliderScales.indices.minBy { abs(chatFontSliderScales[it] - chatFontScale) }
     val locale = LocalConfiguration.current.locales[0]
@@ -284,7 +286,7 @@ internal fun ChatSection(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
-                SettingsSegmentedCard(index = 0, count = 6) {
+                SettingsSegmentedCard(index = 0, count = 7) {
                     var busyModeExpanded by remember { mutableStateOf(false) }
                     Text(
                         text = stringResource(R.string.chat_busy_mode_title),
@@ -327,7 +329,7 @@ internal fun ChatSection(
                     )
                 }
 
-                SettingsSegmentedCard(index = 1, count = 6) {
+                SettingsSegmentedCard(index = 1, count = 7) {
                     Text(
                         text = stringResource(R.string.settings_voice_input_title),
                         style = MaterialTheme.typography.bodyLarge,
@@ -359,7 +361,7 @@ internal fun ChatSection(
                     )
                 }
 
-                SettingsSegmentedCard(index = 2, count = 6) {
+                SettingsSegmentedCard(index = 2, count = 7) {
                     Text(
                         text = stringResource(R.string.settings_tts_mode_title),
                         style = MaterialTheme.typography.bodyLarge,
@@ -395,11 +397,21 @@ internal fun ChatSection(
                     checked = autoSpeakReplies,
                     onCheckedChange = onAutoSpeakRepliesChange,
                     index = 3,
-                    count = 6,
+                    count = 7,
                     modifier = Modifier.testTag("settings_auto_speak_replies"),
                 )
 
-                SettingsSegmentedCard(index = 4, count = 6) {
+                SettingsSegmentedSwitchItem(
+                    title = stringResource(R.string.settings_item_prompt_suggestions),
+                    subtitle = stringResource(R.string.settings_desc_prompt_suggestions),
+                    checked = promptSuggestionsEnabled,
+                    onCheckedChange = onPromptSuggestionsEnabledChange,
+                    index = 4,
+                    count = 7,
+                    modifier = Modifier.testTag("settings_prompt_suggestions"),
+                )
+
+                SettingsSegmentedCard(index = 5, count = 7) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -474,8 +486,8 @@ internal fun ChatSection(
                     subtitle = stringResource(R.string.settings_desc_auto_send_dictation),
                     checked = autoSendDictation,
                     onCheckedChange = onAutoSendDictationChange,
-                    index = 5,
-                    count = 6,
+                    index = 6,
+                    count = 7,
                     modifier = Modifier.testTag("settings_auto_send_dictation"),
                 )
             }

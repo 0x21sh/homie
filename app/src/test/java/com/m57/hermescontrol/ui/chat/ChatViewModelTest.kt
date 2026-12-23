@@ -193,6 +193,7 @@ class ChatViewModelTest {
         every { ProfileSwitchCoordinator.switched } returns mockSwitchFlow
         every { ProfileSwitchCoordinator.connectionSwitched } returns MutableSharedFlow<String>()
         every { AuthManager.isTypingEffectEnabled() } returns true
+        every { AuthManager.isPromptSuggestionsEnabled() } returns true
         every { AuthManager.getBusySendMode() } returns BusySendMode.CORRECT
         every { AuthManager.getVoiceInputMode() } returns com.m57.hermescontrol.data.model.VoiceInputMode.GATEWAY
         every { AuthManager.getTtsMode() } returns com.m57.hermescontrol.data.model.TtsMode.GATEWAY
@@ -1221,9 +1222,10 @@ class ChatViewModelTest {
         runTest {
             val (viewModel, sessionId) = createViewModelWithSession()
             // Set session title to "Bot Chat" via SESSION_LIST result
+            val listId = sentRequestMethods.last { it.first == WsMethods.SESSION_LIST }.second
             mockEventsFlow.emit(
                 WsEvent.RpcResult(
-                    id = "req-id-1",
+                    id = listId,
                     result =
                         mapOf(
                             "sessions" to
@@ -3796,7 +3798,7 @@ class ChatViewModelTest {
             advanceUntilIdle()
             viewModel.addAttachment("content://queued/photo", "photo.png", "image/png", 3)
             viewModel.setAttachmentSendOriginal(0, true)
-            viewModel.sendMessage("See photo")
+            viewModel.sendMessage("See photo", BusySendMode.QUEUE)
             assertTrue("The receipt must not exist before the private snapshot completes", store.all().isEmpty())
             advanceUntilIdle()
             assertEquals(
@@ -4888,6 +4890,60 @@ class ChatViewModelTest {
                     any(),
                 )
             }
+        }
+
+    @Test
+    fun cancelledPromptSubmitMarksRejectedInsteadOfUnknown() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            var submitId = ""
+            every { HermesWsClient.sendMessage(sessionId, "Cancelled turn", any(), any()) } answers {
+                submitId = "cancelled-submit"
+                arg<((String) -> Unit)?>(2)?.invoke(submitId)
+                submitId
+            }
+
+            viewModel.sendMessage("Cancelled turn")
+            advanceUntilIdle()
+            mockEventsFlow.emit(WsEvent.RpcResult(submitId, mapOf("status" to "cancelled")))
+            advanceUntilIdle()
+
+            val send =
+                viewModel.uiState.value.pendingSends
+                    .single { it.text == "Cancelled turn" }
+            assertEquals(PendingSendState.REJECTED, send.state)
+            assertFalse(
+                viewModel.uiState.value.messages
+                    .any { it.content == "Cancelled turn" },
+            )
+        }
+
+    @Test
+    fun interruptWithUnstoredHoldAddsWarningNotice() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            every { HermesWsClient.sessionAuthority } returns true
+            mockEventsFlow.emit(WsEvent.MessageStart(sessionId))
+            advanceUntilIdle()
+            viewModel.interruptSession()
+            advanceUntilIdle()
+            val holdId = sentRequestMethods.last { it.first == WsMethods.SESSION_INTERRUPT }.second
+
+            mockEventsFlow.emit(
+                WsEvent.RpcResult(
+                    holdId,
+                    mapOf("status" to "interrupted", "hold_stored" to false),
+                ),
+            )
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.queueHeld)
+            val warning =
+                viewModel.uiState.value.messages.singleOrNull {
+                    it.role == MessageRole.SYSTEM && it.content.contains("owner restart")
+                }
+            assertNotNull(warning)
+            assertNull(warning?.displayKind)
         }
 
     @Test
