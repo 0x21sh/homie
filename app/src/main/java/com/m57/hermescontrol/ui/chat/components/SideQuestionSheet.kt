@@ -92,7 +92,7 @@ fun SideQuestionSheet(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Side Question",
+                        text = stringResource(R.string.homie_side_question_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -123,7 +123,7 @@ fun SideQuestionSheet(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "Question",
+                            text = stringResource(R.string.homie_side_question_question),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
@@ -165,7 +165,7 @@ fun SideQuestionSheet(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "Answering from conversation snapshot...",
+                        text = stringResource(R.string.homie_side_question_answering),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -218,7 +218,7 @@ fun SideQuestionSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(
-                                text = "Answer",
+                                text = stringResource(R.string.homie_side_question_answer),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -231,7 +231,7 @@ fun SideQuestionSheet(
                                                 Context.CLIPBOARD_SERVICE,
                                             ) as? ClipboardManager
                                         clipboard?.setPrimaryClip(ClipData.newPlainText("Side Question Answer", answer))
-                                        Toast.makeText(context, "Copied answer", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.homie_side_question_copied), Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.size(24.dp),
                                 ) {

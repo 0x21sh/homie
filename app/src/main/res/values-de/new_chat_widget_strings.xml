@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_new_chat_title">Neuer Chat</string>
+    <string name="widget_new_chat_choose">Profil wählen</string>
+    <string name="widget_new_chat_open">Hermes öffnen</string>
+    <string name="widget_new_chat_sign_in">Anmelden</string>
+    <string name="widget_new_chat_retry">Erneut versuchen</string>
+    <string name="widget_new_chat_privacy">Dein Profilname erscheint nicht auf dem Startbildschirm.</string>
+    <string name="widget_new_chat_rebind">Dieses Widget braucht ein sichtbares Hermes-Profil. Wähle eins für neue Chats.</string>
+    <string name="widget_new_chat_wrong_connection">Dieses Widget gehört zu einer anderen Verbindung. Wechsle in Hermes zurück oder wähle ein Profil der aktuellen Verbindung.</string>
+    <string name="widget_new_chat_sign_in_help">Melde dich bei der Hermes-Verbindung des Widgets an und tippe dann erneut auf das Widget.</string>
+    <string name="widget_new_chat_setup_sign_in">Öffne Hermes und melde dich an, bevor du dieses Widget hinzufügst.</string>
+    <string name="widget_new_chat_locked_help">Chat vom Startbildschirm ist nicht verfügbar, solange App-Sperre oder Profil-Sperre aktiv ist. Du kannst weiterhin in Hermes einen Chat starten.</string>
+    <string name="widget_new_chat_try_again">Konnte das Profil nicht bestätigen oder das Gateway nicht erreichen. Prüfe die Verbindung und versuche es erneut.</string>
+</resources>

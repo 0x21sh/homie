@@ -460,13 +460,13 @@ private fun TaskOverviewTab(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = "Attributes",
+                        text = stringResource(R.string.homie_kanban_attributes),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    MetaRow(label = "Status", value = task.status.uppercase())
+                    MetaRow(label = stringResource(R.string.homie_kanban_meta_status), value = task.status.uppercase())
 
                     // Editable Assignee
                     Row(
@@ -515,12 +515,12 @@ private fun TaskOverviewTab(
                         }
                     }
 
-                    task.priority?.let { MetaRow(label = "Priority", value = it.toString()) }
-                    task.tenant?.let { MetaRow(label = "Tenant", value = it) }
-                    task.workspaceKind?.let { MetaRow(label = "Workspace", value = "$it ${task.workspacePath ?: ""}") }
-                    task.workerPid?.let { MetaRow(label = "Worker PID", value = it.toString()) }
-                    task.workflowTemplateId?.let { MetaRow(label = "Workflow", value = it) }
-                    task.currentStepKey?.let { MetaRow(label = "Step", value = it) }
+                    task.priority?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_priority), value = it.toString()) }
+                    task.tenant?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_tenant), value = it) }
+                    task.workspaceKind?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_workspace), value = "$it ${task.workspacePath ?: ""}") }
+                    task.workerPid?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_worker_pid), value = it.toString()) }
+                    task.workflowTemplateId?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_workflow), value = it) }
+                    task.currentStepKey?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_step), value = it) }
 
                     Spacer(modifier = Modifier.height(8.dp))
                     HorizontalDivider()
@@ -764,7 +764,7 @@ private fun TaskOverviewTab(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "Latest Outcome / Summary",
+                            text = stringResource(R.string.homie_kanban_latest_outcome),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
