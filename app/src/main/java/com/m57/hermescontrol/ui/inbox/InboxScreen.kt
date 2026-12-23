@@ -370,7 +370,7 @@ internal fun UnifiedInboxContent(
 }
 
 @Composable
-private fun InboxFilterRow(
+internal fun InboxFilterRow(
     activeFilter: InboxFilter,
     actionCount: Int,
     cronCount: Int,

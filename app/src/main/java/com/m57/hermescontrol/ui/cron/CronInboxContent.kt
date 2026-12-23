@@ -75,6 +75,8 @@ import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
+import com.m57.hermescontrol.ui.inbox.InboxFilter
+import com.m57.hermescontrol.ui.inbox.InboxFilterRow
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -132,6 +134,58 @@ internal fun CronSectionTabs(
 
 @Composable
 internal fun CronInboxContent(
+    items: List<InboxItem>,
+    isLoading: Boolean,
+    errorMessage: String?,
+    pendingReadIds: Set<String>,
+    onRetry: () -> Unit,
+    onOpenItem: (InboxItem) -> Unit,
+    onToggleRead: (InboxItem) -> Unit,
+    modifier: Modifier = Modifier,
+    onDeleteItem: ((InboxItem) -> Unit)? = null,
+    nowEpochSeconds: Long = System.currentTimeMillis() / 1000L,
+    attention: InboxAttentionSnapshot? = null,
+    openingAttention: Boolean = false,
+    onOpenAttention: (InboxAttentionItem) -> Unit = {},
+    filter: InboxFilter = InboxFilter.ALL,
+    onSelectFilter: ((InboxFilter) -> Unit)? = null,
+) {
+    val list: @Composable (Modifier) -> Unit = { listModifier ->
+        CronInboxList(
+            items = cronInboxItemsFor(items, filter),
+            isLoading = isLoading,
+            errorMessage = errorMessage,
+            pendingReadIds = pendingReadIds,
+            onRetry = onRetry,
+            onOpenItem = onOpenItem,
+            onToggleRead = onToggleRead,
+            modifier = listModifier,
+            onDeleteItem = onDeleteItem,
+            nowEpochSeconds = nowEpochSeconds,
+            attention = cronInboxAttentionFor(attention, filter),
+            openingAttention = openingAttention,
+            onOpenAttention = onOpenAttention,
+        )
+    }
+    if (onSelectFilter == null) {
+        list(modifier)
+        return
+    }
+    Column(modifier = modifier.fillMaxSize()) {
+        InboxFilterRow(
+            activeFilter = filter,
+            actionCount = attention?.items?.size ?: 0,
+            cronCount = items.count { it.unread },
+            finishedCount = items.count { !it.running },
+            cronSupported = true,
+            onSelectFilter = onSelectFilter,
+        )
+        list(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun CronInboxList(
     items: List<InboxItem>,
     isLoading: Boolean,
     errorMessage: String?,
