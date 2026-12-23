@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Settings
@@ -54,6 +55,7 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.ProvidersScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsScreen
+import com.m57.hermescontrol.SettingsSimpleMode
 import com.m57.hermescontrol.ScreenRegistry
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
@@ -123,6 +125,7 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    HomeSimpleModeEditButton(onDismiss)
                     Text(
                         text = stringResource(R.string.home_apps_title),
                         modifier = Modifier.weight(1f).semantics { heading() },
@@ -205,6 +208,25 @@ private fun HomeAppTileCell(tile: HomeAppTile) {
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Fork (homie): pencil left of the title, opens the Simple-Mode app selection (main entry point). */
+@Composable
+private fun HomeSimpleModeEditButton(onDismiss: () -> Unit) {
+    val description = stringResource(R.string.home_apps_edit_simple)
+    IconButton(
+        onClick = {
+            onDismiss()
+            NavigationController.navigateTo(SettingsSimpleMode)
+        },
+        modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_edit_simple"),
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Edit,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
