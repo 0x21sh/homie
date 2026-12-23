@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -92,7 +93,7 @@ internal fun SettingsSegmentedSwitchItem(
                     }
                 },
         shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
-        colors = ListItemDefaults.segmentedColors(),
+        colors = ListItemDefaults.segmentedColors().withStaticSelection(),
         content = {
             Text(
                 text = title,
@@ -118,3 +119,17 @@ internal fun SettingsSegmentedSwitchItem(
         },
     )
 }
+
+/**
+ * Fork (homie): a checked switch row must not tint the whole row. The switch itself shows
+ * the state; selected colors mirror the unselected ones so the background stays static.
+ */
+internal fun ListItemColors.withStaticSelection(): ListItemColors =
+    copy(
+        selectedContainerColor = containerColor,
+        selectedContentColor = contentColor,
+        selectedLeadingContentColor = leadingContentColor,
+        selectedTrailingContentColor = trailingContentColor,
+        selectedOverlineContentColor = overlineContentColor,
+        selectedSupportingContentColor = supportingContentColor,
+    )
