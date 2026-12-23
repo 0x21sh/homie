@@ -172,7 +172,7 @@ private fun appEntryProvider(
 
     entry<BotHomeScreen> {
         com.m57.hermescontrol.ui.home
-            .BotHome(onOpenDrawer = openDrawer)
+            .BotHome()
     }
 
     entry<BotSettingsKey> { key ->

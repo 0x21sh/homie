@@ -258,7 +258,10 @@
     <string name="chat_relogin_error_empty">Benutzername und Passwort dürfen nicht leer sein</string>
     <string name="chat_empty_title">Bereit zum Chatten</string>
     <string name="chat_empty_subtitle">Sende eine Nachricht, um ein Gespräch zu beginnen</string>
-    <string name="home_search">Chats durchsuchen</string>
+    <string name="home_search">Suchen</string>
+    <string name="home_apps_title">Apps entdecken</string>
+    <string name="home_profile_open">Profil und Einstellungen öffnen</string>
+    <string name="home_profile_connections">Verbindungen</string>
     <string name="home_search_minimum">Gib mindestens zwei Zeichen ein</string>
     <string name="home_search_unavailable">Chat-Suche nicht verfügbar</string>
     <string name="home_search_partial">Einige Agenten konnten nicht durchsucht werden. Erneut versuchen</string>

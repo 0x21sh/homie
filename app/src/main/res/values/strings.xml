@@ -347,7 +347,10 @@
     <string name="chat_relogin_error_empty">Username and password cannot be empty</string>
     <string name="chat_empty_title">Ready to chat</string>
     <string name="chat_empty_subtitle">Send a message to start a conversation</string>
-    <string name="home_search">Search chats</string>
+    <string name="home_search">Search</string>
+    <string name="home_apps_title">Discover apps</string>
+    <string name="home_profile_open">Open profile and settings</string>
+    <string name="home_profile_connections">Connections</string>
     <string name="home_search_minimum">Enter at least two characters</string>
     <string name="home_search_unavailable">Chat search unavailable</string>
     <string name="home_search_partial">Some agents could not be searched. Retry</string>

@@ -20,17 +20,16 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
@@ -69,7 +69,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.CronInboxScreen
-import com.m57.hermescontrol.GroupListKey
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
@@ -113,7 +112,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
  */
 @Composable
 fun BotHome(
-    onOpenDrawer: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BotsViewModel = viewModel { BotsViewModel() },
 ) {
@@ -129,6 +127,8 @@ fun BotHome(
     var openingSearchResult by remember { mutableStateOf(false) }
     val petPickerState by viewModel.petPickerState.collectAsStateWithLifecycle()
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
+    var showProfileSheet by remember { mutableStateOf(false) }
+    var showAppsSheet by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val openError = stringResource(R.string.bots_open_profile_failed)
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
@@ -177,6 +177,14 @@ fun BotHome(
     MaterialTheme(
         colorScheme = MaterialTheme.colorScheme.homeBot(),
     ) {
+        if (showAppsSheet) HomeAppsSheet(onDismiss = { showAppsSheet = false })
+        if (showProfileSheet) {
+            HomeProfileSheet(
+                title = center?.effectiveTitle ?: stringResource(R.string.screen_settings),
+                avatar = { HomeProfileAvatar(center, state.avatarDataUrls, size = 48.dp) },
+                onDismiss = { showProfileSheet = false },
+            )
+        }
         Column(
             modifier =
                 modifier
@@ -242,9 +250,26 @@ fun BotHome(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (!lockState.locked) CronInboxButton()
+                    // GrokBot-style: round profile avatar top left opens the settings sheet.
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .clickable(
+                                    role = Role.Button,
+                                    onClickLabel = stringResource(R.string.home_profile_open),
+                                ) {
+                                    haptic()
+                                    showProfileSheet = true
+                                }.testTag("home_profile_button"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        HomeProfileAvatar(center, state.avatarDataUrls, size = 36.dp)
+                    }
                     Spacer(Modifier.weight(1f))
                     if (!lockState.locked) {
+                        CronInboxButton()
                         if (state.hasHiddenBots) {
                             HermesIconButton(
                                 imageVector =
@@ -357,6 +382,27 @@ fun BotHome(
                                     }
                                 HomeBotWorkArc(center.name, artworkSize, workPhase, visible = centerIsWorking)
                             }
+                            // Badge on the main avatar marks the default bot (GrokBot reference).
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(end = HomeBotOrbitMargin + 4.dp, bottom = HomeBotOrbitMargin + 4.dp)
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.background)
+                                        .padding(3.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Star,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                )
+                            }
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
@@ -398,7 +444,7 @@ fun BotHome(
                                     .fillMaxWidth(),
                             contentPadding =
                                 androidx.compose.foundation.layout
-                                    .PaddingValues(bottom = 8.dp),
+                                    .PaddingValues(bottom = 16.dp),
                         ) {
                             state.iconRefreshError?.let { error ->
                                 item {
@@ -441,27 +487,31 @@ fun BotHome(
                         Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .clickable(role = Role.Button) {
                                 haptic()
-                                onOpenDrawer()
-                            },
+                                showAppsSheet = true
+                            }.testTag("home_apps_button"),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.GridView,
-                        contentDescription = stringResource(R.string.content_desc_open_drawer),
+                        contentDescription = stringResource(R.string.home_apps_title),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 OutlinedTextField(
                     value = searchText,
                     onValueChange = { searchText = it },
-                    modifier = Modifier.weight(1f).testTag("home_chat_search"),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .shadow(3.dp, CircleShape)
+                            .testTag("home_chat_search"),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = CircleShape,
                     placeholder = {
                         Text(
                             text = stringResource(R.string.home_search),
@@ -489,8 +539,8 @@ fun BotHome(
                     },
                     colors =
                         OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             focusedBorderColor = Color.Transparent,
                             unfocusedBorderColor = Color.Transparent,
                             cursorColor = MaterialTheme.colorScheme.onSurface,
@@ -498,30 +548,6 @@ fun BotHome(
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                         ),
                 )
-                // Group chats sit opposite the drawer button, as an icon in the same style.
-                val groupScope = dataScope
-                if (!lockState.locked && groupScope != null) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
-                                .clickable(role = Role.Button) {
-                                    haptic()
-                                    if (AuthManager.currentDataScope() == groupScope) {
-                                        NavigationController.navigateTo(GroupListKey(groupScope.inMemoryKey()))
-                                    }
-                                }.testTag("home_group_chats"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Group,
-                            contentDescription = stringResource(R.string.group_list_title),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
             }
         }
     }
@@ -724,4 +750,26 @@ private fun formatBotTime(epochSeconds: Double): String {
     val dateTime = Instant.ofEpochMilli((epochSeconds * 1000).toLong()).atZone(zone)
     val pattern = if (dateTime.toLocalDate() == LocalDate.now(zone)) "HH:mm" else "dd.MM."
     return dateTime.format(DateTimeFormatter.ofPattern(pattern))
+}
+
+/** Fork (homie): small round avatar of the active (default) bot for the home top bar and sheet. */
+@Composable
+private fun HomeProfileAvatar(
+    profile: ProfileInfo?,
+    avatarDataUrls: Map<String, String>,
+    size: androidx.compose.ui.unit.Dp,
+) {
+    val avatar = profile?.resolvedBotAvatar(avatarDataUrls)
+    if (profile != null && avatar?.image_url?.isNotBlank() == true) {
+        BotAvatar(
+            name = profile.effectiveTitle,
+            avatar = avatar.copy(shape = "circle"),
+            size = size,
+            showPresence = false,
+            animateImage = false,
+            contentDescription = null,
+        )
+    } else {
+        HoodieBotLogo(size = size, contentDescription = "")
+    }
 }
