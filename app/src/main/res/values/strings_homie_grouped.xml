@@ -29,8 +29,6 @@
     <string name="grouped_delete_bot_confirm">Delete %1$s? This cannot be undone.</string>
     <string name="grouped_delete">Delete</string>
     <string name="grouped_edit">Edit</string>
-    <string name="grouped_library">Library</string>
-    <string name="grouped_computer">Computer</string>
     <string name="grouped_configure_bot">Configure bot</string>
     <string name="grouped_bot_notifications_help">Notify me when a reply is finished while the app is in the background.</string>
     <string name="grouped_profile_picture">Profile picture</string>
