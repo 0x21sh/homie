@@ -156,12 +156,12 @@ class NavigationControllerTest {
     }
 
     @Test
-    fun `openChatSession from Bots arms Bots`() {
-        NavigationController.backStack = NavBackStack<NavKey>(BotsScreen)
+    fun `openChatSession from Kanban arms Kanban`() {
+        NavigationController.backStack = NavBackStack<NavKey>(KanbanScreen)
 
         NavigationController.openChatSession("bot-session")
 
-        assertEquals(BotsScreen, NavigationController.consumeChatReturnScreen())
+        assertEquals(KanbanScreen, NavigationController.consumeChatReturnScreen())
     }
 
     @Test

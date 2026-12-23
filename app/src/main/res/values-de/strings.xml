@@ -90,7 +90,7 @@
     </plurals>
     <string name="nav_drawer_section_converse">Unterhalten</string>
     <string name="nav_drawer_section_automate">Automatisieren</string>
-    <string name="nav_drawer_section_configure">Konfigurieren</string>
+    <string name="nav_drawer_section_configure">Server konfigurieren</string>
     <string name="nav_drawer_section_inspect">Untersuchen</string>
 
     <!-- Screen Names -->

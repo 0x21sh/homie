@@ -95,6 +95,7 @@ import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.profilelock.ProfileLockEnforcer
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.shortcuts.LauncherShortcutNavigationEffect
+import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.bots.ShareBotPickerEffect
 import com.m57.hermescontrol.ui.common.BotAvatar
@@ -478,7 +479,7 @@ fun MainNavigation(sessionId: String? = null) {
                         NavigationController.goBack()
                     },
                     entryProvider =
-                        appEntryProvider(sessionId, openDrawer),
+                        withShellPalette(appEntryProvider(sessionId, openDrawer)),
                     modifier =
                         Modifier
                             .padding(paddingValues)
@@ -531,10 +532,12 @@ internal fun AdaptiveNavigationShell(
     }
     Row(modifier = Modifier.fillMaxSize()) {
         if (wideWindow && sidebarVisible) {
-            PermanentDrawerSheet(
-                modifier = Modifier.width(SidebarWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
-            ) {
-                drawerBody { dismissKeyboard() }
+            HomeBotTheme {
+                PermanentDrawerSheet(
+                    modifier = Modifier.width(SidebarWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
+                ) {
+                    drawerBody { dismissKeyboard() }
+                }
             }
         }
         // A closed modal sheet sits at -sheetWidth inside this Box. Without the clip it draws
@@ -544,15 +547,17 @@ internal fun AdaptiveNavigationShell(
                 drawerState = drawerState,
                 gesturesEnabled = gesturesEnabled && !wideWindow,
                 drawerContent = {
-                    ModalDrawerSheet(
-                        modifier =
-                            Modifier
-                                .onSizeChanged { drawerSheetWidth = it.width }
-                                .verticalScroll(rememberScrollState()),
-                    ) {
-                        drawerBody {
-                            dismissKeyboard()
-                            onModalItemClick()
+                    HomeBotTheme {
+                        ModalDrawerSheet(
+                            modifier =
+                                Modifier
+                                    .onSizeChanged { drawerSheetWidth = it.width }
+                                    .verticalScroll(rememberScrollState()),
+                        ) {
+                            drawerBody {
+                                dismissKeyboard()
+                                onModalItemClick()
+                            }
                         }
                     }
                 },

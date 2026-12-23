@@ -86,7 +86,8 @@ internal fun SettingsConnectionPage(
     }
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_connection)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) } ?: NavIcon.Back(onBack),
+        // Fork (homie): settings sub-pages always go back, never open the drawer.
+        navigationIcon = NavIcon.Back(onBack),
         // Global Connections enables drawer navigation; settings drill-down disables it (issue #619).
         drawerGesturesEnabled = onOpenDrawer != null,
     ) {

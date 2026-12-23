@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -96,6 +95,7 @@ import com.m57.hermescontrol.ui.bots.group.components.GroupMessageCard
 import com.m57.hermescontrol.ui.chat.ChatInputPolicy
 import com.m57.hermescontrol.ui.chat.MarkdownText
 import com.m57.hermescontrol.ui.chat.components.ChatScrollToBottomFab
+import com.m57.hermescontrol.ui.chat.components.TypingIndicator
 import com.m57.hermescontrol.ui.chat.components.rememberChatScrollController
 import com.m57.hermescontrol.ui.chat.components.tailContentKey
 import com.m57.hermescontrol.ui.chat.formatTimestamp
@@ -111,7 +111,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
-import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 @Composable
@@ -194,6 +193,8 @@ fun GroupChatScreen(
         },
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
+        // Fork (homie): same floating header as the 1:1 chat.
+        floatingTopBar = true,
         actions = {
             if (state.activeSpeaker != null) {
                 HermesIconButton(
@@ -212,12 +213,12 @@ fun GroupChatScreen(
             )
         },
         modifier = modifier,
-    ) {
+    ) { inner ->
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(bottom = 8.dp)
+                    .padding(top = inner.calculateTopPadding(), bottom = 8.dp)
                     .imePadding(),
         ) {
             when {
@@ -291,10 +292,7 @@ fun GroupChatScreen(
                                             modifier = Modifier.padding(start = 8.dp, top = 4.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(14.dp),
-                                                strokeWidth = 2.dp,
-                                            )
+                                            TypingIndicator()
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text(
                                                 text = thinkingText,
