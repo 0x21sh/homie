@@ -1706,6 +1706,7 @@ fun ChatScreen(
                     daybreakEnabled = state.daybreakEnabled,
                     daybreakPending = state.daybreakPending,
                     onDaybreakToggle = { viewModel.setDaybreak(it) },
+                    currentModel = state.currentSessionModel,
                     onSelect = { provider, model ->
                         viewModel.sendSlashModel(provider, model)
                     },

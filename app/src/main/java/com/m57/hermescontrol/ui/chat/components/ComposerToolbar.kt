@@ -69,6 +69,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -255,8 +256,11 @@ fun ComposerToolbar(
                             .fillMaxHeight()
                             .clipToBounds()
                             .horizontalScroll(modelScrollState)
-                            .clickable(onClick = onModelTap)
-                            .testTag("model_chip"),
+                            .clickable(
+                                onClickLabel = stringResource(R.string.chat_switch_model_title),
+                                role = Role.Button,
+                                onClick = onModelTap,
+                            ).testTag("model_chip"),
                 ) {
                     Text(
                         text = modelLabel,
