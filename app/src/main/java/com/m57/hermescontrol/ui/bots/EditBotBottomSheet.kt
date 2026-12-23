@@ -108,6 +108,7 @@ fun EditBotBottomSheet(
     var description by remember { mutableStateOf(meta?.description ?: bot.effectiveDescription) }
     var selectedShape by remember { mutableStateOf(meta?.avatar?.shape ?: "circle") }
     var selectedColor by remember { mutableStateOf(meta?.avatar?.color ?: PALETTE_COLORS[0]) }
+    var showCustomColor by remember { mutableStateOf(selectedColor.uppercase() !in PALETTE_COLORS) }
     var selectedImageUrl by remember { mutableStateOf<String?>(null) }
     // #2040: preview the gateway-stored avatar when ui_meta has no image, until the user opts back to a shape.
     var hideServerAvatar by remember { mutableStateOf(false) }
@@ -387,9 +388,12 @@ fun EditBotBottomSheet(
                                 .size(32.dp)
                                 .clip(CircleShape)
                                 .background(color)
-                                .clickable { selectedColor = hex }
+                                .clickable {
+                                    selectedColor = hex
+                                    showCustomColor = false
+                                }
                                 .then(
-                                    if (selectedColor == hex) {
+                                    if (!showCustomColor && selectedColor == hex) {
                                         Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
                                     } else {
                                         Modifier
@@ -413,9 +417,12 @@ fun EditBotBottomSheet(
                                 .size(32.dp)
                                 .clip(CircleShape)
                                 .background(color)
-                                .clickable { selectedColor = hex }
+                                .clickable {
+                                    selectedColor = hex
+                                    showCustomColor = false
+                                }
                                 .then(
-                                    if (selectedColor == hex) {
+                                    if (!showCustomColor && selectedColor == hex) {
                                         Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
                                     } else {
                                         Modifier
@@ -423,6 +430,19 @@ fun EditBotBottomSheet(
                                 ),
                     )
                 }
+                CustomColorSwatch(
+                    selected = showCustomColor,
+                    color = if (showCustomColor) parseHexColor(selectedColor, Color.Unspecified) else null,
+                    onClick = { showCustomColor = true },
+                )
+            }
+
+            if (showCustomColor) {
+                Spacer(modifier = Modifier.height(12.dp))
+                BubbleColorSpectrumPicker(
+                    initialHex = selectedColor,
+                    onColorChange = { selectedColor = it },
+                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))

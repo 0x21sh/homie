@@ -135,6 +135,9 @@
     <string name="bots_model_default">Server-Standard</string>
     <string name="bots_create_avatar_shape">Avatar-Form</string>
     <string name="bots_create_avatar_color">Akzentfarbe</string>
+    <string name="bots_bubble_color_hue">Farbton</string>
+    <string name="bots_bubble_color_saturation">Sättigung</string>
+    <string name="bots_bubble_color_brightness">Helligkeit</string>
     <string name="bots_create_button">Erstellen</string>
     <string name="bots_action_create_group">Gruppenchat erstellen</string>
     <string name="bots_create_group_title">Neuer Gruppenchat</string>
