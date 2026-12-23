@@ -145,24 +145,12 @@ internal fun BotProfileOverview(
                 { GroupedRow(title = stringResource(label), icon = icon, onClick = { onOpenPage(page) }) }
             }
 
-        GroupedSection(stringResource(R.string.grouped_library)) {
+        GroupedSection(stringResource(R.string.bot_settings_chats)) {
             GroupedCard(
                 rows =
                     listOf(
                         row(R.string.bot_settings_chats, Icons.AutoMirrored.Outlined.Chat, BotSettingsPage.CHATS),
                         row(R.string.group_list_title, Icons.Outlined.Group, BotSettingsPage.GROUPS),
-                        row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
-                        row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
-                    ),
-            )
-        }
-
-        GroupedSection(stringResource(R.string.grouped_computer)) {
-            GroupedCard(
-                rows =
-                    listOf(
-                        row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE),
-                        row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
                     ),
             )
         }
@@ -171,8 +159,12 @@ internal fun BotProfileOverview(
             GroupedCard(
                 rows =
                     listOf(
+                        row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE),
                         row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
                         row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
+                        row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
+                        row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
+                        row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
                         row(R.string.screen_toolsets, Icons.Outlined.Tune, BotSettingsPage.TOOLSETS),
                         row(R.string.screen_webhooks, Icons.Outlined.Webhook, BotSettingsPage.WEBHOOKS),
                         {
