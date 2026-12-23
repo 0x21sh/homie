@@ -15,22 +15,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Face
+import androidx.compose.material.icons.outlined.Pets
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,28 +48,38 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.ExternalActivityLifecycleGuard
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.BotAvatarMeta
+import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
 import com.m57.hermescontrol.launchExternalActivityWithLease
 import com.m57.hermescontrol.theme.parseHexColor
 import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.common.GroupedCard
+import com.m57.hermescontrol.ui.common.GroupedCardDefaults
+import com.m57.hermescontrol.ui.common.GroupedCardLabel
+import com.m57.hermescontrol.ui.common.GroupedCircleButton
+import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.MobileBotIcon
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.pet.create.ReferenceImageEncoder
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
-import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 private val AVAILABLE_SHAPES = listOf("circle", "square", "rounded", "hexagon")
@@ -194,258 +210,250 @@ fun EditBotBottomSheet(
                 initialValue = SheetValue.Hidden,
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
+        dragHandle = null,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp)
-                    .verticalScroll(rememberScrollState()),
+                    .testTag("bot_edit_sheet")
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 12.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(GroupedCardDefaults.GroupSpacing),
         ) {
-            Text(
-                text = stringResource(R.string.bots_edit_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-
-            val icon = state.iconFor(bot.name)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) MobileBotIcon(icon, Modifier, 48.dp)
-                TextButton(onClick = onChangeIcon) {
-                    Text(stringResource(R.string.bots_icon_change))
-                }
+            // Sheet chrome like the settings sheet: round × left, bold centred title.
+            Box(Modifier.fillMaxWidth()) {
+                GroupedCircleButton(
+                    icon = Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.grouped_close),
+                    onClick = onDismiss,
+                    modifier = Modifier.align(Alignment.CenterStart),
+                )
+                Text(
+                    text = stringResource(R.string.bots_edit_title),
+                    modifier = Modifier.align(Alignment.Center).semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
             }
 
-            // Server avatar preview
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                contentAlignment = Alignment.Center,
+            // #2040: an uploaded photo lives in the gateway asset store, not ui_meta —
+            // resolve it through the same map the bot rows use so reopening the sheet
+            // still shows it.
+            val serverAvatarUrl = bot.resolvedBotAvatar(state.avatarDataUrls)?.image_url
+            val previewImageUrl =
+                selectedImageUrl
+                    ?: if (hideServerAvatar) null else serverAvatarUrl
+            val icon = state.iconFor(bot.name)
+
+            // Avatar header like the bot profile page.
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // #2040: an uploaded photo lives in the gateway asset store, not ui_meta —
-                // resolve it through the same map the bot rows use so reopening the sheet
-                // still shows it.
-                val serverAvatarUrl = bot.resolvedBotAvatar(state.avatarDataUrls)?.image_url
-                val previewImageUrl =
-                    selectedImageUrl
-                        ?: if (hideServerAvatar) null else serverAvatarUrl
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    BotAvatar(
-                        name = bot.name,
-                        avatar =
-                            BotAvatarMeta(
-                                shape = selectedShape,
-                                color = selectedColor,
-                                image_url = previewImageUrl,
-                            ),
-                        size = 64.dp,
-                        showPresence = false,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                launchExternalActivityWithLease(context) {
-                                    photoPickerLauncher.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                                    )
+                BotAvatar(
+                    name = bot.name,
+                    avatar =
+                        BotAvatarMeta(
+                            shape = selectedShape,
+                            color = selectedColor,
+                            image_url = previewImageUrl,
+                        ),
+                    size = 104.dp,
+                    showPresence = false,
+                )
+                Text(
+                    text = title.ifBlank { bot.effectiveTitle },
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            // Profilbild
+            Column(Modifier.fillMaxWidth()) {
+                GroupedCardLabel(stringResource(R.string.grouped_profile_picture))
+                GroupedCard(
+                    rows =
+                        listOfNotNull(
+                            {
+                                GroupedIconRow(
+                                    title = stringResource(R.string.bots_icon_change),
+                                    icon = Icons.Outlined.Face,
+                                    onClick = onChangeIcon,
+                                    trailingIcon = icon,
+                                )
+                            },
+                            {
+                                GroupedRow(
+                                    title = stringResource(R.string.bots_avatar_upload_photo),
+                                    icon = Icons.Outlined.PhotoLibrary,
+                                    subtitle = uploadError,
+                                    showChevron = !isUploadingImage,
+                                    onClick =
+                                        if (isUploadingImage) {
+                                            null
+                                        } else {
+                                            {
+                                                launchExternalActivityWithLease(context) {
+                                                    photoPickerLauncher.launch(
+                                                        PickVisualMediaRequest(
+                                                            ActivityResultContracts.PickVisualMedia.ImageOnly,
+                                                        ),
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    trailing = {
+                                        if (isUploadingImage) {
+                                            CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                                        }
+                                    },
+                                )
+                            },
+                            {
+                                GroupedRow(
+                                    title = stringResource(R.string.bots_avatar_pick_pet),
+                                    icon = Icons.Outlined.Pets,
+                                    onClick = { showPetPicker = true },
+                                )
+                            },
+                            (@Composable {
+                                GroupedRow(
+                                    title = stringResource(R.string.bots_avatar_back_to_shape),
+                                    icon = Icons.Outlined.Restore,
+                                    showChevron = false,
+                                    onClick = {
+                                        selectedImageUrl = null
+                                        hideServerAvatar = true
+                                    },
+                                )
+                            }).takeIf { previewImageUrl != null },
+                        ),
+                )
+            }
+
+            // Allgemein: name + description as borderless fields inside one card.
+            Column(Modifier.fillMaxWidth()) {
+                GroupedCardLabel(stringResource(R.string.grouped_general))
+                GroupedCard(
+                    insetDividers = false,
+                    rows =
+                        listOf(
+                            {
+                                GroupedTextField(
+                                    value = title,
+                                    onValueChange = { title = it },
+                                    label = stringResource(R.string.bots_create_title_label),
+                                    singleLine = true,
+                                )
+                            },
+                            {
+                                GroupedTextField(
+                                    value = description,
+                                    onValueChange = { description = it },
+                                    label = stringResource(R.string.bots_create_desc_label),
+                                    singleLine = false,
+                                )
+                            },
+                            {
+                                GroupedRow(
+                                    title = stringResource(R.string.bots_model_label),
+                                    icon = null,
+                                    value =
+                                        bot.model?.takeIf { it.isNotBlank() }
+                                            ?: stringResource(R.string.bots_model_default),
+                                    onClick = onEditModel,
+                                )
+                            },
+                        ),
+                )
+            }
+
+            // Erscheinungsbild: shape + accent colour.
+            Column(Modifier.fillMaxWidth()) {
+                GroupedCardLabel(stringResource(R.string.grouped_appearance))
+                GroupedCard(
+                    insetDividers = false,
+                    rows =
+                        listOf(
+                            {
+                                GroupedPickerBlock(stringResource(R.string.bots_create_avatar_shape)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        AVAILABLE_SHAPES.forEach { shape ->
+                                            FilterChip(
+                                                selected = selectedShape == shape,
+                                                onClick = { selectedShape = shape },
+                                                label = { Text(shape.replaceFirstChar { it.uppercase() }) },
+                                                shape = CircleShape,
+                                            )
+                                        }
+                                    }
                                 }
                             },
-                            enabled = !isUploadingImage,
-                        ) {
-                            if (isUploadingImage) {
-                                CircularProgressIndicator(modifier = Modifier.size(16.dp))
-                            } else {
-                                Text(stringResource(R.string.bots_avatar_upload_photo))
-                            }
-                        }
-                        OutlinedButton(onClick = { showPetPicker = true }) {
-                            Text(stringResource(R.string.bots_avatar_pick_pet))
-                        }
-                        if (previewImageUrl != null) {
-                            TextButton(
-                                onClick = {
-                                    selectedImageUrl = null
-                                    hideServerAvatar = true
-                                },
-                            ) {
-                                Text(stringResource(R.string.bots_avatar_back_to_shape))
-                            }
-                        }
-                    }
-                    uploadError?.let { error ->
-                        Text(
-                            text = error,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                label = { Text(stringResource(R.string.bots_create_title_label)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
-                label = { Text(stringResource(R.string.bots_create_desc_label)) },
-                maxLines = 3,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = stringResource(R.string.bots_model_label),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Surface(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable(onClick = onEditModel),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = bot.model?.takeIf { it.isNotBlank() } ?: stringResource(R.string.bots_model_default),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = stringResource(R.string.bots_model_label),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = stringResource(R.string.bots_create_avatar_shape),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                AVAILABLE_SHAPES.forEach { shape ->
-                    FilterChip(
-                        selected = selectedShape == shape,
-                        onClick = { selectedShape = shape },
-                        label = { Text(shape.replaceFirstChar { it.uppercase() }) },
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = stringResource(R.string.bots_create_avatar_color),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PALETTE_COLORS.take(5).forEach { hex ->
-                    val color = parseHexColor(hex, Color.Unspecified)
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(color)
-                                .clickable {
-                                    selectedColor = hex
-                                    showCustomColor = false
+                            {
+                                GroupedPickerBlock(stringResource(R.string.bots_create_avatar_color)) {
+                                    val swatch: @Composable (String) -> Unit = { hex ->
+                                        val color = parseHexColor(hex, Color.Unspecified)
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(32.dp)
+                                                    .clip(CircleShape)
+                                                    .background(color)
+                                                    .clickable(role = Role.RadioButton) {
+                                                        selectedColor = hex
+                                                        showCustomColor = false
+                                                    }.then(
+                                                        if (!showCustomColor && selectedColor == hex) {
+                                                            Modifier.border(
+                                                                2.dp,
+                                                                MaterialTheme.colorScheme.onSurface,
+                                                                CircleShape,
+                                                            )
+                                                        } else {
+                                                            Modifier
+                                                        },
+                                                    ),
+                                        )
+                                    }
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            PALETTE_COLORS.take(5).forEach { swatch(it) }
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            PALETTE_COLORS.drop(5).forEach { swatch(it) }
+                                            CustomColorSwatch(
+                                                selected = showCustomColor,
+                                                color =
+                                                    if (showCustomColor) {
+                                                        parseHexColor(selectedColor, Color.Unspecified)
+                                                    } else {
+                                                        null
+                                                    },
+                                                onClick = { showCustomColor = true },
+                                            )
+                                        }
+                                        if (showCustomColor) {
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            BubbleColorSpectrumPicker(
+                                                initialHex = selectedColor,
+                                                onColorChange = { selectedColor = it },
+                                            )
+                                        }
+                                    }
                                 }
-                                .then(
-                                    if (!showCustomColor && selectedColor == hex) {
-                                        Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PALETTE_COLORS.drop(5).forEach { hex ->
-                    val color = parseHexColor(hex, Color.Unspecified)
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(color)
-                                .clickable {
-                                    selectedColor = hex
-                                    showCustomColor = false
-                                }
-                                .then(
-                                    if (!showCustomColor && selectedColor == hex) {
-                                        Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                    )
-                }
-                CustomColorSwatch(
-                    selected = showCustomColor,
-                    color = if (showCustomColor) parseHexColor(selectedColor, Color.Unspecified) else null,
-                    onClick = { showCustomColor = true },
+                            },
+                        ),
                 )
             }
-
-            if (showCustomColor) {
-                Spacer(modifier = Modifier.height(12.dp))
-                BubbleColorSpectrumPicker(
-                    initialHex = selectedColor,
-                    onColorChange = { selectedColor = it },
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
 
             Button(
                 onClick = {
@@ -460,27 +468,102 @@ fun EditBotBottomSheet(
                         selectedImageUrl == null && hideServerAvatar,
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = GroupedCardDefaults.RowMinHeight),
+                shape = CircleShape,
                 enabled = !isUploadingImage,
             ) {
                 Text(stringResource(R.string.bots_edit_save))
             }
 
             if (bot.name != "default") {
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = { showDeleteConfirm = true },
-                    colors =
-                        ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error,
+                GroupedCard(
+                    rows =
+                        listOf(
+                            {
+                                GroupedRow(
+                                    title = stringResource(R.string.bots_edit_delete),
+                                    icon = Icons.Outlined.Delete,
+                                    danger = true,
+                                    showChevron = false,
+                                    onClick = { showDeleteConfirm = true },
+                                )
+                            },
                         ),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.bots_edit_delete))
-                }
+                )
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+}
+
+/** Row with the bot's current pack icon as trailing preview. */
+@Composable
+private fun GroupedIconRow(
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    trailingIcon: BotIcon?,
+) {
+    GroupedRow(
+        title = title,
+        icon = icon,
+        onClick = onClick,
+        trailing = { if (trailingIcon != null) MobileBotIcon(trailingIcon, Modifier, 32.dp) },
+    )
+}
+
+/** Borderless text field that sits flush inside a [GroupedCard] row. */
+@Composable
+private fun GroupedTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    singleLine: Boolean,
+) {
+    val clear = Color.Transparent
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = singleLine,
+        maxLines = if (singleLine) 1 else 3,
+        textStyle = MaterialTheme.typography.bodyLarge,
+        colors =
+            TextFieldDefaults.colors(
+                focusedContainerColor = clear,
+                unfocusedContainerColor = clear,
+                disabledContainerColor = clear,
+                errorContainerColor = clear,
+                focusedIndicatorColor = clear,
+                unfocusedIndicatorColor = clear,
+                disabledIndicatorColor = clear,
+                errorIndicatorColor = clear,
+            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = GroupedCardDefaults.RowMinHeight)
+                .padding(horizontal = 0.dp),
+    )
+}
+
+/** Labelled picker area (chips, swatches) inside a [GroupedCard]. */
+@Composable
+private fun GroupedPickerBlock(
+    label: String,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = GroupedCardDefaults.HorizontalPadding, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        content()
     }
 }

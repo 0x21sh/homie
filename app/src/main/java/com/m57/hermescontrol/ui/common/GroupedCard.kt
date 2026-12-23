@@ -162,6 +162,7 @@ fun GroupedRow(
     value: String? = null,
     danger: Boolean = false,
     showChevron: Boolean = true,
+    trailing: @Composable () -> Unit = {},
 ) {
     GroupedRowLayout(
         modifier = if (onClick != null) modifier.clickable(role = Role.Button, onClick = onClick) else modifier,
@@ -180,6 +181,7 @@ fun GroupedRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        trailing()
         if (showChevron && onClick != null) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
