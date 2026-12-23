@@ -175,6 +175,10 @@ fun ChatInputBar(
 
     // Attachment tray state
     var showAttachmentTray by remember { mutableStateOf(false) }
+    // Fork (homie): the tray belongs to the hidden toolbar; close it with it.
+    LaunchedEffect(isRecordingVoice, isVoiceNoteLocked) {
+        if (hidesToolbarWhileRecording(isRecordingVoice, isVoiceNoteLocked)) showAttachmentTray = false
+    }
     // The voice-note strip renders inside the input field's decoration box, so
     // the field stays composed and focused through the whole hold and the
     // keyboard no longer collapses when recording starts (device follow-up,
@@ -623,43 +627,53 @@ fun ChatInputBar(
                     }
 
                     // ── BOTTOM ROW: Toolbar ──
-                    ComposerToolbar(
-                        isConnected = isConnected,
-                        currentSessionModel = currentSessionModel,
-                        reasoningLevel = reasoningLevel,
-                        isRecordingVoice = isRecordingVoice,
-                        isTranscribingVoiceNote = isTranscribingVoiceNote,
-                        enableVoiceNoteHold = enableVoiceNoteHold,
-                        showLiveCallButton = showLiveCallButton,
-                        onLiveCallTap = onLiveCallTap,
-                        canSend = canSend,
-                        showSend = composerShowSend,
-                        onSend = onSend,
-                        canInterrupt = composerCanInterrupt,
-                        onStopGeneration = onStopGeneration,
-                        onAttachTap = { showAttachmentTray = !showAttachmentTray },
-                        onModelTap = onModelTap,
-                        onReasoningSelected = onReasoningTap,
-                        onMicTap = handleMicTap,
-                        onMicHoldStart = handleMicHoldStart,
-                        onMicHoldEnd = handleMicHoldEnd,
-                        onMicHoldCancel = handleMicHoldCancel,
-                        onMicLock = onMicLock,
-                        isVoiceNoteLocked = isVoiceNoteLocked,
-                        onSlideProgress = { voiceSlideProgress.value = it },
-                        modifier = Modifier.testTag("chat_composer_toolbar"),
-                        canDisableReasoning = canDisableReasoning,
-                        supportsReasoning = supportsReasoning,
-                        reasoningEfforts = reasoningEfforts,
-                        fastMode = fastMode,
-                        fastSupported = fastSupported,
-                        isFastModeChanging = isFastModeChanging,
-                        onToggleFastMode = onToggleFastMode,
-                        showModelProvider = showModelProvider,
-                        reasoningWireLevel = reasoningWireLevel,
-                        pendingReasoningLevel = pendingReasoningLevel,
-                        isSessionReady = isSessionReady,
-                    )
+                    // Fork (homie): a locked (tapped) voice note brings its own
+                    // send arrow in the recording strip, so plus, model picker and
+                    // the toolbar send button step aside until the note ends. The
+                    // hold gesture keeps the toolbar: its finger is on the mic.
+                    AnimatedVisibility(
+                        visible = !hidesToolbarWhileRecording(isRecordingVoice, isVoiceNoteLocked),
+                        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+                        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
+                    ) {
+                        ComposerToolbar(
+                            isConnected = isConnected,
+                            currentSessionModel = currentSessionModel,
+                            reasoningLevel = reasoningLevel,
+                            isRecordingVoice = isRecordingVoice,
+                            isTranscribingVoiceNote = isTranscribingVoiceNote,
+                            enableVoiceNoteHold = enableVoiceNoteHold,
+                            showLiveCallButton = showLiveCallButton,
+                            onLiveCallTap = onLiveCallTap,
+                            canSend = canSend,
+                            showSend = composerShowSend,
+                            onSend = onSend,
+                            canInterrupt = composerCanInterrupt,
+                            onStopGeneration = onStopGeneration,
+                            onAttachTap = { showAttachmentTray = !showAttachmentTray },
+                            onModelTap = onModelTap,
+                            onReasoningSelected = onReasoningTap,
+                            onMicTap = handleMicTap,
+                            onMicHoldStart = handleMicHoldStart,
+                            onMicHoldEnd = handleMicHoldEnd,
+                            onMicHoldCancel = handleMicHoldCancel,
+                            onMicLock = onMicLock,
+                            isVoiceNoteLocked = isVoiceNoteLocked,
+                            onSlideProgress = { voiceSlideProgress.value = it },
+                            modifier = Modifier.testTag("chat_composer_toolbar"),
+                            canDisableReasoning = canDisableReasoning,
+                            supportsReasoning = supportsReasoning,
+                            reasoningEfforts = reasoningEfforts,
+                            fastMode = fastMode,
+                            fastSupported = fastSupported,
+                            isFastModeChanging = isFastModeChanging,
+                            onToggleFastMode = onToggleFastMode,
+                            showModelProvider = showModelProvider,
+                            reasoningWireLevel = reasoningWireLevel,
+                            pendingReasoningLevel = pendingReasoningLevel,
+                            isSessionReady = isSessionReady,
+                        )
+                    }
 
                     AttachmentTray(
                         visible = showAttachmentTray,
@@ -983,3 +997,9 @@ internal fun promptHistorySuggestions(
         .distinct()
         .take(PROMPT_HISTORY_SUGGESTION_LIMIT)
 }
+
+/** True while a locked voice note owns the composer: the toolbar is hidden then. */
+internal fun hidesToolbarWhileRecording(
+    isRecordingVoice: Boolean,
+    isVoiceNoteLocked: Boolean,
+): Boolean = isRecordingVoice && isVoiceNoteLocked
