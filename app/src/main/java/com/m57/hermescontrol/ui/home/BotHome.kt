@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -53,8 +52,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -69,14 +66,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.m57.hermescontrol.CronInboxScreen
+import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
-import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
@@ -93,6 +89,7 @@ import com.m57.hermescontrol.ui.common.DisableDrawerGestures
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
+import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.ToastEffect
@@ -101,7 +98,6 @@ import com.m57.hermescontrol.ui.common.homeWorkPulse
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
-import com.m57.hermescontrol.ui.cron.rememberInboxAttention
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -259,7 +255,15 @@ fun BotHome(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (!lockState.locked) CronInboxButton()
+                    if (!lockState.locked) {
+                        center?.let { profile ->
+                            ProfileStartButton(
+                                profile = profile,
+                                avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
+                                mobileIcon = state.iconFor(profile.name),
+                            )
+                        }
+                    }
                     Spacer(Modifier.weight(1f))
                     if (!lockState.locked) {
                         if (state.hasHiddenBots) {
@@ -543,50 +547,46 @@ fun BotHome(
     DisableDrawerGestures()
 }
 
+/** Top-left home action: the default profile's icon, opening that profile's start page. */
 @Composable
-private fun CronInboxButton() {
+private fun ProfileStartButton(
+    profile: ProfileInfo,
+    avatar: BotAvatarMeta?,
+    mobileIcon: BotIcon?,
+) {
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-    val badgeState by CronInboxBadgeStore.state.collectAsStateWithLifecycle()
-    val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
-    val attention = rememberInboxAttention(dataScope)
-    val unreadCount =
-        badgeState.unreadCountFor(dataScope) +
-            homeInbox.otherProfilesUnread(dataScope?.connectionOwner(), dataScope?.activeProfileId)
-    val unreadDescription =
-        if (unreadCount > 0) {
-            pluralStringResource(R.plurals.cron_inbox_unread_count, unreadCount, unreadCount)
-        } else {
-            null
-        }
-    val attentionCount = attention?.items?.size ?: 0
-    val attentionDescription =
-        if (attentionCount > 0) {
-            pluralStringResource(R.plurals.cron_inbox_attention_count, attentionCount, attentionCount)
-        } else {
-            null
-        }
-    Box(
-        modifier =
-            Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
-                .clickable(role = Role.Button) { NavigationController.navigateTo(CronInboxScreen) }
-                .semantics {
-                    val descriptions = listOfNotNull(attentionDescription, unreadDescription)
-                    if (descriptions.isNotEmpty()) stateDescription = descriptions.joinToString(". ")
-                }.testTag("home_cron_inbox"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_home_cron_inbox),
-            contentDescription = stringResource(R.string.cron_inbox_title),
-            tint = MaterialTheme.colorScheme.onSurface,
-        )
-        if (unreadCount > 0 || attentionCount > 0) {
-            Badge(
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 7.dp).size(8.dp),
-                containerColor = homeIndicatorColor(MaterialTheme.colorScheme.background),
+    val lock by ProfileLock.state.collectAsStateWithLifecycle()
+    val label = stringResource(R.string.home_profile_open)
+    val haptic = rememberHapticClick()
+    HermesTooltip(label) {
+        Box(
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClickLabel = label) {
+                        val scope = AuthManager.currentDataScope() ?: dataScope ?: return@clickable
+                        if (!lock.locked) {
+                            haptic()
+                            NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey()))
+                        }
+                    }
+                    .semantics { contentDescription = label }
+                    .testTag("home_profile_start"),
+            contentAlignment = Alignment.Center,
+        ) {
+            BotAvatar(
+                name = profile.effectiveTitle,
+                avatar = avatar?.copy(shape = "circle"),
+                // Small in the header, but the pack icon keeps its own padding and needs a bit more room.
+                size = 32.dp,
+                showPresence = false,
+                mobileIcon = mobileIcon,
+                mobileIconDescription = null,
+                contentDescription = null,
+                animateImage = false,
+                packIconSize = 44.dp,
+                backgroundColor = MaterialTheme.colorScheme.background,
             )
         }
     }
