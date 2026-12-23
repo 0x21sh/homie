@@ -89,6 +89,7 @@ internal fun VoiceNoteRecordingPanel(
     onSend: (() -> Unit)? = null,
 ) {
     val palette = composerPalette()
+    val accent = voiceIndicatorColor()
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
     var elapsedSeconds by remember { mutableStateOf(0L) }
@@ -180,22 +181,22 @@ internal fun VoiceNoteRecordingPanel(
                     modifier =
                         Modifier
                             .size(10.dp)
-                            .background(MaterialTheme.colorScheme.error.copy(alpha = dotAlpha), CircleShape),
+                            .background(accent.copy(alpha = dotAlpha), CircleShape),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Text(
-                text = formatElapsed(elapsedSeconds),
+                text = formatVoiceCallDuration(elapsedSeconds),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = palette.text,
+                color = accent,
             )
             Spacer(modifier = Modifier.width(10.dp))
             if (locked) {
                 Spacer(modifier = Modifier.weight(1f))
-                LevelMeter(levels = levels, tint = palette.text)
+                LevelMeter(levels = levels, tint = accent)
             } else {
-                LevelMeter(levels = levels, tint = palette.placeholder)
+                LevelMeter(levels = levels, tint = accent)
                 BoxWithConstraints(
                     modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.Center,
@@ -276,7 +277,7 @@ private fun LevelMeter(
                     Modifier
                         .width(3.dp)
                         .height((4f + 18f * level).dp)
-                        .background(tint, RoundedCornerShape(2.dp)),
+                        .background(tint, CircleShape),
             )
         }
     }
@@ -320,9 +321,3 @@ private fun CancelChevron(tint: Color) {
     }
 }
 
-/** Formats elapsed recording time as m:ss. */
-private fun formatElapsed(seconds: Long): String {
-    val minutes = seconds / 60
-    val secs = seconds % 60
-    return "$minutes:${secs.toString().padStart(2, '0')}"
-}

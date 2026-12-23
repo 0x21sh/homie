@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.VoiceLiveMode
 import com.m57.hermescontrol.theme.HermesControlTheme
-import com.m57.hermescontrol.theme.HomeInboxUnread
 import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesTooltip
@@ -167,7 +166,7 @@ internal fun VoiceWaveform(
     level: Float,
     modifier: Modifier = Modifier,
     active: Boolean = true,
-    color: Color = HomeInboxUnread,
+    color: Color = voiceIndicatorColor(),
     bars: Int = 13,
 ) {
     val animate = rememberAnimationsEnabled() && active
