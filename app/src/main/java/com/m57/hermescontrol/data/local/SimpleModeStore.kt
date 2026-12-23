@@ -110,6 +110,19 @@ internal fun decodeSimpleModeApps(raw: String): Set<SimpleModeApp> =
         .toCollection(LinkedHashSet())
 
 /**
+ * Toggles [app] in [current]. Returns null when that would leave Simple Mode without any visible
+ * app, so the home sheet can never end up empty.
+ */
+internal fun withAppVisibility(
+    current: Set<SimpleModeApp>,
+    app: SimpleModeApp,
+    visible: Boolean,
+): Set<SimpleModeApp>? {
+    val next = if (visible) current + app else current - app
+    return next.takeIf { it.isNotEmpty() }
+}
+
+/**
  * Fork (homie): process-wide Simple Mode store. [init] runs in HermesControlApp; UI reads
  * [config] and uses [isAppVisibleInSimpleMode]. Before [init] the defaults apply.
  */
@@ -138,6 +151,16 @@ object SimpleModeStore {
         update { it.copy(visibleApps = apps.sortedBy(SimpleModeApp::ordinal).toCollection(LinkedHashSet())) }
 
     fun resetVisibleApps() = setVisibleApps(SIMPLE_MODE_DEFAULT_APPS)
+
+    /** Shows or hides one app; returns false when it would hide the last visible app. */
+    fun setAppVisible(
+        app: SimpleModeApp,
+        visible: Boolean,
+    ): Boolean {
+        val next = withAppVisibility(_config.value.visibleApps, app, visible) ?: return false
+        setVisibleApps(next)
+        return true
+    }
 
     private inline fun update(change: (SimpleModeConfig) -> SimpleModeConfig) {
         val next = change(_config.value)

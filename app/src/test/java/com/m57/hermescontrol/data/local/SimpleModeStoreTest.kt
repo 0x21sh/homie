@@ -76,4 +76,19 @@ class SimpleModeStoreTest {
         assertEquals(SimpleModeApp.entries.size, SimpleModeApp.entries.map { it.id }.toSet().size)
         assertFalse(SimpleModeStore.isAppVisibleInSimpleMode("gone"))
     }
+
+    @Test
+    fun `last visible app cannot be hidden and toggles persist`() {
+        val persistence = FakePersistence()
+        SimpleModeStore.attach(persistence)
+        SimpleModeStore.setVisibleApps(listOf(SimpleModeApp.INBOX, SimpleModeApp.KANBAN))
+
+        assertTrue(SimpleModeStore.setAppVisible(SimpleModeApp.KANBAN, false))
+        assertFalse(SimpleModeStore.setAppVisible(SimpleModeApp.INBOX, false))
+        assertEquals(setOf(SimpleModeApp.INBOX), SimpleModeStore.config.value.visibleApps)
+
+        assertTrue(SimpleModeStore.setAppVisible(SimpleModeApp.LOGS, true))
+        SimpleModeStore.attach(persistence)
+        assertEquals(setOf(SimpleModeApp.INBOX, SimpleModeApp.LOGS), SimpleModeStore.config.value.visibleApps)
+    }
 }

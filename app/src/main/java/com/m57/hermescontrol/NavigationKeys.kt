@@ -137,6 +137,9 @@ internal data class BotSettingsKey(
 
 @Serializable data object SettingsBehavior : NavKey
 
+// Fork (homie): Simple Mode app visibility, under "Darstellung & Bedienung".
+@Serializable data object SettingsSimpleMode : NavKey
+
 @Serializable data object SettingsNotifications : NavKey
 
 @Serializable data object SettingsSecurity : NavKey

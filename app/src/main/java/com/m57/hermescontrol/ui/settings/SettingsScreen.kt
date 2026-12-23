@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -52,6 +53,7 @@ import com.m57.hermescontrol.SettingsChat
 import com.m57.hermescontrol.SettingsConnection
 import com.m57.hermescontrol.SettingsNotifications
 import com.m57.hermescontrol.SettingsSecurity
+import com.m57.hermescontrol.SettingsSimpleMode
 import com.m57.hermescontrol.SettingsVault
 import com.m57.hermescontrol.applock.LocalAppLockController
 import com.m57.hermescontrol.data.local.AuthManager
@@ -379,6 +381,13 @@ internal fun settingsSections(
                 label = stringResource(R.string.settings_sec_general),
                 summary = behaviorSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsBehavior) },
+            ),
+            // Fork (homie): which apps the Simple Mode of "Apps entdecken" shows.
+            SettingsRow(
+                icon = Icons.Filled.Visibility,
+                label = stringResource(R.string.settings_simple_mode_title),
+                summary = simpleModeSummary(),
+                onClick = { NavigationController.navigateTo(SettingsSimpleMode) },
             ),
         )
 

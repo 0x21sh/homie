@@ -2583,6 +2583,14 @@
     <string name="home_apps_all_options">Alle Optionen</string>
     <string name="home_apps_profile_settings">Profil-Einstellungen</string>
     <string name="home_apps_all_title">Alle Apps</string>
+    <string name="settings_simple_mode_title">Simple-Mode-Sichtbarkeit</string>
+    <string name="settings_simple_mode_summary">%1$d von %2$d Apps sichtbar</string>
+    <string name="settings_simple_mode_summary_off">Aus, alle Apps sichtbar</string>
+    <string name="settings_simple_mode_enabled">Simple Mode</string>
+    <string name="settings_simple_mode_enabled_desc">„Apps entdecken“ zeigt nur die unten gewählten Apps</string>
+    <string name="settings_simple_mode_group_apps">Sichtbare Apps</string>
+    <string name="settings_simple_mode_min_one">Mindestens eine App bleibt sichtbar</string>
+    <string name="settings_simple_mode_reset">Standard wiederherstellen</string>
     <!-- Fork (homie): Long-Press-Menü der Bot-Liste auf der Startseite -->
     <string name="home_bot_menu_open">Bot-Optionen</string>
     <string name="home_bot_menu_new_session">Neue Session</string>
