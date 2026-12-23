@@ -51,8 +51,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
@@ -223,96 +225,99 @@ internal fun MessageLongPressOverlay(
         val bottomInset = WindowInsets.navigationBars.getBottom(density)
         val margin = with(density) { 12.dp.roundToPx() }
         val gap = with(density) { 10.dp.roundToPx() }
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { alpha = progress }
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { close(null) },
-                    ).testTag("message_overlay_scrim"),
-        )
-        Layout(
-            modifier = Modifier.fillMaxSize(),
-            content = {
-                Box(
-                    modifier =
-                        Modifier.graphicsLayer {
-                            alpha = progress
-                            val s = 0.7f + 0.3f * progress
-                            scaleX = s
-                            scaleY = s
-                            transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, 1f)
-                        },
-                ) {
-                    if (onReact != null) {
-                        ReactionPill(
-                            selected = selectedReaction,
-                            onPick = { emoji -> close { onReact(emoji) } },
-                        )
-                    }
-                }
-                Box { preview() }
-                Box(
-                    modifier =
-                        Modifier.graphicsLayer {
-                            alpha = progress
-                            val s = 0.9f + 0.1f * progress
-                            scaleX = s
-                            scaleY = s
-                            transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, 0f)
-                        },
-                ) {
-                    MessageActionCard(entries = entries, onPick = { action -> close(action) })
-                }
-            },
-        ) { measurables, constraints ->
-            val loose = constraints.copy(minWidth = 0, minHeight = 0)
-            val width = constraints.maxWidth
-            val height = constraints.maxHeight
-            val top = topInset + margin
-            val bottom = height - bottomInset - margin
-            val pill = measurables[0].measure(loose.copy(maxWidth = width - 2 * margin))
-            val card = measurables[2].measure(loose.copy(maxWidth = width - 2 * margin))
-            val space = bottom - top
-            val needed = pill.height + card.height + 2 * gap
-            val previewHeightLimit = space - needed
-            val anchorH = anchor?.height?.toInt() ?: 0
-            val showPreview = anchor != null && anchorH in 1..previewHeightLimit && anchor.width >= 1f
-            val preview =
-                if (showPreview) {
-                    val w = anchor!!.width.toInt()
-                    measurables[1].measure(Constraints(minWidth = w, maxWidth = w, minHeight = 0))
-                } else {
-                    null
-                }
-            layout(width, height) {
-                fun xFor(itemWidth: Int): Int {
-                    val raw =
-                        if (anchor == null) {
-                            (width - itemWidth) / 2
-                        } else if (alignEnd) {
-                            anchor.right.toInt() - itemWidth
-                        } else {
-                            anchor.left.toInt()
+        // The theme scrim token is a light colour in light presets; the overlay always dims with black.
+        val scrimAlpha = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.5f else 0.3f
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = scrimAlpha * progress))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = { close(null) },
+                        ).testTag("message_overlay_scrim"),
+            )
+            Layout(
+                modifier = Modifier.fillMaxSize(),
+                content = {
+                    Box(
+                        modifier =
+                            Modifier.graphicsLayer {
+                                alpha = progress
+                                val s = 0.7f + 0.3f * progress
+                                scaleX = s
+                                scaleY = s
+                                transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, 1f)
+                            },
+                    ) {
+                        if (onReact != null) {
+                            ReactionPill(
+                                selected = selectedReaction,
+                                onPick = { emoji -> close { onReact(emoji) } },
+                            )
                         }
-                    return raw.coerceIn(margin, maxOf(margin, width - margin - itemWidth))
-                }
-                if (preview != null && anchor != null) {
-                    val minY = top + pill.height + gap
-                    val maxY = bottom - card.height - gap - preview.height
-                    val y = anchor.top.toInt().coerceIn(minY, maxOf(minY, maxY))
-                    preview.place(anchor.left.toInt(), y)
-                    pill.place(xFor(pill.width), y - gap - pill.height)
-                    card.place(xFor(card.width), y + preview.height + gap)
-                } else {
-                    // Message too tall (or unknown): stack pill and card around the middle.
-                    val startY = top + ((space - needed) / 2).coerceAtLeast(0)
-                    pill.place(xFor(pill.width), startY)
-                    card.place(xFor(card.width), startY + pill.height + 2 * gap)
+                    }
+                    Box { preview() }
+                    Box(
+                        modifier =
+                            Modifier.graphicsLayer {
+                                alpha = progress
+                                val s = 0.9f + 0.1f * progress
+                                scaleX = s
+                                scaleY = s
+                                transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, 0f)
+                            },
+                    ) {
+                        MessageActionCard(entries = entries, onPick = { action -> close(action) })
+                    }
+                },
+            ) { measurables, constraints ->
+                val loose = constraints.copy(minWidth = 0, minHeight = 0)
+                val width = constraints.maxWidth
+                val height = constraints.maxHeight
+                val top = topInset + margin
+                val bottom = height - bottomInset - margin
+                val pill = measurables[0].measure(loose.copy(maxWidth = width - 2 * margin))
+                val card = measurables[2].measure(loose.copy(maxWidth = width - 2 * margin))
+                val space = bottom - top
+                val needed = pill.height + card.height + 2 * gap
+                val previewHeightLimit = space - needed
+                val anchorH = anchor?.height?.toInt() ?: 0
+                val showPreview = anchor != null && anchorH in 1..previewHeightLimit && anchor.width >= 1f
+                val preview =
+                    if (showPreview) {
+                        val w = anchor!!.width.toInt()
+                        measurables[1].measure(Constraints(minWidth = w, maxWidth = w, minHeight = 0))
+                    } else {
+                        null
+                    }
+                layout(width, height) {
+                    fun xFor(itemWidth: Int): Int {
+                        val raw =
+                            if (anchor == null) {
+                                (width - itemWidth) / 2
+                            } else if (alignEnd) {
+                                anchor.right.toInt() - itemWidth
+                            } else {
+                                anchor.left.toInt()
+                            }
+                        return raw.coerceIn(margin, maxOf(margin, width - margin - itemWidth))
+                    }
+                    if (preview != null && anchor != null) {
+                        val minY = top + pill.height + gap
+                        val maxY = bottom - card.height - gap - preview.height
+                        val y = anchor.top.toInt().coerceIn(minY, maxOf(minY, maxY))
+                        preview.place(anchor.left.toInt(), y)
+                        pill.place(xFor(pill.width), y - gap - pill.height)
+                        card.place(xFor(card.width), y + preview.height + gap)
+                    } else {
+                        // Message too tall (or unknown): stack pill and card around the middle.
+                        val startY = top + ((space - needed) / 2).coerceAtLeast(0)
+                        pill.place(xFor(pill.width), startY)
+                        card.place(xFor(card.width), startY + pill.height + 2 * gap)
+                    }
                 }
             }
         }
