@@ -30,10 +30,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
@@ -100,16 +98,6 @@ internal fun HomeNewMessageSheet(
                 androidx.compose.foundation.layout
                     .PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp),
         ) {
-            item {
-                Text(
-                    text = stringResource(R.string.home_new_message),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics { heading() },
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
             items(profiles, key = { it.name }) { profile ->
                 Row(
                     modifier =
