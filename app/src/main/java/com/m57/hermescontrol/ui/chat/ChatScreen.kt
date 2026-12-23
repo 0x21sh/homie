@@ -1327,8 +1327,8 @@ fun ChatScreen(
                                 onSaveAttachment = { attachment -> currentOnSaveAttachment.value(attachment) },
                                 onImageClick = { viewingImage = it },
                                 onArtifactClick = { viewingArtifact = it },
-                                onRespondApproval = { action, requestId, reason ->
-                                    viewModel.respondToApproval(action, requestId, reason)
+                                onRespondApproval = { action, requestId, reason, include ->
+                                    viewModel.respondToApproval(action, requestId, reason, include)
                                 },
                                 onRespondClarify = viewModel::respondToClarify,
                                 onRespondClarifyBatch = viewModel::respondToClarifyBatch,

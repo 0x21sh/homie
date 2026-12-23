@@ -43,4 +43,6 @@
     <string name="homie_approval_allow_session">Für Sitzung erlauben</string>
     <string name="homie_approval_always_allow">Immer erlauben</string>
     <string name="homie_approval_always_allow_title">Diesen Befehl immer erlauben?</string>
+    <string name="homie_approval_always_allow_schedule_title">Neue geplante Aufgaben immer erlauben?</string>
+    <string name="homie_approval_always_allow_schedule_text">Hermes legt künftige geplante Aufgaben dann ohne Rückfrage an.</string>
 </resources>
