@@ -90,12 +90,17 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                     )
             }
             if (tiles.isEmpty()) null else section.titleRes to tiles
-        } +
-            // Settings has no drawer section (it was the drawer footer), so it gets its own one.
-            listOfNotNull(
-                (R.string.home_apps_section_more to listOf(HomeAppTile(SettingsScreen, R.string.screen_settings, Icons.Outlined.Settings)))
-                    .takeIf { ProfileLock.allows(SettingsScreen) },
-            )
+        }.map { it.first to it.second.toList() }.toMutableList().also { list ->
+            // Settings has no drawer section (it was the drawer footer); it goes first, ahead of the server config tile.
+            if (ProfileLock.allows(SettingsScreen)) {
+                val settingsTile = HomeAppTile(SettingsScreen, R.string.screen_settings, Icons.Outlined.Settings)
+                if (list.isEmpty()) {
+                    list += R.string.home_apps_section_more to listOf(settingsTile)
+                } else {
+                    list[0] = list[0].first to (listOf(settingsTile) + list[0].second)
+                }
+            }
+        }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
