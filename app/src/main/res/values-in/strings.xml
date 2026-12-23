@@ -2306,7 +2306,7 @@
     <string name="home_play">Putar</string>
     <string name="settings_haptic_feedback_title">Umpan balik haptik</string>
     <string name="settings_haptic_feedback_desc">Getaran singkat saat Anda mengetuk kembali, membuka menu obrolan, atau mengetuk bot</string>
-    <string name="cron_inbox_title">Kotak masuk cron</string>
+    <string name="cron_inbox_title">Kotak masuk</string>
     <string name="cron_inbox_attention_title">Perlu balasan Anda</string>
     <string name="cron_inbox_deliveries_title">Hasil rutinitas</string>
     <string name="cron_inbox_attention_approval">%1$s menunggu persetujuan</string>

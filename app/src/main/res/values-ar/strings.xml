@@ -2610,7 +2610,7 @@
     <string name="home_play">تشغيل</string>
     <string name="settings_haptic_feedback_title">الاستجابة اللمسية</string>
     <string name="settings_haptic_feedback_desc">اهتزاز قصير عند النقر على رجوع أو فتح قائمة المحادثة أو النقر على الروبوت</string>
-    <string name="cron_inbox_title">صندوق وارد Cron</string>
+    <string name="cron_inbox_title">صندوق الوارد</string>
     <string name="cron_inbox_attention_title">يحتاج إلى ردك</string>
     <string name="cron_inbox_deliveries_title">نتائج الروتينات</string>
     <string name="cron_inbox_attention_approval">%1$s بانتظار الموافقة</string>

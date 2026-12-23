@@ -2116,7 +2116,7 @@
     <string name="home_play">遊ぶ</string>
     <string name="settings_haptic_feedback_title">触覚フィードバック</string>
     <string name="settings_haptic_feedback_desc">戻る、チャットメニューを開く、ボットをタップしたときに短く振動します</string>
-    <string name="cron_inbox_title">Cronインボックス</string>
+    <string name="cron_inbox_title">受信トレイ</string>
     <string name="cron_inbox_attention_title">返信が必要です</string>
     <string name="cron_inbox_deliveries_title">ルーティンの結果</string>
     <string name="cron_inbox_attention_approval">%1$sが承認を待っています</string>

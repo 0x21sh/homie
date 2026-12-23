@@ -1572,7 +1572,7 @@
     <string name="cron_delete_message">Delete \"%1$s\"? This can\'t be undone.</string>
     <string name="cron_tab_jobs">Jobs</string>
     <string name="cron_tab_inbox">Inbox</string>
-    <string name="cron_inbox_title">Cron inbox</string>
+    <string name="cron_inbox_title">Inbox</string>
     <string name="cron_inbox_attention_title">Needs your reply</string>
     <string name="cron_inbox_deliveries_title">Routine results</string>
     <string name="cron_inbox_attention_approval">%1$s is waiting for approval</string>

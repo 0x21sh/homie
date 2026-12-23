@@ -2331,7 +2331,7 @@
     <string name="home_play">Jouer</string>
     <string name="settings_haptic_feedback_title">Retour haptique</string>
     <string name="settings_haptic_feedback_desc">Courte vibration quand vous appuyez sur retour, ouvrez le menu de la discussion ou touchez le bot</string>
-    <string name="cron_inbox_title">Boîte cron</string>
+    <string name="cron_inbox_title">Boîte de réception</string>
     <string name="cron_inbox_attention_title">Votre réponse est attendue</string>
     <string name="cron_inbox_deliveries_title">Résultats des routines</string>
     <string name="cron_inbox_attention_approval">%1$s attend une approbation</string>

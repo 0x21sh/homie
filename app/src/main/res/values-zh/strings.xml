@@ -2323,7 +2323,7 @@
     <string name="home_play">播放</string>
     <string name="settings_haptic_feedback_title">触感反馈</string>
     <string name="settings_haptic_feedback_desc">点按返回、打开聊天菜单或点按机器人时短暂振动</string>
-    <string name="cron_inbox_title">Cron 收件箱</string>
+    <string name="cron_inbox_title">收件箱</string>
     <string name="cron_inbox_attention_title">需要你的回复</string>
     <string name="cron_inbox_deliveries_title">例程结果</string>
     <string name="cron_inbox_attention_approval">%1$s 正在等待批准</string>

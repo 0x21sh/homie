@@ -2337,7 +2337,7 @@
     <string name="home_play">Gioca</string>
     <string name="settings_haptic_feedback_title">Feedback aptico</string>
     <string name="settings_haptic_feedback_desc">Breve vibrazione quando tocchi indietro, apri il menu della chat o tocchi il bot</string>
-    <string name="cron_inbox_title">Posta cron</string>
+    <string name="cron_inbox_title">Posta in arrivo</string>
     <string name="cron_inbox_attention_title">Serve la tua risposta</string>
     <string name="cron_inbox_deliveries_title">Risultati delle routine</string>
     <string name="cron_inbox_attention_approval">%1$s è in attesa di approvazione</string>

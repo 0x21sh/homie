@@ -1333,7 +1333,7 @@
 
     <!-- CronJobs Screen -->
     <string name="cron_tab_inbox">Posteingang</string>
-    <string name="cron_inbox_title">Cron-Posteingang</string>
+    <string name="cron_inbox_title">Posteingang</string>
     <string name="cron_inbox_attention_title">Braucht deine Antwort</string>
     <string name="cron_inbox_deliveries_title">Routinenergebnisse</string>
     <string name="cron_inbox_action_delete">Aus dem Posteingang löschen</string>
