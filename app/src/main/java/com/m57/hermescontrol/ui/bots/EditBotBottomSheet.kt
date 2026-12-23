@@ -497,7 +497,7 @@ fun EditBotBottomSheet(
 
 /** Row with the bot's current pack icon as trailing preview. */
 @Composable
-private fun GroupedIconRow(
+internal fun GroupedIconRow(
     title: String,
     icon: ImageVector,
     onClick: () -> Unit,
@@ -513,17 +513,21 @@ private fun GroupedIconRow(
 
 /** Borderless text field that sits flush inside a [GroupedCard] row. */
 @Composable
-private fun GroupedTextField(
+internal fun GroupedTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
     singleLine: Boolean,
+    placeholder: String? = null,
+    enabled: Boolean = true,
 ) {
     val clear = Color.Transparent
     TextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
+        enabled = enabled,
         singleLine = singleLine,
         maxLines = if (singleLine) 1 else 3,
         textStyle = MaterialTheme.typography.bodyLarge,
@@ -548,7 +552,7 @@ private fun GroupedTextField(
 
 /** Labelled picker area (chips, swatches) inside a [GroupedCard]. */
 @Composable
-private fun GroupedPickerBlock(
+internal fun GroupedPickerBlock(
     label: String,
     content: @Composable () -> Unit,
 ) {
