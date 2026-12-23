@@ -3,61 +3,66 @@ package com.m57.hermescontrol.data.local
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 
 /**
- * Fork (homie): device-local "bubble chat" switch, one per connection + server profile.
+ * Fork (homie): device-wide "bubble chat" switch, shared by every connection, profile and bot.
  *
  * When on, agent replies get their own bubble like the user's messages. Off by default, so
- * the chat keeps the upstream full-bleed look until the user turns it on for a bot.
+ * the chat keeps the upstream full-bleed look until the user turns it on.
+ *
+ * Older builds stored one boolean per bot key; on load those are folded into the global
+ * switch (on if any bot had it on) and removed.
  */
 object AgentBubbleStyle {
     private const val FILE_NAME = "homie_agent_bubbles"
+    internal const val GLOBAL_KEY = "__global_enabled"
 
     private var prefs: SharedPreferences? = null
-    private val _enabled = MutableStateFlow<Set<String>>(emptySet())
+    private val _current = MutableStateFlow(false)
 
-    /** Keys (see [AgentDisplayName.key]) of the bots with bubble chat turned on. */
-    val enabled: StateFlow<Set<String>> = _enabled.asStateFlow()
-
-    /** Bubble chat state for the active connection and profile. */
-    val current: StateFlow<Boolean> by lazy {
-        combine(AuthManager.dataScopeFlow, _enabled) { scope, keys ->
-            AgentDisplayName.key(scope?.connectionProfileId, scope?.activeProfileId) in keys
-        }.stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Eagerly, false)
-    }
+    /** Global bubble chat state. */
+    val current: StateFlow<Boolean> = _current.asStateFlow()
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
         prefs = p
-        _enabled.value = p.all.filterValues { it == true }.keys
+        _current.value = migrate(p)
     }
 
-    fun isEnabled(
-        connectionProfileId: String?,
-        profileName: String?,
-    ): Boolean = AgentDisplayName.key(connectionProfileId, profileName) in _enabled.value
+    fun isEnabled(): Boolean = _current.value
 
-    fun set(
-        connectionProfileId: String?,
-        profileName: String?,
-        on: Boolean,
-    ) {
-        val k = AgentDisplayName.key(connectionProfileId, profileName)
-        _enabled.value = if (on) _enabled.value + k else _enabled.value - k
-        prefs?.edit()?.apply { if (on) putBoolean(k, true) else remove(k) }?.apply()
+    fun set(on: Boolean) {
+        _current.value = on
+        prefs?.edit()?.putBoolean(GLOBAL_KEY, on)?.apply()
+    }
+
+    /** Resolves the global value from stored prefs, folding in and clearing legacy per-bot keys. */
+    @VisibleForTesting
+    internal fun resolve(all: Map<String, *>): Boolean {
+        val global = all[GLOBAL_KEY] as? Boolean
+        val legacyOn = all.any { (k, v) -> k != GLOBAL_KEY && v == true }
+        return (global ?: false) || legacyOn
+    }
+
+    private fun migrate(p: SharedPreferences): Boolean {
+        val all = p.all
+        val value = resolve(all)
+        val legacy = all.keys.filter { it != GLOBAL_KEY }
+        if (legacy.isNotEmpty() || all[GLOBAL_KEY] != value) {
+            p.edit().apply {
+                legacy.forEach { remove(it) }
+                putBoolean(GLOBAL_KEY, value)
+            }.apply()
+        }
+        return value
     }
 
     @VisibleForTesting
     internal fun resetForTest() {
         prefs = null
-        _enabled.value = emptySet()
+        _current.value = false
     }
 }

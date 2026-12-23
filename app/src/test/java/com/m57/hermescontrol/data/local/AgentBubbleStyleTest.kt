@@ -15,30 +15,23 @@ class AgentBubbleStyleTest {
 
     @Test
     fun offByDefault() {
-        assertFalse(AgentBubbleStyle.isEnabled("conn", "cody"))
+        assertFalse(AgentBubbleStyle.isEnabled())
+        assertFalse(AgentBubbleStyle.current.value)
     }
 
     @Test
-    fun switchIsPerBot() {
-        AgentBubbleStyle.set("conn", "cody", true)
-
-        assertTrue(AgentBubbleStyle.isEnabled("conn", "cody"))
-        assertFalse(AgentBubbleStyle.isEnabled("conn", "alfred"))
-        assertFalse(AgentBubbleStyle.isEnabled("other", "cody"))
+    fun setIsGlobal() {
+        AgentBubbleStyle.set(true)
+        assertTrue(AgentBubbleStyle.current.value)
+        AgentBubbleStyle.set(false)
+        assertFalse(AgentBubbleStyle.isEnabled())
     }
 
     @Test
-    fun turningOffRemovesIt() {
-        AgentBubbleStyle.set("conn", "cody", true)
-        AgentBubbleStyle.set("conn", "cody", false)
-
-        assertFalse(AgentBubbleStyle.isEnabled("conn", "cody"))
-    }
-
-    @Test
-    fun blankProfileMeansDefault() {
-        AgentBubbleStyle.set(null, null, true)
-
-        assertTrue(AgentBubbleStyle.isEnabled("", AuthManager.DEFAULT_PROFILE_ID))
+    fun migrationKeepsLegacyActivation() {
+        assertTrue(AgentBubbleStyle.resolve(mapOf("conn|cody" to true)))
+        assertFalse(AgentBubbleStyle.resolve(emptyMap<String, Any>()))
+        assertFalse(AgentBubbleStyle.resolve(mapOf(AgentBubbleStyle.GLOBAL_KEY to false)))
+        assertTrue(AgentBubbleStyle.resolve(mapOf(AgentBubbleStyle.GLOBAL_KEY to true)))
     }
 }

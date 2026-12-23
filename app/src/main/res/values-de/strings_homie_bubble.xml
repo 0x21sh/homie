@@ -2,7 +2,7 @@
 <!-- Fork (homie): Schalter für den Bubble-Chat in den Darstellungs-Einstellungen. -->
 <resources>
     <string name="homie_bot_bubble_chat">Bubble-Chat</string>
-    <string name="homie_bot_bubble_chat_desc">Antworten dieses Agenten in einer eigenen Bubble anzeigen</string>
+    <string name="homie_bot_bubble_chat_desc">Antworten aller Agenten in einer eigenen Bubble anzeigen</string>
     <string name="homie_settings_appearance_group_bot">Bot</string>
     <string name="homie_settings_appearance_open_bot_settings_desc">Profil, Chats und Routinen für den aktiven Bot</string>
 </resources>

@@ -189,24 +189,19 @@ internal fun AppearanceSection(
             )
         }
 
-        if (connectionProfileId != null && profileName != null) {
+        BubbleChatSetting(index = 0, count = 1)
+
+        if (connectionProfileId != null && profileName != null && onOpenBotSettings != null) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.homie_settings_appearance_group_bot))
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                 ) {
-                    val rowCount = if (onOpenBotSettings != null) 2 else 1
-                    BubbleChatSetting(
-                        connectionProfileId = connectionProfileId,
-                        profileName = profileName,
-                        index = 0,
-                        count = rowCount,
-                    )
-                    if (onOpenBotSettings != null) {
+                    run {
                         ListItem(
                             onClick = onOpenBotSettings,
-                            shapes = ListItemDefaults.segmentedShapes(index = 1, count = rowCount),
+                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                             colors = ListItemDefaults.segmentedColors(),
                             leadingContent = {
                                 Icon(
