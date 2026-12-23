@@ -3,37 +3,32 @@ package com.m57.hermescontrol.ui.settings.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.config.resolveBaseUrl
 import com.m57.hermescontrol.ui.common.HermesTooltip
-import com.m57.hermescontrol.ui.settings.SectionCard
 import com.m57.hermescontrol.ui.settings.SettingsUiState
 import com.m57.hermescontrol.ui.settings.SettingsViewModel
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
@@ -46,18 +41,23 @@ internal fun ConnectionSection(
     viewModel: SettingsViewModel,
     onAddGateway: () -> Unit,
 ) {
-    SectionCard {
-        // ── Saved profiles list ──────────────────────────────────
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+    ) {
+        // ── Saved profiles list (segmented rows like the settings hub) ──────────
         if (state.profiles.isNotEmpty()) {
             Text(
                 text = stringResource(R.string.settings_saved_profiles, state.profiles.size),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
             )
-            Spacer(modifier = Modifier.height(4.dp))
 
-            state.profiles.forEach { profile ->
+            state.profiles.forEachIndexed { index, profile ->
                 SavedProfileRow(
+                    index = index,
+                    count = state.profiles.size,
                     name = profile.name,
                     url = profile.resolveBaseUrl(state.baseUrl),
                     isActive = profile.id == state.selectedProfileId,
@@ -71,7 +71,7 @@ internal fun ConnectionSection(
         // ── Add profile button ───────────────────────────────────────
         OutlinedButton(
             onClick = onAddGateway,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
         ) {
             Icon(
                 imageVector = Icons.Filled.Add,
@@ -117,32 +117,19 @@ internal fun SavedProfileRow(
     onSelect: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    index: Int = 0,
+    count: Int = 1,
 ) {
-    Card(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(vertical = 2.dp)
-                .clickable(role = Role.Button) { onSelect() },
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    if (isActive) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                    },
-            ),
-        border =
-            if (isActive) {
-                BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-            } else {
-                BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-            },
-        elevation = CardDefaults.cardElevation(0.dp),
+    SettingsSegmentedCard(
+        index = index,
+        count = count,
+        containerColor = if (isActive) MaterialTheme.colorScheme.primaryContainer else null,
+        contentColor = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else null,
+        contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
+        onClick = onSelect,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -217,21 +204,16 @@ internal fun TestResultCard(testResult: String?) {
         exit = fadeOut(),
     ) {
         testResult?.let { result ->
-            Card(
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor =
-                            if (result.startsWith("✅")) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.errorContainer
-                            },
-                    ),
-                modifier = Modifier.fillMaxWidth(),
+            val ok = result.startsWith("✅")
+            val colors = MaterialTheme.colorScheme
+            SettingsSegmentedCard(
+                index = 0,
+                count = 1,
+                containerColor = if (ok) colors.primaryContainer else colors.errorContainer,
+                contentColor = if (ok) colors.onPrimaryContainer else colors.onErrorContainer,
             ) {
                 Text(
                     text = result,
-                    modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

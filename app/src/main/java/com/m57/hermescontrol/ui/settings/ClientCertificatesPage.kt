@@ -3,13 +3,12 @@ package com.m57.hermescontrol.ui.settings
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -22,8 +21,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -56,6 +53,9 @@ import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.NavIcon
+import com.m57.hermescontrol.ui.settings.components.SettingsGroup
+import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
+import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -91,35 +91,34 @@ internal fun ClientCertificatesPage(onBack: () -> Unit) {
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(spacing.md),
-            verticalArrangement = Arrangement.spacedBy(spacing.lg),
-        ) {
-            Text(stringResource(R.string.tls_mtls_help), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SectionCard {
-                Text(
-                    pluralStringResource(R.plurals.mtls_saved_configurations, mixed.size, mixed.size),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.size(spacing.sm))
+        SettingsPageColumn {
+            Text(
+                stringResource(R.string.tls_mtls_help),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+            SettingsGroup(
+                title = pluralStringResource(R.plurals.mtls_saved_configurations, mixed.size, mixed.size),
+            ) {
                 if (mixed.isEmpty()) {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 144.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.mtls_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    SettingsSegmentedCard(index = 0, count = 1) {
+                        Box(Modifier.fillMaxWidth().heightIn(min = 112.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                stringResource(R.string.mtls_empty),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
-                mixed.forEach { entry ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = spacing.xs),
-                        colors =
-                            CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                            ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-                        elevation = CardDefaults.cardElevation(0.dp),
+                mixed.forEachIndexed { index, entry ->
+                    SettingsSegmentedCard(
+                        index = index,
+                        count = mixed.size,
+                        contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.md, vertical = spacing.sm),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val url = entry.url.toHttpUrl()
@@ -166,18 +165,18 @@ internal fun ClientCertificatesPage(onBack: () -> Unit) {
                         }
                     }
                 }
-                OutlinedButton(
-                    onClick = {
-                        previous = null
-                        editingTls = true
-                        editing = true
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
-                    Spacer(Modifier.size(spacing.sm))
-                    Text(stringResource(R.string.mtls_add))
-                }
+            }
+            OutlinedButton(
+                onClick = {
+                    previous = null
+                    editingTls = true
+                    editing = true
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
+                Spacer(Modifier.size(spacing.sm))
+                Text(stringResource(R.string.mtls_add))
             }
         }
     }

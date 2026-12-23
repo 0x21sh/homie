@@ -1,9 +1,14 @@
 package com.m57.hermescontrol.ui.settings.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemColors
@@ -13,13 +18,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
-import androidx.compose.ui.semantics.heading
 
 /** Section header label placed above a grouped M3 Expressive settings block. */
 @Composable
@@ -46,18 +52,72 @@ internal fun SettingsSegmentedCard(
     index: Int,
     count: Int,
     modifier: Modifier = Modifier,
+    containerColor: Color? = null,
+    contentColor: Color? = null,
+    contentPadding: PaddingValues = PaddingValues(16.dp),
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
     val colors = ListItemDefaults.segmentedColors()
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = shapes.shape,
-        color = colors.containerColor,
-        contentColor = colors.contentColor,
-    ) {
+    val body: @Composable () -> Unit = {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(contentPadding),
+            content = content,
+        )
+    }
+    if (onClick != null) {
+        Surface(
+            onClick = onClick,
+            modifier = modifier.fillMaxWidth(),
+            shape = shapes.shape,
+            color = containerColor ?: colors.containerColor,
+            contentColor = contentColor ?: colors.contentColor,
+            content = body,
+        )
+    } else {
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = shapes.shape,
+            color = containerColor ?: colors.containerColor,
+            contentColor = contentColor ?: colors.contentColor,
+            content = body,
+        )
+    }
+}
+
+/**
+ * Fork (homie): shared scroll container of every settings page, so the hub and all
+ * sub-pages use identical insets and the same 16dp rhythm between groups.
+ */
+@Composable
+internal fun SettingsPageColumn(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        content = content,
+    )
+}
+
+/** Fork (homie): group header plus its segmented rows, spaced like the hub groups. */
+@Composable
+internal fun SettingsGroup(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        SettingsGroupHeader(title = title)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             content = content,
         )
     }

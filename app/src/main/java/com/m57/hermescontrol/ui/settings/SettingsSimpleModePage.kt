@@ -3,11 +3,8 @@ package com.m57.hermescontrol.ui.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +24,7 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.home.simpleModeAppOf
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
+import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedSwitchItem
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -85,15 +83,7 @@ internal fun SettingsSimpleModePage(onBack: () -> Unit) {
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp)
-                    .testTag("settings_simple_mode"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn(modifier = Modifier.testTag("settings_simple_mode")) {
             SettingsSegmentedSwitchItem(
                 title = stringResource(R.string.settings_simple_mode_enabled),
                 subtitle = stringResource(R.string.settings_simple_mode_enabled_desc),
