@@ -166,6 +166,20 @@ internal fun BotProfileOverview(
                 row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
                 row(R.string.screen_toolsets, Icons.Outlined.Tune, BotSettingsPage.TOOLSETS),
                 row(R.string.screen_webhooks, Icons.Outlined.Webhook, BotSettingsPage.WEBHOOKS),
+                // Fork (homie): the notification switch lives in the advanced bot settings.
+                {
+                    GroupedSwitchRow(
+                        title = stringResource(R.string.grouped_notifications),
+                        subtitle = stringResource(R.string.grouped_bot_notifications_help),
+                        icon = Icons.Outlined.Notifications,
+                        checked = notify,
+                        onCheckedChange = {
+                            notify = it
+                            AuthManager.setNotifySessionCompletions(it)
+                        },
+                        modifier = Modifier.testTag("bot_profile_notifications_switch"),
+                    )
+                },
             )
 
         GroupedSection(stringResource(R.string.grouped_configure_bot)) {
@@ -176,21 +190,7 @@ internal fun BotProfileOverview(
                             row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
                             row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
                             row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
-                        ) + (if (advanced) technicalRows.drop(1) else emptyList()) +
-                        listOf(
-                        {
-                            GroupedSwitchRow(
-                                title = stringResource(R.string.grouped_notifications),
-                                subtitle = stringResource(R.string.grouped_bot_notifications_help),
-                                icon = Icons.Outlined.Notifications,
-                                checked = notify,
-                                onCheckedChange = {
-                                    notify = it
-                                    AuthManager.setNotifySessionCompletions(it)
-                                },
-                            )
-                        },
-                    ),
+                        ) + (if (advanced) technicalRows.drop(1) else emptyList()),
             )
         }
 
