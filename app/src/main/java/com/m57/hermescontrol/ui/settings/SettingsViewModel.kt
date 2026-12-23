@@ -20,6 +20,8 @@ import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.ws.HermesWsClient
+import com.m57.hermescontrol.theme.AppFont
+import com.m57.hermescontrol.theme.AppFontStore
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.coroutines.CoroutineDispatcher
@@ -41,6 +43,7 @@ data class SettingsUiState(
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val useDynamicColors: Boolean = false,
     val themePreset: ThemePreset = ThemePreset.DEFAULT,
+    val appFontFamily: AppFont = AppFont.DEFAULT,
     val isTesting: Boolean = false,
     val testResult: String? = null,
     val isSaved: Boolean = false,
@@ -105,6 +108,7 @@ class SettingsViewModel(
         val themePreference = AuthManager.getThemePreference()
         val useDynamicColors = AuthManager.isUseDynamicColors()
         val themePreset = AuthManager.getThemePreset()
+        val appFontFamily = AppFontStore.font.value
         val typingEffectEnabled = AuthManager.isTypingEffectEnabled()
         val busySendMode = AuthManager.getBusySendMode()
         val voiceInputMode = AuthManager.getVoiceInputMode()
@@ -143,6 +147,7 @@ class SettingsViewModel(
                 themePreference = themePreference,
                 useDynamicColors = useDynamicColors,
                 themePreset = themePreset,
+                appFontFamily = appFontFamily,
                 typingEffectEnabled = typingEffectEnabled,
                 busySendMode = busySendMode,
                 voiceInputMode = voiceInputMode,
@@ -363,6 +368,11 @@ class SettingsViewModel(
     fun onThemePresetChange(preset: ThemePreset) {
         _uiState.update { it.copy(themePreset = preset, isSaved = false) }
         AuthManager.setThemePreset(preset)
+    }
+
+    fun onAppFontChange(family: AppFont) {
+        _uiState.update { it.copy(appFontFamily = family, isSaved = false) }
+        AppFontStore.setFont(family)
     }
 
     fun onAppLanguageChange(code: String) {

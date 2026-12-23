@@ -47,6 +47,7 @@ import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
+import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.CustomThemeOptions
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
@@ -71,6 +72,8 @@ internal fun AppearanceSection(
     onThemePresetChange: (ThemePreset) -> Unit,
     customTheme: CustomThemeOptions = CustomThemeOptions(),
     onCustomThemeChange: (CustomThemeOptions) -> Unit = {},
+    fontFamily: AppFont = AppFont.DEFAULT,
+    onFontFamilyChange: (AppFont) -> Unit = {},
     onOpenPet: () -> Unit = {},
 ) {
     val dynamicAvailable = useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -162,6 +165,16 @@ internal fun AppearanceSection(
                         )
                     }
                 }
+            }
+        }
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_font))
+            SettingsSegmentedCard(index = 0, count = 1) {
+                FontFamilyPicker(
+                    selected = fontFamily,
+                    onSelect = onFontFamilyChange,
+                )
             }
         }
 

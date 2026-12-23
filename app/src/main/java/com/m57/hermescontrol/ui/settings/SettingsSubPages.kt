@@ -223,6 +223,8 @@ internal fun SettingsAppearancePage(
                 onThemePresetChange = viewModel::onThemePresetChange,
                 customTheme = customTheme,
                 onCustomThemeChange = AuthManager::setCustomTheme,
+                fontFamily = state.appFontFamily,
+                onFontFamilyChange = viewModel::onAppFontChange,
                 onOpenPet = { NavigationController.navigateTo(PetScreen) },
             )
             LauncherIconSection()
