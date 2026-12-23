@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -75,6 +76,9 @@ internal fun AppearanceSection(
     fontFamily: AppFont = AppFont.DEFAULT,
     onFontFamilyChange: (AppFont) -> Unit = {},
     onOpenPet: () -> Unit = {},
+    connectionProfileId: String? = null,
+    profileName: String? = null,
+    onOpenBotSettings: (() -> Unit)? = null,
 ) {
     val dynamicAvailable = useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     Column(
@@ -183,6 +187,60 @@ internal fun AppearanceSection(
                 selected = customTheme.bubbleStyle,
                 onSelect = { onCustomThemeChange(customTheme.copy(bubbleStyle = it)) },
             )
+        }
+
+        if (connectionProfileId != null && profileName != null) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsGroupHeader(title = stringResource(R.string.homie_settings_appearance_group_bot))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                ) {
+                    val rowCount = if (onOpenBotSettings != null) 2 else 1
+                    BubbleChatSetting(
+                        connectionProfileId = connectionProfileId,
+                        profileName = profileName,
+                        index = 0,
+                        count = rowCount,
+                    )
+                    if (onOpenBotSettings != null) {
+                        ListItem(
+                            onClick = onOpenBotSettings,
+                            shapes = ListItemDefaults.segmentedShapes(index = 1, count = rowCount),
+                            colors = ListItemDefaults.segmentedColors(),
+                            leadingContent = {
+                                Icon(
+                                    imageVector = Icons.Filled.Tune,
+                                    contentDescription = null,
+                                )
+                            },
+                            content = {
+                                Text(
+                                    text = stringResource(R.string.bot_settings_title),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            },
+                            supportingContent = {
+                                Text(
+                                    text =
+                                        stringResource(
+                                            R.string.homie_settings_appearance_open_bot_settings_desc,
+                                        ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            trailingContent = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                )
+                            },
+                            modifier = Modifier.testTag("settings_appearance_bot_settings_row"),
+                        )
+                    }
+                }
+            }
         }
 
         Column(modifier = Modifier.fillMaxWidth()) {

@@ -35,6 +35,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.AddGatewayScreen
+import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.ClientCertificatesScreen
 import com.m57.hermescontrol.NavigationController
@@ -255,6 +256,7 @@ internal fun SettingsAppearancePage(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val customTheme by AuthManager.customThemeFlow.collectAsStateWithLifecycle()
+    val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
 
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_appearance)) },
@@ -281,6 +283,12 @@ internal fun SettingsAppearancePage(
                 fontFamily = state.appFontFamily,
                 onFontFamilyChange = viewModel::onAppFontChange,
                 onOpenPet = { NavigationController.navigateTo(PetScreen) },
+                connectionProfileId = dataScope?.connectionProfileId,
+                profileName = dataScope?.activeProfileId,
+                onOpenBotSettings =
+                    dataScope?.let { scope ->
+                        { NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey())) }
+                    },
             )
             LauncherIconSection()
         }
