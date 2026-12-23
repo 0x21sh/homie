@@ -156,12 +156,13 @@ internal fun BotProfileOverview(
             )
         }
 
-        // Fork (homie): the simple view moves server profile, skills, usage, toolsets and webhooks
+        // Fork (homie): the simple view moves skills, usage, toolsets and webhooks
         // into one collapsed „Erweiterte Bot-Einstellungen“ card at the end.
         val advanced = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
+        // Fork (homie): the server profile always sits in „Bot konfigurieren“, in both views.
+        val profileRow = row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE)
         val technicalRows =
             listOf(
-                row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE),
                 row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
                 row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
                 row(R.string.screen_toolsets, Icons.Outlined.Tune, BotSettingsPage.TOOLSETS),
@@ -185,12 +186,12 @@ internal fun BotProfileOverview(
         GroupedSection(stringResource(R.string.grouped_configure_bot)) {
             GroupedCard(
                 rows =
-                    (if (advanced) technicalRows.take(1) else emptyList()) +
-                        listOf(
-                            row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
-                            row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
-                            row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
-                        ) + (if (advanced) technicalRows.drop(1) else emptyList()),
+                    listOf(
+                        profileRow,
+                        row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
+                        row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
+                        row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
+                    ) + (if (advanced) technicalRows else emptyList()),
             )
         }
 
