@@ -3016,4 +3016,5 @@
     <string name="session_control_contract_boundaries">Boundaries</string>
     <string name="session_control_contract_stop_when">Stop when</string>
     <string name="session_control_busy_clear_hint">Wait for the current turn to finish before clearing the goal.</string>
+    <string name="settings_custom_color_wheel">Color wheel: tap or drag to pick a color</string>
 </resources>
