@@ -33,4 +33,5 @@
     <string name="grouped_computer">Computer</string>
     <string name="grouped_configure_bot">Bot konfigurieren</string>
     <string name="grouped_bot_notifications_help">Benachrichtigen, wenn eine Antwort fertig ist und die App im Hintergrund läuft.</string>
+    <string name="grouped_profile_picture">Profilbild</string>
 </resources>
