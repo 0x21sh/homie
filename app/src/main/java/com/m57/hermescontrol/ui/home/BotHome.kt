@@ -97,6 +97,7 @@ import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.UnreadTimestamp
+import com.m57.hermescontrol.ui.common.homeWorkPulse
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
@@ -366,8 +367,16 @@ fun BotHome(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = center.effectiveTitle,
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .homeWorkPulse(centerIsWorking, workPhase),
+                            color =
+                                if (centerIsWorking) {
+                                    homeIndicatorColor(MaterialTheme.colorScheme.surface)
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
