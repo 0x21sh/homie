@@ -125,6 +125,7 @@ fun InboxScreen(
         onDismissAttention = { sessionId ->
             viewModel.dismissAttention(sessionId)
         },
+        agentStrip = { InboxAgentStrip(dataScope) },
     )
 }
 
@@ -141,6 +142,7 @@ internal fun InboxScreenScaffold(
     onToggleCronRead: (InboxItem) -> Unit,
     onDismissAttention: (String) -> Unit,
     nowEpochSeconds: Long = System.currentTimeMillis() / 1000L,
+    agentStrip: @Composable () -> Unit = {},
 ) {
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_inbox)) },
@@ -149,6 +151,7 @@ internal fun InboxScreenScaffold(
         onRefresh = onRefresh,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
+            agentStrip()
             TriageTabs(
                 activeTab = state.activeTab,
                 inboxCount = state.totalInboxBadgeCount,
