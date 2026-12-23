@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
  * Fork (homie): which agent's inbox is open, as a horizontal pill bar above the triage tabs.
  * One pill per profile (avatar + name + unread badge), the active one highlighted; a tap
  * switches the active profile and the existing dataScope effect reloads the inbox. No dropdown.
+ * Shown with a single agent too, so the agent context of the inbox is always visible.
  */
 @Composable
 internal fun InboxAgentStrip(dataScope: DataScope?) {
@@ -68,7 +69,8 @@ internal fun InboxAgentStrip(dataScope: DataScope?) {
                     .map { CronInboxProfile(it.name, it.effectiveTitle) },
             activeName = activeName,
         )
-    if (profiles.size < 2) return
+    // Always shown, even with a single agent: the inbox must always name whose items it lists.
+    if (profiles.isEmpty()) return
     var switching by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()

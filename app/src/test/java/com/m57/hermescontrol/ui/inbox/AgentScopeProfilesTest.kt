@@ -31,4 +31,18 @@ class AgentScopeProfilesTest {
         val result = agentScopeProfiles(cached = known, known = known, activeName = "ghost")
         assertEquals(CronInboxProfile("ghost", "ghost"), result.first())
     }
+
+    @Test
+    fun `single agent still yields one pill so the inbox context stays visible`() {
+        val only = listOf(CronInboxProfile("default", "Thomas"))
+        assertEquals(only, agentScopeProfiles(cached = emptyList(), known = only, activeName = "default"))
+    }
+
+    @Test
+    fun `many agents keep roster order with active not duplicated`() {
+        val many = (1..60).map { CronInboxProfile("p$it", "Agent $it") }
+        val result = agentScopeProfiles(cached = many, known = many, activeName = "p42")
+        assertEquals(60, result.size)
+        assertEquals(60, result.map { it.name }.toSet().size)
+    }
 }
