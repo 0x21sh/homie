@@ -22,6 +22,20 @@ import com.m57.hermescontrol.theme.homeIndicatorColor
 private const val UNREAD_MARKER_ID = "unread_marker"
 private val UnreadMarkerDiameter = 0.5.em
 
+/**
+ * Shared work pulse of the home screen: while [working], breathes the alpha with [pulse]
+ * (read in the draw phase only). A null [pulse] (reduced motion) leaves the content static.
+ */
+internal fun Modifier.homeWorkPulse(
+    working: Boolean,
+    pulse: State<Float>?,
+): Modifier =
+    if (working && pulse != null) {
+        this.graphicsLayer { alpha = pulse.value }
+    } else {
+        this
+    }
+
 /** Keep the timestamp's normal styling; color only the unread marker. A working bot turns the digits orange and pulsing. */
 @Composable
 internal fun UnreadTimestamp(
@@ -35,12 +49,6 @@ internal fun UnreadTimestamp(
     val indicatorColor = homeIndicatorColor(MaterialTheme.colorScheme.surface)
     // Working: orange digits breathing via alpha, read in the draw phase only. The unread dot stays.
     val textColor = if (working) indicatorColor else color
-    val pulseModifier =
-        if (working && workingPulse != null) {
-            Modifier.graphicsLayer { alpha = workingPulse.value }
-        } else {
-            Modifier
-        }
     Text(
         text =
             buildAnnotatedString {
@@ -67,7 +75,7 @@ internal fun UnreadTimestamp(
             } else {
                 emptyMap()
             },
-        modifier = modifier.then(pulseModifier),
+        modifier = modifier.homeWorkPulse(working, workingPulse),
         color = textColor,
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
