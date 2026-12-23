@@ -106,6 +106,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator
 import com.m57.hermescontrol.ui.common.LocalDrawerGestureController
 import com.m57.hermescontrol.ui.common.SidebarWidth
 import com.m57.hermescontrol.ui.common.WhatsNewDialog
+import com.m57.hermescontrol.ui.common.fastNavTransition
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.plugins.MemoryProviderDetailScreen
 import com.m57.hermescontrol.ui.profiles.AgentNameDialog
@@ -478,6 +479,8 @@ fun MainNavigation(sessionId: String? = null) {
                         backHaptic()
                         NavigationController.goBack()
                     },
+                    transitionSpec = fastNavTransition,
+                    popTransitionSpec = fastNavTransition,
                     entryProvider =
                         withShellPalette(appEntryProvider(sessionId, openDrawer)),
                     modifier =
