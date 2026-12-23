@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): globale Ansicht. -->
+<resources>
+    <string name="view_mode_section_title">Ansicht</string>
+    <string name="view_mode_advanced_title">Erweiterte Funktionen</string>
+    <string name="view_mode_advanced_desc_off">Einfache Ansicht: nur Chatten mit deinen Bots und Darstellung. Einschalten, um technische Details wie Werkzeugschritte, Token-Statistik, Server, Schlüssel und Logs zu zeigen.</string>
+    <string name="view_mode_advanced_desc_on">Erweiterte Ansicht: alle technischen Menüs und Details sind sichtbar. Ausschalten für die einfache Ansicht.</string>
+    <string name="view_mode_collapsible_hint">In der einfachen Ansicht eingeklappt · tippen zum Anzeigen</string>
+    <string name="view_mode_collapsible_hidden">eingeklappt</string>
+    <string name="view_mode_collapsible_shown">ausgeklappt</string>
+    <string name="view_mode_more_settings">Weitere Einstellungen</string>
+    <string name="view_mode_technical_apps">Technik</string>
+    <string name="view_mode_chat_details">Nachrichtendetails &amp; Werkzeuge</string>
+    <string name="view_mode_bot_advanced">Erweiterte Bot-Einstellungen</string>
+    <string name="view_mode_network_trust">Netzwerk &amp; Zertifikate</string>
+    <string name="view_mode_connector_push">Connector-Push</string>
+</resources>

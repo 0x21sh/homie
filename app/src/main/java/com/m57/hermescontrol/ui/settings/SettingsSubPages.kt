@@ -208,6 +208,10 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
             }
 
             if (!profileLocked) {
+                com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
+                    title = stringResource(R.string.view_mode_network_trust),
+                    testTag = "settings_network_collapsible",
+                ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -225,6 +229,7 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
                             ),
                     )
                     ServerTrustSection()
+                }
                 }
             }
         }
@@ -246,6 +251,8 @@ internal fun SettingsAppearancePage(
         drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
+            // Fork (homie): global „Ansicht“ (simple/advanced) heads the look & feel page.
+            com.m57.hermescontrol.ui.settings.components.ViewModeSection()
             AppearanceSection(
                 themePreference = state.themePreference,
                 onThemeChange = viewModel::onThemeChange,
@@ -407,7 +414,10 @@ internal fun SettingsNotificationsPage(
                 )
             }
 
-            Column(modifier = Modifier.fillMaxWidth()) {
+            com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
+                title = stringResource(R.string.view_mode_connector_push),
+                testTag = "settings_connector_push_collapsible",
+            ) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_push_connector))
                 ConnectorPushSection(
                     profileName = profileName,
