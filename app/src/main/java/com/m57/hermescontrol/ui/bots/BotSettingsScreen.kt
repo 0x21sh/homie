@@ -143,7 +143,6 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 drawerGesturesEnabled = false,
                 actions = {
                     BotProfileActions(
-                        botId = scope.activeProfileId,
                         name = name,
                         onDelete = bot?.let { b -> { botsViewModel.deleteBot(b.name) { onBack() } } },
                     )

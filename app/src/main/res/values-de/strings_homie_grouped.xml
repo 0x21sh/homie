@@ -22,9 +22,6 @@
     <string name="grouped_certificates">Client-Zertifikate</string>
     <string name="grouped_advanced">Erweitert</string>
     <string name="grouped_all_settings">Alle Einstellungen</string>
-    <string name="grouped_share">Teilen</string>
-    <string name="grouped_more">Mehr</string>
-    <string name="grouped_copy_id">ID kopieren</string>
     <string name="grouped_delete_bot">Bot löschen</string>
     <string name="grouped_delete_bot_confirm">%1$s löschen? Das lässt sich nicht rückgängig machen.</string>
     <string name="grouped_delete">Löschen</string>

@@ -22,9 +22,6 @@
     <string name="grouped_certificates">Client certificates</string>
     <string name="grouped_advanced">Advanced</string>
     <string name="grouped_all_settings">All settings</string>
-    <string name="grouped_share">Share</string>
-    <string name="grouped_more">More</string>
-    <string name="grouped_copy_id">Copy ID</string>
     <string name="grouped_delete_bot">Delete bot</string>
     <string name="grouped_delete_bot_confirm">Delete %1$s? This cannot be undone.</string>
     <string name="grouped_delete">Delete</string>
