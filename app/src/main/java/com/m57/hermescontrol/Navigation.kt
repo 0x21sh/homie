@@ -788,6 +788,10 @@ private fun NavigationDrawerBody(
             }
     }
 
+    if (hasToken && ProfileLock.allows(SettingsScreen)) {
+        DrawerSettingsFooter(selected = currentScreen == SettingsScreen, onItemClick = onItemClick)
+    }
+
     if (!BuildConfig.PLAY_DISTRIBUTION) {
         Spacer(modifier = Modifier.height(8.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

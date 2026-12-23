@@ -81,8 +81,8 @@ import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
-import com.m57.hermescontrol.theme.HomeInboxUnread
 import com.m57.hermescontrol.theme.homeBot
+import com.m57.hermescontrol.theme.homeIndicatorColor
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
@@ -100,11 +100,11 @@ import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.cron.rememberInboxAttention
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
@@ -364,7 +364,7 @@ fun BotHome(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -571,7 +571,7 @@ private fun CronInboxButton() {
         if (unreadCount > 0 || attentionCount > 0) {
             Badge(
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 7.dp).size(8.dp),
-                containerColor = HomeInboxUnread,
+                containerColor = homeIndicatorColor(MaterialTheme.colorScheme.background),
             )
         }
     }
@@ -647,7 +647,7 @@ private fun BotRow(
                 text = profile.effectiveTitle,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

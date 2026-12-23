@@ -40,8 +40,8 @@ private val LatteDeepInk = Color(0xFF202334)
 private val LatteOnBlue = Color(0xFFFFFFFF)
 private val LatteBlue = Color(0xFF1E66F5)
 private val LattePink = Color(0xFFEA76CB)
-private val LatteGreen = Color(0xFF40A02B)
-private val LatteYellow = Color(0xFFDF8E1D)
+private val LatteStatusGreen = Color(0xFF2E7D1F) // Latte green #40A02B is only 2.96:1 on Latte base
+private val LatteStatusYellow = Color(0xFF8A5A00) // Latte yellow #DF8E1D is only 2.3:1 on Latte base
 private val LatteRed = Color(0xFFD20F39)
 
 // Official Latte Subtext0 keeps borders visible against Surface0 (3.20:1).
@@ -170,10 +170,10 @@ val CatppuccinTheme =
                 scrim = LatteCrust,
                 status =
                     HermesStatusColors(
-                        success = LatteGreen,
+                        success = LatteStatusGreen,
                         successContainer = LatteSurface0,
                         onSuccess = LatteDeepInk,
-                        warning = LatteYellow,
+                        warning = LatteStatusYellow,
                         warningContainer = LatteSurface0,
                         onWarning = LatteDeepInk,
                         error = LatteRed,

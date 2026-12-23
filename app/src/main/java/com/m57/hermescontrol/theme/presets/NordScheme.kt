@@ -38,6 +38,9 @@ private val NordErrorBright = Color(0xFFDE858F)
 private val NordErrorInk = Color(0xFFA53547)
 private val Nord13 = Color(0xFFEBCB8B) // Aurora yellow — warning
 private val Nord14 = Color(0xFFA3BE8C) // Aurora green — success
+// Light-mode status marks: Aurora green/yellow and Frost blue fall below 3:1 on Snow Storm.
+private val NordLightSuccess = Color(0xFF5B7A45)
+private val NordLightWarning = Color(0xFF8A6A1F)
 private val Nord15 = Color(0xFFB48EAD) // Aurora purple — tertiary
 
 // Fixed/Dim reuse each official accent in both modes (no invented tonal ladder).
@@ -168,17 +171,17 @@ val NordTheme =
                 scrim = Nord6,
                 status =
                     HermesStatusColors(
-                        success = Nord14,
+                        success = NordLightSuccess,
                         successContainer = Nord5,
                         onSuccess = Nord0,
-                        warning = Nord13,
+                        warning = NordLightWarning,
                         warningContainer = Nord5,
                         onWarning = Nord0,
                         error = NordErrorInk,
                         errorContainer = Nord5,
                         onError = Nord6,
                         onErrorContainer = Nord0,
-                        info = Nord9,
+                        info = NordFrostInk,
                         infoContainer = Nord5,
                         onInfo = Nord0,
                     ),

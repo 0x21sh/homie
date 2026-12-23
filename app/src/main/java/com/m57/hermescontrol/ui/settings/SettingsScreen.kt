@@ -105,7 +105,8 @@ fun SettingsScreen(
 
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_settings)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        // Redesign phase 1: settings is a destination, not a root, so it gets the up arrow.
+        navigationIcon = NavIcon.Back { NavigationController.goBack() },
     ) {
         Column(
             modifier =

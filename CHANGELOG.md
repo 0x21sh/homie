@@ -12,6 +12,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - Home screen: the default bot icon and the bot list avatars sit directly on the screen background
   instead of drawing the profile's chat-bubble colour as a circle behind them.
+- Redesign phase 1: the home blue is the primary colour app-wide, teal is only the tertiary accent; Home, chat
+  and bot settings share one shell palette in dark and light mode.
+- Bot settings use the same segmented list as the settings screen; settings open with a back arrow and sit at
+  the bottom of the drawer instead of under "Inspect".
+- Spacing follows the 4 dp grid; title and headline line heights match Material 3.
+- Accessibility: status colours and outlines meet WCAG contrast in every preset, checked by a unit test.
 
 ## [1.0.2] – 2026-12-14
 

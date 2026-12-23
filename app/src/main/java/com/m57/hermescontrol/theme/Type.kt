@@ -49,7 +49,7 @@ fun typographyFor(family: FontFamily): Typography =
                 fontFamily = family,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 28.sp,
-                lineHeight = 34.sp,
+                lineHeight = 36.sp,
                 letterSpacing = 0.sp,
             ),
         headlineMedium =
@@ -57,7 +57,7 @@ fun typographyFor(family: FontFamily): Typography =
                 fontFamily = family,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 24.sp,
-                lineHeight = 30.sp,
+                lineHeight = 32.sp,
                 letterSpacing = 0.sp,
             ),
         headlineSmall =
@@ -65,7 +65,7 @@ fun typographyFor(family: FontFamily): Typography =
                 fontFamily = family,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 20.sp,
-                lineHeight = 26.sp,
+                lineHeight = 28.sp,
                 letterSpacing = 0.1.sp,
             ),
         // Title — TopAppBar, card headings
@@ -73,8 +73,8 @@ fun typographyFor(family: FontFamily): Typography =
             TextStyle(
                 fontFamily = family,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 20.sp,
-                lineHeight = 26.sp,
+                fontSize = 22.sp,
+                lineHeight = 28.sp,
                 letterSpacing = 0.1.sp,
             ),
         titleMedium =

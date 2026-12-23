@@ -118,5 +118,22 @@ internal val HomeIndicatorBurntOrange = Color(0xFFA44400)
 internal val HomeIndicatorDeepOrange = Color(0xFF431600)
 val HomeField = DarkCanvasLow
 val HomeHairline = DarkCanvasHighest
+
+// Outline of fields and outlined controls (non-text, 3:1); the hairline stays for dividers.
+val HomeOutline = Color(0xFF889294)
 val HomeAccent = Color(0xFFA3C9EC)
 val HomeSecondary = Color(0xFFB2CBD0)
+
+// Light bot shell: the Slate light roles, so Home, chat and bot settings share one light look.
+val HomeLightCanvas = Color(0xFFF5FAFC)
+val HomeLightField = Color(0xFFE9EEF0)
+val HomeLightBubble = Color(0xFFE3E8EA)
+val HomeLightHighest = Color(0xFFDEE3E5)
+val HomeLightInk = Color(0xFF171C1E)
+val HomeLightMuted = Color(0xFF3F484A)
+val HomeLightAccent = Color(0xFF3B6184)
+val HomeLightBubbleUser = Color(0xFFD0E4F7)
+val HomeLightOnBubbleUser = Color(0xFF0E1D2A)
+val HomeLightSecondary = Color(0xFF4A6367)
+val HomeLightOutline = Color(0xFF6F797B)
+val HomeLightOnAccent = Color(0xFFFFFFFF)

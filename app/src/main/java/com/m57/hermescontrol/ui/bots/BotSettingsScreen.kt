@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Folder
@@ -24,12 +23,10 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -68,6 +65,7 @@ import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.isSessionUnread
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen
 import com.m57.hermescontrol.ui.common.BotAvatar
@@ -87,6 +85,8 @@ import com.m57.hermescontrol.ui.profiles.ProfilesScreen
 import com.m57.hermescontrol.ui.projects.ProjectsScreen
 import com.m57.hermescontrol.ui.sessions.SessionsScreen
 import com.m57.hermescontrol.ui.sessions.activityEpochSeconds
+import com.m57.hermescontrol.ui.settings.SettingsCategoryCard
+import com.m57.hermescontrol.ui.settings.SettingsRow
 import com.m57.hermescontrol.ui.skills.SkillsViewModel
 import com.m57.hermescontrol.ui.webhooks.WebhooksScreen
 import java.time.Instant
@@ -97,6 +97,12 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 @Composable
 internal fun BotSettingsDestination(destination: BotSettingsKey) {
+    // Bot settings share the Home/chat shell palette in every preset (redesign phase 1).
+    HomeBotTheme { BotSettingsDestinationContent(destination) }
+}
+
+@Composable
+private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val lock by ProfileLock.state.collectAsStateWithLifecycle()
     val scope = dataScope
@@ -354,7 +360,7 @@ private fun BotSettingsSection(
             }
         }
     BotSettingsScaffold(title, onBack) {
-        Column(modifier = Modifier.padding(LocalSpacing.current.md)) {
+        Column(modifier = Modifier.padding(LocalSpacing.current.lg)) {
             BotSettingsLinks(links, onOpenPage)
         }
     }
@@ -365,37 +371,15 @@ private fun BotSettingsLinks(
     links: List<BotSettingsLink>,
     onOpenPage: (BotSettingsPage) -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.large,
-    ) {
-        Column {
-            links.forEachIndexed { index, link ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                BotSettingsRow(stringResource(link.label), link.icon) { onOpenPage(link.page) }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun BotSettingsRow(
-    title: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-) {
     val haptic = rememberHapticClick()
-    ListItem(
-        onClick = {
-            haptic()
-            onClick()
-        },
-        content = { Text(title) },
-        leadingContent = { Icon(icon, contentDescription = null) },
-        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    SettingsCategoryCard(
+        items =
+            links.map { link ->
+                SettingsRow(icon = link.icon, label = stringResource(link.label)) {
+                    haptic()
+                    onOpenPage(link.page)
+                }
+            },
     )
 }
 

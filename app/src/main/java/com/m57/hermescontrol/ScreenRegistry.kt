@@ -245,7 +245,8 @@ object ScreenRegistry {
                 SettingsScreen,
                 R.string.screen_settings,
                 Icons.Filled.Settings,
-                DrawerSection.INSPECT,
+                // Fork (homie): drawn as the drawer footer entry instead of under "Untersuchen".
+                null,
             ) { sessionId, openDrawer ->
                 SettingsScreenContent(
                     onOpenDrawer = openDrawer,

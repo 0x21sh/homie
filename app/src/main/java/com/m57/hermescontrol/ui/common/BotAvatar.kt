@@ -53,7 +53,7 @@ import coil3.request.crossfade
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
-import com.m57.hermescontrol.theme.StatusGreen
+import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.parseHexColor
 import com.m57.hermescontrol.ui.pet.create.decodeDataUriBitmap
 
@@ -184,7 +184,7 @@ fun BotAvatar(
                         .offset(x = 1.dp, y = 1.dp)
                         .border(borderSize, MaterialTheme.colorScheme.surface, CircleShape)
                         .clip(CircleShape)
-                        .background(StatusGreen)
+                        .background(LocalHermesStatusColors.current.success)
                         .testTag("bot_avatar_presence_$name"),
             )
         }

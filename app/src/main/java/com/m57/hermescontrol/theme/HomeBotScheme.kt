@@ -33,9 +33,9 @@ fun HomeBotTheme(
     }
 }
 
-/** Dark home palette. Light mode keeps the resolved light colors. */
+/** Bot shell palette (Home, chat, bot settings) for dark and light mode. */
 fun ColorScheme.homeBot(canvas: Color = HomeCanvas): ColorScheme {
-    if (background.luminance() >= 0.5f) return this
+    if (background.luminance() >= 0.5f) return homeBotLight()
     return copy(
         background = canvas,
         surface = canvas,
@@ -50,7 +50,7 @@ fun ColorScheme.homeBot(canvas: Color = HomeCanvas): ColorScheme {
         onBackground = HomeInk,
         onSurface = HomeInk,
         onSurfaceVariant = HomeMuted,
-        outline = HomeHairline,
+        outline = HomeOutline,
         outlineVariant = HomeHairline,
         primary = HomeAccent,
         onPrimary = HomeCanvas,
@@ -62,3 +62,30 @@ fun ColorScheme.homeBot(canvas: Color = HomeCanvas): ColorScheme {
         inverseOnSurface = HomeCanvas,
     )
 }
+
+private fun ColorScheme.homeBotLight(): ColorScheme =
+    copy(
+        background = HomeLightCanvas,
+        surface = HomeLightCanvas,
+        surfaceDim = HomeLightHighest,
+        surfaceBright = HomeLightCanvas,
+        surfaceContainerLowest = HomeLightCanvas,
+        surfaceContainerLow = HomeLightCanvas,
+        surfaceContainer = HomeLightField,
+        surfaceContainerHigh = HomeLightBubble,
+        surfaceContainerHighest = HomeLightHighest,
+        surfaceVariant = HomeLightField,
+        onBackground = HomeLightInk,
+        onSurface = HomeLightInk,
+        onSurfaceVariant = HomeLightMuted,
+        outline = HomeLightOutline,
+        outlineVariant = HomeLightHighest,
+        primary = HomeLightAccent,
+        onPrimary = HomeLightOnAccent,
+        primaryContainer = HomeLightBubbleUser,
+        onPrimaryContainer = HomeLightOnBubbleUser,
+        secondary = HomeLightSecondary,
+        onSecondary = HomeLightOnAccent,
+        inverseSurface = HomeLightInk,
+        inverseOnSurface = HomeLightCanvas,
+    )
