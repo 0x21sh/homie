@@ -148,7 +148,7 @@ fun BotHome(
     val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
     val workingBots = botStatuses.working
     val unreadBots = botStatuses.unread
-    val workPhase = rememberHomeBotWorkPhase(avatarMotion, workingBots.isNotEmpty())
+    val workPhase = rememberHomeBotWorkPulse(avatarMotion, workingBots.isNotEmpty())
     val centerIsWorking = center != null && center.name in workingBots
     val centerHasUnread = center != null && center.name in unreadBots
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadBots() }
@@ -346,17 +346,6 @@ fun BotHome(
                                         contentDescription = stringResource(R.string.bots_default_logo_description),
                                     )
                                 }
-                            }
-                            run {
-                                val artworkSize =
-                                    if (centerIcon != null && centerImageUrl == null &&
-                                        center.name in state.avatarResolved
-                                    ) {
-                                        homePackArtworkDiameter(HomeHeroPackIconSize)
-                                    } else {
-                                        128.dp
-                                    }
-                                HomeBotWorkArc(center.name, artworkSize, workPhase, visible = centerIsWorking)
                             }
                         }
                         Spacer(Modifier.height(4.dp))
@@ -633,17 +622,6 @@ private fun BotRow(
                     motion = avatarMotion,
                 )
             }
-            run {
-                val artworkSize =
-                    if (mobileIcon ==
-                        null
-                    ) {
-                        HomeBotRowAvatarSize
-                    } else {
-                        homePackArtworkDiameter(HomeBotRowAvatarSlot)
-                    }
-                HomeBotWorkArc(profile.name, artworkSize, workPhase, visible = isWorking)
-            }
         }
         Column(
             modifier =
@@ -676,6 +654,8 @@ private fun BotRow(
                 timestamp = stamp,
                 unread = hasUnread,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                working = isWorking,
+                workingPulse = workPhase,
             )
         }
     }

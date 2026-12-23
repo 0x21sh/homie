@@ -7,8 +7,10 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
@@ -20,15 +22,25 @@ import com.m57.hermescontrol.theme.homeIndicatorColor
 private const val UNREAD_MARKER_ID = "unread_marker"
 private val UnreadMarkerDiameter = 0.5.em
 
-/** Keep the timestamp's normal styling; color only the unread marker. */
+/** Keep the timestamp's normal styling; color only the unread marker. A working bot turns the digits orange and pulsing. */
 @Composable
 internal fun UnreadTimestamp(
     timestamp: String,
     unread: Boolean,
     color: Color,
     modifier: Modifier = Modifier,
+    working: Boolean = false,
+    workingPulse: State<Float>? = null,
 ) {
     val indicatorColor = homeIndicatorColor(MaterialTheme.colorScheme.surface)
+    // Working: orange digits breathing via alpha, read in the draw phase only. The unread dot stays.
+    val textColor = if (working) indicatorColor else color
+    val pulseModifier =
+        if (working && workingPulse != null) {
+            Modifier.graphicsLayer { alpha = workingPulse.value }
+        } else {
+            Modifier
+        }
     Text(
         text =
             buildAnnotatedString {
@@ -55,8 +67,8 @@ internal fun UnreadTimestamp(
             } else {
                 emptyMap()
             },
-        modifier = modifier,
-        color = color,
+        modifier = modifier.then(pulseModifier),
+        color = textColor,
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
     )
