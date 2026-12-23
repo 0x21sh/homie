@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tokens_title">Tokens</string>
+    <string name="widget_tokens_edit_range_cd">Token-Zeitraum ändern</string>
+    <string name="widget_tokens_in_label">Ein</string>
+    <string name="widget_tokens_out_label">Aus</string>
+    <string name="widget_tokens_empty_value">--</string>
+    <string name="widget_tokens_no_data">Keine Token-Daten</string>
+    <string name="widget_activity_title">Tägliche Aktivität</string>
+    <string name="widget_activity_subtitle">%1$dw · API-Aufrufe</string>
+    <string name="widget_activity_active_days">%1$d aktiv</string>
+    <string name="widget_activity_no_snapshot">Kein Aktivitäts-Snapshot</string>
+    <string name="widget_activity_less">Weniger</string>
+    <string name="widget_activity_more">Mehr</string>
+    <string name="widget_activity_date_range_cd">%1$s bis %2$s, Gateway-API-Aufrufe</string>
+    <string name="widget_activity_grid_cd">%1$d-Wochen-Gateway-Aktivitätsraster, %2$d aktive Tage</string>
+    <string name="widget_sessions_title">Sitzungsaktivität</string>
+    <string name="widget_sessions_heading">Sitzungen</string>
+    <string name="widget_sessions_now">Jetzt</string>
+    <string name="widget_sessions_running">Läuft</string>
+    <string name="widget_sessions_waiting">Wartet</string>
+    <string name="widget_sessions_today">Heute (UTC)</string>
+    <string name="widget_sessions_day">%1$s (UTC)</string>
+    <string name="widget_sessions_finished">Fertig</string>
+    <string name="widget_sessions_failed">Fehlgeschlagen</string>
+    <string name="widget_sessions_unknown">–</string>
+    <string name="widget_sessions_unknown_cd">Nicht verfügbar</string>
+    <string name="widget_sessions_choose_profile">Hermes-Profil wählen</string>
+    <string name="widget_sessions_edit_profile">Hermes-Profil ändern</string>
+    <string name="widget_sessions_profile">Profil</string>
+    <string name="widget_sessions_no_snapshot">Aktivität nicht verfügbar</string>
+    <string name="widget_sessions_no_profiles">Keine sichtbaren Profile</string>
+    <string name="widget_sessions_locked">Durch Privatsphäre-Sperre ausgeblendet</string>
+    <string name="widget_sessions_profile_privacy">Auf dem Startbildschirm erscheinen nur Zahlen. Die Aktivität wird aktualisiert, wenn die App das Widget aktualisiert.</string>
+</resources>

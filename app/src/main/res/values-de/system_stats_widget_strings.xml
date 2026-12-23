@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_stats_title">Systemstatistiken</string>
+    <string name="widget_stats_selected_host">Ausgewählter Hermes-Host</string>
+    <string name="widget_stats_cpu">CPU</string>
+    <string name="widget_stats_ram">RAM</string>
+    <string name="widget_stats_disk">Festplatte</string>
+    <string name="widget_stats_cpu_unavailable">CPU nicht verfügbar</string>
+    <string name="widget_stats_ram_unavailable">RAM nicht verfügbar</string>
+    <string name="widget_stats_disk_unavailable">Festplatte nicht verfügbar</string>
+    <string name="widget_stats_value_description">%1$s: %2$s</string>
+    <string name="widget_stats_sampled_at">Gemessen %1$s</string>
+    <string name="widget_stats_offline_at">Offline · %1$s</string>
+    <string name="widget_stats_offline">Hermes nicht erreichbar</string>
+    <string name="widget_stats_unsupported">Host meldet keine Systemstatistiken</string>
+    <string name="widget_stats_unavailable">Systemstatistiken nicht verfügbar</string>
+    <string name="widget_stats_sign_in">In Homie erneut anmelden</string>
+    <string name="widget_stats_refresh">Systemstatistiken aktualisieren</string>
+</resources>
