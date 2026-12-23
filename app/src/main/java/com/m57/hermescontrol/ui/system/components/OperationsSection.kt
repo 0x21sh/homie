@@ -22,8 +22,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.Spacing
 import com.m57.hermescontrol.ui.common.HermesTooltip
-import com.m57.hermescontrol.ui.common.SectionHeader
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.system.SystemUiState
@@ -60,15 +57,11 @@ fun LazyListScope.operationsSection(
     downloadBackup: () -> Unit,
 ) {
     item {
-        SectionHeader(title = stringResource(R.string.system_sec_operations))
+        SystemGroupHeader(title = stringResource(R.string.system_sec_operations))
     }
     item {
-        Card(
+        SystemCard(
             modifier = Modifier.fillMaxWidth(),
-            colors =
-                CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
         ) {
             Column(modifier = Modifier.padding(spacing.md)) {
                 // Operation buttons row 1
@@ -284,7 +277,7 @@ fun LazyListScope.operationsSection(
                 HorizontalDivider(modifier = Modifier.padding(vertical = spacing.sm))
 
                 // Debug share section
-                SectionHeader(title = stringResource(R.string.system_sec_debug_share))
+                SystemGroupHeader(title = stringResource(R.string.system_sec_debug_share))
                 Spacer(modifier = Modifier.height(spacing.sm))
 
                 Text(

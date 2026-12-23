@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +24,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.Spacing
-import com.m57.hermescontrol.ui.common.SectionHeader
 import com.m57.hermescontrol.ui.system.SystemUiState
 import com.m57.hermescontrol.ui.system.SystemViewModel
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
@@ -39,7 +36,7 @@ fun LazyListScope.credentialsSection(
     onRemoveRequest: (Pair<String, Int>) -> Unit,
 ) {
     item {
-        SectionHeader(
+        SystemGroupHeader(
             title = stringResource(R.string.system_sec_credentials),
             trailing = {
                 val hasCreds = state.credentials.any { it.entries?.isNotEmpty() == true }
@@ -54,12 +51,8 @@ fun LazyListScope.credentialsSection(
         )
     }
     item {
-        Card(
+        SystemCard(
             modifier = Modifier.fillMaxWidth(),
-            colors =
-                CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
         ) {
             Column(modifier = Modifier.padding(spacing.md)) {
                 // Add credential form

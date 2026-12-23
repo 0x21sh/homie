@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- System-Tab (Übersicht) im Segmented-Layout der Einstellungen: Gruppenköpfe, segmentierte Karten, Shell-Hooks als Segmentgruppe; alte Card-/SectionHeader-Bausteine entfernt.
+
 - Home screen: the default bot icon and the bot list avatars sit directly on the screen background
   instead of drawing the profile's chat-bubble colour as a circle behind them.
 - Redesign phase 1: the home blue is the primary colour app-wide, teal is only the tertiary accent; Home, chat

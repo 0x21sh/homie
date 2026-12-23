@@ -17,8 +17,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Update
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +32,6 @@ import com.m57.hermescontrol.data.model.HermesUpdateOffer
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.Spacing
 import com.m57.hermescontrol.ui.common.InfoRow
-import com.m57.hermescontrol.ui.common.SectionHeader
 import com.m57.hermescontrol.ui.common.StatCard
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
@@ -53,15 +50,11 @@ fun LazyListScope.hostSection(
 ) {
     state.stats?.let { stats ->
         item {
-            SectionHeader(title = stringResource(R.string.system_sec_host))
+            SystemGroupHeader(title = stringResource(R.string.system_sec_host))
         }
         item {
-            Card(
+            SystemCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
             ) {
                 Column(modifier = Modifier.padding(spacing.md)) {
                     // OS, Arch, Hostname

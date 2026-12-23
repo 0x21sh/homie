@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,13 +34,13 @@ internal fun HookCard(
     hook: HookEntry,
     spacing: com.m57.hermescontrol.theme.Spacing,
     onDelete: () -> Unit,
+    index: Int = 0,
+    count: Int = 1,
 ) {
-    Card(
+    SystemCard(
         modifier = Modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
+        index = index,
+        count = count,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(spacing.md),
