@@ -40,14 +40,11 @@ import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
 
-/** Fork (homie): size of the round "new message" button, a step up from the 48dp corner icons. */
-internal val HomeNewMessageButtonSize = 56.dp
-
-/** Fork (homie): list padding that keeps the last bot row clear of the floating button. */
-internal val HomeNewMessageListClearance = HomeNewMessageButtonSize + 24.dp
+/** Fork (homie): size of the round "new message" button, matching the apps button beside the search. */
+internal val HomeNewMessageButtonSize = 48.dp
 
 /**
- * Fork (homie): round pencil button at the bottom right of the home screen. Opens the bot picker;
+ * Fork (homie): round pencil button right of the home search field. Opens the bot picker;
  * hidden by the caller when there is no bot to write to.
  */
 @Composable
