@@ -204,7 +204,7 @@ internal fun SystemBubble(
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Deny")
+                                    Text(stringResource(R.string.homie_approval_deny))
                                 }
                             }
 
@@ -226,7 +226,7 @@ internal fun SystemBubble(
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Allow session")
+                                    Text(stringResource(R.string.homie_approval_allow_session))
                                 }
                             }
 
@@ -248,7 +248,7 @@ internal fun SystemBubble(
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Always allow")
+                                    Text(stringResource(R.string.homie_approval_always_allow))
                                 }
                             }
 
@@ -283,7 +283,7 @@ internal fun SystemBubble(
             if (confirmAlways) {
                 AlertDialog(
                     onDismissRequest = { confirmAlways = false },
-                    title = { Text("Always allow this command?") },
+                    title = { Text(stringResource(R.string.homie_approval_always_allow_title)) },
                     text = {
                         Text(
                             "This persists the pattern permanently so future " +
@@ -297,12 +297,12 @@ internal fun SystemBubble(
                                 onRespondApproval("always", targetRequestId, null)
                             },
                         ) {
-                            Text("Always allow")
+                            Text(stringResource(R.string.homie_approval_always_allow))
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { confirmAlways = false }) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.action_cancel))
                         }
                     },
                 )

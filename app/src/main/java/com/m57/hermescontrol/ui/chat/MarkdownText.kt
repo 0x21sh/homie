@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.chat
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -58,6 +59,7 @@ import com.hrm.latex.renderer.measure.LatexMeasurerState
 import com.hrm.latex.renderer.measure.rememberLatexMeasurer
 import com.hrm.latex.renderer.model.LatexConfig
 import com.hrm.latex.renderer.model.LatexTheme
+import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.remote.GatewayFileClient
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
@@ -598,7 +600,7 @@ private fun MarkdownBlockList(
                 )
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Footnotes",
+                        text = stringResource(R.string.homie_markdown_footnotes),
                         color = textColor,
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.padding(bottom = 2.dp),

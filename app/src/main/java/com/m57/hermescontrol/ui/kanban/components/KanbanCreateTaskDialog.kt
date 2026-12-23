@@ -471,13 +471,13 @@ fun KanbanCreateTaskDialog(
                                         .padding(vertical = 4.dp),
                             ) {
                                 Text(
-                                    text = "Estimated Tokens: ${est.tokens ?: "N/A"}",
+                                    text = stringResource(R.string.homie_kanban_estimated_tokens, (est.tokens ?: stringResource(R.string.homie_value_not_available)).toString()),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                                 if (!est.complexity.isNullOrBlank()) {
                                     Text(
-                                        text = "Complexity: ${est.complexity}",
+                                        text = stringResource(R.string.homie_kanban_complexity, est.complexity),
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                 }

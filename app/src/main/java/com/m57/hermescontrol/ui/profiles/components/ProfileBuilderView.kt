@@ -379,7 +379,7 @@ private fun ModelStep(
                                 if (isSelected) {
                                     Icon(
                                         imageVector = Icons.Default.Check,
-                                        contentDescription = "Selected",
+                                        contentDescription = stringResource(R.string.homie_state_selected),
                                         tint = MaterialTheme.colorScheme.secondary,
                                     )
                                 }
@@ -460,7 +460,7 @@ private fun McpStep(
                                 )
                                 if (server.transport == "sse") {
                                     Text(
-                                        text = "URL：${server.url}",
+                                        text = stringResource(R.string.homie_profile_server_url, server.url.orEmpty()),
                                         style = MaterialTheme.typography.labelSmall,
                                     )
                                 } else {

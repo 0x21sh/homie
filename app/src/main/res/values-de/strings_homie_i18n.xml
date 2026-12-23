@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): UI literals extracted for i18n. Keep EN (values) and DE (values-de) key sets identical. -->
+<resources>
+    <string name="action_back_homie">Zurück</string>
+    <string name="action_continue_homie">Weiter</string>
+    <string name="action_change_homie">Ändern</string>
+    <string name="action_send_homie">Senden</string>
+    <string name="homie_state_selected">Ausgewählt</string>
+    <string name="homie_value_not_available">k. A.</string>
+    <string name="homie_value_none">(keine)</string>
+    <string name="homie_channels_gateway_not_running">Das Gateway läuft nicht. Richte die Kanäle hier ein und starte das Gateway dann mit:</string>
+    <string name="homie_channels_admin">Admin</string>
+    <string name="homie_kanban_attributes">Eigenschaften</string>
+    <string name="homie_kanban_meta_status">Status</string>
+    <string name="homie_kanban_meta_priority">Priorität</string>
+    <string name="homie_kanban_meta_tenant">Mandant</string>
+    <string name="homie_kanban_meta_workspace">Arbeitsbereich</string>
+    <string name="homie_kanban_meta_worker_pid">Worker-PID</string>
+    <string name="homie_kanban_meta_workflow">Workflow</string>
+    <string name="homie_kanban_meta_step">Schritt</string>
+    <string name="homie_kanban_latest_outcome">Letztes Ergebnis / Zusammenfassung</string>
+    <string name="homie_kanban_estimated_tokens">Geschätzte Tokens: %1$s</string>
+    <string name="homie_kanban_complexity">Komplexität: %1$s</string>
+    <string name="homie_kanban_filters_title">Filter &amp; Ansicht</string>
+    <string name="homie_kanban_current_step">Aktueller Schritt</string>
+    <string name="homie_moa_default_preset">Standard: %1$s</string>
+    <string name="homie_moa_aggregator">Aggregator</string>
+    <string name="homie_profile_server_url">URL: %1$s</string>
+    <string name="homie_markdown_footnotes">Fußnoten</string>
+    <string name="homie_clarify_answered">Beantwortet: %1$s</string>
+    <string name="homie_clarify_select_all">Alles Zutreffende auswählen</string>
+    <string name="homie_side_question_title">Nebenfrage</string>
+    <string name="homie_side_question_question">Frage</string>
+    <string name="homie_side_question_answering">Antwort aus dem Gesprächsstand…</string>
+    <string name="homie_side_question_answer">Antwort</string>
+    <string name="homie_side_question_copied">Antwort kopiert</string>
+    <string name="homie_context_of_total">von %1$s</string>
+    <string name="homie_context_reasoning">Reasoning</string>
+    <string name="homie_context_messages">Nachrichten</string>
+    <string name="homie_approval_deny">Ablehnen</string>
+    <string name="homie_approval_allow_session">Für Sitzung erlauben</string>
+    <string name="homie_approval_always_allow">Immer erlauben</string>
+    <string name="homie_approval_always_allow_title">Diesen Befehl immer erlauben?</string>
+</resources>

@@ -575,7 +575,7 @@ private fun GatewayOfflineBanner(gatewayCommand: String) {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "The gateway is not running. Configure channels here, then start the gateway with:",
+                    text = stringResource(R.string.homie_channels_gateway_not_running),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -720,7 +720,7 @@ private fun AdminSection(envPath: String) {
             modifier = Modifier.padding(16.dp),
         ) {
             Text(
-                text = "Admin",
+                text = stringResource(R.string.homie_channels_admin),
                 style = MaterialTheme.typography.titleSmall,
             )
             Spacer(modifier = Modifier.height(8.dp))

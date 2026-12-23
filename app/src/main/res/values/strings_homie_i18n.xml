@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): UI literals extracted for i18n. Keep EN (values) and DE (values-de) key sets identical. -->
+<resources>
+    <string name="action_back_homie">Back</string>
+    <string name="action_continue_homie">Continue</string>
+    <string name="action_change_homie">Change</string>
+    <string name="action_send_homie">Send</string>
+    <string name="homie_state_selected">Selected</string>
+    <string name="homie_value_not_available">N/A</string>
+    <string name="homie_value_none">(none)</string>
+    <string name="homie_channels_gateway_not_running">The gateway is not running. Configure channels here, then start the gateway with:</string>
+    <string name="homie_channels_admin">Admin</string>
+    <string name="homie_kanban_attributes">Attributes</string>
+    <string name="homie_kanban_meta_status">Status</string>
+    <string name="homie_kanban_meta_priority">Priority</string>
+    <string name="homie_kanban_meta_tenant">Tenant</string>
+    <string name="homie_kanban_meta_workspace">Workspace</string>
+    <string name="homie_kanban_meta_worker_pid">Worker PID</string>
+    <string name="homie_kanban_meta_workflow">Workflow</string>
+    <string name="homie_kanban_meta_step">Step</string>
+    <string name="homie_kanban_latest_outcome">Latest Outcome / Summary</string>
+    <string name="homie_kanban_estimated_tokens">Estimated Tokens: %1$s</string>
+    <string name="homie_kanban_complexity">Complexity: %1$s</string>
+    <string name="homie_kanban_filters_title">Filters &amp; View Options</string>
+    <string name="homie_kanban_current_step">Current step</string>
+    <string name="homie_moa_default_preset">Default: %1$s</string>
+    <string name="homie_moa_aggregator">Aggregator</string>
+    <string name="homie_profile_server_url">URL: %1$s</string>
+    <string name="homie_markdown_footnotes">Footnotes</string>
+    <string name="homie_clarify_answered">Answered: %1$s</string>
+    <string name="homie_clarify_select_all">Select all that apply</string>
+    <string name="homie_side_question_title">Side Question</string>
+    <string name="homie_side_question_question">Question</string>
+    <string name="homie_side_question_answering">Answering from conversation snapshot…</string>
+    <string name="homie_side_question_answer">Answer</string>
+    <string name="homie_side_question_copied">Copied answer</string>
+    <string name="homie_context_of_total">of %1$s</string>
+    <string name="homie_context_reasoning">Reasoning</string>
+    <string name="homie_context_messages">Messages</string>
+    <string name="homie_approval_deny">Deny</string>
+    <string name="homie_approval_allow_session">Allow session</string>
+    <string name="homie_approval_always_allow">Always allow</string>
+    <string name="homie_approval_always_allow_title">Always allow this command?</string>
+</resources>
