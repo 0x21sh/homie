@@ -10,6 +10,7 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -123,6 +124,8 @@ internal fun HomeBotAvatar(
             eyeClosure = blink?.let { { it.value } },
             animateImage = !isDefaultBot,
             packIconSize = HomeBotRowAvatarSlot,
+            // The home avatar sits directly on the screen background, never on the profile's bubble colour.
+            backgroundColor = MaterialTheme.colorScheme.background,
         )
     }
 }

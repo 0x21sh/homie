@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -77,12 +78,18 @@ fun BotAvatar(
     animateImage: Boolean = true,
     packIconSize: Dp = size,
     contentDescription: String? = name,
+    backgroundColor: Color? = null,
 ) {
-    val fallbackColor = MaterialTheme.colorScheme.primaryContainer
-    val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val fallbackColor = backgroundColor ?: MaterialTheme.colorScheme.primaryContainer
+    val contentColor =
+        if (backgroundColor != null) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        }
     val bgColor =
-        remember(avatar?.color, fallbackColor) {
-            parseHexColor(avatar?.color, fallbackColor)
+        remember(avatar?.color, fallbackColor, backgroundColor) {
+            backgroundColor ?: parseHexColor(avatar?.color, fallbackColor)
         }
 
     val iconVector = remember(avatar?.icon) { resolveAvatarIcon(avatar?.icon) }
