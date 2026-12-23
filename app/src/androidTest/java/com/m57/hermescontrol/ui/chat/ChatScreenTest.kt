@@ -27,6 +27,7 @@ import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -168,11 +169,12 @@ class ChatScreenTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.home_play)).assertDoesNotExist()
         composeTestRule.onNodeWithTag("chat_bot_settings").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("chat_session_menu_button").performClick()
-        composeTestRule.onNodeWithTag("chat_menu_bot_settings").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("chat_menu_connection_switcher").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("chat_menu_advanced_settings").performClick()
-        composeTestRule.onNodeWithTag("chat_menu_advanced_back").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("chat_session_menu_button").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithContentDescription(context.getString(R.string.content_desc_new_chat))
+            .assertIsDisplayed()
+            .performClick()
+        verify { mockViewModel.createNewSession() }
     }
 
     @Test

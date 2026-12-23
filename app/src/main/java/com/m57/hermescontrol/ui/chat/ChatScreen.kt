@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -33,12 +32,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -85,7 +83,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -106,7 +103,6 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsConnection
 import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.applock.AlertDialog
-import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.Attachment
@@ -118,8 +114,6 @@ import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
-import com.m57.hermescontrol.data.ws.contract.RpcMethods
-import com.m57.hermescontrol.data.ws.contract.SessionExportParams
 import com.m57.hermescontrol.launchExternalActivityWithLease
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
@@ -134,10 +128,8 @@ import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactPreviewDialog
-import com.m57.hermescontrol.ui.chat.components.ChatAdvancedSettingsMenuContent
 import com.m57.hermescontrol.ui.chat.components.ChatAppUpdateSection
 import com.m57.hermescontrol.ui.chat.components.ChatConnectionBanner
-import com.m57.hermescontrol.ui.chat.components.ChatFloatingMenuShape
 import com.m57.hermescontrol.ui.chat.components.ChatFooterRow
 import com.m57.hermescontrol.ui.chat.components.ChatHistoryWindowBanner
 import com.m57.hermescontrol.ui.chat.components.ChatInputBar
@@ -152,7 +144,6 @@ import com.m57.hermescontrol.ui.chat.components.ConnectionQuickSwitcherSheet
 import com.m57.hermescontrol.ui.chat.components.ConnectionSetupSheet
 import com.m57.hermescontrol.ui.chat.components.ContextDetailSheet
 import com.m57.hermescontrol.ui.chat.components.ContextUsageChip
-import com.m57.hermescontrol.ui.chat.components.GrokChatOverflowMenuContent
 import com.m57.hermescontrol.ui.chat.components.LocalMessageMenuActions
 import com.m57.hermescontrol.ui.chat.components.McpQuickToggleSheet
 import com.m57.hermescontrol.ui.chat.components.MediaViewerDialog
@@ -177,10 +168,8 @@ import com.m57.hermescontrol.ui.chat.components.TaskProgressChip
 import com.m57.hermescontrol.ui.chat.components.VoiceCallLog
 import com.m57.hermescontrol.ui.chat.components.VoiceLiveFloatingPill
 import com.m57.hermescontrol.ui.chat.components.VoiceLiveSheet
-import com.m57.hermescontrol.ui.chat.components.activeConnectionProfile
 import com.m57.hermescontrol.ui.chat.components.appendSharedComposerDraft
 import com.m57.hermescontrol.ui.chat.components.appendSpeechComposerDraft
-import com.m57.hermescontrol.ui.chat.components.connectionDisplayName
 import com.m57.hermescontrol.ui.chat.components.dictationTargetKey
 import com.m57.hermescontrol.ui.chat.components.pinchToChatFontScale
 import com.m57.hermescontrol.ui.chat.components.rememberChatImagePaste
@@ -1054,154 +1043,16 @@ fun ChatScreen(
                 }
             },
             actions = {
-                // GrokBot header: a single round "…" on the right; "New chat" moved into its menu.
-                // Session actions overflow menu (issue #1091, #1886)
-                var showSessionMenu by remember(dataScope) { mutableStateOf(false) }
-                var showAdvancedSettings by remember(dataScope) { mutableStateOf(false) }
-                val sessionMenuScroll = key(showAdvancedSettings) { rememberScrollState() }
-                Box {
-                    FloatingCircleButton(
-                        imageVector = Icons.Filled.MoreHoriz,
-                        label = stringResource(R.string.content_desc_session_options),
-                        onClick = {
-                            settingsViewModel.refreshConnectionProfiles()
-                            settingsViewModel.refreshKeepScreenAwake()
-                            settingsViewModel.refreshKeepConnectedInBackground()
-                            showAdvancedSettings = false
-                            showSessionMenu = true
-                        },
-                        modifier = Modifier.testTag("chat_session_menu_button"),
-                    )
-                    DropdownMenu(
-                        expanded = showSessionMenu,
-                        onDismissRequest = {
-                            showSessionMenu = false
-                            showAdvancedSettings = false
-                        },
-                        scrollState = sessionMenuScroll,
-                        offset = DpOffset(0.dp, 12.dp),
-                        shape = ChatFloatingMenuShape,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shadowElevation = 12.dp,
-                        border =
-                            androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                            ),
-                    ) {
-                        val exportShareTitle = stringResource(R.string.chat_export_share_chooser)
-                        val exportFailedMessage = stringResource(R.string.chat_export_failed)
-                        if (!showAdvancedSettings) {
-                            GrokChatOverflowMenuContent(
-                                hasCurrentSession = state.currentSessionId != null,
-                                isSearchActive = searchState.isActive,
-                                isHistoricalTimeline = timelineState.isHistorical,
-                                canManageSession = savedSessionId != null,
-                                onOpenProfile =
-                                    openBotSettings?.let { open ->
-                                        {
-                                            showSessionMenu = false
-                                            open()
-                                        }
-                                    },
-                                onRename = {
-                                    showSessionMenu = false
-                                    sessionDirectAction = ChatSessionDirectAction.RENAME
-                                },
-                                onOpenLibrary = {
-                                    showSessionMenu = false
-                                    NavigationController.navigateTo(com.m57.hermescontrol.HistoryScreen)
-                                },
-                                onNewChat = {
-                                    showSessionMenu = false
-                                    haptic()
-                                    viewModel.createNewSession()
-                                },
-                                onDelete = {
-                                    showSessionMenu = false
-                                    sessionDirectAction = ChatSessionDirectAction.DELETE
-                                },
-                                onOpenTimeline = {
-                                    showSessionMenu = false
-                                    viewModel.openTimeline()
-                                },
-                                onToggleSearch = {
-                                    showSessionMenu = false
-                                    viewModel.toggleSearch()
-                                },
-                                onShareAsTemplate = {
-                                    showSessionMenu = false
-                                    val sessionId = state.currentSessionId
-                                    if (sessionId != null) {
-                                        scrollScope.launch {
-                                            try {
-                                                val result =
-                                                    HermesWsClient.call(
-                                                        RpcMethods.SESSION_EXPORT,
-                                                        SessionExportParams(
-                                                            sessionId = sessionId,
-                                                            format = "md",
-                                                            redact = true,
-                                                        ),
-                                                    )
-                                                val text = result.content ?: result.file ?: "Chat export completed"
-                                                val sendIntent =
-                                                    Intent().apply {
-                                                        action = Intent.ACTION_SEND
-                                                        putExtra(Intent.EXTRA_TEXT, text)
-                                                        type = "text/plain"
-                                                    }
-                                                launchExternalActivity {
-                                                    context.startActivity(
-                                                        Intent.createChooser(sendIntent, exportShareTitle),
-                                                    )
-                                                }
-                                            } catch (e: Exception) {
-                                                val msg = e.message ?: "Unknown error"
-                                                Toast
-                                                    .makeText(
-                                                        context,
-                                                        String.format(exportFailedMessage, msg),
-                                                        Toast.LENGTH_SHORT,
-                                                    ).show()
-                                            }
-                                        }
-                                    }
-                                },
-                                onManageSession = {
-                                    showSessionMenu = false
-                                    showTitleActions = true
-                                },
-                                onOpenAdvancedSettings = { showAdvancedSettings = true },
-                            )
-                            return@DropdownMenu
-                        }
-
-                        val activeConnection =
-                            activeConnectionProfile(settingsState.profiles, settingsState.selectedProfileId)
-                        ChatAdvancedSettingsMenuContent(
-                            profileLocked = profileLocked,
-                            activeConnectionName = connectionDisplayName(activeConnection, settingsState.baseUrl),
-                            onOpenConnectionSwitcher = {
-                                showSessionMenu = false
-                                showConnectionSwitcher = true
-                            },
-                            keepScreenAwake = settingsState.keepScreenAwake,
-                            keepConnectedInBackground = settingsState.keepConnectedInBackground,
-                            onBack = { showAdvancedSettings = false },
-                            onOpenMcpToggle = {
-                                showSessionMenu = false
-                                showMcpToggle = true
-                            },
-                            onOpenIntegrations = {
-                                showSessionMenu = false
-                                connectorsViewModel.show()
-                            },
-                            onKeepScreenAwakeChange = settingsViewModel::onKeepScreenAwakeChange,
-                            onKeepConnectedInBackgroundChange = settingsViewModel::onKeepConnectedInBackgroundChange,
-                        )
-                    }
-                }
+                // Fork (homie): the "…" overflow menu is gone; a single round "+" always starts a new chat.
+                FloatingCircleButton(
+                    imageVector = Icons.Filled.Add,
+                    label = stringResource(R.string.content_desc_new_chat),
+                    onClick = {
+                        haptic()
+                        viewModel.createNewSession()
+                    },
+                    modifier = Modifier.testTag("chat_new_chat_button"),
+                )
             },
         ) { scaffoldPadding ->
             @Composable
