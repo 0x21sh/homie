@@ -3201,12 +3201,9 @@
     <string name="voice_call_entry">Voice chat · %1$s</string>
     <string name="chat_agent_status_working">Checking the messages</string>
     <string name="chat_voice_send">Send voice message</string>
-    <string name="home_apps_section_more">More</string>
     <string name="home_apps_show_advanced">Show all apps (Advanced)</string>
     <string name="home_apps_show_simple">Show fewer apps (Simple)</string>
-    <string name="home_apps_all_options">All options</string>
     <string name="home_apps_profile_settings">Profile settings</string>
-    <string name="home_apps_all_title">All apps</string>
     <string name="settings_simple_mode_title">Simple Mode visibility</string>
     <string name="settings_simple_mode_summary">%1$d of %2$d apps visible</string>
     <string name="settings_simple_mode_summary_off">Off, all apps visible</string>
