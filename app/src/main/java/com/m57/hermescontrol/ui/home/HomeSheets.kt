@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -18,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +35,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -51,7 +55,9 @@ import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.ScreenRegistry
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.SimpleModeStore
 import com.m57.hermescontrol.profilelock.ProfileLock
+import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
 private val HomeSheetTileShape = RoundedCornerShape(20.dp)
@@ -72,6 +78,7 @@ private data class HomeAppTile(
 internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     val lockState by ProfileLock.state.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
+    val simpleMode by SimpleModeStore.config.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     // Same inventory as the old drawer sections (same profile-lock filter), flattened in section order.
     val tiles =
@@ -98,7 +105,7 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
             if (ProfileLock.allows(SettingsScreen)) {
                 add(HomeAppTile(SettingsScreen, R.string.screen_settings, Icons.Outlined.Settings))
             }
-        }
+        }.filter { simpleMode.isKeyVisible(it.key) }
     val layout = homeAppsLayout(tiles, HomeAppsPinnedRows) { homeAppSlot(it.key) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -115,13 +122,19 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    text = stringResource(R.string.home_apps_title),
-                    modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.home_apps_title),
+                        modifier = Modifier.weight(1f).semantics { heading() },
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    HomeSimpleModeToggle(simpleModeEnabled = simpleMode.enabled)
+                }
             }
             layout.pinnedRows.forEach { row ->
                 items(
@@ -202,6 +215,25 @@ private fun HomeAppTileCell(
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Fork (homie): eye toggle, closed = Simple Mode (curated apps), open = Advanced (all apps). */
+@Composable
+private fun HomeSimpleModeToggle(simpleModeEnabled: Boolean) {
+    val description =
+        stringResource(
+            if (simpleModeEnabled) R.string.home_apps_show_advanced else R.string.home_apps_show_simple,
+        )
+    IconButton(
+        onClick = { SimpleModeStore.setSimpleModeEnabled(!simpleModeEnabled) },
+        modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_mode_toggle"),
+    ) {
+        Icon(
+            imageVector = if (simpleModeEnabled) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
