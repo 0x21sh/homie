@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): bot profile page (Bot-Profil → Computer → Profil) in the grouped-card style. -->
+<resources>
+    <string name="profile_page_model">Model</string>
+    <string name="profile_page_provider">Provider</string>
+    <string name="profile_page_path">Path</string>
+    <string name="profile_page_none">None</string>
+    <string name="profile_page_section_personality">Personality</string>
+    <string name="profile_page_section_manage">Manage</string>
+</resources>

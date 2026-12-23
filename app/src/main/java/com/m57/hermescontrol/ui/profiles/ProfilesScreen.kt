@@ -257,6 +257,56 @@ fun ProfilesScreen(
                     )
                 }
 
+                // Fork (homie): the bot's own profile page uses the grouped-card look.
+                profileName != null -> {
+                    val profile = visibleProfiles.first()
+                    val isActive = profile.name == state.activeProfileName
+                    val isHidden = profile.name in state.hiddenProfiles || profile.botMeta()?.hidden == true
+                    ProfileDetailGrouped(
+                        profile = profile,
+                        isActive = isActive,
+                        isHidden = isHidden,
+                        isShared = profile.name in state.sharedGatewayProfiles,
+                        isAutoDescribing = state.isAutoDescribing,
+                        actions =
+                            ProfileDetailActions(
+                                onActivate = { viewModel.selectActiveProfile(profile.name) },
+                                onEditSoul = {
+                                    soulEditProfileName = profile.name
+                                    viewModel.loadSoul(profile.name)
+                                },
+                                onSetModel = {
+                                    modelEditProfileName = profile.name
+                                    viewModel.loadModelOptions()
+                                },
+                                onEditDescription = {
+                                    descEditProfileName = profile.name
+                                    tempDescription = profile.description ?: ""
+                                },
+                                onAutoDescribe = { viewModel.autoDescribeProfile(profile.name) },
+                                onRename = {
+                                    renameProfileName = profile.name
+                                    newRenameName = profile.name
+                                },
+                                onAgentName = { agentNameProfile = profile.name },
+                                onLock = { lockProfileName = profile.name },
+                                onSetupCommand = { setupCmdProfileName = profile.name },
+                                onClone = {
+                                    cloneProfileName = profile.name
+                                    newCloneName = ""
+                                },
+                                onToggleHidden = {
+                                    if (isHidden) {
+                                        viewModel.unhideProfile(profile.name)
+                                    } else {
+                                        viewModel.hideProfile(profile.name)
+                                    }
+                                },
+                                onDelete = { deleteProfileName = profile.name },
+                            ),
+                    )
+                }
+
                 else -> {
                     Box(Modifier.fillMaxSize()) {
                         if (state.isLoading && state.profiles.isEmpty()) {

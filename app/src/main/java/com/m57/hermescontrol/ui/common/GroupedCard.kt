@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -48,6 +49,7 @@ object GroupedCardDefaults {
     val IconSlot = 24.dp
     val IconGap = 16.dp
     val GroupSpacing = 20.dp
+    const val DisabledAlpha = 0.38f
 }
 
 /** A group label above a [GroupedCard] (e.g. „Allgemein"). */
@@ -109,12 +111,14 @@ private fun GroupedRowLayout(
     title: String,
     subtitle: String?,
     danger: Boolean,
+    enabled: Boolean = true,
     trailing: @Composable () -> Unit,
 ) {
     val titleColor = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Row(
         modifier =
             modifier
+                .alpha(if (enabled) 1f else GroupedCardDefaults.DisabledAlpha)
                 .fillMaxWidth()
                 .heightIn(min = GroupedCardDefaults.RowMinHeight)
                 .padding(horizontal = GroupedCardDefaults.HorizontalPadding, vertical = 10.dp),
@@ -163,13 +167,20 @@ fun GroupedRow(
     danger: Boolean = false,
     showChevron: Boolean = true,
     trailing: @Composable () -> Unit = {},
+    enabled: Boolean = true,
 ) {
     GroupedRowLayout(
-        modifier = if (onClick != null) modifier.clickable(role = Role.Button, onClick = onClick) else modifier,
+        modifier =
+            if (onClick != null) {
+                modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            } else {
+                modifier
+            },
         icon = icon,
         title = title,
         subtitle = subtitle,
         danger = danger,
+        enabled = enabled,
     ) {
         if (value != null) {
             Text(
