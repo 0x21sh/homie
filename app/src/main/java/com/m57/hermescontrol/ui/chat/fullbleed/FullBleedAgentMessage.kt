@@ -140,6 +140,8 @@ internal fun FullBleedAgentMessage(
                         MessageTapMenu(
                             content = message.content,
                             enabled = !message.isStreaming,
+                            message = message,
+                            showLocalReaction = false,
                             selectionContent = renderedMarkdown,
                         ) {
                             if (message.isStreaming) {
@@ -168,7 +170,11 @@ internal fun FullBleedAgentMessage(
             }
 
             if (!message.isStreaming) {
-                MessageReactionChips(message.reactions, Modifier.padding(top = 2.dp))
+                val localReaction = com.m57.hermescontrol.ui.chat.components.rememberLocalReaction(message.id)
+                MessageReactionChips(
+                    com.m57.hermescontrol.ui.chat.components.withLocalReaction(message.reactions, localReaction),
+                    Modifier.padding(top = 2.dp),
+                )
             }
         }
 

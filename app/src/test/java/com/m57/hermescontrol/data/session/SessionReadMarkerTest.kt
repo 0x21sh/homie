@@ -129,4 +129,21 @@ class SessionReadMarkerTest {
             onLeave()
             coVerify(exactly = 2) { api.setSessionRead("s", any()) }
         }
+
+    @Test
+    fun `mark unread survives leaving the chat and is cleared by the next open`() =
+        runTest(UnconfinedTestDispatcher()) {
+            fenceReturns(null)
+            coEvery { api.setSessionRead(any(), any()) } returns Response.success(Unit)
+            val marker = markerIn(backgroundScope)
+            val onLeave = marker.chatOpened("s")
+            marker.markUnread("s")
+            assertNull(marker.localReads.value["s"])
+            onLeave()
+            coVerify(exactly = 1) { api.setSessionRead("s", match { it.unread == true }) }
+            coVerify(exactly = 1) { api.setSessionRead("s", match { it.unread == false }) }
+
+            marker.chatOpened("s")()
+            coVerify(exactly = 3) { api.setSessionRead("s", match { it.unread == false }) }
+        }
 }

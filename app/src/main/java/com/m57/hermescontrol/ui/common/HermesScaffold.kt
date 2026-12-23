@@ -164,6 +164,8 @@ fun HermesScaffold(
      * receives the bar height as top padding, so lists can scroll underneath.
      */
     floatingTopBar: Boolean = false,
+    /** Centre the floating title pill between the leading and trailing buttons (GrokBot chat header). */
+    centerFloatingTitle: Boolean = false,
     /** Show the app-wide connection-lost banner (issue #1686). Chat opts out; it has its own. */
     showConnectionBanner: Boolean = true,
     snackbarHost: @Composable () -> Unit = {},
@@ -321,6 +323,7 @@ fun HermesScaffold(
                     title = title,
                     navigationIcon = navigationIcon,
                     actions = actions,
+                    centerTitle = centerFloatingTitle,
                     modifier =
                         Modifier.onSizeChanged { size ->
                             floatingBarHeight = with(density) { size.height.toDp() }

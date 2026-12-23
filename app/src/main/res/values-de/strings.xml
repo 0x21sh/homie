@@ -2554,4 +2554,18 @@
 
     <string name="chat_message_copy">Nachricht kopieren</string>
     <string name="chat_message_select_text">Text auswählen</string>
+    <string name="chat_message_copy_short">Kopieren</string>
+    <string name="chat_message_reply">Antworten</string>
+    <string name="chat_message_mark_unread">Als ungelesen markieren</string>
+    <string name="chat_message_copy_request_id">Request-ID kopieren</string>
+    <string name="chat_message_report">Melden</string>
+    <string name="chat_message_report_chooser">Nachricht melden</string>
+    <string name="chat_message_reactions_more">Weitere Reaktionen</string>
+    <string name="chat_message_reactions_less">Weniger Reaktionen</string>
+    <string name="chat_menu_view_profile">Profil ansehen</string>
+    <string name="chat_menu_rename">Umbenennen</string>
+    <string name="chat_menu_search_in_chat">Im Chat suchen</string>
+    <string name="chat_menu_library">Bibliothek</string>
+    <string name="chat_menu_share_template">Als Vorlage teilen…</string>
+    <string name="chat_menu_delete">Löschen</string>
 </resources>

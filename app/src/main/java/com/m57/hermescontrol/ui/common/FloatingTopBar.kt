@@ -53,6 +53,7 @@ internal fun FloatingTopBar(
     navigationIcon: NavIcon?,
     actions: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    centerTitle: Boolean = false,
 ) {
     val haptic = rememberHapticClick()
     Row(
@@ -91,7 +92,10 @@ internal fun FloatingTopBar(
             null -> {}
         }
         if (navigationIcon != null) Spacer(Modifier.size(8.dp))
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = if (centerTitle) Alignment.Center else Alignment.CenterStart,
+        ) {
             FloatingPill { title() }
         }
         Spacer(Modifier.size(8.dp))

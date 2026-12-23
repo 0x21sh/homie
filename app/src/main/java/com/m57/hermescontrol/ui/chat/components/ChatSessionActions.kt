@@ -33,6 +33,9 @@ import com.m57.hermescontrol.ui.sessions.components.SessionActionMenu
 
 private val sessionActionsFactory = viewModelFactory { initializer { SessionsViewModel(actionsOnly = true) } }
 
+/** Fork (homie): opens rename or delete straight from the chat overflow menu, without the session menu. */
+internal enum class ChatSessionDirectAction { RENAME, DELETE }
+
 /** An exact-session target, independent of whichever page (if any) History has loaded. */
 @Composable
 internal fun ChatSessionActions(
@@ -44,21 +47,37 @@ internal fun ChatSessionActions(
     snackbar: SnackbarHostState,
     onRenamed: (DataScope, String, String) -> Unit,
     onArchived: (DataScope, String) -> Unit,
+    directAction: ChatSessionDirectAction? = null,
+    onDirectActionHandled: () -> Unit = {},
 ) {
     val actions: SessionsViewModel = viewModel(key = "chatSessionActions", factory = sessionActionsFactory)
     val state by actions.uiState.collectAsStateWithLifecycle()
-    var target by remember(owner, sessionId, expanded) { mutableStateOf<SessionInfo?>(null) }
-    var didLoad by remember(owner, sessionId, expanded) { mutableStateOf(false) }
-    var attempt by remember(owner, sessionId, expanded) { mutableIntStateOf(0) }
+    val loading = expanded || directAction != null
+    var target by remember(owner, sessionId, loading) { mutableStateOf<SessionInfo?>(null) }
+    var didLoad by remember(owner, sessionId, loading) { mutableStateOf(false) }
+    var attempt by remember(owner, sessionId, loading) { mutableIntStateOf(0) }
     var dialogTarget by remember(owner, sessionId) { mutableStateOf<SessionInfo?>(null) }
     val isBusy = state.isChangingHistory || state.isRenaming || state.deletingSessionIds.isNotEmpty()
 
-    LaunchedEffect(owner, sessionId, expanded, attempt, isBusy) {
-        if (owner == null || sessionId == null || !expanded || isBusy) return@LaunchedEffect
+    LaunchedEffect(owner, sessionId, loading, attempt, isBusy) {
+        if (owner == null || sessionId == null || !loading || isBusy) return@LaunchedEffect
         didLoad = false
         target = null
         target = actions.readActionTarget(sessionId, owner)
         didLoad = true
+    }
+    LaunchedEffect(directAction, didLoad, target) {
+        val action = directAction ?: return@LaunchedEffect
+        if (!didLoad || owner == null || sessionId == null) return@LaunchedEffect
+        val loaded = target
+        if (loaded != null) {
+            dialogTarget = loaded
+            when (action) {
+                ChatSessionDirectAction.RENAME -> actions.openRenameDialog(sessionId, loaded.title.orEmpty(), owner)
+                ChatSessionDirectAction.DELETE -> if (canCloseSession) actions.requestDeleteSession(sessionId, owner)
+            }
+        }
+        onDirectActionHandled()
     }
     LaunchedEffect(owner, sessionId, canCloseSession) {
         if (!canCloseSession || actions.uiState.value.sessionToDeleteConfirm != sessionId) actions.cancelDeleteSession()

@@ -57,10 +57,35 @@ class SessionReadMarker(
         }
     }
 
+    // Fork (homie): sessions the user marked unread from the chat; leaving that chat must not re-read them.
+    private val keepUnread = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /** Marks [sessionId] unread on the server (`{"unread": true}`) and drops this phone's local read. */
+    fun markUnread(sessionId: String?) {
+        val id = sessionId?.takeIf { it.isNotBlank() } ?: return
+        keepUnread += id
+        _localReads.update { it - id }
+        scope.launch {
+            try {
+                val client = api()
+                val body = fenceSessionPatch(client, id, SessionRenameRequest(unread = true, profile = profileId()))
+                val result = safeApiCall { client.setSessionRead(id, body) }
+                if (result is NetworkResult.Failure) {
+                    logFailure("Mark unread failed for $id: ${result.error.message}", null)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logFailure("Mark unread failed for $id", e)
+            }
+        }
+    }
+
     /** Chat opened [sessionId]: marks it read now and returns the action to run when the user leaves it. */
     fun chatOpened(sessionId: String?): () -> Unit {
+        sessionId?.let { keepUnread -= it }
         markRead(sessionId)
-        return { markRead(sessionId) }
+        return { if (sessionId == null || !keepUnread.remove(sessionId)) markRead(sessionId) }
     }
 
     companion object {
