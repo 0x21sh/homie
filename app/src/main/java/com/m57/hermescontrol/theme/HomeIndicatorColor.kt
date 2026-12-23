@@ -12,19 +12,3 @@ internal fun homeIndicatorColor(background: Color): Color {
         else -> HomeIndicatorDeepOrange
     }
 }
-
-internal data class HomeOrbitColors(
-    val track: Color,
-    val arc: Color,
-)
-
-/** A neutral, opaque track stays visible even in the part of the ring without the moving arc. */
-internal fun homeOrbitColors(background: Color): HomeOrbitColors {
-    val luminance = background.luminance()
-    val lightTrackLuminance = HomeOrbitLightTrack.luminance()
-    return if (luminance < lightTrackLuminance && luminanceContrast(lightTrackLuminance, luminance) >= 3f) {
-        HomeOrbitColors(HomeOrbitLightTrack, HomeOrbitLightArc)
-    } else {
-        HomeOrbitColors(HomeOrbitDarkTrack, HomeOrbitDarkArc)
-    }
-}
