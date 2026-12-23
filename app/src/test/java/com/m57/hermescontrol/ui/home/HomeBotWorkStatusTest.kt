@@ -44,6 +44,15 @@ class HomeBotWorkStatusTest {
     }
 
     @Test
+    fun scopedSnapshotOnlyCountsWorkOwnedByTheProfile() {
+        val foreign = snapshot("alfred-chat" to SessionLiveStatus.WORKING)
+        val mine = listOf(SessionInfo("main-chat"))
+        assertFalse(profileOwnsWorkingSession(null, mine, foreign))
+        assertTrue(profileOwnsWorkingSession(null, mine, snapshot("main-chat" to SessionLiveStatus.WORKING)))
+        assertFalse(profileOwnsWorkingSession(null, mine, snapshot("main-chat" to SessionLiveStatus.WAITING)))
+    }
+
+    @Test
     fun freshSharedActivitySurfacesWhenMissingFromTheLocalSocket() {
         val session = SessionInfo("other-surface", last_activity_at = 990.0, last_activity_description = "Working")
         val unrelatedSnapshot = snapshot("foreground" to SessionLiveStatus.WAITING)
