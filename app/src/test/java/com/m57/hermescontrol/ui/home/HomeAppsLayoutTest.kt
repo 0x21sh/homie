@@ -4,26 +4,29 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HomeAppsLayoutTest {
-    private val pinned = listOf(listOf("inbox", "groups"), listOf("model", "local", "providers"), listOf("settings"))
+    private val pinned = listOf("inbox", "groups", "model", "local", "providers", "settings")
 
     @Test
-    fun `pinned rows follow the spec and the rest keeps registry order`() {
+    fun `pinned entries lead and the rest keeps registry order`() {
         val tiles = listOf("inbox", "kanban", "model", "local", "keys", "providers", "groups", "logs", "settings")
-        val layout = homeAppsLayout(tiles, pinned) { it }
         assertEquals(
-            listOf(listOf("inbox", "groups"), listOf("model", "local", "providers"), listOf("settings")),
-            layout.pinnedRows,
+            listOf("inbox", "groups", "model", "local", "providers", "settings", "kanban", "keys", "logs"),
+            homeAppsOrder(tiles, pinned) { it },
         )
-        assertEquals(listOf("kanban", "keys", "logs"), layout.more)
     }
 
     @Test
     fun `missing pinned destinations are skipped and nothing is lost`() {
         // Locked profile: no group chats, no server config.
         val tiles = listOf("chat", "history", "inbox", "settings")
-        val layout = homeAppsLayout(tiles, pinned) { it }
-        assertEquals(listOf(listOf("inbox"), listOf("settings")), layout.pinnedRows)
-        assertEquals(listOf("chat", "history"), layout.more)
-        assertEquals(tiles.toSet(), (layout.pinnedRows.flatten() + layout.more).toSet())
+        assertEquals(listOf("inbox", "settings", "chat", "history"), homeAppsOrder(tiles, pinned) { it })
+    }
+
+    @Test
+    fun `up to three entries stay in one row of three, more go two per row`() {
+        assertEquals(3, homeAppsColumns(1))
+        assertEquals(3, homeAppsColumns(3))
+        assertEquals(2, homeAppsColumns(4))
+        assertEquals(2, homeAppsColumns(12))
     }
 }

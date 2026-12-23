@@ -262,6 +262,7 @@
     <string name="chat_empty_title">Bereit zum Chatten</string>
     <string name="chat_empty_subtitle">Sende eine Nachricht, um ein Gespräch zu beginnen</string>
     <string name="home_search">Suchen</string>
+    <string name="home_apps_edit_simple">Apps im einfachen Modus bearbeiten</string>
     <string name="home_apps_title">Apps entdecken</string>
     <string name="home_new_message">Neue Nachricht</string>
     <string name="home_profile_open">Profil und Einstellungen öffnen</string>
@@ -2577,12 +2578,9 @@
     <string name="voice_call_entry">Sprachchat · %1$s</string>
     <string name="chat_agent_status_working">Prüft die Nachrichten</string>
     <string name="chat_voice_send">Sprachnachricht senden</string>
-    <string name="home_apps_section_more">More</string>
     <string name="home_apps_show_advanced">Alle Apps anzeigen (Advanced)</string>
     <string name="home_apps_show_simple">Weniger Apps anzeigen (Simple)</string>
-    <string name="home_apps_all_options">Alle Optionen</string>
     <string name="home_apps_profile_settings">Profil-Einstellungen</string>
-    <string name="home_apps_all_title">Alle Apps</string>
     <string name="settings_simple_mode_title">Simple-Mode-Sichtbarkeit</string>
     <string name="settings_simple_mode_summary">%1$d von %2$d Apps sichtbar</string>
     <string name="settings_simple_mode_summary_off">Aus, alle Apps sichtbar</string>

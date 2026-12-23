@@ -1,29 +1,23 @@
 package com.m57.hermescontrol.ui.home
 
 /**
- * Fork (homie): row layout of "Apps entdecken". No section titles: pinned rows on top
- * (inbox + group chats, then model / local models / providers, then settings), a "More"
- * divider, and every remaining destination in rows of three, in registry order.
+ * Fork (homie): order of "Apps entdecken". One continuous list without section titles or a
+ * "More" divider: the pinned destinations first (inbox + group chats, then model / local
+ * models / providers, then settings), then every remaining destination in registry order.
+ * Pinned keys that are absent are skipped and nothing in [tiles] is dropped.
  */
-internal data class HomeAppsLayout<T>(
-    val pinnedRows: List<List<T>>,
-    val more: List<T>,
-)
-
-internal const val HOME_APPS_MORE_COLUMNS = 3
-
-/**
- * Splits [tiles] (already filtered by profile lock) into the pinned rows described by
- * [pinnedKeys] and the rest. Pinned keys that are absent are skipped, an empty pinned row
- * disappears, and nothing in [tiles] is dropped.
- */
-internal fun <T, K> homeAppsLayout(
+internal fun <T, K> homeAppsOrder(
     tiles: List<T>,
-    pinnedKeys: List<List<K>>,
+    pinnedKeys: List<K>,
     keyOf: (T) -> K,
-): HomeAppsLayout<T> {
+): List<T> {
     val byKey = tiles.associateBy(keyOf)
-    val rows = pinnedKeys.map { row -> row.mapNotNull { byKey[it] } }.filter { it.isNotEmpty() }
-    val pinned = rows.flatten().map(keyOf).toSet()
-    return HomeAppsLayout(rows, tiles.filterNot { keyOf(it) in pinned })
+    val pinned = pinnedKeys.mapNotNull { byKey[it] }
+    val pinnedSet = pinned.map(keyOf).toSet()
+    return pinned + tiles.filterNot { keyOf(it) in pinnedSet }
 }
+
+/** Tiles per row: up to three entries share one row of three, more than three go in rows of two. */
+internal fun homeAppsColumns(count: Int): Int = if (count <= HOME_APPS_SMALL_LIMIT) HOME_APPS_SMALL_LIMIT else 2
+
+private const val HOME_APPS_SMALL_LIMIT = 3
