@@ -83,6 +83,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.ComposerKeyboardBehavior
+import com.m57.hermescontrol.data.local.shouldRestoreKeyboardAfterRecording
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.CommandBlocklist
@@ -225,8 +228,15 @@ fun ChatInputBar(
         onMicHoldCancel()
     }
     LaunchedEffect(isRecordingVoice) {
-        if (!isRecordingVoice && restoreInputFocus) {
-            restoreInputFocus = false
+        val restore =
+            shouldRestoreKeyboardAfterRecording(
+                keyboardWasUp = restoreInputFocus,
+                collapseEnabled = ComposerKeyboardBehavior.isCollapseAfterSendEnabled(),
+                autoSendArmed = AuthManager.isAutoSendDictationEnabled(),
+                draftAtStart = holdShowSend.value,
+            )
+        if (!isRecordingVoice) restoreInputFocus = false
+        if (!isRecordingVoice && restore) {
             inputFocusRequester.requestFocus()
             softwareKeyboard?.show()
         }

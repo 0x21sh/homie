@@ -109,6 +109,8 @@ import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.ComposerKeyboardBehavior
+import com.m57.hermescontrol.data.local.shouldCollapseKeyboardAfterSend
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.AttachmentSource
 import com.m57.hermescontrol.data.model.reasoningSupport
@@ -629,8 +631,11 @@ fun ChatScreen(
     fun submitComposer() {
         if (!imagePaste.isReceiving && viewModel.sendMessage(inputState.text.toString())) {
             composerDraft.accepted()
-            focusManager.clearFocus(force = true)
-            softwareKeyboard?.hide()
+            // Fork (homie): collapse the keyboard only while the setting is on.
+            if (shouldCollapseKeyboardAfterSend(ComposerKeyboardBehavior.isCollapseAfterSendEnabled())) {
+                focusManager.clearFocus(force = true)
+                softwareKeyboard?.hide()
+            }
             scrollController.jumpToBottom(animated = true)
         }
     }
