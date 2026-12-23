@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.ui.bots
+package com.m57.hermescontrol.ui.settings.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,14 +9,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AgentBubbleStyle
 import com.m57.hermescontrol.data.local.AgentDisplayName
-import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedSwitchItem
 
-// Fork (homie): bubble chat switch on the bot settings overview.
+// Fork (homie): bubble chat switch in the appearance settings.
 
 @Composable
-internal fun BotChatStyleCard(
+internal fun BubbleChatSetting(
     connectionProfileId: String?,
     profileName: String?,
+    index: Int,
+    count: Int,
     modifier: Modifier = Modifier,
 ) {
     val enabled by AgentBubbleStyle.enabled.collectAsStateWithLifecycle()
@@ -26,8 +27,8 @@ internal fun BotChatStyleCard(
         subtitle = stringResource(R.string.homie_bot_bubble_chat_desc),
         checked = key in enabled,
         onCheckedChange = { AgentBubbleStyle.set(connectionProfileId, profileName, it) },
-        index = 0,
-        count = 1,
+        index = index,
+        count = count,
         modifier = modifier.testTag("bot_bubble_chat"),
     )
 }
