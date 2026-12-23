@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.gradle.api.tasks.testing.Test
 
 plugins {
@@ -64,8 +65,14 @@ android {
         targetSdk = 37
         // Version overrides passed from CI via -PversionName / -PversionCode
         // Falls back to defaults for local development.
-        versionCode = (project.findProperty("versionCode") as? String)?.toIntOrNull() ?: 1
-        versionName = (project.findProperty("versionName") as? String) ?: "1.0-dev"
+        // Local default: release-version.txt (MAJOR.MINOR.PATCH -> code MAJOR*10000+MINOR*100+PATCH).
+        val releaseVersion = rootProject.file("release-version.txt").readText().trim()
+        val releaseCode =
+            releaseVersion.split(".").map { it.toInt() }.let { (major, minor, patch) ->
+                major * 10000 + minor * 100 + patch
+            }
+        versionCode = (project.findProperty("versionCode") as? String)?.toIntOrNull() ?: releaseCode
+        versionName = (project.findProperty("versionName") as? String) ?: releaseVersion
 
         // Use a fixed prefix: git --short varies with the checkout's object graph
         // (shallow GitHub Actions vs. full F-Droid clone), breaking reproducible APKs.
@@ -88,6 +95,18 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Optional local release signing from keystore.properties (gitignored, see
+        // keystore.properties.example). Without it, assembleRelease stays unsigned for CI.
+        val keystoreProps = rootProject.file("keystore.properties")
+        if (keystoreProps.exists()) {
+            val props = Properties().apply { keystoreProps.inputStream().use { load(it) } }
+            create("release") {
+                storeFile = rootProject.file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -106,6 +125,7 @@ android {
                 "proguard-rules.pro",
             )
             // CI signs the verified main-branch APK outside Gradle when it is released.
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 

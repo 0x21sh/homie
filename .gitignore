@@ -31,3 +31,4 @@ ktlint
 .direnv/
 hermes-chat-redesign.html
 app-debug-835.apk
+keystore.properties
