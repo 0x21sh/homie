@@ -53,6 +53,7 @@ import com.m57.hermescontrol.ui.common.GroupedCircleButton
 import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.GroupedSwitchRow
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 
 /** Fork (homie): trailing action of the bot profile — a direct, confirmed delete button. */
 @Composable
@@ -155,18 +156,28 @@ internal fun BotProfileOverview(
             )
         }
 
+        // Fork (homie): the simple view moves server profile, skills, usage, toolsets and webhooks
+        // into one collapsed „Erweiterte Bot-Einstellungen“ card at the end.
+        val advanced = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
+        val technicalRows =
+            listOf(
+                row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE),
+                row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
+                row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
+                row(R.string.screen_toolsets, Icons.Outlined.Tune, BotSettingsPage.TOOLSETS),
+                row(R.string.screen_webhooks, Icons.Outlined.Webhook, BotSettingsPage.WEBHOOKS),
+            )
+
         GroupedSection(stringResource(R.string.grouped_configure_bot)) {
             GroupedCard(
                 rows =
-                    listOf(
-                        row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE),
-                        row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
-                        row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
-                        row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
-                        row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
-                        row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
-                        row(R.string.screen_toolsets, Icons.Outlined.Tune, BotSettingsPage.TOOLSETS),
-                        row(R.string.screen_webhooks, Icons.Outlined.Webhook, BotSettingsPage.WEBHOOKS),
+                    (if (advanced) technicalRows.take(1) else emptyList()) +
+                        listOf(
+                            row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
+                            row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
+                            row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
+                        ) + (if (advanced) technicalRows.drop(1) else emptyList()) +
+                        listOf(
                         {
                             GroupedSwitchRow(
                                 title = stringResource(R.string.grouped_notifications),
@@ -181,6 +192,15 @@ internal fun BotProfileOverview(
                         },
                     ),
             )
+        }
+
+        if (!advanced) {
+            com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
+                title = stringResource(R.string.view_mode_bot_advanced),
+                testTag = "bot_profile_advanced_collapsible",
+            ) {
+                GroupedCard(rows = technicalRows)
+            }
         }
 
         extraContent()

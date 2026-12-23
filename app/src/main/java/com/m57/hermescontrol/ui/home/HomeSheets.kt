@@ -106,7 +106,16 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
             )
         }
     val tiles = homeAppsOrder(visible, HomeAppsPinned) { homeAppSlot(it.id) } + listOfNotNull(profileTile)
-    val columns = homeAppsColumns(tiles.size)
+    // Fork (homie): with the eye open (all apps) the global simple view folds technical apps
+    // into a collapsed „Technik“ group; the eye's own curated set is never touched.
+    val advancedView = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
+    val technical =
+        if (advancedView || simpleMode.enabled) {
+            emptyList()
+        } else {
+            tiles.filter { (it.id as? NavKey)?.let(com.m57.hermescontrol.ui.viewmode::isTechnicalDestination) == true }
+        }
+    val columns = homeAppsColumns(tiles.size - technical.size)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -137,7 +146,10 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                     HomeSimpleModeToggle(simpleModeEnabled = simpleMode.enabled)
                 }
             }
-            items(tiles, key = { it.id.toString() }) { tile -> HomeAppTileCell(tile) }
+            items(tiles - technical.toSet(), key = { it.id.toString() }) { tile -> HomeAppTileCell(tile) }
+            if (technical.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) { HomeTechnicalApps(technical, columns) }
+            }
         }
     }
 }
@@ -251,6 +263,31 @@ private fun HomeSimpleModeToggle(simpleModeEnabled: Boolean) {
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/** Fork (homie): technical apps, collapsed in the global simple view. */
+@Composable
+private fun HomeTechnicalApps(
+    tiles: List<HomeAppTile>,
+    columns: Int,
+) {
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
+            title = stringResource(R.string.view_mode_technical_apps),
+            testTag = "home_apps_technical",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                tiles.chunked(columns).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { tile ->
+                            Box(Modifier.weight(1f)) { HomeAppTileCell(tile) }
+                        }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
         }
     }
 }

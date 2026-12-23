@@ -89,6 +89,7 @@ fun SettingsScreen(
     val context = LocalContext.current
 
     val effectiveState = state.copy(chatFontScale = liveChatFontScale)
+    val advancedView = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
     val sections =
         settingsSections(
             state = effectiveState,
@@ -100,6 +101,7 @@ fun SettingsScreen(
                 }
             },
             onRecapClick = { Wrapped2026Notice.openManually() },
+            advanced = advancedView,
         )
 
     HermesScaffold(
@@ -126,9 +128,16 @@ internal fun SettingsHubContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         sections.forEach { section ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SettingsGroupHeader(title = section.title)
-                SettingsCategoryCard(items = section.items)
+            if (section.collapsed) {
+                // Fork (homie): simple view folds technical rows into one collapsed section.
+                com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(title = section.title, testTag = "settings_more_collapsible") {
+                    SettingsCategoryCard(items = section.items)
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    SettingsGroupHeader(title = section.title)
+                    SettingsCategoryCard(items = section.items)
+                }
             }
         }
     }
@@ -137,12 +146,15 @@ internal fun SettingsHubContent(
 internal data class SettingsSection(
     val title: String,
     val items: List<SettingsRow>,
+    val collapsed: Boolean = false,
 )
 
 internal data class SettingsRow(
     val icon: ImageVector,
     val label: String,
     val summary: String? = null,
+    /** Fork (homie): folded into „Weitere Einstellungen“ in the simple view. */
+    val technical: Boolean = false,
     val onClick: () -> Unit,
 )
 
@@ -318,6 +330,7 @@ internal fun settingsSections(
     showSupportRow: Boolean = true,
     onSupportClick: () -> Unit = {},
     onRecapClick: (() -> Unit)? = null,
+    advanced: Boolean = true,
 ): List<SettingsSection> {
     val workspaceItems =
         listOfNotNull(
@@ -326,6 +339,7 @@ internal fun settingsSections(
                 label = stringResource(R.string.settings_sec_connection),
                 summary = connectionSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsConnection) },
+                technical = true,
             ).takeUnless { profileLocked },
             SettingsRow(
                 icon = Icons.Filled.Shield,
@@ -338,6 +352,7 @@ internal fun settingsSections(
                 label = stringResource(R.string.settings_sec_vault),
                 summary = stringResource(R.string.settings_summary_vault),
                 onClick = { NavigationController.navigateTo(SettingsVault) },
+                technical = true,
             ).takeUnless { profileLocked },
         )
 
@@ -383,6 +398,7 @@ internal fun settingsSections(
                 label = stringResource(R.string.screen_achievements),
                 summary = stringResource(R.string.settings_summary_achievements),
                 onClick = { NavigationController.navigateTo(AchievementsScreen) },
+                technical = true,
             ),
             SettingsRow(
                 icon = Icons.Filled.Info,
@@ -396,6 +412,7 @@ internal fun settingsSections(
                     label = stringResource(R.string.wrapped_2026_settings_title),
                     summary = stringResource(R.string.wrapped_2026_settings_summary),
                     onClick = click,
+                    technical = true,
                 )
             },
             SettingsRow(
@@ -406,6 +423,7 @@ internal fun settingsSections(
             ).takeIf { showSupportRow },
         )
 
+    val moreTitle = stringResource(R.string.view_mode_more_settings)
     return listOf(
         SettingsSection(
             title = stringResource(R.string.settings_group_experience),
@@ -419,7 +437,7 @@ internal fun settingsSections(
             title = stringResource(R.string.settings_group_app),
             items = appItems,
         ),
-    )
+    ).let { foldTechnicalRows(it, advanced, moreTitle) }
 }
 
 @Composable

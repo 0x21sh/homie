@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): global view mode ("Ansicht"). -->
+<resources>
+    <string name="view_mode_section_title">View</string>
+    <string name="view_mode_advanced_title">Advanced features</string>
+    <string name="view_mode_advanced_desc_off">Simple view: only chatting with your bots and look &amp; feel. Turn on to show technical details such as tool steps, token stats, servers, keys and logs.</string>
+    <string name="view_mode_advanced_desc_on">Advanced view: every technical menu and detail is shown. Turn off for the simple view.</string>
+    <string name="view_mode_collapsible_hint">Hidden in the simple view · tap to show</string>
+    <string name="view_mode_collapsible_hidden">collapsed</string>
+    <string name="view_mode_collapsible_shown">expanded</string>
+    <string name="view_mode_more_settings">More settings</string>
+    <string name="view_mode_technical_apps">Technical</string>
+    <string name="view_mode_chat_details">Message details &amp; tools</string>
+    <string name="view_mode_bot_advanced">Advanced bot settings</string>
+    <string name="view_mode_network_trust">Network &amp; certificates</string>
+    <string name="view_mode_connector_push">Connector push</string>
+</resources>

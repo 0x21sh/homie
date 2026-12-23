@@ -735,8 +735,11 @@ internal fun ChatSection(
             }
         }
 
-        // 3. Message Details & Tools
-        Column(modifier = Modifier.fillMaxWidth()) {
+        // 3. Message Details & Tools — Fork (homie): folded away in the simple view.
+        com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
+            title = stringResource(R.string.view_mode_chat_details),
+            testTag = "settings_chat_details_collapsible",
+        ) {
             SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_details))
             Column(
                 modifier = Modifier.fillMaxWidth(),
