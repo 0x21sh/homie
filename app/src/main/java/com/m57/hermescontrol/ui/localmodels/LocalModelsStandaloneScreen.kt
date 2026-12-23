@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.localmodels
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +38,7 @@ fun LocalModelsScreen(
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.load() },
         modifier = modifier,
-    ) { paddingValues ->
-        LocalModelsBody(viewModel = viewModel, modifier = Modifier.padding(paddingValues))
+    ) { _ ->
+        LocalModelsBody(viewModel = viewModel)
     }
 }

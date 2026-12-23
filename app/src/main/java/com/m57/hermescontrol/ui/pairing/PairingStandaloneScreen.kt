@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.pairing
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +38,7 @@ fun PairingScreen(
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadPairing(forceRefresh = true) },
         modifier = modifier,
-    ) { paddingValues ->
-        PairingBody(viewModel = viewModel, modifier = Modifier.padding(paddingValues))
+    ) { _ ->
+        PairingBody(viewModel = viewModel)
     }
 }
