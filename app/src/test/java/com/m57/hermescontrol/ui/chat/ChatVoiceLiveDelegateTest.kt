@@ -346,6 +346,135 @@ class ChatVoiceLiveDelegateTest {
             assertFalse(service.running)
         }
 
+    @Test
+    fun `final unhandled user speech is persisted once on hangup and delegated speech is not duplicated`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Remember this", 100L, 500L))
+            assertTrue(
+                delegate.uiState.value.captions
+                    .isNotEmpty(),
+            )
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertEquals(listOf("Remember this"), persisted)
+
+            // A second endCall must not append the transcript again.
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertEquals(listOf("Remember this"), persisted)
+        }
+
+    @Test
+    fun `delegated speech is not filed again at hangup`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            val fragment = LiveTranscriptFragment(LiveSpeaker.USER, "Check Lisbon weather", 100L, 500L)
+            transport.handlers!!.onTranscript(fragment)
+            transport.handlers!!.onDelegation(
+                delegationId = "del-1",
+                context = listOf(fragment),
+                options =
+                    VoiceLiveDelegationOptions(
+                        request = "Check Lisbon weather",
+                        action = VoiceLiveDelegationAction.ASK,
+                    ),
+            )
+            advanceUntilIdle()
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertTrue(persisted.isEmpty())
+        }
+
+    @Test
+    fun `empty transcript, aborted calls and stop phrases produce no persisted message`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertTrue(persisted.isEmpty())
+
+            // Audio focus loss aborts the call: partial speech must not become a chat message.
+            delegate.startCall()
+            advanceUntilIdle()
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Half sentence", 100L, 500L))
+            delegate.endCall("audio_focus_lost")
+            advanceUntilIdle()
+            assertTrue(persisted.isEmpty())
+
+            // A stop phrase only ends the call; it is not chat content.
+            delegate.startCall()
+            advanceUntilIdle()
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Goodbye", 100L, 500L))
+            delegate.endCall("stop_phrase")
+            advanceUntilIdle()
+            assertTrue(persisted.isEmpty())
+        }
+
+    @Test
+    fun `clean remote close still files the final spoken text`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Save this note", 100L, 500L))
+            transport.handlers!!.onClosed("done", usageSeconds = null)
+            advanceUntilIdle()
+            assertEquals(listOf("Save this note"), persisted)
+        }
+
     private fun geminiAvailableStatus(): VoiceLiveStatusResponse =
         VoiceLiveStatusResponse(
             ok = true,
@@ -374,6 +503,7 @@ class ChatVoiceLiveDelegateTest {
         submitPrompt: suspend (String, String?, Long) -> VoiceLiveSubmitResult = { _, _, _ ->
             VoiceLiveSubmitResult(accepted = true)
         },
+        persistFinalTranscript: suspend (String) -> Unit = {},
     ): ChatVoiceLiveDelegate =
         ChatVoiceLiveDelegate(
             fetchStatus = fetchStatus,
@@ -388,6 +518,7 @@ class ChatVoiceLiveDelegateTest {
             scopeProvider = { scopeA },
             historyProvider = { history },
             submitDelegatedPrompt = submitPrompt,
+            persistFinalTranscript = persistFinalTranscript,
             coroutineScope = testScope,
             enableElapsedTicker = false,
         )

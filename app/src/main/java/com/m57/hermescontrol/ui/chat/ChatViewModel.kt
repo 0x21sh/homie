@@ -684,17 +684,28 @@ class ChatViewModel(
             scopeProvider = { runCatching { AuthManager.currentDataScope() }.getOrNull() },
             historyProvider = ::buildVoiceLiveSeedHistory,
             submitDelegatedPrompt = ::submitVoiceLiveDelegationPrompt,
+            persistFinalTranscript = ::persistVoiceLiveFinalTranscript,
             coroutineScope = viewModelScope,
         )
     val voiceLiveStatus: StateFlow<VoiceLiveStatusResponse?> = voiceLiveDelegate.status
     val voiceLiveState: StateFlow<VoiceLiveUiState> = voiceLiveDelegate.uiState
+
+    @Volatile
+    private var liveCallTargetSessionId: String? = null
+
+    @Volatile
+    private var liveCallTargetStorageId: String? = null
 
     private val _autoSpeakEvents = MutableSharedFlow<AutoSpeakEvent>(extraBufferCapacity = 4)
     val autoSpeakEvents: Flow<AutoSpeakEvent> = _autoSpeakEvents.asSharedFlow()
 
     fun refreshVoiceLiveStatus() = voiceLiveDelegate.refreshStatus()
 
-    fun startLiveCall(engineOverride: VoiceLiveMode? = null) = voiceLiveDelegate.startCall(engineOverride)
+    fun startLiveCall(engineOverride: VoiceLiveMode? = null) {
+        liveCallTargetSessionId = runtimeSessionId ?: _uiState.value.currentSessionId
+        liveCallTargetStorageId = _uiState.value.currentSessionId
+        voiceLiveDelegate.startCall(engineOverride)
+    }
 
     fun endLiveCall() = voiceLiveDelegate.endCall("user_hangup")
 
@@ -775,6 +786,48 @@ class ChatViewModel(
             )
         }
         return VoiceLiveSubmitResult(accepted = true)
+    }
+
+    private suspend fun persistVoiceLiveFinalTranscript(text: String) {
+        val prompt = text.trim()
+        if (prompt.isEmpty()) return
+        val targetSessionId = liveCallTargetSessionId
+        val targetStorageId = liveCallTargetStorageId
+        liveCallTargetSessionId = null
+        liveCallTargetStorageId = null
+        val sessionId = targetSessionId ?: _uiState.value.currentSessionId ?: return
+        val sameChat = targetStorageId == null || _uiState.value.currentSessionId == targetStorageId
+        val userMessage =
+            ChatMessage(
+                role = MessageRole.USER,
+                content = prompt,
+                tokenCount = TokenEstimator.estimate(prompt).takeIf { it > 0 },
+                messageProvenance = MessageProvenance.LOCAL_PENDING,
+            )
+        if (sameChat) {
+            _uiState.update { state -> state.copy(messages = state.messages + userMessage) }
+        }
+        val queued = mainTurnBusy
+        if (wsClient.sessionAuthority) {
+            wsClient.sendMessage(
+                sessionId = sessionId,
+                text = prompt,
+                onSent = null,
+                queued = queued,
+                submissionId = userMessage.id,
+                surface = VOICE_LIVE_SURFACE,
+                voiceTurn = true,
+            )
+        } else {
+            wsClient.sendMessage(
+                sessionId = sessionId,
+                text = prompt,
+                onSent = null,
+                queued = queued,
+                surface = VOICE_LIVE_SURFACE,
+                voiceTurn = true,
+            )
+        }
     }
 
     private val connectionBrowserReturnTracker = BrowserReturnTracker()

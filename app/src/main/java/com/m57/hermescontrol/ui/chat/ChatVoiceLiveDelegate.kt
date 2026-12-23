@@ -19,6 +19,7 @@ import com.m57.hermescontrol.voice.live.VoiceLiveCallServiceController
 import com.m57.hermescontrol.voice.live.VoiceLiveCaption
 import com.m57.hermescontrol.voice.live.VoiceLiveDelegationAction
 import com.m57.hermescontrol.voice.live.VoiceLiveDelegationOptions
+import com.m57.hermescontrol.voice.live.VoiceLiveFinalTranscript
 import com.m57.hermescontrol.voice.live.VoiceLiveHandlers
 import com.m57.hermescontrol.voice.live.VoiceLivePhase
 import com.m57.hermescontrol.voice.live.VoiceLiveReplyAction
@@ -68,6 +69,7 @@ class ChatVoiceLiveDelegate(
         voiceContext: String?,
         generation: Long,
     ) -> VoiceLiveSubmitResult,
+    private val persistFinalTranscript: suspend (String) -> Unit = {},
     private val coroutineScope: CoroutineScope,
     private val enableElapsedTicker: Boolean = true,
 ) {
@@ -84,6 +86,7 @@ class ChatVoiceLiveDelegate(
             voiceContext: String?,
             generation: Long,
         ) -> VoiceLiveSubmitResult,
+        persistFinalTranscript: suspend (String) -> Unit = {},
         coroutineScope: CoroutineScope,
     ) : this(
         fetchStatus = { scope -> repository.fetchStatus(scope) },
@@ -94,6 +97,7 @@ class ChatVoiceLiveDelegate(
         scopeProvider = scopeProvider,
         historyProvider = historyProvider,
         submitDelegatedPrompt = submitDelegatedPrompt,
+        persistFinalTranscript = persistFinalTranscript,
         coroutineScope = coroutineScope,
     )
 
@@ -107,6 +111,7 @@ class ChatVoiceLiveDelegate(
     private val captionCounter = AtomicInteger(0)
     private val replyLedger = VoiceLiveReplyLedger()
     private val streamBuffer = StringBuilder()
+    private val callTranscript = mutableListOf<LiveTranscriptFragment>()
 
     @Volatile
     private var activeTransport: VoiceLiveTransport? = null
@@ -193,6 +198,7 @@ class ChatVoiceLiveDelegate(
         activeDelegationId = null
         replyLedger.reset()
         streamBuffer.setLength(0)
+        synchronized(callTranscript) { callTranscript.clear() }
 
         val initialState =
             VoiceLiveUiState(
@@ -245,13 +251,15 @@ class ChatVoiceLiveDelegate(
     }
 
     /** End the active call without cancelling any Hermes turn already running in chat. */
-    fun endCall(
-        @Suppress("UNUSED_PARAMETER") reason: String = "hangup",
-    ) {
+    fun endCall(reason: String = "hangup") {
         if (activeTransport == null && activeAudioRouter == null && _uiState.value.phase == VoiceLivePhase.IDLE) {
             return
         }
-        teardownResources(keepError = null, engine = null)
+        teardownResources(
+            keepError = null,
+            engine = null,
+            persistTranscript = reason !in ABORTED_CALL_REASONS,
+        )
     }
 
     fun toggleMute() {
@@ -429,11 +437,17 @@ class ChatVoiceLiveDelegate(
                 usageSeconds: Long?,
             ) {
                 if (activeTransport != null) {
-                    teardownResources(keepError = null, engine = null)
+                    teardownResources(keepError = null, engine = null, persistTranscript = true)
                 }
             }
 
             override fun onTranscript(fragment: LiveTranscriptFragment) {
+                synchronized(callTranscript) {
+                    callTranscript += fragment
+                    if (callTranscript.size > MAX_TRANSCRIPT_FRAGMENTS) {
+                        callTranscript.subList(0, callTranscript.size - MAX_TRANSCRIPT_FRAGMENTS).clear()
+                    }
+                }
                 val text = fragment.text.trim()
                 if (text.isEmpty()) return
                 _uiState.update { state ->
@@ -453,6 +467,11 @@ class ChatVoiceLiveDelegate(
                 item: String,
                 heard: String,
             ) {
+                synchronized(callTranscript) {
+                    callTranscript.replaceAll { fragment ->
+                        if (fragment.item == item) fragment.copy(text = heard) else fragment
+                    }
+                }
                 _uiState.update { state ->
                     val updated =
                         state.captions.mapNotNull { caption ->
@@ -544,6 +563,7 @@ class ChatVoiceLiveDelegate(
     private fun teardownResources(
         keepError: String?,
         engine: VoiceLiveMode?,
+        persistTranscript: Boolean = false,
     ) {
         startJob?.cancel()
         startJob = null
@@ -551,6 +571,17 @@ class ChatVoiceLiveDelegate(
         tickerJob = null
         audioRouteJob?.cancel()
         audioRouteJob = null
+
+        val finalTranscript =
+            if (persistTranscript) {
+                VoiceLiveFinalTranscript.unhandledUserWords(
+                    transcript = synchronized(callTranscript) { callTranscript.toList() },
+                    delegatedThrough = delegatedThrough,
+                )
+            } else {
+                ""
+            }
+        synchronized(callTranscript) { callTranscript.clear() }
 
         val transport = activeTransport
         activeTransport = null
@@ -580,9 +611,17 @@ class ChatVoiceLiveDelegate(
             } else {
                 VoiceLiveUiState()
             }
+
+        if (finalTranscript.isNotEmpty()) {
+            coroutineScope.launch {
+                runCatching { persistFinalTranscript(finalTranscript) }
+            }
+        }
     }
 
     private companion object {
         const val MAX_CAPTIONS = 60
+        const val MAX_TRANSCRIPT_FRAGMENTS = 2_000
+        val ABORTED_CALL_REASONS = setOf("scope_changed", "audio_focus_lost")
     }
 }
