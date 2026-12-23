@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
@@ -40,14 +42,11 @@ import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
 
-/** Fork (homie): size of the round "new message" button, a step up from the 48dp corner icons. */
-internal val HomeNewMessageButtonSize = 56.dp
-
-/** Fork (homie): list padding that keeps the last bot row clear of the floating button. */
-internal val HomeNewMessageListClearance = HomeNewMessageButtonSize + 24.dp
+/** Fork (homie): size of the round "new message" button, matching the apps button beside the search. */
+internal val HomeNewMessageButtonSize = 48.dp
 
 /**
- * Fork (homie): round pencil button at the bottom right of the home screen. Opens the bot picker;
+ * Fork (homie): round pencil button right of the home search field. Opens the bot picker;
  * hidden by the caller when there is no bot to write to.
  */
 @Composable
@@ -104,7 +103,8 @@ internal fun HomeNewMessageSheet(
             item {
                 Text(
                     text = stringResource(R.string.home_new_message),
-                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp).semantics { heading() },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics { heading() },
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -119,6 +119,8 @@ internal fun HomeNewMessageSheet(
                             .clickable(role = Role.Button) { onPick(profile) }
                             .padding(vertical = 4.dp)
                             .testTag("home_new_message_bot_${profile.name}"),
+                    // Avatar and name sit as one centred group; long names ellipsize instead of pushing it.
+                    horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // Same avatar as the home rows, scaled down: the 88dp slot draws a 52dp circle.
@@ -134,7 +136,7 @@ internal fun HomeNewMessageSheet(
                     }
                     Text(
                         text = profile.effectiveTitle,
-                        modifier = Modifier.weight(1f).padding(start = 8.dp, end = 12.dp),
+                        modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp, end = 4.dp),
                         color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,

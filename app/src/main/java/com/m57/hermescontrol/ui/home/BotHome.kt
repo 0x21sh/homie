@@ -188,7 +188,7 @@ fun BotHome(
                 onPick = { profile ->
                     haptic()
                     showNewMessage = false
-                    openBot(scope, viewModel, profile, openError, focusComposer = true)
+                    openBot(scope, viewModel, profile, openError, focusComposer = true, newChat = true)
                 },
                 onDismiss = { showNewMessage = false },
             )
@@ -396,12 +396,11 @@ fun BotHome(
                     }
 
                     else -> Box(Modifier.weight(1f).fillMaxWidth()) {
-                        val canWrite = !choosingShareBot && profilesOnHome.isNotEmpty()
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding =
                                 androidx.compose.foundation.layout
-                                    .PaddingValues(bottom = if (canWrite) HomeNewMessageListClearance else 16.dp),
+                                    .PaddingValues(bottom = 16.dp),
                         ) {
                             state.iconRefreshError?.let { error ->
                                 item {
@@ -441,15 +440,6 @@ fun BotHome(
                                     },
                                 )
                             }
-                        }
-                        if (canWrite) {
-                            HomeNewMessageButton(
-                                onClick = {
-                                    haptic()
-                                    showNewMessage = true
-                                },
-                                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 8.dp),
-                            )
                         }
                     }
                 }
@@ -529,6 +519,15 @@ fun BotHome(
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                         ),
                 )
+                // Fork (homie): the pencil sits beside the search, mirroring the apps button on the left.
+                if (!choosingShareBot && profilesOnHome.isNotEmpty()) {
+                    HomeNewMessageButton(
+                        onClick = {
+                            haptic()
+                            showNewMessage = true
+                        },
+                    )
+                }
             }
         }
     }
@@ -689,11 +688,17 @@ private fun openBot(
     profile: ProfileInfo,
     openError: String,
     focusComposer: Boolean = false,
+    newChat: Boolean = false,
 ) {
     // Fork (homie): the new-message picker opens the chat ready to type; armed right before navigating.
     val openChat = { owner: com.m57.hermescontrol.data.local.DataScope ->
         if (focusComposer) ComposerFocusRequest.request()
-        openBotChat(owner, profile)
+        // Fork (homie): the pencil always starts a fresh chat; a bot tap resumes its last one.
+        if (newChat) {
+            NavigationController.openNewChat(returnToList = true, scope = owner)
+        } else {
+            openBotChat(owner, profile)
+        }
     }
     val current = AuthManager.currentDataScope()
     val activeName = current?.activeProfileId
