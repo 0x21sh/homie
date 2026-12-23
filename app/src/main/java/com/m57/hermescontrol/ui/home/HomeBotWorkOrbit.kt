@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.home
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -10,16 +11,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.m57.hermescontrol.theme.homeOrbitColors
+import com.m57.hermescontrol.theme.homeIndicatorColor
 
-private const val ORBIT_PERIOD_MILLIS = 1_800
+private const val ARC_PERIOD_MILLIS = 1_700
+private const val ARC_SWEEP_DEGREES = 90f
+
+/** Twelve o'clock in Compose's arc coordinates; also the resting position when motion is off. */
+internal const val HOME_BOT_ARC_REST_ANGLE = -90f
+private const val HOME_BOT_ARC_FADE_MILLIS = 150
 internal val HomeBotOrbitMargin = 9.dp
 internal val HomeHeroPackIconSize = 200.dp
 
@@ -35,41 +43,44 @@ internal fun rememberHomeBotWorkPhase(
         motion?.animateFloat(
             initialValue = 0f,
             targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(durationMillis = ORBIT_PERIOD_MILLIS, easing = LinearEasing)),
-            label = "bot activity orbit",
+            animationSpec = infiniteRepeatable(tween(durationMillis = ARC_PERIOD_MILLIS, easing = LinearEasing)),
+            label = "bot activity arc",
         )
     } else {
         null
     }
 
-/** A thin, closed ring whose contrasting arc revolves around the visible avatar. */
+/**
+ * A single 90° arc that circles the visible avatar while the bot works. No track and no closed
+ * ring; without motion ([phase] == null) the arc rests at twelve o'clock.
+ */
 @Composable
-internal fun HomeBotWorkOrbit(
+internal fun HomeBotWorkArc(
     botId: String,
     avatarSize: Dp,
     phase: State<Float>?,
+    visible: Boolean = true,
 ) {
-    val colors = homeOrbitColors(MaterialTheme.colorScheme.background)
-    Canvas(Modifier.size(avatarSize + HomeBotOrbitMargin * 2).testTag("home_bot_work_orbit_$botId")) {
-        val ringRadius = avatarSize.toPx() / 2f + 4.dp.toPx()
-        val stroke = Stroke(width = 1.5.dp.toPx())
-        if (phase == null) {
-            drawCircle(colors.track, radius = ringRadius, style = stroke)
-        } else {
-            val sweep =
-                Brush.sweepGradient(
-                    0f to colors.track,
-                    0.15f to colors.track,
-                    0.32f to colors.arc,
-                    0.45f to colors.arc,
-                    0.62f to colors.track,
-                    1f to colors.track,
-                    center = center,
-                )
-            // Read the animation state during drawing, without recomposing the avatar.
-            rotate(phase.value) {
-                drawCircle(sweep, radius = ringRadius, style = stroke)
-            }
-        }
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(HOME_BOT_ARC_FADE_MILLIS),
+        label = "bot activity arc fade",
+    )
+    if (!visible && alpha == 0f) return
+    val color = homeIndicatorColor(MaterialTheme.colorScheme.background)
+    Canvas(Modifier.size(avatarSize + HomeBotOrbitMargin * 2).testTag("home_bot_work_arc_$botId")) {
+        val radius = avatarSize.toPx() / 2f + 4.dp.toPx()
+        // Read the animation state during drawing, without recomposing the avatar.
+        val start = HOME_BOT_ARC_REST_ANGLE + (phase?.value ?: 0f)
+        drawArc(
+            color = color,
+            alpha = alpha,
+            startAngle = start,
+            sweepAngle = ARC_SWEEP_DEGREES,
+            useCenter = false,
+            topLeft = Offset(center.x - radius, center.y - radius),
+            size = Size(radius * 2, radius * 2),
+            style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
+        )
     }
 }

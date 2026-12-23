@@ -344,7 +344,7 @@ fun BotHome(
                                     )
                                 }
                             }
-                            if (centerIsWorking) {
+                            run {
                                 val artworkSize =
                                     if (centerIcon != null && centerImageUrl == null &&
                                         center.name in state.avatarResolved
@@ -353,7 +353,7 @@ fun BotHome(
                                     } else {
                                         128.dp
                                     }
-                                HomeBotWorkOrbit(center.name, artworkSize, workPhase)
+                                HomeBotWorkArc(center.name, artworkSize, workPhase, visible = centerIsWorking)
                             }
                         }
                         Spacer(Modifier.height(4.dp))
@@ -622,7 +622,7 @@ private fun BotRow(
                     motion = avatarMotion,
                 )
             }
-            if (isWorking) {
+            run {
                 val artworkSize =
                     if (mobileIcon ==
                         null
@@ -631,7 +631,7 @@ private fun BotRow(
                     } else {
                         homePackArtworkDiameter(HomeBotRowAvatarSlot)
                     }
-                HomeBotWorkOrbit(profile.name, artworkSize, workPhase)
+                HomeBotWorkArc(profile.name, artworkSize, workPhase, visible = isWorking)
             }
         }
         Column(
