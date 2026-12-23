@@ -90,6 +90,8 @@ import com.m57.hermescontrol.data.ws.CommandCatalog
 import com.m57.hermescontrol.ui.chat.ChatInputPolicy
 import com.m57.hermescontrol.ui.chat.canOptimizePhoto
 import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.common.COMPOSER_FOCUS_DELAY_MS
+import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
@@ -222,6 +224,15 @@ fun ChatInputBar(
         if (!isRecordingVoice && restoreInputFocus) {
             restoreInputFocus = false
             inputFocusRequester.requestFocus()
+            softwareKeyboard?.show()
+        }
+    }
+    // Fork (homie): the home "new message" picker asks for a chat that is ready to type.
+    LaunchedEffect(ComposerFocusRequest.pending) {
+        if (ComposerFocusRequest.consume()) {
+            // Let the navigation frame attach the field before asking for focus.
+            kotlinx.coroutines.delay(COMPOSER_FOCUS_DELAY_MS)
+            runCatching { inputFocusRequester.requestFocus() }
             softwareKeyboard?.show()
         }
     }

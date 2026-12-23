@@ -88,6 +88,7 @@ import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import com.m57.hermescontrol.ui.common.DisableDrawerGestures
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
@@ -129,6 +130,7 @@ fun BotHome(
     val petPickerState by viewModel.petPickerState.collectAsStateWithLifecycle()
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
+    var showNewMessage by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val openError = stringResource(R.string.bots_open_profile_failed)
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
@@ -178,6 +180,19 @@ fun BotHome(
         colorScheme = MaterialTheme.colorScheme.homeBot(),
     ) {
         if (showAppsSheet) HomeAppsSheet(onDismiss = { showAppsSheet = false })
+        if (showNewMessage && profilesOnHome.isNotEmpty()) {
+            HomeNewMessageSheet(
+                profiles = profilesOnHome,
+                avatarFor = { it.resolvedBotAvatar(state.avatarDataUrls) },
+                iconFor = { state.iconFor(it.name) },
+                onPick = { profile ->
+                    haptic()
+                    showNewMessage = false
+                    openBot(scope, viewModel, profile, openError, focusComposer = true)
+                },
+                onDismiss = { showNewMessage = false },
+            )
+        }
         Column(
             modifier =
                 modifier
@@ -380,15 +395,13 @@ fun BotHome(
                         EmptyState(stringResource(R.string.bots_empty_title), modifier = Modifier.weight(1f))
                     }
 
-                    else -> {
+                    else -> Box(Modifier.weight(1f).fillMaxWidth()) {
+                        val canWrite = !choosingShareBot && profilesOnHome.isNotEmpty()
                         LazyColumn(
-                            modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth(),
+                            modifier = Modifier.fillMaxSize(),
                             contentPadding =
                                 androidx.compose.foundation.layout
-                                    .PaddingValues(bottom = 16.dp),
+                                    .PaddingValues(bottom = if (canWrite) HomeNewMessageListClearance else 16.dp),
                         ) {
                             state.iconRefreshError?.let { error ->
                                 item {
@@ -428,6 +441,15 @@ fun BotHome(
                                     },
                                 )
                             }
+                        }
+                        if (canWrite) {
+                            HomeNewMessageButton(
+                                onClick = {
+                                    haptic()
+                                    showNewMessage = true
+                                },
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 8.dp),
+                            )
                         }
                     }
                 }
@@ -666,7 +688,13 @@ private fun openBot(
     viewModel: BotsViewModel,
     profile: ProfileInfo,
     openError: String,
+    focusComposer: Boolean = false,
 ) {
+    // Fork (homie): the new-message picker opens the chat ready to type; armed right before navigating.
+    val openChat = { owner: com.m57.hermescontrol.data.local.DataScope ->
+        if (focusComposer) ComposerFocusRequest.request()
+        openBotChat(owner, profile)
+    }
     val current = AuthManager.currentDataScope()
     val activeName = current?.activeProfileId
     val isDefaultActive =
@@ -678,7 +706,7 @@ private fun openBot(
         ProfileLock.allowsActiveProfile(profile.name)
     ) {
         // Same bot is already selected: skip the suspend profile switch and open the chat at once.
-        openBotChat(current, profile)
+        openChat(current)
         // Shared content waits for a bot: tapping one here is the pick, no dialog needed.
         if (current == AuthManager.currentDataScope()) ShareInbox.addressTo(current)
         return
@@ -689,7 +717,7 @@ private fun openBot(
             viewModel.showToast(openError)
             return@launch
         }
-        openBotChat(owner, profile)
+        openChat(owner)
         // Shared content waits for a bot: tapping one here is the pick, no dialog needed.
         if (owner == AuthManager.currentDataScope()) ShareInbox.addressTo(owner)
     }
