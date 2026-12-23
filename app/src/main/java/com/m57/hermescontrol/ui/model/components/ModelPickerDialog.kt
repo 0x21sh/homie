@@ -1,30 +1,36 @@
 package com.m57.hermescontrol.ui.model.components
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,23 +40,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.applock.AlertDialog
+import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
+import com.m57.hermescontrol.theme.Motion
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.SearchBar
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
+
+private val GroupOuterCorner = 20.dp
+private val GroupInnerCorner = 6.dp
 
 /**
  * Reusable model picker used by both the global model screen and the
@@ -58,13 +74,17 @@ import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
  * invokes [onSelect]; the consumer decides what to do with it (global
  * `config.yaml` assignment vs. a session-scoped `/model` slash command).
  *
+ * Fork (homie): rendered as a modal bottom sheet in the redesign style
+ * (grouped rounded cards per provider, highlighted active model) instead of
+ * the upstream AlertDialog. The API is unchanged apart from [currentModel].
+ *
  * [pinnedModels] renders a pinned section at the top (mirrors the global model
  * screen's pin section) so frequently-used models are one tap away.
- * [onPinToggle] allows pinning and unpinning models directly inside the dialog.
- * Per-model reasoning capabilities (issue #946) are surfaced as a small hint
- * when `can_disable_reasoning == false` ("reasoning always on") or
- * `reasoning == false` ("no reasoning").
+ * [onPinToggle] allows pinning and unpinning models directly inside the picker.
+ * [currentModel] ("provider/model" or bare model id) marks the active row and
+ * opens its provider group.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModelPickerDialog(
     providers: List<ModelProvider>,
@@ -80,269 +100,341 @@ fun ModelPickerDialog(
     daybreakEnabled: Boolean = false,
     daybreakPending: Boolean = false,
     onDaybreakToggle: ((Boolean) -> Unit)? = null,
+    currentModel: String? = null,
     onSelect: (provider: String, model: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var pickerQuery by remember { mutableStateOf("") }
-    var expandedProviderSlug by remember { mutableStateOf<String?>(null) }
+    var expandedProviderSlug by remember(providers.isEmpty()) {
+        mutableStateOf(currentProviderSlug(currentModel, providers))
+    }
+    val animationsEnabled = rememberAnimationsEnabled()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 6.dp,
-        title = {
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .testTag("model_picker_sheet"),
+        ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 HermesTooltip(stringResource(R.string.action_close)) {
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.size(32.dp),
-                    ) {
+                    IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = stringResource(R.string.action_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
             }
-        },
-        text = {
-            Column {
-                if (isLoading && providers.isEmpty() && pinnedModels.isEmpty()) {
-                    LoadingState(
-                        subtitle = stringResource(R.string.model_picker_loading),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else if (providers.isEmpty() && pinnedModels.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.model_picker_no_models),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    val providerBySlug =
-                        remember(providers) {
-                            providers.associateBy { it.slug }
-                        }
 
-                    // #1697: pinned rows have no provider header to lean on, so
-                    // search also matches the provider label shown on the row.
-                    val filteredPinned =
-                        remember(pickerQuery, pinnedModels, providerBySlug) {
-                            if (pickerQuery.isBlank()) {
-                                pinnedModels
-                            } else {
-                                pinnedModels.filter {
-                                    it.modelName.contains(pickerQuery, ignoreCase = true) ||
-                                        it.providerSlug.contains(pickerQuery, ignoreCase = true) ||
-                                        pinnedProviderLabel(it, providerBySlug)
-                                            .contains(pickerQuery, ignoreCase = true)
-                                }
-                            }
-                        }
+            if (isLoading && providers.isEmpty() && pinnedModels.isEmpty()) {
+                LoadingState(
+                    subtitle = stringResource(R.string.model_picker_loading),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp),
+                )
+                return@Column
+            }
+            if (providers.isEmpty() && pinnedModels.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.model_picker_no_models),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 32.dp),
+                )
+                return@Column
+            }
 
-                    val pinnedSet =
-                        remember(pinnedModels) {
-                            pinnedModels.map { "${it.providerSlug}:${it.modelName}" }.toSet()
-                        }
+            val providerBySlug = remember(providers) { providers.associateBy { it.slug } }
 
-                    val filteredProvidersWithModels =
-                        remember(pickerQuery, providers) {
-                            providers.mapNotNull { provider ->
-                                val matchingModels =
-                                    provider.models.orEmpty().filter { model ->
-                                        pickerQuery.isBlank() ||
-                                            provider.name.contains(pickerQuery, ignoreCase = true) ||
-                                            provider.slug.contains(pickerQuery, ignoreCase = true) ||
-                                            model.contains(pickerQuery, ignoreCase = true)
-                                    }
-                                if (matchingModels.isNotEmpty()) {
-                                    provider to matchingModels
-                                } else {
-                                    null
-                                }
-                            }
-                        }
-
-                    LaunchedEffect(filteredProvidersWithModels) {
-                        if (
-                            expandedProviderSlug != null &&
-                            filteredProvidersWithModels.none { (provider, _) ->
-                                provider.slug == expandedProviderSlug
-                            }
-                        ) {
-                            expandedProviderSlug = null
-                        }
-                    }
-
-                    SearchBar(
-                        query = pickerQuery,
-                        onQueryChange = { pickerQuery = it },
-                        placeholder = stringResource(R.string.model_picker_search),
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    LazyColumn(
-                        modifier = Modifier.heightIn(max = 420.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        if (showUseDefaultOption && onUseDefault != null && pickerQuery.isBlank()) {
-                            item(key = "use-default-model-row") {
-                                UseDefaultModelRow(enabled = useDefaultEnabled, onClick = onUseDefault)
-                            }
-                        }
-
-                        // ── Pinned section ──
-                        if (filteredPinned.isNotEmpty()) {
-                            item(key = "pinned-header") {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.PushPin,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                    Text(
-                                        text = "Pinned",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                            }
-                            items(
-                                filteredPinned,
-                                key = { "pinned:${it.providerSlug}:${it.modelName}" },
-                            ) { pinned ->
-                                val caps = providerBySlug[pinned.providerSlug]?.capabilities?.get(pinned.modelName)
-                                ModelItemCard(
-                                    modelName = pinned.modelName,
-                                    isPinned = true,
-                                    onPinToggle =
-                                        if (onPinToggle != null) {
-                                            { onPinToggle(pinned.providerSlug, pinned.modelName) }
-                                        } else {
-                                            null
-                                        },
-                                    onClick = { onSelect(pinned.providerSlug, pinned.modelName) },
-                                    capabilities = caps,
-                                    providerLabel = pinnedProviderLabel(pinned, providerBySlug),
-                                    daybreakEnabled = daybreakEnabled,
-                                    daybreakPending = daybreakPending,
-                                    onDaybreakToggle = onDaybreakToggle,
-                                )
-                            }
-                        }
-
-                        // ── All providers / models (lazy item per model) ──
-                        filteredProvidersWithModels.forEach { (provider, models) ->
-                            val isExpanded = expandedProviderSlug == provider.slug
-                            item(key = "header:${provider.slug}") {
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .clickable {
-                                                expandedProviderSlug =
-                                                    if (isExpanded) {
-                                                        null
-                                                    } else {
-                                                        provider.slug
-                                                    }
-                                            }.padding(top = 12.dp, bottom = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        Text(
-                                            text = provider.name,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                        )
-                                        ProviderUsageChip(provider)
-                                    }
-                                    Text(
-                                        text =
-                                            pluralStringResource(
-                                                R.plurals.model_provider_count,
-                                                models.size,
-                                                models.size,
-                                            ),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    Icon(
-                                        imageVector =
-                                            if (isExpanded) {
-                                                Icons.Filled.KeyboardArrowUp
-                                            } else {
-                                                Icons.Filled.KeyboardArrowDown
-                                            },
-                                        contentDescription =
-                                            stringResource(
-                                                if (isExpanded) {
-                                                    R.string.content_desc_collapse_provider
-                                                } else {
-                                                    R.string.content_desc_expand_provider
-                                                },
-                                                provider.name,
-                                            ),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
-                            }
-
-                            if (isExpanded) {
-                                items(
-                                    items = models,
-                                    key = { model -> "${provider.slug}:$model" },
-                                ) { model ->
-                                    val isPinned = "${provider.slug}:$model" in pinnedSet
-                                    val caps = provider.capabilities?.get(model)
-                                    ModelItemCard(
-                                        modelName = model,
-                                        isPinned = isPinned,
-                                        onPinToggle =
-                                            if (onPinToggle != null) {
-                                                { onPinToggle(provider.slug, model) }
-                                            } else {
-                                                null
-                                            },
-                                        onClick = { onSelect(provider.slug, model) },
-                                        capabilities = caps,
-                                        daybreakEnabled = daybreakEnabled,
-                                        daybreakPending = daybreakPending,
-                                        onDaybreakToggle = onDaybreakToggle,
-                                    )
-                                }
-                            }
+            // #1697: pinned rows have no provider header to lean on, so
+            // search also matches the provider label shown on the row.
+            val filteredPinned =
+                remember(pickerQuery, pinnedModels, providerBySlug) {
+                    if (pickerQuery.isBlank()) {
+                        pinnedModels
+                    } else {
+                        pinnedModels.filter {
+                            it.modelName.contains(pickerQuery, ignoreCase = true) ||
+                                it.providerSlug.contains(pickerQuery, ignoreCase = true) ||
+                                pinnedProviderLabel(it, providerBySlug)
+                                    .contains(pickerQuery, ignoreCase = true)
                         }
                     }
                 }
+
+            val pinnedSet =
+                remember(pinnedModels) {
+                    pinnedModels.map { "${it.providerSlug}:${it.modelName}" }.toSet()
+                }
+
+            val filteredProvidersWithModels =
+                remember(pickerQuery, providers) {
+                    providers.mapNotNull { provider ->
+                        val matchingModels =
+                            provider.models.orEmpty().filter { model ->
+                                pickerQuery.isBlank() ||
+                                    provider.name.contains(pickerQuery, ignoreCase = true) ||
+                                    provider.slug.contains(pickerQuery, ignoreCase = true) ||
+                                    model.contains(pickerQuery, ignoreCase = true)
+                            }
+                        if (matchingModels.isNotEmpty()) provider to matchingModels else null
+                    }
+                }
+
+            LaunchedEffect(filteredProvidersWithModels) {
+                if (
+                    expandedProviderSlug != null &&
+                    filteredProvidersWithModels.none { (provider, _) -> provider.slug == expandedProviderSlug }
+                ) {
+                    expandedProviderSlug = null
+                }
             }
-        },
-        confirmButton = {},
+
+            SearchBar(
+                query = pickerQuery,
+                onQueryChange = { pickerQuery = it },
+                placeholder = stringResource(R.string.model_picker_search),
+            )
+
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
+                contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                if (showUseDefaultOption && onUseDefault != null && pickerQuery.isBlank()) {
+                    item(key = "use-default-model-row") {
+                        UseDefaultModelRow(enabled = useDefaultEnabled, onClick = onUseDefault)
+                    }
+                }
+
+                // ── Pinned section ──
+                if (filteredPinned.isNotEmpty()) {
+                    item(key = "pinned-header") {
+                        SectionLabel(
+                            text = stringResource(R.string.model_section_pinned),
+                            icon = true,
+                        )
+                    }
+                    itemsIndexed(
+                        filteredPinned,
+                        key = { _, it -> "pinned:${it.providerSlug}:${it.modelName}" },
+                    ) { index, pinned ->
+                        val caps = providerBySlug[pinned.providerSlug]?.capabilities?.get(pinned.modelName)
+                        ModelItemCard(
+                            modelName = pinned.modelName,
+                            isPinned = true,
+                            isCurrent = isCurrentModel(currentModel, pinned.providerSlug, pinned.modelName),
+                            shape = groupShape(index, filteredPinned.size),
+                            onPinToggle =
+                                onPinToggle?.let { toggle -> { toggle(pinned.providerSlug, pinned.modelName) } },
+                            onClick = { onSelect(pinned.providerSlug, pinned.modelName) },
+                            capabilities = caps,
+                            providerLabel = pinnedProviderLabel(pinned, providerBySlug),
+                            daybreakEnabled = daybreakEnabled,
+                            daybreakPending = daybreakPending,
+                            onDaybreakToggle = onDaybreakToggle,
+                        )
+                    }
+                    item(key = "pinned-spacer") { Box(Modifier.padding(top = 8.dp)) }
+                }
+
+                // ── Providers: one rounded group per provider, models inside when expanded ──
+                filteredProvidersWithModels.forEach { (provider, models) ->
+                    val isExpanded = expandedProviderSlug == provider.slug
+                    val hasCurrent = models.any { isCurrentModel(currentModel, provider.slug, it) }
+                    item(key = "header:${provider.slug}") {
+                        ProviderHeader(
+                            provider = provider,
+                            modelCount = models.size,
+                            isExpanded = isExpanded,
+                            hasCurrent = hasCurrent,
+                            animationsEnabled = animationsEnabled,
+                            shape =
+                                if (isExpanded) {
+                                    groupShape(0, models.size + 1)
+                                } else {
+                                    RoundedCornerShape(GroupOuterCorner)
+                                },
+                            onClick = { expandedProviderSlug = if (isExpanded) null else provider.slug },
+                        )
+                    }
+                    if (isExpanded) {
+                        itemsIndexed(
+                            items = models,
+                            key = { _, model -> "${provider.slug}:$model" },
+                        ) { index, model ->
+                            ModelItemCard(
+                                modelName = model,
+                                isPinned = "${provider.slug}:$model" in pinnedSet,
+                                isCurrent = isCurrentModel(currentModel, provider.slug, model),
+                                shape = groupShape(index + 1, models.size + 1),
+                                onPinToggle = onPinToggle?.let { toggle -> { toggle(provider.slug, model) } },
+                                onClick = { onSelect(provider.slug, model) },
+                                capabilities = provider.capabilities?.get(model),
+                                daybreakEnabled = daybreakEnabled,
+                                daybreakPending = daybreakPending,
+                                onDaybreakToggle = onDaybreakToggle,
+                            )
+                        }
+                    }
+                    item(key = "gap:${provider.slug}") { Box(Modifier.padding(top = 6.dp)) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Fork (homie): true when [current] (the session's "provider/model" id, or a bare
+ * model id) names [model] served by [providerSlug]. Model ids may contain '/'
+ * themselves ("openai/gpt-5"), so a bare match is only exact equality.
+ */
+internal fun isCurrentModel(
+    current: String?,
+    providerSlug: String,
+    model: String,
+): Boolean {
+    if (current.isNullOrBlank()) return false
+    return current.equals("$providerSlug/$model", ignoreCase = true) ||
+        current.equals(model, ignoreCase = true)
+}
+
+/** Fork (homie): provider group to open when the picker shows up, the one holding [current]. */
+internal fun currentProviderSlug(
+    current: String?,
+    providers: List<ModelProvider>,
+): String? {
+    if (current.isNullOrBlank()) return null
+    return providers.firstOrNull { p -> p.models.orEmpty().any { current.equals("${p.slug}/$it", true) } }?.slug
+        ?: providers.firstOrNull { p -> p.models.orEmpty().any { current.equals(it, true) } }?.slug
+}
+
+/** Segmented card shape: outer corners round, inner corners tight (settings group style). */
+private fun groupShape(
+    index: Int,
+    count: Int,
+): Shape {
+    val top = if (index == 0) GroupOuterCorner else GroupInnerCorner
+    val bottom = if (index == count - 1) GroupOuterCorner else GroupInnerCorner
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
+
+@Composable
+private fun SectionLabel(
+    text: String,
+    icon: Boolean = false,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 6.dp).semantics { heading() },
+    ) {
+        if (icon) {
+            Icon(
+                imageVector = Icons.Filled.PushPin,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@Composable
+private fun ProviderHeader(
+    provider: ModelProvider,
+    modelCount: Int,
+    isExpanded: Boolean,
+    hasCurrent: Boolean,
+    animationsEnabled: Boolean,
+    shape: Shape,
+    onClick: () -> Unit,
+) {
+    val rotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        animationSpec = if (animationsEnabled) tween(Motion.DURATION_SHORT_MS, easing = Motion.Standard) else snap(),
+        label = "provider-chevron",
     )
+    Surface(
+        modifier = Modifier.fillMaxWidth().clip(shape).clickable(onClick = onClick),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = provider.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (hasCurrent) {
+                        // Dot marks the group that holds the active model while it is collapsed.
+                        Box(
+                            Modifier
+                                .size(8.dp)
+                                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                        )
+                    }
+                }
+                ProviderUsageChip(provider)
+            }
+            Text(
+                text = pluralStringResource(R.plurals.model_provider_count, modelCount, modelCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Icon(
+                imageVector = Icons.Filled.KeyboardArrowDown,
+                contentDescription =
+                    stringResource(
+                        if (isExpanded) {
+                            R.string.content_desc_collapse_provider
+                        } else {
+                            R.string.content_desc_expand_provider
+                        },
+                        provider.name,
+                    ),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp).rotate(rotation),
+            )
+        }
+    }
 }
 
 @Composable
@@ -351,7 +443,9 @@ private fun ModelItemCard(
     isPinned: Boolean,
     onPinToggle: (() -> Unit)?,
     onClick: () -> Unit,
+    shape: Shape,
     modifier: Modifier = Modifier,
+    isCurrent: Boolean = false,
     capabilities: ModelCapabilities? = null,
     // Only set where no provider header gives context (pinned rows, #1697).
     providerLabel: String? = null,
@@ -359,33 +453,38 @@ private fun ModelItemCard(
     daybreakPending: Boolean = false,
     onDaybreakToggle: ((Boolean) -> Unit)? = null,
 ) {
+    val currentLabel = stringResource(R.string.model_picker_current)
+    val container =
+        if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
+    val onContainer =
+        if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    val onContainerVariant =
+        if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(vertical = 2.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border =
-            BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-            ),
+                .heightIn(min = 52.dp)
+                .clip(shape)
+                .clickable(onClick = onClick)
+                .semantics {
+                    selected = isCurrent
+                    if (isCurrent) stateDescription = currentLabel
+                },
+        shape = shape,
+        color = container,
+        contentColor = onContainer,
     ) {
         Row(
-            modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = modelName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
+                    color = onContainer,
                     // No maxLines/ellipsis: a long model name wraps so the full
                     // name stays readable while the pin button keeps its spot.
                 )
@@ -393,7 +492,7 @@ private fun ModelItemCard(
                     Text(
                         text = providerLabel,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = onContainerVariant,
                     )
                 }
                 ModelCapabilitySummary(capabilities)
@@ -405,38 +504,29 @@ private fun ModelItemCard(
                     )
                 }
             }
+            if (isCurrent) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = onContainer,
+                    modifier = Modifier.padding(horizontal = 4.dp).size(20.dp),
+                )
+            }
             if (onPinToggle != null) {
-                HermesTooltip(
-                    label =
-                        stringResource(
-                            if (isPinned) {
-                                R.string.content_desc_unpin_model
-                            } else {
-                                R.string.content_desc_pin_model
-                            },
-                        ),
-                ) {
-                    IconButton(
-                        onClick = onPinToggle,
-                        modifier = Modifier.size(32.dp),
-                    ) {
+                val pinLabel =
+                    stringResource(if (isPinned) R.string.content_desc_unpin_model else R.string.content_desc_pin_model)
+                HermesTooltip(label = pinLabel) {
+                    IconButton(onClick = onPinToggle) {
                         Icon(
                             imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                            contentDescription =
-                                stringResource(
-                                    if (isPinned) {
-                                        R.string.content_desc_unpin_model
-                                    } else {
-                                        R.string.content_desc_pin_model
-                                    },
-                                ),
+                            contentDescription = pinLabel,
                             tint =
-                                if (isPinned) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                when {
+                                    isPinned && isCurrent -> onContainer
+                                    isPinned -> MaterialTheme.colorScheme.primary
+                                    else -> onContainerVariant.copy(alpha = 0.5f)
                                 },
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
@@ -475,7 +565,6 @@ private fun DaybreakToggleRow(
                 text = stringResource(R.string.model_daybreak_label),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = stringResource(R.string.model_daybreak_profile_wide),
@@ -485,13 +574,7 @@ private fun DaybreakToggleRow(
         }
         val daybreakLabel = stringResource(R.string.model_daybreak_label)
         val daybreakState =
-            stringResource(
-                if (enabled) {
-                    R.string.model_daybreak_on
-                } else {
-                    R.string.model_daybreak_off
-                },
-            )
+            stringResource(if (enabled) R.string.model_daybreak_on else R.string.model_daybreak_off)
         Switch(
             checked = enabled,
             onCheckedChange = onToggle,
@@ -510,60 +593,39 @@ private fun UseDefaultModelRow(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val tint =
+        if (enabled) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        }
     Surface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .padding(vertical = 2.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .padding(bottom = 8.dp)
+                .heightIn(min = 52.dp)
+                .clip(RoundedCornerShape(GroupOuterCorner))
                 .clickable(enabled = enabled, onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border =
-            BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-            ),
+        shape = RoundedCornerShape(GroupOuterCorner),
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Row(
-            modifier =
-                Modifier.padding(
-                    start = 12.dp,
-                    end = 12.dp,
-                    top = 8.dp,
-                    bottom = 8.dp,
-                ),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
                 imageVector = Icons.Filled.RestartAlt,
                 contentDescription = null,
-                tint =
-                    if (enabled) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                            .copy(
-                                alpha = 0.38f,
-                            )
-                    },
-                modifier = Modifier.size(18.dp),
+                tint = tint,
+                modifier = Modifier.size(20.dp),
             )
             Text(
                 text = stringResource(R.string.model_picker_use_default),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color =
-                    if (enabled) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                            .copy(
-                                alpha = 0.38f,
-                            )
-                    },
+                color = tint,
             )
         }
     }
