@@ -675,6 +675,22 @@ private fun openBot(
     profile: ProfileInfo,
     openError: String,
 ) {
+    val current = AuthManager.currentDataScope()
+    val activeName = current?.activeProfileId
+    val isDefaultActive =
+        activeName == profile.name ||
+            (profile.is_default == true && activeName == AuthManager.DEFAULT_PROFILE_ID)
+    if (current != null &&
+        current.connectionOwner() == viewModel.uiState.value.connectionOwner &&
+        isDefaultActive &&
+        ProfileLock.allowsActiveProfile(profile.name)
+    ) {
+        // Same bot is already selected: skip the suspend profile switch and open the chat at once.
+        openBotChat(current, profile)
+        // Shared content waits for a bot: tapping one here is the pick, no dialog needed.
+        if (current == AuthManager.currentDataScope()) ShareInbox.addressTo(current)
+        return
+    }
     scope.launch {
         val owner = viewModel.selectBot(profile)
         if (owner == null) {
