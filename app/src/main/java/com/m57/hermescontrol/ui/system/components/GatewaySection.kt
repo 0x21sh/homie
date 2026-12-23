@@ -14,8 +14,6 @@ import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +32,6 @@ import com.m57.hermescontrol.data.model.GatewayMigrationPlan
 import com.m57.hermescontrol.theme.Spacing
 import com.m57.hermescontrol.ui.common.ConfirmDialog
 import com.m57.hermescontrol.ui.common.InfoRow
-import com.m57.hermescontrol.ui.common.SectionHeader
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.system.SystemUiState
@@ -49,15 +46,11 @@ fun LazyListScope.gatewaySection(
 ) {
     state.status?.let { status ->
         item {
-            SectionHeader(title = stringResource(R.string.system_sec_gateway))
+            SystemGroupHeader(title = stringResource(R.string.system_sec_gateway))
         }
         item {
-            Card(
+            SystemCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
             ) {
                 Column(modifier = Modifier.padding(spacing.md)) {
                     // Status badge + version
@@ -212,12 +205,8 @@ private fun GatewayMigrationCard(
             .mapNotNull { it.profile?.takeIf(String::isNotBlank) }
             .ifEmpty { plan.liveServed.orEmpty() }
 
-    Card(
+    SystemCard(
         modifier = Modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(

@@ -10,8 +10,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.Spacing
 import com.m57.hermescontrol.ui.common.InfoRow
-import com.m57.hermescontrol.ui.common.SectionHeader
 import com.m57.hermescontrol.ui.system.SystemUiState
 import com.m57.hermescontrol.util.formatBytes
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
@@ -33,15 +30,11 @@ fun LazyListScope.checkpointsSection(
 ) {
     state.checkpoints?.let { checkpoints ->
         item {
-            SectionHeader(title = stringResource(R.string.system_sec_checkpoints))
+            SystemGroupHeader(title = stringResource(R.string.system_sec_checkpoints))
         }
         item {
-            Card(
+            SystemCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
             ) {
                 Column(modifier = Modifier.padding(spacing.md)) {
                     val sessionsCount = checkpoints.sessions?.size ?: 0
