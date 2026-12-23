@@ -604,6 +604,7 @@ fun ChatInputBar(
                                     locked = isVoiceNoteLocked,
                                     onCancel = onMicHoldCancel,
                                     amplitude = amplitudeProvider,
+                                    onSend = handleMicTap,
                                     modifier = Modifier.matchParentSize(),
                                 )
                             }

@@ -18,6 +18,9 @@ internal object DisplayKind {
     const val MAX_ITERATIONS_REACHED = "max_iterations_reached"
     const val PLUGIN_CARD = "plugin_card"
 
+    /** Fork (homie): app-local "voice chat · MM:SS" entry after a finished live call; never on the wire. */
+    const val VOICE_CALL = "homie_voice_call"
+
     /** Kinds that tag real user or local rows rather than timeline markers. */
     val nonMarkerKinds = setOf(STEER, CLARIFY_RESPONSE, LOCAL_FEEDBACK)
 }

@@ -1,28 +1,39 @@
 package com.m57.hermescontrol.ui.chat.fullbleed
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.MessageRole
 import com.m57.hermescontrol.ui.chat.StreamingState
-import com.m57.hermescontrol.ui.chat.ToolSchemaRegistry
 import com.m57.hermescontrol.ui.chat.components.TypingIndicator
 import com.m57.hermescontrol.ui.chat.isToolRunning
 import com.m57.hermescontrol.ui.chat.isUserTurnBoundary
+import kotlin.math.abs
 
 /** Live status for an agent turn before visible assistant prose is available. */
 internal sealed interface AgentStatus {
@@ -139,30 +150,31 @@ internal fun AgentStatusIndicator(
 
         AgentStatus.Thinking -> {
             StatusText(
-                text = stringResource(R.string.chat_agent_status_thinking),
-                icon = null,
+                text = stringResource(R.string.chat_agent_status_working),
                 modifier = modifier.testTag("agent_status_thinking"),
             )
         }
 
         is AgentStatus.Tool -> {
-            val config = ToolSchemaRegistry.getDisplayConfig(status.name)
             val labelRes = toolStatusLabelRes(status.name)
             StatusText(
                 text = stringResource(labelRes),
-                icon = config.icon,
                 modifier = modifier.testTag("agent_status_tool"),
             )
         }
     }
 }
 
+/**
+ * GrokBot-style quiet work line: three pulsing dots followed by the status text. The pulse phase
+ * is read only inside the draw lambda, so the line redraws without recomposing.
+ */
 @Composable
 private fun StatusText(
     text: String,
-    icon: ImageVector?,
     modifier: Modifier = Modifier,
 ) {
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier =
             modifier
@@ -171,18 +183,42 @@ private fun StatusText(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        WorkingDots(color = tint)
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = tint,
         )
+    }
+}
+
+@Composable
+private fun WorkingDots(color: Color) {
+    val animate = rememberAnimationsEnabled()
+    val phase: State<Float> =
+        if (animate) {
+            rememberInfiniteTransition(label = "working_dots").animateFloat(
+                initialValue = 0f,
+                targetValue = 3f,
+                animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Restart),
+                label = "working_dots_phase",
+            )
+        } else {
+            remember { mutableStateOf(-1f) }
+        }
+    Canvas(modifier = Modifier.size(width = 22.dp, height = 8.dp)) {
+        val r = size.height / 2f
+        val step = (size.width - 2 * r) / 2f
+        val p = phase.value
+        for (i in 0 until 3) {
+            val alpha =
+                if (p < 0f) {
+                    0.7f
+                } else {
+                    val d = abs(p - i - 0.5f).coerceAtMost(1.5f)
+                    1f - 0.6f * (d / 1.5f)
+                }
+            drawCircle(color = color.copy(alpha = alpha), radius = r * 0.8f, center = Offset(r + i * step, r))
+        }
     }
 }

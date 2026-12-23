@@ -51,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -78,6 +77,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.Dialog
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.MessageReaction
+import com.m57.hermescontrol.theme.LongPressScrim
 import com.m57.hermescontrol.theme.Motion
 import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.chat.ChatMessage
@@ -232,7 +232,7 @@ internal fun MessageLongPressOverlay(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = scrimAlpha * progress))
+                        .background(LongPressScrim.copy(alpha = scrimAlpha * progress))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,

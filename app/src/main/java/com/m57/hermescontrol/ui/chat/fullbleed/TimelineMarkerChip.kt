@@ -32,6 +32,7 @@ internal fun timelineMarkerLabelRes(kind: String?): Int? =
         DisplayKind.SKILL_INVOCATION -> R.string.timeline_marker_skill_invocation
         DisplayKind.INTERNAL_NOTIFICATION -> R.string.timeline_marker_internal_notification
         DisplayKind.MAX_ITERATIONS_REACHED -> R.string.timeline_marker_max_iterations
+        DisplayKind.VOICE_CALL -> R.string.voice_call_entry
         else -> null
     }
 
@@ -64,7 +65,9 @@ internal fun TimelineMarkerChip(
 ) {
     val labelRes = timelineMarkerLabelRes(message.displayKind) ?: return
     val text =
-        if (message.displayKind == DisplayKind.MODEL_SWITCH) {
+        if (message.displayKind == DisplayKind.VOICE_CALL) {
+            stringResource(labelRes, message.content)
+        } else if (message.displayKind == DisplayKind.MODEL_SWITCH) {
             val model = markerModelFromContent(message.content)
             if (model != null) {
                 stringResource(R.string.timeline_marker_model_switch_to, model)

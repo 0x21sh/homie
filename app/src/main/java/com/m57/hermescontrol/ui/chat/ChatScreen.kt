@@ -174,6 +174,7 @@ import com.m57.hermescontrol.ui.chat.components.SpeechRequest
 import com.m57.hermescontrol.ui.chat.components.SpeechText
 import com.m57.hermescontrol.ui.chat.components.SubagentInspectionSheet
 import com.m57.hermescontrol.ui.chat.components.TaskProgressChip
+import com.m57.hermescontrol.ui.chat.components.VoiceCallLog
 import com.m57.hermescontrol.ui.chat.components.VoiceLiveFloatingPill
 import com.m57.hermescontrol.ui.chat.components.VoiceLiveSheet
 import com.m57.hermescontrol.ui.chat.components.activeConnectionProfile
@@ -193,6 +194,7 @@ import com.m57.hermescontrol.ui.chat.components.restoreRejectedComposerDraft
 import com.m57.hermescontrol.ui.chat.components.shouldShowLiveCallButton
 import com.m57.hermescontrol.ui.chat.components.shouldShowProgressChip
 import com.m57.hermescontrol.ui.chat.components.tailContentKey
+import com.m57.hermescontrol.ui.chat.components.withVoiceCallEntries
 import com.m57.hermescontrol.ui.chat.fullbleed.FullBleedChatList
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptActions
 import com.m57.hermescontrol.ui.common.ActionProgressDialog
@@ -685,6 +687,17 @@ fun ChatScreen(
         "${dataScope?.inMemoryKey(localKey = activeSessionId ?: "none")}",
     )
     val currentActiveSessionId by rememberUpdatedState(activeSessionId)
+    // Fork (homie): a finished live call leaves a "Sprachchat · MM:SS" chip in the transcript.
+    val lastCallSeconds = remember { longArrayOf(0L) }
+    LaunchedEffect(voiceLiveState.isActive, voiceLiveState.elapsedSeconds) {
+        if (voiceLiveState.isActive) {
+            lastCallSeconds[0] = voiceLiveState.elapsedSeconds
+        } else if (lastCallSeconds[0] > 0L) {
+            VoiceCallLog.record(sessionKey = currentSpeechScopeKey, durationSeconds = lastCallSeconds[0])
+            lastCallSeconds[0] = 0L
+        }
+    }
+    val voiceCallEntries by VoiceCallLog.entries.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel, speechController, lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             viewModel.autoSpeakEvents.collect { event ->
@@ -1431,8 +1444,20 @@ fun ChatScreen(
                     // usage polling, ...) churns during an active chat. That churn is exactly
                     // what made scrolling feel janky in busy chats but not quiet ones.
                     val transcriptForList =
-                        remember(transcriptState, pendingSavePath, speakingMessageId, preparingSpeechId) {
+                        remember(
+                            transcriptState,
+                            pendingSavePath,
+                            speakingMessageId,
+                            preparingSpeechId,
+                            voiceCallEntries,
+                            currentSpeechScopeKey,
+                        ) {
                             transcriptState.copy(
+                                messages =
+                                    withVoiceCallEntries(
+                                        transcriptState.messages,
+                                        voiceCallEntries.filter { it.sessionKey == currentSpeechScopeKey },
+                                    ),
                                 savingAttachmentPath = pendingSavePath ?: transcriptState.savingAttachmentPath,
                                 speakingMessageId = speakingMessageId,
                                 preparingSpeechId = preparingSpeechId,
@@ -1629,17 +1654,34 @@ fun ChatScreen(
                                 .onSizeChanged { topBannersHeight = with(density) { it.height.toDp() } },
                     ) {
                         topBanners()
+                        // GrokBot style: the collapsed live call floats right under the top bar.
+                        if (voiceLiveState.isActive && !voiceLiveState.isExpanded) {
+                            VoiceLiveFloatingPill(
+                                state = voiceLiveState,
+                                onExpand = { viewModel.setLiveCallExpanded(true) },
+                                onToggleMute = viewModel::toggleLiveCallMute,
+                                onHangUp = viewModel::endLiveCall,
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                                avatar = {
+                                    if (headerBot != null) {
+                                        BotAvatar(
+                                            name = headerBot.effectiveTitle,
+                                            avatar =
+                                                headerBot
+                                                    .resolvedBotAvatar(botsState.avatarDataUrls)
+                                                    ?.copy(shape = "circle"),
+                                            mobileIcon = botsState.iconFor(headerBot.name),
+                                            size = 32.dp,
+                                            showPresence = false,
+                                            animateImage = false,
+                                        )
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
 
-                if (voiceLiveState.isActive && !voiceLiveState.isExpanded) {
-                    VoiceLiveFloatingPill(
-                        state = voiceLiveState,
-                        onExpand = { viewModel.setLiveCallExpanded(true) },
-                        onToggleMute = viewModel::toggleLiveCallMute,
-                        onHangUp = viewModel::endLiveCall,
-                    )
-                }
 
                 // Workspace: pickable until the first message, then a read-only badge (#1527).
                 LaunchedEffect(state.isConnected, state.hasConversation) {

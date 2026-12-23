@@ -16,18 +16,20 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -52,6 +54,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -82,6 +86,7 @@ internal fun VoiceNoteRecordingPanel(
     locked: Boolean = false,
     onCancel: () -> Unit = {},
     amplitude: () -> Float = { 0f },
+    onSend: (() -> Unit)? = null,
 ) {
     val palette = composerPalette()
     val density = LocalDensity.current
@@ -137,73 +142,111 @@ internal fun VoiceNoteRecordingPanel(
                 .testTag("voice_note_recording_panel"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier.size(28.dp),
-            contentAlignment = Alignment.Center,
-        ) {
+        if (locked) {
+            // GrokBot layout: ■ stop/discard pill · timer + waveform pill · ↑ send pill.
+            val cancelLabel = stringResource(R.string.chat_voice_cancel)
             Box(
                 modifier =
                     Modifier
-                        .size(12.dp)
-                        .background(MaterialTheme.colorScheme.error.copy(alpha = dotAlpha), CircleShape),
-            )
+                        .size(40.dp)
+                        .background(palette.placeholder.copy(alpha = 0.18f), CircleShape)
+                        .clickable(role = Role.Button, onClickLabel = cancelLabel) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onCancel()
+                        }.semantics { contentDescription = cancelLabel }
+                        .testTag("voice_note_cancel_button"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(12.dp)
+                            .background(palette.text, RoundedCornerShape(2.dp)),
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
         }
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = formatElapsed(elapsedSeconds),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = palette.placeholder,
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        LevelMeter(levels = levels, tint = palette.placeholder)
-        Spacer(modifier = Modifier.weight(1f))
-        BoxWithConstraints(
+        Row(
             modifier =
                 Modifier
-                    .weight(1f),
-            contentAlignment = Alignment.Center,
+                    .weight(1f)
+                    .height(40.dp)
+                    .background(palette.placeholder.copy(alpha = 0.14f), RoundedCornerShape(20.dp))
+                    .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            val containerWidthPx = with(density) { maxWidth.toPx() }
-            if (locked) {
-                Text(
-                    text = stringResource(R.string.chat_voice_cancel).uppercase(),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.text,
+            if (!locked) {
+                Box(
                     modifier =
                         Modifier
-                            .minimumInteractiveComponentSize()
-                            .clickable(role = Role.Button) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onCancel()
-                            }.testTag("voice_note_cancel_button"),
+                            .size(10.dp)
+                            .background(MaterialTheme.colorScheme.error.copy(alpha = dotAlpha), CircleShape),
                 )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(
+                text = formatElapsed(elapsedSeconds),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = palette.text,
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            if (locked) {
+                Spacer(modifier = Modifier.weight(1f))
+                LevelMeter(levels = levels, tint = palette.text)
             } else {
-                // requiredWidth(intrinsic): the hint lays out at its natural
-                // width even when the meter leaves it tight, and the removed
-                // border clip lets the nudge and the cancel drag overflow the
-                // box instead of being cut at its edges — the fade carries it.
-                Row(
-                    modifier =
-                        Modifier
-                            .requiredWidth(IntrinsicSize.Max)
-                            .offset {
-                                val shift = -containerWidthPx * 0.25f * (1f - progress)
-                                val nudge = nudgeDp * density.density * progress
-                                IntOffset((shift + nudge).roundToInt(), 0)
-                            }.alpha(progress),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
+                LevelMeter(levels = levels, tint = palette.placeholder)
+                BoxWithConstraints(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    CancelChevron(tint = palette.placeholder)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = slideToCancelText(palette),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                    )
+                    val containerWidthPx = with(density) { maxWidth.toPx() }
+                    // requiredWidth(intrinsic): the hint lays out at its natural width even
+                    // when the meter leaves it tight; the fade carries any overflow.
+                    Row(
+                        modifier =
+                            Modifier
+                                .requiredWidth(IntrinsicSize.Max)
+                                .offset {
+                                    val shift = -containerWidthPx * 0.25f * (1f - progress)
+                                    val nudge = nudgeDp * density.density * progress
+                                    IntOffset((shift + nudge).roundToInt(), 0)
+                                }.alpha(progress),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        CancelChevron(tint = palette.placeholder)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = slideToCancelText(palette),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
+                    }
                 }
+            }
+        }
+        if (locked && onSend != null) {
+            Spacer(modifier = Modifier.width(8.dp))
+            val sendLabel = stringResource(R.string.chat_voice_send)
+            Box(
+                modifier =
+                    Modifier
+                        .size(width = 52.dp, height = 40.dp)
+                        .background(palette.text, RoundedCornerShape(20.dp))
+                        .clickable(role = Role.Button, onClickLabel = sendLabel) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSend()
+                        }.semantics { contentDescription = sendLabel }
+                        .testTag("voice_note_panel_send"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowUpward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
     }

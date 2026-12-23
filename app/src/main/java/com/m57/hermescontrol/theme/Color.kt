@@ -137,3 +137,6 @@ val HomeLightOnBubbleUser = Color(0xFF0E1D2A)
 val HomeLightSecondary = Color(0xFF4A6367)
 val HomeLightOutline = Color(0xFF6F797B)
 val HomeLightOnAccent = Color(0xFFFFFFFF)
+
+// Long-press overlay dim: always black so the focused message pops in light and dark themes.
+val LongPressScrim = Color.Black

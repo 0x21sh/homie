@@ -8,6 +8,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Badge
@@ -46,8 +47,8 @@ fun BoxScope.ChatScrollToBottomFab(
         exit = fadeOut() + scaleOut(),
         modifier =
             Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = 16.dp),
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 12.dp),
     ) {
         BadgedBox(
             badge = {
@@ -59,13 +60,16 @@ fun BoxScope.ChatScrollToBottomFab(
                 }
             },
         ) {
+            // GrokBot style: a small round button centred just above the composer.
             FloatingActionButton(
                 onClick = onScrollToBottom,
-                modifier = Modifier.size(40.dp),
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.size(36.dp),
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 Icon(
+                    modifier = Modifier.size(20.dp),
                     imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = stringResource(R.string.content_desc_scroll_to_bottom),
                 )

@@ -1,9 +1,17 @@
 package com.m57.hermescontrol.ui.chat.components
 
 import android.content.res.Configuration
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,41 +20,54 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.VoiceLiveMode
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.theme.HomeInboxUnread
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesTooltip
-import com.m57.hermescontrol.voice.live.LiveSpeaker
-import com.m57.hermescontrol.voice.live.VoiceLiveCaption
 import com.m57.hermescontrol.voice.live.VoiceLivePhase
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
+import kotlin.math.PI
+import kotlin.math.sin
 
 /**
- * Compact floating pill mounted above `ChatInputBar` when the user collapses the live call sheet
- * to inspect chat messages, tool outputs, or attachments mid-call.
+ * GrokBot-style live-call pill floating directly below the chat top bar while the call sheet is
+ * collapsed: bot avatar, animated waveform, settings (opens the full call sheet), mute and a red
+ * hang-up button.
+ *
+ * The waveform reads its animation phase only inside the draw lambda, so a running call redraws
+ * one small canvas per frame without recomposing the pill.
  */
 @Composable
 fun VoiceLiveFloatingPill(
@@ -55,91 +76,56 @@ fun VoiceLiveFloatingPill(
     onToggleMute: () -> Unit,
     onHangUp: () -> Unit,
     modifier: Modifier = Modifier,
+    avatar: @Composable () -> Unit = { DefaultCallAvatar() },
 ) {
-    val latestLine =
-        state.activeToolStatus
-            ?: state.liveHearingText.takeIf { it.isNotBlank() }
-            ?: state.captions.lastOrNull()?.text
-            ?: when (state.phase) {
-                VoiceLivePhase.CONNECTING -> stringResource(R.string.voice_live_phase_connecting)
-                VoiceLivePhase.THINKING -> stringResource(R.string.voice_live_phase_thinking)
-                VoiceLivePhase.SPEAKING -> stringResource(R.string.voice_live_phase_speaking)
-                else -> stringResource(R.string.voice_live_phase_listening)
-            }
     val level =
-        if (state.phase == VoiceLivePhase.SPEAKING) {
-            state.assistantLevel
-        } else if (state.isMuted) {
-            0f
-        } else {
-            state.micLevel
+        when {
+            state.phase == VoiceLivePhase.SPEAKING -> state.assistantLevel
+            state.isMuted -> 0f
+            else -> state.micLevel
         }
+    val callLabel = stringResource(R.string.voice_live_pill_label, formatVoiceCallDuration(state.elapsedSeconds))
 
     Surface(
         modifier =
             modifier
-                .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp)
                 .testTag("voice_live_floating_pill"),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        tonalElevation = 4.dp,
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 6.dp,
     ) {
         Row(
             modifier =
                 Modifier
-                    .fillMaxWidth()
                     .clickable(onClick = onExpand)
-                    .padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    .semantics { contentDescription = callLabel }
+                    .padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MiniAudioMeter(
-                level = level,
-                modifier = Modifier.size(width = 24.dp, height = 20.dp),
-            )
+            Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) { avatar() }
             Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = state.engineDisplayName,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (state.elapsedSeconds > 0L) {
-                        Text(
-                            text = formatElapsedCallTime(state.elapsedSeconds),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.72f),
-                        )
-                    }
-                }
-                Text(
-                    text = latestLine,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.88f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
+            VoiceWaveform(
+                level = level,
+                active = state.phase != VoiceLivePhase.CONNECTING,
+                modifier = Modifier.size(width = 72.dp, height = 24.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            HermesIconButton(
+                imageVector = Icons.Outlined.Settings,
+                label = stringResource(R.string.voice_live_pill_settings),
+                onClick = onExpand,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(38.dp).testTag("voice_live_pill_settings"),
+            )
             HermesIconButton(
                 imageVector = if (state.isMuted) Icons.Default.MicOff else Icons.Default.Mic,
                 label = stringResource(if (state.isMuted) R.string.voice_live_unmute else R.string.voice_live_mute),
                 onClick = onToggleMute,
-                tint =
-                    if (state.isMuted) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    },
+                tint = if (state.isMuted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(38.dp).testTag("voice_live_pill_mute"),
             )
-
+            Spacer(Modifier.width(2.dp))
             val hangUpDesc = stringResource(R.string.voice_live_hang_up)
             HermesTooltip(hangUpDesc) {
                 FilledIconButton(
@@ -149,7 +135,7 @@ fun VoiceLiveFloatingPill(
                             containerColor = MaterialTheme.colorScheme.error,
                             contentColor = MaterialTheme.colorScheme.onError,
                         ),
-                    modifier = Modifier.size(36.dp).testTag("voice_live_pill_hangup"),
+                    modifier = Modifier.size(38.dp).testTag("voice_live_pill_hangup"),
                 ) {
                     Icon(
                         imageVector = Icons.Default.CallEnd,
@@ -163,23 +149,51 @@ fun VoiceLiveFloatingPill(
 }
 
 @Composable
-private fun MiniAudioMeter(
+private fun DefaultCallAvatar() {
+    Box(
+        modifier =
+            Modifier
+                .size(32.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+    )
+}
+
+/**
+ * Orange live waveform: a travelling sine envelope scaled by the current audio [level]. With
+ * reduced motion the bars stay at their level-driven height without travelling.
+ */
+@Composable
+internal fun VoiceWaveform(
     level: Float,
     modifier: Modifier = Modifier,
+    active: Boolean = true,
+    color: Color = HomeInboxUnread,
+    bars: Int = 13,
 ) {
-    val barColor = MaterialTheme.colorScheme.primary
-    val weights = listOf(0.45f, 0.85f, 1.0f, 0.75f, 0.4f)
+    val animate = rememberAnimationsEnabled() && active
+    val smoothLevel by animateFloatAsState(level.coerceIn(0f, 1f), tween(120), label = "wave_level")
+    val phase: State<Float> =
+        if (animate) {
+            rememberInfiniteTransition(label = "wave").animateFloat(
+                initialValue = 0f,
+                targetValue = (2 * PI).toFloat(),
+                animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart),
+                label = "wave_phase",
+            )
+        } else {
+            remember { mutableStateOf(0f) }
+        }
     Canvas(modifier = modifier) {
-        val count = weights.size
         val gap = 2.dp.toPx()
-        val barWidth = (size.width - gap * (count - 1)) / count
-        val clamped = level.coerceIn(0.08f, 1f)
-        for (i in 0 until count) {
-            val h = size.height * (0.22f + clamped * weights[i] * 0.78f)
-            val top = (size.height - h) / 2f
+        val barWidth = (size.width - gap * (bars - 1)) / bars
+        val p = phase.value
+        val amp = 0.18f + smoothLevel * 0.82f
+        for (i in 0 until bars) {
+            val wave = if (animate) (sin(p + i * 0.7f) + 1f) / 2f else 0.6f
+            val h = size.height * (0.16f + amp * (0.35f + 0.65f * wave)).coerceAtMost(1f)
             drawRoundRect(
-                color = barColor,
-                topLeft = Offset(x = i * (barWidth + gap), y = top),
+                color = color,
+                topLeft = Offset(x = i * (barWidth + gap), y = (size.height - h) / 2f),
                 size = Size(width = barWidth, height = h),
                 cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f),
             )
@@ -187,15 +201,19 @@ private fun MiniAudioMeter(
     }
 }
 
+/** Call duration as `MM:SS` (hours roll into minutes). */
+internal fun formatVoiceCallDuration(seconds: Long): String {
+    val safe = seconds.coerceAtLeast(0L)
+    return "${(safe / 60).toString().padStart(2, '0')}:${(safe % 60).toString().padStart(2, '0')}"
+}
+
 @Preview(name = "Light", showBackground = true)
 @Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Preview(name = "LargeFont", showBackground = true, fontScale = 1.5f)
 @Preview(name = "Narrow", showBackground = true, widthDp = 320)
-@Preview(name = "RTL", showBackground = true, locale = "ar")
 @Composable
 fun VoiceLiveFloatingPillPreview() {
     HermesControlTheme {
-        Column(modifier = Modifier.padding(8.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
             VoiceLiveFloatingPill(
                 state =
                     VoiceLiveUiState(
@@ -203,14 +221,6 @@ fun VoiceLiveFloatingPillPreview() {
                         engine = VoiceLiveMode.GPT_LIVE,
                         elapsedSeconds = 42L,
                         micLevel = 0.5f,
-                        captions =
-                            listOf(
-                                VoiceLiveCaption(
-                                    id = "c1",
-                                    speaker = LiveSpeaker.ASSISTANT,
-                                    text = "Ready when you are.",
-                                ),
-                            ),
                     ),
                 onExpand = {},
                 onToggleMute = {},

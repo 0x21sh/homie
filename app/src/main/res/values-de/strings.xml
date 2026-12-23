@@ -2568,4 +2568,9 @@
     <string name="chat_menu_library">Bibliothek</string>
     <string name="chat_menu_share_template">Als Vorlage teilen…</string>
     <string name="chat_menu_delete">Löschen</string>
+    <string name="voice_live_pill_label">Sprachchat %1$s</string>
+    <string name="voice_live_pill_settings">Anrufeinstellungen</string>
+    <string name="voice_call_entry">Sprachchat · %1$s</string>
+    <string name="chat_agent_status_working">Prüft die Nachrichten</string>
+    <string name="chat_voice_send">Sprachnachricht senden</string>
 </resources>
