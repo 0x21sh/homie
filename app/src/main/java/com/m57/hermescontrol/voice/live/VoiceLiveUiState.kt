@@ -13,7 +13,7 @@ enum class VoiceLivePhase {
     ERROR,
 }
 
-/** One caption row rendered in the live voice sheet or floating pill. */
+/** One caption row kept internally for the live call; never rendered in the call UI. */
 data class VoiceLiveCaption(
     val id: String,
     val speaker: LiveSpeaker,
@@ -23,8 +23,8 @@ data class VoiceLiveCaption(
 )
 
 /**
- * Immutable UI snapshot of the active Live Voice session, observed by `VoiceLiveSheet`,
- * `VoiceLiveFloatingPill`, and `ChatScreen`.
+ * Immutable UI snapshot of the active Live Voice session. The call sheet and floating pill show
+ * phase, level and tool status only; transcript text is filed into chat when the call ends.
  */
 data class VoiceLiveUiState(
     val phase: VoiceLivePhase = VoiceLivePhase.IDLE,

@@ -39,8 +39,6 @@ import com.m57.hermescontrol.data.model.VoiceLiveMode
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesTooltip
-import com.m57.hermescontrol.voice.live.LiveSpeaker
-import com.m57.hermescontrol.voice.live.VoiceLiveCaption
 import com.m57.hermescontrol.voice.live.VoiceLivePhase
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 
@@ -58,8 +56,6 @@ fun VoiceLiveFloatingPill(
 ) {
     val latestLine =
         state.activeToolStatus
-            ?: state.liveHearingText.takeIf { it.isNotBlank() }
-            ?: state.captions.lastOrNull()?.text
             ?: when (state.phase) {
                 VoiceLivePhase.CONNECTING -> stringResource(R.string.voice_live_phase_connecting)
                 VoiceLivePhase.THINKING -> stringResource(R.string.voice_live_phase_thinking)
@@ -203,14 +199,6 @@ fun VoiceLiveFloatingPillPreview() {
                         engine = VoiceLiveMode.GPT_LIVE,
                         elapsedSeconds = 42L,
                         micLevel = 0.5f,
-                        captions =
-                            listOf(
-                                VoiceLiveCaption(
-                                    id = "c1",
-                                    speaker = LiveSpeaker.ASSISTANT,
-                                    text = "Ready when you are.",
-                                ),
-                            ),
                     ),
                 onExpand = {},
                 onToggleMute = {},
