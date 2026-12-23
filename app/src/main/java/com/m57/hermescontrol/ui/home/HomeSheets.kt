@@ -62,6 +62,7 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.SimpleModeStore
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
+import com.m57.hermescontrol.ui.common.HermesTooltip
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
 private val HomeSheetTileShape = RoundedCornerShape(20.dp)
@@ -216,18 +217,20 @@ private fun HomeAppTileCell(tile: HomeAppTile) {
 @Composable
 private fun HomeSimpleModeEditButton(onDismiss: () -> Unit) {
     val description = stringResource(R.string.home_apps_edit_simple)
-    IconButton(
-        onClick = {
-            onDismiss()
-            NavigationController.navigateTo(SettingsSimpleMode)
-        },
-        modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_edit_simple"),
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Edit,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    HermesTooltip(description) {
+        IconButton(
+            onClick = {
+                onDismiss()
+                NavigationController.navigateTo(SettingsSimpleMode)
+            },
+            modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_edit_simple"),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Edit,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -238,14 +241,16 @@ private fun HomeSimpleModeToggle(simpleModeEnabled: Boolean) {
         stringResource(
             if (simpleModeEnabled) R.string.home_apps_show_advanced else R.string.home_apps_show_simple,
         )
-    IconButton(
-        onClick = { SimpleModeStore.setSimpleModeEnabled(!simpleModeEnabled) },
-        modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_mode_toggle"),
-    ) {
-        Icon(
-            imageVector = if (simpleModeEnabled) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    HermesTooltip(description) {
+        IconButton(
+            onClick = { SimpleModeStore.setSimpleModeEnabled(!simpleModeEnabled) },
+            modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_mode_toggle"),
+        ) {
+            Icon(
+                imageVector = if (simpleModeEnabled) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
