@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -57,9 +58,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -123,12 +126,16 @@ import com.m57.hermescontrol.ui.sessions.components.ProjectGroupHeader
 import com.m57.hermescontrol.ui.sessions.components.RenameSessionDialog
 import com.m57.hermescontrol.ui.sessions.components.SearchResultCard
 import com.m57.hermescontrol.ui.sessions.components.SessionCard
+import com.m57.hermescontrol.ui.sessions.components.SessionListSectionHeader
 import com.m57.hermescontrol.ui.sessions.components.SessionsBulkActionBar
 import com.m57.hermescontrol.ui.sessions.components.SessionsStatsRow
 import com.m57.hermescontrol.ui.sessions.components.automationGroups
+import com.m57.hermescontrol.ui.sessions.components.sessionDayBucketLabel
 import com.m57.hermescontrol.ui.sessions.components.sourceLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import java.time.Instant
+import java.time.ZoneId
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
@@ -204,7 +211,7 @@ internal fun displayedSessions(state: SessionsUiState): List<SessionTreeItem> =
         flattenSessionsWithBranches(state.displaySessions)
     }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SessionsScreen(
     modifier: Modifier = Modifier,
@@ -265,10 +272,10 @@ fun SessionsScreen(
         visibleSessionIds.isNotEmpty() && visibleSessionIds.all { it in state.selectedIds }
     val listPadding =
         PaddingValues(
-            start = 12.dp,
-            top = 8.dp,
-            end = 12.dp,
-            bottom = if (hasSelection) 72.dp else 8.dp,
+            start = spacing.md,
+            top = 4.dp,
+            end = spacing.md,
+            bottom = if (hasSelection) 88.dp else 24.dp,
         )
 
     LaunchedEffect(Unit) {
@@ -967,7 +974,8 @@ fun SessionsScreen(
                                     value = System.currentTimeMillis()
                                 }
                             }
-                            val sessionCard: @Composable (SessionTreeItem) -> Unit = { item ->
+                            // Fork (homie): rows of one section render as one segmented block, like settings.
+                            val sessionCard: @Composable (SessionTreeItem, Int, Int) -> Unit = { item, index, count ->
                                 val session = item.session
                                 val project =
                                     remember(session.cwd, session.git_repo_root, state.projects) {
@@ -991,6 +999,7 @@ fun SessionsScreen(
                                         liveWork = state.liveWork[session.id],
                                         project = project,
                                         nowMillis = nowMillis,
+                                        shape = ListItemDefaults.segmentedShapes(index = index, count = count).shape,
                                         highlightBackground = primaryContainer,
                                         highlightForeground = onPrimaryContainer,
                                         onCardClick = {
@@ -1017,11 +1026,19 @@ fun SessionsScreen(
                                     )
                                 }
                             }
+                            val daySections =
+                                remember(sessionsToDisplay, nowMillis / AGE_TICK_MS) {
+                                    groupSessionsByDay(
+                                        sessionsToDisplay,
+                                        Instant.ofEpochMilli(nowMillis),
+                                        ZoneId.systemDefault(),
+                                    )
+                                }
                             LazyColumn(
                                 state = listState,
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = listPadding,
-                                verticalArrangement = listItemSpacing,
+                                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                             ) {
                                 if (state.section == HistorySection.AUTOMATIONS) {
                                     automationGroups(
@@ -1037,7 +1054,7 @@ fun SessionsScreen(
                                                     expandedAutomationGroups + groupKey
                                                 }
                                         },
-                                        renderSessionCard = sessionCard,
+                                        renderSessionCard = { item -> sessionCard(item, 0, 1) },
                                     )
                                 } else {
                                     if (pinnedItems.isNotEmpty() && !state.isSearchMode) {
@@ -1049,18 +1066,21 @@ fun SessionsScreen(
                                             )
                                         }
                                         if (state.pinnedExpanded) {
-                                            items(pinnedItems, key = { "pin_${it.session.id}" }) { item ->
-                                                sessionCard(item)
+                                            itemsIndexed(pinnedItems, key = {
+                                                _,
+                                                it,
+                                                ->
+                                                "pin_${it.session.id}"
+                                            }) { i, item ->
+                                                sessionCard(item, i, pinnedItems.size)
                                             }
                                         }
-                                        item(key = "history_header") {
-                                            Text(
-                                                text = stringResource(R.string.screen_history),
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.padding(vertical = spacing.xs),
-                                            )
+                                        if (state.groupByProject) {
+                                            item(key = "history_header") {
+                                                SessionListSectionHeader(
+                                                    title = stringResource(R.string.screen_history),
+                                                )
+                                            }
                                         }
                                     }
                                     if (state.groupByProject && !state.isSearchMode) {
@@ -1090,17 +1110,29 @@ fun SessionsScreen(
                                                 )
                                             }
                                             if (expanded) {
-                                                items(
+                                                itemsIndexed(
                                                     group.items,
-                                                    key = { "project_${group.key}_${it.session.id}" },
-                                                ) { item ->
-                                                    sessionCard(item)
+                                                    key = { _, it -> "project_${group.key}_${it.session.id}" },
+                                                ) { i, item ->
+                                                    sessionCard(item, i, group.items.size)
                                                 }
                                             }
                                         }
                                     } else {
-                                        items(sessionsToDisplay, key = { it.session.id }) { item ->
-                                            sessionCard(item)
+                                        // Fork (homie): day sections (Today, Yesterday, ...) in the flat list.
+                                        daySections.forEach { section ->
+                                            item(key = "day_header_${section.runIndex}_${section.bucket}") {
+                                                SessionListSectionHeader(
+                                                    title = sessionDayBucketLabel(section.bucket),
+                                                    modifier =
+                                                        Modifier.testTag(
+                                                            "sessions_day_header_${section.bucket}",
+                                                        ),
+                                                )
+                                            }
+                                            itemsIndexed(section.items, key = { _, it -> it.session.id }) { i, item ->
+                                                sessionCard(item, i, section.items.size)
+                                            }
                                         }
                                     }
                                 }
@@ -1121,17 +1153,12 @@ fun SessionsScreen(
                                                     strokeWidth = 2.dp,
                                                 )
                                             } else {
-                                                Text(
-                                                    text = stringResource(R.string.history_load_more),
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier =
-                                                        Modifier
-                                                            .testTag("load_more_sessions")
-                                                            .clickable(role = Role.Button) {
-                                                                viewModel.loadMore()
-                                                            },
-                                                )
+                                                TextButton(
+                                                    onClick = { viewModel.loadMore() },
+                                                    modifier = Modifier.testTag("load_more_sessions"),
+                                                ) {
+                                                    Text(stringResource(R.string.history_load_more))
+                                                }
                                             }
                                         }
                                     }
