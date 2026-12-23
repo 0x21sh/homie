@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Link
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +23,6 @@ import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.Spacing
 import com.m57.hermescontrol.ui.common.InfoRow
-import com.m57.hermescontrol.ui.common.SectionHeader
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.system.SystemUiState
@@ -38,15 +35,11 @@ fun LazyListScope.portalSection(
 ) {
     state.portal?.let { portal ->
         item {
-            SectionHeader(title = stringResource(R.string.system_sec_portal))
+            SystemGroupHeader(title = stringResource(R.string.system_sec_portal))
         }
         item {
-            Card(
+            SystemCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
             ) {
                 Column(modifier = Modifier.padding(spacing.md)) {
                     // Login status

@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.Spacing
-import com.m57.hermescontrol.ui.common.SectionHeader
 import com.m57.hermescontrol.ui.system.SystemUiState
 import com.m57.hermescontrol.ui.system.SystemViewModel
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
@@ -29,7 +28,7 @@ fun LazyListScope.shellHooksSection(
     val hooks = state.hooks?.hooks ?: emptyList()
 
     item {
-        SectionHeader(
+        SystemGroupHeader(
             title = stringResource(R.string.system_sec_hooks),
             trailing = {
                 FilledTonalButton(onClick = { viewModel.toggleHookModal() }) {
@@ -52,9 +51,13 @@ fun LazyListScope.shellHooksSection(
         }
     }
 
-    items(hooks, key = { "${it.event}:${it.command}" }) { hook ->
-        HookCard(hook = hook, spacing = spacing, onDelete = {
-            viewModel.deleteHook(hook.event ?: "", hook.command ?: "")
-        })
+    itemsIndexed(hooks, key = { _, h -> "${h.event}:${h.command}" }) { index, hook ->
+        HookCard(
+            hook = hook,
+            spacing = spacing,
+            onDelete = { viewModel.deleteHook(hook.event ?: "", hook.command ?: "") },
+            index = index,
+            count = hooks.size,
+        )
     }
 }

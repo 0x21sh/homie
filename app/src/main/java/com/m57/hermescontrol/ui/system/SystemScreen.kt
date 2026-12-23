@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -230,6 +232,7 @@ fun SystemScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SystemOverviewBody(
     resolvedViewModel: SystemViewModel,
@@ -383,12 +386,8 @@ private fun SystemOverviewBody(
         else -> {
             LazyColumn(
                 modifier = modifier.fillMaxWidth(),
-                contentPadding =
-                    PaddingValues(
-                        horizontal = spacing.md,
-                        vertical = spacing.sm,
-                    ),
-                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
                 // Host-health advisory (issue #903): memory/disk pressure
                 state.status?.let { s ->
