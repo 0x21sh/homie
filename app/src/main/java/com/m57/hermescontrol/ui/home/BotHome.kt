@@ -66,7 +66,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
@@ -98,6 +97,7 @@ import com.m57.hermescontrol.ui.common.homeWorkPulse
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
+import com.m57.hermescontrol.ui.profiles.AgentSwitcherMenu
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -256,11 +256,22 @@ fun BotHome(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!lockState.locked) {
-                        center?.let { profile ->
+                        val headerProfile = activeHomeProfile(profilesOnHome, dataScope?.activeProfileId) ?: center
+                        headerProfile?.let { profile ->
                             ProfileStartButton(
                                 profile = profile,
                                 avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
                                 mobileIcon = state.iconFor(profile.name),
+                                profiles = profilesOnHome,
+                                connectionProfileId = dataScope?.connectionProfileId,
+                                onSelect = { name ->
+                                    val target = profilesOnHome.firstOrNull { it.name == name }
+                                    if (target != null) {
+                                        scope.launch {
+                                            if (viewModel.selectBot(target) == null) viewModel.showToast(openError)
+                                        }
+                                    }
+                                },
                             )
                         }
                     }
@@ -547,17 +558,37 @@ fun BotHome(
     DisableDrawerGestures()
 }
 
-/** Top-left home action: the default profile's icon, opening that profile's start page. */
+/**
+ * Fork (homie): the profile shown top left on home is the globally active one
+ * ([AuthManager] data scope); the server's "default" alias maps onto the default profile.
+ */
+internal fun activeHomeProfile(
+    profiles: List<ProfileInfo>,
+    activeProfileId: String?,
+): ProfileInfo? {
+    if (activeProfileId == null) return null
+    return profiles.firstOrNull { it.name == activeProfileId }
+        ?: if (activeProfileId == AuthManager.DEFAULT_PROFILE_ID) {
+            profiles.firstOrNull { it.is_default == true }
+        } else {
+            null
+        }
+}
+
+/** Top-left home action: the active profile's icon, opening a picker of all profiles. */
 @Composable
 private fun ProfileStartButton(
     profile: ProfileInfo,
     avatar: BotAvatarMeta?,
     mobileIcon: BotIcon?,
+    profiles: List<ProfileInfo>,
+    connectionProfileId: String?,
+    onSelect: (String) -> Unit,
 ) {
-    val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val lock by ProfileLock.state.collectAsStateWithLifecycle()
-    val label = stringResource(R.string.home_profile_open)
+    val label = stringResource(R.string.home_profile_choose)
     val haptic = rememberHapticClick()
+    var menuOpen by remember { mutableStateOf(false) }
     HermesTooltip(label) {
         Box(
             modifier =
@@ -565,10 +596,9 @@ private fun ProfileStartButton(
                     .size(48.dp)
                     .clip(CircleShape)
                     .clickable(role = Role.Button, onClickLabel = label) {
-                        val scope = AuthManager.currentDataScope() ?: dataScope ?: return@clickable
                         if (!lock.locked) {
                             haptic()
-                            NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey()))
+                            menuOpen = true
                         }
                     }
                     .semantics { contentDescription = label }
@@ -587,6 +617,14 @@ private fun ProfileStartButton(
                 animateImage = false,
                 packIconSize = 44.dp,
                 backgroundColor = MaterialTheme.colorScheme.background,
+            )
+            AgentSwitcherMenu(
+                expanded = menuOpen,
+                onDismissRequest = { menuOpen = false },
+                profiles = profiles,
+                activeProfileId = profile.name,
+                connectionProfileId = connectionProfileId,
+                onSelect = onSelect,
             )
         }
     }

@@ -266,6 +266,7 @@
     <string name="home_apps_edit_simple">Apps im einfachen Modus bearbeiten</string>
     <string name="home_apps_title">Apps entdecken</string>
     <string name="home_new_message">Neue Nachricht</string>
+    <string name="home_profile_choose">Profil wählen</string>
     <string name="home_profile_open">Profil und Einstellungen öffnen</string>
     <string name="home_profile_connections">Verbindungen</string>
     <string name="home_search_minimum">Gib mindestens zwei Zeichen ein</string>
