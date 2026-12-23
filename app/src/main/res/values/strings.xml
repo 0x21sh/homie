@@ -3204,6 +3204,8 @@
     <string name="home_apps_section_more">More</string>
     <string name="home_apps_show_advanced">Show all apps (Advanced)</string>
     <string name="home_apps_show_simple">Show fewer apps (Simple)</string>
+    <string name="home_apps_all_options">All options</string>
+    <string name="home_apps_all_title">All apps</string>
     <!-- Fork (homie): long-press menu on the home bot list -->
     <string name="home_bot_menu_open">Bot options</string>
     <string name="home_bot_menu_new_session">New session</string>
