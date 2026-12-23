@@ -265,7 +265,7 @@ fun BotHome(
                                 Modifier
                                     .size(48.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
                                     .clickable(role = Role.Button) {
                                         haptic()
                                         showCreate = true
@@ -441,7 +441,7 @@ fun BotHome(
                         Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
                             .clickable(role = Role.Button) {
                                 haptic()
                                 onOpenDrawer()
@@ -506,7 +506,7 @@ fun BotHome(
                             Modifier
                                 .size(48.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
                                 .clickable(role = Role.Button) {
                                     haptic()
                                     if (AuthManager.currentDataScope() == groupScope) {
@@ -555,7 +555,7 @@ private fun CronInboxButton() {
             Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
                 .clickable(role = Role.Button) { NavigationController.navigateTo(CronInboxScreen) }
                 .semantics {
                     val descriptions = listOfNotNull(attentionDescription, unreadDescription)
