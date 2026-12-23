@@ -189,7 +189,13 @@ internal fun AppearanceSection(
             )
         }
 
-        BubbleChatSetting(index = 0, count = 1)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
+            BubbleChatSetting(index = 0, count = 2)
+            CollapseKeyboardSetting(index = 1, count = 2)
+        }
 
         if (connectionProfileId != null && profileName != null && onOpenBotSettings != null) {
             Column(modifier = Modifier.fillMaxWidth()) {
