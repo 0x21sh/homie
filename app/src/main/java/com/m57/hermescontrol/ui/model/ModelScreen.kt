@@ -1,10 +1,7 @@
 package com.m57.hermescontrol.ui.model
 
-import android.content.res.Configuration
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,25 +16,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
@@ -55,8 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -74,7 +58,6 @@ import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesScaffold
-import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SearchBar
 import com.m57.hermescontrol.ui.common.SkeletonListState
@@ -82,14 +65,13 @@ import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.localmodels.LocalModelsBody
 import com.m57.hermescontrol.ui.localmodels.LocalModelsViewModel
 import com.m57.hermescontrol.ui.model.components.MoaConfigDialog
-import com.m57.hermescontrol.ui.model.components.ModelCapabilitySummary
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
-import com.m57.hermescontrol.ui.model.components.ProviderUsageChip
+import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
+import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
+import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedSwitchItem
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
-import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
-import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 enum class ModelTab(
@@ -185,10 +167,14 @@ fun ModelScreen(
                     Column(
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        ShowUnconfiguredProvidersToggle(
+                        SettingsSegmentedSwitchItem(
+                            title = stringResource(R.string.model_show_unconfigured),
+                            subtitle = null,
                             checked = state.showUnconfiguredProviders,
                             onCheckedChange = viewModel::setShowUnconfiguredProviders,
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                            index = 0,
+                            count = 1,
+                            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp),
                         )
                         when {
                             state.isLoading && state.mainModelProvider.isEmpty() && state.providers.isEmpty() &&
@@ -222,45 +208,39 @@ fun ModelScreen(
                             else -> {
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
-                                    contentPadding =
-                                        PaddingValues(
-                                            start = 16.dp,
-                                            end = 16.dp,
-                                            top = 0.dp,
-                                            bottom = 16.dp,
-                                        ),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
                                 ) {
-                                    // ── Model Settings Card ──
-                                    item {
-                                        ModelSettingsSection(
-                                            mainProvider = state.mainModelProvider,
-                                            mainModel = state.mainModelModel,
-                                            auxTasks = state.auxTasks,
-                                            moaEnabled = state.moaConfig != null,
-                                            moaSummary =
-                                                state.moaConfig?.let { mc ->
-                                                    val shortAgg = shortModelName(mc.aggregator.model)
-                                                    "${mc.reference_models.size} ref · ${mc.aggregator.provider}/$shortAgg"
-                                                } ?: "",
-                                            onSetMainModel = { viewModel.openMainModelPicker() },
-                                            onConfigureAux = { viewModel.openAuxDialog() },
-                                            onConfigureMoa = { viewModel.openMoaDialog() },
-                                        )
+                                    item(key = "model_settings") {
+                                        Column {
+                                            ModelSettingsHeader()
+                                            ModelSettingsGroup(
+                                                mainProvider = state.mainModelProvider,
+                                                mainModel = state.mainModelModel,
+                                                auxTasks = state.auxTasks,
+                                                moaEnabled = state.moaConfig != null,
+                                                moaSummary =
+                                                    state.moaConfig?.let { mc ->
+                                                        val shortAgg = shortModelName(mc.aggregator.model)
+                                                        "${mc.reference_models.size} ref · ${mc.aggregator.provider}/$shortAgg"
+                                                    } ?: "",
+                                                onSetMainModel = { viewModel.openMainModelPicker() },
+                                                onConfigureAux = { viewModel.openAuxDialog() },
+                                                onConfigureMoa = { viewModel.openMoaDialog() },
+                                            )
+                                        }
                                     }
 
-                                    // ── Search Bar ──
-                                    item {
+                                    item(key = "model_search") {
                                         SearchBar(
                                             query = query,
                                             onQueryChange = { query = it },
                                             placeholder = stringResource(R.string.model_search_placeholder),
+                                            modifier = Modifier.padding(top = 16.dp),
                                         )
                                     }
 
-                                    // ── Pinned Models ──
                                     if (state.pinnedModels.isNotEmpty()) {
-                                        item {
+                                        item(key = "model_pinned") {
                                             var isPinnedSectionExpanded by rememberSaveable { mutableStateOf(true) }
                                             val filteredPinned =
                                                 remember(query, state.pinnedModels) {
@@ -273,66 +253,56 @@ fun ModelScreen(
                                                         }
                                                     }
                                                 }
-
                                             if (filteredPinned.isNotEmpty()) {
-                                                PinnedSectionCard(
-                                                    pinnedModels = filteredPinned,
-                                                    isExpanded = isPinnedSectionExpanded,
-                                                    activeProfile = state.activeProfile,
-                                                    onToggleExpanded = {
-                                                        isPinnedSectionExpanded =
-                                                            !isPinnedSectionExpanded
-                                                    },
-                                                    onModelClick = {
-                                                        slug,
-                                                        model,
-                                                        ->
-                                                        viewModel.selectModel(slug, model)
-                                                    },
-                                                    onUnpin = { slug, model -> viewModel.unpinModel(slug, model) },
-                                                )
+                                                Column(modifier = Modifier.padding(top = 16.dp).animateContentSize()) {
+                                                    PinnedModelsHeader(
+                                                        isExpanded = isPinnedSectionExpanded,
+                                                        onToggleExpanded = { isPinnedSectionExpanded = !isPinnedSectionExpanded },
+                                                    )
+                                                    PinnedModelsGroup(
+                                                        pinnedModels = filteredPinned,
+                                                        isExpanded = isPinnedSectionExpanded,
+                                                        activeProfile = state.activeProfile,
+                                                        onModelClick = { slug, model -> viewModel.selectModel(slug, model) },
+                                                        onUnpin = { slug, model -> viewModel.unpinModel(slug, model) },
+                                                    )
+                                                }
                                             }
                                         }
                                     }
 
-                                    // ── Provider List ──
+                                    item(key = "model_providers_header") {
+                                        SettingsGroupHeader(
+                                            title = stringResource(R.string.screen_providers),
+                                            modifier = Modifier.padding(top = 16.dp),
+                                        )
+                                    }
                                     if (state.catalogLoading && state.providers.isEmpty()) {
-                                        item {
+                                        item(key = "model_providers_loading") {
                                             Box(
-                                                modifier =
-                                                    Modifier
-                                                        .fillMaxWidth()
-                                                        .padding(vertical = 32.dp),
+                                                modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
                                                 contentAlignment = Alignment.Center,
                                             ) {
                                                 CircularProgressIndicator()
                                             }
                                         }
                                     } else {
-                                        items(filteredProviders, key = { it.slug }) { provider ->
+                                        itemsIndexed(filteredProviders, key = { _, p -> p.slug }) { index, provider ->
                                             val isExpanded = expandedProviderSlug == provider.slug
-                                            val isCurrent = provider.is_current == true
-
-                                            ProviderCard(
+                                            ProviderSegment(
                                                 provider = provider,
+                                                index = index,
+                                                count = filteredProviders.size,
                                                 isExpanded = isExpanded,
-                                                isCurrent = isCurrent,
+                                                isCurrent = provider.is_current == true,
                                                 query = query,
                                                 activeProfile = state.activeProfile,
                                                 pinnedModels = state.pinnedModels,
-                                                onToggleExpand = {
-                                                    expandedProviderSlug =
-                                                        if (isExpanded) null else provider.slug
-                                                },
-                                                onModelClick = { slug, model ->
-                                                    viewModel.selectModel(slug, model)
-                                                },
-                                                onPin = { slug, model ->
-                                                    viewModel.pinModel(slug, model)
-                                                },
-                                                onUnpin = { slug, model ->
-                                                    viewModel.unpinModel(slug, model)
-                                                },
+                                                onToggleExpand = { expandedProviderSlug = if (isExpanded) null else provider.slug },
+                                                onModelClick = { slug, model -> viewModel.selectModel(slug, model) },
+                                                onPin = { slug, model -> viewModel.pinModel(slug, model) },
+                                                onUnpin = { slug, model -> viewModel.unpinModel(slug, model) },
+                                                modifier = Modifier.padding(top = if (index > 0) ListItemDefaults.SegmentedGap else 0.dp),
                                             )
                                         }
                                     }
@@ -416,163 +386,6 @@ fun ModelScreen(
             onSave = { viewModel.saveMoaConfig(it) },
             onDismiss = { viewModel.closeMoaDialog() },
         )
-    }
-}
-
-// ────────────────────────────────────────────────────────────────────
-// Model Settings Panel
-// ────────────────────────────────────────────────────────────────────
-
-@Composable
-private fun ModelSettingsSection(
-    mainProvider: String,
-    mainModel: String,
-    auxTasks: List<*>?,
-    moaEnabled: Boolean,
-    moaSummary: String,
-    onSetMainModel: () -> Unit,
-    onConfigureAux: () -> Unit,
-    onConfigureMoa: () -> Unit,
-) {
-    val auxOverrideCount =
-        auxTasks?.let { tasks ->
-            tasks
-                .filterIsInstance<com.m57.hermescontrol.data.model.AuxiliaryTaskAssignment>()
-                .count { a -> a.provider.isNotBlank() && a.provider != "auto" }
-        } ?: 0
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-            ),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Settings,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp),
-                )
-                Text(
-                    text = stringResource(R.string.model_settings),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = stringResource(R.string.model_new_sessions),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Main model row
-            SettingsRow(
-                icon = {
-                    Icon(
-                        Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-                label = stringResource(R.string.model_main_label),
-                value = if (mainProvider.isNotBlank()) "$mainProvider · $mainModel" else "(unset)",
-                actionLabel = "Change",
-                onAction = onSetMainModel,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Auxiliary tasks row
-            SettingsRow(
-                icon = {
-                    Icon(
-                        Icons.Filled.Build,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-                label = stringResource(R.string.model_aux_tasks_label),
-                value =
-                    if (auxOverrideCount > 0) {
-                        "$auxOverrideCount override · ${AUX_TASKS.size - auxOverrideCount} auto"
-                    } else {
-                        "${AUX_TASKS.size} tasks · all auto"
-                    },
-                actionLabel = "Configure",
-                onAction = onConfigureAux,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            SettingsRow(
-                icon = {
-                    Icon(
-                        Icons.Filled.Psychology,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-                label = stringResource(R.string.model_moa_label),
-                value = if (moaEnabled) moaSummary else "not loaded",
-                actionLabel = "Configure",
-                onAction = onConfigureMoa,
-                actionEnabled = moaEnabled,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SettingsRow(
-    icon: @Composable () -> Unit,
-    label: String,
-    value: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    actionEnabled: Boolean = true,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.weight(1f),
-        ) {
-            icon()
-            Column {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        OutlinedButton(
-            onClick = onAction,
-            enabled = actionEnabled,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-        ) {
-            Text(actionLabel, style = MaterialTheme.typography.labelSmall)
-        }
     }
 }
 
@@ -669,421 +482,10 @@ private fun AuxTasksDialog(
     )
 }
 
-// ────────────────────────────────────────────────────────────────────
-// MOA Config Dialog
-// ────────────────────────────────────────────────────────────────────
-
-// ────────────────────────────────────────────────────────────────────
-// Model Picker Dialog
-// ────────────────────────────────────────────────────────────────────
-
-// ────────────────────────────────────────────────────────────────────
-// Pinned Section Card — extracted from existing screen
-// ────────────────────────────────────────────────────────────────────
-
-@Composable
-private fun PinnedSectionCard(
-    pinnedModels: List<com.m57.hermescontrol.data.model.PinnedModel>,
-    isExpanded: Boolean,
-    activeProfile: com.m57.hermescontrol.data.model.ProfileInfo?,
-    onToggleExpanded: () -> Unit,
-    onModelClick: (String, String) -> Unit,
-    onUnpin: (String, String) -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth().animateContentSize().padding(bottom = 8.dp),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            ),
-        onClick = onToggleExpanded,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.PushPin,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = stringResource(R.string.model_section_pinned),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-
-                HermesTooltip(stringResource(R.string.content_desc_pinned_section_toggle)) {
-                    IconButton(onClick = onToggleExpanded) {
-                        Icon(
-                            imageVector =
-                                if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                            contentDescription = stringResource(R.string.content_desc_pinned_section_toggle),
-                        )
-                    }
-                }
-            }
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column(modifier = Modifier.padding(top = 8.dp)) {
-                    pinnedModels.forEach { pinned ->
-                        val isActive =
-                            activeProfile?.provider == pinned.providerSlug &&
-                                activeProfile.model == pinned.modelName
-
-                        Card(
-                            onClick = { onModelClick(pinned.providerSlug, pinned.modelName) },
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            colors =
-                                CardDefaults.cardColors(
-                                    containerColor =
-                                        if (isActive) {
-                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                                        } else {
-                                            MaterialTheme.colorScheme.surface
-                                        },
-                                ),
-                            border =
-                                BorderStroke(
-                                    width = 1.dp,
-                                    color =
-                                        if (isActive) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
-                                        },
-                                ),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = pinned.modelName,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                                        color =
-                                            if (isActive) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurface
-                                            },
-                                    )
-                                    Text(
-                                        text = pinned.providerSlug,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    if (isActive) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Check,
-                                            contentDescription = stringResource(R.string.content_desc_active_model),
-                                            tint = MaterialTheme.colorScheme.primary,
-                                        )
-                                    }
-                                    HermesTooltip(stringResource(R.string.content_desc_unpin_model)) {
-                                        IconButton(
-                                            onClick = { onUnpin(pinned.providerSlug, pinned.modelName) },
-                                            modifier = Modifier.size(24.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Filled.PushPin,
-                                                contentDescription = stringResource(R.string.content_desc_unpin_model),
-                                                tint = MaterialTheme.colorScheme.primary,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ────────────────────────────────────────────────────────────────────
-// Provider Card — extracted from existing screen
-// ────────────────────────────────────────────────────────────────────
-
-@Composable
-private fun ProviderCard(
-    provider: com.m57.hermescontrol.data.model.ModelProvider,
-    isExpanded: Boolean,
-    isCurrent: Boolean,
-    query: String,
-    activeProfile: com.m57.hermescontrol.data.model.ProfileInfo?,
-    pinnedModels: List<com.m57.hermescontrol.data.model.PinnedModel>,
-    onToggleExpand: () -> Unit,
-    onModelClick: (String, String) -> Unit,
-    onPin: (String, String) -> Unit,
-    onUnpin: (String, String) -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        onClick = onToggleExpand,
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    if (isCurrent) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant
-                    },
-            ),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = provider.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = stringResource(R.string.model_label_slug, provider.slug),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    ProviderUsageChip(provider, modifier = Modifier.padding(top = 4.dp))
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    if (isCurrent) {
-                        Text(
-                            text = stringResource(R.string.model_status_current),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                    Icon(
-                        imageVector =
-                            if (isExpanded) {
-                                Icons.Filled.KeyboardArrowUp
-                            } else {
-                                Icons.Filled.KeyboardArrowDown
-                            },
-                        contentDescription =
-                            stringResource(
-                                if (isExpanded) {
-                                    R.string.content_desc_collapse_provider
-                                } else {
-                                    R.string.content_desc_expand_provider
-                                },
-                                provider.name,
-                            ),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-
-            provider.warning?.let {
-                if (it.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column(modifier = Modifier.padding(top = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.model_label_available),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-
-                    val models = provider.models.orEmpty()
-                    val filteredModels =
-                        if (query.isBlank()) {
-                            models
-                        } else {
-                            models.filter { it.contains(query, ignoreCase = true) }
-                        }
-
-                    if (filteredModels.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.model_no_models),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
-                        filteredModels.forEach { model ->
-                            val isActive =
-                                activeProfile?.provider == provider.slug &&
-                                    activeProfile.model == model
-                            val caps = provider.capabilities?.get(model)
-                            Card(
-                                onClick = { onModelClick(provider.slug, model) },
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                colors =
-                                    CardDefaults.cardColors(
-                                        containerColor =
-                                            if (isActive) {
-                                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                                            } else {
-                                                MaterialTheme.colorScheme.surface
-                                            },
-                                    ),
-                                border =
-                                    BorderStroke(
-                                        width = 1.dp,
-                                        color =
-                                            if (isActive) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
-                                            },
-                                    ),
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Text(
-                                            text = model,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                                            color =
-                                                if (isActive) {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurface
-                                                },
-                                            // Weight + wrap: a long model name grows
-                                            // the row vertically instead of pushing
-                                            // the check/pin buttons off-screen.
-                                        )
-                                        ModelCapabilitySummary(caps)
-                                    }
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        if (isActive) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Check,
-                                                contentDescription = stringResource(R.string.content_desc_active_model),
-                                                tint = MaterialTheme.colorScheme.primary,
-                                            )
-                                        }
-                                        val isPinned =
-                                            pinnedModels.any {
-                                                it.providerSlug == provider.slug && it.modelName == model
-                                            }
-                                        HermesTooltip(
-                                            label =
-                                                if (isPinned) {
-                                                    stringResource(R.string.content_desc_unpin_model)
-                                                } else {
-                                                    "Pin model"
-                                                },
-                                        ) {
-                                            IconButton(
-                                                onClick = {
-                                                    if (isPinned) {
-                                                        onUnpin(provider.slug, model)
-                                                    } else {
-                                                        onPin(provider.slug, model)
-                                                    }
-                                                },
-                                                modifier = Modifier.size(24.dp),
-                                            ) {
-                                                Icon(
-                                                    imageVector =
-                                                        if (isPinned) {
-                                                            Icons.Filled.PushPin
-                                                        } else {
-                                                            Icons.Outlined.PushPin
-                                                        },
-                                                    contentDescription =
-                                                        if (isPinned) {
-                                                            stringResource(R.string.content_desc_unpin_model)
-                                                        } else {
-                                                            "Pin model"
-                                                        },
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 /** Shorten a model name for display. */
 private fun shortModelName(model: String): String {
     val parts = model.split("/")
     return parts.lastOrNull() ?: model
-}
-
-@Composable
-private fun ShowUnconfiguredProvidersToggle(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .toggleable(
-                    value = checked,
-                    role = Role.Switch,
-                    onValueChange = onCheckedChange,
-                ).padding(vertical = 4.dp)
-                .semantics(mergeDescendants = true) {},
-    ) {
-        Text(
-            stringResource(R.string.model_show_unconfigured),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-        )
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1149,12 +551,9 @@ private fun ModelHubPreviewSample(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    ) {
+                    SettingsSegmentedCard(index = 0, count = 1) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(
@@ -1206,25 +605,4 @@ private fun ModelHubCompactLargeFontPreview() {
 @Composable
 private fun ModelHubRtlPreview() {
     ModelHubPreviewSample(ThemePreference.DARK, selectedTab = ModelTab.MODELS)
-}
-
-@Preview(name = "Light", widthDp = 360)
-@Preview(name = "Dark", widthDp = 360, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ShowUnconfiguredProvidersTogglePreview() {
-    HermesControlTheme {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-            ) {
-                ShowUnconfiguredProvidersToggle(checked = false, onCheckedChange = {})
-                ShowUnconfiguredProvidersToggle(checked = true, onCheckedChange = {})
-            }
-        }
-    }
 }
