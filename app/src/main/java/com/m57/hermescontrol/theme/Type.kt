@@ -56,17 +56,17 @@ fun typographyFor(family: FontFamily): Typography =
             TextStyle(
                 fontFamily = family,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 24.sp,
-                lineHeight = 32.sp,
+                fontSize = 28.sp,
+                lineHeight = 36.sp,
                 letterSpacing = 0.sp,
             ),
         headlineSmall =
             TextStyle(
                 fontFamily = family,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 20.sp,
-                lineHeight = 28.sp,
-                letterSpacing = 0.1.sp,
+                fontSize = 24.sp,
+                lineHeight = 32.sp,
+                letterSpacing = 0.sp,
             ),
         // Title — TopAppBar, card headings
         titleLarge =

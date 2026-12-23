@@ -60,6 +60,7 @@ import com.m57.hermescontrol.ui.chat.MarkdownText
 import com.m57.hermescontrol.ui.chat.buildHighlightedString
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 private val PARAGRAPH_BREAK_RE = Regex("""\n\s*\n""")
 
@@ -256,6 +257,7 @@ fun ReasoningCard(
  */
 @Composable
 private fun ReasoningPulsingDot(modifier: Modifier = Modifier) {
+    val animate = rememberAnimationsEnabled()
     val infiniteTransition = rememberInfiniteTransition(label = "reasoning_pulse")
     val pulseSpec: InfiniteRepeatableSpec<Float> =
         remember {
@@ -275,7 +277,7 @@ private fun ReasoningPulsingDot(modifier: Modifier = Modifier) {
             modifier
                 .size(8.dp)
                 .clip(CircleShape)
-                .graphicsLayer { this.alpha = alpha }
+                .graphicsLayer { this.alpha = if (animate) alpha else 1f }
                 .testTag("reasoning_pulsing_dot"),
     ) {
         Surface(

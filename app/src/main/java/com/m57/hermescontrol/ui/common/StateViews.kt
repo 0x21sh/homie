@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 // Unified loading / error / empty / skeleton placeholders so every screen
 // shares the same visual language.
@@ -230,6 +231,8 @@ fun EmptyState(
 private fun shimmerBrush(): Brush {
     val base = MaterialTheme.colorScheme.surfaceVariant
     val highlight = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    // Reduced motion: a flat placeholder instead of a sweeping highlight.
+    if (!rememberAnimationsEnabled()) return Brush.linearGradient(listOf(base, base))
     val transition = rememberInfiniteTransition(label = "shimmer")
     val widthPx =
         with(LocalDensity.current) {

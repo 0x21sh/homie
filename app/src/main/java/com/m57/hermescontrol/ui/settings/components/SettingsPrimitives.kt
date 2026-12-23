@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
+import androidx.compose.ui.semantics.heading
 
 /** Section header label placed above a grouped M3 Expressive settings block. */
 @Composable
@@ -29,7 +30,7 @@ internal fun SettingsGroupHeader(
         text = title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 4.dp, top = 4.dp, bottom = 6.dp),
+        modifier = modifier.padding(start = 4.dp, top = 4.dp, bottom = 8.dp).semantics { heading() },
     )
 }
 

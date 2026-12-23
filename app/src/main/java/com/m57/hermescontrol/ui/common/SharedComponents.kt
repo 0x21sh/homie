@@ -45,6 +45,8 @@ import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 
 // ── SectionHeader — sticky-ish section label for grouped content ────────
 
@@ -68,6 +70,7 @@ fun SectionHeader(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { heading() },
         )
         trailing?.invoke()
     }

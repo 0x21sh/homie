@@ -33,7 +33,13 @@ internal fun usesShellPalette(key: Any): Boolean =
 
         is GroupListKey, is HostedRoomsKey, is GroupChatKey -> true
 
-        else -> false
+        // Phase 3: landing/login and every drawer destination (Konfigurieren, Untersuchen,
+        // Automatisieren). The chat themes itself with its own canvas.
+        LandingScreen, AuthLoginScreen -> true
+
+        ChatScreen -> false
+
+        else -> ScreenRegistry.ALL_SCREENS.any { it.key == key }
     }
 
 /** Wraps [provider] so shell destinations render inside [HomeBotTheme]. */

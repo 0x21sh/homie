@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.chat.components
 
-import android.provider.Settings
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -12,13 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -27,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import kotlin.math.PI
 import kotlin.math.cos
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 private const val LIGHT_STREAK_PERIOD_MILLIS = 1_600
 private const val LIGHT_STREAK_REST_PROGRESS = 0.5f
@@ -41,11 +39,7 @@ internal fun lightStreakProgress(t: Float): Float = 0.5f - 0.5f * cos(2f * PI.to
 @Composable
 fun TypingIndicator(modifier: Modifier = Modifier) {
     val description = stringResource(R.string.chat_agent_status_typing)
-    val context = LocalContext.current
-    val animate =
-        remember(context) {
-            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-        }
+    val animate = rememberAnimationsEnabled()
     val track = MaterialTheme.colorScheme.outlineVariant
     val thumb = MaterialTheme.colorScheme.onSurface
     val time =

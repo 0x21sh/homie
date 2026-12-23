@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 /**
  * Telegram-style recording strip shown in place of the input field while a
@@ -107,8 +108,9 @@ internal fun VoiceNoteRecordingPanel(
         }
     }
     // Telegram blinks the record dot on a 1200 ms cycle.
+    val animate = rememberAnimationsEnabled()
     val blink = rememberInfiniteTransition(label = "voice_dot")
-    val dotAlpha by
+    val dotAlphaAnimated by
         blink.animateFloat(
             initialValue = 1f,
             targetValue = 0.35f,
@@ -117,13 +119,16 @@ internal fun VoiceNoteRecordingPanel(
         )
     // ...and nudges the cancel hint ±6 dp while the gesture is idle (Telegram
     // moves it 3 dp / 250 ms), so the slide affordance announces itself.
-    val nudgeDp by
+    val nudgeDpAnimated by
         blink.animateFloat(
             initialValue = -6f,
             targetValue = 6f,
             animationSpec = infiniteRepeatable(tween(1000, easing = LinearEasing), RepeatMode.Reverse),
             label = "voice_hint_nudge",
         )
+    // Reduced motion: steady dot, hint stays put.
+    val dotAlpha = if (animate) dotAlphaAnimated else 1f
+    val nudgeDp = if (animate) nudgeDpAnimated else 0f
     val progress = slideProgress.value.coerceIn(0f, 1f)
     Row(
         modifier =

@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import kotlinx.coroutines.delay
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 /**
  * Wraps a streaming [FullBleedAgentMessage] with a word-by-word typing reveal
@@ -122,6 +123,7 @@ internal fun StreamingFullBleedWithTypingEffect(
  */
 @Composable
 private fun StreamingCaretBar(modifier: Modifier = Modifier) {
+    val animate = rememberAnimationsEnabled()
     val infiniteTransition = rememberInfiniteTransition(label = "streaming_caret")
     val alpha by infiniteTransition.animateFloat(
         initialValue = 0.25f,
@@ -137,7 +139,7 @@ private fun StreamingCaretBar(modifier: Modifier = Modifier) {
         modifier =
             modifier
                 .size(width = 6.dp, height = 14.dp)
-                .graphicsLayer { this.alpha = alpha }
+                .graphicsLayer { this.alpha = if (animate) alpha else 0.95f }
                 .clip(RoundedCornerShape(2.dp))
                 .background(MaterialTheme.colorScheme.primary)
                 .testTag("streaming_caret"),
