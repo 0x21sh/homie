@@ -35,6 +35,23 @@ fun sharedStatusOf(
     return if (isSessionUnread(row, localReadAt)) SessionLiveStatus.DONE else null
 }
 
+/**
+ * Fork (homie): the backend reports a row with no `last_read_at` watermark as read, so a chat that no
+ * client ever marked read (a new chat, a CLI/oneshot turn, another surface) can never turn unread. Such
+ * a row counts as unread here when its activity postdates [untrackedSince] (when this phone started
+ * tracking read state, so the untracked history stays quiet) and this phone has not read it since.
+ * Only for backends that send read state at all (`unread == false`).
+ */
+internal fun isUntrackedSessionUnread(
+    row: SessionInfo,
+    localReadAt: Double?,
+    untrackedSince: Double?,
+): Boolean {
+    if (untrackedSince == null || row.unread != false || row.last_read_at != null) return false
+    val lastActive = row.last_active?.takeIf { it > 0.0 } ?: row.started_at ?: return false
+    return lastActive > untrackedSince && (localReadAt == null || lastActive > localReadAt)
+}
+
 /** Read state is independent of work state, and an older listing must not undo a local read. */
 internal fun isSessionUnread(
     row: SessionInfo,

@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +21,8 @@ import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
 import com.m57.hermescontrol.data.session.SessionReadMarker
+import com.m57.hermescontrol.data.session.UnreadTrackingBaseline
+import com.m57.hermescontrol.data.session.isUntrackedSessionUnread
 import com.m57.hermescontrol.data.session.sharedStatusOf
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.ChangeEvents
@@ -62,6 +65,8 @@ internal fun rememberHomeBotStatuses(
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connection by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val appContext = LocalContext.current.applicationContext
+    val untrackedSince = remember(appContext) { UnreadTrackingBaseline.since(appContext) }
     var status by remember(dataScope, connection, rosterOwner, profiles) { mutableStateOf(HomeBotStatus()) }
 
     LaunchedEffect(dataScope, connection, rosterOwner, profiles, lifecycle) {
@@ -119,7 +124,7 @@ internal fun rememberHomeBotStatuses(
                                 profile in legacyWorking
                             }
                         val isWorking = socketWorking || hasSharedBotWork(sharedSessions, snapshot)
-                        val isUnread = hasSharedUnread(sharedSessions, readsSnapshot)
+                        val isUnread = hasSharedUnread(sharedSessions, readsSnapshot, untrackedSince = untrackedSince)
                         isWorking to isUnread
                     }
                 if (AuthManager.currentDataScope() == scope &&
@@ -211,13 +216,20 @@ internal fun hasSharedUnread(
     sessions: List<SessionInfo>,
     localReads: Map<String, Double>,
     nowSeconds: Double = System.currentTimeMillis() / 1_000.0,
+    untrackedSince: Double? = null,
 ): Boolean =
     sessions.any { session ->
         session.hidden != true &&
             session.archived != true &&
             session.source != "cron" &&
-            sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
-            SessionLiveStatus.DONE
+            (
+                sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
+                    SessionLiveStatus.DONE ||
+                    (
+                        sharedStatusOf(session, localReadAt = null, nowSeconds = nowSeconds) == null &&
+                            isUntrackedSessionUnread(session, localReads[session.id], untrackedSince)
+                    )
+            )
     }
 
 /**
