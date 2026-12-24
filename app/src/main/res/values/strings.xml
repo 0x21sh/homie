@@ -2932,9 +2932,6 @@
         <item>hit a snag</item>
         <item>failed</item>
     </string-array>
-    <string name="settings_appearance_group_companion">Companion</string>
-    <string name="settings_item_pet">Pet</string>
-    <string name="settings_desc_pet">Petdex companion, size, and gallery</string>
     <string name="pet_settings_title">Pet</string>
     <string name="pet_settings_group_gateway">Gateway</string>
     <string name="pet_settings_group_device">This device</string>

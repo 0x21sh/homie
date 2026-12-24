@@ -34,7 +34,6 @@ import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.ClientCertificatesScreen
 import com.m57.hermescontrol.NavigationController
-import com.m57.hermescontrol.PetScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AppLockSettingsSection
 import com.m57.hermescontrol.data.local.AuthManager
@@ -264,7 +263,6 @@ internal fun SettingsAppearancePage(
                 onCustomThemeChange = AuthManager::setCustomTheme,
                 fontFamily = state.appFontFamily,
                 onFontFamilyChange = viewModel::onAppFontChange,
-                onOpenPet = { NavigationController.navigateTo(PetScreen) },
                 connectionProfileId = dataScope?.connectionProfileId,
                 profileName = dataScope?.activeProfileId,
                 onOpenBotSettings =

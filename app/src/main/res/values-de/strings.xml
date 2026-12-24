@@ -2995,9 +2995,6 @@
         <item>da hakt was</item>
         <item>fehlgeschlagen</item>
     </string-array>
-    <string name="settings_appearance_group_companion">Begleiter</string>
-    <string name="settings_item_pet">Pet</string>
-    <string name="settings_desc_pet">Petdex-Begleiter, Größe und Galerie</string>
     <string name="pet_settings_title">Pet</string>
     <string name="pet_settings_group_gateway">Gateway</string>
     <string name="pet_settings_group_device">Dieses Gerät</string>

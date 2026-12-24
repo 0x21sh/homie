@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -75,7 +74,6 @@ internal fun AppearanceSection(
     onCustomThemeChange: (CustomThemeOptions) -> Unit = {},
     fontFamily: AppFont = AppFont.DEFAULT,
     onFontFamilyChange: (AppFont) -> Unit = {},
-    onOpenPet: () -> Unit = {},
     connectionProfileId: String? = null,
     profileName: String? = null,
     onOpenBotSettings: (() -> Unit)? = null,
@@ -243,41 +241,6 @@ internal fun AppearanceSection(
                     }
                 }
             }
-        }
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_companion))
-            ListItem(
-                onClick = onOpenPet,
-                shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
-                colors = ListItemDefaults.segmentedColors(),
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Filled.Pets,
-                        contentDescription = null,
-                    )
-                },
-                content = {
-                    Text(
-                        text = stringResource(R.string.settings_item_pet),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                },
-                supportingContent = {
-                    Text(
-                        text = stringResource(R.string.settings_desc_pet),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                trailingContent = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                    )
-                },
-                modifier = Modifier.testTag("settings_appearance_pet_row"),
-            )
         }
     }
 }
