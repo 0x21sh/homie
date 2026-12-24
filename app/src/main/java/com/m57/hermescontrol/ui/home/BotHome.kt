@@ -69,6 +69,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.HomeChatPreviewDisplay
+import com.m57.hermescontrol.data.local.homeRowPreviewText
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
@@ -649,7 +651,10 @@ private fun BotRow(
     val longPressHaptic = rememberHapticClick()
     val menuLabel = stringResource(R.string.home_bot_menu_open)
     val recentSession = profile.mostRecentBotSession()
-    val preview = recentSession?.preview?.takeIf { it.isNotBlank() } ?: profile.effectiveDescription
+    // Fork (homie): "Chat-Vorschau auf der Startseite" (Darstellung) switches this line off.
+    val previewEnabled by HomeChatPreviewDisplay.visible
+        .collectAsStateWithLifecycle()
+    val preview = homeRowPreviewText(previewEnabled, recentSession?.preview, profile.effectiveDescription)
     val stamp = formatBotTime(recentSession?.lastActivity ?: 0.0)
     val statusDescription =
         listOfNotNull(
