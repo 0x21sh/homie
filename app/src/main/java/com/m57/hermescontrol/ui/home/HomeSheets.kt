@@ -38,9 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -137,13 +135,7 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     HomeSimpleModeEditButton(onDismiss)
-                    Text(
-                        text = stringResource(R.string.home_apps_title),
-                        modifier = Modifier.weight(1f).semantics { heading() },
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    Spacer(Modifier.weight(1f))
                     HomeSimpleModeToggle(simpleModeEnabled = simpleMode.enabled)
                 }
             }
