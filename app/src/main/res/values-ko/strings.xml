@@ -30,7 +30,7 @@
 
     <!-- Content Descriptions -->
     <string name="content_desc_back">뒤로</string>
-    <string name="content_desc_open_drawer">내비게이션 열기</string>
+    <string name="content_desc_back_to_home">홈으로 돌아가기</string>
     <string name="content_desc_refresh">새로고침</string>
     <string name="common_save">저장</string>
     <string name="common_cancel">취소</string>

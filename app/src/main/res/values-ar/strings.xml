@@ -31,7 +31,7 @@
 <string name="action_progress_failed_exit">فشل (رمز الخروج %1$d)</string>
 <string name="action_delete">حذف</string>
 <string name="content_desc_back">رجوع</string>
-<string name="content_desc_open_drawer">فتح درج التنقل</string>
+<string name="content_desc_back_to_home">العودة إلى الشاشة الرئيسية</string>
 <string name="content_desc_refresh">تحديث</string>
 <string name="common_save">حفظ</string>
 <string name="empty_action_browse_hub">تصفح مركز المهارات (Skill Hub)</string>

@@ -45,7 +45,7 @@
 
     <!-- Content Descriptions -->
     <string name="content_desc_back">Zurück</string>
-    <string name="content_desc_open_drawer">Navigationsmenü öffnen</string>
+    <string name="content_desc_back_to_home">Zurück zur Startseite</string>
     <string name="content_desc_refresh">Aktualisieren</string>
     <string name="common_save">Speichern</string>
 

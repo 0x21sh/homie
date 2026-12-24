@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,7 +55,7 @@ import kotlin.math.roundToInt
 
 /** Sealed interface for navigation icon types — eliminates boolean-flag anti-pattern. */
 sealed interface NavIcon {
-    /** Hamburger menu icon that opens the drawer. */
+    /** Fork (homie): back arrow on top-level pages; leads home, see `menuActionFor`. */
     data class Menu(
         val onOpen: () -> Unit,
     ) : NavIcon
@@ -137,8 +136,7 @@ fun DisableDrawerGestures() {
  *  - Safe-area aware via Scaffold insets
  *  - Drawer-gesture aware via [drawerGesturesEnabled] (issue #619)
  *
- * Screens that still need a Back arrow instead of a Menu icon can set
- * `navigationIcon = NavIcon.Back { … }` instead.
+ * Both [NavIcon] types draw the back arrow: [NavIcon.Menu] leads home, [NavIcon.Back] one step back.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -220,8 +218,8 @@ fun HermesScaffold(
 
                                 is NavIcon.Menu -> {
                                     HermesIconButton(
-                                        imageVector = Icons.Filled.Menu,
-                                        label = stringResource(R.string.content_desc_open_drawer),
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        label = stringResource(R.string.content_desc_back_to_home),
                                         onClick = {
                                             haptic()
                                             icon.onOpen()

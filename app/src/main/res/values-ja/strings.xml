@@ -44,7 +44,7 @@
     <string name="action_delete">削除</string>
     <!-- Content Descriptions -->
     <string name="content_desc_back">戻る</string>
-    <string name="content_desc_open_drawer">メニューを開く</string>
+    <string name="content_desc_back_to_home">ホームに戻る</string>
     <string name="content_desc_refresh">更新</string>
     <string name="common_save">保存</string>
     <!-- Empty-state CTAs (issue #618) -->

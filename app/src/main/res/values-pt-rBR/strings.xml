@@ -40,7 +40,7 @@
     <string name="action_progress_failed_exit">Falhou (código %1$d)</string>
     <string name="action_delete">Excluir</string>
     <string name="content_desc_back">Voltar</string>
-    <string name="content_desc_open_drawer">Abrir menu de navegação</string>
+    <string name="content_desc_back_to_home">Voltar ao início</string>
     <string name="content_desc_refresh">Atualizar</string>
     <string name="common_save">Salvar</string>
     <string name="empty_action_browse_hub">Explorar central de habilidades</string>

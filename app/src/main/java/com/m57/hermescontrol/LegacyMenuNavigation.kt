@@ -3,7 +3,7 @@ package com.m57.hermescontrol
 import androidx.navigation3.runtime.NavKey
 
 /**
- * Fork (homie): the hamburger on legacy pages (Inbox, Models, Kanban, Files, …) leads to the
+ * Fork (homie): the top-bar arrow on legacy pages (Inbox, Models, Kanban, Files, …) leads to the
  * home screen instead of opening the classic navigation drawer. The chat keeps the drawer,
  * which stays reachable from home like before.
  */
