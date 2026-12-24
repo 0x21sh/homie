@@ -151,7 +151,7 @@ fun VoiceLiveSheet(
                             Text(
                                 text = formatElapsedCallTime(state.elapsedSeconds),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
+                                color = voiceIndicatorColor(),
                             )
                         }
                     }
