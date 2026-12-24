@@ -53,9 +53,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -707,7 +711,10 @@ private fun HomeHero(
     }
 }
 
-/** Status line under the hero name. Keeps its height at rest, so the bot list never jumps. */
+/**
+ * Status line under the hero name, for screen readers only: ring and badge already show the state.
+ * The empty line keeps its height, so the bot list never jumps.
+ */
 @Composable
 private fun HomeHeroStatus(
     isWorking: Boolean,
@@ -723,13 +730,16 @@ private fun HomeHeroStatus(
             },
         ).joinToString(" · ")
     Text(
-        text = text,
-        modifier = Modifier.padding(horizontal = 16.dp).testTag("home_hero_status"),
-        color = MaterialTheme.colorScheme.primary,
+        text = "",
+        modifier =
+            Modifier
+                // Outside the padding: a node without any width would be skipped by TalkBack.
+                .clearAndSetSemantics {
+                    testTag = "home_hero_status"
+                    this.text = AnnotatedString(text)
+                }.padding(horizontal = 16.dp),
         style = TonalDefaults.SectionLabel,
-        textAlign = TextAlign.Center,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -808,16 +818,14 @@ private fun BotRow(
                 overflow = TextOverflow.Ellipsis,
             )
             if (isWorking) {
-                Text(
-                    text = stringResource(R.string.home_status_working),
-                    color = scheme.primary,
-                    style = TonalDefaults.SectionLabel,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else if (preview.isNotBlank()) {
+                // The ring shows the work; only screen readers still get the label, in place of the preview.
+                val workingLabel = stringResource(R.string.home_status_working)
+                Spacer(Modifier.semantics { text = AnnotatedString(workingLabel) })
+            }
+            if (preview.isNotBlank()) {
                 Text(
                     text = preview,
+                    modifier = if (isWorking) Modifier.clearAndSetSemantics {} else Modifier,
                     color = if (hasUnread) scheme.onSurface else scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                     fontWeight = if (hasUnread) FontWeight.Bold else FontWeight.Normal,
