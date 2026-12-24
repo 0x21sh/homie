@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
@@ -30,6 +29,7 @@ import com.m57.hermescontrol.data.model.FreeTierNoticeTone
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.StatusBadge
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -64,9 +64,9 @@ fun FreeTierNoticeCard(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp)
                 .testTag(if (compact) "free_tier_tray_notice" else "free_tier_limit_card"),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
+        shape = TonalDefaults.CardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(TonalDefaults.Hairline, accentColor.copy(alpha = 0.45f)),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),

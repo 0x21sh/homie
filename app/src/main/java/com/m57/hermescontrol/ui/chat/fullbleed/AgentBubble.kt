@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.chat.fullbleed
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,11 +15,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.data.local.AgentBubbleStyle
+import com.m57.hermescontrol.ui.common.TonalDefaults
 
 // Fork (homie): optional bubble around agent replies, switched per bot in the bot settings.
 
 internal val AgentMessageBubbleShape =
-    RoundedCornerShape(topStart = 6.dp, topEnd = 22.dp, bottomEnd = 22.dp, bottomStart = 22.dp)
+    RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 6.dp)
 
 /** Wraps the reply body in a bubble when bubble chat is on for the active bot, else passes through. */
 @Composable
@@ -38,7 +40,8 @@ internal fun AgentBubbleContainer(
     }
     Surface(
         shape = AgentMessageBubbleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.padding(end = 32.dp).testTag("agent_bubble"),
     ) {
         Column(

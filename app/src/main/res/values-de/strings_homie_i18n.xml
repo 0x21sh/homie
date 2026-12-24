@@ -29,6 +29,8 @@
     <string name="homie_markdown_footnotes">Fußnoten</string>
     <string name="homie_clarify_answered">Beantwortet: %1$s</string>
     <string name="homie_clarify_select_all">Alles Zutreffende auswählen</string>
+    <string name="homie_clarify_other">Andere Antwort (optional)</string>
+    <string name="homie_clarify_submit_all">Alle senden</string>
     <string name="homie_side_question_title">Nebenfrage</string>
     <string name="homie_side_question_question">Frage</string>
     <string name="homie_side_question_answering">Antwort aus dem Gesprächsstand…</string>

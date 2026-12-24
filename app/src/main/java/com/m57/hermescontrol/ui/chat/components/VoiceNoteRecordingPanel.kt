@@ -150,7 +150,7 @@ internal fun VoiceNoteRecordingPanel(
                 modifier =
                     Modifier
                         .size(40.dp)
-                        .background(palette.placeholder.copy(alpha = 0.18f), CircleShape)
+                        .background(palette.stop, CircleShape)
                         .clickable(role = Role.Button, onClickLabel = cancelLabel) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onCancel()
@@ -172,7 +172,7 @@ internal fun VoiceNoteRecordingPanel(
                 Modifier
                     .weight(1f)
                     .height(40.dp)
-                    .background(palette.placeholder.copy(alpha = 0.14f), RoundedCornerShape(20.dp))
+                    .background(palette.control, CircleShape)
                     .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -234,7 +234,7 @@ internal fun VoiceNoteRecordingPanel(
                 modifier =
                     Modifier
                         .size(width = 52.dp, height = 40.dp)
-                        .background(palette.text, RoundedCornerShape(20.dp))
+                        .background(palette.action, CircleShape)
                         .clickable(role = Role.Button, onClickLabel = sendLabel) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onSend()
@@ -245,7 +245,7 @@ internal fun VoiceNoteRecordingPanel(
                 Icon(
                     imageVector = Icons.Filled.ArrowUpward,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.surface,
+                    tint = palette.onAction,
                     modifier = Modifier.size(20.dp),
                 )
             }

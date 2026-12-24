@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +62,7 @@ import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.chat.tool.ToolView
 import com.m57.hermescontrol.ui.chat.tool.ToolViewBuilder
 import com.m57.hermescontrol.ui.chat.tool.ToolViewCache
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -292,8 +294,9 @@ private fun ToolExpandedCard(
 
     Card(
         modifier = Modifier.testTag("tool_row_expanded"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = TonalDefaults.CardShape,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier =

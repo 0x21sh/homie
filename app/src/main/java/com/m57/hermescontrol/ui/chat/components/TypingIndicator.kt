@@ -1,27 +1,25 @@
 package com.m57.hermescontrol.ui.chat.components
 
-import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -29,74 +27,89 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.rememberAnimationsEnabled
+import com.m57.hermescontrol.ui.chat.fullbleed.AgentMessageBubbleShape
+import com.m57.hermescontrol.ui.common.TonalDefaults
+import kotlin.math.PI
+import kotlin.math.cos
 
-/**
- * Three subtle dots shown while the assistant is waiting to produce visible
- * content. Staggered opacity/scale animation keeps the indicator lightweight
- * without the distracting vertical bounce used by the old chat renderer.
- * With system animations off the dots rest at full opacity and size.
- */
+private const val DOT_COUNT = 3
+private const val WAVE_MS = 1400
+private const val DOT_STAGGER_MS = 180
+
+/** Shown while the assistant has not produced visible content yet. */
 @Composable
 fun TypingIndicator(modifier: Modifier = Modifier) {
     val description = stringResource(R.string.chat_agent_status_typing)
-    val animate = rememberAnimationsEnabled()
-    Row(
-        modifier =
-            modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .semantics { contentDescription = description }
-                .testTag("typing_indicator"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    AgentWorkBubble(
+        text = null,
+        modifier = modifier.semantics { contentDescription = description }.testTag("typing_indicator"),
+    )
+}
+
+/** Compact agent bubble with three calm wave dots and an optional status [text]. */
+@Composable
+internal fun AgentWorkBubble(
+    text: String?,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = AgentMessageBubbleShape,
+        color = scheme.surfaceContainer,
+        border = BorderStroke(TonalDefaults.Hairline, scheme.outlineVariant),
     ) {
-        for (i in 0 until 3) {
-            TypingDot(delayMs = i * 150, animate = animate)
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            WaveDots()
+            if (text != null) {
+                Text(text = text, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            }
         }
     }
 }
 
+/**
+ * Three 6dp dots that swell in opacity and size, 180ms apart, without bouncing. The phase is read
+ * only inside the draw lambda, so a running wave never recomposes. Animations off: dots at rest.
+ */
 @Composable
-private fun TypingDot(delayMs: Int, animate: Boolean) {
-    if (!animate) {
-        DotSurface(Modifier)
-        return
-    }
-    val infiniteTransition = rememberInfiniteTransition(label = "typing_dot_$delayMs")
-    val typingSpec: InfiniteRepeatableSpec<Float> =
-        remember(delayMs) {
-            infiniteRepeatable(
-                animation = tween(700, delayMillis = delayMs, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse,
+private fun WaveDots() {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val phase: State<Float>? =
+        if (rememberAnimationsEnabled()) {
+            rememberInfiniteTransition(label = "agent_wave").animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(WAVE_MS, easing = LinearEasing), RepeatMode.Restart),
+                label = "agent_wave_phase",
+            )
+        } else {
+            null
+        }
+    Canvas(Modifier.size(width = 28.dp, height = 6.dp)) {
+        val radius = size.height / 2f
+        val step = (size.width - size.height) / (DOT_COUNT - 1)
+        for (i in 0 until DOT_COUNT) {
+            val swell = phase?.let { waveSwell(it.value, i) } ?: 1f
+            drawCircle(
+                color = color,
+                radius = radius * (0.7f + 0.3f * swell),
+                center = Offset(radius + i * step, radius),
+                alpha = 0.4f + 0.6f * swell,
             )
         }
-    val offset by infiniteTransition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1f,
-        animationSpec = typingSpec,
-        label = "typing_dot_scale_$delayMs",
-    )
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = typingSpec,
-        label = "typing_dot_alpha_$delayMs",
-    )
-    DotSurface(
-        Modifier.graphicsLayer {
-            this.scaleX = offset
-            this.scaleY = offset
-            this.alpha = alpha
-        },
-    )
+    }
 }
 
-@Composable
-private fun DotSurface(modifier: Modifier) {
-    Box(modifier = modifier.size(8.dp).clip(CircleShape)) {
-        Surface(
-            modifier = Modifier.size(8.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        ) {}
-    }
+/** 0 = resting, 1 = fully swollen; a smooth cosine per dot, delayed by its position. */
+internal fun waveSwell(
+    phase: Float,
+    dot: Int,
+): Float {
+    val shifted = phase - dot * DOT_STAGGER_MS / WAVE_MS.toFloat()
+    return ((1 - cos(2 * PI * shifted)) / 2).toFloat()
 }

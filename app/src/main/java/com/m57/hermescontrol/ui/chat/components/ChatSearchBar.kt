@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -40,7 +40,7 @@ fun CompactSearchInput(
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface
     val errorColor = MaterialTheme.colorScheme.error
-    val outlineColor = if (isError) errorColor else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+    val outlineColor = if (isError) errorColor else MaterialTheme.colorScheme.outlineVariant
 
     // Value-based callback (value/onValueChange) compatibility boundary; keep BasicTextField(String) to preserve caller contract.
     @Suppress("DEPRECATION")
@@ -51,12 +51,12 @@ fun CompactSearchInput(
             modifier
                 .height(40.dp)
                 .background(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = CircleShape,
                 ).border(
                     width = 1.dp,
                     color = outlineColor,
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CircleShape,
                 ).padding(horizontal = 12.dp),
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = textColor),
@@ -77,7 +77,7 @@ fun CompactSearchInput(
                         Text(
                             text = stringResource(R.string.chat_search_placeholder),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     innerTextField()

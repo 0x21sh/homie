@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.FilterChip
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.ui.chat.ClarifyUi
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -70,15 +70,11 @@ fun ClarifyBubble(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 4.dp)
+                .padding(horizontal = 16.dp, vertical = 4.dp)
                 .testTag("clarify_bubble"),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border =
-            BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline,
-            ),
+        shape = TonalDefaults.CardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -93,7 +89,7 @@ fun ClarifyBubble(
                 if (index > 0) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 12.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        color = MaterialTheme.colorScheme.outlineVariant,
                     )
                 }
 
@@ -118,7 +114,7 @@ fun ClarifyBubble(
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = TonalDefaults.SheetRowShape,
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -213,7 +209,7 @@ fun ClarifyBubble(
                                 if (q.choices.isEmpty()) {
                                     stringResource(R.string.message_your_response)
                                 } else {
-                                    "Other (optional)"
+                                    stringResource(R.string.homie_clarify_other)
                                 },
                             )
                         },
@@ -289,7 +285,7 @@ fun ClarifyBubble(
                     },
                     enabled = hasAnyInput,
                 ) {
-                    Text(if (isBatch) "Submit All" else "Send")
+                    Text(stringResource(if (isBatch) R.string.homie_clarify_submit_all else R.string.chat_send))
                 }
                 TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.action_dismiss))

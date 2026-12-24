@@ -35,13 +35,13 @@ import com.m57.hermescontrol.R
 /** Diameter of the floating circle buttons and height of the title pill. */
 val FloatingControlSize: Dp = 48.dp
 
-/** Background of floating controls: lifted off the transcript, slightly see-through. */
 @Composable
 private fun floatingControlBorder(): BorderStroke =
-    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+    BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
 
+/** Background of floating controls: tonal like the cards, separated by the hairline contour. */
 @Composable
-fun floatingControlColor(): Color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.94f)
+fun floatingControlColor(): Color = MaterialTheme.colorScheme.surfaceContainerHigh
 
 /**
  * Floating top bar: a round back button, a title pill and round actions that hover
@@ -120,7 +120,6 @@ fun FloatingCircleButton(
             color = floatingControlColor(),
             contentColor = MaterialTheme.colorScheme.onSurface,
             border = floatingControlBorder(),
-            shadowElevation = 6.dp,
             modifier =
                 modifier
                     .size(FloatingControlSize)
@@ -147,7 +146,6 @@ fun FloatingPill(
         color = floatingControlColor(),
         contentColor = MaterialTheme.colorScheme.onSurface,
         border = floatingControlBorder(),
-        shadowElevation = 6.dp,
         modifier = modifier.heightIn(min = FloatingControlSize),
     ) {
         Box(

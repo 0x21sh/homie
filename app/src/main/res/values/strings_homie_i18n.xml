@@ -29,6 +29,8 @@
     <string name="homie_markdown_footnotes">Footnotes</string>
     <string name="homie_clarify_answered">Answered: %1$s</string>
     <string name="homie_clarify_select_all">Select all that apply</string>
+    <string name="homie_clarify_other">Other (optional)</string>
+    <string name="homie_clarify_submit_all">Submit all</string>
     <string name="homie_side_question_title">Side Question</string>
     <string name="homie_side_question_question">Question</string>
     <string name="homie_side_question_answering">Answering from conversation snapshot…</string>

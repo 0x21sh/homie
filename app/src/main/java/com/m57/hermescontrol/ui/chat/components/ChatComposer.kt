@@ -66,7 +66,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -95,6 +94,7 @@ import com.m57.hermescontrol.ui.chat.canOptimizePhoto
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.COMPOSER_FOCUS_DELAY_MS
 import com.m57.hermescontrol.ui.common.ComposerFocusRequest
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
@@ -282,7 +282,7 @@ fun ChatInputBar(
     val composerCanInterrupt = if (recording) holdCanInterrupt.value else canInterrupt
 
     val scheme = MaterialTheme.colorScheme
-    val palette = if (homeBar && scheme.background.luminance() < 0.5f) homeChatPalette() else composerPalette(scheme)
+    val palette = composerPalette(scheme)
     BackHandler(enabled = showAttachmentTray) { showAttachmentTray = false }
 
     Box {
@@ -298,14 +298,9 @@ fun ChatInputBar(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 8.dp),
-                shape =
-                    if (homeBar) {
-                        RoundedCornerShape(18.dp)
-                    } else {
-                        MaterialTheme.shapes.large
-                    },
+                shape = RoundedCornerShape(24.dp),
                 color = palette.card,
-                border = if (homeBar) null else BorderStroke(width = 1.dp, color = palette.cardBorder),
+                border = BorderStroke(TonalDefaults.Hairline, palette.cardBorder),
             ) {
                 Column(modifier = Modifier.padding(top = 8.dp, bottom = 10.dp)) {
                     if (isReceivingContent) {
@@ -346,11 +341,11 @@ fun ChatInputBar(
                                         .fillMaxWidth()
                                         .padding(horizontal = 12.dp, vertical = 4.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 border =
                                     BorderStroke(
                                         1.dp,
-                                        MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                                        MaterialTheme.colorScheme.outlineVariant,
                                     ),
                             ) {
                                 LazyColumn(
@@ -388,11 +383,11 @@ fun ChatInputBar(
                                     .padding(horizontal = 12.dp, vertical = 4.dp)
                                     .testTag("prompt_history_suggestions"),
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             border =
                                 BorderStroke(
                                     1.dp,
-                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                                    MaterialTheme.colorScheme.outlineVariant,
                                 ),
                         ) {
                             LazyColumn(
@@ -875,8 +870,8 @@ private fun ReplyTargetBar(
                 .padding(horizontal = 12.dp, vertical = 4.dp)
                 .testTag("composer_reply_target_bar"),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
@@ -945,11 +940,11 @@ private fun PromptSuggestionChip(
                 .testTag("composer_prompt_suggestion")
                 .semantics { contentDescription = chipDescription },
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border =
             BorderStroke(
                 1.dp,
-                MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                MaterialTheme.colorScheme.outlineVariant,
             ),
     ) {
         Row(

@@ -50,6 +50,7 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.Popup
+import com.m57.hermescontrol.ui.common.TonalDefaults
 
 /**
  * Compact attachment tray that extends the composer without looking like a
@@ -118,7 +119,7 @@ internal fun AttachmentTray(
                     Modifier
                         .widthIn(max = 280.dp)
                         .testTag("attachment_tray"),
-                shape = MaterialTheme.shapes.large,
+                shape = TonalDefaults.CardShape,
                 color = palette.card,
                 border = BorderStroke(width = 1.dp, color = palette.cardBorder),
             ) {

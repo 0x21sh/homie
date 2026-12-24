@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 
 /** Color picked in the bot profile; the user's own chat bubbles use it as their background. Null = theme default. */
@@ -32,6 +33,11 @@ fun HomeBotTheme(
         )
     }
 }
+
+private const val ERROR_FILL_ALPHA = 0.16f
+
+// 16% would leave the red text at 4.47:1 on white; 12% clears WCAG AA (4.75:1).
+private const val ERROR_FILL_ALPHA_LIGHT = 0.12f
 
 /** Timestamps, chevrons and metadata (design token `onSurfaceSubtle`, not an M3 role). */
 val ColorScheme.onSurfaceSubtle: Color
@@ -60,7 +66,13 @@ fun ColorScheme.homeBot(canvas: Color = HomeCanvas): ColorScheme {
         onPrimary = HomeOnAccent,
         primaryContainer = HomeBubbleUser,
         onPrimaryContainer = HomeOnBubbleUser,
+        secondaryContainer = HomeBubbleUser,
+        onSecondaryContainer = HomeOnBubbleUser,
+        tertiaryContainer = HomeBubble,
+        onTertiaryContainer = HomeInk,
         error = HomeError,
+        errorContainer = HomeError.copy(alpha = ERROR_FILL_ALPHA).compositeOver(HomeField),
+        onErrorContainer = HomeError,
         secondary = HomeSecondary,
         onSecondary = HomeCanvas,
         inverseSurface = HomeInk,
@@ -86,10 +98,16 @@ private fun ColorScheme.homeBotLight(): ColorScheme =
         outline = HomeLightOutline,
         outlineVariant = HomeLightHairline,
         error = HomeLightError,
+        errorContainer = HomeLightError.copy(alpha = ERROR_FILL_ALPHA_LIGHT).compositeOver(HomeLightField),
+        onErrorContainer = HomeLightError,
         primary = HomeLightAccent,
         onPrimary = HomeLightOnAccent,
         primaryContainer = HomeLightBubbleUser,
         onPrimaryContainer = HomeLightOnBubbleUser,
+        secondaryContainer = HomeLightBubbleUser,
+        onSecondaryContainer = HomeLightOnBubbleUser,
+        tertiaryContainer = HomeLightBubble,
+        onTertiaryContainer = HomeLightInk,
         secondary = HomeLightSecondary,
         onSecondary = HomeLightOnAccent,
         inverseSurface = HomeLightInk,

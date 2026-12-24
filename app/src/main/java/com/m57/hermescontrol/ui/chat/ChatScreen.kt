@@ -947,20 +947,21 @@ fun ChatScreen(
                     // The header shows the bot icon and name only, never the chat title or summary.
                     if (headerBot != null && headerBot.name !in botsState.avatarResolved) {
                         // Photo lookup pending: leave the spot empty so no stock icon shows during the transition.
-                        Spacer(modifier = Modifier.size(40.dp))
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.padding(start = 6.dp).size(26.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                     } else if (headerBot != null) {
                         BotAvatar(
                             name = headerBot.effectiveTitle,
                             avatar = headerBot.resolvedBotAvatar(botsState.avatarDataUrls)?.copy(shape = "circle"),
                             mobileIcon = botsState.iconFor(headerBot.name),
-                            size = 40.dp,
+                            size = 26.dp,
+                            modifier = Modifier.padding(start = 6.dp),
                             showPresence = false,
                             animateImage = false,
                             // Like home: no per-bot colour disc, only the icon on the pill colour.
                             backgroundColor = Color.Transparent,
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                     }
                     Box(modifier = Modifier.weight(1f, fill = false)) {
                         val botName = headerBot?.effectiveTitle ?: agentName
@@ -968,7 +969,7 @@ fun ChatScreen(
                             AutoScrollingTitleText(
                                 text = botName,
                                 modifier = Modifier.testTag("chat_bot_settings"),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                                 onClick =
                                     openBotSettings?.let { open ->
                                         {

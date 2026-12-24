@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.theme.ChatReadingTypography
+import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ImageViewerModel
 import com.m57.hermescontrol.ui.chat.InlineAttachment
@@ -215,7 +216,7 @@ internal fun FullBleedAgentMessage(
                         imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
                         contentDescription = stringResource(R.string.content_desc_copy),
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = MaterialTheme.colorScheme.onSurfaceSubtle,
                     )
                 }
                 if (onReply != null && message.content.isNotBlank()) {
@@ -227,7 +228,7 @@ internal fun FullBleedAgentMessage(
                             imageVector = Icons.AutoMirrored.Outlined.Reply,
                             contentDescription = stringResource(R.string.content_desc_reply),
                             modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = MaterialTheme.colorScheme.onSurfaceSubtle,
                         )
                     }
                 }

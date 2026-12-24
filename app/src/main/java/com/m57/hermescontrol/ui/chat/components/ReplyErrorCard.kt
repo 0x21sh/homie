@@ -41,6 +41,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.chat.ReplyFailure
 import com.m57.hermescontrol.ui.chat.sanitizeReplyErrorDetails
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -68,10 +69,10 @@ fun ReplyErrorCard(
     val colors = LocalHermesStatusColors.current
     Surface(
         modifier = Modifier.fillMaxWidth().padding(12.dp).testTag("reply_error_card"),
-        shape = MaterialTheme.shapes.medium,
-        color = colors.errorContainer,
-        contentColor = colors.onErrorContainer,
-        border = BorderStroke(1.dp, colors.error),
+        shape = TonalDefaults.CardShape,
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.error),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

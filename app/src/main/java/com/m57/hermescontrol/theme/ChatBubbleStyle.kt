@@ -16,10 +16,10 @@ internal val LocalChatBubbleStyle = staticCompositionLocalOf { ChatBubbleStyle.S
 
 internal val UserMessageBubbleShape =
     RoundedCornerShape(
-        topStart = 16.dp,
-        topEnd = 16.dp,
-        bottomStart = 16.dp,
-        bottomEnd = 4.dp,
+        topStart = 20.dp,
+        topEnd = 20.dp,
+        bottomStart = 20.dp,
+        bottomEnd = 6.dp,
     )
 
 internal data class UserBubbleColors(
