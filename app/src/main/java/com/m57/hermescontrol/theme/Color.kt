@@ -116,9 +116,6 @@ val HomeHighest = Color(0xFF2E313B)
 val HomeBubbleUser = Color(0xFF1E2D44)
 val HomeOnBubbleUser = Color(0xFFE8F0FE)
 val HomeChip = DarkCanvasLow
-val HomeInboxUnread = Color(0xFFFF9F0A)
-internal val HomeIndicatorBurntOrange = Color(0xFFA44400)
-internal val HomeIndicatorDeepOrange = Color(0xFF431600)
 val HomeField = Color(0xFF1B1C22)
 val HomeHairline = Color(0x12FFFFFF)
 

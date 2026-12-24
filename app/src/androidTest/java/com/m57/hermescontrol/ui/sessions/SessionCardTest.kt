@@ -26,12 +26,8 @@ import androidx.test.filters.MediumTest
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.theme.HermesControlTheme
-import com.m57.hermescontrol.theme.HomeInboxUnread
-import com.m57.hermescontrol.theme.HomeIndicatorBurntOrange
-import com.m57.hermescontrol.theme.HomeIndicatorDeepOrange
 import com.m57.hermescontrol.ui.sessions.components.SessionCard
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -141,8 +137,8 @@ class SessionCardTest {
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val input = layouts.single().layoutInput
         val dotStyle = input.text.spanStyles.single()
-        assertNotEquals(dotStyle.item.color, input.style.color)
-        assertTrue(dotStyle.item.color in setOf(HomeInboxUnread, HomeIndicatorBurntOrange, HomeIndicatorDeepOrange))
+        // Dot and digits share the one accent color.
+        assertEquals(dotStyle.item.color, input.style.color)
         assertEquals(0, dotStyle.start)
         assertEquals(1, dotStyle.end)
         val marker = layouts.single().placeholderRects.singleOrNull()

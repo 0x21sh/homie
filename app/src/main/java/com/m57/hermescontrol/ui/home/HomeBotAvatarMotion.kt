@@ -9,6 +9,7 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,8 +32,10 @@ import kotlin.random.Random
 import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 private const val IDLE_CYCLE_MS = 10_000
-internal val HomeBotRowAvatarSize = 52.dp
-internal val HomeBotRowAvatarSlot = 88.dp
+internal val HomeBotRowAvatarSize = 40.dp
+
+/** Avatar plus the 2dp work ring and its 2dp gap. */
+internal val HomeBotRowAvatarSlot = 48.dp
 
 @Composable
 internal fun rememberHomeBotAvatarMotion(): InfiniteTransition? {
@@ -107,14 +110,17 @@ internal fun HomeBotAvatar(
             name = profile.effectiveTitle,
             // The home list always shows round avatars, whatever shape the bot editor stored.
             avatar = avatar?.copy(shape = "circle"),
-            modifier = if (tilt == null) Modifier else Modifier.graphicsLayer { rotationZ = tilt.value },
+            // Pack icons draw larger than the slot because of their transparent edge.
+            modifier =
+                (if (tilt == null) Modifier else Modifier.graphicsLayer { rotationZ = tilt.value })
+                    .wrapContentSize(unbounded = true),
             // Pack icons have transparent padding. Photos and placeholders fill their entire bounds.
             size = HomeBotRowAvatarSize,
             showPresence = false,
             mobileIcon = mobileIcon,
             eyeClosure = blink?.let { { it.value } },
             animateImage = !isDefaultBot,
-            packIconSize = HomeBotRowAvatarSlot,
+            packIconSize = homePackIconSize(HomeBotRowAvatarSize),
             // The home avatar sits directly on the screen background, never on the profile's bubble colour.
             backgroundColor = MaterialTheme.colorScheme.background,
         )

@@ -1,8 +1,9 @@
 package com.m57.hermescontrol.ui.home
 
 import androidx.compose.animation.core.InfiniteTransition
-import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,11 +48,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -61,7 +60,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,7 +78,8 @@ import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.homeBot
-import com.m57.hermescontrol.theme.homeIndicatorColor
+import com.m57.hermescontrol.theme.onSurfaceSubtle
+import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
@@ -93,8 +95,9 @@ import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.ToastEffect
-import com.m57.hermescontrol.ui.common.UnreadTimestamp
-import com.m57.hermescontrol.ui.common.homeWorkPulse
+import com.m57.hermescontrol.ui.common.TonalCard
+import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
@@ -147,10 +150,9 @@ fun BotHome(
         }
     val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
     val workingBots = botStatuses.working
-    val unreadBots = botStatuses.unread
-    val workPhase = rememberHomeBotWorkPulse(avatarMotion, workingBots.isNotEmpty())
+    val ringAngle = rememberHomeBotRingAngle(avatarMotion, workingBots.isNotEmpty())
     val centerIsWorking = center != null && center.name in workingBots
-    val centerHasUnread = center != null && center.name in unreadBots
+    val centerUnreadChats = center?.let { botStatuses.unreadChats[it.name] } ?: 0
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadBots() }
 
     if (showCreate) {
@@ -296,7 +298,7 @@ fun BotHome(
                                 Modifier
                                     .size(48.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                     .clickable(role = Role.Button) {
                                         haptic()
                                         showCreate = true
@@ -316,7 +318,7 @@ fun BotHome(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 28.dp, bottom = 8.dp),
+                            .padding(top = 12.dp, bottom = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     if (center != null) {
@@ -326,13 +328,22 @@ fun BotHome(
                         val statusDescription =
                             listOfNotNull(
                                 if (centerIsWorking) stringResource(R.string.bots_status_working) else null,
-                                if (centerHasUnread) stringResource(R.string.bots_status_unread) else null,
+                                if (centerUnreadChats > 0) stringResource(R.string.bots_status_unread) else null,
                             ).joinToString(", ").takeIf { it.isNotEmpty() }
-                        Box(contentAlignment = Alignment.Center) {
+                        // Pack artwork is wider than a photo; ring, contour and badge follow what is visible.
+                        val centerUsesPack =
+                            centerImageUrl == null && centerIcon != null && center.name in state.avatarResolved
+                        val heroDiameter =
+                            if (centerUsesPack) homePackArtworkDiameter(HomeHeroPackIconSize) else HomeHeroSize
+                        HomeHero(
+                            diameter = heroDiameter,
+                            isWorking = centerIsWorking,
+                            unreadChats = centerUnreadChats,
+                            ringAngle = ringAngle,
+                        ) {
                             Box(
                                 modifier =
                                     Modifier
-                                        .padding(HomeBotOrbitMargin)
                                         // Round like the avatar, so the tap ripple is not a square.
                                         .clip(CircleShape)
                                         .clickable(role = Role.Button) {
@@ -381,22 +392,15 @@ fun BotHome(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = center.effectiveTitle,
-                            modifier =
-                                Modifier
-                                    .padding(horizontal = 16.dp)
-                                    .homeWorkPulse(centerIsWorking, workPhase),
-                            color =
-                                if (centerIsWorking) {
-                                    homeIndicatorColor(MaterialTheme.colorScheme.surface)
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        HomeHeroStatus(isWorking = centerIsWorking, unreadChats = centerUnreadChats)
                     }
                 }
 
@@ -423,7 +427,7 @@ fun BotHome(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding =
                                 androidx.compose.foundation.layout
-                                    .PaddingValues(bottom = 16.dp),
+                                    .PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                         ) {
                             state.iconRefreshError?.let { error ->
                                 item {
@@ -432,36 +436,24 @@ fun BotHome(
                                     }
                                 }
                             }
-                            items(others, key = { it.name }) { profile ->
-                                BotRow(
-                                    profile = profile,
-                                    avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
-                                    mobileIcon = state.iconFor(profile.name),
-                                    photoPending = profile.name !in state.avatarResolved,
-                                    avatarMotion = avatarMotion,
-                                    isWorking = profile.name in workingBots,
-                                    hasUnread = profile.name in unreadBots,
-                                    workPhase = workPhase,
-                                    onClick = {
-                                        haptic()
-                                        openBot(scope, viewModel, profile, openError)
-                                    },
-                                    menu = { expanded, onDismiss ->
-                                        HomeBotContextMenu(
-                                            expanded = expanded,
-                                            onDismiss = onDismiss,
-                                            isPinned = profile.name in state.pinnedProfiles,
-                                            isHidden = profile.isHidden || profile.name in state.hiddenProfiles,
-                                            onAction = { action ->
-                                                when (action) {
-                                                    HomeBotMenuAction.PIN -> viewModel.togglePinned(profile.name)
-                                                    HomeBotMenuAction.HIDE -> viewModel.toggleHidden(profile.name)
-                                                    else -> openBotTarget(scope, viewModel, profile, openError, action)
-                                                }
-                                            },
-                                        )
-                                    },
-                                )
+                            if (others.isNotEmpty()) {
+                                item(key = "bots") {
+                                    TonalCard(Modifier.testTag("home_bot_list")) {
+                                        others.forEachIndexed { index, profile ->
+                                            key(profile.name) {
+                                                if (index > 0) TonalDivider()
+                                                HomeBotListRow(
+                                                    profile = profile,
+                                                    state = state,
+                                                    viewModel = viewModel,
+                                                    avatarMotion = avatarMotion,
+                                                    statuses = botStatuses,
+                                                    ringAngle = ringAngle,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -472,7 +464,7 @@ fun BotHome(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -500,7 +492,6 @@ fun BotHome(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .shadow(3.dp, CircleShape)
                             .testTag("home_chat_search"),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -533,11 +524,11 @@ fun BotHome(
                     },
                     colors =
                         OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            focusedBorderColor = Color.Transparent,
-                            unfocusedBorderColor = Color.Transparent,
-                            cursorColor = MaterialTheme.colorScheme.onSurface,
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                            cursorColor = MaterialTheme.colorScheme.primary,
                             focusedTextColor = MaterialTheme.colorScheme.onSurface,
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                         ),
@@ -606,9 +597,9 @@ private fun ProfileStartButton(
             Box(
                 modifier =
                     Modifier
-                        .size(36.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -631,6 +622,113 @@ private fun ProfileStartButton(
     }
 }
 
+/** One bot of the home list with its tap target and long-press menu. */
+@Composable
+private fun HomeBotListRow(
+    profile: ProfileInfo,
+    state: BotsUiState,
+    viewModel: BotsViewModel,
+    avatarMotion: InfiniteTransition?,
+    statuses: HomeBotStatus,
+    ringAngle: State<Float>?,
+) {
+    val scope = rememberCoroutineScope()
+    val haptic = rememberHapticClick()
+    val openError = stringResource(R.string.bots_open_profile_failed)
+    BotRow(
+        profile = profile,
+        avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
+        mobileIcon = state.iconFor(profile.name),
+        photoPending = profile.name !in state.avatarResolved,
+        avatarMotion = avatarMotion,
+        isWorking = profile.name in statuses.working,
+        unreadChats = statuses.unreadChats[profile.name] ?: 0,
+        ringAngle = ringAngle,
+        onClick = {
+            haptic()
+            openBot(scope, viewModel, profile, openError)
+        },
+        menu = { expanded, onDismiss ->
+            HomeBotContextMenu(
+                expanded = expanded,
+                onDismiss = onDismiss,
+                isPinned = profile.name in state.pinnedProfiles,
+                isHidden = profile.isHidden || profile.name in state.hiddenProfiles,
+                onAction = { action ->
+                    when (action) {
+                        HomeBotMenuAction.PIN -> viewModel.togglePinned(profile.name)
+                        HomeBotMenuAction.HIDE -> viewModel.toggleHidden(profile.name)
+                        else -> openBotTarget(scope, viewModel, profile, openError, action)
+                    }
+                },
+            )
+        },
+    )
+}
+
+/** The big default bot: contour at rest, work ring around it, unread badge at its upper right edge. */
+@Composable
+private fun HomeHero(
+    diameter: Dp,
+    isWorking: Boolean,
+    unreadChats: Int,
+    ringAngle: State<Float>?,
+    content: @Composable () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Box(contentAlignment = Alignment.Center) {
+        content()
+        Box(
+            modifier =
+                Modifier
+                    .size(diameter + HomeHeroRingMargin * 2)
+                    .homeWorkRing(isWorking, ringAngle, scheme.primary, HomeHeroRingStroke),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(diameter).border(TonalDefaults.Hairline, scheme.outlineVariant, CircleShape))
+            if (unreadChats > 0) {
+                // The circle meets its 45 degree diagonal at 0.3536 of the diameter from the center.
+                Box(
+                    modifier =
+                        Modifier
+                            .offset(x = diameter * 0.3536f, y = -diameter * 0.3536f)
+                            .clip(CircleShape)
+                            .background(scheme.background)
+                            .padding(3.dp),
+                ) {
+                    HomeUnreadBadge(unreadChats, dotSize = 14.dp)
+                }
+            }
+        }
+    }
+}
+
+/** Status line under the hero name. Keeps its height at rest, so the bot list never jumps. */
+@Composable
+private fun HomeHeroStatus(
+    isWorking: Boolean,
+    unreadChats: Int,
+) {
+    val text =
+        listOfNotNull(
+            if (isWorking) stringResource(R.string.home_status_working) else null,
+            if (unreadChats > 0) {
+                pluralStringResource(R.plurals.home_status_unread_chats, unreadChats, unreadChats)
+            } else {
+                null
+            },
+        ).joinToString(" · ")
+    Text(
+        text = text,
+        modifier = Modifier.padding(horizontal = 16.dp).testTag("home_hero_status"),
+        color = MaterialTheme.colorScheme.primary,
+        style = TonalDefaults.SectionLabel,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BotRow(
@@ -640,14 +738,16 @@ private fun BotRow(
     photoPending: Boolean,
     avatarMotion: InfiniteTransition?,
     isWorking: Boolean,
-    hasUnread: Boolean,
-    workPhase: State<Float>?,
+    unreadChats: Int,
+    ringAngle: State<Float>?,
     onClick: () -> Unit,
     menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit = { _, _ -> },
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val longPressHaptic = rememberHapticClick()
     val menuLabel = stringResource(R.string.home_bot_menu_open)
+    val scheme = MaterialTheme.colorScheme
+    val hasUnread = unreadChats > 0
     val recentSession = profile.mostRecentBotSession()
     val preview = recentSession?.preview?.takeIf { it.isNotBlank() } ?: profile.effectiveDescription
     val stamp = formatBotTime(recentSession?.lastActivity ?: 0.0)
@@ -660,12 +760,7 @@ private fun BotRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .layout { measurable, constraints ->
-                    // Icons carry transparent padding, so trim row pitch by ~1/4 of the visible gap.
-                    val placeable = measurable.measure(constraints)
-                    val trim = 12.dp.roundToPx()
-                    layout(placeable.width, placeable.height - trim) { placeable.place(0, -trim / 2) }
-                }.combinedClickable(
+                .combinedClickable(
                     role = Role.Button,
                     onClick = onClick,
                     onLongClickLabel = menuLabel,
@@ -673,15 +768,18 @@ private fun BotRow(
                         longPressHaptic()
                         menuOpen = true
                     },
-                )
-                .semantics { statusDescription?.let { stateDescription = it } }
-                // The avatar slot is 88dp but the visible circle only 52dp, so ~18dp of transparent edge
-                // already pads the left side. Drop the start padding so the visible gaps match the
-                // 16dp on the right (18dp left vs 16dp right: centred, a hair to the left).
-                .padding(start = 0.dp, end = 16.dp, top = 3.5.dp, bottom = 3.5.dp),
+                ).semantics { statusDescription?.let { stateDescription = it } }
+                // The avatar slot carries 4dp for the work ring, so the picture itself starts at 16dp.
+                .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(HomeBotRowAvatarSlot), contentAlignment = Alignment.Center) {
+        Box(
+            modifier =
+                Modifier
+                    .size(HomeBotRowAvatarSlot)
+                    .homeWorkRing(isWorking, ringAngle, scheme.primary, stroke = 2.dp),
+            contentAlignment = Alignment.Center,
+        ) {
             // Photo lookup running: keep the slot empty instead of flashing the pack icon.
             if (!photoPending) {
                 HomeBotAvatar(
@@ -692,40 +790,48 @@ private fun BotRow(
                 )
             }
         }
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .offset(x = (-6).dp)
-                    .padding(end = 12.dp),
-        ) {
+        Column(Modifier.weight(1f).padding(start = 12.dp, end = 12.dp)) {
             menu(menuOpen) { menuOpen = false }
             Text(
                 text = profile.effectiveTitle,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                fontWeight = if (hasUnread) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (preview.isNotBlank()) {
+            if (isWorking) {
+                Text(
+                    text = stringResource(R.string.home_status_working),
+                    color = scheme.primary,
+                    style = TonalDefaults.SectionLabel,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else if (preview.isNotBlank()) {
                 Text(
                     text = preview,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (hasUnread) scheme.onSurface else scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    fontWeight = if (hasUnread) FontWeight.Bold else FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
-        if (stamp.isNotEmpty()) {
-            UnreadTimestamp(
-                timestamp = stamp,
-                unread = hasUnread,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                working = isWorking,
-                workingPulse = workPhase,
-            )
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (stamp.isNotEmpty()) {
+                Text(
+                    text = stamp,
+                    color = if (hasUnread) scheme.primary else scheme.onSurfaceSubtle,
+                    style = TonalDefaults.Meta,
+                    maxLines = 1,
+                )
+            }
+            HomeUnreadBadge(unreadChats)
         }
     }
 }
@@ -784,8 +890,8 @@ private fun ShareHomeBanner(onCancel: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .clip(TonalDefaults.CardShape)
+                .background(MaterialTheme.colorScheme.primaryContainer)
                 .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -793,12 +899,12 @@ private fun ShareHomeBanner(onCancel: () -> Unit) {
             Text(
                 stringResource(R.string.share_choose_bot),
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
                 stringResource(R.string.share_open_as_draft),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }

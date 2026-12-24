@@ -103,6 +103,8 @@ class HomeBotWorkStatusTest {
         assertFalse(hasSharedUnread(listOf(row("b", archived = true)), emptyMap(), nowSeconds = 1_000.0))
         assertFalse(hasSharedUnread(listOf(row("c", source = "cron")), emptyMap(), nowSeconds = 1_000.0))
         assertTrue(hasSharedUnread(listOf(row("c", source = "cron"), row("d")), emptyMap(), nowSeconds = 1_000.0))
+        val rows = listOf(row("a", hidden = true), row("c", source = "cron"), row("d"), row("e"), row("f"))
+        assertEquals(2, countSharedUnread(rows, mapOf("f" to 200.0), nowSeconds = 1_000.0))
     }
 
     @Test
@@ -111,15 +113,16 @@ class HomeBotWorkStatusTest {
             val result =
                 fetchHomeBotStatuses(listOf("alfred", "cody", "licht", "idle")) { profile ->
                     when (profile) {
-                        "alfred" -> true to false
-                        "cody" -> false to true
-                        "licht" -> true to true
-                        else -> false to false
+                        "alfred" -> true to 0
+                        "cody" -> false to 1
+                        "licht" -> true to 3
+                        else -> false to 0
                     }
                 }
 
             assertEquals(setOf("alfred", "licht"), result.working)
             assertEquals(setOf("cody", "licht"), result.unread)
+            assertEquals(mapOf("cody" to 1, "licht" to 3), result.unreadChats)
         }
 
     /**

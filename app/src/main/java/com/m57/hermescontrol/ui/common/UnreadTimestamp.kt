@@ -7,48 +7,27 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
-import com.m57.hermescontrol.theme.homeIndicatorColor
 
 private const val UNREAD_MARKER_ID = "unread_marker"
 private val UnreadMarkerDiameter = 0.5.em
 
-/**
- * Shared work pulse of the home screen: while [working], breathes the alpha with [pulse]
- * (read in the draw phase only). A null [pulse] (reduced motion) leaves the content static.
- */
-internal fun Modifier.homeWorkPulse(
-    working: Boolean,
-    pulse: State<Float>?,
-): Modifier =
-    if (working && pulse != null) {
-        this.graphicsLayer { alpha = pulse.value }
-    } else {
-        this
-    }
-
-/** Keep the timestamp's normal styling; color only the unread marker. A working bot turns the digits orange and pulsing. */
+/** Timestamp of a chat row. Unread: accent dot in front and the digits in `primary`; read: [color]. */
 @Composable
 internal fun UnreadTimestamp(
     timestamp: String,
     unread: Boolean,
     color: Color,
     modifier: Modifier = Modifier,
-    working: Boolean = false,
-    workingPulse: State<Float>? = null,
 ) {
-    val indicatorColor = homeIndicatorColor(MaterialTheme.colorScheme.surface)
-    // Working: orange digits breathing via alpha, read in the draw phase only. The unread dot stays.
-    val textColor = if (working) indicatorColor else color
+    val indicatorColor = MaterialTheme.colorScheme.primary
     Text(
         text =
             buildAnnotatedString {
@@ -75,8 +54,8 @@ internal fun UnreadTimestamp(
             } else {
                 emptyMap()
             },
-        modifier = modifier.homeWorkPulse(working, workingPulse),
-        color = textColor,
+        modifier = modifier,
+        color = if (unread) indicatorColor else color,
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
     )

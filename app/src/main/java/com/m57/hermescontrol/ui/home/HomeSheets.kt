@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.ManageAccounts
@@ -53,10 +52,11 @@ import com.m57.hermescontrol.ScreenRegistry
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.profilelock.ProfileLock
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.viewmode.isTechnicalDestination
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
-private val HomeSheetTileShape = RoundedCornerShape(20.dp)
+private val HomeSheetTileShape = TonalDefaults.CardShape
 
 private data class HomeAppTile(
     val id: Any,
@@ -106,7 +106,6 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),

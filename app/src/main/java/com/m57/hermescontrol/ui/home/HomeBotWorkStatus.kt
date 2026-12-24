@@ -51,8 +51,11 @@ private const val BOT_STATUS_SESSION_LIMIT = 20
 
 internal data class HomeBotStatus(
     val working: Set<String> = emptySet(),
-    val unread: Set<String> = emptySet(),
-)
+    /** Unread chats per profile; profiles without any are absent. */
+    val unreadChats: Map<String, Int> = emptyMap(),
+) {
+    val unread: Set<String> get() = unreadChats.keys
+}
 
 @Composable
 internal fun rememberHomeBotStatuses(
@@ -109,7 +112,7 @@ internal fun rememberHomeBotStatuses(
                 val byName = profiles.associateBy { it.name }
                 val fetched =
                     fetchHomeBotStatuses(profiles.map { it.name }) { profile ->
-                        if (!ProfileLock.allowsActiveProfile(profile)) return@fetchHomeBotStatuses (false to false)
+                        if (!ProfileLock.allowsActiveProfile(profile)) return@fetchHomeBotStatuses (false to 0)
                         val snapshot = if (scopedSocket) quietSnapshot { fetch(profile) } else legacy
                         val sharedSessions = readSharedBotSessions(scope, profile)
                         val socketWorking =
@@ -119,8 +122,7 @@ internal fun rememberHomeBotStatuses(
                                 profile in legacyWorking
                             }
                         val isWorking = socketWorking || hasSharedBotWork(sharedSessions, snapshot)
-                        val isUnread = hasSharedUnread(sharedSessions, readsSnapshot)
-                        isWorking to isUnread
+                        isWorking to countSharedUnread(sharedSessions, readsSnapshot)
                     }
                 if (AuthManager.currentDataScope() == scope &&
                     (!haveSocket || HermesWsClient.connectionGeneration == generation)
@@ -128,7 +130,7 @@ internal fun rememberHomeBotStatuses(
                     status =
                         HomeBotStatus(
                             working = fetched.working.filterTo(mutableSetOf(), ProfileLock::allowsActiveProfile),
-                            unread = fetched.unread.filterTo(mutableSetOf(), ProfileLock::allowsActiveProfile),
+                            unreadChats = fetched.unreadChats.filterKeys(ProfileLock::allowsActiveProfile),
                         )
                 }
             }
@@ -137,26 +139,27 @@ internal fun rememberHomeBotStatuses(
     return status
 }
 
-/** One active turn or unread session is enough to flag its owning profile on Home. */
+/** Resolves each profile to "is working" and its number of unread chats. */
 internal suspend fun fetchHomeBotStatuses(
     profiles: List<String>,
-    resolve: suspend (profile: String) -> Pair<Boolean, Boolean>,
+    resolve: suspend (profile: String) -> Pair<Boolean, Int>,
 ): HomeBotStatus =
     coroutineScope {
         val requests = Semaphore(4)
         val working = mutableSetOf<String>()
-        val unread = mutableSetOf<String>()
+        val unreadChats = mutableMapOf<String, Int>()
         profiles
             .map { profile ->
                 async {
                     requests.withPermit { profile to resolve(profile) }
                 }
             }.awaitAll()
-            .forEach { (profile, flags) ->
-                if (flags.first) working.add(profile)
-                if (flags.second) unread.add(profile)
+            .forEach { (profile, result) ->
+                val (isWorking, unread) = result
+                if (isWorking) working.add(profile)
+                if (unread > 0) unreadChats[profile] = unread
             }
-        HomeBotStatus(working = working, unread = unread)
+        HomeBotStatus(working = working, unreadChats = unreadChats)
     }
 
 /** One live turn is enough to mark its owning profile as working, even in an older chat. */
@@ -219,6 +222,13 @@ internal fun hasSharedUnread(
             sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
             SessionLiveStatus.DONE
     }
+
+/** How many chats of this profile are finished and unread, by the rule of [hasSharedUnread]. */
+internal fun countSharedUnread(
+    sessions: List<SessionInfo>,
+    localReads: Map<String, Double>,
+    nowSeconds: Double = System.currentTimeMillis() / 1_000.0,
+): Int = sessions.count { hasSharedUnread(listOf(it), localReads, nowSeconds) }
 
 /**
  * A gateway may answer a profile-scoped request with the whole process' active sessions. Only a
