@@ -227,11 +227,12 @@ internal fun SettingsSegmentedSwitchItem(
 
 /**
  * Fork (homie): a checked switch row must not tint the whole row. The switch itself shows
- * the state; selected colors mirror the unselected ones so the background stays static.
+ * the state; selected and disabled containers mirror the default so the background stays static.
  */
 internal fun ListItemColors.withStaticSelection(): ListItemColors =
     copy(
         selectedContainerColor = containerColor,
+        disabledContainerColor = containerColor,
         selectedContentColor = contentColor,
         selectedLeadingContentColor = leadingContentColor,
         selectedTrailingContentColor = trailingContentColor,
