@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fork (homie): Darstellungs-Schalter, blendet die Kontextzeile über dem Eingabefeld aus -->
+    <string name="homie_suppress_tool_output">Tool-Ausgaben unterdrücken</string>
+    <string name="homie_suppress_tool_output_desc">Blendet die Kontextzeile über dem Eingabefeld im Chat aus</string>
+</resources>
