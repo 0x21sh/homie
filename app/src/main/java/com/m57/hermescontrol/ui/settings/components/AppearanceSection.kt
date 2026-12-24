@@ -176,10 +176,9 @@ internal fun AppearanceSection(
         }
 
         SettingsTonalBlock {
-            BubbleChatSetting(index = 0, count = 4)
-            CollapseKeyboardSetting(index = 1, count = 4)
-            ContextRowSetting(index = 2, count = 4)
-            HomeChatPreviewSetting(index = 3, count = 4)
+            BubbleChatSetting(index = 0, count = 3)
+            CollapseKeyboardSetting(index = 1, count = 3)
+            HomeChatPreviewSetting(index = 2, count = 3)
         }
     }
 }
@@ -639,7 +638,7 @@ internal fun ChatSection(
         ) {
             SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_details))
             SettingsTonalBlock {
-                SettingsSegmentedCard(index = 0, count = 4) {
+                SettingsSegmentedCard(index = 0, count = 5) {
                     Text(
                         text = stringResource(R.string.settings_item_message_stats),
                         style = MaterialTheme.typography.bodyLarge,
@@ -692,17 +691,19 @@ internal fun ChatSection(
                     checked = showModelProvider,
                     onCheckedChange = onShowModelProviderChange,
                     index = 1,
-                    count = 4,
+                    count = 5,
                     modifier = Modifier.testTag("settings_show_model_provider"),
                 )
+
+                ContextRowSetting(index = 2, count = 5)
 
                 SettingsSegmentedSwitchItem(
                     title = stringResource(R.string.settings_item_group_consecutive_tools),
                     subtitle = stringResource(R.string.settings_desc_group_consecutive_tools),
                     checked = groupConsecutiveTools,
                     onCheckedChange = onGroupConsecutiveToolsChange,
-                    index = 2,
-                    count = 4,
+                    index = 3,
+                    count = 5,
                     modifier = Modifier.testTag("settings_group_consecutive_tools"),
                 )
 
@@ -711,8 +712,8 @@ internal fun ChatSection(
                     subtitle = stringResource(R.string.settings_desc_compact_chat_activity),
                     checked = compactChatActivity,
                     onCheckedChange = onCompactChatActivityChange,
-                    index = 3,
-                    count = 4,
+                    index = 4,
+                    count = 5,
                     modifier = Modifier.testTag("settings_compact_chat_activity"),
                 )
             }

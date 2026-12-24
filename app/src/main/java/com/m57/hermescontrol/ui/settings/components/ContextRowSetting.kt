@@ -9,7 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.ContextRowDisplay
 
-/** Fork (homie): appearance switch that shows or hides the context row above the chat composer. */
+/** Fork (homie): chat settings switch that shows or hides the context row above the chat composer. */
 @Composable
 internal fun ContextRowSetting(
     index: Int,
