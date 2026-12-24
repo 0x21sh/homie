@@ -41,13 +41,26 @@ internal val ProfileInfo.storedIcon: BotIcon?
 internal val ProfileInfo.iconClaim: String?
     get() = (iconMetadata?.get("icon_claim") as? JsonPrimitive)?.contentOrNull
 
+/** Key inside the icon metadata: the user explicitly picked the preset icon, so it beats an uploaded photo. */
+internal const val BOT_ICON_PREFER_KEY = "prefer_icon"
+
+internal val ProfileInfo.prefersIcon: Boolean
+    get() = storedIcon != null && (iconMetadata?.get(BOT_ICON_PREFER_KEY) as? JsonPrimitive)?.contentOrNull == "true"
+
 internal val ProfileInfo.iconRevision: Int
     get() = ui_meta_revisions?.get(BOT_ICON_META_KEY) ?: 0
 
 internal fun ProfileInfo.iconMetadataFor(
     icon: BotIcon,
     claim: String,
+    preferIcon: Boolean = false,
 ): JsonObject =
     JsonObject(
-        iconMetadata.orEmpty() + mapOf("icon_id" to JsonPrimitive(icon.id), "icon_claim" to JsonPrimitive(claim)),
+        iconMetadata.orEmpty() +
+            mapOf("icon_id" to JsonPrimitive(icon.id), "icon_claim" to JsonPrimitive(claim)) +
+            (if (preferIcon) mapOf(BOT_ICON_PREFER_KEY to JsonPrimitive(true)) else emptyMap()),
     )
+
+/** Icon metadata with the preference dropped, so a freshly uploaded photo is shown again. */
+internal fun ProfileInfo.iconMetadataWithoutPreference(): JsonObject? =
+    iconMetadata?.takeIf { BOT_ICON_PREFER_KEY in it }?.let { JsonObject(it - BOT_ICON_PREFER_KEY) }

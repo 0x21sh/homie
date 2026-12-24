@@ -117,8 +117,9 @@ internal class BotIconGateway(
     suspend fun write(
         profile: ProfileInfo,
         icon: BotIcon,
+        preferIcon: Boolean = false,
     ): ProfileInfo? {
-        val metadata = profile.iconMetadataFor(icon, profile.iconClaim ?: UUID.randomUUID().toString())
+        val metadata = profile.iconMetadataFor(icon, profile.iconClaim ?: UUID.randomUUID().toString(), preferIcon)
         return try {
             val result =
                 call(
