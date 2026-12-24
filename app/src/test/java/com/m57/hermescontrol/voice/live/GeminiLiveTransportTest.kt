@@ -30,6 +30,7 @@ import okio.ByteString
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -226,7 +227,10 @@ class GeminiLiveTransportTest {
             val askReceipt = json.parseToJsonElement(requireNotNull(serverFrames.poll(3, TimeUnit.SECONDS))).jsonObject
             val askResp = askReceipt["toolResponse"]!!.jsonObject["functionResponses"]!!.jsonArray[0].jsonObject
             assertEquals("c1", askResp["id"]!!.jsonPrimitive.content)
-            assertEquals("SILENT", askResp["response"]!!.jsonObject["scheduling"]!!.jsonPrimitive.content)
+            // `scheduling` is a top-level FunctionResponse field; nested in `response` Gemini ignores it.
+            assertEquals("SILENT", askResp["scheduling"]!!.jsonPrimitive.content)
+            assertEquals("working", askResp["response"]!!.jsonObject["status"]!!.jsonPrimitive.content)
+            assertNull(askResp["response"]!!.jsonObject["scheduling"])
             waitUntil { handlers.delegations.size == 1 }
             assertEquals(VoiceLiveDelegationAction.ASK, handlers.delegations[0].options?.action)
             assertEquals("check Rome", handlers.delegations[0].options?.request)
@@ -234,7 +238,9 @@ class GeminiLiveTransportTest {
             sock.send(
                 """{"toolCall":{"functionCalls":[{"id":"c2","name":"steer_hermes","args":{"message":"make it Naples"}}]}}""",
             )
-            requireNotNull(serverFrames.poll(3, TimeUnit.SECONDS))
+            val steerReceipt = json.parseToJsonElement(requireNotNull(serverFrames.poll(3, TimeUnit.SECONDS))).jsonObject
+            val steerResp = steerReceipt["toolResponse"]!!.jsonObject["functionResponses"]!!.jsonArray[0].jsonObject
+            assertEquals("SILENT", steerResp["scheduling"]!!.jsonPrimitive.content)
             waitUntil { handlers.delegations.size == 2 }
             assertEquals("c1", handlers.delegations[1].id)
             assertEquals(VoiceLiveDelegationAction.STEER, handlers.delegations[1].options?.action)
