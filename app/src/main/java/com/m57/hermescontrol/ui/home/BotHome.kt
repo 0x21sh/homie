@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -260,8 +261,6 @@ fun BotHome(
                         headerProfile?.let { profile ->
                             ProfileStartButton(
                                 profile = profile,
-                                avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
-                                mobileIcon = state.iconFor(profile.name),
                                 profiles = profilesOnHome,
                                 connectionProfileId = dataScope?.connectionProfileId,
                                 onSelect = { name ->
@@ -575,12 +574,10 @@ internal fun activeHomeProfile(
         }
 }
 
-/** Top-left home action: the active profile's icon, opening a picker of all profiles. */
+/** Top-left home action: a fixed, generic person icon opening a picker of all profiles. */
 @Composable
 private fun ProfileStartButton(
     profile: ProfileInfo,
-    avatar: BotAvatarMeta?,
-    mobileIcon: BotIcon?,
     profiles: List<ProfileInfo>,
     connectionProfileId: String?,
     onSelect: (String) -> Unit,
@@ -605,18 +602,12 @@ private fun ProfileStartButton(
                     .testTag("home_profile_start"),
             contentAlignment = Alignment.Center,
         ) {
-            BotAvatar(
-                name = profile.effectiveTitle,
-                avatar = avatar?.copy(shape = "circle"),
-                // Small in the header, but the pack icon keeps its own padding and needs a bit more room.
-                size = 32.dp,
-                showPresence = false,
-                mobileIcon = mobileIcon,
-                mobileIconDescription = null,
+            // Deliberately generic and monochrome: it must look the same whichever bot is active.
+            Icon(
+                imageVector = Icons.Outlined.Person,
                 contentDescription = null,
-                animateImage = false,
-                packIconSize = 44.dp,
-                backgroundColor = MaterialTheme.colorScheme.background,
+                modifier = Modifier.size(24.dp),
+                tint = MaterialTheme.colorScheme.onSurface,
             )
             AgentSwitcherMenu(
                 expanded = menuOpen,
