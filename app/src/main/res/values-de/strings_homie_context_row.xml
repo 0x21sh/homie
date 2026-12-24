@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fork (homie): Darstellungs-Schalter für die Kontextzeile über dem Eingabefeld -->
+    <string name="homie_context_row_visible">Kontextzeile anzeigen</string>
+    <string name="homie_context_row_visible_desc">Zeigt die Kontextzeile über dem Chat-Eingabefeld</string>
+</resources>

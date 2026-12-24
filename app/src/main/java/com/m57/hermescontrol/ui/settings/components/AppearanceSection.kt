@@ -195,7 +195,7 @@ internal fun AppearanceSection(
         ) {
             BubbleChatSetting(index = 0, count = 3)
             CollapseKeyboardSetting(index = 1, count = 3)
-            SuppressToolOutputSetting(index = 2, count = 3)
+            ContextRowSetting(index = 2, count = 3)
         }
 
         if (connectionProfileId != null && profileName != null && onOpenBotSettings != null) {

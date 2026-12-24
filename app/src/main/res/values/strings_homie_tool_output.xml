@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Fork (homie): appearance switch that hides the context meter above the composer -->
-    <string name="homie_suppress_tool_output">Suppress tool output</string>
-    <string name="homie_suppress_tool_output_desc">Hides the context usage row above the chat input</string>
-</resources>
