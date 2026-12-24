@@ -77,6 +77,7 @@ import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
+import com.m57.hermescontrol.theme.LocalCustomAccentActive
 import com.m57.hermescontrol.theme.homeBot
 import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.bots.BotsUiState
@@ -177,7 +178,7 @@ fun BotHome(
     }
 
     MaterialTheme(
-        colorScheme = MaterialTheme.colorScheme.homeBot(),
+        colorScheme = MaterialTheme.colorScheme.homeBot(keepPrimary = LocalCustomAccentActive.current),
     ) {
         if (showAppsSheet) HomeAppsSheet(onDismiss = { showAppsSheet = false })
         if (showNewMessage && profilesOnHome.isNotEmpty()) {

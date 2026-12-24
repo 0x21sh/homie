@@ -12,6 +12,9 @@ import androidx.compose.ui.graphics.luminance
 /** Color picked in the bot profile; the user's own chat bubbles use it as their background. Null = theme default. */
 val LocalBotBubbleColor = compositionLocalOf<Color?> { null }
 
+/** True when the user's custom accent (Darstellung → Akzentfarbe) is active; the shell then keeps it as primary. */
+val LocalCustomAccentActive = compositionLocalOf { false }
+
 /** True inside the dark bot-shell chat theme so child composables don't compare raw color hexes. */
 val LocalIsHomeChat = compositionLocalOf { false }
 
@@ -24,7 +27,7 @@ fun HomeBotTheme(
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     MaterialTheme(
-        colorScheme = MaterialTheme.colorScheme.homeBot(canvas),
+        colorScheme = MaterialTheme.colorScheme.homeBot(canvas, keepPrimary = LocalCustomAccentActive.current),
     ) {
         CompositionLocalProvider(
             LocalBotBubbleColor provides userBubbleColor,
@@ -61,9 +64,25 @@ val ColorScheme.onSurfaceSubtle: Color
     get() = if (background.luminance() >= 0.5f) HomeLightSubtle else HomeSubtle
 
 /** Bot shell palette (Home, chat, bot settings) for dark and light mode. */
-fun ColorScheme.homeBot(canvas: Color = HomeCanvas): ColorScheme {
-    if (background.luminance() >= 0.5f) return homeBotLight()
-    return copy(
+fun ColorScheme.homeBot(
+    canvas: Color = HomeCanvas,
+    keepPrimary: Boolean = false,
+): ColorScheme {
+    val shell = if (background.luminance() >= 0.5f) homeBotLight() else homeBotDark(canvas)
+    return if (keepPrimary) {
+        shell.copy(
+            primary = primary,
+            onPrimary = onPrimary,
+            primaryContainer = primaryContainer,
+            onPrimaryContainer = onPrimaryContainer,
+        )
+    } else {
+        shell
+    }
+}
+
+private fun ColorScheme.homeBotDark(canvas: Color): ColorScheme =
+    copy(
         background = canvas,
         surface = canvas,
         surfaceDim = canvas,
@@ -95,7 +114,6 @@ fun ColorScheme.homeBot(canvas: Color = HomeCanvas): ColorScheme {
         inverseSurface = HomeInk,
         inverseOnSurface = HomeCanvas,
     )
-}
 
 private fun ColorScheme.homeBotLight(): ColorScheme =
     copy(
