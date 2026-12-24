@@ -134,7 +134,6 @@
     <string name="bots_create_desc_placeholder">Was macht dieser Agent?</string>
     <string name="bots_model_label">Modell</string>
     <string name="bots_model_default">Server-Standard</string>
-    <string name="bots_create_avatar_shape">Avatar-Form</string>
     <string name="bots_create_avatar_color">Akzentfarbe</string>
     <string name="bots_bubble_color_hue">Farbton</string>
     <string name="bots_bubble_color_saturation">Sättigung</string>

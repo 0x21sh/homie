@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -67,7 +65,6 @@ import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 
-private val AVAILABLE_SHAPES = listOf("circle", "square", "rounded", "hexagon")
 private val PALETTE_COLORS =
     listOf(
         "#4F46E5", // Indigo
@@ -96,7 +93,6 @@ fun CreateBotDialog(
         name: String,
         title: String,
         description: String,
-        shape: String,
         color: String,
         imageUrl: String?,
         icon: BotIcon?,
@@ -109,7 +105,6 @@ fun CreateBotDialog(
     var name by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var selectedShape by remember { mutableStateOf("circle") }
     var selectedColor by remember { mutableStateOf(PALETTE_COLORS[0]) }
     var selectedImageUrl by remember { mutableStateOf<String?>(null) }
     var showPetPicker by remember { mutableStateOf(false) }
@@ -211,7 +206,6 @@ fun CreateBotDialog(
                     name = (state.createdBotName ?: name).ifBlank { "bot" },
                     avatar =
                         BotAvatarMeta(
-                            shape = selectedShape,
                             color = selectedColor,
                             image_url = selectedImageUrl,
                         ),
@@ -363,30 +357,13 @@ fun CreateBotDialog(
                     )
                 }
 
-                // Erscheinungsbild: shape + accent colour.
+                // Erscheinungsbild: accent colour (avatars are always round).
                 Column(Modifier.fillMaxWidth()) {
                     GroupedCardLabel(stringResource(R.string.grouped_appearance))
                     GroupedCard(
                         insetDividers = false,
                         rows =
                             listOf(
-                                {
-                                    GroupedPickerBlock(stringResource(R.string.bots_create_avatar_shape)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            AVAILABLE_SHAPES.forEach { shape ->
-                                                FilterChip(
-                                                    selected = selectedShape == shape,
-                                                    onClick = { selectedShape = shape },
-                                                    label = { Text(shape.replaceFirstChar { it.uppercase() }) },
-                                                    shape = CircleShape,
-                                                )
-                                            }
-                                        }
-                                    }
-                                },
                                 {
                                     GroupedPickerBlock(stringResource(R.string.bots_create_avatar_color)) {
                                         val swatch: @Composable (String) -> Unit = { hex ->
@@ -432,7 +409,6 @@ fun CreateBotDialog(
                             name.trim(),
                             title.trim(),
                             description.trim(),
-                            selectedShape,
                             selectedColor,
                             selectedImageUrl,
                             selectedIcon,

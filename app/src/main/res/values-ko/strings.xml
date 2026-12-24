@@ -90,7 +90,6 @@
     <string name="bots_create_title_placeholder">예: 스카우트 에이전트</string>
     <string name="bots_create_desc_label">설명</string>
     <string name="bots_create_desc_placeholder">이 에이전트는 어떤 작업을 수행하나요?</string>
-    <string name="bots_create_avatar_shape">아바타 모양</string>
     <string name="bots_create_avatar_color">강조 색상</string>
     <string name="bots_create_button">생성</string>
     <string name="bots_action_create_group">그룹 채팅 생성</string>

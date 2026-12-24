@@ -92,7 +92,6 @@
     <string name="bots_create_title_placeholder">例如 Scout 助手</string>
     <string name="bots_create_desc_label">描述</string>
     <string name="bots_create_desc_placeholder">此智能体负责什么？</string>
-    <string name="bots_create_avatar_shape">头像形状</string>
     <string name="bots_create_avatar_color">主题色</string>
     <string name="bots_create_button">创建</string>
     <string name="bots_action_create_group">创建群聊</string>

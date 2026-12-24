@@ -119,7 +119,6 @@
     <string name="bots_create_title_placeholder">например, Scout Agent</string>
     <string name="bots_create_desc_label">Описание</string>
     <string name="bots_create_desc_placeholder">Что делает этот агент?</string>
-    <string name="bots_create_avatar_shape">Форма аватара</string>
     <string name="bots_create_avatar_color">Акцентный цвет</string>
     <string name="bots_create_button">Создать</string>
     <string name="bots_action_create_group">Создать групповой чат</string>

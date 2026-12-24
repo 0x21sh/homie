@@ -104,7 +104,6 @@
     <string name="bots_create_title_placeholder">par ex. Agent scout</string>
     <string name="bots_create_desc_label">descriptif</string>
     <string name="bots_create_desc_placeholder">Que fait cet agent ?</string>
-    <string name="bots_create_avatar_shape">Forme d\'avatar</string>
     <string name="bots_create_avatar_color">Couleur d\'accentuation</string>
     <string name="bots_create_button">Créer</string>
     <string name="bots_action_create_group">Créer une discussion de groupe</string>

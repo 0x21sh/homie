@@ -97,7 +97,6 @@
 <string name="bots_create_title_placeholder">مثال: وكيل الاستكشاف</string>
 <string name="bots_create_desc_label">الوصف</string>
 <string name="bots_create_desc_placeholder">ما هي مهام هذا الوكيل؟</string>
-<string name="bots_create_avatar_shape">شكل الصورة الرمزية</string>
 <string name="bots_create_avatar_color">لون التمييز</string>
 <string name="bots_create_button">إنشاء</string>
 <string name="bots_action_create_group">إنشاء مجموعة دردشة</string>

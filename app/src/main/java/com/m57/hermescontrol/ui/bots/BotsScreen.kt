@@ -207,8 +207,8 @@ fun BotsScreen(
                 viewModel.dismissCreateBot()
                 showCreateDialog = false
             },
-            onCreate = { name, title, description, shape, color, imageUrl, icon ->
-                viewModel.createBot(name, title, description, shape, color, imageUrl, icon) {
+            onCreate = { name, title, description, color, imageUrl, icon ->
+                viewModel.createBot(name, title, description, color, imageUrl, icon) {
                     showCreateDialog = false
                 }
             },
@@ -527,8 +527,8 @@ internal fun BotEditorDialogs(
             showIconPicker = true
         },
         onDismiss = { onDismiss() },
-        onSave = { title, description, shape, color, imageUrl, removeAvatar ->
-            viewModel.updateBotMeta(bot.name, title, description, shape, color, imageUrl, removeAvatar) {
+        onSave = { title, description, color, imageUrl, removeAvatar ->
+            viewModel.updateBotMeta(bot.name, title, description, color, imageUrl, removeAvatar) {
                 onDismiss()
             }
         },

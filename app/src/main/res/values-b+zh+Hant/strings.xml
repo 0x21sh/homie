@@ -103,7 +103,6 @@
     <string name="bots_create_title_placeholder">例如偵察兵</string>
     <string name="bots_create_desc_label">說明</string>
     <string name="bots_create_desc_placeholder">這個代理是做什麼的？</string>
-    <string name="bots_create_avatar_shape">頭像形狀</string>
     <string name="bots_create_avatar_color">強調色</string>
     <string name="bots_create_button">創建</string>
     <string name="bots_action_create_group">建立群組聊天</string>

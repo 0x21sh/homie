@@ -115,7 +115,6 @@
     <string name="bots_create_title_placeholder">p. Agente Scout</string>
     <string name="bots_create_desc_label">Descripción</string>
     <string name="bots_create_desc_placeholder">¿Qué hace este agente?</string>
-    <string name="bots_create_avatar_shape">Forma de avatar</string>
     <string name="bots_create_avatar_color">Color de acento</string>
     <string name="bots_create_button">Crear</string>
     <string name="bots_action_create_group">Crear chat grupal</string>

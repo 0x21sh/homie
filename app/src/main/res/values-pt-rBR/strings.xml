@@ -104,7 +104,6 @@
     <string name="bots_create_title_placeholder">, por exemplo. Agente Escoteiro</string>
     <string name="bots_create_desc_label">Descrição</string>
     <string name="bots_create_desc_placeholder">O que esse agente faz?</string>
-    <string name="bots_create_avatar_shape">Forma de avatar</string>
     <string name="bots_create_avatar_color">Cor de destaque</string>
     <string name="bots_create_button">Criar</string>
     <string name="bots_action_create_group">Criar bate-papo em grupo</string>

@@ -102,7 +102,6 @@
     <string name="bots_create_title_placeholder">es. Agente Scout</string>
     <string name="bots_create_desc_label">Descrizione</string>
     <string name="bots_create_desc_placeholder">Cosa fa questo agente?</string>
-    <string name="bots_create_avatar_shape">Forma avatar</string>
     <string name="bots_create_avatar_color">Colore risalto</string>
     <string name="bots_create_button">Crea</string>
     <string name="bots_action_create_group">Crea chat di gruppo</string>

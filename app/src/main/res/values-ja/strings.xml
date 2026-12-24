@@ -100,7 +100,6 @@
     <string name="bots_create_title_placeholder">例：Scout Agent</string>
     <string name="bots_create_desc_label">説明</string>
     <string name="bots_create_desc_placeholder">このBotの役割を入力してください</string>
-    <string name="bots_create_avatar_shape">アバターの形</string>
     <string name="bots_create_avatar_color">アクセントカラー</string>
     <string name="bots_create_button">作成</string>
     <string name="bots_action_create_group">グループチャットを作成</string>

@@ -106,7 +106,6 @@
     <string name="bots_create_title_placeholder">Pvz., paieškos agentas</string>
     <string name="bots_create_desc_label">Aprašymas</string>
     <string name="bots_create_desc_placeholder">Ką šis agentas daro?</string>
-    <string name="bots_create_avatar_shape">Profilio piktogramos forma</string>
     <string name="bots_create_avatar_color">Akcento spalva</string>
     <string name="bots_create_button">Sukurti</string>
     <string name="bots_action_create_group">Sukurti grupės pokalbį</string>

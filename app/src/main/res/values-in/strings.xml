@@ -103,7 +103,6 @@
     <string name="bots_create_title_placeholder">mis. Agen Pramuka</string>
     <string name="bots_create_desc_label">Deskripsi</string>
     <string name="bots_create_desc_placeholder">Apa yang dilakukan agen ini?</string>
-    <string name="bots_create_avatar_shape">Bentuk Avatar</string>
     <string name="bots_create_avatar_color">Warna Aksen</string>
     <string name="bots_create_button">Buat</string>
     <string name="bots_action_create_group">Buat Obrolan Grup</string>

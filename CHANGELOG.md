@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Profile avatars are always round; the avatar shape picker is gone and previously stored shapes are ignored.
 - Models tab: model settings, pinned models and providers use the segmented settings layout (group headers,
   segmented rows, hairline-separated model lists) instead of the old tinted cards; behaviour is unchanged.
 - System-Tab (Übersicht) im Segmented-Layout der Einstellungen: Gruppenköpfe, segmentierte Karten, Shell-Hooks als Segmentgruppe; alte Card-/SectionHeader-Bausteine entfernt.

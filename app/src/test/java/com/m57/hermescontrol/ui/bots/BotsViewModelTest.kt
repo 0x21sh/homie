@@ -142,7 +142,6 @@ class BotsViewModelTest {
                 name = "scout",
                 title = "Scout",
                 description = "Helper",
-                shape = "circle",
                 color = "#4F46E5",
                 imageUrl = pickedUri,
             ) { saved = true }
@@ -207,7 +206,6 @@ class BotsViewModelTest {
                 name = "scout",
                 title = "Scout",
                 description = "",
-                shape = "hexagon",
                 color = "#0D9488",
                 imageUrl = null,
                 removeAvatar = true,
@@ -245,7 +243,7 @@ class BotsViewModelTest {
                                     put(
                                         "avatar",
                                         buildJsonObject {
-                                            put("shape", JsonPrimitive("circle"))
+                                            put("shape", JsonPrimitive("hexagon"))
                                             put("color", JsonPrimitive("#4F46E5"))
                                             put("image_url", JsonPrimitive("data:image/png;base64,AA=="))
                                         },
@@ -272,7 +270,6 @@ class BotsViewModelTest {
                 name = "scout",
                 title = "Scout",
                 description = "Helper",
-                shape = "hexagon",
                 color = "#0D9488",
                 imageUrl = null,
             ) { saved = true }
@@ -290,6 +287,9 @@ class BotsViewModelTest {
                 "data:image/png;base64,AA==",
                 hermesBots["avatar"]!!.jsonObject["image_url"]!!.jsonPrimitive.content,
             )
+            // A shape stored by an older version is normalised on the next save.
+            assertEquals("circle", hermesBots["avatar"]!!.jsonObject["shape"]!!.jsonPrimitive.content)
+            assertEquals("#0D9488", hermesBots["avatar"]!!.jsonObject["color"]!!.jsonPrimitive.content)
         }
 
     @Test
@@ -461,7 +461,7 @@ class BotsViewModelTest {
             advanceUntilIdle()
             var completed = 0
 
-            vm.createBot("New-Bot", "", "", "circle", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
+            vm.createBot("New-Bot", "", "", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
             advanceUntilIdle()
             assertEquals(0, completed)
             assertEquals("new-bot", vm.uiState.value.createdBotName)
@@ -469,7 +469,7 @@ class BotsViewModelTest {
             assertNull(vm.uiState.value.iconFor("new-bot"))
 
             failIconWrite = false
-            vm.createBot("New-Bot", "", "", "circle", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
+            vm.createBot("New-Bot", "", "", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
             advanceUntilIdle()
             coVerify(exactly = 1) { api.createProfile(any(), owner) }
             assertEquals(1, completed)
