@@ -406,7 +406,9 @@ fun MainNavigation(sessionId: String? = null) {
     // permanent sidebar; narrow windows keep the modal drawer (issue #1607).
     // The NavDisplay stays at one composition position so resizing never
     // recreates the current screen.
-    val wideWindow = hasToken && LocalConfiguration.current.screenWidthDp.dp >= ExpandedSidebarBreakpoint
+    // Fork (homie): no permanent sidebar — rotating to landscape must not bring the old left nav back.
+    val widthAllowsSidebar = LocalConfiguration.current.screenWidthDp.dp >= ExpandedSidebarBreakpoint
+    val wideWindow = ENABLE_PERMANENT_SIDEBAR && hasToken && widthAllowsSidebar
     var sidebarVisible by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(wideWindow) {
         if (wideWindow) drawerState.close()
@@ -505,6 +507,9 @@ fun MainNavigation(sessionId: String? = null) {
         }
     }
 }
+
+/** Fork switch: permanent wide-window sidebar (upstream #1607) disabled. */
+private const val ENABLE_PERMANENT_SIDEBAR = false
 
 /** Global switch for the legacy left-edge swipe that opens the navigation drawer. */
 private const val ENABLE_DRAWER_EDGE_SWIPE = false
