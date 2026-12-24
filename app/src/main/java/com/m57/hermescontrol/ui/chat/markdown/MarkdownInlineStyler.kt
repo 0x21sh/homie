@@ -12,6 +12,7 @@ import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
+import com.m57.hermescontrol.theme.ReadingEmphasisWeight
 import com.m57.hermescontrol.theme.SearchHighlightColors
 import com.m57.hermescontrol.util.BidiUtils
 
@@ -117,7 +118,7 @@ object MarkdownInlineStyler {
                         if (end >= 0) {
                             val raw = src.substring(i + 3, end)
                             val content = if (isRtl) BidiUtils.wrapLtrIsolate(raw) else raw
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)) {
+                            withStyle(SpanStyle(fontWeight = ReadingEmphasisWeight, fontStyle = FontStyle.Italic)) {
                                 appendSearchable(content, searchQuery, searchHighlightColor)
                             }
                             i = end + 3
@@ -146,7 +147,7 @@ object MarkdownInlineStyler {
                                     highlights,
                                     isRtl,
                                 )
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(nested) }
+                            withStyle(SpanStyle(fontWeight = ReadingEmphasisWeight)) { append(nested) }
                             i = end + 2
                         } else {
                             append(src[i])

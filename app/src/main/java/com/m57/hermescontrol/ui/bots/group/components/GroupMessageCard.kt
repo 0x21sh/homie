@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.theme.ChatReadingTypography
 import com.m57.hermescontrol.ui.bots.group.CAPPED_SYSTEM_TEXT
 import com.m57.hermescontrol.ui.bots.group.GroupChatMessage
 import com.m57.hermescontrol.ui.bots.group.STOPPED_SYSTEM_TEXT
@@ -285,10 +286,12 @@ fun GroupMessageCard(
                         }
                     } else if (message.text.isNotBlank()) {
                         SelectionContainer {
-                            MarkdownText(
-                                text = message.text,
-                                textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            ChatReadingTypography {
+                                MarkdownText(
+                                    text = message.text,
+                                    textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                     if (!message.isStreaming && message.text.isNotBlank()) {

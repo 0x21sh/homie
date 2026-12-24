@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.theme.ChatReadingTypography
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ImageViewerModel
 import com.m57.hermescontrol.ui.chat.InlineAttachment
@@ -127,15 +128,17 @@ internal fun FullBleedAgentMessage(
                 when (segment) {
                     is MessageSegment.Text -> {
                         val renderedMarkdown: @Composable () -> Unit = {
-                            MarkdownText(
-                                text = segment.text,
-                                textColor = textColor,
-                                isStreaming = message.isStreaming,
-                                searchQuery = searchQuery,
-                                isCurrentMatch = isCurrentMatch,
-                                onImageClick = onImageClick,
-                                onArtifactClick = onArtifactClick,
-                            )
+                            ChatReadingTypography {
+                                MarkdownText(
+                                    text = segment.text,
+                                    textColor = textColor,
+                                    isStreaming = message.isStreaming,
+                                    searchQuery = searchQuery,
+                                    isCurrentMatch = isCurrentMatch,
+                                    onImageClick = onImageClick,
+                                    onArtifactClick = onArtifactClick,
+                                )
+                            }
                         }
                         MessageTapMenu(
                             content = message.content,

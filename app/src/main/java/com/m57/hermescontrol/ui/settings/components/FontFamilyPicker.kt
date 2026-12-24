@@ -25,6 +25,7 @@ import com.m57.hermescontrol.theme.LocalSpacing
 internal fun AppFont.label(): String =
     stringResource(
         when (this) {
+            AppFont.STANDARD -> R.string.settings_font_family_standard
             AppFont.MONOSPACE -> R.string.settings_font_family_monospace
             AppFont.SANS_SERIF -> R.string.settings_font_family_sans_serif
             AppFont.MANROPE -> R.string.settings_font_family_manrope

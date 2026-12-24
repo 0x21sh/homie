@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.theme.ChatReadingTypography
 import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
@@ -203,19 +204,21 @@ fun UserBubble(
                                 }
                             }
                             val bubbleText: @Composable () -> Unit = {
-                                Text(
-                                    text = highlightedText,
-                                    color = userBubbleTextColor,
-                                    style =
-                                        MaterialTheme.typography.bodyMedium.copy(
-                                            textDirection =
-                                                if (isRtl) {
-                                                    TextDirection.Rtl
-                                                } else {
-                                                    TextDirection.Ltr
-                                                },
-                                        ),
-                                )
+                                ChatReadingTypography {
+                                    Text(
+                                        text = highlightedText,
+                                        color = userBubbleTextColor,
+                                        style =
+                                            MaterialTheme.typography.bodyMedium.copy(
+                                                textDirection =
+                                                    if (isRtl) {
+                                                        TextDirection.Rtl
+                                                    } else {
+                                                        TextDirection.Ltr
+                                                    },
+                                            ),
+                                    )
+                                }
                             }
                             if (message.isStreaming) {
                                 SelectionContainer { bubbleText() }

@@ -20,9 +20,9 @@ class AppFontPersistenceTest {
         }
 
     @Test
-    fun `store written before the font setting defaults to sans-serif`() =
+    fun `store written before the font setting defaults to the standard pair`() =
         runBlocking {
             val read = ServerStoreSerializer.readFrom(ByteArrayInputStream("""{"baseUrl":"http://x"}""".toByteArray()))
-            assertEquals(AppFont.SANS_SERIF, AppFont.fromId(read.appFontId))
+            assertEquals(AppFont.STANDARD, AppFont.fromId(read.appFontId))
         }
 }

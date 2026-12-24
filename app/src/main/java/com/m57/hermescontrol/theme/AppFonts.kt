@@ -9,6 +9,7 @@ import com.m57.hermescontrol.R
  * App-wide font catalog.
  *
  * Font-family names exposed to the UI / persisted settings:
+ *  - "standard"   -> curated pair: Inter for the UI, Literata for chat reading text (default)
  *  - "monospace"  -> platform generic monospace ([FontFamily.Monospace])
  *  - "sans-serif" -> platform generic sans-serif ([FontFamily.SansSerif])
  *  - "Manrope"    -> bundled Manrope static weights (res/font/manrope_*.ttf)
@@ -23,7 +24,10 @@ enum class AppFont(
     val id: String,
     val displayName: String,
     val family: FontFamily,
+    /** Family for long-form chat reading text; equals [family] for every manual override. */
+    val readingFamily: FontFamily = family,
 ) {
+    STANDARD("standard", "Standard", InterFontFamily, LiterataFontFamily),
     MONOSPACE("monospace", "Monospace", FontFamily.Monospace),
     SANS_SERIF("sans-serif", "Sans Serif", FontFamily.SansSerif),
     MANROPE("Manrope", "Manrope", ManropeFontFamily),
@@ -33,7 +37,7 @@ enum class AppFont(
     ;
 
     companion object {
-        val DEFAULT: AppFont = SANS_SERIF
+        val DEFAULT: AppFont = STANDARD
         private val byId = entries.associateBy { it.id }
 
         /** Resolves a persisted/selected family name; falls back to [DEFAULT]. */
@@ -69,5 +73,5 @@ val LiterataFontFamily = FontFamily(
     Font(R.font.literata_700, FontWeight.Bold),
 )
 
-/** Referencable family names: "monospace", "sans-serif", "Manrope", "Nunito", "Inter", "Literata". */
+/** Referencable family names: "standard", "monospace", "sans-serif", "Manrope", "Nunito", "Inter", "Literata". */
 val AppFontFamilies: Map<String, FontFamily> by lazy { AppFont.entries.associate { it.id to it.family } }
