@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Fork (homie): voice message mode of the composer mic. -->
 <resources>
-    <string name="homie_voice_input_voice_message">Voice message</string>
+    <string name="homie_voice_input_voice_message">Audio</string>
     <string name="homie_voice_input_desc_voice_message">Sends the recording right away as audio. The agent gets the voice message itself, not a transcript.</string>
 </resources>

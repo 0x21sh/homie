@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,9 +42,8 @@ internal fun ConnectionSection(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
-        // ── Saved profiles list (segmented rows like the settings hub) ──────────
+        // ── Saved profiles list (one tonal card, rows share hairlines) ──────────
         if (state.profiles.isNotEmpty()) {
             Text(
                 text = stringResource(R.string.settings_saved_profiles, state.profiles.size),
@@ -54,17 +52,19 @@ internal fun ConnectionSection(
                 modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
             )
 
-            state.profiles.forEachIndexed { index, profile ->
-                SavedProfileRow(
-                    index = index,
-                    count = state.profiles.size,
-                    name = profile.name,
-                    url = profile.resolveBaseUrl(state.baseUrl),
-                    isActive = profile.id == state.selectedProfileId,
-                    onSelect = { viewModel.selectProfile(profile.id) },
-                    onEdit = { viewModel.openEditProfile(profile.id) },
-                    onDelete = { viewModel.requestDeleteProfile(profile.id) },
-                )
+            SettingsTonalBlock {
+                state.profiles.forEachIndexed { index, profile ->
+                    SavedProfileRow(
+                        index = index,
+                        count = state.profiles.size,
+                        name = profile.name,
+                        url = profile.resolveBaseUrl(state.baseUrl),
+                        isActive = profile.id == state.selectedProfileId,
+                        onSelect = { viewModel.selectProfile(profile.id) },
+                        onEdit = { viewModel.openEditProfile(profile.id) },
+                        onDelete = { viewModel.requestDeleteProfile(profile.id) },
+                    )
+                }
             }
         }
 

@@ -384,12 +384,12 @@
     <string name="chat_busy_interrupt">Hard interrupt, then send</string>
     <string name="settings_voice_input_title">Voice input</string>
     <string name="settings_voice_input_gateway">Gateway</string>
-    <string name="settings_voice_input_on_device">On-device</string>
+    <string name="settings_voice_input_on_device">Local</string>
     <string name="settings_voice_input_desc_gateway">Records a voice note and transcribes it through your Hermes gateway.</string>
     <string name="settings_voice_input_desc_on_device">Uses your device\'s speech recognizer (e.g. Google or FUTO) without server-side STT.</string>
     <string name="settings_tts_mode_title">Text-to-speech</string>
     <string name="settings_tts_mode_gateway">Gateway</string>
-    <string name="settings_tts_mode_on_device">On-device</string>
+    <string name="settings_tts_mode_on_device">Local</string>
     <string name="settings_tts_mode_desc_gateway">Sends replies to your Hermes gateway for TTS synthesis and audio playback.</string>
     <string name="settings_tts_mode_desc_on_device">Uses your device\'s system text-to-speech engine (e.g. Marmalade TTS) for instant local playback.</string>
     <string name="settings_auto_speak_title">Auto-read replies</string>
@@ -2230,7 +2230,7 @@
     <string name="settings_appearance_group_preset">Color Preset</string>
     <string name="settings_appearance_group_font">Font</string>
     <string name="settings_item_font_family">Font family</string>
-    <string name="settings_font_family_standard">Standard (Inter + Literata)</string>
+    <string name="settings_font_family_standard">Standard (Inter)</string>
     <string name="settings_font_family_monospace">Monospace</string>
     <string name="settings_font_family_sans_serif">Sans Serif</string>
     <string name="settings_font_family_manrope">Manrope</string>

@@ -21,7 +21,7 @@ Dialoge und Sheets aus dem Code und hält fest, wo die Spezifikation vom Code ab
 |---|---|---|
 | Schriftart/-größe unter *Darstellung* einstellbar | Ja: `FontFamilyPicker` + Chat-Schriftgrößen-Slider in `AppearanceSection.kt` | bleibt unverändert; nur Default `standard` liest im Chat jetzt Inter statt Literata (Literata wählbar) |
 | `outline` = Weiß/Schwarz @ 16 % | `ThemeContrastTest` verlangt 3:1 für `outline` (Feldrahmen, WCAG 1.4.11) | `outline` bleibt deckend (`#889294` / `#6F797B`); nur `outlineVariant` (Card-Kontur, Hairline) nutzt 7 % |
-| Segmented „Voice messag" abgeschnitten | Spracheingabe hat nur `Gateway` / `Auf dem Gerät` | DE-Label auf `Lokal` gekürzt |
+| Segmented „Voice messag" abgeschnitten | Spracheingabe hat drei Modi (`GATEWAY`, `ON_DEVICE`, `VOICE_MESSAGE`) | Labels gekürzt: DE `Gateway / Lokal / Audio`, EN `Gateway / Local / Audio`; Vorlesen ebenso `Lokal` / `Local` |
 | Settings-Untermenüs „flach" | Unterseiten nutzen bereits `SettingsGroup`/`SettingsSegmentedCard` (segmentierte Einzelkarten) | jetzt eine Tonal Card je Gruppe, ohne Screen-Änderung |
 | Pop-ups *Bot-Long-Press*, *Neuer Chat*, *Agent wechseln* | Long-Press = `HomeBotContextMenu.kt` (DropdownMenu), Agent wechseln = `profiles/AgentSwitcherDropdown.kt` (DropdownMenu), Neuer Chat = `HomeNewMessage.kt` (Sheet) | Paket 3: DropdownMenus → Unified Sheet |
 | Dynamic Color / Theme-Presets | Shell nutzt seit Redesign Phase 3 nur `homeBot()`; Presets wirken nicht mehr in der Shell | Tokens nur in `homeBot()` |

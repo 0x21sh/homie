@@ -1,7 +1,5 @@
 package com.m57.hermescontrol.ui.settings.components
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -17,8 +15,7 @@ import com.m57.hermescontrol.ui.viewmode.isAdvancedView
 @Composable
 internal fun ViewModeSection(modifier: Modifier = Modifier) {
     val advanced = isAdvancedView()
-    Column(modifier = modifier.fillMaxWidth()) {
-        SettingsGroupHeader(title = stringResource(R.string.view_mode_section_title))
+    SettingsGroup(title = stringResource(R.string.view_mode_section_title), modifier = modifier) {
         SettingsSegmentedSwitchItem(
             title = stringResource(R.string.view_mode_advanced_title),
             subtitle =

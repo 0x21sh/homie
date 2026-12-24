@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -196,6 +197,8 @@ internal fun SettingsSegmentedSwitchItem(
                 ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                     .withStaticSelection()
             },
+        // Fork (homie): M3 top-aligns three-line rows, which leaves uneven space above and below.
+        verticalAlignment = Alignment.CenterVertically,
         content = {
             Text(
                 text = title,

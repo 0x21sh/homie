@@ -2379,7 +2379,7 @@
     <string name="settings_appearance_group_preset">Farbschema</string>
     <string name="settings_appearance_group_font">Schrift</string>
     <string name="settings_item_font_family">Schriftart</string>
-    <string name="settings_font_family_standard">Standard (Inter + Literata)</string>
+    <string name="settings_font_family_standard">Standard (Inter)</string>
     <string name="settings_font_family_monospace">Monospace</string>
     <string name="settings_font_family_sans_serif">Sans Serif</string>
     <string name="settings_font_family_manrope">Manrope</string>
@@ -2630,7 +2630,7 @@
     <string name="settings_voice_input_desc_on_device">Nutzt die Spracherkennung deines Geräts (z. B. Google oder FUTO) ohne serverseitiges STT.</string>
     <string name="settings_tts_mode_title">Sprachausgabe</string>
     <string name="settings_tts_mode_gateway">Gateway</string>
-    <string name="settings_tts_mode_on_device">Auf dem Gerät</string>
+    <string name="settings_tts_mode_on_device">Lokal</string>
     <string name="settings_tts_mode_desc_gateway">Sendet Antworten an dein Hermes-Gateway zur TTS-Synthese und Audiowiedergabe.</string>
     <string name="settings_tts_mode_desc_on_device">Nutzt die System-Sprachausgabe deines Geräts (z. B. Marmalade TTS) für sofortige lokale Wiedergabe.</string>
     <string name="settings_auto_speak_title">Antworten automatisch vorlesen</string>

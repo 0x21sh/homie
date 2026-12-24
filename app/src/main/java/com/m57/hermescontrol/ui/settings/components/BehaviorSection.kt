@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -176,7 +176,7 @@ internal fun NotificationsSection(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         statusText?.let {
             Text(
@@ -195,50 +195,52 @@ internal fun NotificationsSection(
                 Text(stringResource(R.string.settings_notification_open_android))
             }
         }
-        SettingsSegmentedSwitchItem(
-            title = sessionCompletionsLabel,
-            subtitle = stringResource(R.string.settings_notify_session_completions_desc),
-            checked = notifySessionCompletions,
-            onCheckedChange = { enabled ->
-                toggleWithNotificationPermission(enabled, onNotifySessionCompletionsChange)
-            },
-            index = nextIndex++,
-            count = totalItems,
-            switchContentDescription = sessionCompletionsLabel,
-        )
-        SettingsSegmentedSwitchItem(
-            title = cronCompletionsLabel,
-            subtitle = stringResource(R.string.settings_notify_cron_completions_desc),
-            checked = notifyCronCompletions,
-            onCheckedChange = { enabled ->
-                toggleWithNotificationPermission(enabled, onNotifyCronCompletionsChange)
-            },
-            index = nextIndex++,
-            count = totalItems,
-            switchContentDescription = cronCompletionsLabel,
-        )
-        if (notifyCronCompletions) {
+        SettingsTonalBlock {
             SettingsSegmentedSwitchItem(
-                title = acrossConnectionsLabel,
-                subtitle = stringResource(R.string.settings_notify_cron_across_connections_desc),
-                checked = notifyCronAcrossConnections,
+                title = sessionCompletionsLabel,
+                subtitle = stringResource(R.string.settings_notify_session_completions_desc),
+                checked = notifySessionCompletions,
                 onCheckedChange = { enabled ->
-                    toggleWithNotificationPermission(enabled, onNotifyCronAcrossConnectionsChange)
+                    toggleWithNotificationPermission(enabled, onNotifySessionCompletionsChange)
                 },
                 index = nextIndex++,
                 count = totalItems,
-                switchContentDescription = acrossConnectionsLabel,
+                switchContentDescription = sessionCompletionsLabel,
+            )
+            SettingsSegmentedSwitchItem(
+                title = cronCompletionsLabel,
+                subtitle = stringResource(R.string.settings_notify_cron_completions_desc),
+                checked = notifyCronCompletions,
+                onCheckedChange = { enabled ->
+                    toggleWithNotificationPermission(enabled, onNotifyCronCompletionsChange)
+                },
+                index = nextIndex++,
+                count = totalItems,
+                switchContentDescription = cronCompletionsLabel,
+            )
+            if (notifyCronCompletions) {
+                SettingsSegmentedSwitchItem(
+                    title = acrossConnectionsLabel,
+                    subtitle = stringResource(R.string.settings_notify_cron_across_connections_desc),
+                    checked = notifyCronAcrossConnections,
+                    onCheckedChange = { enabled ->
+                        toggleWithNotificationPermission(enabled, onNotifyCronAcrossConnectionsChange)
+                    },
+                    index = nextIndex++,
+                    count = totalItems,
+                    switchContentDescription = acrossConnectionsLabel,
+                )
+            }
+            SettingsSegmentedSwitchItem(
+                title = kanbanAlertsLabel,
+                subtitle = stringResource(R.string.settings_notify_kanban_alerts_desc, MAX_MONITORED_BOARDS),
+                checked = notifyKanbanAlerts,
+                onCheckedChange = onNotifyKanbanAlertsChange,
+                index = nextIndex,
+                count = totalItems,
+                switchContentDescription = kanbanAlertsLabel,
             )
         }
-        SettingsSegmentedSwitchItem(
-            title = kanbanAlertsLabel,
-            subtitle = stringResource(R.string.settings_notify_kanban_alerts_desc, MAX_MONITORED_BOARDS),
-            checked = notifyKanbanAlerts,
-            onCheckedChange = onNotifyKanbanAlertsChange,
-            index = nextIndex,
-            count = totalItems,
-            switchContentDescription = kanbanAlertsLabel,
-        )
     }
 }
 

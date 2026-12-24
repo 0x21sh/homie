@@ -186,7 +186,7 @@ private const val ACCOUNT_USAGE_REFRESH_MS = 30_000L
 private const val VOICE_NOTE_OFFLINE_MESSAGE = "Voice note not sent — not connected"
 private const val VOICE_NOTE_EMPTY_MESSAGE = "No speech detected in the voice note"
 private const val VOICE_NOTE_FAILED_MESSAGE =
-    "Voice note transcription failed (check gateway STT setup, or switch to On-device in Settings → Chat)"
+    "Voice note transcription failed (check gateway STT setup, or switch to Local in Settings → Chat)"
 private const val VOICE_NOTE_UNSENT_MESSAGE =
     "Voice note not sent — transcript kept in the input field"
 

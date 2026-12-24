@@ -13,14 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -55,6 +51,7 @@ import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.theme.ThemeRegistry
 import com.m57.hermescontrol.ui.chat.label
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
+import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.rememberControlledSliderState
 import java.text.NumberFormat
 import kotlin.math.abs
@@ -193,83 +190,23 @@ internal fun AppearanceSection(
         }
 
         if (connectionProfileId != null && profileName != null && onOpenBotSettings != null) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SettingsGroupHeader(title = stringResource(R.string.homie_settings_appearance_group_bot))
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                ) {
-                    run {
-                        ListItem(
-                            onClick = onOpenBotSettings,
-                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
-                            colors = ListItemDefaults.segmentedColors(),
-                            leadingContent = {
-                                Icon(
-                                    imageVector = Icons.Filled.Tune,
-                                    contentDescription = null,
-                                )
-                            },
-                            content = {
-                                Text(
-                                    text = stringResource(R.string.bot_settings_title),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                )
-                            },
-                            supportingContent = {
-                                Text(
-                                    text =
-                                        stringResource(
-                                            R.string.homie_settings_appearance_open_bot_settings_desc,
-                                        ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                            trailingContent = {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = null,
-                                )
-                            },
-                            modifier = Modifier.testTag("settings_appearance_bot_settings_row"),
-                        )
-                    }
-                }
+            SettingsGroup(title = stringResource(R.string.homie_settings_appearance_group_bot)) {
+                GroupedRow(
+                    title = stringResource(R.string.bot_settings_title),
+                    subtitle = stringResource(R.string.homie_settings_appearance_open_bot_settings_desc),
+                    icon = Icons.Filled.Tune,
+                    onClick = onOpenBotSettings,
+                    modifier = Modifier.testTag("settings_appearance_bot_settings_row"),
+                )
             }
         }
 
-        Column(modifier = Modifier.fillMaxWidth()) {
-            SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_companion))
-            ListItem(
+        SettingsGroup(title = stringResource(R.string.settings_appearance_group_companion)) {
+            GroupedRow(
+                title = stringResource(R.string.settings_item_pet),
+                subtitle = stringResource(R.string.settings_desc_pet),
+                icon = Icons.Filled.Pets,
                 onClick = onOpenPet,
-                shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
-                colors = ListItemDefaults.segmentedColors(),
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Filled.Pets,
-                        contentDescription = null,
-                    )
-                },
-                content = {
-                    Text(
-                        text = stringResource(R.string.settings_item_pet),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                },
-                supportingContent = {
-                    Text(
-                        text = stringResource(R.string.settings_desc_pet),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                trailingContent = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                    )
-                },
                 modifier = Modifier.testTag("settings_appearance_pet_row"),
             )
         }
