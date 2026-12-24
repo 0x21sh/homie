@@ -192,7 +192,7 @@ private fun appEntryProvider(
 
     ScreenRegistry.ALL_SCREENS.forEach { screen ->
         addEntryProvider(clazz = screen.key::class) {
-            screen.content(sessionId, openDrawer)
+            screen.content(sessionId, menuActionFor(screen.key, openDrawer))
         }
     }
 
