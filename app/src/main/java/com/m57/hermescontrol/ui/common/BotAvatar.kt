@@ -53,6 +53,7 @@ import coil3.request.crossfade
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.data.model.prefersIcon
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.parseHexColor
 import com.m57.hermescontrol.ui.pet.create.decodeDataUriBitmap
@@ -261,8 +262,10 @@ fun extractInitials(name: String): String {
 }
 
 internal fun ProfileInfo.resolvedBotAvatar(urls: Map<String, String>): BotAvatarMeta? {
-    val fetched = urls[name]?.takeIf { it.isNotBlank() }
     val meta = botMeta()?.avatar
+    // An explicitly picked preset icon beats the photo (BotsUiState.iconFor).
+    if (prefersIcon) return meta?.copy(image_url = null)
+    val fetched = urls[name]?.takeIf { it.isNotBlank() }
     return if (fetched != null) (meta ?: BotAvatarMeta()).copy(image_url = fetched) else meta
 }
 

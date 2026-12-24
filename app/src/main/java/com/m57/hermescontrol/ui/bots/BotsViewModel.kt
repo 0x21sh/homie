@@ -7,6 +7,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.BotAvatarDiskCache
 import com.m57.hermescontrol.data.local.DataScope
+import com.m57.hermescontrol.data.model.BOT_ICON_META_KEY
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.BotRosterMeta
@@ -17,6 +18,8 @@ import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.model.UpdateProfileModelRequest
+import com.m57.hermescontrol.data.model.iconMetadataWithoutPreference
+import com.m57.hermescontrol.data.model.prefersIcon
 import com.m57.hermescontrol.data.model.storedIcon
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
@@ -222,9 +225,16 @@ data class BotsUiState(
         iconOwners.entries.associate { (icon, profile) -> profile.name to icon }
     }
 
-    /** The bot's pack icon, unless an uploaded photo replaces it: the photo always wins. */
+    private val iconPreferredBy: Set<String> by lazy {
+        iconOwners.values.filter { it.prefersIcon }.mapTo(HashSet()) { it.name }
+    }
+
+    /**
+     * The bot's pack icon, unless an uploaded photo replaces it. The photo wins, except when the
+     * user explicitly picked a preset icon afterwards (`prefer_icon`, see [resolvedBotAvatar]).
+     */
     internal fun iconFor(name: String): BotIcon? =
-        if (avatarDataUrls[name].isNullOrBlank()) iconByBotName[name] else null
+        if (avatarDataUrls[name].isNullOrBlank() || name in iconPreferredBy) iconByBotName[name] else null
 
     val hasHiddenBots: Boolean
         get() = profiles.any { it.isHidden || it.name in hiddenProfiles }
@@ -1102,9 +1112,9 @@ class BotsViewModel(
                                 ?: return@withLock R.string.bots_icon_stale
                         val occupiedBy = iconOwners(roster.profiles)[icon]?.name
                         when {
-                            occupiedBy == target.name -> null
-                            occupiedBy != null -> R.string.bots_icon_taken
-                            gateway.write(target, icon) == null -> R.string.bots_icon_save_failed
+                            occupiedBy == target.name && target.prefersIcon -> null
+                            occupiedBy != null && occupiedBy != target.name -> R.string.bots_icon_taken
+                            gateway.write(target, icon, preferIcon = true) == null -> R.string.bots_icon_save_failed
                             else -> null
                         }
                     }
@@ -1169,6 +1179,7 @@ class BotsViewModel(
                         gateway = gateway,
                         hasAvatarAsset =
                             cleanImage?.startsWith("data:") == true || (!removeAvatar && bot?.has_avatar == true),
+                        iconMetadata = bot?.takeIf { cleanImage != null }?.iconMetadataWithoutPreference(),
                     )
                     syncAvatarAsset(
                         name = name,
@@ -1532,6 +1543,7 @@ class BotsViewModel(
         soul: String? = null,
         gateway: BotIconGateway? = null,
         hasAvatarAsset: Boolean = false,
+        iconMetadata: JsonObject? = null,
     ) {
         val metaMap =
             buildMap<String, Any> {
@@ -1558,7 +1570,11 @@ class BotsViewModel(
         val params =
             ProfilesConfigureParams(
                 name = name,
-                uiMeta = mapOf("hermes-bots" to metaMap).toJsonObject(),
+                uiMeta =
+                    JsonObject(
+                        mapOf("hermes-bots" to metaMap).toJsonObject() +
+                            (iconMetadata?.let { mapOf(BOT_ICON_META_KEY to it) } ?: emptyMap()),
+                    ),
                 soul = soul,
             )
         if (gateway != null) {
