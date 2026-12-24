@@ -337,13 +337,13 @@ class MarkdownTextFeatureTest {
         val parsed = parseInline("**bold `code` and *italic***", Color.Black, "", false, Color.Blue, DEFAULT_HIGHLIGHTS)
 
         assertEquals("bold code and italic", parsed.toString())
-        assertTrue(parsed.spanStyles.any { it.item.fontWeight == androidx.compose.ui.text.font.FontWeight.Bold })
+        assertTrue(parsed.spanStyles.any { it.item.fontWeight == com.m57.hermescontrol.theme.ReadingEmphasisWeight })
         assertTrue(parsed.spanStyles.any { it.item.fontFamily == androidx.compose.ui.text.font.FontFamily.Monospace })
         assertTrue(parsed.spanStyles.any { it.item.fontStyle == androidx.compose.ui.text.font.FontStyle.Italic })
         val codeStart = parsed.indexOf("code")
         assertTrue(
             parsed.spanStyles.any {
-                it.item.fontWeight == androidx.compose.ui.text.font.FontWeight.Bold &&
+                it.item.fontWeight == com.m57.hermescontrol.theme.ReadingEmphasisWeight &&
                     it.start <= codeStart &&
                     it.end >= codeStart + 4
             },
@@ -379,7 +379,7 @@ class MarkdownTextFeatureTest {
         val parsed = parseInline("`**literal**`", Color.Black, "", false, Color.Blue, DEFAULT_HIGHLIGHTS)
 
         assertEquals("**literal**", parsed.toString())
-        assertFalse(parsed.spanStyles.any { it.item.fontWeight == androidx.compose.ui.text.font.FontWeight.Bold })
+        assertFalse(parsed.spanStyles.any { it.item.fontWeight == com.m57.hermescontrol.theme.ReadingEmphasisWeight })
     }
 
     @Test
