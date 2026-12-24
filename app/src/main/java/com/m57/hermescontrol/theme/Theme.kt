@@ -118,6 +118,7 @@ fun HermesControlTheme(
         LocalThemePreference provides themePreference,
         LocalThemePreset provides themePreset,
         LocalChatFontScale provides chatFontScale,
+        LocalReadingFontFamily provides appFont.readingFamily,
         LocalChatBubbleStyle provides customTheme.bubbleStyle,
         LocalHermesStatusColors provides statusColors,
         LocalSpacing provides SpacingDefaults,

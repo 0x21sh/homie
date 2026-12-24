@@ -18,9 +18,10 @@ class AppFontStoreTest {
     }
 
     @Test
-    fun `all six options are available in order`() {
+    fun `standard plus six options are available in order`() {
         assertEquals(
             listOf(
+                AppFont.STANDARD,
                 AppFont.MONOSPACE,
                 AppFont.SANS_SERIF,
                 AppFont.MANROPE,
@@ -34,6 +35,7 @@ class AppFontStoreTest {
 
     @Test
     fun `persisted ids resolve and unknown ids fall back to default`() {
+        assertEquals(AppFont.STANDARD, AppFont.fromId("standard"))
         assertEquals(AppFont.INTER, AppFont.fromId("Inter"))
         assertEquals(AppFont.LITERATA, AppFont.fromId("Literata"))
         assertEquals(AppFont.NUNITO, AppFont.fromId("Nunito"))

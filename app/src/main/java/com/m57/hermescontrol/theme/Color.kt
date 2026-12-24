@@ -20,7 +20,7 @@ val StatusGreyDark = Color(0xFF1A1A24)
 val StatusGreyLight = Color(0xFFF5F5F5)
 
 // Chat-specific fallback tokens (default theme surface text colors).
-val DarkOnSurface = Color(0xFFE8E6EE)
+val DarkOnSurface = Color(0xFFE6E6E6)
 val LightOnSurface = Color(0xFF1A1A24)
 
 // Syntax highlighting tokens (code blocks) — VS Code Dark+ palette — good
@@ -106,7 +106,7 @@ val DarkCanvasHighest = Color(0xFF33353A)
 // Bot shell: neutral Slate Dark palette (aligned with DefaultScheme) to avoid harsh pure black/white contrast.
 val HomeCanvas = DarkCanvasBase
 val HomeChatCanvas = DarkCanvasBase
-val HomeInk = Color(0xFFDEE3E5)
+val HomeInk = Color(0xFFE6E6E6)
 val HomeMuted = Color(0xFFBEC8CA)
 val HomeBubble = DarkCanvasHigh
 
