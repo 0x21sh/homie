@@ -1,0 +1,56 @@
+package com.m57.hermescontrol.ui.home
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class HomeAppsVisibilityTest {
+    @Test
+    fun `unchosen apps fold below and order is kept`() {
+        val tiles = listOf("screen_inbox", "screen_logs", "screen_settings", "screen_keys")
+        val split = splitHomeApps(tiles, setOf("screen_settings", "screen_inbox")) { it }
+        assertEquals(listOf("screen_inbox", "screen_settings"), split.visible)
+        assertEquals(listOf("screen_logs", "screen_keys"), split.folded)
+    }
+
+    @Test
+    fun `hiding the last available visible app is refused`() {
+        val available = listOf("screen_inbox", "screen_logs")
+        // A stale id of an app that is not offered right now does not count as visible.
+        assertNull(toggledHomeApp(setOf("screen_inbox", "gone"), "screen_inbox", available))
+        assertEquals(
+            setOf("screen_inbox", "screen_logs"),
+            toggledHomeApp(setOf("screen_inbox"), "screen_logs", available),
+        )
+    }
+
+    @Test
+    fun `fresh install shows the defaults and a saved choice survives a restart`() {
+        val saved = FakePersistence(null)
+        HomeAppsVisibilityStore.attach(saved)
+        assertEquals(HOME_APPS_DEFAULT_VISIBLE.toSet(), HomeAppsVisibilityStore.visible.value)
+
+        assertTrue(HomeAppsVisibilityStore.toggle("screen_kanban", HOME_APPS_DEFAULT_VISIBLE))
+        HomeAppsVisibilityStore.attach(FakePersistence(saved.stored))
+        assertFalse("screen_kanban" in HomeAppsVisibilityStore.visible.value)
+        assertTrue("screen_inbox" in HomeAppsVisibilityStore.visible.value)
+    }
+
+    @Test
+    fun `ids decode without blanks`() {
+        assertEquals(setOf("a", "b"), decodeHomeAppIds(" a,,b ,"))
+        assertEquals(emptySet<String>(), decodeHomeAppIds(""))
+    }
+
+    private class FakePersistence(
+        var stored: Set<String>?,
+    ) : HomeAppsVisibilityPersistence {
+        override fun load(): Set<String>? = stored
+
+        override fun save(ids: Set<String>) {
+            stored = ids
+        }
+    }
+}

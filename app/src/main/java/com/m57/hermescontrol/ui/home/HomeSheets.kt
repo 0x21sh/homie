@@ -17,9 +17,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,14 +30,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,17 +53,17 @@ import androidx.navigation3.runtime.NavKey
 import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.GroupListKey
 import com.m57.hermescontrol.InboxScreen
-import com.m57.hermescontrol.LocalModelsScreen
+import com.m57.hermescontrol.KanbanScreen
 import com.m57.hermescontrol.ModelScreen
 import com.m57.hermescontrol.NavigationController
-import com.m57.hermescontrol.ProvidersScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.ScreenRegistry
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.ui.viewmode.isTechnicalDestination
+import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
+import com.m57.hermescontrol.ui.common.HermesTooltip
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
 private val HomeSheetTileShape = RoundedCornerShape(20.dp)
@@ -93,16 +103,19 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                 testTag = "home_apps_profile_settings",
             )
         }
-    val tiles = homeAppsOrder(allTiles, HomeAppsPinned) { homeAppSlot(it.id) } + listOfNotNull(profileTile)
-    // Fork (homie): the global simple view folds technical apps into a collapsed „Technik“ group.
+    // Default apps first (pinned order), everything else in registry order.
+    val tiles = homeAppsOrder(allTiles + listOfNotNull(profileTile), HomeAppsPinned) { homeAppSlot(it.id) }
+    // Fork (homie): the advanced view shows every app flat. The simple view shows the apps chosen
+    // with the pencil and folds the rest into the collapsed group below them.
     val advancedView = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
-    val technical =
-        if (advancedView) {
-            emptyList()
-        } else {
-            tiles.filter { (it.id as? NavKey)?.let { key -> isTechnicalDestination(key) } == true }
-        }
-    val columns = homeAppsColumns(tiles.size - technical.size)
+    val resources = LocalContext.current.resources
+    val idOf: (HomeAppTile) -> String = { resources.getResourceEntryName(it.label) }
+    val visibleIds by HomeAppsVisibilityStore.visible.collectAsStateWithLifecycle()
+    var editing by rememberSaveable { mutableStateOf(false) }
+    val editMode = editing && !advancedView
+    val split =
+        if (advancedView || editMode) HomeAppsSplit(tiles, emptyList()) else splitHomeApps(tiles, visibleIds, idOf)
+    val columns = homeAppsColumns(split.visible.size)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -117,11 +130,84 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(tiles - technical.toSet(), key = { it.id.toString() }) { tile -> HomeAppTileCell(tile) }
-            if (technical.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { HomeTechnicalApps(technical, columns) }
+            if (editMode) {
+                // While editing, the pencil sits in the top left corner and closes the editor.
+                item(span = { GridItemSpan(maxLineSpan) }) { HomeAppsEditHeader(onDone = { editing = false }) }
+                val available = tiles.map(idOf)
+                items(tiles, key = { it.id.toString() }) { tile ->
+                    val id = idOf(tile)
+                    HomeAppEditCell(tile, shown = id in visibleIds) { HomeAppsVisibilityStore.toggle(id, available) }
+                }
+            } else {
+                items(split.visible, key = { it.id.toString() }) { tile -> HomeAppTileCell(tile) }
+                if (split.folded.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { HomeTechnicalApps(split.folded, columns) }
+                }
+                // The pencil exists only in the simple view; bottom left under the apps.
+                if (!advancedView) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { HomeAppsEditButton(onClick = { editing = true }) }
+                }
             }
         }
+    }
+}
+
+/** Fork (homie): pencil bottom left of the apps sheet; opens the visible-apps editor. */
+@Composable
+private fun HomeAppsEditButton(onClick: () -> Unit) {
+    val description = stringResource(R.string.home_apps_edit_visible)
+    Row(Modifier.fillMaxWidth()) {
+        HermesTooltip(description) {
+            IconButton(
+                onClick = onClick,
+                modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_edit"),
+            ) {
+                Icon(Icons.Outlined.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** Fork (homie): editor header; the pencil moves to the top left corner and ends editing. */
+@Composable
+private fun HomeAppsEditHeader(onDone: () -> Unit) {
+    val description = stringResource(R.string.home_apps_edit_done)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        HermesTooltip(description) {
+            IconButton(
+                onClick = onDone,
+                modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_edit_done"),
+            ) {
+                Icon(Icons.Outlined.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+        Text(
+            text = stringResource(R.string.home_apps_edit_hint),
+            modifier = Modifier.weight(1f).padding(start = 4.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Fork (homie): tile in the editor; tap toggles between visible and folded. */
+@Composable
+private fun HomeAppEditCell(
+    tile: HomeAppTile,
+    shown: Boolean,
+    onToggle: () -> Unit,
+) {
+    val state = stringResource(if (shown) R.string.home_apps_state_visible else R.string.home_apps_state_folded)
+    Box(Modifier.semantics { stateDescription = state }) {
+        Box(Modifier.alpha(if (shown) 1f else 0.45f)) {
+            HomeAppTileCell(tile.copy(onClick = onToggle, testTag = "home_apps_edit_tile"))
+        }
+        Icon(
+            imageVector = if (shown) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+            contentDescription = null,
+            tint = if (shown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp),
+        )
     }
 }
 
@@ -159,9 +245,9 @@ private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
     }
 }
 
-/** Fork (homie): pinned order of "Apps entdecken"; everything else follows in registry order. */
+/** Fork (homie): the default apps lead in this order; everything else follows in registry order. */
 private val HomeAppsPinned: List<Any> =
-    listOf(InboxScreen, GroupListKey::class, ModelScreen, LocalModelsScreen, ProvidersScreen, SettingsScreen)
+    listOf(InboxScreen, GroupListKey::class, SettingsScreen, "profile_settings", KanbanScreen, ModelScreen)
 
 /** Group-chat keys carry their data scope; they all occupy the same pinned slot. */
 private fun homeAppSlot(id: Any): Any = if (id is GroupListKey) GroupListKey::class else id
