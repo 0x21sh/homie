@@ -9,7 +9,7 @@
     <string name="view_mode_collapsible_hidden">eingeklappt</string>
     <string name="view_mode_collapsible_shown">ausgeklappt</string>
     <string name="view_mode_more_settings">Weitere Einstellungen</string>
-    <string name="view_mode_technical_apps">Technik</string>
+    <string name="view_mode_technical_apps">More Apps</string>
     <string name="view_mode_chat_details">Nachrichtendetails &amp; Werkzeuge</string>
     <string name="view_mode_bot_advanced">Erweiterte Bot-Einstellungen</string>
     <string name="view_mode_network_trust">Netzwerk &amp; Zertifikate</string>
