@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): settings hub grouped like the bot profile. -->
+<resources>
+    <string name="settings_menu_customize">Customize app</string>
+    <string name="settings_menu_security">Security</string>
+    <string name="settings_menu_about">About Homie</string>
+    <string name="settings_menu_advanced">Advanced settings</string>
+</resources>

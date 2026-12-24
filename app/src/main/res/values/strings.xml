@@ -2184,9 +2184,6 @@
     <string name="group_chat_action_stop">Stop generation</string>
 
     <!-- Settings redesign (grouped M3 Expressive hub & subpages) -->
-    <string name="settings_group_workspace">Workspace &amp; Security</string>
-    <string name="settings_group_experience">Experience</string>
-    <string name="settings_group_app">App</string>
     <string name="settings_sec_notifications">Notifications</string>
     <string name="settings_sec_security">Security &amp; Privacy</string>
     <string name="settings_sec_general">General &amp; Behavior</string>

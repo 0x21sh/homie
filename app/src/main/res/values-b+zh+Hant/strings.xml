@@ -1837,9 +1837,6 @@
     <string name="group_chat_action_settings">設定</string>
     <string name="group_chat_stopped_by_user">討論停止</string>
     <string name="group_chat_action_stop">停止發電</string>
-    <string name="settings_group_workspace">工作空間與安全</string>
-    <string name="settings_group_experience">經驗</string>
-    <string name="settings_group_app">應用程式</string>
     <string name="settings_sec_notifications">通知</string>
     <string name="settings_sec_security">安全與隱私</string>
     <string name="settings_sec_general">一般與行為</string>

@@ -2348,9 +2348,6 @@
     <string name="model_daybreak_off">Выкл.</string>
     <string name="model_daybreak_profile_wide">Применяется ко всем сессиям в этом профиле</string>
     <string name="model_picker_use_default">Использовать модель по умолчанию</string>
-    <string name="settings_group_workspace">Рабочее пространство и безопасность</string>
-    <string name="settings_group_experience">Взаимодействие</string>
-    <string name="settings_group_app">Приложение</string>
     <string name="settings_sec_notifications">Уведомления</string>
     <string name="settings_sec_security">Безопасность и конфиденциальность</string>
     <string name="settings_sec_general">Общие и поведение</string>

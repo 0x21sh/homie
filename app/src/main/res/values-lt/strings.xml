@@ -2326,9 +2326,6 @@
     <string name="artifact_copy_source">Kopijuoti šaltinį</string>
     <string name="artifact_copied">Nukopijuota</string>
     <string name="artifact_dismiss_error">Atmesti klaidą</string>
-    <string name="settings_group_workspace">Darbo sritis ir sauga</string>
-    <string name="settings_group_experience">Patirtis</string>
-    <string name="settings_group_app">Programa</string>
     <string name="settings_sec_notifications">Pranešimai</string>
     <string name="settings_sec_security">Sauga ir privatumas</string>
     <string name="settings_sec_general">Bendra ir elgsena</string>

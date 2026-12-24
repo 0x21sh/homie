@@ -1837,9 +1837,6 @@
     <string name="group_chat_action_settings">Pengaturan</string>
     <string name="group_chat_stopped_by_user">Diskusi terhenti</string>
     <string name="group_chat_action_stop">Menghentikan pembangkitan</string>
-    <string name="settings_group_workspace">Ruang Kerja &amp; Keamanan</string>
-    <string name="settings_group_experience">Pengalaman</string>
-    <string name="settings_group_app">Aplikasi</string>
     <string name="settings_sec_notifications">Pemberitahuan</string>
     <string name="settings_sec_security">Keamanan &amp; Privasi</string>
     <string name="settings_sec_general">Umum &amp; Perilaku</string>
