@@ -116,7 +116,6 @@ import com.m57.hermescontrol.ui.settings.ClientCertificatesPage
 import com.m57.hermescontrol.ui.settings.SettingsAboutPage
 import com.m57.hermescontrol.ui.settings.SettingsAppearancePage
 import com.m57.hermescontrol.ui.settings.SettingsBehaviorPage
-import com.m57.hermescontrol.ui.settings.SettingsSimpleModePage
 import com.m57.hermescontrol.ui.settings.SettingsChatPage
 import com.m57.hermescontrol.ui.settings.SettingsConnectionPage
 import com.m57.hermescontrol.ui.settings.SettingsLanguagePage
@@ -246,9 +245,6 @@ private fun appEntryProvider(
             onBack = { NavigationController.goBack() },
             viewModel = viewModel { SettingsViewModel() },
         )
-    }
-    entry<SettingsSimpleMode> {
-        SettingsSimpleModePage(onBack = { NavigationController.goBack() })
     }
     entry<SettingsNotifications> {
         SettingsNotificationsPage(
