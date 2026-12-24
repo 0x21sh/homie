@@ -106,6 +106,7 @@ internal fun rememberHomeBotStatuses(
                 val legacy = if (haveSocket && !scopedSocket) quietSnapshot { fetch(null) } else null
                 val legacyWorking = workingHomeBotsFromUnscopedSnapshot(profiles, legacy)
                 val readsSnapshot = SessionReadMarker.shared.localReads.value
+                val byName = profiles.associateBy { it.name }
                 val fetched =
                     fetchHomeBotStatuses(profiles.map { it.name }) { profile ->
                         if (!ProfileLock.allowsActiveProfile(profile)) return@fetchHomeBotStatuses (false to false)
@@ -113,7 +114,7 @@ internal fun rememberHomeBotStatuses(
                         val sharedSessions = readSharedBotSessions(scope, profile)
                         val socketWorking =
                             if (scopedSocket) {
-                                snapshot?.statusByStoredId?.containsValue(SessionLiveStatus.WORKING) == true
+                                profileOwnsWorkingSession(byName[profile], sharedSessions, snapshot)
                             } else {
                                 profile in legacyWorking
                             }
@@ -218,6 +219,29 @@ internal fun hasSharedUnread(
             sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
             SessionLiveStatus.DONE
     }
+
+/**
+ * A gateway may answer a profile-scoped request with the whole process' active sessions. Only a
+ * WORKING id that belongs to this profile (its shared sessions or its roster session ids) counts,
+ * so another profile's turn never lights up this one.
+ */
+internal fun profileOwnsWorkingSession(
+    profile: ProfileInfo?,
+    sessions: List<SessionInfo>,
+    snapshot: LiveSessionSnapshot?,
+): Boolean {
+    val working = snapshot?.statusByStoredId.orEmpty().filterValues { it == SessionLiveStatus.WORKING }
+    if (working.isEmpty()) return false
+    val owned =
+        sessions.mapTo(mutableSetOf()) { it.id } +
+            listOfNotNull(
+                profile?.canonical_session?.id,
+                profile?.canonical_session?.resolved_id,
+                profile?.last_session?.id,
+                profile?.worker_session?.id,
+            )
+    return owned.any(working::containsKey)
+}
 
 /** Legacy gateways may return a process-wide list. Match stored IDs before attributing work. */
 internal fun workingHomeBotsFromUnscopedSnapshot(
