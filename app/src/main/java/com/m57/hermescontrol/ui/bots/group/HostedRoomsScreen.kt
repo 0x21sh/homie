@@ -45,7 +45,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -112,6 +111,7 @@ import com.m57.hermescontrol.ui.bots.group.components.contextLabel
 import com.m57.hermescontrol.ui.chat.MarkdownText
 import com.m57.hermescontrol.ui.chat.components.ChatScrollToBottomFab
 import com.m57.hermescontrol.ui.chat.components.rememberChatScrollController
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
@@ -119,6 +119,7 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.extractInitials
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -1186,14 +1187,10 @@ private fun HostedRoomListRow(
 ) {
     val spacing = LocalSpacing.current
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onClick),
     ) {
         Row(
@@ -1437,7 +1434,6 @@ private fun HostedPendingActionCard(
     val spacing = LocalSpacing.current
     val approval = task.kind == "approval"
     Card(
-        shape = RoundedCornerShape(16.dp),
         colors =
             CardDefaults.cardColors(
                 containerColor =
@@ -1537,7 +1533,6 @@ private fun HostedPendingSendCard(
 ) {
     val spacing = LocalSpacing.current
     Card(
-        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -1588,7 +1583,6 @@ private fun HostedContinueCard(
 ) {
     val spacing = LocalSpacing.current
     Card(
-        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -1666,7 +1660,7 @@ private fun HostedComposer(
         }
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surfaceContainer,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
@@ -1692,7 +1686,7 @@ private fun HostedComposer(
                     modifier = Modifier.weight(1f),
                     enabled = writable && !pendingSend,
                     maxLines = 5,
-                    shape = RoundedCornerShape(20.dp),
+                    shape = TonalDefaults.CardShape,
                 )
                 HermesTooltip(stringResource(R.string.hosted_send)) {
                     FilledIconButton(

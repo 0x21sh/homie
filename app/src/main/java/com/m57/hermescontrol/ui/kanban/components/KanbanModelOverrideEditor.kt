@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +31,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.reasoningSupport
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.kanban.KanbanModelOverride
 import com.m57.hermescontrol.ui.kanban.resolveKanbanEffortForCapabilities
@@ -58,7 +58,7 @@ fun KanbanModelOverrideEditor(
         )
         Spacer(modifier = Modifier.height(4.dp))
 
-        OutlinedCard(
+        Card(
             onClick = { if (enabled) showPickerDialog = true },
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,

@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddPhotoAlternate
@@ -43,7 +42,6 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,7 +51,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -92,11 +89,13 @@ import com.m57.hermescontrol.data.ws.contract.PetGenProvider
 import com.m57.hermescontrol.launchExternalActivityWithLease
 import com.m57.hermescontrol.notification.AndroidPetHatchNotifier
 import com.m57.hermescontrol.ui.chat.ChatKeepScreenAwakeEffect
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Base64
@@ -755,7 +754,7 @@ private fun ReferencePhotoSection(
 
         if (referenceImage != null) {
             val bitmap = rememberDecodedDataUri(referenceImage.dataUri)
-            OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+            Card(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier =
                         Modifier
@@ -772,14 +771,14 @@ private fun ReferencePhotoSection(
                             modifier =
                                 Modifier
                                     .size(56.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
+                                    .clip(TonalDefaults.ChipShape),
                         )
                     } else {
                         Box(
                             modifier =
                                 Modifier
                                     .size(56.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(TonalDefaults.ChipShape)
                                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -1083,7 +1082,7 @@ private fun DraftGridCell(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = TonalDefaults.CardShape
     val borderColor =
         if (isSelected) {
             MaterialTheme.colorScheme.primary
@@ -1100,7 +1099,7 @@ private fun DraftGridCell(
 
     Surface(
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(borderWidth, borderColor),
         modifier =
             modifier

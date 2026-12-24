@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,6 +64,7 @@ import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.profilelock.ProfileLockSetDialog
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
@@ -74,6 +73,7 @@ import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
 import com.m57.hermescontrol.ui.profiles.components.ProfileBuilderView
 import com.m57.hermescontrol.ui.profiles.components.validateProfileName
@@ -336,6 +336,7 @@ fun ProfilesScreen(
 
                                 items(visibleProfiles, key = { it.name }) { profile ->
                                     val isActive = profile.name == state.activeProfileName
+                                    val tagColor = MaterialTheme.colorScheme.surfaceContainerHigh
                                     val isProfileShared = profile.name in state.sharedGatewayProfiles
                                     Card(
                                         modifier = Modifier.fillMaxWidth(),
@@ -345,7 +346,7 @@ fun ProfilesScreen(
                                                     if (isActive) {
                                                         MaterialTheme.colorScheme.primaryContainer
                                                     } else {
-                                                        MaterialTheme.colorScheme.surfaceVariant
+                                                        MaterialTheme.colorScheme.surfaceContainer
                                                     },
                                             ),
                                         onClick = {
@@ -380,10 +381,9 @@ fun ProfilesScreen(
                                                             Box(
                                                                 modifier =
                                                                     Modifier
-                                                                        .clip(RoundedCornerShape(4.dp))
-                                                                        .background(
-                                                                            MaterialTheme.colorScheme.surfaceVariant,
-                                                                        ).padding(horizontal = 6.dp, vertical = 2.dp),
+                                                                        .clip(TonalDefaults.ChipShape)
+                                                                        .background(tagColor)
+                                                                        .padding(horizontal = 6.dp, vertical = 2.dp),
                                                             ) {
                                                                 Text(
                                                                     text =
@@ -407,7 +407,7 @@ fun ProfilesScreen(
                                                             Box(
                                                                 modifier =
                                                                     Modifier
-                                                                        .clip(RoundedCornerShape(4.dp))
+                                                                        .clip(TonalDefaults.ChipShape)
                                                                         .background(sharedGatewayContainer)
                                                                         .padding(horizontal = 6.dp, vertical = 2.dp),
                                                             ) {
@@ -451,7 +451,7 @@ fun ProfilesScreen(
                                                         Box(
                                                             modifier =
                                                                 Modifier
-                                                                    .clip(RoundedCornerShape(4.dp))
+                                                                    .clip(TonalDefaults.ChipShape)
                                                                     .background(
                                                                         MaterialTheme.colorScheme.errorContainer,
                                                                     ).padding(horizontal = 6.dp, vertical = 2.dp),
@@ -1088,8 +1088,8 @@ fun ProfilesScreen(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .clip(TonalDefaults.ChipShape)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                     .padding(12.dp),
                         ) {
                             Text(

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
@@ -42,6 +41,7 @@ import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.model.VaultItem
 import com.m57.hermescontrol.data.model.VaultSource
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.settings.vaultItemEditable
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
@@ -133,7 +133,7 @@ private fun VaultSourceRow(
                 Spacer(modifier = Modifier.width(8.dp))
                 if (source.name == "local") {
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = TonalDefaults.ChipShape,
                         color = LocalHermesStatusColors.current.success.copy(alpha = 0.15f),
                     ) {
                         Text(
@@ -145,8 +145,8 @@ private fun VaultSourceRow(
                     }
                 } else if (!source.installed) {
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = TonalDefaults.ChipShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         Text(
                             text = stringResource(R.string.vault_source_not_installed),
@@ -157,7 +157,7 @@ private fun VaultSourceRow(
                     }
                 } else if (source.unlocked) {
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = TonalDefaults.ChipShape,
                         color = LocalHermesStatusColors.current.success.copy(alpha = 0.15f),
                     ) {
                         Text(
@@ -169,7 +169,7 @@ private fun VaultSourceRow(
                     }
                 } else {
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = TonalDefaults.ChipShape,
                         color = MaterialTheme.colorScheme.errorContainer,
                     ) {
                         Text(
@@ -328,8 +328,8 @@ private fun VaultItemRow(
             }
         }
         Surface(
-            shape = RoundedCornerShape(4.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
+            shape = TonalDefaults.ChipShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Text(
                 text = item.backend,

@@ -19,9 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +44,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.model.LearningGraphResponse
 import com.m57.hermescontrol.data.model.MemoryProviderStatusRow
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -56,6 +55,7 @@ import com.m57.hermescontrol.ui.common.StatCard
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
 import com.m57.hermescontrol.ui.plugins.memoryProviderStatusLabel
@@ -170,10 +170,6 @@ private fun MemoryContent(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     if (memory.active.isNullOrBlank()) {
@@ -280,10 +276,6 @@ private fun SelfImprovementSection(graph: LearningGraphResponse?) {
     SectionHeader(title = stringResource(R.string.memory_sec_self_improvement))
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -340,7 +332,7 @@ private fun SelfImprovementSection(graph: LearningGraphResponse?) {
                             Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = TonalDefaults.ChipShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         Row(
@@ -393,6 +385,7 @@ private fun MemoryProviderRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onClick),
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

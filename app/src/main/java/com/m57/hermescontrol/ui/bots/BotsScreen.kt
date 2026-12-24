@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -86,6 +85,7 @@ import com.m57.hermescontrol.data.ws.HostedRoomMember
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
@@ -94,6 +94,7 @@ import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.common.resolvedOpenSessionId
@@ -591,23 +592,25 @@ internal fun BotCard(
     val isHidden = profile.isHidden
 
     Card(
-        shape = RoundedCornerShape(12.dp),
         colors =
             CardDefaults.cardColors(
                 containerColor =
                     if (isActiveProfile) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
-                        MaterialTheme.colorScheme.surfaceVariant
+                        MaterialTheme.colorScheme.surfaceContainer
                     },
             ),
-        // An opaque container keeps the elevation shadow from showing through as a second frame.
-        border = if (isActiveProfile) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border =
+            if (isActiveProfile) {
+                BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+            } else {
+                BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
+            },
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onClick)
                 .testTag("bot_card_${profile.name}"),
     ) {
@@ -640,7 +643,7 @@ internal fun BotCard(
                     if (isHidden) {
                         Surface(
                             shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         ) {
                             Text(
                                 text = stringResource(R.string.bots_hidden_badge),
@@ -768,7 +771,7 @@ private fun GroupSectionHeader(
                     if (accent) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
-                        MaterialTheme.colorScheme.surfaceVariant
+                        MaterialTheme.colorScheme.surfaceContainerHigh
                     },
             ) {
                 Text(
@@ -807,7 +810,7 @@ private fun GroupLeadingIcon(
             if (hosted) {
                 MaterialTheme.colorScheme.primaryContainer
             } else {
-                MaterialTheme.colorScheme.surfaceVariant
+                MaterialTheme.colorScheme.surfaceContainerHigh
             },
         modifier = modifier.size(42.dp),
     ) {
@@ -940,14 +943,10 @@ internal fun GroupCard(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onClick)
                 .testTag("group_card_${group.name}"),
     ) {
@@ -1093,13 +1092,10 @@ private fun HostedRoomCard(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onClick)
                 .testTag("hosted_room_card_${room.roomId}"),
     ) {

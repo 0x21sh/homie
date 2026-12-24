@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.ui.bots.group.GroupChatToolCall
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 
@@ -55,7 +55,7 @@ fun GroupChatToolChip(
             tool.name.equals("execute_code", ignoreCase = true)
 
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = TonalDefaults.ChipShape,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
         border =
             BorderStroke(
@@ -145,8 +145,8 @@ fun GroupChatToolChip(
                 ) {
                     if (!tool.command.isNullOrBlank()) {
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            shape = TonalDefaults.ChipShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             SelectionContainer {
@@ -174,7 +174,7 @@ fun GroupChatToolChip(
                     val isOutputRtl = remember(outputText) { BidiUtils.isRtlText(outputText) }
 
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = TonalDefaults.ChipShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
                         modifier = Modifier.fillMaxWidth(),
                     ) {

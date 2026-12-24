@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
@@ -83,6 +82,7 @@ import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
+import com.m57.hermescontrol.ui.common.TonalDefaults
 
 @Composable
 fun PetGalleryScreen(
@@ -381,7 +381,7 @@ private fun PetGalleryCard(
             entry.displayName
         }
 
-    val shape = RoundedCornerShape(14.dp)
+    val shape = TonalDefaults.CardShape
     Box(modifier = Modifier.fillMaxWidth()) {
         Surface(
             shape = shape,
@@ -389,7 +389,7 @@ private fun PetGalleryCard(
                 if (isActive) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
+                    MaterialTheme.colorScheme.surfaceContainer
                 },
             border =
                 if (isActive) {
@@ -636,7 +636,7 @@ private fun GalleryBanner(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = TonalDefaults.CardShape,
         color =
             if (isError) {
                 MaterialTheme.colorScheme.errorContainer

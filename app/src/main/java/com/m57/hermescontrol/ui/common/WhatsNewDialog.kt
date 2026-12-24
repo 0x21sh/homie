@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Close
@@ -70,7 +69,7 @@ private fun WhatsNewCard(
         Unit
     }
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = TonalDefaults.DialogShape,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 6.dp,
         modifier =
@@ -108,7 +107,7 @@ private fun WhatsNewCard(
                 OutlinedButton(
                     onClick = { openUrl(releaseUrl) },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = TonalDefaults.FieldShape,
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
@@ -123,7 +122,7 @@ private fun WhatsNewCard(
             Button(
                 onClick = { openUrl(SUPPORT_URL) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
+                shape = TonalDefaults.FieldShape,
             ) {
                 Icon(
                     imageVector = Icons.Default.Favorite,

@@ -141,11 +141,11 @@ internal fun DropdownMenu(
     offset: DpOffset = DpOffset(0.dp, 0.dp),
     scrollState: ScrollState = rememberScrollState(),
     properties: PopupProperties = PopupProperties(focusable = true),
-    shape: Shape = MenuDefaults.shape,
-    containerColor: Color = MenuDefaults.containerColor,
+    shape: Shape = TonalDefaults.CardShape,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     tonalElevation: Dp = MenuDefaults.TonalElevation,
     shadowElevation: Dp = MenuDefaults.ShadowElevation,
-    border: BorderStroke? = null,
+    border: BorderStroke? = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     VibrateWhenOpened(expanded)

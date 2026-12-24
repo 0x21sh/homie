@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -44,6 +43,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -217,7 +217,7 @@ private fun PetPickerTile(
     isPicking: Boolean,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = TonalDefaults.FieldShape
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier =
@@ -232,7 +232,7 @@ private fun PetPickerTile(
                             MaterialTheme.colorScheme.outlineVariant
                         },
                     shape = shape,
-                ).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                ).background(MaterialTheme.colorScheme.surfaceContainer)
                 .clickable(enabled = !isPicking, onClick = onClick)
                 .padding(horizontal = 6.dp, vertical = 8.dp)
                 .testTag("bot_pet_tile_${pet.slug}"),
@@ -241,7 +241,7 @@ private fun PetPickerTile(
             modifier =
                 Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(TonalDefaults.ChipShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
         ) {

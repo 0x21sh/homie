@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.skills.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,8 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +30,8 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.SkillScanFinding
 import com.m57.hermescontrol.data.model.SkillScanResponse
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.ui.common.Card
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.skills.SkillScanPresentation
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
@@ -72,7 +71,7 @@ fun SkillScanSection(
             scanError != null -> {
                 Surface(
                     color = LocalHermesStatusColors.current.errorContainer,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = TonalDefaults.ChipShape,
                 ) {
                     Text(
                         text = scanError,
@@ -101,11 +100,6 @@ fun ScanResultCard(result: SkillScanResponse) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -227,7 +221,7 @@ fun ScanFindingRow(finding: SkillScanFinding) {
         ) {
             Surface(
                 color = severityColor.copy(alpha = 0.15f),
-                shape = RoundedCornerShape(4.dp),
+                shape = TonalDefaults.ChipShape,
             ) {
                 Text(
                     text = finding.severity,

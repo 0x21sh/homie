@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.parseHexColor
+import com.m57.hermescontrol.ui.common.TonalDefaults
 
 // Fork (homie): free colour choice for the profile's chat bubble, next to the preset swatches.
 
@@ -97,7 +97,7 @@ internal fun BubbleColorSpectrumPicker(
             Box(
                 Modifier
                     .size(28.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(TonalDefaults.ChipShape)
                     .background(current),
             )
             Text(

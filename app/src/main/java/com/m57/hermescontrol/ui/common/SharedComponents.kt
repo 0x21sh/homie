@@ -20,8 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -91,7 +89,7 @@ fun StatusBadge(
             ?: (MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant)
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
+        shape = TonalDefaults.ChipShape,
         color = bgColor,
     ) {
         Row(
@@ -149,10 +147,6 @@ fun ToggleRow(
     val spacing = LocalSpacing.current
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
     ) {
         Row(
             modifier =
@@ -352,10 +346,6 @@ fun StatCard(
     val spacing = LocalSpacing.current
     Card(
         modifier = modifier,
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
     ) {
         Column(
             modifier = Modifier.padding(spacing.md),

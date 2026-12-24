@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import com.m57.hermescontrol.data.ws.PluginServerState
 import com.m57.hermescontrol.data.ws.PluginSettingField
 import com.m57.hermescontrol.data.ws.PluginSettingFieldType
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.DetailRow
 import com.m57.hermescontrol.ui.common.DetailRowTone
 import com.m57.hermescontrol.ui.common.ExposedDropdownField
@@ -42,6 +42,7 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.toDetailRows
 import com.m57.hermescontrol.ui.common.toneForStatus
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
@@ -65,7 +66,8 @@ fun PluginDetailDialog(
     Dialog(onDismissRequest = onDismiss) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = TonalDefaults.DialogShape,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         ) {
             HermesScaffold(
                 title = { Text(plugin.name, style = MaterialTheme.typography.titleLarge) },

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Terminal
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.LiveWorkCounts
 import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.ui.common.TonalDefaults
 
 /**
  * Issue #387: live subagents and background processes a conversation still owns (`subagent.roster`).
@@ -68,7 +68,7 @@ fun SessionLiveWorkIndicator(
             modifier
                 .testTag("session_live_work_$sessionId")
                 .clearAndSetSemantics { contentDescription = description },
-        shape = RoundedCornerShape(8.dp),
+        shape = TonalDefaults.ChipShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(

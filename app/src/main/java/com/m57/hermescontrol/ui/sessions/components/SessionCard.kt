@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -67,8 +66,10 @@ import com.m57.hermescontrol.data.model.SessionTreeItem
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.theme.parseProjectColor
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.UnreadTimestamp
 import com.m57.hermescontrol.ui.common.statusBadgeColors
 import com.m57.hermescontrol.ui.sessions.SessionProject
@@ -209,23 +210,30 @@ fun SessionCard(
     val isUnread = liveStatus == SessionLiveStatus.DONE
     val workStatus = liveStatus.takeUnless { isUnread }
     var menuExpanded by remember { mutableStateOf(false) }
+    val cardShape = shape ?: TonalDefaults.CardShape
 
     Card(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .testTag("session_card_${session.id}")
+                .clip(cardShape)
                 .combinedClickable(
                     onClick = onCardClick,
                     onLongClick = { if (!isSelecting) menuExpanded = true },
                 ),
-        shape = shape ?: CardDefaults.shape,
+        shape = cardShape,
         colors =
             CardDefaults.cardColors(
                 containerColor =
                     if (isSelected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f) else palette.card,
             ),
-        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border =
+            if (isSelected) {
+                BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+            } else {
+                BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
+            },
     ) {
         Box {
             Row(

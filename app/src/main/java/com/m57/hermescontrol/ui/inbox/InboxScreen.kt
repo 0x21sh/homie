@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -40,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -60,6 +60,7 @@ import com.m57.hermescontrol.data.ws.contract.InboxItem
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.theme.ThemePreference
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -69,6 +70,7 @@ import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -445,6 +447,7 @@ private fun AttentionSessionCard(
             Modifier
                 .fillMaxWidth()
                 .testTag("inbox_attention_${item.sessionId}")
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onOpen),
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
@@ -518,6 +521,7 @@ internal fun CronInboxItemCard(
             Modifier
                 .fillMaxWidth()
                 .testTag("cron_inbox_item_${item.sessionId}")
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onOpen),
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {

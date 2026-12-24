@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
@@ -109,7 +108,7 @@ private fun AppUpdateCard(
     val context = LocalContext.current
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = TonalDefaults.DialogShape,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 6.dp,
         modifier =
@@ -131,7 +130,7 @@ private fun AppUpdateCard(
                     modifier =
                         Modifier
                             .size(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(TonalDefaults.FieldShape)
                             .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -329,7 +328,7 @@ private fun AppUpdateCard(
                         Button(
                             onClick = onStartUpdate,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = TonalDefaults.FieldShape,
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Download,

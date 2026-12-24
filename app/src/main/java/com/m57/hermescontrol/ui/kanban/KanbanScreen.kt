@@ -34,8 +34,6 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -54,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +75,7 @@ import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.common.ActionSheet
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -86,6 +86,7 @@ import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.SheetRow
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.kanban.components.KanbanBoardSettingsDialog
 import com.m57.hermescontrol.ui.kanban.components.KanbanBoardTabs
 import com.m57.hermescontrol.ui.kanban.components.KanbanCollapsedColumnLabel
@@ -569,6 +570,7 @@ fun KanbanScreen(
                                                     Modifier
                                                         .width(56.dp)
                                                         .fillMaxHeight()
+                                                        .clip(TonalDefaults.CardShape)
                                                         .clickable {
                                                             viewModel.toggleColumnCollapse(
                                                                 colName,
@@ -1007,11 +1009,7 @@ fun KanbanScreen(
 
                     if (isMultiSelectMode) {
                         Card(
-                            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                            colors =
-                                CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                ),
+                            shape = TonalDefaults.SheetShape,
                             modifier =
                                 Modifier
                                     .align(Alignment.BottomCenter)

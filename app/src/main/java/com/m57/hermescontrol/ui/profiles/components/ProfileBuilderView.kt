@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -45,8 +44,10 @@ import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.model.CreateProfileRequest
 import com.m57.hermescontrol.data.model.McpServerConfigInput
 import com.m57.hermescontrol.data.model.ModelProvider
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.ExposedDropdownField
 import com.m57.hermescontrol.ui.common.HermesTooltip
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.profiles.ProfilesUiState
 import com.m57.hermescontrol.ui.profiles.ProfilesViewModel
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
@@ -130,7 +131,7 @@ fun ProfileBuilderView(
                                 if (i <= step) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceVariant
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
                                 },
                             ),
                 )
@@ -353,6 +354,7 @@ private fun ModelStep(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
+                                    .clip(TonalDefaults.CardShape)
                                     .clickable { onModelChange(modelName) },
                             colors =
                                 CardDefaults.cardColors(
@@ -360,7 +362,7 @@ private fun ModelStep(
                                         if (isSelected) {
                                             MaterialTheme.colorScheme.secondaryContainer
                                         } else {
-                                            MaterialTheme.colorScheme.surfaceVariant
+                                            MaterialTheme.colorScheme.surfaceContainer
                                         },
                                 ),
                         ) {

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -67,12 +66,14 @@ import com.m57.hermescontrol.data.ws.InboxAttentionSnapshot
 import com.m57.hermescontrol.data.ws.contract.InboxItem
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
 import com.m57.hermescontrol.ui.inbox.InboxFilter
@@ -440,6 +441,7 @@ internal fun CronInboxCard(
             Modifier
                 .fillMaxWidth()
                 .testTag("cron_inbox_item_${item.sessionId}")
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onOpen),
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {

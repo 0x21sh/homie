@@ -96,7 +96,7 @@ fun LazyListScope.actionLogSection(
                         HorizontalDivider(modifier = Modifier.padding(vertical = spacing.sm))
                         SystemCard(
                             modifier = Modifier.fillMaxWidth(),
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         ) {
                             Column(modifier = Modifier.padding(spacing.sm)) {
                                 lines.take(20).forEach { line ->

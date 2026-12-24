@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.model.components
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -17,6 +16,7 @@ import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.ProviderUsageStatus
 import com.m57.hermescontrol.data.model.usageStatus
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import java.time.Instant
 
 /** Rate-limit / low-quota chip for a provider header. Renders nothing when the provider is healthy. */
@@ -61,8 +61,8 @@ fun ProviderUsageChip(
         }
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        color = if (warn) statusColors.warningContainer else MaterialTheme.colorScheme.surfaceVariant,
+        shape = TonalDefaults.ChipShape,
+        color = if (warn) statusColors.warningContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = if (warn) statusColors.onWarning else MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
         Text(

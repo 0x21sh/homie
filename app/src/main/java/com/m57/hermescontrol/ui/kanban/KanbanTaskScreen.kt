@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -38,7 +37,6 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -83,6 +81,7 @@ import com.m57.hermescontrol.data.model.TaskLinks
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.chat.MarkdownText
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -90,6 +89,7 @@ import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.kanban.components.KanbanModelOverrideEditor
 import com.m57.hermescontrol.util.StreamingUriRequestBody
 import kotlinx.coroutines.CancellationException
@@ -411,7 +411,6 @@ private fun TaskOverviewTab(
                                 CardDefaults.cardColors(
                                     containerColor = statusColors.error.copy(alpha = 0.15f),
                                 ),
-                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
@@ -439,7 +438,7 @@ private fun TaskOverviewTab(
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Button(
                                         onClick = onReclaim,
-                                        shape = RoundedCornerShape(6.dp),
+                                        shape = TonalDefaults.ChipShape,
                                     ) {
                                         Text(stringResource(R.string.kanban_reclaim_task))
                                     }
@@ -452,7 +451,6 @@ private fun TaskOverviewTab(
 
             // Metadata / Attributes card
             Card(
-                shape = RoundedCornerShape(8.dp),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -539,7 +537,6 @@ private fun TaskOverviewTab(
             // Dependencies Section
             run {
                 Card(
-                    shape = RoundedCornerShape(8.dp),
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -621,7 +618,6 @@ private fun TaskOverviewTab(
                 ) { Text(stringResource(R.string.kanban_specify_task)) }
             }
             Card(
-                shape = RoundedCornerShape(8.dp),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -690,7 +686,6 @@ private fun TaskOverviewTab(
 
             // Description Section
             Card(
-                shape = RoundedCornerShape(8.dp),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -756,7 +751,6 @@ private fun TaskOverviewTab(
             val summary = task.result ?: task.latestSummary
             if (!summary.isNullOrBlank()) {
                 Card(
-                    shape = RoundedCornerShape(8.dp),
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -804,8 +798,6 @@ private fun TaskDiscussionTab(
             } else {
                 items(comments, key = { it.id }) { comment ->
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                        shape = RoundedCornerShape(6.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
@@ -950,8 +942,6 @@ private fun TaskRunsTab(
         } else {
             items(runs, key = { it.id }) { run ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    shape = RoundedCornerShape(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
@@ -1027,8 +1017,6 @@ private fun TaskRunsTab(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    shape = RoundedCornerShape(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
@@ -1350,8 +1338,6 @@ private fun TaskFilesTab(
             } else {
                 items(attachments, key = { it.id }) { att ->
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                        shape = RoundedCornerShape(6.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
