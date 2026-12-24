@@ -26,7 +26,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -240,7 +239,7 @@ internal fun AgentSwitcherMenu(
                             size = 36.dp,
                             showPresence = false,
                             contentDescription = null,
-                            backgroundColor = MenuDefaults.containerColor,
+                            backgroundColor = MaterialTheme.colorScheme.background,
                         )
                     },
                     trailingIcon = {

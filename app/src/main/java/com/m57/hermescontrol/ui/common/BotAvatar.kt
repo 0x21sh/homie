@@ -54,7 +54,6 @@ import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
-import com.m57.hermescontrol.theme.parseHexColor
 import com.m57.hermescontrol.ui.pet.create.decodeDataUriBitmap
 
 /**
@@ -80,17 +79,10 @@ fun BotAvatar(
     contentDescription: String? = name,
     backgroundColor: Color? = null,
 ) {
-    val fallbackColor = backgroundColor ?: MaterialTheme.colorScheme.primaryContainer
-    val contentColor =
-        if (backgroundColor != null) {
-            MaterialTheme.colorScheme.onSurface
-        } else {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        }
-    val bgColor =
-        remember(avatar?.color, fallbackColor, backgroundColor) {
-            backgroundColor ?: parseHexColor(avatar?.color, fallbackColor)
-        }
+    // Fork (homie): the avatar circle always sits on the general canvas colour, never on the
+    // per-bot accent colour; image avatars cover it completely.
+    val bgColor = backgroundColor ?: MaterialTheme.colorScheme.background
+    val contentColor = MaterialTheme.colorScheme.onBackground
 
     val iconVector = remember(avatar?.icon) { resolveAvatarIcon(avatar?.icon) }
     val imageUrl = avatar?.image_url?.takeIf { it.isNotBlank() }
