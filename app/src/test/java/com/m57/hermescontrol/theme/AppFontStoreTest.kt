@@ -18,10 +18,25 @@ class AppFontStoreTest {
     }
 
     @Test
-    fun `all four options are available in order`() {
+    fun `all six options are available in order`() {
         assertEquals(
-            listOf(AppFont.MONOSPACE, AppFont.SANS_SERIF, AppFont.MANROPE, AppFont.NUNITO),
+            listOf(
+                AppFont.MONOSPACE,
+                AppFont.SANS_SERIF,
+                AppFont.MANROPE,
+                AppFont.NUNITO,
+                AppFont.INTER,
+                AppFont.LITERATA,
+            ),
             AppFont.entries,
         )
+    }
+
+    @Test
+    fun `persisted ids resolve and unknown ids fall back to default`() {
+        assertEquals(AppFont.INTER, AppFont.fromId("Inter"))
+        assertEquals(AppFont.LITERATA, AppFont.fromId("Literata"))
+        assertEquals(AppFont.NUNITO, AppFont.fromId("Nunito"))
+        assertEquals(AppFont.DEFAULT, AppFont.fromId("Comic"))
     }
 }

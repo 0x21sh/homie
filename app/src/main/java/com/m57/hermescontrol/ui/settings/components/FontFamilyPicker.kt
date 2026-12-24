@@ -29,6 +29,8 @@ internal fun AppFont.label(): String =
             AppFont.SANS_SERIF -> R.string.settings_font_family_sans_serif
             AppFont.MANROPE -> R.string.settings_font_family_manrope
             AppFont.NUNITO -> R.string.settings_font_family_nunito
+            AppFont.INTER -> R.string.settings_font_family_inter
+            AppFont.LITERATA -> R.string.settings_font_family_literata
         },
     )
 

@@ -13,8 +13,10 @@ import com.m57.hermescontrol.R
  *  - "sans-serif" -> platform generic sans-serif ([FontFamily.SansSerif])
  *  - "Manrope"    -> bundled Manrope static weights (res/font/manrope_*.ttf)
  *  - "Nunito"     -> bundled Nunito static weights (res/font/nunito_*.ttf)
+ *  - "Inter"      -> bundled Inter static weights (res/font/inter_*.ttf)
+ *  - "Literata"   -> bundled Literata static weights (res/font/literata_*.ttf)
  *
- * Manrope and Nunito are local assets (no runtime network request), licensed
+ * The bundled families are local assets (no runtime network request), licensed
  * under the SIL Open Font License 1.1 (see assets/fonts/OFL-*.txt).
  */
 enum class AppFont(
@@ -26,6 +28,8 @@ enum class AppFont(
     SANS_SERIF("sans-serif", "Sans Serif", FontFamily.SansSerif),
     MANROPE("Manrope", "Manrope", ManropeFontFamily),
     NUNITO("Nunito", "Nunito", NunitoFontFamily),
+    INTER("Inter", "Inter", InterFontFamily),
+    LITERATA("Literata", "Literata", LiterataFontFamily),
     ;
 
     companion object {
@@ -36,7 +40,6 @@ enum class AppFont(
         fun fromId(id: String?): AppFont = byId[id] ?: DEFAULT
     }
 }
-
 
 val ManropeFontFamily = FontFamily(
     Font(R.font.manrope_400, FontWeight.Normal),
@@ -52,5 +55,19 @@ val NunitoFontFamily = FontFamily(
     Font(R.font.nunito_700, FontWeight.Bold),
 )
 
-/** Referencable family names: "monospace", "sans-serif", "Manrope", "Nunito". */
+val InterFontFamily = FontFamily(
+    Font(R.font.inter_400, FontWeight.Normal),
+    Font(R.font.inter_500, FontWeight.Medium),
+    Font(R.font.inter_600, FontWeight.SemiBold),
+    Font(R.font.inter_700, FontWeight.Bold),
+)
+
+val LiterataFontFamily = FontFamily(
+    Font(R.font.literata_400, FontWeight.Normal),
+    Font(R.font.literata_500, FontWeight.Medium),
+    Font(R.font.literata_600, FontWeight.SemiBold),
+    Font(R.font.literata_700, FontWeight.Bold),
+)
+
+/** Referencable family names: "monospace", "sans-serif", "Manrope", "Nunito", "Inter", "Literata". */
 val AppFontFamilies: Map<String, FontFamily> by lazy { AppFont.entries.associate { it.id to it.family } }

@@ -2238,6 +2238,8 @@
     <string name="settings_font_family_sans_serif">Sans Serif</string>
     <string name="settings_font_family_manrope">Manrope</string>
     <string name="settings_font_family_nunito">Nunito</string>
+    <string name="settings_font_family_inter">Inter</string>
+    <string name="settings_font_family_literata">Literata</string>
     <string name="settings_custom_theme_group">Personalization</string>
     <string name="settings_custom_theme_title">Custom theme</string>
     <string name="settings_custom_theme_summary">%1$s · %2$s</string>
