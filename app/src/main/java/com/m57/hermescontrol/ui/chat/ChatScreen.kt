@@ -106,7 +106,9 @@ import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.ComposerKeyboardBehavior
+import com.m57.hermescontrol.data.local.ToolOutputDisplay
 import com.m57.hermescontrol.data.local.shouldCollapseKeyboardAfterSend
+import com.m57.hermescontrol.data.local.shouldShowContextUsageRow
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.AttachmentSource
 import com.m57.hermescontrol.data.model.reasoningSupport
@@ -1609,15 +1611,19 @@ fun ChatScreen(
                 // Context-window meter (used / full) — sits above the composer so it
                 // stays visible while the session is active, grouped with the model
                 // it belongs to without crowding the title or the control row.
-                ContextUsageChip(
-                    usedTokens = state.usedContextTokens,
-                    fullTokens = state.fullContextTokens,
-                    compressionCount = state.compressionCount,
-                    onClick = {
-                        showContextSheet = true
-                        viewModel.fetchSessionDetailBreakdown()
-                    },
-                )
+                // Fork (homie): "Tool-Ausgaben unterdrücken" (Darstellung) hides this row.
+                val toolOutputSuppressed by ToolOutputDisplay.suppressed.collectAsStateWithLifecycle()
+                if (shouldShowContextUsageRow(toolOutputSuppressed)) {
+                    ContextUsageChip(
+                        usedTokens = state.usedContextTokens,
+                        fullTokens = state.fullContextTokens,
+                        compressionCount = state.compressionCount,
+                        onClick = {
+                            showContextSheet = true
+                            viewModel.fetchSessionDetailBreakdown()
+                        },
+                    )
+                }
 
                 if (!timelineState.isHistorical) {
                     PendingSendRecovery(

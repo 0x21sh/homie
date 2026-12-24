@@ -193,8 +193,9 @@ internal fun AppearanceSection(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
-            BubbleChatSetting(index = 0, count = 2)
-            CollapseKeyboardSetting(index = 1, count = 2)
+            BubbleChatSetting(index = 0, count = 3)
+            CollapseKeyboardSetting(index = 1, count = 3)
+            SuppressToolOutputSetting(index = 2, count = 3)
         }
 
         if (connectionProfileId != null && profileName != null && onOpenBotSettings != null) {
