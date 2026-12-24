@@ -36,10 +36,23 @@ object LiveVoicePromptBuilder {
     private val JOIN_WORDS = Regex("\\b(?:and|also|then)\\b", RegexOption.IGNORE_CASE)
     private val SENTENCE = Regex("[^.!?;:]+[.!?;:]*")
 
-    private val WH = Regex("^(?:what|what's|whats|who|who's|whom|whose|where|where's|when|when's|why|how|how's|which)$")
-    private val ASKS_FOR_WORK = Regex("^(?:can|could|would|will) (?:you|we)\\b|^(?:please|do you mind)\\b")
+    private val WH =
+        Regex(
+            "^(?:what|what's|whats|who|who's|whom|whose|where|where's|when|when's|why|how|how's|which|" +
+                "was|wer|wen|wem|wie|wo|wann|warum|wieso|weshalb|welche|welcher|welches|welchem|welchen|" +
+                "wohin|woher|wieviel|wieviele)$",
+        )
+    private val ASKS_FOR_WORK =
+        Regex(
+            "^(?:can|could|would|will) (?:you|we)\\b|^(?:please|do you mind)\\b|" +
+                "^(?:kannst|könntest|würdest|machst|holst|schaust|prüfst|besorgst|kümmert) du\\b|^bitte\\b",
+        )
     private val AUX =
-        Regex("^(?:is|isn't|are|aren't|was|were|do|does|did|can|could|will|would|should|shall|may|might|has|have|am)$")
+        Regex(
+            "^(?:is|isn't|are|aren't|was|were|do|does|did|can|could|will|would|should|shall|may|might|has|have|am|" +
+                "ist|sind|war|waren|bin|bist|kann|kannst|können|könnte|könntest|wird|werden|wirst|soll|sollst|" +
+                "sollte|darf|darfst|hat|hast|haben|habe|will|willst|wollen|möchtest|möchten|magst|muss|musst)$",
+        )
 
     /** Words below which a voice line reads as an acknowledgement ("Go on."). */
     private const val ANSWER_MIN_WORDS = 5
@@ -54,6 +67,19 @@ object LiveVoicePromptBuilder {
                     "(?:looking|pulling) (?:it|that|this|them|those) up|looking (?:into|for)|searching|grabbing|fetching)\\b",
                 "$LEAD(?:one|just a|give me a)\\s+(?:moment|sec|second|minute)\\b(?!\\s+(?:is|means|was|ago)\\b)",
                 "$LEAD(?:hang on|hold on)\\b(?! to\\b)",
+                // German: "Ja, mach ich", "Das prüfe ich", "Ich schaue mal nach", "Wird gemacht"
+                "$DE_LEAD(?:(?:das\\s+)?$DE_WORK\\s+ich\\b|kümmer(?:e)?\\s+ich\\s+mich\\b)",
+                // German: "Ich prüfe das", "Ich kümmere mich darum", "Ich suche das raus"
+                "$DE_LEAD" +
+                    "ich\\s+(?:mach|mache|erledige|erledig|prüfe|prüf|checke|check|schaue|schau|gucke|guck|" +
+                    "kümmere|kümmre|hole|hol|suche|such|besorge|besorg|übernehme|übernehm)" +
+                    "(?:\\s+\\p{L}+){0,4}?\\s+(?:das|es|nach|raus|dir|drum|darum|mal|gleich|sofort)\\b",
+                // German: "Ich sag Bescheid", "Wird gemacht"
+                "$DE_LEAD(?:ich\\s+(?:sag|sage|melde|gebe)\\s+(?:dir\\s+)?(?:dann\\s+)?bescheid|" +
+                    "(?:wird|ist)\\s+(?:schon\\s+)?(?:gemacht|erledigt))\\b",
+                // German hold lines: "Einen Moment", "Moment mal", "Eine Sekunde"
+                "$DE_LEAD(?:einen?\\s+|eine\\s+)?(?:moment|augenblick|sekündchen|sekunde|minute)(?:\\s+mal)?\\b" +
+                    "(?!\\s+(?:ist|war|dauert|später)\\b)",
             ).joinToString("|"),
             RegexOption.IGNORE_CASE,
         )
@@ -64,6 +90,16 @@ object LiveVoicePromptBuilder {
 
     private const val LEAD =
         "^(?:(?:sure|okay|ok|alright|all right|yes|yeah|yep|got it|great|right|of course)\\b[\\s,.!-]*)*"
+
+    /** German promise verbs only Hermes can act on (check, look up, fetch, sort out). */
+    private const val DE_WORK =
+        "(?:mach|mache|erledige|erledig|prüfe|prüf|checke|check|schaue|schau|gucke|guck|kümmere|kümmre|" +
+            "hole|hol|suche|such|besorge|besorg|übernehme|übernehm)"
+
+    /** German acknowledgement openers ("Ja, ", "Klar, ", "Also gut, "). */
+    private const val DE_LEAD =
+        "^(?:(?:ja|klar|na klar|alles klar|gerne|gern|natürlich|gut|also gut|also|super|prima|sicher|" +
+            "ok|okay|so)\\b[\\s,.!-]*)*"
 
     private val OPENERS =
         setOf(
@@ -86,6 +122,26 @@ object LiveVoicePromptBuilder {
             "um",
             "uh",
             "well",
+            // Deutsch
+            "aber",
+            "ach",
+            "ähm",
+            "äh",
+            "also",
+            "danke",
+            "dann",
+            "doch",
+            "gut",
+            "hmm",
+            "ja",
+            "jetzt",
+            "kurz",
+            "mal",
+            "na",
+            "nein",
+            "sag",
+            "so",
+            "und",
         )
 
     private val REACTIONS =
@@ -137,6 +193,41 @@ object LiveVoicePromptBuilder {
             "yep",
             "yes",
             "you",
+            // Deutsch
+            "abend",
+            "ach",
+            "alles",
+            "bitte",
+            "ciao",
+            "danke",
+            "doch",
+            "genau",
+            "gerne",
+            "gern",
+            "gut",
+            "guten",
+            "hallo",
+            "hm",
+            "ja",
+            "klar",
+            "klasse",
+            "morgen",
+            "na",
+            "nacht",
+            "nein",
+            "ok",
+            "okay",
+            "passt",
+            "perfekt",
+            "prima",
+            "richtig",
+            "schön",
+            "stimmt",
+            "super",
+            "tag",
+            "toll",
+            "tschüss",
+            "tschüs",
         )
 
     private val DEFAULT_STOP_PHRASES =
@@ -160,6 +251,30 @@ object LiveVoicePromptBuilder {
             "good bye",
             "bye",
             "cancel",
+            // Deutsch: eine ganze Äußerung, die den Anruf beendet.
+            "stopp",
+            "stop bitte",
+            "halt",
+            "halt bitte",
+            "hör auf",
+            "hör bitte auf",
+            "aufhören",
+            "ende",
+            "beenden",
+            "das gespräch beenden",
+            "gespräch beenden",
+            "beende das gespräch",
+            "auflegen",
+            "leg auf",
+            "anruf beenden",
+            "beende den anruf",
+            "das war's",
+            "das wars",
+            "schluss",
+            "genug",
+            "tschüss",
+            "tschüs",
+            "ciao",
         )
 
     private val ADDRESS_PREFIXES = listOf("hey hermes", "hermes", "ok", "okay", "hey")
@@ -178,6 +293,21 @@ object LiveVoicePromptBuilder {
             "scrap that",
             "abort",
             "abort that",
+            // Deutsch: die laufende Aufgabe stoppen, das Gespräch geht weiter.
+            "abbrechen",
+            "brich ab",
+            "brich das ab",
+            "das abbrechen",
+            "aufgabe abbrechen",
+            "stopp das",
+            "stopp die aufgabe",
+            "vergiss das",
+            "vergiss es",
+            "lass das",
+            "lass es",
+            "lass gut sein",
+            "nicht weiter",
+            "reicht",
         )
 
     private val STATUS_QUESTIONS =
@@ -192,12 +322,25 @@ object LiveVoicePromptBuilder {
             "how much longer",
             "what s taking so long",
             "where are you (?:at|with (?:it|that))",
+            // Deutsch (nach normalizePhrase: ohne Satzzeichen, klein geschrieben).
+            "wie weit (?:bist|sind|seid) (?:du|sie|ihr)(?: (?:denn|damit|schon))?",
+            "(?:bist|seid) du (?:schon )?(?:fertig|dran|durch)",
+            "(?:ist|sind) (?:es|sie) (?:schon )?(?:fertig|durch)",
+            "(?:gibt es|gibts) (?:schon )?(?:was neues|neues|neuigkeiten|ein update|ergebnisse)",
+            "wie (?:steht|sieht) es (?:aus|aus damit|denn aus)",
+            "wie lange (?:dauert|brauchst du|braucht das)(?: das| es)?(?: noch)?",
+            "wo (?:bist|stehst) du(?: gerade| denn)?",
+            "was macht (?:die aufgabe|die recherche|das)",
+            "wie ist der (?:stand|status)",
+            "was ist der (?:stand|status)",
+            "schon fertig",
         )
 
     private val STATUS_QUESTION =
         Regex(
             "^(?:(?:so|and|um|uh|okay|ok|hey|hermes|thanks|thank you|great|cool|nice|alright|all right|" +
-                "got it|perfect) )*(?:${STATUS_QUESTIONS.joinToString("|")})(?: (?:yet|now|so far|there))?$",
+                "got it|perfect|ja|danke|gut|also|und|super|schön) )*(?:${STATUS_QUESTIONS.joinToString("|")})" +
+                "(?: (?:yet|now|so far|there|denn|schon|inzwischen))?$",
         )
 
     /** Recent conversation, oldest first, bounded by time and total characters (newest kept). */
@@ -456,9 +599,13 @@ object LiveVoicePromptBuilder {
             .split(WORD_SPLIT)
             .filter { it.isNotEmpty() }
 
-    /** A short first-person promise to do work only Hermes can do ("Sure, I'll check that."). */
-    private fun promisesWork(reply: String): Boolean {
-        val text = clean(reply).replace('\u2019', '\'').replace('\u2018', '\'')
+    /**
+     * A short first-person promise to do work only Hermes can do ("Sure, I'll check that." /
+     * "Ja, mach ich"). GPT-Live says its hand-off line and opens no delegation when it fails, so the
+     * reply's words are the only signal left; the delegation hold recovers the request from them.
+     */
+    fun promisesWork(reply: String): Boolean {
+        val text = clean(reply).replace('’', '\'').replace('‘', '\'').lowercase(Locale.ROOT)
         if (text.isEmpty() || text.split(CLEAN_WHITESPACE).count { it.isNotBlank() } > PROMISE_MAX_WORDS) return false
         if (Regex("\\?|:\\s*\\S").containsMatchIn(text)) return false
         return PROMISE.containsMatchIn(text)
