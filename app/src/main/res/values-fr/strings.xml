@@ -2351,7 +2351,7 @@
     <string name="bots_icon_change">Changer l’icône</string>
     <string name="bots_icon_automatic">Première icône disponible</string>
     <string name="bots_icon_occupied">Utilisée par %1$s</string>
-    <string name="bots_icon_exhausted">Les 18 icônes sont utilisées. Les bots sans icône utilisent l’avatar de leur serveur.</string>
+    <string name="bots_icon_exhausted">Les 28 icônes sont utilisées. Les bots sans icône utilisent l’avatar de leur serveur.</string>
     <string name="bots_icon_taken">Un autre bot utilise désormais cette icône. Choisissez une icône libre.</string>
     <string name="bots_icon_roster_unavailable">La liste des icônes de bots est indisponible. Reconnectez-vous ou actualisez pour réessayer.</string>
     <string name="bots_icon_refresh_failed">Certaines icônes de bots n’ont pas pu être attribuées. Touchez pour réessayer.</string>

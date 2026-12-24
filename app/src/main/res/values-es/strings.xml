@@ -2491,7 +2491,7 @@
     <string name="bots_icon_change">Cambiar icono</string>
     <string name="bots_icon_automatic">Primer icono disponible</string>
     <string name="bots_icon_occupied">Usado por %1$s</string>
-    <string name="bots_icon_exhausted">Los 18 iconos están en uso. Los bots sin icono usan el avatar de su servidor.</string>
+    <string name="bots_icon_exhausted">Los 28 iconos están en uso. Los bots sin icono usan el avatar de su servidor.</string>
     <string name="bots_icon_taken">Otro bot usa ahora este icono. Elige un icono libre.</string>
     <string name="bots_icon_roster_unavailable">La lista de iconos de bots no está disponible. Vuelve a conectar o actualiza para reintentar.</string>
     <string name="bots_icon_refresh_failed">No se pudieron asignar algunos iconos de bots. Toca para reintentar.</string>

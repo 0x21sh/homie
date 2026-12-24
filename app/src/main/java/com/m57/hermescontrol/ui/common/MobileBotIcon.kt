@@ -2,6 +2,8 @@ package com.m57.hermescontrol.ui.common
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -14,6 +16,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.BotIcon
+import com.m57.hermescontrol.theme.BotIconDisc
+
+/** Margin between disc and artwork, measured from the v5 reference sheet. */
+private const val DISC_INSET = 0.036f
 
 @StringRes
 internal fun botIconLabel(icon: BotIcon): Int =
@@ -36,6 +42,16 @@ internal fun botIconLabel(icon: BotIcon): Int =
         BotIcon.MATTE_AMBER_DIAMOND -> R.string.bots_icon_matte_amber_diamond
         BotIcon.MATTE_VIOLET_CUBE -> R.string.bots_icon_matte_violet_cube
         BotIcon.MATTE_TEAL_WAVE -> R.string.bots_icon_matte_teal_wave
+        BotIcon.PIP -> R.string.bots_icon_pip
+        BotIcon.NEKO -> R.string.bots_icon_neko
+        BotIcon.SPARK -> R.string.bots_icon_spark
+        BotIcon.PULSE -> R.string.bots_icon_pulse
+        BotIcon.KUMA -> R.string.bots_icon_kuma
+        BotIcon.KIKI -> R.string.bots_icon_kiki
+        BotIcon.MOMO -> R.string.bots_icon_momo
+        BotIcon.TOBI -> R.string.bots_icon_tobi
+        BotIcon.FYNN -> R.string.bots_icon_fynn
+        BotIcon.LUMI -> R.string.bots_icon_lumi
     }
 
 @Composable
@@ -66,6 +82,16 @@ internal fun MobileBotIcon(
             BotIcon.MATTE_AMBER_DIAMOND -> R.drawable.bot_icon_matte_yellow_star
             BotIcon.MATTE_VIOLET_CUBE -> R.drawable.bot_icon_matte_ultraviolet_gem
             BotIcon.MATTE_TEAL_WAVE -> R.drawable.bot_icon_matte_blue_wave
+            BotIcon.PIP -> R.drawable.bot_icon_pip
+            BotIcon.NEKO -> R.drawable.bot_icon_neko
+            BotIcon.SPARK -> R.drawable.bot_icon_spark
+            BotIcon.PULSE -> R.drawable.bot_icon_pulse
+            BotIcon.KUMA -> R.drawable.bot_icon_kuma
+            BotIcon.KIKI -> R.drawable.bot_icon_kiki
+            BotIcon.MOMO -> R.drawable.bot_icon_momo
+            BotIcon.TOBI -> R.drawable.bot_icon_tobi
+            BotIcon.FYNN -> R.drawable.bot_icon_fynn
+            BotIcon.LUMI -> R.drawable.bot_icon_lumi
         }
     val eyes = icon.blinkEyes()
     if (eyeClosure != null && eyes != null) {
@@ -83,7 +109,16 @@ internal fun MobileBotIcon(
         Image(
             painter = painterResource(resource),
             contentDescription = contentDescription,
-            modifier = modifier.size(size),
+            modifier =
+                if (icon.onLightDisc) {
+                    modifier
+                        .size(size)
+                        .clip(CircleShape)
+                        .background(BotIconDisc)
+                        .padding(size * DISC_INSET)
+                } else {
+                    modifier.size(size)
+                },
         )
     }
 }

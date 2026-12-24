@@ -2326,7 +2326,7 @@
     <string name="bots_icon_change">Ganti ikon</string>
     <string name="bots_icon_automatic">Ikon pertama yang tersedia</string>
     <string name="bots_icon_occupied">Dipakai oleh %1$s</string>
-    <string name="bots_icon_exhausted">Semua 18 ikon sedang dipakai. Bot tanpa ikon memakai avatar servernya.</string>
+    <string name="bots_icon_exhausted">Semua 28 ikon sedang dipakai. Bot tanpa ikon memakai avatar servernya.</string>
     <string name="bots_icon_taken">Bot lain kini memakai ikon ini. Pilih ikon yang bebas.</string>
     <string name="bots_icon_roster_unavailable">Daftar ikon bot tidak tersedia. Hubungkan ulang atau segarkan untuk mencoba lagi.</string>
     <string name="bots_icon_refresh_failed">Beberapa ikon bot tidak dapat ditetapkan. Ketuk untuk mencoba lagi.</string>

@@ -118,6 +118,9 @@ val HomeMuted = Color(0xFF989BA8)
 val HomeBubble = Color(0xFF24262E)
 val HomeHighest = Color(0xFF2E313B)
 
+// Disc behind the dark v5 bot characters; the same in light and dark mode so the figure stays readable.
+val BotIconDisc = Color(0xFFEAEBEC)
+
 // Outgoing (user) chat bubble: desaturated slate blue instead of vivid royal blue (7.1:1 contrast with HomeInk).
 val HomeBubbleUser = Color(0xFF1E2D44)
 val HomeOnBubbleUser = Color(0xFFE8F0FE)

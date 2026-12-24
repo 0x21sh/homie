@@ -81,7 +81,8 @@ fun BotAvatar(
     val imageUrl = avatar?.image_url?.takeIf { it.isNotBlank() }
     var imageFailed by remember(imageUrl) { mutableStateOf(false) }
     val showImage = imageUrl != null && !imageFailed
-    val displaySize = if (mobileIcon != null && !showImage) packIconSize else size
+    // Icons on their own disc have no transparent margin to make up for, so they size like photos.
+    val displaySize = if (mobileIcon != null && !mobileIcon.onLightDisc && !showImage) packIconSize else size
 
     Box(
         modifier =
