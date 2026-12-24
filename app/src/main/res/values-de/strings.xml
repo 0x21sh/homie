@@ -2351,9 +2351,6 @@
     <string name="model_daybreak_on">Ein</string>
     <string name="model_daybreak_off">Aus</string>
     <string name="model_daybreak_profile_wide">Gilt für alle Sitzungen in diesem Profil</string>
-    <string name="settings_group_workspace">Arbeitsbereich &amp; Sicherheit</string>
-    <string name="settings_group_experience">Darstellung &amp; Bedienung</string>
-    <string name="settings_group_app">App</string>
     <string name="settings_sec_notifications">Benachrichtigungen</string>
     <string name="settings_sec_security">Sicherheit &amp; Datenschutz</string>
     <string name="settings_sec_general">Allgemein &amp; Verhalten</string>

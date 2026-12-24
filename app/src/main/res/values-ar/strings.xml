@@ -2273,9 +2273,6 @@
     <string name="artifact_copy_source">نسخ المصدر</string>
     <string name="artifact_copied">تم النسخ</string>
     <string name="artifact_dismiss_error">تجاهل الخطأ</string>
-    <string name="settings_group_workspace">مساحة العمل والأمان</string>
-    <string name="settings_group_experience">التجربة</string>
-    <string name="settings_group_app">التطبيق</string>
     <string name="settings_sec_notifications">الإشعارات</string>
     <string name="settings_sec_security">الأمان والخصوصية</string>
     <string name="settings_sec_general">عام والسلوك</string>

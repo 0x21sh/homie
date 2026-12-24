@@ -2133,9 +2133,6 @@
     <string name="model_daybreak_on">开启</string>
     <string name="model_daybreak_off">关闭</string>
     <string name="model_daybreak_profile_wide">应用于此配置文件中的所有会话</string>
-    <string name="settings_group_workspace">工作区与安全</string>
-    <string name="settings_group_experience">体验</string>
-    <string name="settings_group_app">应用</string>
     <string name="settings_sec_notifications">通知</string>
     <string name="settings_sec_security">安全与隐私</string>
     <string name="settings_sec_general">通用与行为</string>

@@ -35,9 +35,10 @@ internal fun SettingsGroupHeader(
 ) {
     Text(
         text = title,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 4.dp, top = 4.dp, bottom = 8.dp).semantics { heading() },
+        // Fork (homie): same section label as the bot profile (GroupedCardLabel).
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(start = 20.dp, top = 4.dp, bottom = 8.dp).semantics { heading() },
     )
 }
 

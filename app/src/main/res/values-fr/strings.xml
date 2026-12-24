@@ -1851,9 +1851,6 @@
     <string name="group_chat_action_settings">Paramètres</string>
     <string name="group_chat_stopped_by_user">Discussion arrêtée</string>
     <string name="group_chat_action_stop">Arrêter la génération</string>
-    <string name="settings_group_workspace">Espace de travail et sécurité</string>
-    <string name="settings_group_experience">Expérience</string>
-    <string name="settings_group_app">Application</string>
     <string name="settings_sec_notifications">Notifications</string>
     <string name="settings_sec_security">Sécurité et confidentialité</string>
     <string name="settings_sec_general">Général et comportement</string>

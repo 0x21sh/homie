@@ -2144,9 +2144,6 @@
     <string name="model_daybreak_on">Attivo</string>
     <string name="model_daybreak_off">Disattivo</string>
     <string name="model_daybreak_profile_wide">Si applica a tutte le sessioni di questo profilo</string>
-    <string name="settings_group_workspace">Area di lavoro e sicurezza</string>
-    <string name="settings_group_experience">Esperienza</string>
-    <string name="settings_group_app">App</string>
     <string name="settings_sec_notifications">Notifiche</string>
     <string name="settings_sec_security">Sicurezza e privacy</string>
     <string name="settings_sec_general">Generale e comportamento</string>
