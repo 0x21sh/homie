@@ -510,6 +510,9 @@ fun MainNavigation(sessionId: String? = null) {
     }
 }
 
+/** Global switch for the legacy left-edge swipe that opens the navigation drawer. */
+private const val ENABLE_DRAWER_EDGE_SWIPE = false
+
 /**
  * Wide windows show [drawerBody] in a permanent sidebar; narrow windows show it in a modal
  * drawer. The modal drawer stays composed in both modes so resizing never recreates [content].
@@ -537,6 +540,9 @@ internal fun AdaptiveNavigationShell(
             dismissKeyboard()
         }
     }
+    // Edge-swipe from the left screen edge to open the drawer is disabled everywhere.
+    // The drawer stays reachable via the menu button; tapping the scrim still closes it.
+    val drawerSwipeActive = ENABLE_DRAWER_EDGE_SWIPE && gesturesEnabled && !wideWindow
     Row(modifier = Modifier.fillMaxSize()) {
         if (wideWindow && sidebarVisible) {
             HomeBotTheme {
@@ -552,7 +558,7 @@ internal fun AdaptiveNavigationShell(
         Box(modifier = Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
             ModalNavigationDrawer(
                 drawerState = drawerState,
-                gesturesEnabled = gesturesEnabled && !wideWindow,
+                gesturesEnabled = drawerSwipeActive,
                 drawerContent = {
                     HomeBotTheme {
                         ModalDrawerSheet(
@@ -571,7 +577,7 @@ internal fun AdaptiveNavigationShell(
                 content = content,
             )
             // Material gates scrim taps and drawer swipes with the same flag.
-            if (!wideWindow && !gesturesEnabled && drawerState.isOpen && drawerSheetWidth > 0) {
+            if (!drawerSwipeActive && drawerState.isOpen && drawerSheetWidth > 0) {
                 val sheetWidth = with(LocalDensity.current) { drawerSheetWidth.toDp() }
                 val closeLabel = stringResource(R.string.content_desc_close_drawer)
                 Box(
