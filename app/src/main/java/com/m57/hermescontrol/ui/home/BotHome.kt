@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -84,6 +83,7 @@ import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import com.m57.hermescontrol.ui.common.DisableDrawerGestures
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -574,7 +574,7 @@ internal fun activeHomeProfile(
         }
 }
 
-/** Top-left home action: a fixed, generic person icon opening a picker of all profiles. */
+/** Top-left home action: neutral initials of the active profile, opening a picker of all profiles. */
 @Composable
 private fun ProfileStartButton(
     profile: ProfileInfo,
@@ -602,13 +602,23 @@ private fun ProfileStartButton(
                     .testTag("home_profile_start"),
             contentAlignment = Alignment.Center,
         ) {
-            // Deliberately generic and monochrome: it must look the same whichever bot is active.
-            Icon(
-                imageVector = Icons.Outlined.Person,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
+            val initials = remember(profile.effectiveTitle) { extractInitials(profile.effectiveTitle) }
+            Box(
+                modifier =
+                    Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = initials,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+            }
             AgentSwitcherMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
