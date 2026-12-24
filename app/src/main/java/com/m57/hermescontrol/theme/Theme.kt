@@ -121,6 +121,7 @@ fun HermesControlTheme(
         LocalReadingFontFamily provides appFont.readingFamily,
         LocalChatBubbleStyle provides customTheme.bubbleStyle,
         LocalHermesStatusColors provides statusColors,
+        LocalCustomAccentActive provides (accent != null),
         LocalSpacing provides SpacingDefaults,
         LocalMotion provides MotionDefaults,
     ) {
