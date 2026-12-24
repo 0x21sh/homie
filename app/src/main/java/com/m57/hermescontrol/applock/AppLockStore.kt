@@ -10,6 +10,8 @@ import java.io.File
 internal data class AppLockSettings(
     val enabled: Boolean = false,
     val timeoutMs: Long = 30_000L,
+    /** Global fingerprint-first unlock choice; null = never chosen (defaults on when available). */
+    val fingerprint: Boolean? = null,
 )
 
 /**
@@ -39,10 +41,16 @@ internal class AppLockStore(
                         prefs.getBoolean(KEY_ENABLED, false)
                     },
                 timeoutMs = prefs.getLong(KEY_TIMEOUT, 30_000L).takeIf { it in AppLockPolicy.TIMEOUTS } ?: 30_000L,
+                fingerprint = readFingerprint(),
             )
         } catch (_: Exception) {
             AppLockSettings(enabled = true)
         }
+
+    // Only selects the prompt order; device credential stays the fallback, so a read error is not fail-closed.
+    private fun readFingerprint(): Boolean? =
+        runCatching { if (prefs.contains(KEY_FINGERPRINT)) prefs.getBoolean(KEY_FINGERPRINT, true) else null }
+            .getOrNull()
 
     fun save(settings: AppLockSettings): Boolean {
         val previous = read()
@@ -55,17 +63,21 @@ internal class AppLockStore(
         return committed
     }
 
-    private fun commit(settings: AppLockSettings): Boolean =
-        prefs
-            .edit()
-            .putBoolean(KEY_ENABLED, settings.enabled)
-            .putLong(KEY_TIMEOUT, settings.timeoutMs)
-            .commit()
+    private fun commit(settings: AppLockSettings): Boolean {
+        val editor =
+            prefs
+                .edit()
+                .putBoolean(KEY_ENABLED, settings.enabled)
+                .putLong(KEY_TIMEOUT, settings.timeoutMs)
+        settings.fingerprint?.let { editor.putBoolean(KEY_FINGERPRINT, it) }
+        return editor.commit()
+    }
 
     companion object {
         private const val FILE_NAME = "app_lock_policy"
         private const val KEY_ENABLED = "enabled"
         private const val KEY_TIMEOUT = "background_timeout_ms"
+        private const val KEY_FINGERPRINT = "fingerprint_unlock"
 
         fun enabledChanges(context: Context): Flow<Boolean> =
             callbackFlow {

@@ -15,4 +15,9 @@
     <string name="app_lock_30_seconds">30 seconds</string>
     <string name="app_lock_1_minute">1 minute</string>
     <string name="app_lock_5_minutes">5 minutes</string>
+    <string name="app_lock_fingerprint_title">Use fingerprint to unlock</string>
+    <string name="app_lock_fingerprint_description">Asks for your fingerprint first. If it is not recognised, cancelled or locked out, your device PIN, pattern or password is used instead.</string>
+    <string name="app_lock_fingerprint_not_enrolled">No fingerprint set up – set one up in Android settings. Until then, your device PIN, pattern or password unlocks Hermes.</string>
+    <string name="app_lock_fingerprint_unsupported">Fingerprint unlock is not available on this device. Your device PIN, pattern or password unlocks Hermes.</string>
+    <string name="app_lock_use_device_credential">Use PIN, pattern or password</string>
 </resources>

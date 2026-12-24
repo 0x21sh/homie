@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -23,6 +24,39 @@ import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.ui.settings.SectionCard
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
+
+@Composable
+private fun FingerprintUnlockRow(
+    session: AppLockSession,
+    busy: Boolean,
+) {
+    val available = session.fingerprintAvailability == FingerprintAvailability.AVAILABLE
+    val canChange = available && !busy && !session.policy.blocked
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .toggleable(session.usesFingerprint, enabled = canChange, role = Role.Switch) { checked ->
+                    session.changeFingerprintUnlock(checked)
+                },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.app_lock_fingerprint_title),
+            modifier = Modifier.weight(1f),
+            color = if (available) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Switch(checked = session.usesFingerprint, onCheckedChange = null, enabled = canChange)
+    }
+    val hint =
+        when (session.fingerprintAvailability) {
+            FingerprintAvailability.AVAILABLE -> R.string.app_lock_fingerprint_description
+            FingerprintAvailability.NOT_ENROLLED -> R.string.app_lock_fingerprint_not_enrolled
+            FingerprintAvailability.UNSUPPORTED -> R.string.app_lock_fingerprint_unsupported
+        }
+    Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
+}
 
 @Composable
 internal fun AppLockSettingsSection() {
@@ -53,6 +87,7 @@ internal fun AppLockSettingsSection() {
             Switch(checked = enabled, onCheckedChange = null, enabled = !busy)
         }
         Text(stringResource(R.string.app_lock_description), style = MaterialTheme.typography.bodySmall)
+        FingerprintUnlockRow(session, busy)
         Column {
             OutlinedButton(onClick = { showTimeouts = true }, enabled = enabled && !busy) {
                 val index = AppLockPolicy.TIMEOUTS.indexOf(session.policy.timeoutMs).coerceAtLeast(0)
