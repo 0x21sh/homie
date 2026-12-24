@@ -198,7 +198,7 @@ internal fun AgentSwitcherMenu(
                         size = 36.dp,
                         showPresence = false,
                         contentDescription = null,
-                        backgroundColor = Color.Transparent,
+                        backgroundColor = MaterialTheme.colorScheme.background,
                     )
                 },
                 modifier = Modifier.testTag("agent_switcher_item_${profile.name}"),

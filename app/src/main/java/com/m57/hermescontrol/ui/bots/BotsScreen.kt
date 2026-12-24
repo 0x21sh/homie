@@ -857,12 +857,12 @@ private fun MemberAvatar(
             modifier
                 .size(22.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = extractInitials(name),
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.onBackground,
             fontSize = fontSize,
             lineHeight = fontSize,
             fontWeight = FontWeight.Bold,
