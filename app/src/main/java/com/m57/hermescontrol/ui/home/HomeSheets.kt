@@ -17,12 +17,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +34,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,14 +49,10 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.ProvidersScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsScreen
-import com.m57.hermescontrol.SettingsSimpleMode
 import com.m57.hermescontrol.ScreenRegistry
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
-import com.m57.hermescontrol.data.local.SimpleModeStore
 import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
-import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.viewmode.isTechnicalDestination
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
@@ -82,15 +74,12 @@ private data class HomeAppTile(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeAppsSheet(onDismiss: () -> Unit) {
-    val simpleMode by SimpleModeStore.config.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val allTiles = rememberHomeAppTiles(onDismiss)
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val profileLocked = ProfileLock.state.collectAsStateWithLifecycle().value.locked
-    // Simple Mode shows the curated set, Advanced every app.
-    val visible = allTiles.filter { it.id !is NavKey || simpleMode.isKeyVisible(it.id) }
     // Same target as the profile name in the chat header: Bot Settings of the active profile.
-    // Always shown (not filtered by Simple Mode), hidden only while the profile lock is on.
+    // Always shown, hidden only while the profile lock is on.
     val profileTile =
         dataScope?.takeUnless { profileLocked }?.let { scope ->
             HomeAppTile(
@@ -104,12 +93,11 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                 testTag = "home_apps_profile_settings",
             )
         }
-    val tiles = homeAppsOrder(visible, HomeAppsPinned) { homeAppSlot(it.id) } + listOfNotNull(profileTile)
-    // Fork (homie): with the eye open (all apps) the global simple view folds technical apps
-    // into a collapsed „Technik“ group; the eye's own curated set is never touched.
+    val tiles = homeAppsOrder(allTiles, HomeAppsPinned) { homeAppSlot(it.id) } + listOfNotNull(profileTile)
+    // Fork (homie): the global simple view folds technical apps into a collapsed „Technik“ group.
     val advancedView = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
     val technical =
-        if (advancedView || simpleMode.enabled) {
+        if (advancedView) {
             emptyList()
         } else {
             tiles.filter { (it.id as? NavKey)?.let { key -> isTechnicalDestination(key) } == true }
@@ -129,16 +117,6 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    HomeSimpleModeEditButton(onDismiss)
-                    Spacer(Modifier.weight(1f))
-                    HomeSimpleModeToggle(simpleModeEnabled = simpleMode.enabled)
-                }
-            }
             items(tiles - technical.toSet(), key = { it.id.toString() }) { tile -> HomeAppTileCell(tile) }
             if (technical.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) { HomeTechnicalApps(technical, columns) }
@@ -147,7 +125,7 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     }
 }
 
-/** Fork (homie): every app the old drawer offered (same profile-lock filter), unfiltered by Simple Mode. */
+/** Fork (homie): every app the old drawer offered (same profile-lock filter), always unfiltered. */
 @Composable
 private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
     val lockState by ProfileLock.state.collectAsStateWithLifecycle()
@@ -215,48 +193,6 @@ private fun HomeAppTileCell(tile: HomeAppTile) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-/** Fork (homie): pencil left of the title, opens the Simple-Mode app selection (main entry point). */
-@Composable
-private fun HomeSimpleModeEditButton(onDismiss: () -> Unit) {
-    val description = stringResource(R.string.home_apps_edit_simple)
-    HermesTooltip(description) {
-        IconButton(
-            onClick = {
-                onDismiss()
-                NavigationController.navigateTo(SettingsSimpleMode)
-            },
-            modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_edit_simple"),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Edit,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-/** Fork (homie): eye toggle, closed = Simple Mode (curated apps), open = Advanced (all apps). */
-@Composable
-private fun HomeSimpleModeToggle(simpleModeEnabled: Boolean) {
-    val description =
-        stringResource(
-            if (simpleModeEnabled) R.string.home_apps_show_advanced else R.string.home_apps_show_simple,
-        )
-    HermesTooltip(description) {
-        IconButton(
-            onClick = { SimpleModeStore.setSimpleModeEnabled(!simpleModeEnabled) },
-            modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_mode_toggle"),
-        ) {
-            Icon(
-                imageVector = if (simpleModeEnabled) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
 

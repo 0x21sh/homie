@@ -9,8 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Fork (homie): the app-wide view mode („Ansicht“ under Einstellungen → Darstellung & Bedienung).
  *
  * [SIMPLE] shows what an end user needs (talk to the bot, look-and-feel settings) and folds every
- * technical menu away; [ADVANCED] shows everything. Independent of [SimpleModeStore], which only
- * filters the apps of „Apps entdecken“ (the eye). [id] is persisted; never rename an id.
+ * technical menu away; [ADVANCED] shows everything. [id] is persisted; never rename an id.
  */
 enum class AppViewMode(
     val id: String,

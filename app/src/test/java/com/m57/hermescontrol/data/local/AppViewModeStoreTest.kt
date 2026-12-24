@@ -46,12 +46,4 @@ class AppViewModeStoreTest {
         AppViewModeStore.attach(FakePersistence("expert"))
         assertEquals(AppViewMode.SIMPLE, AppViewModeStore.mode.value)
     }
-
-    @Test
-    fun `view mode does not touch the apps Simple Mode`() {
-        val before = SimpleModeStore.config.value
-        AppViewModeStore.setAdvanced(true)
-        AppViewModeStore.setAdvanced(false)
-        assertEquals(before, SimpleModeStore.config.value)
-    }
 }

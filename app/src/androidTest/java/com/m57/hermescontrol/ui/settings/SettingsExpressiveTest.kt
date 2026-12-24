@@ -51,13 +51,13 @@ class SettingsExpressiveTest {
                 val unlocked = settingsRows(SettingsUiState(), profileLocked = false)
                 val locked = settingsRows(SettingsUiState(), profileLocked = true)
                 // Keep this check tied to the production row builder, not a preview fixture.
-                // Unlocked: Appearance, Chat, Notifications, General, Simple mode,
-                // Connection, Security, Vault, Achievements, About (10)
-                // Locked hides Connection (index 5) and Vault (index 7).
-                assertEquals(10, unlocked.size)
+                // Unlocked: Appearance, Chat, Notifications, General,
+                // Connection, Security, Vault, Achievements, About (9)
+                // Locked hides Connection (index 4) and Vault (index 6).
+                assertEquals(9, unlocked.size)
                 assertEquals(
                     unlocked
-                        .filterIndexed { index, _ -> index != 5 && index != 7 }
+                        .filterIndexed { index, _ -> index != 4 && index != 6 }
                         .map { it.label },
                     locked.map { it.label },
                 )

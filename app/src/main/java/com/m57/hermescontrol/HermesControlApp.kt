@@ -72,8 +72,7 @@ class HermesControlApp :
         AgentBubbleStyle.init(this)
         ComposerKeyboardBehavior.init(this)
         com.m57.hermescontrol.data.local.ToolOutputDisplay.init(this)
-        com.m57.hermescontrol.data.local.SimpleModeStore.init(this)
-        // Fork (homie): global view mode (simple by default), independent of the Simple Mode above.
+        // Fork (homie): global view mode (simple by default).
         com.m57.hermescontrol.data.local.AppViewModeStore.init(this)
         ComposerDraftStore.get(this)
         LauncherShortcuts.initialize(this, appScope)
