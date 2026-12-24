@@ -35,6 +35,7 @@ import com.m57.hermescontrol.data.model.ConnectionTargetState
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.chat.ChatConnectionOperationDelegate
 import com.m57.hermescontrol.ui.chat.ConnectionOperationUiState
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
@@ -132,7 +133,7 @@ internal fun ConnectionSetupContent(
                         stringResource(R.string.connection_setup_target_title, target.name)
                     }
                 },
-            style = MaterialTheme.typography.titleLarge,
+            style = TonalDefaults.SheetTitle,
             modifier = Modifier.testTag("connection_setup_title"),
         )
         Text(

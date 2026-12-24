@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.home
 
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AddComment
@@ -10,24 +9,21 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.ui.bots.BotsViewModel
+import com.m57.hermescontrol.ui.common.ActionSheet
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.SheetRow
+import com.m57.hermescontrol.ui.common.TonalDivider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -35,43 +31,40 @@ import kotlinx.coroutines.launch
 internal enum class HomeBotMenuAction { NEW_SESSION, SESSIONS, ROUTINES, PROFILE, PIN, HIDE }
 
 /**
- * Fork (homie): long-press menu on a home bot row. Navigation entries act on the pressed bot,
+ * Fork (homie): long-press sheet of a home bot row. Navigation entries act on the pressed bot,
  * Pin/Hide are local, on-device list preferences.
  */
 @Composable
 internal fun HomeBotContextMenu(
     expanded: Boolean,
     onDismiss: () -> Unit,
+    title: String,
     isPinned: Boolean,
     isHidden: Boolean,
     onAction: (HomeBotMenuAction) -> Unit,
 ) {
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-        modifier = Modifier.widthIn(min = 220.dp, max = 280.dp).testTag("home_bot_menu"),
-        shape = MaterialTheme.shapes.large,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
+    if (!expanded) return
+    ActionSheet(onDismiss = onDismiss, modifier = Modifier.testTag("home_bot_menu")) {
         @Composable
         fun item(
             action: HomeBotMenuAction,
             label: Int,
             icon: ImageVector,
-        ) = DropdownMenuItem(
-            text = { Text(stringResource(label)) },
-            leadingIcon = { Icon(icon, contentDescription = null) },
+        ) = SheetRow(
+            label = stringResource(label),
+            icon = icon,
             onClick = {
                 onDismiss()
                 onAction(action)
             },
             modifier = Modifier.testTag("home_bot_menu_${action.name.lowercase()}"),
         )
+        SheetHeader(title = title, onClose = onDismiss)
         item(HomeBotMenuAction.NEW_SESSION, R.string.home_bot_menu_new_session, Icons.Filled.AddComment)
         item(HomeBotMenuAction.SESSIONS, R.string.home_bot_menu_sessions, Icons.AutoMirrored.Filled.Chat)
         item(HomeBotMenuAction.ROUTINES, R.string.home_bot_menu_routines, Icons.Outlined.Schedule)
         item(HomeBotMenuAction.PROFILE, R.string.home_bot_menu_profile, Icons.Outlined.AccountCircle)
-        HorizontalDivider(modifier = Modifier.widthIn(max = 280.dp))
+        TonalDivider()
         item(
             HomeBotMenuAction.PIN,
             if (isPinned) R.string.home_bot_menu_unpin else R.string.home_bot_menu_pin,

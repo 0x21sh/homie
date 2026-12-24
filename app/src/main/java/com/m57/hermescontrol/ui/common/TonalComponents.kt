@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -45,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.m57.hermescontrol.R
+
+private const val DISABLED_ALPHA = 0.38f
 
 /**
  * Fork (homie): building blocks of design system variant C ("Google Tonal Cards",
@@ -67,6 +71,10 @@ object TonalDefaults {
     /** Top-bar title: 20sp Medium, slightly tightened. Size scales with the user's font scale. */
     val TopBarTitle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.01).em)
     val SectionLabel = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.02.em)
+    val SheetTitle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium)
+
+    /** [SheetHeader] padding inside a column that already has the 16dp page padding. */
+    val InsetSheetHeader = PaddingValues(start = 4.dp, bottom = 4.dp)
     val Meta = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
 }
 
@@ -230,19 +238,22 @@ fun SheetHeader(
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
     closeContentDescription: String? = null,
+    contentPadding: PaddingValues = PaddingValues(start = 20.dp, end = 8.dp, bottom = 4.dp),
+    actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, bottom = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
             modifier = Modifier.weight(1f).semantics { heading() },
-            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
+            style = TonalDefaults.SheetTitle,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        actions?.invoke(this)
         if (onClose != null) {
             HermesIconButton(
                 imageVector = Icons.Filled.Close,
@@ -270,6 +281,7 @@ fun SheetRow(
     supporting: String? = null,
     selected: Boolean = false,
     destructive: Boolean = false,
+    enabled: Boolean = true,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -287,8 +299,9 @@ fun SheetRow(
                 .heightIn(min = TonalDefaults.SheetRowHeight)
                 .clip(TonalDefaults.SheetRowShape)
                 .background(if (selected) scheme.primaryContainer else Color.Transparent)
-                .clickable(role = Role.Button, onClick = onClick)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 .semantics { this.selected = selected }
+                .alpha(if (enabled) 1f else DISABLED_ALPHA)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

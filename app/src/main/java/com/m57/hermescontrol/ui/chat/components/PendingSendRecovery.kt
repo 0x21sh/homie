@@ -50,6 +50,7 @@ import com.m57.hermescontrol.ui.chat.SESSION_NOT_OWNED
 import com.m57.hermescontrol.ui.chat.SESSION_OWNER_UNCONFIRMED
 import com.m57.hermescontrol.ui.chat.needsRecovery
 import com.m57.hermescontrol.ui.chat.pendingSendActivityWarning
+import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -160,11 +161,8 @@ fun PendingSendRecovery(
     }
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                Text(
-                    stringResource(R.string.chat_pending_sends),
-                    style = MaterialTheme.typography.titleLarge,
-                )
+            SheetHeader(title = stringResource(R.string.chat_pending_sends), onClose = { open = false })
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                 Text(
                     stringResource(R.string.chat_pending_sheet_hint),
                     style = MaterialTheme.typography.bodySmall,

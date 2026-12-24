@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.RestartAlt
@@ -62,10 +61,12 @@ import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.SearchBar
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 
-private val GroupOuterCorner = 20.dp
+private val GroupOuterCorner = TonalDefaults.CardRadius
 private val GroupInnerCorner = 6.dp
 
 /**
@@ -114,7 +115,6 @@ fun ModelPickerDialog(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier =
@@ -123,27 +123,7 @@ fun ModelPickerDialog(
                     .padding(horizontal = 16.dp)
                     .testTag("model_picker_sheet"),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                HermesTooltip(stringResource(R.string.action_close)) {
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(R.string.action_close),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
+            SheetHeader(title = title, onClose = onDismiss, contentPadding = TonalDefaults.InsetSheetHeader)
 
             if (isLoading && providers.isEmpty() && pinnedModels.isEmpty()) {
                 LoadingState(
@@ -455,7 +435,7 @@ private fun ModelItemCard(
 ) {
     val currentLabel = stringResource(R.string.model_picker_current)
     val container =
-        if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
+        if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
     val onContainer =
         if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     val onContainerVariant =
@@ -608,7 +588,7 @@ private fun UseDefaultModelRow(
                 .clip(RoundedCornerShape(GroupOuterCorner))
                 .clickable(enabled = enabled, onClick = onClick),
         shape = RoundedCornerShape(GroupOuterCorner),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),

@@ -1,7 +1,6 @@
 package com.m57.hermescontrol.ui.chat.components
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -25,6 +24,7 @@ import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.chat.SuccessSnackbarVisuals
+import com.m57.hermescontrol.ui.common.SheetRow
 import com.m57.hermescontrol.ui.sessions.SessionsViewModel
 import com.m57.hermescontrol.ui.sessions.components.DeleteSessionDialog
 import com.m57.hermescontrol.ui.sessions.components.RenameSessionDialog
@@ -139,7 +139,7 @@ internal fun ChatSessionActions(
                     modifier = Modifier.padding(LocalSpacing.current.lg),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                DropdownMenuItem(text = { Text(stringResource(R.string.action_retry)) }, onClick = { attempt++ })
+                SheetRow(label = stringResource(R.string.action_retry), onClick = { attempt++ })
             }
 
             else -> {

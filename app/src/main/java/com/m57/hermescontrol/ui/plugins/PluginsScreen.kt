@@ -58,11 +58,13 @@ import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.ManageableFilterRow
 import com.m57.hermescontrol.ui.common.ManageableItemCard
 import com.m57.hermescontrol.ui.common.ManageableToggle
+import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.common.StatusFilter
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
 import com.m57.hermescontrol.ui.common.toDetailRows
@@ -383,6 +385,7 @@ fun PluginsBody(
             InstallSection(
                 state = state,
                 viewModel = viewModel,
+                onDismiss = onDismissInstallSheet,
             )
         }
     }
@@ -522,9 +525,10 @@ private fun UpdateAllSummarySheet(
                     .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = stringResource(R.string.plugins_update_all_summary_title),
-                style = MaterialTheme.typography.titleLarge,
+            SheetHeader(
+                title = stringResource(R.string.plugins_update_all_summary_title),
+                onClose = onDismiss,
+                contentPadding = TonalDefaults.InsetSheetHeader,
             )
             Text(
                 text =
@@ -735,85 +739,80 @@ private fun ProviderSelectionSection(
 private fun InstallSection(
     state: PluginsUiState,
     viewModel: PluginsViewModel,
+    onDismiss: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(R.string.plugins_install_heading),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.plugins_install_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+        SheetHeader(
+            title = stringResource(R.string.plugins_install_heading),
+            onClose = onDismiss,
+            contentPadding = TonalDefaults.InsetSheetHeader,
+        )
+        Text(
+            text = stringResource(R.string.plugins_install_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(
-                value = state.installUrl,
-                onValueChange = { viewModel.updateInstallUrl(it) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(R.string.plugins_repo_placeholder)) },
-                singleLine = true,
-                enabled = !state.installBusy,
-            )
+        OutlinedTextField(
+            value = state.installUrl,
+            onValueChange = { viewModel.updateInstallUrl(it) },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.plugins_repo_placeholder)) },
+            singleLine = true,
+            enabled = !state.installBusy,
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Switch(
-                        checked = state.installForce,
-                        onCheckedChange = { viewModel.updateInstallForce(it) },
-                        enabled = !state.installBusy,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.plugins_force_reinstall),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Switch(
-                        checked = state.installEnable,
-                        onCheckedChange = { viewModel.updateInstallEnable(it) },
-                        enabled = !state.installBusy,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.plugins_enable_after_install),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(
+                    checked = state.installForce,
+                    onCheckedChange = { viewModel.updateInstallForce(it) },
+                    enabled = !state.installBusy,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.plugins_force_reinstall),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = { viewModel.installPluginFromUrl() },
-                enabled = !state.installBusy && state.installUrl.isNotBlank(),
-            ) {
-                if (state.installBusy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                } else {
-                    Icon(
-                        Icons.Default.InstallDesktop,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
-                Text(stringResource(R.string.plugins_action_install))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(
+                    checked = state.installEnable,
+                    onCheckedChange = { viewModel.updateInstallEnable(it) },
+                    enabled = !state.installBusy,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.plugins_enable_after_install),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = { viewModel.installPluginFromUrl() },
+            enabled = !state.installBusy && state.installUrl.isNotBlank(),
+        ) {
+            if (state.installBusy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    strokeWidth = 2.dp,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            } else {
+                Icon(
+                    Icons.Default.InstallDesktop,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(stringResource(R.string.plugins_action_install))
         }
     }
 }

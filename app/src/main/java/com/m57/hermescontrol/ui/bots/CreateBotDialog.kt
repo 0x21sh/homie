@@ -20,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.PhotoLibrary
@@ -45,8 +44,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,8 +59,9 @@ import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedCardDefaults
 import com.m57.hermescontrol.ui.common.GroupedCardLabel
-import com.m57.hermescontrol.ui.common.GroupedCircleButton
 import com.m57.hermescontrol.ui.common.GroupedRow
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.pet.create.ReferenceImageEncoder
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
@@ -184,7 +182,6 @@ fun CreateBotDialog(
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
         sheetGesturesEnabled = !busy,
-        dragHandle = null,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
@@ -194,25 +191,15 @@ fun CreateBotDialog(
                     .testTag("bot_create_sheet")
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
-                    .padding(top = 12.dp, bottom = 32.dp),
+                    .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(GroupedCardDefaults.GroupSpacing),
         ) {
-            Box(Modifier.fillMaxWidth()) {
-                if (!busy) {
-                    GroupedCircleButton(
-                        icon = Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.grouped_close),
-                        onClick = onDismiss,
-                        modifier = Modifier.align(Alignment.CenterStart),
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.bots_create_title),
-                    modifier = Modifier.align(Alignment.Center).semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+            SheetHeader(
+                title = stringResource(R.string.bots_create_title),
+                onClose = if (busy) null else onDismiss,
+                closeContentDescription = stringResource(R.string.grouped_close),
+                contentPadding = TonalDefaults.InsetSheetHeader,
+            )
 
             // Avatar header like the bot profile page.
             Column(

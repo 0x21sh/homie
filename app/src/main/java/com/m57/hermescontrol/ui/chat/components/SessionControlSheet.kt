@@ -78,6 +78,8 @@ import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.chat.SessionControlUiState
 import com.m57.hermescontrol.ui.common.HermesTooltip
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import java.text.DateFormat
@@ -147,34 +149,29 @@ internal fun SessionControlSheetContent(
                 .testTag("session_control_sheet"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.session_control_sheet_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (state.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                )
-            } else {
-                val refreshLabel = stringResource(R.string.session_control_refresh)
-                HermesTooltip(refreshLabel) {
-                    IconButton(onClick = onRefresh) {
-                        Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = refreshLabel,
-                        )
+        SheetHeader(
+            title = stringResource(R.string.session_control_sheet_title),
+            onClose = null,
+            contentPadding = TonalDefaults.InsetSheetHeader,
+            actions = {
+                if (state.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    val refreshLabel = stringResource(R.string.session_control_refresh)
+                    HermesTooltip(refreshLabel) {
+                        IconButton(onClick = onRefresh) {
+                            Icon(
+                                imageVector = Icons.Outlined.Refresh,
+                                contentDescription = refreshLabel,
+                            )
+                        }
                     }
                 }
-            }
-        }
+            },
+        )
 
         state.error?.let { errorText ->
             ControlFeedbackBanner(

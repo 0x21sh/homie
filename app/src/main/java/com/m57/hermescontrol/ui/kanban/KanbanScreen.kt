@@ -75,12 +75,15 @@ import com.m57.hermescontrol.data.remote.GatewayFileResult
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.ui.common.ActionSheet
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SearchBar
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.SheetRow
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.kanban.components.KanbanBoardSettingsDialog
@@ -1482,35 +1485,10 @@ private fun TaskActionSheet(
     onAction: (KanbanTaskAction) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    com.m57.hermescontrol.applock.ModalBottomSheet(
-        onDismissRequest = onDismiss,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 32.dp),
-        ) {
-            Text(
-                text = task.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                modifier = Modifier.padding(bottom = 12.dp),
-            )
-            actions.forEach { action ->
-                TextButton(
-                    onClick = { onAction(action) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = stringResource(action.labelRes()),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
+    ActionSheet(onDismiss = onDismiss) {
+        SheetHeader(title = task.title, onClose = onDismiss)
+        actions.forEach { action ->
+            SheetRow(label = stringResource(action.labelRes()), onClick = { onAction(action) })
         }
     }
 }

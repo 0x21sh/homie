@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -20,10 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.ModalBottomSheet
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -57,20 +56,16 @@ fun KanbanFilterSheet(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = stringResource(R.string.homie_kanban_filters_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                TextButton(onClick = onClearFilters) {
-                    Text(stringResource(R.string.kanban_clear_all))
-                }
-            }
+            SheetHeader(
+                title = stringResource(R.string.homie_kanban_filters_title),
+                onClose = onDismiss,
+                contentPadding = TonalDefaults.InsetSheetHeader,
+                actions = {
+                    TextButton(onClick = onClearFilters) {
+                        Text(stringResource(R.string.kanban_clear_all))
+                    }
+                },
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 

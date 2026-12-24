@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,6 +30,8 @@ import com.m57.hermescontrol.data.model.Toolset
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDivider
 
 /**
  * Quick toolset/MCP toggle sheet opened from the chat overflow menu.
@@ -61,6 +64,7 @@ internal fun McpQuickToggleSheet(
             errorMessage = errorMessage,
             onToggleToolset = onToggleToolset,
             onToggleMcpServer = onToggleMcpServer,
+            onDismiss = onDismiss,
         )
     }
 }
@@ -73,6 +77,7 @@ internal fun McpQuickToggleContent(
     errorMessage: String?,
     onToggleToolset: (Toolset) -> Unit,
     onToggleMcpServer: (McpServer) -> Unit,
+    onDismiss: () -> Unit = {},
 ) {
     val spacing = LocalSpacing.current
     Column(
@@ -83,11 +88,7 @@ internal fun McpQuickToggleContent(
                 .padding(bottom = spacing.lg)
                 .testTag("mcp_quick_toggle_sheet"),
     ) {
-        Text(
-            text = stringResource(R.string.chat_menu_mcp_toolsets),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
-        )
+        SheetHeader(title = stringResource(R.string.chat_menu_mcp_toolsets), onClose = onDismiss)
 
         when {
             isLoading -> {
@@ -132,7 +133,7 @@ internal fun McpQuickToggleContent(
 
                     if (mcpServers.isNotEmpty()) {
                         if (toolsets.isNotEmpty()) {
-                            HorizontalDivider(modifier = Modifier.padding(vertical = spacing.xs))
+                            TonalDivider(Modifier.padding(vertical = spacing.xs))
                         }
                         McpSectionHeader(stringResource(R.string.screen_mcp_servers))
                         mcpServers.forEach { server ->
@@ -158,7 +159,7 @@ private fun McpSectionHeader(title: String) {
         text = title,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = spacing.sm),
     )
 }
 
@@ -171,6 +172,7 @@ private fun McpToggleRow(
     onToggle: () -> Unit,
 ) {
     ListItem(
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         trailingContent = {
             ExpressiveSwitch(
                 checked = checked,

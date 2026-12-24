@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -26,6 +25,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -41,6 +41,8 @@ import com.m57.hermescontrol.data.config.ConnectionProfile
 import com.m57.hermescontrol.data.config.resolveBaseUrl
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDivider
 import java.net.URI
 
 /** Resolves the currently active saved connection profile, falling back to the first profile when unset. */
@@ -111,7 +113,7 @@ internal fun ConnectionQuickSwitcherContent(
 ) {
     val spacing = LocalSpacing.current
     val activeProfile = activeConnectionProfile(profiles, selectedProfileId)
-    val rowColors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    val rowColors = ListItemDefaults.colors(containerColor = Color.Transparent)
 
     Column(
         modifier =
@@ -121,11 +123,7 @@ internal fun ConnectionQuickSwitcherContent(
                 .padding(bottom = spacing.lg)
                 .testTag("connection_switcher_sheet"),
     ) {
-        Text(
-            text = stringResource(R.string.chat_connection_switcher_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
-        )
+        SheetHeader(title = stringResource(R.string.chat_connection_switcher_title), onClose = onDismiss)
 
         if (profiles.isNotEmpty()) {
             profiles.forEach { profile ->
@@ -156,7 +154,7 @@ internal fun ConnectionQuickSwitcherContent(
             )
         }
 
-        HorizontalDivider(modifier = Modifier.padding(vertical = spacing.xs))
+        TonalDivider(Modifier.padding(vertical = spacing.xs))
 
         ListItem(
             leadingContent = {

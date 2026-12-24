@@ -7,11 +7,13 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -57,6 +59,7 @@ internal fun BotIconPickerDialog(
                 }
                 if (automatic) {
                     ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         trailingContent = {
                             RadioButton(
                                 selected = selected == null,
@@ -80,6 +83,7 @@ internal fun BotIconPickerDialog(
                     val occupied = owner != null && owner.name != ownName
                     val available = enabled && !occupied
                     ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         supportingContent =
                             if (occupied) {
                                 { Text(stringResource(R.string.bots_icon_occupied, owner.effectiveTitle)) }

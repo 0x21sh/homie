@@ -652,6 +652,7 @@ private fun HomeBotListRow(
             HomeBotContextMenu(
                 expanded = expanded,
                 onDismiss = onDismiss,
+                title = profile.effectiveTitle,
                 isPinned = profile.name in state.pinnedProfiles,
                 isHidden = profile.isHidden || profile.name in state.hiddenProfiles,
                 onAction = { action ->

@@ -57,6 +57,8 @@ import com.m57.hermescontrol.ui.chat.ConnectorActionState
 import com.m57.hermescontrol.ui.chat.ConnectorUiItem
 import com.m57.hermescontrol.ui.chat.ConnectorsLoadPhase
 import com.m57.hermescontrol.ui.common.HermesTooltip
+import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -276,8 +278,6 @@ fun SessionIntegrationsSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         modifier = modifier.testTag("session_integrations_sheet"),
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         SessionIntegrationsContent(
             uiState = uiState,
@@ -318,14 +318,13 @@ fun SessionIntegrationsContent(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .padding(start = 20.dp, end = 8.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.session_integrations_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = TonalDefaults.SheetTitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag("session_integrations_title"),
                 )
@@ -382,7 +381,7 @@ fun SessionIntegrationsContent(
             }
         }
 
-        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+        TonalDivider(Modifier.padding(vertical = 4.dp))
 
         // Action Error Banner
         if (uiState.errorMessage != null) {

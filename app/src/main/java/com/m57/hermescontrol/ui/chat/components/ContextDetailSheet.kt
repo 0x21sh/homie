@@ -30,6 +30,8 @@ import com.m57.hermescontrol.ui.chat.ContextBreakdown
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.LoadingState
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import kotlin.math.min
 
 /**
@@ -82,10 +84,10 @@ fun ContextDetailSheet(
                     .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.context_window),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+            SheetHeader(
+                title = stringResource(R.string.context_window),
+                onClose = onDismiss,
+                contentPadding = TonalDefaults.InsetSheetHeader,
             )
 
             // Big used / full header

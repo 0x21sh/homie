@@ -3,30 +3,23 @@ package com.m57.hermescontrol.ui.profiles
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,30 +33,31 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.ui.common.ActionSheet
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.SheetRow
+import com.m57.hermescontrol.ui.common.TonalDivider
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Popup menu for switching the active Hermes agent (profile), opened from the
+ * Bottom sheet for switching the active Hermes agent (profile), opened from the
  * navigation drawer header. Mirrors the Profiles tab's switch behavior: the
  * active agent carries a check and a semibold label, selecting another agent
  * invokes [onSelect] with the raw profile name (the caller switches via
  * [com.m57.hermescontrol.data.session.ProfileSwitchCoordinator.switchProfile]),
- * and selecting the already-active agent only closes the menu. Each row shows
+ * and selecting the already-active agent only closes the sheet. Each row shows
  * the agent's handle when its display name differs from the profile name,
  * otherwise its description.
  */
@@ -171,127 +165,54 @@ internal fun AgentSwitcherMenu(
     onManageProfiles: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val label = stringResource(R.string.agent_switcher_label)
-    val noProfilesLabel = stringResource(R.string.agent_switcher_no_profiles)
+    if (!expanded) return
     val avatars =
         remember(profiles) {
             profiles.associateBy({ it.name }, { it.displayAvatarMeta })
         }
-
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismissRequest,
-        modifier = modifier.width(280.dp),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 10.dp),
-        )
-        HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp))
+    ActionSheet(onDismiss = onDismissRequest, modifier = modifier.testTag("agent_switcher_sheet")) {
+        SheetHeader(title = stringResource(R.string.agent_switcher_label), onClose = onDismissRequest)
         if (profiles.isEmpty()) {
-            DropdownMenuItem(
-                text = { Text(noProfilesLabel) },
-                onClick = {},
-                enabled = false,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-            )
-        } else {
-            profiles.forEach { profile ->
-                val itemLabel = AgentDisplayName.resolve(connectionProfileId, profile.name)
-                val isActive = profile.name == activeProfileId
-                val secondary =
+            SheetRow(label = stringResource(R.string.agent_switcher_no_profiles), onClick = {}, enabled = false)
+        }
+        profiles.forEach { profile ->
+            val itemLabel = AgentDisplayName.resolve(connectionProfileId, profile.name)
+            val isActive = profile.name == activeProfileId
+            SheetRow(
+                label = itemLabel,
+                supporting =
                     when {
                         itemLabel != profile.name -> "@${profile.name}"
                         profile.effectiveDescription.isNotBlank() -> profile.effectiveDescription
                         else -> null
-                    }
-                DropdownMenuItem(
-                    text = {
-                        Column {
-                            Text(
-                                text = itemLabel,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (secondary != null) {
-                                Text(
-                                    text = secondary,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
                     },
-                    onClick = {
-                        onDismissRequest()
-                        if (!isActive) onSelect(profile.name)
-                    },
-                    leadingIcon = {
-                        BotAvatar(
-                            name = itemLabel,
-                            avatar = avatars[profile.name],
-                            size = 36.dp,
-                            showPresence = false,
-                            contentDescription = null,
-                            backgroundColor = MenuDefaults.containerColor,
-                        )
-                    },
-                    trailingIcon = {
-                        if (isActive) {
-                            Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                    modifier =
-                        Modifier
-                            .testTag("agent_switcher_item_${profile.name}")
-                            .semantics { selected = isActive },
-                )
-            }
+                selected = isActive,
+                onClick = {
+                    onDismissRequest()
+                    if (!isActive) onSelect(profile.name)
+                },
+                leading = {
+                    BotAvatar(
+                        name = itemLabel,
+                        avatar = avatars[profile.name],
+                        size = 36.dp,
+                        showPresence = false,
+                        contentDescription = null,
+                        backgroundColor = Color.Transparent,
+                    )
+                },
+                modifier = Modifier.testTag("agent_switcher_item_${profile.name}"),
+            )
         }
         if (onManageProfiles != null) {
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = stringResource(R.string.nav_drawer_manage_profiles),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                },
-                trailingIcon = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp),
-                    )
-                },
+            TonalDivider()
+            SheetRow(
+                label = stringResource(R.string.nav_drawer_manage_profiles),
+                icon = Icons.Filled.AccountCircle,
                 onClick = {
                     onDismissRequest()
                     onManageProfiles()
                 },
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier.testTag("agent_switcher_manage_profiles"),
             )
         }

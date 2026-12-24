@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.Pets
@@ -31,7 +30,6 @@ import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -53,8 +51,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,9 +68,10 @@ import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedCardDefaults
 import com.m57.hermescontrol.ui.common.GroupedCardLabel
-import com.m57.hermescontrol.ui.common.GroupedCircleButton
 import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.MobileBotIcon
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.pet.create.ReferenceImageEncoder
 import kotlinx.coroutines.launch
@@ -210,7 +207,6 @@ fun EditBotBottomSheet(
                 initialValue = SheetValue.Hidden,
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
-        dragHandle = null,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
@@ -220,24 +216,15 @@ fun EditBotBottomSheet(
                     .testTag("bot_edit_sheet")
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
-                    .padding(top = 12.dp, bottom = 32.dp),
+                    .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(GroupedCardDefaults.GroupSpacing),
         ) {
-            // Sheet chrome like the settings sheet: round × left, bold centred title.
-            Box(Modifier.fillMaxWidth()) {
-                GroupedCircleButton(
-                    icon = Icons.Outlined.Close,
-                    contentDescription = stringResource(R.string.grouped_close),
-                    onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.CenterStart),
-                )
-                Text(
-                    text = stringResource(R.string.bots_edit_title),
-                    modifier = Modifier.align(Alignment.Center).semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+            SheetHeader(
+                title = stringResource(R.string.bots_edit_title),
+                onClose = onDismiss,
+                closeContentDescription = stringResource(R.string.grouped_close),
+                contentPadding = TonalDefaults.InsetSheetHeader,
+            )
 
             // #2040: an uploaded photo lives in the gateway asset store, not ui_meta —
             // resolve it through the same map the bot rows use so reopening the sheet

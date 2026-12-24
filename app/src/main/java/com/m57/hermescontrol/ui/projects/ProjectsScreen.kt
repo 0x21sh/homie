@@ -68,9 +68,11 @@ import com.m57.hermescontrol.ui.common.ManageableItemCard
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SearchBar
 import com.m57.hermescontrol.ui.common.SectionHeader
+import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
@@ -450,9 +452,10 @@ private fun ProjectEditorSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.lg).padding(bottom = spacing.lg),
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
-            Text(
-                stringResource(if (creating) R.string.projects_action_new else R.string.projects_edit_title),
-                style = MaterialTheme.typography.titleLarge,
+            SheetHeader(
+                title = stringResource(if (creating) R.string.projects_action_new else R.string.projects_edit_title),
+                onClose = onDismiss,
+                contentPadding = TonalDefaults.InsetSheetHeader,
             )
             OutlinedTextField(
                 value = name,
