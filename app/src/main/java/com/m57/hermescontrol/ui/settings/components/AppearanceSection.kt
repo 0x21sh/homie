@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pets
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -73,9 +72,6 @@ internal fun AppearanceSection(
     fontFamily: AppFont = AppFont.DEFAULT,
     onFontFamilyChange: (AppFont) -> Unit = {},
     onOpenPet: () -> Unit = {},
-    connectionProfileId: String? = null,
-    profileName: String? = null,
-    onOpenBotSettings: (() -> Unit)? = null,
 ) {
     val dynamicAvailable = useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     Column(
@@ -187,18 +183,6 @@ internal fun AppearanceSection(
             BubbleChatSetting(index = 0, count = 3)
             CollapseKeyboardSetting(index = 1, count = 3)
             ContextRowSetting(index = 2, count = 3)
-        }
-
-        if (connectionProfileId != null && profileName != null && onOpenBotSettings != null) {
-            SettingsGroup(title = stringResource(R.string.homie_settings_appearance_group_bot)) {
-                GroupedRow(
-                    title = stringResource(R.string.bot_settings_title),
-                    subtitle = stringResource(R.string.homie_settings_appearance_open_bot_settings_desc),
-                    icon = Icons.Filled.Tune,
-                    onClick = onOpenBotSettings,
-                    modifier = Modifier.testTag("settings_appearance_bot_settings_row"),
-                )
-            }
         }
 
         SettingsGroup(title = stringResource(R.string.settings_appearance_group_companion)) {
