@@ -152,6 +152,7 @@
     <string name="bots_model_default">Server default</string>
     <string name="bots_create_avatar_shape">Avatar Shape</string>
     <string name="bots_create_avatar_color">Accent Color</string>
+    <string name="bots_bubble_color_hex">Hex code</string>
     <string name="bots_bubble_color_hue">Hue</string>
     <string name="bots_bubble_color_saturation">Saturation</string>
     <string name="bots_bubble_color_brightness">Brightness</string>

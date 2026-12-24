@@ -12,27 +12,45 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.UnparsedColorFallback
@@ -101,10 +119,15 @@ internal fun BubbleColorSpectrumPicker(
                     .clip(TonalDefaults.ChipShape)
                     .background(current),
             )
-            Text(
-                text = hexOf(current),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            HexCodeField(
+                hex = hexOf(current),
+                onHexChange = { hex ->
+                    val hsv = hsvOf(hex)
+                    hue = hsv[0]
+                    sat = hsv[1]
+                    value = hsv[2]
+                    onColorChange(hex)
+                },
             )
         }
         Text(
@@ -148,6 +171,85 @@ internal fun BubbleColorSpectrumPicker(
         }
     }
 }
+
+/**
+ * Editable `#RRGGBB` code. A complete code applies at once, so saving without confirming keeps it;
+ * anything else stays a draft and falls back to [hex] on Done or focus loss.
+ */
+@Composable
+private fun HexCodeField(
+    hex: String,
+    onHexChange: (String) -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+    val label = stringResource(R.string.bots_bubble_color_hex)
+    var focused by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf<TextFieldValue?>(null) }
+
+    LaunchedEffect(focused) {
+        // Select the whole code on entry so that a paste replaces it.
+        draft = if (focused) TextFieldValue(hex, TextRange(0, hex.length)) else null
+    }
+    LaunchedEffect(hex) {
+        // A slider moved the colour while the field was open: the draft is outdated.
+        if (draft?.let { parseHexInput(it.text) } != hex) draft = null
+    }
+
+    BasicTextField(
+        value = draft ?: TextFieldValue(hex),
+        onValueChange = { next ->
+            draft = next
+            parseHexInput(next.text)?.let { if (it != hex) onHexChange(it) }
+        },
+        modifier =
+            Modifier
+                .width(120.dp)
+                .onFocusChanged { focused = it.isFocused }
+                .semantics { contentDescription = label }
+                .testTag("bot_color_hex"),
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        keyboardOptions =
+            KeyboardOptions(
+                capitalization = KeyboardCapitalization.Characters,
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Ascii,
+                imeAction = ImeAction.Done,
+            ),
+        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+        decorationBox = { innerTextField ->
+            Box(
+                modifier =
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .border(
+                            width = 1.dp,
+                            color =
+                                if (focused) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outline
+                                },
+                            shape = TonalDefaults.ChipShape,
+                        ).padding(horizontal = 12.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                innerTextField()
+            }
+        },
+    )
+}
+
+private val HexDigits = Regex("[0-9A-Fa-f]{6}")
+
+/** Normalises a typed or pasted code to `#RRGGBB`; null while it is incomplete or invalid. */
+internal fun parseHexInput(text: String): String? =
+    text
+        .trim()
+        .removePrefix("#")
+        .takeIf { HexDigits.matches(it) }
+        ?.let { "#" + it.uppercase(java.util.Locale.ROOT) }
 
 @Composable
 private fun GradientDragBar(
