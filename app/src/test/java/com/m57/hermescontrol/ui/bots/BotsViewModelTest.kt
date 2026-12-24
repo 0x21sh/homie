@@ -529,6 +529,7 @@ class BotsViewModelTest {
             ),
         val rooms: MutableList<HostedRoom> = mutableListOf(),
         var createError: Throwable? = null,
+        var listError: Throwable? = null,
     ) : HostedRoomsSource {
         val createdCalls = mutableListOf<Triple<String, String, List<HostedRoomMemberInput>>>()
         val disbandedRoomIds = mutableListOf<String>()
@@ -538,7 +539,10 @@ class BotsViewModelTest {
         override suspend fun list(
             profile: String,
             offset: Int,
-        ): HostedRoomList = HostedRoomList(rooms = rooms.toList(), nextOffset = null)
+        ): HostedRoomList {
+            listError?.let { throw it }
+            return HostedRoomList(rooms = rooms.toList(), nextOffset = null)
+        }
 
         override suspend fun state(
             profile: String,
@@ -764,4 +768,71 @@ class BotsViewModelTest {
             )
             assertEquals(1, vm.uiState.value.totalGroupsCount)
         }
+
+    private fun hostedStatus(vm: BotsViewModel) =
+        vm.uiState.value.let { it.hostedRoomsStatus(it.hostedRoomsFor(null)) }
+
+    @Test
+    fun hostedRoomsAreListedWhenThereAreNoBotsOrGroupChats() =
+        runTest(testDispatcher) {
+            val hosted = FakeHostedRoomsSource(rooms = mutableListOf(HostedRoom(roomId = "room-1", name = "Ops")))
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, hostedRoomsSource = hosted)
+            assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
+
+            vm.loadBots()
+            assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
+            advanceUntilIdle()
+
+            assertTrue(vm.uiState.value.allGroups.isEmpty())
+            assertEquals(HostedRoomsStatus.READY, hostedStatus(vm))
+            assertEquals(listOf("Ops"), vm.uiState.value.hostedRoomsFor(null).map { it.name })
+        }
+
+    @Test
+    fun failedHostedReadIsAnErrorAndOnlyAConfirmedReadIsEmpty() =
+        runTest(testDispatcher) {
+            // An exception without a message must still count as a failure.
+            val hosted = FakeHostedRoomsSource(listError = RuntimeException())
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, hostedRoomsSource = hosted)
+            vm.loadBots()
+            advanceUntilIdle()
+            assertEquals(HostedRoomsStatus.ERROR, hostedStatus(vm))
+
+            hosted.listError = null
+            vm.refreshHostedRooms()
+            assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
+            advanceUntilIdle()
+            assertEquals(HostedRoomsStatus.EMPTY, hostedStatus(vm))
+
+            hosted.caps = hosted.caps.copy(supported = false)
+            vm.refreshHostedRooms()
+            advanceUntilIdle()
+            assertEquals(HostedRoomsStatus.UNSUPPORTED, hostedStatus(vm))
+        }
+
+    @Test
+    fun hostedResultFromAnEarlierScopeIsDropped() =
+        runTest(testDispatcher) {
+            val hosted = FakeHostedRoomsSource(rooms = mutableListOf(HostedRoom(roomId = "room-1", name = "Ops")))
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, hostedRoomsSource = hosted)
+            vm.refreshHostedRooms()
+            every { AuthManager.currentDataScope() } returns mockk(relaxed = true)
+            advanceUntilIdle()
+
+            assertTrue(vm.uiState.value.hostedRooms.isEmpty())
+            assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
+        }
+
+    @Test
+    fun botGroupListShowsOnlyHostedRoomsOfThatBot() {
+        val state =
+            BotsUiState(
+                hostedRooms =
+                    listOf(
+                        HostedRoom("a", "A", members = listOf(HostedRoomMember(profile = "lead"))),
+                        HostedRoom("b", "B", members = listOf(HostedRoomMember(profile = "ops"))),
+                    ),
+            )
+        assertEquals(listOf("a"), state.hostedRoomsFor("lead").map { it.roomId })
+    }
 }

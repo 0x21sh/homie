@@ -190,7 +190,7 @@ fun BotsScreen(
     }
     disbandingGroup?.let { group ->
         DisbandGroupDialog(
-            group = group,
+            groupName = group.name,
             onDismiss = { disbandingGroup = null },
             onConfirm = { viewModel.disbandGroupChat(group.name) { disbandingGroup = null } },
         )
@@ -706,7 +706,7 @@ internal fun BotCard(
 
 @Composable
 internal fun DisbandGroupDialog(
-    group: GroupInfo,
+    groupName: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -714,7 +714,7 @@ internal fun DisbandGroupDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = stringResource(R.string.bots_group_disband_confirm_title, group.name),
+                text = stringResource(R.string.bots_group_disband_confirm_title, groupName),
                 fontWeight = FontWeight.Bold,
             )
         },
@@ -1082,7 +1082,7 @@ internal fun BotsGroupsContent(
 }
 
 @Composable
-private fun HostedRoomCard(
+internal fun HostedRoomCard(
     room: HostedRoom,
     profilesByName: Map<String, ProfileInfo>,
     canDisband: Boolean,
