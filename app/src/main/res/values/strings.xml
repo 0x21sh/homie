@@ -355,6 +355,7 @@
     <string name="home_apps_edit_simple">Edit apps in simple mode</string>
     <string name="home_apps_title">Discover apps</string>
     <string name="home_new_message">New message</string>
+    <string name="home_profile_choose">Choose profile</string>
     <string name="home_profile_open">Open profile and settings</string>
     <string name="home_profile_connections">Connections</string>
     <string name="home_search_minimum">Enter at least two characters</string>
