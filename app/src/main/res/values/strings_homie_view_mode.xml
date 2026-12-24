@@ -9,7 +9,7 @@
     <string name="view_mode_collapsible_hidden">collapsed</string>
     <string name="view_mode_collapsible_shown">expanded</string>
     <string name="view_mode_more_settings">More settings</string>
-    <string name="view_mode_technical_apps">Technical</string>
+    <string name="view_mode_technical_apps">More Apps</string>
     <string name="view_mode_chat_details">Message details &amp; tools</string>
     <string name="view_mode_bot_advanced">Advanced bot settings</string>
     <string name="view_mode_network_trust">Network &amp; certificates</string>
