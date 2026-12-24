@@ -75,6 +75,7 @@ class HermesControlApp :
         com.m57.hermescontrol.data.local.HomeChatPreviewDisplay.init(this)
         // Fork (homie): global view mode (simple by default).
         com.m57.hermescontrol.data.local.AppViewModeStore.init(this)
+        com.m57.hermescontrol.ui.home.HomeAppsVisibilityStore.init(this)
         ComposerDraftStore.get(this)
         LauncherShortcuts.initialize(this, appScope)
         AnalyticsWidgetLifecycle.initialize(this, appScope)
