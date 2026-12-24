@@ -89,74 +89,80 @@ internal fun SettingsConnectionPage(
         drawerGesturesEnabled = onOpenDrawer != null,
     ) {
         SettingsPageColumn {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_profiles))
-                ConnectionSection(
-                    state = state,
-                    viewModel = viewModel,
-                    onAddGateway = { NavigationController.navigateTo(AddGatewayScreen) },
-                )
-                TestResultCard(testResult = state.testResult)
-                TestConnectionButton(
-                    isTesting = state.isTesting,
-                    onTest = viewModel::testConnection,
-                )
-            }
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_transport))
-                SshTunnelButton(baseUrl = state.baseUrl, onSaved = {})
-            }
-
-            if (providerAuthHealth.isNotEmpty()) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    ConnectionSection(
+                        state = state,
+                        viewModel = viewModel,
+                        onAddGateway = { NavigationController.navigateTo(AddGatewayScreen) },
+                    )
+                    TestResultCard(testResult = state.testResult)
+                    TestConnectionButton(
+                        isTesting = state.isTesting,
+                        onTest = viewModel::testConnection,
+                    )
+                }
+            }
+
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_transport))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    SshTunnelButton(baseUrl = state.baseUrl, onSaved = {})
+                }
+            }
+
+            if (providerAuthHealth.isNotEmpty()) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     SettingsGroupHeader(title = stringResource(R.string.provider_auth_title))
-                    SectionCard {
-                        providerAuthHealth.forEach { entry ->
-                            androidx.compose.foundation.layout.Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = entry.providerLabel,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    val statusLabel =
-                                        when (entry.status) {
-                                            "healthy" -> stringResource(R.string.provider_auth_status_healthy)
-                                            "stale" -> stringResource(R.string.provider_auth_status_stale)
-                                            else -> stringResource(R.string.provider_auth_status_absent)
-                                        }
-                                    val detailText =
-                                        listOfNotNull(statusLabel, entry.reason, entry.detail).joinToString(" · ")
-                                    Text(
-                                        text = detailText,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color =
-                                            if (entry.isHealthy) {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            } else {
-                                                MaterialTheme.colorScheme.error
-                                            },
-                                    )
-                                }
-                                com.m57.hermescontrol.ui.common.ExpressiveTextButton(
-                                    onClick = { viewModel.refreshProviderAuth(entry.provider) },
-                                    enabled = state.refreshingProvider == null,
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        SectionCard {
+                            providerAuthHealth.forEach { entry ->
+                                androidx.compose.foundation.layout.Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                                 ) {
-                                    Text(stringResource(R.string.provider_auth_refresh))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = entry.providerLabel,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        val statusLabel =
+                                            when (entry.status) {
+                                                "healthy" -> stringResource(R.string.provider_auth_status_healthy)
+                                                "stale" -> stringResource(R.string.provider_auth_status_stale)
+                                                else -> stringResource(R.string.provider_auth_status_absent)
+                                            }
+                                        val detailText =
+                                            listOfNotNull(statusLabel, entry.reason, entry.detail).joinToString(" · ")
+                                        Text(
+                                            text = detailText,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color =
+                                                if (entry.isHealthy) {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                } else {
+                                                    MaterialTheme.colorScheme.error
+                                                },
+                                        )
+                                    }
+                                    com.m57.hermescontrol.ui.common.ExpressiveTextButton(
+                                        onClick = { viewModel.refreshProviderAuth(entry.provider) },
+                                        enabled = state.refreshingProvider == null,
+                                    ) {
+                                        Text(stringResource(R.string.provider_auth_refresh))
+                                    }
                                 }
                             }
                         }
@@ -198,13 +204,15 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
         drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_security_group_access))
-                ProfileLockCard()
-                AppLockSettingsSection()
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ProfileLockCard()
+                    AppLockSettingsSection()
+                }
             }
 
             if (!profileLocked) {
@@ -212,23 +220,25 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
                     title = stringResource(R.string.view_mode_network_trust),
                     testTag = "settings_network_collapsible",
                 ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
-                    SettingsCategoryCard(
-                        items =
-                            listOf(
-                                SettingsRow(
-                                    icon = Icons.Filled.VerifiedUser,
-                                    label = stringResource(R.string.tls_mtls_title),
-                                    summary = stringResource(R.string.settings_security_certs_summary),
-                                    onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        SettingsCategoryCard(
+                            items =
+                                listOf(
+                                    SettingsRow(
+                                        icon = Icons.Filled.VerifiedUser,
+                                        label = stringResource(R.string.tls_mtls_title),
+                                        summary = stringResource(R.string.settings_security_certs_summary),
+                                        onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
+                                    ),
                                 ),
-                            ),
-                    )
-                    ServerTrustSection()
+                        )
+                        ServerTrustSection()
+                    }
                 }
                 }
             }
