@@ -181,7 +181,9 @@ internal fun BotProfileOverview(
                         modifier = Modifier.testTag("bot_profile_notifications_switch"),
                     )
                 },
-            )
+            ).map<@Composable () -> Unit, @Composable () -> Unit> { entry ->
+                { com.m57.hermescontrol.ui.viewmode.AdvancedEntry(content = entry) }
+            }
 
         GroupedSection(stringResource(R.string.grouped_configure_bot)) {
             GroupedCard(

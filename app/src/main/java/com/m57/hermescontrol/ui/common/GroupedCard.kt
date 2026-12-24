@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.theme.onSurfaceSubtle
+import com.m57.hermescontrol.ui.viewmode.AdvancedEntry
+import com.m57.hermescontrol.ui.viewmode.LocalAdvancedEntries
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 
 /**
@@ -95,7 +97,7 @@ fun GroupedCard(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                 }
-                row()
+                AdvancedEntry(marked = LocalAdvancedEntries.current, content = row)
             }
         }
     }

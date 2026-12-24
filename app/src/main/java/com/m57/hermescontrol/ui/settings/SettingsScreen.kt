@@ -61,6 +61,7 @@ import com.m57.hermescontrol.ui.settings.components.SUPPORT_URL
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.settings.components.label
+import com.m57.hermescontrol.ui.viewmode.AdvancedEntry
 import kotlin.math.roundToInt
 
 @Composable
@@ -168,12 +169,14 @@ internal fun SettingsCategoryCard(
         rows =
             items.map { row ->
                 {
-                    GroupedRow(
-                        title = row.label,
-                        icon = row.icon,
-                        subtitle = row.summary,
-                        onClick = row.onClick,
-                    )
+                    AdvancedEntry(marked = row.technical) {
+                        GroupedRow(
+                            title = row.label,
+                            icon = row.icon,
+                            subtitle = row.summary,
+                            onClick = row.onClick,
+                        )
+                    }
                 }
             },
     )
