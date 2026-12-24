@@ -2383,6 +2383,8 @@
     <string name="settings_font_family_sans_serif">Sans Serif</string>
     <string name="settings_font_family_manrope">Manrope</string>
     <string name="settings_font_family_nunito">Nunito</string>
+    <string name="settings_font_family_inter">Inter</string>
+    <string name="settings_font_family_literata">Literata</string>
     <string name="content_desc_session_options">Sitzungsoptionen</string>
     <string name="plugins_updates_heading">Plugin-Updates</string>
     <string name="plugins_update_all">Alle aktualisieren</string>
