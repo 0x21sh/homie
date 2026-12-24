@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -173,6 +174,10 @@ fun HermesScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val gestureController = LocalDrawerGestureController.current
+    val rawTitle = title
+    // Fork (homie): design variant C top-bar title (20sp Medium, never clipped mid-word).
+    @Suppress("NAME_SHADOWING")
+    val title: @Composable () -> Unit = { ProvideTextStyle(TonalDefaults.TopBarTitle) { rawTitle() } }
     SideEffect { gestureController?.reconcile(drawerGesturesEnabled) }
 
     // The floating bar never collapses: an enterAlways behavior without a measured TopAppBar has

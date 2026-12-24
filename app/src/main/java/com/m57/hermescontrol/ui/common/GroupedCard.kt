@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.common
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
@@ -31,10 +31,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 
 /**
@@ -43,13 +43,13 @@ import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
  * divider, padding and toggle style so every settings surface reads the same.
  */
 object GroupedCardDefaults {
-    val Radius = 24.dp
-    val Shape = RoundedCornerShape(Radius)
+    val Radius = TonalDefaults.CardRadius
+    val Shape = TonalDefaults.CardShape
     val RowMinHeight = 56.dp
     val HorizontalPadding = 16.dp
-    val IconSlot = 24.dp
+    val IconSlot = 22.dp
     val IconGap = 16.dp
-    val GroupSpacing = 20.dp
+    val GroupSpacing = TonalDefaults.GroupSpacing
     const val DisabledAlpha = 0.38f
 }
 
@@ -59,12 +59,7 @@ fun GroupedCardLabel(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
-        text = text,
-        modifier = modifier.padding(start = 20.dp, bottom = 8.dp).semantics { heading() },
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    TonalSectionLabel(text = text, modifier = modifier)
 }
 
 /**
@@ -80,8 +75,9 @@ fun GroupedCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = GroupedCardDefaults.Shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.fillMaxWidth()) {
             rows.forEachIndexed { index, row ->
@@ -95,7 +91,7 @@ fun GroupedCard(
                         }
                     HorizontalDivider(
                         modifier = Modifier.padding(start = start),
-                        thickness = 0.5.dp,
+                        thickness = TonalDefaults.Hairline,
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                 }
@@ -122,7 +118,7 @@ private fun GroupedRowLayout(
                 .alpha(if (enabled) 1f else GroupedCardDefaults.DisabledAlpha)
                 .fillMaxWidth()
                 .heightIn(min = GroupedCardDefaults.RowMinHeight)
-                .padding(horizontal = GroupedCardDefaults.HorizontalPadding, vertical = 10.dp),
+                .padding(horizontal = GroupedCardDefaults.HorizontalPadding, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -199,7 +195,7 @@ fun GroupedRow(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.padding(start = 4.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurfaceSubtle,
             )
         }
     }

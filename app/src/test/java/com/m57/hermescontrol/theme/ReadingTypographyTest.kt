@@ -30,10 +30,10 @@ class ReadingTypographyTest {
     }
 
     @Test
-    fun `default font pairs inter ui with literata reading, manual picks apply to both`() {
+    fun `default font is inter for ui and reading, manual picks apply to both`() {
         assertEquals(AppFont.STANDARD, AppFont.DEFAULT)
         assertEquals(InterFontFamily, AppFont.STANDARD.family)
-        assertEquals(LiterataFontFamily, AppFont.STANDARD.readingFamily)
+        assertEquals(InterFontFamily, AppFont.STANDARD.readingFamily)
         assertEquals(FontFamily.SansSerif, AppFont.SANS_SERIF.readingFamily)
         assertEquals(FontFamily.Monospace, AppFont.MONOSPACE.readingFamily)
     }

@@ -33,6 +33,10 @@ fun HomeBotTheme(
     }
 }
 
+/** Timestamps, chevrons and metadata (design token `onSurfaceSubtle`, not an M3 role). */
+val ColorScheme.onSurfaceSubtle: Color
+    get() = if (background.luminance() >= 0.5f) HomeLightSubtle else HomeSubtle
+
 /** Bot shell palette (Home, chat, bot settings) for dark and light mode. */
 fun ColorScheme.homeBot(canvas: Color = HomeCanvas): ColorScheme {
     if (background.luminance() >= 0.5f) return homeBotLight()
@@ -45,7 +49,7 @@ fun ColorScheme.homeBot(canvas: Color = HomeCanvas): ColorScheme {
         surfaceContainerLow = canvas,
         surfaceContainer = HomeField,
         surfaceContainerHigh = HomeBubble,
-        surfaceContainerHighest = HomeBubble,
+        surfaceContainerHighest = HomeHighest,
         surfaceVariant = HomeChip,
         onBackground = HomeInk,
         onSurface = HomeInk,
@@ -53,9 +57,10 @@ fun ColorScheme.homeBot(canvas: Color = HomeCanvas): ColorScheme {
         outline = HomeOutline,
         outlineVariant = HomeHairline,
         primary = HomeAccent,
-        onPrimary = HomeCanvas,
+        onPrimary = HomeOnAccent,
         primaryContainer = HomeBubbleUser,
-        onPrimaryContainer = HomeInk,
+        onPrimaryContainer = HomeOnBubbleUser,
+        error = HomeError,
         secondary = HomeSecondary,
         onSecondary = HomeCanvas,
         inverseSurface = HomeInk,
@@ -79,7 +84,8 @@ private fun ColorScheme.homeBotLight(): ColorScheme =
         onSurface = HomeLightInk,
         onSurfaceVariant = HomeLightMuted,
         outline = HomeLightOutline,
-        outlineVariant = HomeLightHighest,
+        outlineVariant = HomeLightHairline,
+        error = HomeLightError,
         primary = HomeLightAccent,
         onPrimary = HomeLightOnAccent,
         primaryContainer = HomeLightBubbleUser,

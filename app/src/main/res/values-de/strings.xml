@@ -2625,7 +2625,7 @@
     <string name="chat_prompt_suggestion_dismiss">Vorschlag ausblenden</string>
     <string name="settings_voice_input_title">Spracheingabe</string>
     <string name="settings_voice_input_gateway">Gateway</string>
-    <string name="settings_voice_input_on_device">Auf dem Gerät</string>
+    <string name="settings_voice_input_on_device">Lokal</string>
     <string name="settings_voice_input_desc_gateway">Nimmt eine Sprachnachricht auf und transkribiert sie über dein Hermes-Gateway.</string>
     <string name="settings_voice_input_desc_on_device">Nutzt die Spracherkennung deines Geräts (z. B. Google oder FUTO) ohne serverseitiges STT.</string>
     <string name="settings_tts_mode_title">Sprachausgabe</string>

@@ -52,10 +52,7 @@ internal fun BehaviorSection(
     onHapticFeedbackEnabledChange: (Boolean) -> Unit = {},
 ) {
     val keepAwakeLabel = stringResource(R.string.settings_keep_screen_awake_title)
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-    ) {
+    SettingsTonalBlock {
         SettingsSegmentedSwitchItem(
             title = keepAwakeLabel,
             subtitle = stringResource(R.string.settings_keep_screen_awake_desc),

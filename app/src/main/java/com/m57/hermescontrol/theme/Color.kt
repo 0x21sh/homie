@@ -103,37 +103,48 @@ val DarkCanvasLow = Color(0xFF1A1B20)
 val DarkCanvasHigh = Color(0xFF282A2F)
 val DarkCanvasHighest = Color(0xFF33353A)
 
+// Fork (homie): design system variant C (Google Tonal Cards) — values from HOMIE_DESIGN_SYSTEM.md 2.1.
 // Bot shell: neutral Slate Dark palette (aligned with DefaultScheme) to avoid harsh pure black/white contrast.
 val HomeCanvas = DarkCanvasBase
 val HomeChatCanvas = DarkCanvasBase
-val HomeInk = Color(0xFFE6E6E6)
-val HomeMuted = Color(0xFFBEC8CA)
-val HomeBubble = DarkCanvasHigh
+val HomeInk = Color(0xFFE4E5EC)
+val HomeMuted = Color(0xFF989BA8)
+val HomeBubble = Color(0xFF24262E)
+val HomeHighest = Color(0xFF2E313B)
 
 // Outgoing (user) chat bubble: desaturated slate blue instead of vivid royal blue (7.1:1 contrast with HomeInk).
-val HomeBubbleUser = Color(0xFF2F4A61)
+val HomeBubbleUser = Color(0xFF1E2D44)
+val HomeOnBubbleUser = Color(0xFFE8F0FE)
 val HomeChip = DarkCanvasLow
 val HomeInboxUnread = Color(0xFFFF9F0A)
 internal val HomeIndicatorBurntOrange = Color(0xFFA44400)
 internal val HomeIndicatorDeepOrange = Color(0xFF431600)
-val HomeField = DarkCanvasLow
-val HomeHairline = DarkCanvasHighest
+val HomeField = Color(0xFF1B1C22)
+val HomeHairline = Color(0x12FFFFFF)
 
 // Outline of fields and outlined controls (non-text, 3:1); the hairline stays for dividers.
 val HomeOutline = Color(0xFF889294)
-val HomeAccent = Color(0xFFA3C9EC)
+val HomeAccent = Color(0xFF8AB4F8)
+val HomeOnAccent = Color(0xFF0B2242)
+val HomeError = Color(0xFFF28B82)
+
+// Timestamps, chevrons, metadata (design token onSurfaceSubtle).
+val HomeSubtle = Color(0xFF6D707D)
+val HomeLightSubtle = Color(0xFF888C98)
+val HomeLightError = Color(0xFFC5221F)
+val HomeLightHairline = Color(0x12000000)
 val HomeSecondary = Color(0xFFB2CBD0)
 
 // Light bot shell: the Slate light roles, so Home, chat and bot settings share one light look.
-val HomeLightCanvas = Color(0xFFF5FAFC)
-val HomeLightField = Color(0xFFE9EEF0)
-val HomeLightBubble = Color(0xFFE3E8EA)
-val HomeLightHighest = Color(0xFFDEE3E5)
-val HomeLightInk = Color(0xFF171C1E)
-val HomeLightMuted = Color(0xFF3F484A)
-val HomeLightAccent = Color(0xFF3B6184)
-val HomeLightBubbleUser = Color(0xFFD0E4F7)
-val HomeLightOnBubbleUser = Color(0xFF0E1D2A)
+val HomeLightCanvas = Color(0xFFF3F5F8)
+val HomeLightField = Color(0xFFFFFFFF)
+val HomeLightBubble = Color(0xFFEAEEF4)
+val HomeLightHighest = Color(0xFFDFE5EE)
+val HomeLightInk = Color(0xFF1B1C20)
+val HomeLightMuted = Color(0xFF5C606C)
+val HomeLightAccent = Color(0xFF1A73E8)
+val HomeLightBubbleUser = Color(0xFFD2E3FC)
+val HomeLightOnBubbleUser = Color(0xFF0C2C59)
 val HomeLightSecondary = Color(0xFF4A6367)
 val HomeLightOutline = Color(0xFF6F797B)
 val HomeLightOnAccent = Color(0xFFFFFFFF)

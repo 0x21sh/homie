@@ -13,7 +13,7 @@ class CustomBackgroundTest {
     @Test
     fun allowsExactReadableColorAndAdjustsItInTheOtherMode() {
         val preset = ThemePreset.DEFAULT
-        val rgb = 0xE7F4FF
+        val rgb = 0xFAFCFF // readable against the variant C light primary #1A73E8
         val light = resolveCustomThemePalette(preset, false, null, rgb)
         val dark = resolveCustomThemePalette(preset, true, null, rgb)
 

@@ -26,13 +26,13 @@ private val SlateGray = Color(0xFF889294) // same neutral gray in both modes
 
 // "Bright" accents — high-visibility variants against dark surfaces.
 private val SlateBrightTeal = Color(0xFF80D5D2)
-private val SlateBrightBlue = Color(0xFFA3C9EC)
+private val SlateBrightBlue = Color(0xFF8AB4F8) // design variant C primary (= HomeAccent)
 private val SlateBrightCyan = Color(0xFFB2CBD0)
 private val SlateBrightGreen = Color(0xFF81D692)
 private val SlateBrightYellow = Color(0xFFECC248)
 private val SlateBrightRed = Color(0xFFFFB4AB)
 private val SlateBrightInfo = Color(0xFF8ECEFF)
-private val SlateDarkBlueContainer = Color(0xFF2F4A61) // = HomeBubbleUser, 7.1:1 with Fg1
+private val SlateDarkBlueContainer = Color(0xFF1E2D44) // = HomeBubbleUser (design variant C)
 
 // ---------------------------------------------------------------------
 // Slate Light — named swatches
@@ -49,13 +49,13 @@ private val SlateLightFg3 = Color(0xFF3F484A)
 
 // "Faded" accents — muted variants for light background contrast.
 private val SlateFadedTeal = Color(0xFF006A68)
-private val SlateFadedBlue = Color(0xFF3B6184)
+private val SlateFadedBlue = Color(0xFF1A73E8) // = HomeLightAccent (design variant C)
 private val SlateFadedCyan = Color(0xFF4A6367)
 private val SlateFadedGreen = Color(0xFF126D2B)
 private val SlateFadedYellow = Color(0xFF725C00)
 private val SlateFadedRed = Color(0xFFBA1A1A)
 private val SlateFadedInfo = Color(0xFF006393)
-private val SlateLightBlueContainer = Color(0xFFD0E4F7)
+private val SlateLightBlueContainer = Color(0xFFD2E3FC)
 private val SlateLightOnBlueContainer = Color(0xFF0E1D2A)
 private val SlateLightTealContainer = Color(0xFFCCE8E6)
 private val SlateLightOutline = Color(0xFF6F797B) // 4.3:1 on Bg0; #889294 was only 3.0:1
@@ -128,7 +128,7 @@ val DefaultTheme =
         light =
             PaletteColors(
                 primary = SlateFadedBlue,
-                onPrimary = SlateLightBg0,
+                onPrimary = Color(0xFFFFFFFF), // 4.6:1 on the variant C light primary
                 primaryContainer = SlateLightBlueContainer,
                 onPrimaryContainer = SlateLightOnBlueContainer,
                 secondary = SlateFadedCyan,

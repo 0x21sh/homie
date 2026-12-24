@@ -87,10 +87,7 @@ internal fun AppearanceSection(
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_theme))
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
+            SettingsTonalBlock {
                 SettingsSegmentedCard(index = 0, count = 2) {
                     Text(
                         text = stringResource(R.string.settings_item_theme),
@@ -189,10 +186,7 @@ internal fun AppearanceSection(
             )
         }
 
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-        ) {
+        SettingsTonalBlock {
             BubbleChatSetting(index = 0, count = 3)
             CollapseKeyboardSetting(index = 1, count = 3)
             ContextRowSetting(index = 2, count = 3)
@@ -355,10 +349,7 @@ internal fun ChatSection(
         // 1. Input & Streaming
         Column(modifier = Modifier.fillMaxWidth()) {
             SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_input))
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
+            SettingsTonalBlock {
                 SettingsSegmentedCard(index = 0, count = 7) {
                     var busyModeExpanded by remember { mutableStateOf(false) }
                     Text(
@@ -569,10 +560,7 @@ internal fun ChatSection(
         // 2. Reading & Typography
         Column(modifier = Modifier.fillMaxWidth()) {
             SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_reading))
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
+            SettingsTonalBlock {
                 SettingsSegmentedCard(index = 0, count = 2) {
                     val fontSizeLabel = stringResource(R.string.settings_item_chat_font_size)
                     val scaleLabel = "${scaleFormat.format(chatFontScale)}×"
@@ -742,10 +730,7 @@ internal fun ChatSection(
             testTag = "settings_chat_details_collapsible",
         ) {
             SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_details))
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
+            SettingsTonalBlock {
                 SettingsSegmentedCard(index = 0, count = 4) {
                     Text(
                         text = stringResource(R.string.settings_item_message_stats),

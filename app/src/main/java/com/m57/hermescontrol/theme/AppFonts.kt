@@ -9,7 +9,7 @@ import com.m57.hermescontrol.R
  * App-wide font catalog.
  *
  * Font-family names exposed to the UI / persisted settings:
- *  - "standard"   -> curated pair: Inter for the UI, Literata for chat reading text (default)
+ *  - "standard"   -> Inter for UI and chat (default, design variant C); Literata stays selectable
  *  - "monospace"  -> platform generic monospace ([FontFamily.Monospace])
  *  - "sans-serif" -> platform generic sans-serif ([FontFamily.SansSerif])
  *  - "Manrope"    -> bundled Manrope static weights (res/font/manrope_*.ttf)
@@ -27,7 +27,7 @@ enum class AppFont(
     /** Family for long-form chat reading text; equals [family] for every manual override. */
     val readingFamily: FontFamily = family,
 ) {
-    STANDARD("standard", "Standard", InterFontFamily, LiterataFontFamily),
+    STANDARD("standard", "Standard", InterFontFamily, InterFontFamily),
     MONOSPACE("monospace", "Monospace", FontFamily.Monospace),
     SANS_SERIF("sans-serif", "Sans Serif", FontFamily.SansSerif),
     MANROPE("Manrope", "Manrope", ManropeFontFamily),
