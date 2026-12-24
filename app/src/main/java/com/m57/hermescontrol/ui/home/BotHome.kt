@@ -83,6 +83,7 @@ import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import com.m57.hermescontrol.ui.common.DisableDrawerGestures
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -260,8 +261,6 @@ fun BotHome(
                         headerProfile?.let { profile ->
                             ProfileStartButton(
                                 profile = profile,
-                                avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
-                                mobileIcon = state.iconFor(profile.name),
                                 profiles = profilesOnHome,
                                 connectionProfileId = dataScope?.connectionProfileId,
                                 onSelect = { name ->
@@ -575,12 +574,10 @@ internal fun activeHomeProfile(
         }
 }
 
-/** Top-left home action: the active profile's icon, opening a picker of all profiles. */
+/** Top-left home action: neutral initials of the active profile, opening a picker of all profiles. */
 @Composable
 private fun ProfileStartButton(
     profile: ProfileInfo,
-    avatar: BotAvatarMeta?,
-    mobileIcon: BotIcon?,
     profiles: List<ProfileInfo>,
     connectionProfileId: String?,
     onSelect: (String) -> Unit,
@@ -605,19 +602,23 @@ private fun ProfileStartButton(
                     .testTag("home_profile_start"),
             contentAlignment = Alignment.Center,
         ) {
-            BotAvatar(
-                name = profile.effectiveTitle,
-                avatar = avatar?.copy(shape = "circle"),
-                // Small in the header, but the pack icon keeps its own padding and needs a bit more room.
-                size = 32.dp,
-                showPresence = false,
-                mobileIcon = mobileIcon,
-                mobileIconDescription = null,
-                contentDescription = null,
-                animateImage = false,
-                packIconSize = 44.dp,
-                backgroundColor = MaterialTheme.colorScheme.background,
-            )
+            val initials = remember(profile.effectiveTitle) { extractInitials(profile.effectiveTitle) }
+            Box(
+                modifier =
+                    Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = initials,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+            }
             AgentSwitcherMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
