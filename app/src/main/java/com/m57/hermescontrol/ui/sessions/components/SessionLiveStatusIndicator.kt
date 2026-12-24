@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
@@ -24,11 +25,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.SessionLiveStatus
-import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.common.StatusBadgeType
-import com.m57.hermescontrol.ui.common.TonalDefaults
-import com.m57.hermescontrol.ui.common.statusBadgeColors
+import com.m57.hermescontrol.ui.common.colors
+import com.m57.hermescontrol.ui.common.pillTone
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 
 @Composable
@@ -38,12 +38,11 @@ fun SessionLiveStatusIndicator(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalSpacing.current
-    val statusColors = LocalHermesStatusColors.current
 
     val badgeType = liveStatus.badgeType()
     val (textRes, descRes) = liveStatus.labels()
 
-    val (bgColor, fgColor) = requireNotNull(statusBadgeColors(badgeType, statusColors))
+    val (bgColor, fgColor) = badgeType.pillTone().colors(MaterialTheme.colorScheme)
     val text = stringResource(textRes)
     val description = stringResource(descRes)
 
@@ -52,7 +51,7 @@ fun SessionLiveStatusIndicator(
             modifier
                 .testTag("session_live_status_$sessionId")
                 .semantics { contentDescription = description },
-        shape = TonalDefaults.ChipShape,
+        shape = CircleShape,
         color = bgColor,
     ) {
         Row(
@@ -90,7 +89,7 @@ fun SessionLiveStatusIndicator(
 
 /**
  * Issue #1642: color tells urgency, the label tells the reason. Every "needs you" state shares the
- * warning color; Done is info (blue), Failed is error (red).
+ * attention tone; Working and Done use the accent, Failed is error (red).
  */
 internal fun SessionLiveStatus.badgeType(): StatusBadgeType =
     when (this) {

@@ -252,7 +252,6 @@ private fun ChatOverflowMenuPreview() {
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = MaterialTheme.shapes.extraSmall,
-                tonalElevation = 3.dp,
             ) {
                 Column(modifier = Modifier.widthIn(min = 240.dp, max = 300.dp).padding(vertical = 4.dp)) {
                     ChatOverflowMenuContent(

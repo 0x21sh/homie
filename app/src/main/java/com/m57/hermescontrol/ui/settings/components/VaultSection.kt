@@ -78,7 +78,7 @@ fun VaultSourcesSection(
             sources.forEachIndexed { index, source ->
                 if (index > 0) {
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        color = MaterialTheme.colorScheme.outlineVariant,
                     )
                 }
                 VaultSourceRow(
@@ -273,7 +273,7 @@ fun VaultItemsSection(
                 items.forEachIndexed { index, item ->
                     if (index > 0) {
                         HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            color = MaterialTheme.colorScheme.outlineVariant,
                         )
                     }
                     VaultItemRow(

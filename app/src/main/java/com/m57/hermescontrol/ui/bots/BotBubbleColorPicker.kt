@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.theme.UnparsedColorFallback
 import com.m57.hermescontrol.theme.parseHexColor
 import com.m57.hermescontrol.ui.common.TonalDefaults
 
@@ -193,7 +194,7 @@ private fun GradientDragBar(
 
 private fun hsvOf(hex: String): FloatArray {
     val out = FloatArray(3)
-    android.graphics.Color.colorToHSV(parseHexColor(hex, Color.Gray).toArgb(), out)
+    android.graphics.Color.colorToHSV(parseHexColor(hex, UnparsedColorFallback).toArgb(), out)
     return out
 }
 

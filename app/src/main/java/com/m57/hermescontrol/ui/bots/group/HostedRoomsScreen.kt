@@ -51,6 +51,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -100,7 +101,6 @@ import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HostedAttachmentManifestEntry
 import com.m57.hermescontrol.data.ws.HostedEvent
 import com.m57.hermescontrol.data.ws.HostedRoom
-import com.m57.hermescontrol.data.ws.HostedRoomMember
 import com.m57.hermescontrol.data.ws.HostedRoomSnapshot
 import com.m57.hermescontrol.data.ws.HostedTask
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
@@ -1686,7 +1686,12 @@ private fun HostedComposer(
                     modifier = Modifier.weight(1f),
                     enabled = writable && !pendingSend,
                     maxLines = 5,
-                    shape = TonalDefaults.CardShape,
+                    colors =
+                        OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent,
+                            disabledBorderColor = Color.Transparent,
+                        ),
                 )
                 HermesTooltip(stringResource(R.string.hosted_send)) {
                     FilledIconButton(

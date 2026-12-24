@@ -63,7 +63,7 @@ fun GroupChatToolChip(
                 if (tool.isError) {
                     MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
                 } else {
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                    MaterialTheme.colorScheme.outlineVariant
                 },
             ),
         modifier =

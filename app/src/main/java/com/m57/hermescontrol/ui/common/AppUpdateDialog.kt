@@ -109,8 +109,7 @@ private fun AppUpdateCard(
 
     Surface(
         shape = TonalDefaults.DialogShape,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 6.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier =
             Modifier
                 .fillMaxWidth()

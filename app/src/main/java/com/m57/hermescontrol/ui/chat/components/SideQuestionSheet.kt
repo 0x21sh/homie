@@ -178,7 +178,7 @@ fun SideQuestionSheet(
                     border =
                         androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            MaterialTheme.colorScheme.outlineVariant,
                         ),
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {

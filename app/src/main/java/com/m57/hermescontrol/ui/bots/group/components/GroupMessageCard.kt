@@ -51,6 +51,7 @@ import com.m57.hermescontrol.ui.chat.MarkdownText
 import com.m57.hermescontrol.ui.chat.TokenEstimator
 import com.m57.hermescontrol.ui.chat.formatTimestamp
 import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.util.BidiUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -101,8 +102,8 @@ fun GroupMessageCard(
         ) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (message.isPass) 0.5f else 0.6f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides systemDirection) {
                     Row(
@@ -143,8 +144,8 @@ fun GroupMessageCard(
             horizontalArrangement = Arrangement.End,
         ) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.primary,
+                shape = TonalDefaults.CardShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.fillMaxWidth(0.85f),
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides userBubbleDirection) {
@@ -161,7 +162,7 @@ fun GroupMessageCard(
                                                 TextDirection.Ltr
                                             },
                                     ),
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
                         Spacer(modifier = Modifier.height(4.dp))
@@ -184,7 +185,7 @@ fun GroupMessageCard(
                                     imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
                                     contentDescription = stringResource(R.string.content_desc_copy),
                                     modifier = Modifier.size(12.dp),
-                                    tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
                                 )
                             }
                             Spacer(modifier = Modifier.width(2.dp))
@@ -194,7 +195,7 @@ fun GroupMessageCard(
                                         message.timestamp,
                                         DateFormat.is24HourFormat(LocalContext.current),
                                     ),
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                             val userTokens =
@@ -204,7 +205,7 @@ fun GroupMessageCard(
                                 Text(
                                     text = "•",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f),
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
@@ -213,7 +214,7 @@ fun GroupMessageCard(
                                             R.string.chat_msg_tokens,
                                             TokenEstimator.formatTokenCount(userTokens),
                                         ),
-                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
                                     style = MaterialTheme.typography.labelSmall,
                                 )
                             }
@@ -236,8 +237,8 @@ fun GroupMessageCard(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = TonalDefaults.CardShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.weight(1f, fill = false),
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {

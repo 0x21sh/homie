@@ -29,10 +29,27 @@ fun HomeBotTheme(
         CompositionLocalProvider(
             LocalBotBubbleColor provides userBubbleColor,
             LocalIsHomeChat provides isDark,
+            LocalHermesStatusColors provides
+                LocalHermesStatusColors.current.withShellAccent(MaterialTheme.colorScheme),
             content = content,
         )
     }
 }
+
+/** The shell has a single accent: "good" and "info" use it, only warnings and errors keep a colour of their own. */
+internal fun HermesStatusColors.withShellAccent(scheme: ColorScheme): HermesStatusColors =
+    copy(
+        success = scheme.primary,
+        successContainer = scheme.primaryContainer,
+        onSuccess = scheme.onPrimary,
+        info = scheme.primary,
+        infoContainer = scheme.primaryContainer,
+        onInfo = scheme.onPrimary,
+        error = scheme.error,
+        errorContainer = scheme.errorContainer,
+        onError = scheme.onError,
+        onErrorContainer = scheme.onErrorContainer,
+    )
 
 private const val ERROR_FILL_ALPHA = 0.16f
 

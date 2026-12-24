@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -326,18 +324,17 @@ internal fun StatsRow(
             Triple(
                 stringResource(R.string.achievements_stat_discovered),
                 discoveredCount,
-                MaterialTheme.colorScheme.tertiary,
+                MaterialTheme.colorScheme.onSurface,
             ),
-            Triple(stringResource(R.string.achievements_stat_secret), secretCount, MaterialTheme.colorScheme.error),
+            Triple(stringResource(R.string.achievements_stat_secret), secretCount, MaterialTheme.colorScheme.onSurface),
             Triple(
                 stringResource(R.string.achievements_stat_total),
                 totalCount,
-                MaterialTheme.colorScheme.onSurfaceVariant,
+                MaterialTheme.colorScheme.onSurface,
             ),
         )
-    // Four tiles in one row only fit at normal text size. With large text a label like
-    // "Discovered" is wider than a quarter of the screen, so use two rows of two instead.
-    val rows = if (LocalDensity.current.fontScale > STATS_TWO_ROW_FONT_SCALE) pills.chunked(2) else listOf(pills)
+    // A quarter of a phone is too narrow for labels like "Freigeschaltet", so use two rows of two.
+    val rows = pills.chunked(2)
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         rows.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -354,8 +351,6 @@ internal fun StatsRow(
     }
 }
 
-private const val STATS_TWO_ROW_FONT_SCALE = 1.15f
-
 @Composable
 private fun StatPill(
     label: String,
@@ -365,8 +360,9 @@ private fun StatPill(
 ) {
     androidx.compose.material3.Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = color.copy(alpha = 0.12f),
+        shape = TonalDefaults.CardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -376,12 +372,12 @@ private fun StatPill(
                 text = value,
                 style = MaterialTheme.typography.titleLarge,
                 color = color,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = color.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
@@ -411,7 +407,7 @@ internal fun ScanStatusChip(
                 isRescanning -> stringResource(R.string.achievements_scan_scanning) to StatusBadgeType.INFO
                 scanState == "running" -> stringResource(R.string.achievements_scan_running) to StatusBadgeType.WARNING
                 scanLastError != null -> stringResource(R.string.achievements_scan_error) to StatusBadgeType.ERROR
-                else -> stringResource(R.string.achievements_scan_idle) to StatusBadgeType.SUCCESS
+                else -> stringResource(R.string.achievements_scan_idle) to StatusBadgeType.NEUTRAL
             }
         StatusBadge(text = label, status = type)
 
@@ -488,16 +484,6 @@ internal fun StateFilterRow(
                 selected = activeState == stateValue,
                 onClick = { onStateSelected(stateValue ?: "") },
                 label = { Text(label) },
-                colors =
-                    FilterChipDefaults.filterChipColors(
-                        selectedContainerColor =
-                            when (stateValue) {
-                                "unlocked" -> MaterialTheme.colorScheme.primaryContainer
-                                "discovered" -> MaterialTheme.colorScheme.tertiaryContainer
-                                "secret" -> MaterialTheme.colorScheme.errorContainer
-                                else -> MaterialTheme.colorScheme.secondaryContainer
-                            },
-                    ),
             )
         }
     }
@@ -687,7 +673,7 @@ private fun AchievementCard(
                     modifier =
                         Modifier
                             .fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 )
             }

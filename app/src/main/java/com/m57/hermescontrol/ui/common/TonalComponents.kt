@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +72,7 @@ object TonalDefaults {
     /** Top-bar title: 20sp Medium, slightly tightened. Size scales with the user's font scale. */
     val TopBarTitle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.01).em)
     val SectionLabel = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.02.em)
+    val DialogTitle = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium)
     val SheetTitle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium)
 
     /** [SheetHeader] padding inside a column that already has the 16dp page padding. */
@@ -151,8 +153,8 @@ fun TonalCardGroup(
     }
 }
 
-/** Status pill: active, inactive/paused or error, 11sp Medium on a circle shape. */
-enum class PillTone { Active, Neutral, Error }
+/** Status pill: active, inactive/paused, needs attention or error, 11sp Medium on a circle shape. */
+enum class PillTone { Active, Neutral, Attention, Error }
 
 @Composable
 fun StatusPill(
@@ -161,12 +163,7 @@ fun StatusPill(
     tone: PillTone = PillTone.Active,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val (container, content) =
-        when (tone) {
-            PillTone.Active -> scheme.primaryContainer to scheme.onPrimaryContainer
-            PillTone.Neutral -> scheme.surfaceContainerHigh to scheme.onSurfaceVariant
-            PillTone.Error -> scheme.error.copy(alpha = 0.16f) to scheme.error
-        }
+    val (container, content) = tone.colors(scheme)
     Text(
         text = text,
         modifier =
@@ -180,6 +177,14 @@ fun StatusPill(
         overflow = TextOverflow.Ellipsis,
     )
 }
+
+internal fun PillTone.colors(scheme: ColorScheme): Pair<Color, Color> =
+    when (this) {
+        PillTone.Active -> scheme.primaryContainer to scheme.onPrimaryContainer
+        PillTone.Neutral -> scheme.surfaceContainerHigh to scheme.onSurfaceVariant
+        PillTone.Attention -> scheme.surfaceContainerHighest to scheme.onSurface
+        PillTone.Error -> scheme.errorContainer to scheme.onErrorContainer
+    }
 
 /** Neutral filter chip: inactive = 1dp outline, active = primaryContainer. No per-bot colors. */
 @Composable

@@ -1,6 +1,8 @@
 package com.m57.hermescontrol.ui.common
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
@@ -12,10 +14,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
-import com.m57.hermescontrol.theme.resolveStatusColors
 import com.m57.hermescontrol.ui.sessions.components.SessionLiveStatusIndicator
+import com.m57.hermescontrol.ui.sessions.components.badgeType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -29,41 +32,43 @@ class StatusBadgeColorTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun latteBadgesRenderStatusFillsAndMatchingOnColors() {
-        val types = StatusBadgeType.entries.filter { it != StatusBadgeType.NEUTRAL }
+    fun badgesRenderPillColors() {
+        lateinit var scheme: ColorScheme
         composeTestRule.setContent {
             HermesControlTheme(themePreference = ThemePreference.LIGHT, themePreset = ThemePreset.CATPPUCCIN) {
-                Column {
-                    types.forEach { type ->
-                        StatusBadge(type.name, type, Modifier.testTag("badge_$type"))
+                HomeBotTheme {
+                    scheme = MaterialTheme.colorScheme
+                    Column {
+                        StatusBadgeType.entries.forEach { type ->
+                            StatusBadge(type.name, type, Modifier.testTag("badge_$type"))
+                        }
                     }
                 }
             }
         }
-        val colors = resolveStatusColors(ThemePreset.CATPPUCCIN, darkTheme = false)
-        types.forEach { type ->
-            val (background, foreground) = requireNotNull(statusBadgeColors(type, colors))
+        StatusBadgeType.entries.forEach { type ->
+            val (background, foreground) = type.pillTone().colors(scheme)
             assertRenderedPair("badge_$type", background.toArgb(), foreground.toArgb())
         }
     }
 
     @Test
-    fun nordLiveIndicatorsRenderStatusFillsAndMatchingOnColors() {
+    fun liveIndicatorsRenderPillColors() {
+        lateinit var scheme: ColorScheme
         composeTestRule.setContent {
             HermesControlTheme(themePreference = ThemePreference.LIGHT, themePreset = ThemePreset.NORD) {
-                Column {
-                    SessionLiveStatusIndicator(SessionLiveStatus.WORKING, "working")
-                    SessionLiveStatusIndicator(SessionLiveStatus.WAITING, "waiting")
-                    SessionLiveStatusIndicator(SessionLiveStatus.DONE, "done")
-                    SessionLiveStatusIndicator(SessionLiveStatus.FAILED, "failed")
+                HomeBotTheme {
+                    scheme = MaterialTheme.colorScheme
+                    Column {
+                        SessionLiveStatus.entries.forEach { SessionLiveStatusIndicator(it, it.name) }
+                    }
                 }
             }
         }
-        val colors = resolveStatusColors(ThemePreset.NORD, darkTheme = false)
-        assertRenderedPair("session_live_status_working", colors.success.toArgb(), colors.onSuccess.toArgb())
-        assertRenderedPair("session_live_status_waiting", colors.warning.toArgb(), colors.onWarning.toArgb())
-        assertRenderedPair("session_live_status_done", colors.info.toArgb(), colors.onInfo.toArgb())
-        assertRenderedPair("session_live_status_failed", colors.error.toArgb(), colors.onError.toArgb())
+        SessionLiveStatus.entries.forEach { status ->
+            val (background, foreground) = status.badgeType().pillTone().colors(scheme)
+            assertRenderedPair("session_live_status_${status.name}", background.toArgb(), foreground.toArgb())
+        }
     }
 
     private fun assertRenderedPair(

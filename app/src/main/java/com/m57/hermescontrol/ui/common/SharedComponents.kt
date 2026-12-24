@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,7 +38,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.HermesStatusColors
-import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
@@ -74,7 +72,7 @@ fun SectionHeader(
     }
 }
 
-// ── StatusBadge — coloured pill with optional leading dot ──────────────
+// ── StatusBadge — semantic status shown as a tonal StatusPill ──────────
 
 @Composable
 fun StatusBadge(
@@ -82,44 +80,20 @@ fun StatusBadge(
     status: StatusBadgeType = StatusBadgeType.NEUTRAL,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = LocalSpacing.current
-    val statusColors = LocalHermesStatusColors.current
-    val (bgColor, fgColor) =
-        statusBadgeColors(status, statusColors)
-            ?: (MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant)
-    Surface(
-        modifier = modifier,
-        shape = TonalDefaults.ChipShape,
-        color = bgColor,
-    ) {
-        Row(
-            modifier =
-                Modifier.padding(
-                    horizontal = spacing.sm + 2.dp,
-                    vertical = spacing.xs,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(6.dp)
-                        .background(fgColor, RoundedCornerShape(50)),
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelSmall,
-                color = fgColor,
-                fontWeight = FontWeight.Medium,
-            )
-        }
-    }
+    StatusPill(text = text, modifier = modifier, tone = status.pillTone())
 }
+
+internal fun StatusBadgeType.pillTone(): PillTone =
+    when (this) {
+        StatusBadgeType.SUCCESS, StatusBadgeType.INFO -> PillTone.Active
+        StatusBadgeType.WARNING -> PillTone.Attention
+        StatusBadgeType.ERROR -> PillTone.Error
+        StatusBadgeType.NEUTRAL -> PillTone.Neutral
+    }
 
 enum class StatusBadgeType { SUCCESS, WARNING, ERROR, INFO, NEUTRAL }
 
-/** Exact fill/text pair shared by status badges and live-session indicators. */
+/** Accent colour (fill to on-fill) of a status, for avatar rings and card contours. */
 internal fun statusBadgeColors(
     status: StatusBadgeType,
     colors: HermesStatusColors,
@@ -371,9 +345,9 @@ fun StatCard(
             }
             Text(
                 text = value,
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
             )
         }
     }

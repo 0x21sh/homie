@@ -516,7 +516,6 @@ private fun RemoteFolderPickerDialogPreview() {
     HermesControlTheme {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
             modifier = Modifier.padding(16.dp),
         ) {
             Column(modifier = Modifier.padding(spacing.lg)) {

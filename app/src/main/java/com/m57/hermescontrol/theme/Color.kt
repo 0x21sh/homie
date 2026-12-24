@@ -51,6 +51,12 @@ val CodeDiffHunkText = Color(0xFF4DA8FF)
 // draw time — only the alpha channel survives, so this must stay opaque.
 val IconDefaultFill = Color.Black
 
+/** Opaque end of an alpha mask; the colour itself is never visible. */
+internal val FadeMaskOpaque = Color.Black
+
+/** Neutral fallback for an unreadable user colour. */
+internal val UnparsedColorFallback = Color.Gray
+
 /**
  * Safely parse a hex color string (#RGB, #RRGGBB, or #AARRGGBB), returning [fallback] if invalid.
  */

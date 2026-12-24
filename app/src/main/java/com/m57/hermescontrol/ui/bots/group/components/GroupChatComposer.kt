@@ -51,6 +51,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.ui.chat.ChatInputPolicy
 import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
@@ -133,7 +134,7 @@ fun GroupChatComposer(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = TonalDefaults.ChipShape,
                         modifier = Modifier.testTag("mention_chip_all"),
                     )
                 }
@@ -159,7 +160,7 @@ fun GroupChatComposer(
                             showPresence = false,
                         )
                     },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = TonalDefaults.ChipShape,
                     modifier = Modifier.testTag("mention_chip_${bot.name}"),
                 )
             }
@@ -200,18 +201,18 @@ fun GroupChatComposer(
             decorationBox = { innerTextField ->
                 CompositionLocalProvider(LocalLayoutDirection provides ambientLayoutDirection) {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(24.dp),
                         border =
                             BorderStroke(
-                                width = if (isFocused) 2.dp else 1.dp,
+                                width = TonalDefaults.Hairline,
                                 color =
                                     if (isFocused) {
                                         MaterialTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                        MaterialTheme.colorScheme.outlineVariant
                                     },
                             ),
-                        color = MaterialTheme.colorScheme.surface,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(

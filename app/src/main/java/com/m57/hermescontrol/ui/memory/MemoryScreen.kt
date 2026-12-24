@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,13 +54,14 @@ import com.m57.hermescontrol.ui.common.StatCard
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalCardGroup
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
 import com.m57.hermescontrol.ui.plugins.memoryProviderStatusLabel
 import com.m57.hermescontrol.ui.plugins.memoryProviderStatusType
 import com.m57.hermescontrol.util.formatBytes
-import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
+import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
@@ -199,12 +199,15 @@ private fun MemoryContent(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
+                    val resetColors =
+                        ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        FilledTonalButton(
+                        OutlinedButton(
                             onClick = { onResetRequest("memory") },
                             enabled = resetting == null,
+                            colors = resetColors,
                         ) {
                             Text(
                                 text = stringResource(R.string.memory_reset_memory),
@@ -212,9 +215,10 @@ private fun MemoryContent(
                                 softWrap = false,
                             )
                         }
-                        FilledTonalButton(
+                        OutlinedButton(
                             onClick = { onResetRequest("user") },
                             enabled = resetting == null,
+                            colors = resetColors,
                         ) {
                             Text(
                                 text = stringResource(R.string.memory_reset_user),
@@ -222,9 +226,10 @@ private fun MemoryContent(
                                 softWrap = false,
                             )
                         }
-                        FilledTonalButton(
+                        OutlinedButton(
                             onClick = { onResetRequest("all") },
                             enabled = resetting == null,
+                            colors = resetColors,
                         ) {
                             Text(
                                 text = stringResource(R.string.memory_reset_all),
@@ -240,26 +245,22 @@ private fun MemoryContent(
         // Providers
         if (memory.providers.isNotEmpty()) {
             item {
-                Text(
-                    text = stringResource(R.string.memory_providers_heading).uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp),
-                )
-            }
-            items(memory.providers, key = { it.name }) { provider ->
-                MemoryProviderRow(
-                    provider = provider,
-                    isActive = provider.name == memory.active,
-                    onClick = {
-                        NavigationController.navigateTo(
-                            MemoryProviderDetailKey(
-                                name = provider.name,
-                                label = provider.name,
-                            ),
-                        )
-                    },
+                TonalCardGroup(
+                    title = stringResource(R.string.memory_providers_heading),
+                    rows =
+                        memory.providers.map { provider ->
+                            {
+                                MemoryProviderRow(
+                                    provider = provider,
+                                    isActive = provider.name == memory.active,
+                                    onClick = {
+                                        NavigationController.navigateTo(
+                                            MemoryProviderDetailKey(name = provider.name, label = provider.name),
+                                        )
+                                    },
+                                )
+                            }
+                        },
                 )
             }
         }
@@ -381,43 +382,41 @@ private fun MemoryProviderRow(
     isActive: Boolean,
     onClick: () -> Unit,
 ) {
-    Card(
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(TonalDefaults.CardShape)
-                .clickable(onClick = onClick),
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = provider.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                if (isActive) {
-                    StatusBadge(
-                        text = stringResource(R.string.memory_provider_active),
-                        status = StatusBadgeType.SUCCESS,
-                    )
-                }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = provider.name,
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            if (isActive) {
                 StatusBadge(
-                    text = memoryProviderStatusLabel(provider.status),
-                    status = memoryProviderStatusType(provider.status),
+                    text = stringResource(R.string.memory_provider_active),
+                    status = StatusBadgeType.SUCCESS,
                 )
             }
-            if (provider.description.isNotBlank()) {
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = provider.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            StatusBadge(
+                text = memoryProviderStatusLabel(provider.status),
+                status = memoryProviderStatusType(provider.status),
+            )
+        }
+        if (provider.description.isNotBlank()) {
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = provider.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

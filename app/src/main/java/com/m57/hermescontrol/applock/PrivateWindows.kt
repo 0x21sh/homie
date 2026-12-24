@@ -13,6 +13,7 @@ import androidx.compose.material3.ExposedDropdownMenuBoxScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.contentColorFor
@@ -79,8 +80,8 @@ internal fun AlertDialog(
             modifier,
             dismissButton,
             icon,
-            title,
-            text,
+            title?.let { { ProvideTextStyle(TonalDefaults.DialogTitle, it) } },
+            text?.let { { ProvideTextStyle(MaterialTheme.typography.bodyMedium, it) } },
             shape,
             containerColor,
             iconContentColor,

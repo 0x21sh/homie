@@ -355,7 +355,7 @@ private fun ReactionPill(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 10.dp,
         modifier = Modifier.testTag("message_reaction_pill"),
     ) {
@@ -437,7 +437,7 @@ private fun MessageActionCard(
         shape = OverlayCardShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 12.dp,
         modifier = Modifier.testTag("message_action_card"),
     ) {
@@ -447,7 +447,7 @@ private fun MessageActionCard(
                 if (lastGroup != null && entry.group != lastGroup) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.outlineVariant,
                     )
                 }
                 lastGroup = entry.group

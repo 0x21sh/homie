@@ -1196,7 +1196,6 @@ fun ChatScreen(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            tonalElevation = 2.dp,
                             border =
                                 BorderStroke(
                                     width = 1.dp,
@@ -1645,7 +1644,6 @@ fun ChatScreen(
                 if (state.isReadOnlyTranscript) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        tonalElevation = 2.dp,
                         modifier =
                             Modifier
                                 .fillMaxWidth()

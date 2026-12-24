@@ -795,7 +795,6 @@ fun AttachmentChip(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
-        tonalElevation = 2.dp,
     ) {
         Row(
             modifier = Modifier.padding(4.dp),

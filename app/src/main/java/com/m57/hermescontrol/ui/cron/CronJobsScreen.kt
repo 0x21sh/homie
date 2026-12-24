@@ -3,7 +3,6 @@ package com.m57.hermescontrol.ui.cron
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
@@ -77,7 +78,6 @@ import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
-import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.bots.connectionOwner
@@ -94,6 +94,7 @@ import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalCard
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
@@ -102,6 +103,7 @@ import com.m57.hermescontrol.util.CronExpressionFormatter
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
+import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 import com.m57.hermescontrol.ui.inbox.InboxFilter
 
@@ -484,7 +486,7 @@ fun CronJobsScreen(
                                                                 stringResource(
                                                                     R.string.cron_action_pause,
                                                                 ),
-                                                            tint = MaterialTheme.colorScheme.primary,
+                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         )
                                                     }
                                                 }
@@ -499,7 +501,7 @@ fun CronJobsScreen(
                                                                 stringResource(
                                                                     R.string.cron_action_resume,
                                                                 ),
-                                                            tint = MaterialTheme.colorScheme.primary,
+                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         )
                                                     }
                                                 }
@@ -511,7 +513,7 @@ fun CronJobsScreen(
                                                     Icon(
                                                         imageVector = Icons.Filled.Refresh,
                                                         contentDescription = stringResource(R.string.cron_action_run),
-                                                        tint = MaterialTheme.colorScheme.secondary,
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                 }
                                             }
@@ -557,7 +559,7 @@ fun CronJobsScreen(
     selectedJob?.let { job ->
         AlertDialog(
             onDismissRequest = { selectedJobScopeId = null },
-            title = { Text(job.name, style = MaterialTheme.typography.titleLarge) },
+            title = { Text(job.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                     if (job.isRunInFlight) {
@@ -739,22 +741,15 @@ fun CronJobEditorDialog(
                     ),
                 actions = {
                     if (!state.isLoading) {
-                        IconButton(
+                        FilledTonalButton(
                             onClick = onSave,
                             enabled = !state.isSaving,
+                            modifier = Modifier.padding(end = 8.dp),
                         ) {
                             if (state.isSaving) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.fillMaxSize(0.6f),
-                                    strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                             } else {
-                                Text(
-                                    text = stringResource(R.string.cron_edit_action_save),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold,
-                                )
+                                Text(stringResource(R.string.cron_edit_action_save), maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -771,250 +766,257 @@ fun CronJobEditorDialog(
                                 .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        val blueprint = state.selectedBlueprint
+                        TonalCard {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                val blueprint = state.selectedBlueprint
 
-                        // Start-from blueprint picker (new jobs only; hidden when the
-                        // catalog failed to load)
-                        if (state.isNew && state.blueprints.isNotEmpty()) {
-                            BlueprintStartFromDropdown(
-                                blueprints = state.blueprints,
-                                selectedKey = state.selectedBlueprintKey,
-                                onSelect = onSelectBlueprint,
-                            )
-                            blueprint?.let {
-                                Text(
-                                    text = it.description,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+                                // Start-from blueprint picker (new jobs only; hidden when the
+                                // catalog failed to load)
+                                if (state.isNew && state.blueprints.isNotEmpty()) {
+                                    BlueprintStartFromDropdown(
+                                        blueprints = state.blueprints,
+                                        selectedKey = state.selectedBlueprintKey,
+                                        onSelect = onSelectBlueprint,
+                                    )
+                                    blueprint?.let {
+                                        Text(
+                                            text = it.description,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
 
-                        if (blueprint != null) {
-                            // Blueprint mode: typed slots only — the backend renders the
-                            // prompt and schedule from the filled values.
-                            blueprint.fields.forEach { field ->
-                                BlueprintSlotField(
-                                    field = field,
-                                    value = state.blueprintValues[field.name].orEmpty(),
-                                    deliveryOptions = state.deliveryOptions,
-                                    deliveryTargets = state.deliveryTargets,
-                                    onValueChange = { onBlueprintFieldChange(field.name, it) },
-                                )
-                            }
-                        } else {
-                            // Name
-                            OutlinedTextField(
-                                value = state.name,
-                                onValueChange = { onFieldChange("name", it) },
-                                label = { Text(stringResource(R.string.cron_edit_field_name)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
+                                if (blueprint != null) {
+                                    // Blueprint mode: typed slots only — the backend renders the
+                                    // prompt and schedule from the filled values.
+                                    blueprint.fields.forEach { field ->
+                                        BlueprintSlotField(
+                                            field = field,
+                                            value = state.blueprintValues[field.name].orEmpty(),
+                                            deliveryOptions = state.deliveryOptions,
+                                            deliveryTargets = state.deliveryTargets,
+                                            onValueChange = { onBlueprintFieldChange(field.name, it) },
+                                        )
+                                    }
+                                } else {
+                                    // Name
+                                    OutlinedTextField(
+                                        value = state.name,
+                                        onValueChange = { onFieldChange("name", it) },
+                                        label = { Text(stringResource(R.string.cron_edit_field_name)) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                    )
 
-                            // Schedule (required)
-                            OutlinedTextField(
-                                value = state.schedule,
-                                onValueChange = { onFieldChange("schedule", it) },
-                                label = { Text(stringResource(R.string.cron_edit_field_schedule)) },
-                                placeholder = { Text(stringResource(R.string.cron_edit_hint_schedule)) },
-                                isError = state.scheduleError != null,
-                                supportingText = {
-                                    Text(
-                                        state.scheduleError?.ifBlank { null }
-                                            ?: if (state.scheduleError != null) {
-                                                stringResource(R.string.cron_edit_error_schedule_required)
+                                    // Schedule (required)
+                                    OutlinedTextField(
+                                        value = state.schedule,
+                                        onValueChange = { onFieldChange("schedule", it) },
+                                        label = { Text(stringResource(R.string.cron_edit_field_schedule)) },
+                                        placeholder = { Text(stringResource(R.string.cron_edit_hint_schedule)) },
+                                        isError = state.scheduleError != null,
+                                        supportingText = {
+                                            Text(
+                                                state.scheduleError?.ifBlank { null }
+                                                    ?: if (state.scheduleError != null) {
+                                                        stringResource(R.string.cron_edit_error_schedule_required)
+                                                    } else {
+                                                        stringResource(R.string.cron_edit_support_schedule)
+                                                    },
+                                            )
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                    )
+
+                                    // Prompt
+                                    OutlinedTextField(
+                                        state = promptTextFieldState,
+                                        label = { Text(stringResource(R.string.cron_edit_field_prompt)) },
+                                        isError = state.promptError,
+                                        supportingText =
+                                            if (state.promptError) {
+                                                { Text(stringResource(R.string.cron_edit_error_prompt_required)) }
                                             } else {
-                                                stringResource(R.string.cron_edit_support_schedule)
+                                                null
                                             },
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .height(120.dp),
+                                        textStyle =
+                                            MaterialTheme.typography.bodySmall.copy(
+                                                fontFamily = FontFamily.Monospace,
+                                            ),
                                     )
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
 
-                            // Prompt
-                            OutlinedTextField(
-                                state = promptTextFieldState,
-                                label = { Text(stringResource(R.string.cron_edit_field_prompt)) },
-                                isError = state.promptError,
-                                supportingText =
-                                    if (state.promptError) {
-                                        { Text(stringResource(R.string.cron_edit_error_prompt_required)) }
-                                    } else {
-                                        null
-                                    },
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(120.dp),
-                                textStyle =
-                                    MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = FontFamily.Monospace,
-                                    ),
-                            )
+                                    // Delivery
+                                    DeliverField(
+                                        label = stringResource(R.string.cron_edit_field_deliver),
+                                        value = state.deliver,
+                                        options = state.deliveryOptions,
+                                        deliveryTargets = state.deliveryTargets,
+                                        onValueChange = { onFieldChange("deliver", it) },
+                                        hint = stringResource(R.string.cron_edit_hint_deliver),
+                                    )
 
-                            // Delivery
-                            DeliverField(
-                                label = stringResource(R.string.cron_edit_field_deliver),
-                                value = state.deliver,
-                                options = state.deliveryOptions,
-                                deliveryTargets = state.deliveryTargets,
-                                onValueChange = { onFieldChange("deliver", it) },
-                                hint = stringResource(R.string.cron_edit_hint_deliver),
-                            )
+                                    // Skills
+                                    OutlinedTextField(
+                                        state = skillsTextFieldState,
+                                        label = { Text(stringResource(R.string.cron_edit_field_skills)) },
+                                        placeholder = { Text(stringResource(R.string.cron_edit_hint_skills)) },
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .height(100.dp),
+                                        textStyle = MaterialTheme.typography.bodySmall,
+                                    )
 
-                            // Skills
-                            OutlinedTextField(
-                                state = skillsTextFieldState,
-                                label = { Text(stringResource(R.string.cron_edit_field_skills)) },
-                                placeholder = { Text(stringResource(R.string.cron_edit_hint_skills)) },
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(100.dp),
-                                textStyle = MaterialTheme.typography.bodySmall,
-                            )
+                                    // Model
+                                    OutlinedTextField(
+                                        value = state.model,
+                                        onValueChange = { onFieldChange("model", it) },
+                                        label = { Text(stringResource(R.string.cron_edit_field_model)) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                    )
 
-                            // Model
-                            OutlinedTextField(
-                                value = state.model,
-                                onValueChange = { onFieldChange("model", it) },
-                                label = { Text(stringResource(R.string.cron_edit_field_model)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
+                                    // Provider
+                                    OutlinedTextField(
+                                        value = state.provider,
+                                        onValueChange = { onFieldChange("provider", it) },
+                                        label = { Text(stringResource(R.string.cron_edit_field_provider)) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                    )
 
-                            // Provider
-                            OutlinedTextField(
-                                value = state.provider,
-                                onValueChange = { onFieldChange("provider", it) },
-                                label = { Text(stringResource(R.string.cron_edit_field_provider)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
+                                    // Base URL
+                                    OutlinedTextField(
+                                        value = state.base_url,
+                                        onValueChange = { onFieldChange("base_url", it) },
+                                        label = { Text(stringResource(R.string.cron_edit_field_base_url)) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                    )
 
-                            // Base URL
-                            OutlinedTextField(
-                                value = state.base_url,
-                                onValueChange = { onFieldChange("base_url", it) },
-                                label = { Text(stringResource(R.string.cron_edit_field_base_url)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
+                                    // Script path
+                                    OutlinedTextField(
+                                        value = state.script,
+                                        onValueChange = { onFieldChange("script", it) },
+                                        label = { Text(stringResource(R.string.cron_edit_field_script)) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                    )
 
-                            // Script path
-                            OutlinedTextField(
-                                value = state.script,
-                                onValueChange = { onFieldChange("script", it) },
-                                label = { Text(stringResource(R.string.cron_edit_field_script)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
+                                    // Work directory
+                                    OutlinedTextField(
+                                        value = state.workdir,
+                                        onValueChange = { onFieldChange("workdir", it) },
+                                        label = { Text(stringResource(R.string.cron_edit_field_workdir)) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                    )
 
-                            // Work directory
-                            OutlinedTextField(
-                                value = state.workdir,
-                                onValueChange = { onFieldChange("workdir", it) },
-                                label = { Text(stringResource(R.string.cron_edit_field_workdir)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
+                                    // Timezone
+                                    OutlinedTextField(
+                                        value = state.timezone,
+                                        onValueChange = { onFieldChange("timezone", it) },
+                                        label = { Text(stringResource(R.string.cron_edit_field_timezone)) },
+                                        placeholder = { Text(stringResource(R.string.cron_edit_hint_timezone)) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                    )
 
-                            // Timezone
-                            OutlinedTextField(
-                                value = state.timezone,
-                                onValueChange = { onFieldChange("timezone", it) },
-                                label = { Text(stringResource(R.string.cron_edit_field_timezone)) },
-                                placeholder = { Text(stringResource(R.string.cron_edit_hint_timezone)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
+                                    // Grace window (minutes)
+                                    OutlinedTextField(
+                                        value = state.grace_minutes,
+                                        onValueChange = { onFieldChange("grace_minutes", it) },
+                                        label = { Text(stringResource(R.string.cron_edit_field_grace_minutes)) },
+                                        placeholder = { Text(stringResource(R.string.cron_edit_hint_grace_minutes)) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                    )
 
-                            // Grace window (minutes)
-                            OutlinedTextField(
-                                value = state.grace_minutes,
-                                onValueChange = { onFieldChange("grace_minutes", it) },
-                                label = { Text(stringResource(R.string.cron_edit_field_grace_minutes)) },
-                                placeholder = { Text(stringResource(R.string.cron_edit_hint_grace_minutes)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
+                                    // Missed-run policy dropdown
+                                    val defaultChoiceLabel = stringResource(R.string.cron_catch_up_default)
+                                    val runChoiceLabel = stringResource(R.string.cron_catch_up_run)
+                                    val skipChoiceLabel = stringResource(R.string.cron_catch_up_skip)
+                                    ExposedDropdownField(
+                                        label = stringResource(R.string.cron_edit_field_catch_up),
+                                        options = listOf(defaultChoiceLabel, runChoiceLabel, skipChoiceLabel),
+                                        selectedValue =
+                                            when (state.catch_up) {
+                                                "run" -> runChoiceLabel
+                                                "skip" -> skipChoiceLabel
+                                                else -> defaultChoiceLabel
+                                            },
+                                        onOptionSelected = { selected ->
+                                            val choice =
+                                                when (selected) {
+                                                    runChoiceLabel -> "run"
+                                                    skipChoiceLabel -> "skip"
+                                                    else -> "default"
+                                                }
+                                            onFieldChange("catch_up", choice)
+                                        },
+                                    )
 
-                            // Missed-run policy dropdown
-                            val defaultChoiceLabel = stringResource(R.string.cron_catch_up_default)
-                            val runChoiceLabel = stringResource(R.string.cron_catch_up_run)
-                            val skipChoiceLabel = stringResource(R.string.cron_catch_up_skip)
-                            ExposedDropdownField(
-                                label = stringResource(R.string.cron_edit_field_catch_up),
-                                options = listOf(defaultChoiceLabel, runChoiceLabel, skipChoiceLabel),
-                                selectedValue =
-                                    when (state.catch_up) {
-                                        "run" -> runChoiceLabel
-                                        "skip" -> skipChoiceLabel
-                                        else -> defaultChoiceLabel
-                                    },
-                                onOptionSelected = { selected ->
-                                    val choice =
-                                        when (selected) {
-                                            runChoiceLabel -> "run"
-                                            skipChoiceLabel -> "skip"
-                                            else -> "default"
+                                    // No Agent toggle
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Checkbox(
+                                            checked = state.no_agent,
+                                            onCheckedChange = { onToggleNoAgent() },
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = stringResource(R.string.cron_edit_field_no_agent),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                        )
+                                    }
+
+                                    // Run Continuity toggle (recurring jobs: inject own
+                                    // previous output into each run via context_from=["self"])
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Checkbox(
+                                            checked = state.runContinuity,
+                                            onCheckedChange = { onToggleRunContinuity() },
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = stringResource(R.string.cron_edit_field_run_continuity),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.cron_edit_hint_run_continuity),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                            )
                                         }
-                                    onFieldChange("catch_up", choice)
-                                },
-                            )
+                                    }
 
-                            // No Agent toggle
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Checkbox(
-                                    checked = state.no_agent,
-                                    onCheckedChange = { onToggleNoAgent() },
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = stringResource(R.string.cron_edit_field_no_agent),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
-
-                            // Run Continuity toggle (recurring jobs: inject own
-                            // previous output into each run via context_from=["self"])
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Checkbox(
-                                    checked = state.runContinuity,
-                                    onCheckedChange = { onToggleRunContinuity() },
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = stringResource(R.string.cron_edit_field_run_continuity),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.cron_edit_hint_run_continuity),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                    // Monitor mode (disabled for no-agent jobs — the
+                                    // backend rejects monitor + no_agent together)
+                                    MonitorModeSection(
+                                        monitorMode = state.monitorMode,
+                                        monitorScript = state.monitor_script,
+                                        monitorUrl = state.monitor_url,
+                                        enabled = !state.no_agent,
+                                        onFieldChange = onFieldChange,
+                                        onSetMonitorMode = onSetMonitorMode,
                                     )
                                 }
                             }
-
-                            // Monitor mode (disabled for no-agent jobs — the
-                            // backend rejects monitor + no_agent together)
-                            MonitorModeSection(
-                                monitorMode = state.monitorMode,
-                                monitorScript = state.monitor_script,
-                                monitorUrl = state.monitor_url,
-                                enabled = !state.no_agent,
-                                onFieldChange = onFieldChange,
-                                onSetMonitorMode = onSetMonitorMode,
-                            )
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -1420,7 +1422,6 @@ private fun CronJobDetailDialogPreview() {
     com.m57.hermescontrol.theme.HermesControlTheme {
         androidx.compose.material3.Surface(
             shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp,
             modifier = Modifier.padding(16.dp),
         ) {
             val sampleJob =

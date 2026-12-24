@@ -85,6 +85,7 @@ import androidx.core.text.BidiFormatter
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.model.normalizeAdvertisedReasoningEfforts
+import com.m57.hermescontrol.theme.FadeMaskOpaque
 import kotlinx.coroutines.withTimeoutOrNull
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
@@ -1057,7 +1058,7 @@ private fun Modifier.fadeHiddenEnd(state: ScrollState): Modifier =
                 drawRect(
                     brush =
                         Brush.horizontalGradient(
-                            colors = listOf(Color.Black, Color.Transparent),
+                            colors = listOf(FadeMaskOpaque, Color.Transparent),
                             startX = if (rtl) fade else size.width - fade,
                             endX = if (rtl) 0f else size.width,
                         ),
