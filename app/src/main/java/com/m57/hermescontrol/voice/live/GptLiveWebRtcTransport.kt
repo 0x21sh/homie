@@ -159,6 +159,13 @@ class GptLiveWebRtcTransport(
     override var activeDelegationId: String? = null
 
     private var heldNote: Pair<String?, String>? = null
+
+    /** Spoken results, one reading at a time: an append made while the voice talks is never said. */
+    private val commentary =
+        LiveCommentaryQueue(
+            scope = coroutineScope,
+            send = { delegationId, content -> appendCommentary(delegationId, content) },
+        )
     private var closeTimerJob: Job? = null
     private val transcript = ArrayList<LiveTranscriptFragment>()
 
@@ -201,6 +208,7 @@ class GptLiveWebRtcTransport(
                 }
 
                 override fun onRemoteAudioLevel(level: Float) {
+                    if (level > VOICE_AUDIBLE_LEVEL) commentary.voiceHeard()
                     handlers.onAssistantLevel(level)
                 }
             },
@@ -273,7 +281,7 @@ class GptLiveWebRtcTransport(
         content: String,
     ) {
         relaying = true
-        appendCommentary(delegationId, content)
+        commentary.say(delegationId, content)
     }
 
     override fun progress(
@@ -313,6 +321,7 @@ class GptLiveWebRtcTransport(
 
     override fun dropQueuedSpeech() {
         synchronized(stateLock) { heldNote = null }
+        commentary.clear()
         relaying = false
     }
 
@@ -386,6 +395,7 @@ class GptLiveWebRtcTransport(
                         ?.contentOrNull
                 if (!id.isNullOrBlank()) {
                     activeDelegationId = id
+                    commentary.keepOnly(id)
                     val snapshot = contextWindow()
                     coroutineScope.launch {
                         handlers.onDelegation(id, snapshot, null)
@@ -444,6 +454,8 @@ class GptLiveWebRtcTransport(
         if (isUser && delta.isNotBlank()) {
             relaying = false
             deliverHeldNote()
+        } else if (!isUser && delta.isNotBlank()) {
+            commentary.voiceHeard()
         }
         handlers.onTranscript(fragment)
     }
@@ -515,6 +527,7 @@ class GptLiveWebRtcTransport(
         if (!finalized.compareAndSet(false, true)) return
         closeTimerJob?.cancel()
         closeTimerJob = null
+        commentary.dispose()
         triggerReleaseOnce()
         val bridge = peer
         peer = null
@@ -527,6 +540,9 @@ class GptLiveWebRtcTransport(
     companion object {
         const val ICE_GATHER_TIMEOUT_MS = 400L
         const val CLOSE_TIMEOUT_MS = 15_000L
+
+        /** Remote level above which the voice counts as audibly talking. */
+        const val VOICE_AUDIBLE_LEVEL = 0.02f
     }
 }
 

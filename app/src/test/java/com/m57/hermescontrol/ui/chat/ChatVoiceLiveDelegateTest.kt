@@ -204,6 +204,95 @@ class ChatVoiceLiveDelegateTest {
         }
 
     @Test
+    fun `a hand-off queued behind a running turn still gets its result spoken`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { _, _, _ -> VoiceLiveSubmitResult(accepted = true, voiceStopped = false) },
+                )
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                "del-1",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "What time is it", 100L, 400L)),
+                VoiceLiveDelegationOptions(request = "What time is it", action = VoiceLiveDelegationAction.ASK),
+            )
+            advanceUntilIdle()
+            delegate.onWsEvent(WsEvent.ToolStart(name = "terminal", data = null, sessionId = "s1"))
+
+            // The user asks for a second tool while the first turn runs: Hermes queues it.
+            transport.handlers!!.onDelegation(
+                "del-2",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "And my todos", 600L, 900L)),
+                VoiceLiveDelegationOptions(request = "And my todos", action = VoiceLiveDelegationAction.ASK),
+            )
+            advanceUntilIdle()
+
+            delegate.onWsEvent(WsEvent.MessageComplete(text = "It is nine.", sessionId = "s1"))
+            assertTrue(transport.spokenLines.contains("del-2" to "It is nine."))
+            assertTrue(delegate.uiState.value.phase != VoiceLivePhase.LISTENING)
+
+            // The queued turn's tool result streams in afterwards and must reach the call.
+            delegate.onWsEvent(WsEvent.ToolStart(name = "todo", data = null, sessionId = "s1"))
+            delegate.onWsEvent(WsEvent.MessageComplete(text = "You have two todos.", sessionId = "s1"))
+            assertTrue(transport.spokenLines.contains("del-2" to "You have two todos."))
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+
+            // A third, unqueued tool call in the same call keeps working.
+            transport.handlers!!.onDelegation(
+                "del-3",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "Set an alarm", 1_000L, 1_300L)),
+                VoiceLiveDelegationOptions(request = "Set an alarm", action = VoiceLiveDelegationAction.ASK),
+            )
+            advanceUntilIdle()
+            delegate.onWsEvent(WsEvent.MessageComplete(text = "Alarm set for seven.", sessionId = "s1"))
+            assertTrue(transport.spokenLines.contains("del-3" to "Alarm set for seven."))
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            delegate.endCall()
+        }
+
+    @Test
+    fun `cancel forgets queued turns so a late completion is not spoken`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { _, _, _ -> VoiceLiveSubmitResult(accepted = true, voiceStopped = false) },
+                )
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                "del-1",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "Search the web", 100L, 400L)),
+                VoiceLiveDelegationOptions(request = "Search the web", action = VoiceLiveDelegationAction.ASK),
+            )
+            advanceUntilIdle()
+            transport.handlers!!.onDelegation(
+                "del-1",
+                emptyList(),
+                VoiceLiveDelegationOptions(action = VoiceLiveDelegationAction.CANCEL),
+            )
+            advanceUntilIdle()
+            delegate.onWsEvent(WsEvent.MessageComplete(text = "Late answer.", sessionId = "s1"))
+            assertTrue(transport.spokenLines.isEmpty())
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            delegate.endCall()
+        }
+
+    @Test
     fun `voiceStopped result closes call cleanly`() =
         runTest {
             val transport = FakeVoiceLiveTransport()

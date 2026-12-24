@@ -125,6 +125,13 @@ class ChatVoiceLiveDelegate(
     @Volatile
     private var activeDelegationId: String? = null
 
+    /**
+     * Hermes turns submitted for this call whose `message.complete` has not arrived yet. A hand-off
+     * made while an earlier one still runs is queued behind it, so the first completion must not end
+     * the newer delegation: its result streams in afterwards and was dropped (nothing heard).
+     */
+    private val outstandingTurns = AtomicInteger(0)
+
     @Volatile
     private var delegatedThrough: LiveTranscriptFragment? = null
 
@@ -196,6 +203,7 @@ class ChatVoiceLiveDelegate(
         activeCallScope = scope
         delegatedThrough = null
         activeDelegationId = null
+        outstandingTurns.set(0)
         replyLedger.reset()
         streamBuffer.setLength(0)
         synchronized(callTranscript) { callTranscript.clear() }
@@ -326,9 +334,14 @@ class ChatVoiceLiveDelegate(
                 val finalText = event.text.ifBlank { streamBuffer.toString() }
                 val actions = replyLedger.update(finalText, final = true, sealed = true)
                 dispatchReplyActions(transport, delegationId, actions)
-                activeDelegationId = null
                 streamBuffer.setLength(0)
                 replyLedger.reset()
+                val remaining = outstandingTurns.updateAndGet { (it - 1).coerceAtLeast(0) }
+                if (remaining > 0) {
+                    // A newer hand-off is queued behind this turn: keep listening for its result.
+                    return
+                }
+                activeDelegationId = null
                 _uiState.update {
                     if (it.isActive) {
                         it.copy(phase = VoiceLivePhase.LISTENING, activeToolStatus = null)
@@ -375,6 +388,7 @@ class ChatVoiceLiveDelegate(
                 if (options?.action == VoiceLiveDelegationAction.CANCEL) {
                     delegationGen.incrementAndGet()
                     activeDelegationId = null
+                    outstandingTurns.set(0)
                     streamBuffer.setLength(0)
                     replyLedger.reset()
                     transport.dropQueuedSpeech()
@@ -409,7 +423,11 @@ class ChatVoiceLiveDelegate(
                 }
 
                 val voiceContext = (heard.context + words.restatement).trim().ifEmpty { null }
+                outstandingTurns.incrementAndGet()
                 val submitResult = submitDelegatedPrompt(prompt, voiceContext, generation)
+                if (!submitResult.accepted) {
+                    outstandingTurns.updateAndGet { (it - 1).coerceAtLeast(0) }
+                }
                 if (generation != delegationGen.get()) return
                 if (submitResult.voiceStopped) {
                     endCall("voice_stopped")
@@ -587,6 +605,7 @@ class ChatVoiceLiveDelegate(
         activeTransport = null
         activeCallScope = null
         activeDelegationId = null
+        outstandingTurns.set(0)
         delegatedThrough = null
         delegationGen.incrementAndGet()
         streamBuffer.setLength(0)
