@@ -176,9 +176,10 @@ internal fun AppearanceSection(
         }
 
         SettingsTonalBlock {
-            BubbleChatSetting(index = 0, count = 3)
-            CollapseKeyboardSetting(index = 1, count = 3)
-            ContextRowSetting(index = 2, count = 3)
+            BubbleChatSetting(index = 0, count = 4)
+            CollapseKeyboardSetting(index = 1, count = 4)
+            ContextRowSetting(index = 2, count = 4)
+            HomeChatPreviewSetting(index = 3, count = 4)
         }
     }
 }
