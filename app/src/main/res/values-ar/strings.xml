@@ -2496,9 +2496,6 @@
         <item>حدث خطأ</item>
         <item>تعثر الأمر</item>
     </string-array>
-    <string name="settings_appearance_group_companion">الرفيق</string>
-    <string name="settings_item_pet">الرفيق</string>
-    <string name="settings_desc_pet">رفيق Petdex والحجم والمعرض</string>
     <string name="pet_settings_title">الرفيق</string>
     <string name="pet_settings_group_gateway">البوابة</string>
     <string name="pet_settings_group_device">هذا الجهاز</string>

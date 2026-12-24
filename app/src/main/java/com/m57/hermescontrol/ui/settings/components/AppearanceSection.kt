@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +48,6 @@ import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.theme.ThemeRegistry
 import com.m57.hermescontrol.ui.chat.label
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
-import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.rememberControlledSliderState
 import java.text.NumberFormat
 import kotlin.math.abs
@@ -71,7 +68,6 @@ internal fun AppearanceSection(
     onCustomThemeChange: (CustomThemeOptions) -> Unit = {},
     fontFamily: AppFont = AppFont.DEFAULT,
     onFontFamilyChange: (AppFont) -> Unit = {},
-    onOpenPet: () -> Unit = {},
 ) {
     val dynamicAvailable = useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     Column(
@@ -183,16 +179,6 @@ internal fun AppearanceSection(
             BubbleChatSetting(index = 0, count = 3)
             CollapseKeyboardSetting(index = 1, count = 3)
             ContextRowSetting(index = 2, count = 3)
-        }
-
-        SettingsGroup(title = stringResource(R.string.settings_appearance_group_companion)) {
-            GroupedRow(
-                title = stringResource(R.string.settings_item_pet),
-                subtitle = stringResource(R.string.settings_desc_pet),
-                icon = Icons.Filled.Pets,
-                onClick = onOpenPet,
-                modifier = Modifier.testTag("settings_appearance_pet_row"),
-            )
         }
     }
 }
