@@ -166,6 +166,28 @@ class HomeBotWorkStatusTest {
         assertEquals(setOf("licht"), lit(alfredDone))
     }
 
+    @Test
+    fun `a chat no client ever marked read shows unread when active after the baseline`() {
+        fun untracked(
+            id: String = "new",
+            lastActive: Double = 500.0,
+            source: String? = "oneshot",
+        ) = SessionInfo(id, last_active = lastActive, unread = false, last_read_at = null, source = source)
+
+        assertTrue(hasSharedUnread(listOf(untracked()), emptyMap(), nowSeconds = 1_000.0, untrackedSince = 400.0))
+        // History from before the baseline stays quiet.
+        assertFalse(hasSharedUnread(listOf(untracked(lastActive = 300.0)), emptyMap(), 1_000.0, 400.0))
+        // Opened on this phone: the local read clears it until new activity.
+        assertFalse(hasSharedUnread(listOf(untracked()), mapOf("new" to 600.0), 1_000.0, 400.0))
+        assertTrue(hasSharedUnread(listOf(untracked(lastActive = 700.0)), mapOf("new" to 600.0), 1_000.0, 400.0))
+        // Cron stays excluded; a tracked read row or an old backend without read state never lights.
+        assertFalse(hasSharedUnread(listOf(untracked(source = "cron")), emptyMap(), 1_000.0, 400.0))
+        val tracked = SessionInfo("t", last_active = 500.0, unread = false, last_read_at = 550.0)
+        assertFalse(hasSharedUnread(listOf(tracked), emptyMap(), 1_000.0, 400.0))
+        assertFalse(hasSharedUnread(listOf(SessionInfo("o", last_active = 500.0)), emptyMap(), 1_000.0, 400.0))
+        assertFalse(hasSharedUnread(listOf(untracked()), emptyMap(), nowSeconds = 1_000.0))
+    }
+
     private fun snapshot(vararg statuses: Pair<String, SessionLiveStatus>) =
         LiveSessionSnapshot(statusByStoredId = mapOf(*statuses))
 }
