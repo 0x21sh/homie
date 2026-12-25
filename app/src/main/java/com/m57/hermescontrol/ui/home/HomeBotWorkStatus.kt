@@ -20,8 +20,10 @@ import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
+import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.UnreadTrackingBaseline
+import com.m57.hermescontrol.data.session.isInternalRun
 import com.m57.hermescontrol.data.session.isUntrackedSessionUnread
 import com.m57.hermescontrol.data.session.sharedStatusOf
 import com.m57.hermescontrol.data.ws.ChangeEventHub
@@ -119,7 +121,7 @@ internal fun rememberHomeBotStatuses(
                     fetchHomeBotStatuses(profiles.map { it.name }) { profile ->
                         if (!ProfileLock.allowsActiveProfile(profile)) return@fetchHomeBotStatuses (false to 0)
                         val snapshot = if (scopedSocket) quietSnapshot { fetch(profile) } else legacy
-                        val sharedSessions = readSharedBotSessions(scope, profile)
+                        val sharedSessions = readSharedBotSessions(scope, profile).orEmpty()
                         val socketWorking =
                             if (scopedSocket) {
                                 profileOwnsWorkingSession(byName[profile], sharedSessions, snapshot)
@@ -127,7 +129,11 @@ internal fun rememberHomeBotStatuses(
                                 profile in legacyWorking
                             }
                         val isWorking = socketWorking || hasSharedBotWork(sharedSessions, snapshot)
-                        isWorking to countSharedUnread(sharedSessions, readsSnapshot, untrackedSince = untrackedSince)
+                        val chats =
+                            withoutInternalRuns(sharedSessions, BOT_STATUS_SESSION_LIMIT) {
+                                readSharedBotSessions(scope, profile, INTERNAL_RUN_SOURCES_QUERY)
+                            }
+                        isWorking to countSharedUnread(chats, readsSnapshot, untrackedSince = untrackedSince)
                     }
                 if (AuthManager.currentDataScope() == scope &&
                     (!haveSocket || HermesWsClient.connectionGeneration == generation)
@@ -189,14 +195,33 @@ internal suspend fun fetchWorkingHomeBots(
 private suspend fun readSharedBotSessions(
     scope: DataScope,
     profile: String,
-): List<SessionInfo> {
+    excludeSources: String? = null,
+): List<SessionInfo>? {
     val result =
         withTimeoutOrNull(BOT_STATUS_TIMEOUT_MS) {
             safeApiRead(retries = 0) {
-                ApiClient.hermesApi.getSessions(limit = BOT_STATUS_SESSION_LIMIT, scope = scope, profile = profile)
+                ApiClient.hermesApi.getSessions(
+                    limit = BOT_STATUS_SESSION_LIMIT,
+                    excludeSources = excludeSources,
+                    scope = scope,
+                    profile = profile,
+                )
             }
         }
-    return (result as? NetworkResult.Success)?.data?.sessions.orEmpty()
+    return (result as? NetworkResult.Success)?.data?.sessions
+}
+
+/**
+ * The chats among the [newest] sessions. Internal runs can fill a whole page and push unread chats off it;
+ * only then [reload] asks for a page without them. The unfiltered page stays the source for work in progress.
+ */
+internal suspend fun withoutInternalRuns(
+    newest: List<SessionInfo>,
+    limit: Int,
+    reload: suspend () -> List<SessionInfo>?,
+): List<SessionInfo> {
+    val chats = newest.filterNot { it.isInternalRun }
+    return if (newest.size < limit || chats.size == newest.size) chats else reload() ?: chats
 }
 
 /** Includes work visible to the shared session database, such as a turn on another surface. */
@@ -212,8 +237,8 @@ internal fun hasSharedBotWork(
 
 /**
  * True when any shared session for this profile is finished and unread on this phone. Only chats the
- * user can open count: hidden, archived and cron sessions never show in the bot's chat list, so an
- * unread flag on one of them would leave a dot with nothing to read behind it. Cron runs filed into the
+ * user can read count: an unread flag on a hidden or archived session or on an internal run
+ * ([isInternalRun]) would leave a dot with nothing to read behind it. Cron runs filed into the
  * inbox show as the dot on the inbox button ([homeInboxUnread]).
  */
 internal fun hasSharedUnread(
@@ -225,7 +250,6 @@ internal fun hasSharedUnread(
     sessions.any { session ->
         session.hidden != true &&
             session.archived != true &&
-            session.source != "cron" &&
             (
                 sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
                     SessionLiveStatus.DONE ||

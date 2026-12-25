@@ -97,6 +97,7 @@ class SessionActivityWidgetDataTest {
                 SessionInfo(id = "r1", is_active = true, unread = true),
                 SessionInfo(id = "r2", is_active = true, unread = false),
                 SessionInfo(id = "w1", is_active = false, unread = true),
+                SessionInfo(id = "o1", is_active = false, unread = true, source = "oneshot"),
                 SessionInfo(id = "f1", is_active = false, ended_at = 100_000.0, end_reason = "completed"),
                 SessionInfo(id = "e1", is_active = false, ended_at = 120_000.0, end_reason = "turn_error"),
                 SessionInfo(id = "old", is_active = false, ended_at = 80_000.0, end_reason = "completed"),

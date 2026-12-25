@@ -55,6 +55,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
+- Unread markers only count chats you can read: runs started by scripts, by other agents or by the scheduler no longer
+  raise the number on a bot, mark rows in the chat lists or count in the widget, and they no longer push older unread
+  chats out of the count.
 - GPT-Live calls no longer lose a spoken request: a delegation waits until your words have settled, and a
   request the voice only promised out loud is recovered instead of never reaching Hermes. An empty
   delegation now says it was not understood instead of being dropped silently.
