@@ -236,7 +236,7 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Benutzerdefiniertes Theme (`settings_custom_theme_title`) | Gruppe „Personalisierung“ | Eigene Akzentfarbe (Vorlagen Violett, Blau, Petrol, Bernstein, Rosé oder ein Farbrad), Hintergrund und „Gesendete Nachrichtenblasen“ (Voll, Weich, Neutral). | Nur mit der Vorlage „Benutzerdefiniert“. |
 | Schriftart (`settings_item_font_family`) | Gruppe „Schrift“ | Schrift der App: Monospace, Sans Serif, Manrope oder Nunito. | – |
 | Gesendete Nachrichtenblasen (`settings_chat_bubble_style`) | Gruppe „Schrift“ | Stil der Blasen deiner eigenen Nachrichten. | – |
-| Bubble-Chat (`homie_bot_bubble_chat`) | Gruppe „Schrift“, Schalter | „Antworten aller Agenten in einer eigenen Bubble anzeigen“. | – |
+| Bubble-Chat (`homie_bot_bubble_chat`) | Gruppe „Schrift“, Schalter | „Antworten aller Agenten in einer eigenen Bubble anzeigen“. | Bei neuen Installationen an. |
 | Tastatur nach dem Senden einklappen (`homie_collapse_keyboard_after_send`) | Gruppe „Schrift“, Schalter | Schließt die Tastatur nach dem Absenden, auch bei automatisch gesendeten Sprachaufnahmen. | – |
 | Bot-Einstellungen (`bot_settings_title`) | Gruppe „Bot“ | Öffnet die [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen) des aktiven Bots. | Nur mit aktivem Profil. |
 | Pet (`settings_item_pet`) | Gruppe „Begleiter“ | Öffnet die Pet-Einstellungen, siehe nächste Tabelle. | – |
@@ -274,7 +274,7 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Zum Zoomen zusammenziehen (`settings_item_chat_pinch_zoom`) | Schalter | Mit zwei Fingern im Chat die Schriftgröße ändern. | – |
 | Nachrichtenstatistik (`settings_item_message_stats`) | Gruppe „Nachrichtendetails & Tools“, Schalter | Zeigt Token-Zahlen und Tempo im Chat. Getrennt einstellbar sind „Tokens der Nutzernachricht“, „Tokens der Assistentennachricht“ und „Tokens pro Sekunde (TPS)“. | Die ganze Gruppe ist in der einfachen Ansicht eingeklappt („Nachrichtendetails & Werkzeuge“), und der Chat zeigt diese Werte dort nicht an. |
 | Providernamen anzeigen (`settings_item_show_model_provider`) | Schalter | Zeigt im Eingabefeld den Provider vor dem Modellnamen. | Wirkt nur in der erweiterten Ansicht. |
-| Kontextzeile anzeigen (`homie_context_row_visible`) | Schalter | Zeigt die Kontextzeile über dem Chat-Eingabefeld. | – |
+| Kontextzeile anzeigen (`homie_context_row_visible`) | Schalter | Zeigt die Kontextzeile über dem Chat-Eingabefeld. | Bei neuen Installationen aus. |
 | Aufeinanderfolgende Tool-Aufrufe gruppieren (`settings_item_group_consecutive_tools`) | Schalter | Fasst Tool-Aufrufe, die direkt nacheinander kommen, unter einer aufklappbaren Kopfzeile zusammen. | In der einfachen Ansicht immer an. |
 | Kompakte Chat-Aktivität (`settings_item_compact_chat_activity`) | Schalter | Blendet Denk- und Werkzeugschritte aus. Solange der Agent arbeitet, zeigen drei Punkte seine Aktivität. | In der einfachen Ansicht immer an. |
 
