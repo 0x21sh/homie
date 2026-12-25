@@ -118,15 +118,13 @@ internal fun BotProfileOverview(
             )
         }
 
-        // Fork (homie): the simple view moves skills, usage, toolsets and webhooks
+        // Fork (homie): the simple view moves toolsets, webhooks and notifications
         // into one collapsed „Erweiterte Bot-Einstellungen“ card at the end.
         val advanced = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
-        // Fork (homie): the server profile always sits in „Bot konfigurieren“, in both views.
+        // Fork (homie): server profile, skills and usage always sit in „Bot konfigurieren“, in both views.
         val profileRow = row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE)
         val technicalRows =
             listOf(
-                row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
-                row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
                 row(R.string.screen_toolsets, Icons.Outlined.Tune, BotSettingsPage.TOOLSETS),
                 row(R.string.screen_webhooks, Icons.Outlined.Webhook, BotSettingsPage.WEBHOOKS),
                 // Fork (homie): the notification switch lives in the advanced bot settings.
@@ -155,6 +153,8 @@ internal fun BotProfileOverview(
                         row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
                         row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
                         row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
+                        row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
+                        row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
                     ) + (if (advanced) technicalRows else emptyList()),
             )
         }
