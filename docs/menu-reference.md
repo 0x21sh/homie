@@ -240,7 +240,7 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Tastatur nach dem Senden einklappen (`homie_collapse_keyboard_after_send`) | Gruppe „Schrift“, Schalter | Schließt die Tastatur nach dem Absenden, auch bei automatisch gesendeten Sprachaufnahmen. | – |
 | Bot-Einstellungen (`bot_settings_title`) | Gruppe „Bot“ | Öffnet die [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen) des aktiven Bots. | Nur mit aktivem Profil. |
 | Pet (`settings_item_pet`) | Gruppe „Begleiter“ | Öffnet die Pet-Einstellungen, siehe nächste Tabelle. | – |
-| App-Symbol (`settings_launcher_icon_title`) | Eigene Karte am Ende | Wahl des Symbols auf dem Startbildschirm des Handys mit Vorschau, „Symbol übernehmen“ und „Standard wiederherstellen“. | Bis der Launcher das neue Symbol zeigt, kann es kurz dauern. |
+| App-Symbol (`settings_launcher_icon_title`) | Eigene Karte am Ende | Wahl des Symbols auf dem Startbildschirm des Handys mit Vorschau: „Bitcoin, grau“, „Bitcoin, hell“ (Standard) oder „Reißverschluss“; „Symbol übernehmen“ und „Standard wiederherstellen“. | Bis der Launcher das neue Symbol zeigt, kann es kurz dauern. |
 
 #### Pet
 
