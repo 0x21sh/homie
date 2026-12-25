@@ -39,6 +39,15 @@ class HomeAppsVisibilityTest {
     }
 
     @Test
+    fun `a saved choice drops the retired group chats tile and never ends up empty`() {
+        HomeAppsVisibilityStore.attach(FakePersistence(setOf("group_list_title", "screen_logs")))
+        assertEquals(setOf("screen_logs"), HomeAppsVisibilityStore.visible.value)
+
+        HomeAppsVisibilityStore.attach(FakePersistence(setOf("group_list_title")))
+        assertEquals(HOME_APPS_DEFAULT_VISIBLE.toSet(), HomeAppsVisibilityStore.visible.value)
+    }
+
+    @Test
     fun `ids decode without blanks`() {
         assertEquals(setOf("a", "b"), decodeHomeAppIds(" a,,b ,"))
         assertEquals(emptySet<String>(), decodeHomeAppIds(""))

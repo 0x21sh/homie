@@ -60,6 +60,8 @@ App stattdessen direkt im Chat.
 | Apps entdecken (`home_apps_title`) | Rundes Raster-Symbol unten links | Öffnet das Fenster mit allen Apps der App, siehe [Apps entdecken](#apps-entdecken). | – |
 | Suchen (`home_search`) | Suchfeld unten | Durchsucht die Chats aller sichtbaren Bots. Ein Treffer öffnet den Chat im passenden Bot. Das Kreuz leert die Suche. | Mindestens zwei Zeichen („Gib mindestens zwei Zeichen ein“, `home_search_minimum`). Können einzelne Bots nicht durchsucht werden, erscheint ein Hinweis mit „Erneut versuchen“. |
 | Neue Nachricht (`home_new_message`) | Stift-Symbol rechts neben der Suche (`HomeNewMessage.kt`) | Öffnet eine Bot-Auswahl. Nach dem Tipp auf einen Bot öffnet sich ein neuer Chat mit diesem Bot, und das Eingabefeld ist schon aktiv. | Nur sichtbar, wenn mindestens ein Bot da ist und du gerade nicht für eine Freigabe einen Bot auswählst. |
+| Neue Gruppe (`home_new_group`) | Runder Gruppen-Knopf oben rechts im Fenster „Neue Nachricht“, rot solange er an ist | Schaltet dasselbe Fenster auf „Neue Gruppe“ um: Bots antippen, Namen eingeben, „Gruppe erstellen“. Ohne Namen heißt die Gruppe wie ihre Mitglieder. | Braucht mindestens zwei Bots und einen noch nicht vergebenen Namen. |
+| Gruppenchats (`group_list_title`) | Abschnitt unter der Bot-Liste mit dünner Linie und Pfeil (`HomeGroups.kt`) | Zeigt Gruppenchats und gehostete Räume. Der Pfeil klappt sie ein oder aus, ein Tipp öffnet den Chat. Langes Drücken bietet „Chat öffnen“ und „Löschen“. | Erscheint nur, wenn es Gruppen gibt oder das Laden fehlschlug. Nicht bei Profilsperre oder beim Teilen. „Löschen“ fehlt bei Räumen, deren Gateway das nicht kann. |
 | Bot auswählen (`share_choose_bot`) | Leiste oben, wenn du aus einer anderen App etwas an Homie teilst | Hinweis, dass du einen Bot wählen sollst, der das Geteilte als Entwurf bekommt. „Abbrechen“ verwirft das Geteilte. | Nur beim Teilen. Nicht bei Profilsperre. |
 
 ### Kontextmenü eines Bots (langes Drücken)
@@ -77,16 +79,15 @@ App stattdessen direkt im Chat.
 
 Das Fenster „Apps entdecken“ (`HomeAppsSheet`, Datei `ui/home/HomeSheets.kt`) öffnest du über das
 Raster-Symbol unten links auf der Startseite. Es enthält dieselben Ziele wie die Seitenleiste, dazu
-„Gruppenchats“, „Einstellungen“ und „Profil-Einstellungen“. Als Erstes kommen in fester Reihenfolge
-Posteingang, Gruppenchats, Modelle, Lokale Modelle, Provider und Einstellungen. Danach folgen die
+„Einstellungen“ und „Profil-Einstellungen“. Als Erstes kommen in fester Reihenfolge
+Posteingang, Modelle, Lokale Modelle, Provider und Einstellungen. Danach folgen die
 übrigen Apps in der Reihenfolge der Seitenleiste.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
 | Apps im einfachen Modus bearbeiten (`home_apps_edit_simple`) | Stift links neben dem Titel | Öffnet Einstellungen → „Simple-Mode-Sichtbarkeit“, wo du festlegst, welche Apps der einfache Modus zeigt. | – |
-| Alle Apps anzeigen (Advanced) / Weniger Apps anzeigen (Simple) (`home_apps_show_advanced`, `home_apps_show_simple`) | Auge rechts neben dem Titel. Durchgestrichen bedeutet, dass der einfache Modus an ist. | Schaltet den einfachen Modus dieses Fensters ein oder aus. Im einfachen Modus siehst du nur die ausgewählten Apps (ab Werk Posteingang, Gruppenchats, Kanban, Einstellungen und Modelle), sonst alle. | Ändert nur dieses Fenster, nicht die globale Ansicht. |
+| Alle Apps anzeigen (Advanced) / Weniger Apps anzeigen (Simple) (`home_apps_show_advanced`, `home_apps_show_simple`) | Auge rechts neben dem Titel. Durchgestrichen bedeutet, dass der einfache Modus an ist. | Schaltet den einfachen Modus dieses Fensters ein oder aus. Im einfachen Modus siehst du nur die ausgewählten Apps (ab Werk Posteingang, Kanban, Einstellungen und Modelle), sonst alle. | Ändert nur dieses Fenster, nicht die globale Ansicht. |
 | App-Kacheln | Raster mit Symbol und Name | Ein Tipp schließt das Fenster und öffnet die App. Alle Apps sind unter [Alle Bildschirme der App](#alle-bildschirme-der-app) erklärt. | Bei aktiver Profilsperre erscheinen nur die erlaubten Ziele. |
-| Gruppenchats (`group_list_title`) | Kachel mit Personengruppe | Öffnet die Gruppenchats des aktiven Profils, siehe [Gruppenchats](#gruppenchats). | Nicht bei Profilsperre. |
 | Profil-Einstellungen (`home_apps_profile_settings`) | Kachel mit Personen-Zahnrad, immer am Ende | Öffnet die Bot-Einstellungen des aktiven Profils, siehe [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen). | Erscheint immer, auch im einfachen Modus. Fehlt nur bei aktiver Profilsperre. |
 | Technik (`view_mode_technical_apps`) | Eingeklappte Zeile am Ende | Sammelt die technischen Apps: Konfiguration, Kopplung, Schlüssel, Kanäle, System, Logs, Lokale Modelle, Provider, Fähigkeiten, Webhooks, Analytics, Abrechnung und Verbindungen (`TECHNICAL_DESTINATIONS`). Ein Tipp klappt sie auf. | Nur, wenn das Auge alle Apps zeigt **und** die globale Ansicht „einfach“ ist. In der erweiterten Ansicht stehen diese Kacheln normal im Raster. |
 
@@ -170,7 +171,7 @@ Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sin
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Gruppenchats (`group_list_title`, `GroupListScreen`, `ui/bots/GroupListScreen.kt`) | „Apps entdecken“, Bot-Einstellungen → Chats | Liste der Gruppenchats, in denen mehrere Bots zusammenarbeiten. „Gruppenchat erstellen“ legt einen neuen an. Unter „Gehostete Räume“ stehen die Räume des Gateways. | Kein Eintrag aus `ALL_SCREENS`. Nicht bei Profilsperre. Ab Werk im einfachen Modus sichtbar. |
+| Gruppenchats (`group_list_title`, `GroupListScreen`, `ui/bots/GroupListScreen.kt`) | Bot-Einstellungen → Chats | Liste der Gruppenchats, in denen mehrere Bots zusammenarbeiten. „Gruppenchat erstellen“ legt einen neuen an. Unter „Gehostete Räume“ stehen die Räume des Gateways. | Kein Eintrag aus `ALL_SCREENS`. Nicht bei Profilsperre. |
 
 ## Bot-Einstellungen (Profil-Einstellungen)
 

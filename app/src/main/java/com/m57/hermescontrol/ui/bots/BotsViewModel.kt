@@ -51,7 +51,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -458,9 +457,17 @@ class BotsViewModel(
         }
         if (autoLoad) {
             viewModelScope.launch {
+                var hostedOwner: DataScope? = null
                 combine(AuthManager.dataScopeFlow, HermesWsClient.connectionStatus) { owner, status ->
                     owner to (status == ConnectionStatus.CONNECTED)
                 }.distinctUntilChanged().collect { (owner, _) ->
+                    if (owner != hostedOwner) {
+                        // Hosted rooms belong to one gateway and profile; never carry them into another scope.
+                        hostedOwner = owner
+                        _uiState.update {
+                            it.copy(hostedCapabilities = null, hostedRooms = emptyList(), hostedRoomsError = null)
+                        }
+                    }
                     val connection = owner?.connectionOwner()
                     if (connection != _uiState.value.connectionOwner) {
                         pendingCreate = null
@@ -504,15 +511,15 @@ class BotsViewModel(
         val owner = AuthManager.currentDataScope()
         _uiState.update {
             if (isRefresh) {
-                it.copy(isRefreshing = true, errorMessage = null)
+                it.copy(isRefreshing = true, errorMessage = null, hostedRoomsLoading = true)
             } else {
-                it.copy(isLoading = true, errorMessage = null)
+                it.copy(isLoading = true, errorMessage = null, hostedRoomsLoading = true)
             }
         }
         loadJob =
             viewModelScope.launch(ioDispatcher) {
-                // Hosted group rooms (#2031) load alongside the bot list.
-                val hostedDeferred = async(ioDispatcher) { fetchHostedRoomsState() }
+                // Hosted group rooms (#2031) load alongside the bot list and show without waiting for it.
+                launch { loadHostedRooms(owner) }
                 val gateway = owner?.let(::BotIconGateway)
                 val loaded =
                     BotIconRoster.lock.withLock {
@@ -606,17 +613,6 @@ class BotsViewModel(
                     }
                     if (gateway != null && _uiState.value.iconRosterReady && !ProfileLock.isLocked) {
                         seedMissingIcons(gateway, loaded)
-                    }
-                }
-                val hostedResult = hostedDeferred.await()
-                if (AuthManager.currentDataScope() == owner) {
-                    _uiState.update {
-                        it.copy(
-                            hostedCapabilities = hostedResult.capabilities ?: it.hostedCapabilities,
-                            hostedRooms = hostedResult.rooms ?: it.hostedRooms,
-                            hostedRoomsLoading = false,
-                            hostedRoomsError = hostedResult.error,
-                        )
                     }
                 }
             }
@@ -760,22 +756,27 @@ class BotsViewModel(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            HostedRoomsFetchResult(error = e.message)
+            HostedRoomsFetchResult(error = e.message ?: "Hosted room request failed")
         }
 
-    fun refreshHostedRooms() {
-        _uiState.update { it.copy(hostedRoomsLoading = true, hostedRoomsError = null) }
-        viewModelScope.launch(ioDispatcher) {
-            val hostedResult = fetchHostedRoomsState()
-            _uiState.update {
-                it.copy(
-                    hostedCapabilities = hostedResult.capabilities ?: it.hostedCapabilities,
-                    hostedRooms = hostedResult.rooms ?: it.hostedRooms,
-                    hostedRoomsLoading = false,
-                    hostedRoomsError = hostedResult.error,
-                )
-            }
+    /** Publishes the rooms of [owner]; a result that arrives after a scope change is dropped. */
+    private suspend fun loadHostedRooms(owner: DataScope?) {
+        val hostedResult = fetchHostedRoomsState()
+        if (AuthManager.currentDataScope() != owner) return
+        _uiState.update {
+            it.copy(
+                hostedCapabilities = hostedResult.capabilities ?: it.hostedCapabilities,
+                hostedRooms = hostedResult.rooms ?: it.hostedRooms,
+                hostedRoomsLoading = false,
+                hostedRoomsError = hostedResult.error,
+            )
         }
+    }
+
+    fun refreshHostedRooms() {
+        val owner = AuthManager.currentDataScope()
+        _uiState.update { it.copy(hostedRoomsLoading = true, hostedRoomsError = null) }
+        viewModelScope.launch(ioDispatcher) { loadHostedRooms(owner) }
     }
 
     fun setSearchQuery(query: String) {
@@ -1295,6 +1296,7 @@ class BotsViewModel(
     fun createGroupChat(
         groupName: String,
         botNames: List<String>,
+        onFailure: () -> Unit = {},
         onSuccess: (createdHostedRoomId: String?) -> Unit,
     ) {
         viewModelScope.launch(ioDispatcher) {
@@ -1348,6 +1350,7 @@ class BotsViewModel(
                 } catch (e: Exception) {
                     val msg = e.message ?: "Failed to create hosted room"
                     _uiState.update { it.copy(errorMessage = msg, toastMessage = msg) }
+                    withContext(Dispatchers.Main) { onFailure() }
                 }
                 return@launch
             }

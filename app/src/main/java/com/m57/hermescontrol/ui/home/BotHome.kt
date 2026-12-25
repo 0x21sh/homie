@@ -37,6 +37,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -71,6 +72,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
@@ -79,6 +81,7 @@ import com.m57.hermescontrol.data.local.homeRowPreviewText
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
@@ -139,6 +142,8 @@ fun BotHome(
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
     var showNewMessage by remember { mutableStateOf(false) }
+    var creatingGroup by remember(state.connectionOwner) { mutableStateOf(false) }
+    var groupsExpanded by rememberSaveable { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val openError = stringResource(R.string.bots_open_profile_failed)
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
@@ -155,12 +160,21 @@ fun BotHome(
         remember(center, others, lockState) {
             (listOfNotNull(center) + others).filter { ProfileLock.allowsActiveProfile(it.name) }
         }
+    val homeGroups = remember(state.profiles, state.hostedRooms) { state.homeGroups() }
+    val showGroups =
+        !choosingShareBot &&
+            !lockState.locked &&
+            state.connectionOwner == connectionOwner &&
+            (homeGroups.isNotEmpty() || state.hostedRoomsError != null)
     val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
     val workingBots = botStatuses.working
     val ringAngle = rememberHomeBotRingAngle(avatarMotion, workingBots.isNotEmpty())
     val centerIsWorking = center != null && center.name in workingBots
     val centerUnreadChats = center?.let { botStatuses.unreadChats[it.name] } ?: 0
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadBots() }
+    LaunchedEffect(viewModel) {
+        ChangeEventHub.groupsChanged.collect { viewModel.refreshHostedRooms() }
+    }
 
     if (showCreate) {
         CreateBotDialog(
@@ -198,6 +212,23 @@ fun BotHome(
                     openBot(scope, viewModel, profile, openError, focusComposer = true, newChat = true)
                 },
                 onDismiss = { showNewMessage = false },
+                existingGroupNames = remember(state.profiles) { state.allGroups.map { it.name } },
+                creatingGroup = creatingGroup,
+                onCreateGroup = { name, members ->
+                    if (!creatingGroup && !lockState.locked && state.connectionOwner == connectionOwner) {
+                        haptic()
+                        creatingGroup = true
+                        viewModel.createGroupChat(name, members, onFailure = { creatingGroup = false }) { roomId ->
+                            creatingGroup = false
+                            groupsExpanded = true
+                            // Closed in the meantime: the user moved on, so do not pull them into the room.
+                            if (showNewMessage && roomId != null) {
+                                NavigationController.navigateTo(HostedRoomsKey(roomId = roomId))
+                            }
+                            showNewMessage = false
+                        }
+                    }
+                },
             )
         }
         Column(
@@ -462,6 +493,19 @@ fun BotHome(
                                             }
                                         }
                                     }
+                                }
+                            }
+                            // Shared content goes to one bot, and a locked profile has no group chats.
+                            if (showGroups) {
+                                item(key = "groups") {
+                                    HomeGroupsSection(
+                                        groups = homeGroups,
+                                        error = state.hostedRoomsError,
+                                        expanded = groupsExpanded,
+                                        onToggle = { groupsExpanded = !groupsExpanded },
+                                        canDeleteHosted = state.canDisbandHostedRooms,
+                                        viewModel = viewModel,
+                                    )
                                 }
                             }
                         }
@@ -928,7 +972,7 @@ private fun ShareHomeBanner(onCancel: () -> Unit) {
     }
 }
 
-private fun formatBotTime(epochSeconds: Double): String {
+internal fun formatBotTime(epochSeconds: Double): String {
     if (epochSeconds <= 0.0) return ""
     val zone = ZoneId.systemDefault()
     val dateTime = Instant.ofEpochMilli((epochSeconds * 1000).toLong()).atZone(zone)

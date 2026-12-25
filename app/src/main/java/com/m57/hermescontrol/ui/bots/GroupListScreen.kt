@@ -1,19 +1,14 @@
 package com.m57.hermescontrol.ui.bots
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -26,11 +21,10 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
+import com.m57.hermescontrol.data.ws.ChangeEventHub
+import com.m57.hermescontrol.data.ws.HostedRoom
 import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.theme.LocalSpacing
-import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
-import com.m57.hermescontrol.ui.common.ExpressiveTextButton
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
@@ -66,19 +60,14 @@ internal fun GroupListScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val data = state.takeIf { it.connectionOwner == scope.connectionOwner() }
     val groups = data?.allGroups.orEmpty()
-    val visibleGroups =
-        if (botName ==
-            null
-        ) {
-            groups
-        } else {
-            groups.filter { group -> group.members.any { it.name == botName } }
-        }
-    val spacing = LocalSpacing.current
     var creating by remember(scope, botName) { mutableStateOf(false) }
     var disbanding by remember(scope, botName) { mutableStateOf<GroupInfo?>(null) }
+    var disbandingRoom by remember(scope, botName) { mutableStateOf<HostedRoom?>(null) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadBots() }
+    LaunchedEffect(viewModel) {
+        ChangeEventHub.groupsChanged.collect { viewModel.refreshHostedRooms() }
+    }
     ToastEffect(toastMessage = data?.toastMessage, onClearToast = viewModel::clearToast)
 
     if (creating && data != null) {
@@ -97,11 +86,23 @@ internal fun GroupListScreen(
 
     disbanding?.let { group ->
         DisbandGroupDialog(
-            group = group,
+            groupName = group.name,
             onDismiss = { disbanding = null },
             onConfirm = {
                 if (AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
                     viewModel.disbandGroupChat(group.name) { disbanding = null }
+                }
+            },
+        )
+    }
+
+    disbandingRoom?.let { room ->
+        DisbandGroupDialog(
+            groupName = room.name,
+            onDismiss = { disbandingRoom = null },
+            onConfirm = {
+                if (AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
+                    viewModel.disbandHostedRoom(room.roomId) { disbandingRoom = null }
                 }
             },
         )
@@ -124,47 +125,33 @@ internal fun GroupListScreen(
     ) {
         val error = state.errorMessage
         when {
-            error != null -> {
+            data == null && error != null -> {
                 ErrorState(error, onRetry = { viewModel.loadBots(isRefresh = true) })
             }
 
-            data == null || (data.isLoading && visibleGroups.isEmpty()) -> {
+            data == null -> {
                 LoadingState()
             }
 
             else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(spacing.md),
-                    verticalArrangement = Arrangement.spacedBy(spacing.md),
-                ) {
-                    if (botName == null) {
-                        item {
-                            ExpressiveTextButton(onClick = { NavigationController.navigateTo(HostedRoomsKey()) }) {
-                                Text(stringResource(R.string.hosted_rooms_title))
-                            }
+                GroupListContent(
+                    state = data,
+                    botName = botName,
+                    onOpenGroup = { group ->
+                        if (group.members.isNotEmpty() && AuthManager.currentDataScope() == scope) {
+                            NavigationController.navigateTo(GroupChatKey(group.name))
                         }
-                    }
-                    if (visibleGroups.isEmpty()) {
-                        item {
-                            EmptyState(
-                                title = stringResource(R.string.bots_groups_empty_title),
-                                subtitle = stringResource(R.string.bots_groups_empty_desc),
-                            )
+                    },
+                    onDisbandGroup = { disbanding = it },
+                    onOpenRoom = { room ->
+                        if (AuthManager.currentDataScope() == scope) {
+                            NavigationController.navigateTo(HostedRoomsKey(roomId = room.roomId))
                         }
-                    }
-                    items(visibleGroups, key = { it.name }) { group ->
-                        GroupCard(
-                            group = group,
-                            onClick = {
-                                if (group.members.isNotEmpty() && AuthManager.currentDataScope() == scope) {
-                                    NavigationController.navigateTo(GroupChatKey(group.name))
-                                }
-                            },
-                            onDisbandClick = { disbanding = group },
-                        )
-                    }
-                }
+                    },
+                    onDisbandRoom = { disbandingRoom = it },
+                    onRetryGroups = { viewModel.loadBots(isRefresh = true) },
+                    onRetryRooms = viewModel::refreshHostedRooms,
+                )
             }
         }
     }

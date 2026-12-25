@@ -264,6 +264,7 @@
     <string name="chat_empty_subtitle">Sende eine Nachricht, um ein Gespräch zu beginnen</string>
     <string name="home_search">Suchen</string>
     <string name="home_apps_title">Apps entdecken</string>
+    <string name="home_new_group">Neue Gruppe</string>
     <string name="home_new_message">Neue Nachricht</string>
     <string name="home_profile_choose">Profil wählen</string>
     <string name="home_profile_open">Profil und Einstellungen öffnen</string>
