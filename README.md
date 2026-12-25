@@ -5,7 +5,7 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md)
 
 <p align="center">
-  <img src="docs/screenshots/changelog-4.6.1/startseite.png" width="360" alt="Homie home with the default agent, Cron Inbox and the add-agent button" />
+  <img src="docs/screenshots/readme-1.0.19/home.png" width="360" alt="Homie home screen with the default agent at work, four more agents and a group chat" />
 </p>
 
 ## Features
@@ -40,19 +40,43 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 
 ## Screenshots
 
-The gallery shows Homie **4.6.1** on a Pixel. The device uses German labels. The home image is cropped above the conversation previews.
+The gallery shows Homie **1.0.19** in the dark theme.
 
-| Bot Settings | Advanced chat settings |
+### Home and apps
+
+| Home | Collapsed groups | Working agent | Bot quick menu |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/readme-1.0.19/home-groups.png" width="200" alt="Home screen with four agents and an expanded group chat section" /> | <img src="docs/screenshots/readme-1.0.19/home-groups-collapsed.png" width="200" alt="Home screen with the group chat section collapsed" /> | <img src="docs/screenshots/readme-1.0.19/home-working.png" width="200" alt="Home screen with an activity ring around a working agent and a red inbox dot" /> | <img src="docs/screenshots/readme-1.0.19/bot-quick-menu.png" width="200" alt="Long-press menu of an agent with new session, sessions, routines, pin and hide" /> |
+
+| Apps, simple view | All apps |
 | :---: | :---: |
-| <img src="docs/screenshots/changelog-4.6.1/bot-settings.png" width="240" alt="Bot Settings with Chats, Routines and Skills" /> | <img src="docs/screenshots/changelog-4.6.1/erweiterte-einstellungen.png" width="240" alt="Chat menu opened to advanced settings" /> |
+| <img src="docs/screenshots/readme-1.0.19/apps-simple.png" width="200" alt="App overview in the simple view with Inbox, Settings and Kanban" /> | <img src="docs/screenshots/readme-1.0.19/apps.png" width="200" alt="App overview with the expanded More Apps section" /> |
 
-| Chat input and text size | Compact chat activity |
-| :---: | :---: |
-| <img src="docs/screenshots/changelog-4.6.1/chat-eingabe.png" width="240" alt="Automatic dictation sending and the chat text size slider" /> | <img src="docs/screenshots/changelog-4.6.1/chat-aktivitaet.png" width="240" alt="Compact chat activity switch in the chat settings" /> |
+### Chats and groups
 
-<p align="center">
-  <img src="docs/screenshots/readme-2026-12/chat-wide.png" width="720" alt="Wide Android chat layout with the navigation sidebar beside an empty conversation" />
-</p>
+| New message | New group | Group chat | Chat |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/readme-1.0.19/new-message.png" width="200" alt="New message sheet listing the available agents" /> | <img src="docs/screenshots/readme-1.0.19/new-group.png" width="200" alt="New group sheet with three agents selected and a group name" /> | <img src="docs/screenshots/readme-1.0.19/group-chat.png" width="200" alt="Group chat with replies from two agents" /> | <img src="docs/screenshots/readme-1.0.19/chat.png" width="200" alt="Chat with an agent showing a formatted routine report" /> |
+
+| Message actions |
+| :---: |
+| <img src="docs/screenshots/readme-1.0.19/message-actions.png" width="200" alt="Long-press menu of a message with reactions, reply, mark as unread and copy" /> |
+
+### Inbox
+
+| New results | All read | Cost report |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/readme-1.0.19/inbox.png" width="200" alt="Inbox listing every agent with a red dot for new results" /> | <img src="docs/screenshots/readme-1.0.19/inbox-read.png" width="200" alt="Inbox listing every agent without unread results" /> | <img src="docs/screenshots/readme-1.0.19/inbox-cost-report.png" width="200" alt="Inbox of one agent with an unread daily cost report" /> |
+
+### Bots and settings
+
+| Bot settings | Profile | Bot editor | Bot icons |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/readme-1.0.19/bot-settings.png" width="200" alt="Bot settings with the agent carousel, chats and configuration" /> | <img src="docs/screenshots/readme-1.0.19/profile.png" width="200" alt="Agent profile with model, provider, skills and server path" /> | <img src="docs/screenshots/readme-1.0.19/bot-editor.png" width="200" alt="Bot editor with profile picture, general details and accent color" /> | <img src="docs/screenshots/readme-1.0.19/bot-icons.png" width="200" alt="Icon picker with the new bot icons" /> |
+
+| Settings | Appearance | Fonts and bubbles | Chat settings |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/readme-1.0.19/settings.png" width="200" alt="Settings overview with appearance, chat, notifications and security" /> | <img src="docs/screenshots/readme-1.0.19/appearance.png" width="200" alt="Appearance settings with Advanced features, theme, dynamic colors and font family" /> | <img src="docs/screenshots/readme-1.0.19/appearance-fonts.png" width="200" alt="Font family, message bubble, keyboard and app icon options" /> | <img src="docs/screenshots/readme-1.0.19/chat-settings.png" width="200" alt="Chat settings with prompt suggestions, dictation and font size" /> |
 
 ## Getting started
 
