@@ -270,6 +270,7 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Zum Zoomen zusammenziehen (`settings_item_chat_pinch_zoom`) | Schalter | Mit zwei Fingern im Chat die Schriftgröße ändern. | – |
 | Nachrichtenstatistik (`settings_item_message_stats`) | Gruppe „Nachrichtendetails & Tools“, Schalter | Zeigt Token-Zahlen und Tempo im Chat. Getrennt einstellbar sind „Tokens der Nutzernachricht“, „Tokens der Assistentennachricht“ und „Tokens pro Sekunde (TPS)“. | Die ganze Gruppe ist in der einfachen Ansicht eingeklappt („Nachrichtendetails & Werkzeuge“), und der Chat zeigt diese Werte dort nicht an. |
 | Providernamen anzeigen (`settings_item_show_model_provider`) | Schalter | Zeigt im Eingabefeld den Provider vor dem Modellnamen. | Wirkt nur in der erweiterten Ansicht. |
+| Kontextzeile anzeigen (`homie_context_row_visible`) | Schalter | Zeigt die Kontextzeile über dem Chat-Eingabefeld. | – |
 | Aufeinanderfolgende Tool-Aufrufe gruppieren (`settings_item_group_consecutive_tools`) | Schalter | Fasst Tool-Aufrufe, die direkt nacheinander kommen, unter einer aufklappbaren Kopfzeile zusammen. | In der einfachen Ansicht immer an. |
 | Kompakte Chat-Aktivität (`settings_item_compact_chat_activity`) | Schalter | Blendet Denk- und Werkzeugschritte aus. Solange der Agent arbeitet, zeigen drei Punkte seine Aktivität. | In der einfachen Ansicht immer an. |
 

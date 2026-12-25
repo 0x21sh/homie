@@ -1610,7 +1610,7 @@ fun ChatScreen(
                 // Context-window meter (used / full) — sits above the composer so it
                 // stays visible while the session is active, grouped with the model
                 // it belongs to without crowding the title or the control row.
-                // Fork (homie): "Kontextzeile anzeigen" (Darstellung) shows or hides this row.
+                // Fork (homie): "Kontextzeile anzeigen" (Chat) shows or hides this row.
                 val contextRowVisible by ContextRowDisplay.visible.collectAsStateWithLifecycle()
                 if (contextRowVisible) {
                     ContextUsageChip(
