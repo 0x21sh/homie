@@ -11,8 +11,10 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.m57.hermescontrol.BotSettingsKey
@@ -20,6 +22,8 @@ import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.data.session.UnreadTrackingBaseline
+import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.common.ActionSheet
 import com.m57.hermescontrol.ui.common.SheetHeader
@@ -31,8 +35,46 @@ import kotlinx.coroutines.launch
 /** Entries of the long-press menu on a home bot row. */
 internal enum class HomeBotMenuAction { NEW_SESSION, SESSIONS, MARK_ALL_READ, ROUTINES, PROFILE, PIN, HIDE }
 
+/** Fork (homie): the long-press sheet of [profile] with its actions, shared by the big default bot and the rows. */
+@Composable
+internal fun HomeBotMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    profile: ProfileInfo,
+    state: BotsUiState,
+    viewModel: BotsViewModel,
+    hasUnread: Boolean,
+) {
+    val scope = rememberCoroutineScope()
+    val openError = stringResource(R.string.bots_open_profile_failed)
+    val markReadError = stringResource(R.string.home_bot_mark_all_read_failed)
+    val appContext = LocalContext.current.applicationContext
+    HomeBotContextMenu(
+        expanded = expanded,
+        onDismiss = onDismiss,
+        title = profile.effectiveTitle,
+        isPinned = profile.name in state.pinnedProfiles,
+        isHidden = profile.isHidden || profile.name in state.hiddenProfiles,
+        hasUnread = hasUnread,
+        onAction = { action ->
+            when (action) {
+                HomeBotMenuAction.PIN -> viewModel.togglePinned(profile.name)
+                HomeBotMenuAction.HIDE -> viewModel.toggleHidden(profile.name)
+                HomeBotMenuAction.MARK_ALL_READ ->
+                    markBotChatsRead(
+                        viewModel = viewModel,
+                        profile = profile.name,
+                        untrackedSince = UnreadTrackingBaseline.since(appContext),
+                        failedMessage = markReadError,
+                    )
+                else -> openBotTarget(scope, viewModel, profile, openError, action)
+            }
+        },
+    )
+}
+
 /**
- * Fork (homie): long-press sheet of a home bot row. Navigation entries act on the pressed bot,
+ * Fork (homie): long-press sheet of a home bot. Navigation entries act on the pressed bot,
  * Pin/Hide are local, on-device list preferences. "Mark all as read" is greyed out without [hasUnread].
  */
 @Composable
