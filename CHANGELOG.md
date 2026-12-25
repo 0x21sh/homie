@@ -25,8 +25,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Profile accent colour: the hex code next to the preview can be typed or pasted; preview and sliders follow at once.
 - Ten new bot icons (Pip, Neko, Spark, Pulse, Kuma, Kiki, Momo, Tobi, Fynn, Lumi) in addition to the existing 18.
 - Profile avatars are always round; the avatar shape picker is gone and previously stored shapes are ignored.
-- Bot settings: swipe the avatar at the top to move to the next bot on the same page. The neighbours peek in at
-  the edges, dots show the position, and a failed switch slides back to the previous bot.
+- Bot settings: swipe the avatar at the top to move to the next bot on the same page. The neighbours stand
+  close beside it, dots show the position, and a failed switch slides back to the previous bot.
 - Group chats live on the home screen: a foldable section below the bots opens and deletes them, and the pencil
   sheet creates them through its round group button. The "Group chats" tile is gone from the apps sheet.
 - Home screen: a tap on a group hosted by the gateway opens it as a normal group chat; the room view with status,

@@ -32,6 +32,18 @@ class BotProfileCarouselTest {
     }
 
     @Test
+    fun `avatars stay close but never overlap during a swipe`() {
+        for (step in -40..30) {
+            val left = step / 10f
+            val right = left + 1f
+            val gap =
+                carouselOffset(right) - carouselOffset(left) -
+                    (carouselDiameter(left) + carouselDiameter(right)) / 2f
+            assertTrue("gap $gap at $left", gap in 2f..8f)
+        }
+    }
+
+    @Test
     fun `a switch only covers its own two scopes`() {
         val from = DataScope("gateway", "https://gateway.example", "a")
         val switch = BotCarouselSwitch(from, "b")
