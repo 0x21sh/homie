@@ -33,6 +33,19 @@ internal class LauncherIconStore(
     /** The alias that owns the launcher entry; for a retired choice this is not the icon's own component. */
     val activeComponent: ComponentName? get() = enabled().singleOrNull()
 
+    /**
+     * Versions before 1.1.0 did not know the zipper alias, so a choice made there never switched it off. Now that
+     * the manifest enables it, it would show up as a second app entry next to that choice: the choice wins.
+     */
+    fun removeDefaultNextToChoice() {
+        val (chosen, byManifest) =
+            enabled().partition {
+                pm.getComponentEnabledSetting(it) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            }
+        if (chosen.isEmpty()) return
+        byManifest.forEach { pm.setComponentEnabledSetting(it, enabledState(false), SWITCH_FLAGS) }
+    }
+
     private fun enabled(): List<ComponentName> {
         if (!available) return emptyList()
         val launchers =

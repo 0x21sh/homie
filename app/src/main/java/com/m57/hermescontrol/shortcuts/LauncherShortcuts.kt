@@ -54,6 +54,7 @@ internal object LauncherShortcuts {
     ) {
         val publisher = SessionShortcutPublisher(context.applicationContext)
         appScope.launch(Dispatchers.Main.immediate) {
+            protect { LauncherIconStore(context.applicationContext).removeDefaultNextToChoice() }
             protect { publisher.clear() }
             AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
             val controller =

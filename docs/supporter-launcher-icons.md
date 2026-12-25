@@ -1,8 +1,8 @@
 # Supporter Pack launcher icons (#1057)
 
-All builds expose **Settings > Appearance > App icon**. The three choices are the hooded character from `app/src/main/assets/app_icons/`: Bitcoin grey (`water-lion-pine.png`), Bitcoin light (`road-old-look.jpg`, the default, drawn by `ic_launcher`) and Zipper (`roof-moon-sign.jpg`). The launcher layers are those files scaled to 297 of 432 px with the edges extended. Android themed icons use one monochrome mark for the two Bitcoin choices and a separate one for Zipper.
+All builds expose **Settings > Appearance > App icon**. The three choices are the hooded character from `app/src/main/assets/app_icons/`: Bitcoin grey (`water-lion-pine.png`), Bitcoin light (`road-old-look.jpg`, drawn by `ic_launcher`; its alias is still called `IconDefault`) and Zipper (`roof-moon-sign.jpg`, the default). `hoodie_zipper_bot_logo.webp`, the default bot avatar, is the Zipper figure without its background. The launcher layers are those files scaled to 297 of 432 px with the edges extended. Android themed icons use one monochrome mark for the two Bitcoin choices and a separate one for Zipper.
 
-The former Glacier, Dusk and Ember choices are gone from the picker. Their aliases stay in the manifest with the default icon: an installation that had picked one has only that alias enabled, and removing it would leave the app without a launcher entry. The picker shows such an installation as Bitcoin light.
+The former Glacier, Dusk and Ember choices are gone from the picker. Their aliases stay in the manifest with the default icon: an installation that had picked one has only that alias enabled, and removing it would leave the app without a launcher entry. The picker shows such an installation as Zipper. Versions before 1.1.0 did not know the Zipper alias, so a choice made there never disabled it; `LauncherIconStore.removeDefaultNextToChoice` does that at app start, otherwise the app would have two launcher entries.
 
 The picker uses the device's adaptive icon mask; another launcher may use a different mask.
 

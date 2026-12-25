@@ -37,7 +37,7 @@ class LauncherIconSelectionTest {
         val selection = selection()
         enabled = emptyList()
         assertNull(selection.active)
-        enabled = listOf(LauncherIcon.Default, LauncherIcon.Zipper)
+        enabled = listOf(LauncherIcon.Default, LauncherIcon.BitcoinLight)
         assertNull(selection.active)
         // A retired alias next to the default one: same icon, still two launcher entries.
         enabled = listOf(LauncherIcon.Default, LauncherIcon.Default)
@@ -51,7 +51,7 @@ class LauncherIconSelectionTest {
         val rejected = LauncherIconSelection({ enabled }) { throw SecurityException() }
         val unchanged = LauncherIconSelection({ enabled }) { }
         for (selection in listOf(rejected, unchanged)) {
-            assertFalse(selection.apply(LauncherIcon.Zipper))
+            assertFalse(selection.apply(LauncherIcon.BitcoinLight))
             assertEquals(LauncherIcon.Default, selection.active)
         }
     }
