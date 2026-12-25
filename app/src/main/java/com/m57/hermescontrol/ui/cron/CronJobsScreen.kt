@@ -196,7 +196,6 @@ fun CronJobsScreen(
             if (hasTabs && state.inboxSupported) {
                 CronSectionTabs(
                     activeSection = state.activeSection,
-                    unreadCount = state.inboxUnreadCount,
                     onSelectSection = viewModel::selectSection,
                 )
             }

@@ -266,7 +266,6 @@
     <string name="home_apps_title">Apps entdecken</string>
     <string name="home_new_group">Neue Gruppe</string>
     <string name="home_new_message">Neue Nachricht</string>
-    <string name="home_profile_choose">Profil wählen</string>
     <string name="home_profile_open">Profil und Einstellungen öffnen</string>
     <string name="home_profile_connections">Verbindungen</string>
     <string name="home_search_minimum">Gib mindestens zwei Zeichen ein</string>
@@ -2684,9 +2683,9 @@
     <string name="inbox_filter_action">Braucht Aktion</string>
     <string name="inbox_filter_cron">Cron</string>
     <string name="inbox_filter_finished">Erledigt</string>
-    <string name="inbox_section_needs_action">Braucht Aktion (%1$d)</string>
-    <string name="inbox_section_finished">Erledigte Läufe (%1$d)</string>
-    <string name="inbox_section_cron">Cron-Posteingang (%1$d)</string>
+    <string name="inbox_section_needs_action">Braucht Aktion</string>
+    <string name="inbox_section_finished">Erledigte Läufe</string>
+    <string name="inbox_section_cron">Cron-Posteingang</string>
     <string name="inbox_empty_title">Alles erledigt</string>
     <string name="inbox_empty_desc">Freigaben, Eingabeanfragen, abgeschlossene Läufe und Cron-Zustellungen erscheinen hier.</string>
     <string name="inbox_load_failed">Posteingang konnte nicht geladen werden</string>

@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 /**
  * Fork (homie): unread inbox deliveries per profile, from the gateway's `inbox.list`. The session list
  * omits `model_config`, so only that call knows which cron runs carry the `cron_inbox` marker. The active
- * profile reads the drawer's live count, so reading an item clears its badge without waiting for a poll.
+ * profile reads the live badge store, so reading an item clears its badge without waiting for a poll.
  */
 internal fun homeInboxUnread(
     profiles: List<ProfileInfo>,

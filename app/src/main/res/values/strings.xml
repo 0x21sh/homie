@@ -355,7 +355,6 @@
     <string name="home_apps_title">Discover apps</string>
     <string name="home_new_group">New group</string>
     <string name="home_new_message">New message</string>
-    <string name="home_profile_choose">Choose profile</string>
     <string name="home_profile_open">Open profile and settings</string>
     <string name="home_profile_connections">Connections</string>
     <string name="home_search_minimum">Enter at least two characters</string>
@@ -1615,9 +1614,9 @@
     <string name="inbox_filter_action">Needs action</string>
     <string name="inbox_filter_cron">Cron</string>
     <string name="inbox_filter_finished">Finished</string>
-    <string name="inbox_section_needs_action">Needs action (%1$d)</string>
-    <string name="inbox_section_finished">Finished runs (%1$d)</string>
-    <string name="inbox_section_cron">Cron inbox (%1$d)</string>
+    <string name="inbox_section_needs_action">Needs action</string>
+    <string name="inbox_section_finished">Finished runs</string>
+    <string name="inbox_section_cron">Cron inbox</string>
     <string name="inbox_empty_title">All caught up</string>
     <string name="inbox_empty_desc">Approvals, input requests, finished runs, and cron inbox deliveries will appear here.</string>
     <string name="inbox_load_failed">Failed to load inbox</string>

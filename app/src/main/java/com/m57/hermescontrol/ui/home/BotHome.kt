@@ -103,18 +103,15 @@ import com.m57.hermescontrol.ui.common.DisableDrawerGestures
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
-import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.TonalCard
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
-import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
-import com.m57.hermescontrol.ui.profiles.AgentSwitcherMenu
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -310,23 +307,6 @@ fun BotHome(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!lockState.locked) {
-                        val headerProfile = activeHomeProfile(profilesOnHome, dataScope?.activeProfileId) ?: center
-                        headerProfile?.let { profile ->
-                            ProfileStartButton(
-                                profile = profile,
-                                profiles = profilesOnHome,
-                                connectionProfileId = dataScope?.connectionProfileId,
-                                onSelect = { name ->
-                                    val target = profilesOnHome.firstOrNull { it.name == name }
-                                    if (target != null) {
-                                        scope.launch {
-                                            if (viewModel.selectBot(target) == null) viewModel.showToast(openError)
-                                        }
-                                    }
-                                },
-                            )
-                            Spacer(Modifier.width(8.dp))
-                        }
                         HomeInboxButton(
                             hasUnread = anyInboxUnread,
                             onClick = {
@@ -639,8 +619,8 @@ fun BotHome(
 }
 
 /**
- * Fork (homie): the profile shown top left on home is the globally active one
- * ([AuthManager] data scope); the server's "default" alias maps onto the default profile.
+ * Fork (homie): the roster entry of the globally active profile ([AuthManager] data scope);
+ * the server's "default" alias maps onto the default profile.
  */
 internal fun activeHomeProfile(
     profiles: List<ProfileInfo>,
@@ -653,63 +633,6 @@ internal fun activeHomeProfile(
         } else {
             null
         }
-}
-
-/** Top-left home action: neutral initials of the active profile, opening a picker of all profiles. */
-@Composable
-private fun ProfileStartButton(
-    profile: ProfileInfo,
-    profiles: List<ProfileInfo>,
-    connectionProfileId: String?,
-    onSelect: (String) -> Unit,
-) {
-    val lock by ProfileLock.state.collectAsStateWithLifecycle()
-    val label = stringResource(R.string.home_profile_choose)
-    val haptic = rememberHapticClick()
-    var menuOpen by remember { mutableStateOf(false) }
-    HermesTooltip(label) {
-        Box(
-            modifier =
-                Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = label) {
-                        if (!lock.locked) {
-                            haptic()
-                            menuOpen = true
-                        }
-                    }
-                    .semantics { contentDescription = label }
-                    .testTag("home_profile_start"),
-            contentAlignment = Alignment.Center,
-        ) {
-            val initials = remember(profile.effectiveTitle) { extractInitials(profile.effectiveTitle) }
-            Box(
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = initials,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                )
-            }
-            AgentSwitcherMenu(
-                expanded = menuOpen,
-                onDismissRequest = { menuOpen = false },
-                profiles = profiles,
-                activeProfileId = profile.name,
-                connectionProfileId = connectionProfileId,
-                onSelect = onSelect,
-            )
-        }
-    }
 }
 
 /** One bot of the home list with its tap target and long-press menu. */
