@@ -73,6 +73,7 @@ class HermesControlApp :
         ComposerKeyboardBehavior.init(this)
         com.m57.hermescontrol.data.local.ContextRowDisplay.init(this)
         com.m57.hermescontrol.data.local.HomeChatPreviewDisplay.init(this)
+        com.m57.hermescontrol.data.local.HomeLayoutStore.init(this)
         // Fork (homie): global view mode (simple by default).
         com.m57.hermescontrol.data.local.AppViewModeStore.init(this)
         com.m57.hermescontrol.ui.home.HomeAppsVisibilityStore.init(this)
