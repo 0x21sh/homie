@@ -12,7 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - Appearance: "Home screen layout" switches between Normal (large default bot, unchanged default) and Minimal,
   which lists all bots in one list without the large picture and keeps the group chats below.
-- Home screen: an inbox button at the top left, with a red dot while any profile has unread messages. It opens
+- Home screen: an inbox button at the top left, with a blue dot while any profile has unread messages. It opens
   a list of all profiles, each marked when it has news; a tap shows that profile's messages. The new pages replace the
   former cron inbox page with its bot strip and filter chips, and the red inbox numbers on the bots.
 - Home screen: the long-press menu of a bot has "Mark all as read", which clears all unread chats of that bot.

@@ -59,10 +59,13 @@ internal fun homeInboxUnread(
         }.filterValues { it > 0 }
 }
 
-/** Red dot for unread inbox messages, without a number. */
+/** Dot for unread inbox messages, without a number, in the colour of [HomeUnreadBadge]. */
 @Composable
 internal fun HomeInboxDot(modifier: Modifier = Modifier) {
-    Badge(modifier.size(10.dp).testTag("home_inbox_dot"))
+    Badge(
+        modifier = modifier.size(10.dp).testTag("home_inbox_dot"),
+        containerColor = MaterialTheme.colorScheme.primary,
+    )
 }
 
 /** Top-left inbox button of home; the dot says that any profile has unread messages, without a count. */
