@@ -2625,12 +2625,11 @@
     <string name="bots_avatar_upload_photo">رفع صورة</string>
     <string name="bots_avatar_upload_failed">تعذّر تحميل تلك الصورة</string>
     <string name="bots_icon_change">تغيير الأيقونة</string>
-    <string name="bots_icon_automatic">أول أيقونة متاحة</string>
+    <string name="bots_icon_default">الافتراضي (القلنسوة)</string>
     <string name="bots_icon_occupied">مستخدمة من %1$s</string>
     <string name="bots_icon_exhausted">جميع الأيقونات الـ 28 قيد الاستخدام. الروبوتات بدون أيقونة تستخدم صورة الخادم الرمزية.</string>
     <string name="bots_icon_taken">روبوت آخر يستخدم هذه الأيقونة الآن. اختر أيقونة غير مستخدمة.</string>
     <string name="bots_icon_roster_unavailable">قائمة أيقونات الروبوتات غير متاحة. أعد الاتصال أو حدّث ثم حاول مرة أخرى.</string>
-    <string name="bots_icon_refresh_failed">تعذّر تعيين بعض أيقونات الروبوتات. انقر لإعادة المحاولة.</string>
     <string name="bots_icon_create_retry">تم إنشاء الروبوت، لكن تعذّر حفظ أيقونته. يمكنك إعادة محاولة تعيين الأيقونة هنا.</string>
     <string name="bots_create_icon_step_hint">تم إنشاء الروبوت — اختر أيقونته أدناه.</string>
     <string name="bots_icon_save_failed">تعذّر حفظ الأيقونة. اخترها مرة أخرى لإعادة المحاولة.</string>

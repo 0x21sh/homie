@@ -2349,12 +2349,11 @@
     <string name="bots_avatar_upload_photo">Enviar foto</string>
     <string name="bots_avatar_upload_failed">Não foi possível carregar essa foto</string>
     <string name="bots_icon_change">Alterar ícone</string>
-    <string name="bots_icon_automatic">Primeiro ícone disponível</string>
+    <string name="bots_icon_default">Padrão (moletom)</string>
     <string name="bots_icon_occupied">Usado por %1$s</string>
     <string name="bots_icon_exhausted">Todos os 28 ícones estão em uso. Bots sem ícone usam o avatar do servidor.</string>
     <string name="bots_icon_taken">Outro bot agora usa este ícone. Escolha um ícone livre.</string>
     <string name="bots_icon_roster_unavailable">A lista de ícones dos bots está indisponível. Reconecte ou atualize para tentar de novo.</string>
-    <string name="bots_icon_refresh_failed">Alguns ícones de bots não puderam ser atribuídos. Toque para tentar de novo.</string>
     <string name="bots_icon_create_retry">O bot foi criado, mas o ícone não pôde ser salvo. Você pode tentar a atribuição de novo aqui.</string>
     <string name="bots_create_icon_step_hint">Bot criado: escolha o ícone abaixo.</string>
     <string name="bots_icon_save_failed">Não foi possível salvar o ícone. Escolha-o de novo para tentar outra vez.</string>

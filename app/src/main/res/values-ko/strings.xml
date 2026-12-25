@@ -2433,12 +2433,11 @@
     <string name="bots_avatar_upload_photo">사진 업로드</string>
     <string name="bots_avatar_upload_failed">그 사진을 불러오지 못했습니다</string>
     <string name="bots_icon_change">아이콘 변경</string>
-    <string name="bots_icon_automatic">사용 가능한 첫 아이콘</string>
+    <string name="bots_icon_default">기본값(후드티)</string>
     <string name="bots_icon_occupied">%1$s이(가) 사용 중</string>
     <string name="bots_icon_exhausted">28개 아이콘이 모두 사용 중입니다. 아이콘이 없는 봇은 서버 아바타를 사용합니다.</string>
     <string name="bots_icon_taken">다른 봇이 이 아이콘을 사용하고 있습니다. 비어 있는 아이콘을 선택하세요.</string>
     <string name="bots_icon_roster_unavailable">봇 아이콘 목록을 사용할 수 없습니다. 다시 연결하거나 새로고침한 뒤 다시 시도하세요.</string>
-    <string name="bots_icon_refresh_failed">일부 봇 아이콘을 할당하지 못했습니다. 탭하여 다시 시도하세요.</string>
     <string name="bots_icon_create_retry">봇은 만들어졌지만 아이콘을 저장하지 못했습니다. 여기에서 아이콘 할당을 다시 시도할 수 있습니다.</string>
     <string name="bots_create_icon_step_hint">봇이 만들어졌습니다. 아래에서 아이콘을 선택하세요.</string>
     <string name="bots_icon_save_failed">아이콘을 저장하지 못했습니다. 다시 선택하여 재시도하세요.</string>

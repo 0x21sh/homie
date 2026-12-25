@@ -2324,12 +2324,11 @@
     <string name="bots_avatar_upload_photo">Unggah foto</string>
     <string name="bots_avatar_upload_failed">Foto itu tidak dapat dimuat</string>
     <string name="bots_icon_change">Ganti ikon</string>
-    <string name="bots_icon_automatic">Ikon pertama yang tersedia</string>
+    <string name="bots_icon_default">Default (hoodie)</string>
     <string name="bots_icon_occupied">Dipakai oleh %1$s</string>
     <string name="bots_icon_exhausted">Semua 28 ikon sedang dipakai. Bot tanpa ikon memakai avatar servernya.</string>
     <string name="bots_icon_taken">Bot lain kini memakai ikon ini. Pilih ikon yang bebas.</string>
     <string name="bots_icon_roster_unavailable">Daftar ikon bot tidak tersedia. Hubungkan ulang atau segarkan untuk mencoba lagi.</string>
-    <string name="bots_icon_refresh_failed">Beberapa ikon bot tidak dapat ditetapkan. Ketuk untuk mencoba lagi.</string>
     <string name="bots_icon_create_retry">Bot dibuat, tetapi ikonnya tidak dapat disimpan. Anda dapat mencoba menetapkan ikon lagi di sini.</string>
     <string name="bots_create_icon_step_hint">Bot dibuat — pilih ikonnya di bawah.</string>
     <string name="bots_icon_save_failed">Ikon tidak dapat disimpan. Pilih lagi untuk mencoba kembali.</string>

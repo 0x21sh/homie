@@ -2399,12 +2399,11 @@
     <string name="bots_avatar_upload_photo">Įkelti nuotrauką</string>
     <string name="bots_avatar_upload_failed">Nepavyko įkelti tos nuotraukos</string>
     <string name="bots_icon_change">Keisti piktogramą</string>
-    <string name="bots_icon_automatic">Pirma laisva piktograma</string>
+    <string name="bots_icon_default">Numatytoji (gobtuvas)</string>
     <string name="bots_icon_occupied">Naudoja %1$s</string>
     <string name="bots_icon_exhausted">Visos 28 piktogramų naudojamos. Robotai be piktogramos naudoja savo serverio avatarą.</string>
     <string name="bots_icon_taken">Kitas robotas dabar naudoja šią piktogramą. Pasirinkite laisvą piktogramą.</string>
     <string name="bots_icon_roster_unavailable">Robotų piktogramų sąrašas nepasiekiamas. Prisijunkite iš naujo arba atnaujinkite ir bandykite dar kartą.</string>
-    <string name="bots_icon_refresh_failed">Kai kurių robotų piktogramų nepavyko priskirti. Palieskite, kad bandytumėte dar kartą.</string>
     <string name="bots_icon_create_retry">Robotas sukurtas, bet jo piktogramos nepavyko išsaugoti. Čia galite bandyti priskirti piktogramą dar kartą.</string>
     <string name="bots_create_icon_step_hint">Robotas sukurtas – žemiau pasirinkite jo piktogramą.</string>
     <string name="bots_icon_save_failed">Nepavyko išsaugoti piktogramos. Pasirinkite ją iš naujo, kad bandytumėte dar kartą.</string>

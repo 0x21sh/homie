@@ -67,6 +67,7 @@ import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedCardDefaults
 import com.m57.hermescontrol.ui.common.GroupedCardLabel
 import com.m57.hermescontrol.ui.common.GroupedRow
+import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.MobileBotIcon
 import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.TonalDefaults
@@ -245,6 +246,7 @@ fun EditBotBottomSheet(
                         ),
                     size = 104.dp,
                     showPresence = false,
+                    defaultLogo = icon == null,
                 )
                 Text(
                     text = title.ifBlank { bot.effectiveTitle },
@@ -465,12 +467,19 @@ internal fun GroupedIconRow(
     icon: ImageVector,
     onClick: () -> Unit,
     trailingIcon: BotIcon?,
+    defaultLogo: Boolean = false,
 ) {
     GroupedRow(
         title = title,
         icon = icon,
         onClick = onClick,
-        trailing = { if (trailingIcon != null) MobileBotIcon(trailingIcon, Modifier, 32.dp) },
+        trailing = {
+            if (trailingIcon != null) {
+                MobileBotIcon(trailingIcon, Modifier, 32.dp)
+            } else if (defaultLogo) {
+                HoodieBotLogo(size = 32.dp, contentDescription = null)
+            }
+        },
     )
 }
 

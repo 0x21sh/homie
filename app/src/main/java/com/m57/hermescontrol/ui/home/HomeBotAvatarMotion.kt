@@ -123,6 +123,7 @@ internal fun HomeBotAvatar(
             packIconSize = homePackIconSize(HomeBotRowAvatarSize),
             // The home avatar sits directly on the screen background, never on the profile's bubble colour.
             backgroundColor = MaterialTheme.colorScheme.background,
+            defaultLogo = true,
         )
     }
 }

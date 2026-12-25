@@ -54,7 +54,7 @@ import com.m57.hermescontrol.ui.pet.create.decodeDataUriBitmap
  *
  * Renders Material symbol icons, external image URLs via Coil, or initials fallback, with
  * an optional active presence dot. Fork (homie): always round; a stored [BotAvatarMeta.shape]
- * from older versions or other clients is ignored.
+ * from older versions or other clients is ignored. [defaultLogo] shows the hoodie instead of the initials.
  */
 @Composable
 fun BotAvatar(
@@ -71,6 +71,7 @@ fun BotAvatar(
     packIconSize: Dp = size,
     contentDescription: String? = name,
     backgroundColor: Color? = null,
+    defaultLogo: Boolean = false,
 ) {
     // Fork (homie): the avatar circle always sits on the general canvas colour, never on the
     // per-bot accent colour; image avatars cover it completely.
@@ -146,6 +147,8 @@ fun BotAvatar(
                         tint = contentColor,
                         modifier = Modifier.size(size * 0.55f),
                     )
+                } else if (defaultLogo) {
+                    HoodieBotLogo(size = displaySize, contentDescription = contentDescription)
                 } else {
                     val initials = remember(name) { extractInitials(name) }
                     Text(
