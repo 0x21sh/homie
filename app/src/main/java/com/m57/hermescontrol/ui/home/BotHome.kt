@@ -50,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -84,7 +83,6 @@ import com.m57.hermescontrol.data.local.homeRowPreviewText
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
-import com.m57.hermescontrol.data.session.UnreadTrackingBaseline
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxProfile
@@ -128,6 +126,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
  * Bot home: the default bot in the center, the other bots underneath,
  * each painted with its assigned icon or its server avatar.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BotHome(
     modifier: Modifier = Modifier,
@@ -183,6 +182,8 @@ fun BotHome(
     val ringAngle = rememberHomeBotRingAngle(avatarMotion, workingBots.isNotEmpty())
     val centerIsWorking = center != null && center.name in workingBots
     val centerUnreadChats = center?.let { botStatuses.unreadChats[it.name] } ?: 0
+    var centerMenuOpen by remember { mutableStateOf(false) }
+    val botMenuLabel = stringResource(R.string.home_bot_menu_open)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadBots() }
     LaunchedEffect(viewModel) {
         ChangeEventHub.groupsChanged.collect { viewModel.refreshHostedRooms() }
@@ -406,10 +407,18 @@ fun BotHome(
                                     Modifier
                                         // Round like the avatar, so the tap ripple is not a square.
                                         .clip(CircleShape)
-                                        .clickable(role = Role.Button) {
-                                            haptic()
-                                            openBot(scope, viewModel, center, openError)
-                                        }.semantics {
+                                        .combinedClickable(
+                                            role = Role.Button,
+                                            onClick = {
+                                                haptic()
+                                                openBot(scope, viewModel, center, openError)
+                                            },
+                                            onLongClickLabel = botMenuLabel,
+                                            onLongClick = {
+                                                haptic()
+                                                centerMenuOpen = true
+                                            },
+                                        ).semantics {
                                             contentDescription = center.effectiveTitle
                                             statusDescription?.let { stateDescription = it }
                                         },
@@ -461,6 +470,14 @@ fun BotHome(
                             overflow = TextOverflow.Ellipsis,
                         )
                         HomeHeroStatus(isWorking = centerIsWorking, unreadChats = centerUnreadChats)
+                        HomeBotMenu(
+                            expanded = centerMenuOpen,
+                            onDismiss = { centerMenuOpen = false },
+                            profile = center,
+                            state = state,
+                            viewModel = viewModel,
+                            hasUnread = centerUnreadChats > 0,
+                        )
                     }
                 }
 
@@ -708,8 +725,6 @@ private fun HomeBotListRow(
     val scope = rememberCoroutineScope()
     val haptic = rememberHapticClick()
     val openError = stringResource(R.string.bots_open_profile_failed)
-    val markReadError = stringResource(R.string.home_bot_mark_all_read_failed)
-    val appContext = LocalContext.current.applicationContext
     BotRow(
         profile = profile,
         avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
@@ -724,27 +739,13 @@ private fun HomeBotListRow(
             openBot(scope, viewModel, profile, openError)
         },
         menu = { expanded, onDismiss ->
-            HomeBotContextMenu(
+            HomeBotMenu(
                 expanded = expanded,
                 onDismiss = onDismiss,
-                title = profile.effectiveTitle,
-                isPinned = profile.name in state.pinnedProfiles,
-                isHidden = profile.isHidden || profile.name in state.hiddenProfiles,
+                profile = profile,
+                state = state,
+                viewModel = viewModel,
                 hasUnread = profile.name in statuses.unread,
-                onAction = { action ->
-                    when (action) {
-                        HomeBotMenuAction.PIN -> viewModel.togglePinned(profile.name)
-                        HomeBotMenuAction.HIDE -> viewModel.toggleHidden(profile.name)
-                        HomeBotMenuAction.MARK_ALL_READ ->
-                            markBotChatsRead(
-                                viewModel = viewModel,
-                                profile = profile.name,
-                                untrackedSince = UnreadTrackingBaseline.since(appContext),
-                                failedMessage = markReadError,
-                            )
-                        else -> openBotTarget(scope, viewModel, profile, openError, action)
-                    }
-                },
             )
         },
     )
