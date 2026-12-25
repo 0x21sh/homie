@@ -25,6 +25,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
   it too. The new-bot sheet also offers the free colour choice with hex code.
 - Chat text size: new installs start at 1.1× instead of 1.2×; existing installs keep their size. Pinch-to-zoom now
   steps through 0.85×, 1.0×, 1.1×, 1.2×, 1.3× and 1.5×.
+- Chat text size: new installs start at 1.15× instead of 1.2×; existing installs keep their size. Pinch-to-zoom now
+  steps through 0.85×, 1.0×, 1.15×, 1.2×, 1.3× and 1.5×.
+- Font: the app starts with Sans Serif, the font of the device, instead of Standard (Inter). Installs that never
+  picked another font switch too; Standard stays selectable under Appearance.
 - New installs start with bubble chat on and the context row above the composer off. Existing installs keep their
   current setting.
 - Bots without a photo or a picked icon show the hoodie character on every screen that shows bot icons. The app no

@@ -9,9 +9,9 @@ import com.m57.hermescontrol.R
  * App-wide font catalog.
  *
  * Font-family names exposed to the UI / persisted settings:
- *  - "standard"   -> Inter for UI and chat (default, design variant C); Literata stays selectable
+ *  - "standard"   -> Inter for UI and chat (design variant C); Literata stays selectable
  *  - "monospace"  -> platform generic monospace ([FontFamily.Monospace])
- *  - "sans-serif" -> platform generic sans-serif ([FontFamily.SansSerif])
+ *  - "sans-serif" -> platform generic sans-serif ([FontFamily.SansSerif]), the default
  *  - "Manrope"    -> bundled Manrope static weights (res/font/manrope_*.ttf)
  *  - "Nunito"     -> bundled Nunito static weights (res/font/nunito_*.ttf)
  *  - "Inter"      -> bundled Inter static weights (res/font/inter_*.ttf)
@@ -37,7 +37,7 @@ enum class AppFont(
     ;
 
     companion object {
-        val DEFAULT: AppFont = STANDARD
+        val DEFAULT: AppFont = SANS_SERIF
         private val byId = entries.associateBy { it.id }
 
         /** Resolves a persisted/selected family name; falls back to [DEFAULT]. */

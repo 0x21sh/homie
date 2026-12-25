@@ -42,8 +42,8 @@ data class ServerStoreState(
     // Comfort defaults: larger chat text, grouped tool calls, compact activity, dynamic colors.
     // Always written, so a later change of the default cannot alter a stored choice.
     @EncodeDefault val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
-    // App-wide font family id (see theme/AppFont); unknown ids fall back to the curated standard pair.
-    val appFontId: String = "standard",
+    // App-wide font family id (see theme/AppFont); unknown ids fall back to AppFont.DEFAULT.
+    val appFontId: String = "sans-serif",
     // Two-finger pinch on the transcript steps through the same text-size
     // presets as Settings → Chat. Opt-in: off by default.
     val chatPinchZoomEnabled: Boolean = false,
