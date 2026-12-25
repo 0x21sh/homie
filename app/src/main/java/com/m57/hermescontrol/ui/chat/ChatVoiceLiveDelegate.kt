@@ -520,9 +520,15 @@ class ChatVoiceLiveDelegate(
                 reason: String,
                 usageSeconds: Long?,
             ) {
-                if (activeTransport != null) {
-                    teardownResources(keepError = null, engine = null, persistTranscript = true)
-                }
+                if (activeTransport == null) return
+                // A dropped connection is a failure the user must see; a clean close just ends the call.
+                val lost = reason == CLOSE_REASON_CONNECTION_LOST
+                val state = _uiState.value
+                teardownResources(
+                    keepError = if (lost) "${state.engineDisplayName}: the connection was lost." else null,
+                    engine = if (lost) state.engine else null,
+                    persistTranscript = true,
+                )
             }
 
             override fun onTranscript(fragment: LiveTranscriptFragment) {
@@ -709,6 +715,9 @@ class ChatVoiceLiveDelegate(
         const val MAX_CAPTIONS = 60
         const val MAX_TRANSCRIPT_FRAGMENTS = 2_000
         val ABORTED_CALL_REASONS = setOf("scope_changed", "audio_focus_lost")
+
+        /** The close reason every live transport reports when its connection drops or never comes up. */
+        const val CLOSE_REASON_CONNECTION_LOST = "connection_lost"
 
         /** The voice promised work it never handed off and the transcript stayed empty: say so honestly. */
         const val DELEGATION_NOT_HEARD_INSTRUCTION =
