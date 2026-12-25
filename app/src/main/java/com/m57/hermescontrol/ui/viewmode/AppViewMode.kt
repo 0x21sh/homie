@@ -123,7 +123,10 @@ fun AdvancedCollapsible(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (isAdvancedView()) {
-        Column(modifier = modifier.fillMaxWidth(), content = content)
+        // Everything in here is only visible because of the advanced view: rows mark themselves.
+        CompositionLocalProvider(LocalAdvancedEntries provides true) {
+            Column(modifier = modifier.fillMaxWidth(), content = content)
+        }
         return
     }
     var expanded by rememberSaveable(title) { mutableStateOf(false) }

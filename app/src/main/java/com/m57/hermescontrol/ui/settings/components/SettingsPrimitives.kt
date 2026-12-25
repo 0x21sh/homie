@@ -33,6 +33,9 @@ import com.m57.hermescontrol.ui.common.TonalCard
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.TonalSectionLabel
+import com.m57.hermescontrol.ui.viewmode.LocalAdvancedEntries
+import com.m57.hermescontrol.ui.viewmode.advancedEntryOutline
+import com.m57.hermescontrol.ui.viewmode.advancedEntryStroke
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 
 /** True inside a [SettingsGroup]: rows draw flat with hairlines instead of their own card. */
@@ -68,13 +71,22 @@ internal fun SettingsSegmentedCard(
     val inGroup = LocalInTonalGroup.current
     val shape = if (inGroup) RectangleShape else TonalDefaults.CardShape
     val color = containerColor ?: if (inGroup) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer
+    val marked = LocalAdvancedEntries.current
     val border =
-        if (inGroup) null else BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
+        when {
+            inGroup -> null
+            marked -> advancedEntryStroke()
+            else -> BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
+        }
     val body: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth()) {
             if (inGroup && index > 0) TonalDivider()
             Column(
-                modifier = Modifier.fillMaxWidth().padding(contentPadding),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .advancedEntryOutline(marked && inGroup)
+                        .padding(contentPadding),
                 content = content,
             )
         }
@@ -178,6 +190,7 @@ internal fun SettingsSegmentedSwitchItem(
         modifier =
             modifier
                 .fillMaxWidth()
+                .advancedEntryOutline(LocalAdvancedEntries.current)
                 .semantics {
                     role = Role.Switch
                     if (switchContentDescription != null) {

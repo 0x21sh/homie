@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +64,7 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.viewmode.advancedEntryStroke
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
@@ -115,6 +117,9 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     val editMode = editing && !advancedView
     val split =
         if (advancedView || editMode) HomeAppsSplit(tiles, emptyList()) else splitHomeApps(tiles, visibleIds, idOf)
+    // Apps the simple view would fold away: the advanced view marks exactly these.
+    val advancedOnly =
+        if (advancedView) splitHomeApps(tiles, visibleIds, idOf).folded.mapTo(HashSet()) { it.id } else emptySet()
     val columns = homeAppsColumns(split.visible.size)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -138,7 +143,9 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                     HomeAppEditCell(tile, shown = id in visibleIds) { HomeAppsVisibilityStore.toggle(id, available) }
                 }
             } else {
-                items(split.visible, key = { it.id.toString() }) { tile -> HomeAppTileCell(tile) }
+                items(split.visible, key = { it.id.toString() }) { tile ->
+                    HomeAppTileCell(tile, marked = tile.id in advancedOnly)
+                }
                 if (split.folded.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) { HomeTechnicalApps(split.folded, columns) }
                 }
@@ -252,13 +259,17 @@ private val HomeAppsPinned: List<Any> =
 private fun homeAppSlot(id: Any): Any = if (id is GroupListKey) GroupListKey::class else id
 
 @Composable
-private fun HomeAppTileCell(tile: HomeAppTile) {
+private fun HomeAppTileCell(
+    tile: HomeAppTile,
+    marked: Boolean = false,
+) {
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clip(HomeSheetTileShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .then(if (marked) Modifier.border(advancedEntryStroke(), HomeSheetTileShape) else Modifier)
                 .clickable(role = Role.Button, onClick = tile.onClick)
                 .heightIn(min = 88.dp)
                 .padding(8.dp)
