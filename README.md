@@ -5,7 +5,7 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md)
 
 <p align="center">
-  <img src="docs/screenshots/changelog-4.6.1/startseite.png" width="360" alt="Homie home with the default agent, Cron Inbox and the add-agent button" />
+  <img src="docs/screenshots/readme-1.0.19/home.png" width="360" alt="Homie home screen with the default agent at work, four more agents and a group chat" />
 </p>
 
 ## Features
@@ -40,19 +40,15 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 
 ## Screenshots
 
-The gallery shows Homie **4.6.1** on a Pixel. The device uses German labels. The home image is cropped above the conversation previews.
+The gallery shows Homie **1.0.19** in the dark theme.
 
-| Bot Settings | Advanced chat settings |
-| :---: | :---: |
-| <img src="docs/screenshots/changelog-4.6.1/bot-settings.png" width="240" alt="Bot Settings with Chats, Routines and Skills" /> | <img src="docs/screenshots/changelog-4.6.1/erweiterte-einstellungen.png" width="240" alt="Chat menu opened to advanced settings" /> |
+| Apps | New group | Bot quick menu | Message actions |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/readme-1.0.19/apps.png" width="200" alt="App overview with Inbox, Settings, Kanban and the expanded More Apps section" /> | <img src="docs/screenshots/readme-1.0.19/new-group.png" width="200" alt="New group sheet with three agents selected and a group name" /> | <img src="docs/screenshots/readme-1.0.19/bot-quick-menu.png" width="200" alt="Long-press menu of an agent with new session, sessions, routines, pin and hide" /> | <img src="docs/screenshots/readme-1.0.19/message-actions.png" width="200" alt="Long-press menu of a message with reactions, reply, mark as unread and copy" /> |
 
-| Chat input and text size | Compact chat activity |
-| :---: | :---: |
-| <img src="docs/screenshots/changelog-4.6.1/chat-eingabe.png" width="240" alt="Automatic dictation sending and the chat text size slider" /> | <img src="docs/screenshots/changelog-4.6.1/chat-aktivitaet.png" width="240" alt="Compact chat activity switch in the chat settings" /> |
-
-<p align="center">
-  <img src="docs/screenshots/readme-2026-12/chat-wide.png" width="720" alt="Wide Android chat layout with the navigation sidebar beside an empty conversation" />
-</p>
+| Inbox | Bot settings | Bot icons | Appearance |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/readme-1.0.19/inbox.png" width="200" alt="Inbox listing every agent with a red dot for new results" /> | <img src="docs/screenshots/readme-1.0.19/bot-settings.png" width="200" alt="Bot settings with the agent carousel, chats and configuration" /> | <img src="docs/screenshots/readme-1.0.19/bot-icons.png" width="200" alt="Icon picker with the new bot icons" /> | <img src="docs/screenshots/readme-1.0.19/appearance.png" width="200" alt="Appearance settings with Advanced features, theme, dynamic colors and font family" /> |
 
 ## Getting started
 
