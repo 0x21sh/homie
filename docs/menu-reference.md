@@ -238,6 +238,7 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Gesendete Nachrichtenblasen (`settings_chat_bubble_style`) | Gruppe „Schrift“ | Stil der Blasen deiner eigenen Nachrichten. | – |
 | Bubble-Chat (`homie_bot_bubble_chat`) | Gruppe „Schrift“, Schalter | „Antworten aller Agenten in einer eigenen Bubble anzeigen“. | – |
 | Tastatur nach dem Senden einklappen (`homie_collapse_keyboard_after_send`) | Gruppe „Schrift“, Schalter | Schließt die Tastatur nach dem Absenden, auch bei automatisch gesendeten Sprachaufnahmen. | – |
+| Layout der Startseite (`homie_home_layout`) | Gruppe „Schrift“ | „Normal“ zeigt den Standard-Bot groß in der Mitte und die anderen Bots darunter. „Minimal“ zeigt alle Bots in einer Liste ohne großes Bild, der Standard-Bot steht oben. Die Gruppen stehen in beiden Fällen unter den Bots. | Standard ist „Normal“. Gilt nur für dieses Gerät. |
 | Bot-Einstellungen (`bot_settings_title`) | Gruppe „Bot“ | Öffnet die [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen) des aktiven Bots. | Nur mit aktivem Profil. |
 | Pet (`settings_item_pet`) | Gruppe „Begleiter“ | Öffnet die Pet-Einstellungen, siehe nächste Tabelle. | – |
 | App-Symbol (`settings_launcher_icon_title`) | Eigene Karte am Ende | Wahl des Symbols auf dem Startbildschirm des Handys mit Vorschau: „Bitcoin, grau“, „Bitcoin, hell“ (Standard) oder „Reißverschluss“; „Symbol übernehmen“ und „Standard wiederherstellen“. | Bis der Launcher das neue Symbol zeigt, kann es kurz dauern. |
