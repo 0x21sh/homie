@@ -213,7 +213,8 @@ internal fun hasSharedBotWork(
 /**
  * True when any shared session for this profile is finished and unread on this phone. Only chats the
  * user can open count: hidden, archived and cron sessions never show in the bot's chat list, so an
- * unread flag on one of them would leave a dot with nothing to read behind it.
+ * unread flag on one of them would leave a dot with nothing to read behind it. Cron runs filed into the
+ * inbox have their own badge ([homeInboxUnread]).
  */
 internal fun hasSharedUnread(
     sessions: List<SessionInfo>,

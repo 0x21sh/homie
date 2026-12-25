@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Home screen: a profile with unread inbox deliveries (cron reports) shows the inbox badge; one tap on it opens
+  that profile's inbox.
+
 ### Changed
 
 - Models tab: model settings, pinned models and providers use the segmented settings layout (group headers,
