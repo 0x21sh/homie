@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -75,6 +73,9 @@ import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
+import com.m57.hermescontrol.ui.profiles.character.openCharacter
+import com.m57.hermescontrol.ui.profiles.character.openLearned
+import com.m57.hermescontrol.ui.profiles.character.rememberCharacterSummary
 import com.m57.hermescontrol.ui.profiles.components.ProfileBuilderView
 import com.m57.hermescontrol.ui.profiles.components.validateProfileName
 import kotlinx.coroutines.launch
@@ -104,7 +105,6 @@ fun ProfilesScreen(
             state.profiles.filter { it.name == profileName }
         }
 
-    var soulEditProfileName by remember { mutableStateOf<String?>(null) }
     var modelEditProfileName by remember { mutableStateOf<String?>(null) }
 
     var cloneProfileName by remember { mutableStateOf<String?>(null) }
@@ -268,13 +268,12 @@ fun ProfilesScreen(
                         isHidden = isHidden,
                         isShared = profile.name in state.sharedGatewayProfiles,
                         isAutoDescribing = state.isAutoDescribing,
+                        characterSummary = rememberCharacterSummary(dataScope, profile.name),
                         actions =
                             ProfileDetailActions(
                                 onActivate = { viewModel.selectActiveProfile(profile.name) },
-                                onEditSoul = {
-                                    soulEditProfileName = profile.name
-                                    viewModel.loadSoul(profile.name)
-                                },
+                                onOpenCharacter = { openCharacter(profile.name) },
+                                onOpenLearned = { openLearned() },
                                 onSetModel = {
                                     modelEditProfileName = profile.name
                                     viewModel.loadModelOptions()
@@ -715,10 +714,7 @@ fun ProfilesScreen(
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 OutlinedButton(
-                                                    onClick = {
-                                                        soulEditProfileName = profile.name
-                                                        viewModel.loadSoul(profile.name)
-                                                    },
+                                                    onClick = { openCharacter(profile.name) },
                                                     modifier = Modifier.padding(end = 8.dp),
                                                 ) {
                                                     Icon(
@@ -727,7 +723,7 @@ fun ProfilesScreen(
                                                         modifier = Modifier.width(16.dp),
                                                     )
                                                     Spacer(modifier = Modifier.width(4.dp))
-                                                    Text(stringResource(R.string.profiles_action_edit_soul))
+                                                    Text(stringResource(R.string.character_title))
                                                 }
 
                                                 Button(
@@ -749,78 +745,6 @@ fun ProfilesScreen(
                 }
             }
         }
-    }
-
-    if (soulEditProfileName != null) {
-        val initialText = state.selectedSoulContent ?: ""
-        val soulTextFieldState = rememberTextFieldState(initialText)
-
-        LaunchedEffect(initialText) {
-            if (soulTextFieldState.text.toString() != initialText) {
-                soulTextFieldState.edit {
-                    replace(0, length, initialText)
-                }
-            }
-        }
-
-        AlertDialog(
-            onDismissRequest = {
-                soulEditProfileName = null
-                viewModel.closeSoulDialog()
-            },
-            title = {
-                Text(
-                    text =
-                        stringResource(
-                            R.string.profiles_title_edit_soul,
-                            soulEditProfileName.orEmpty(),
-                        ),
-                )
-            },
-            text = {
-                if (state.isLoadingSoul) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(100.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                } else {
-                    OutlinedTextField(
-                        state = soulTextFieldState,
-                        modifier = Modifier.fillMaxWidth(),
-                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 10),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val profileName = soulEditProfileName
-                        if (profileName != null) {
-                            viewModel.saveSoul(profileName, soulTextFieldState.text.toString())
-                        }
-                        soulEditProfileName = null
-                    },
-                    enabled = !state.isLoadingSoul,
-                ) {
-                    Text(stringResource(R.string.action_ok))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        soulEditProfileName = null
-                        viewModel.closeSoulDialog()
-                    },
-                ) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
-        )
     }
 
     if (modelEditProfileName != null) {

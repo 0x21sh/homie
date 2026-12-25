@@ -242,7 +242,11 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
             GroupListScreen(scope = scope, onBack = onBack, botName = scope.activeProfileId)
         }
 
-        BotSettingsPage.AUTOMATION, BotSettingsPage.CAPABILITIES, BotSettingsPage.KNOWLEDGE -> {
+        BotSettingsPage.AUTOMATION,
+        BotSettingsPage.CAPABILITIES,
+        BotSettingsPage.KNOWLEDGE,
+        BotSettingsPage.LEARNED,
+        -> {
             BotSettingsSection(destination.page, onBack) {
                 NavigationController.navigateTo(destination.copy(page = it))
             }
@@ -415,6 +419,22 @@ private fun BotSettingsSection(
                             BotSettingsPage.SKILLS,
                         ),
                         BotSettingsLink(R.string.screen_toolsets, Icons.Filled.Tune, BotSettingsPage.TOOLSETS),
+                    )
+            }
+
+            BotSettingsPage.LEARNED -> {
+                R.string.profile_page_learned to
+                    listOf(
+                        BotSettingsLink(
+                            R.string.screen_skills,
+                            Icons.AutoMirrored.Filled.MenuBook,
+                            BotSettingsPage.SKILLS,
+                        ),
+                        BotSettingsLink(
+                            R.string.bot_settings_routines,
+                            Icons.Filled.Schedule,
+                            BotSettingsPage.ROUTINES,
+                        ),
                     )
             }
 

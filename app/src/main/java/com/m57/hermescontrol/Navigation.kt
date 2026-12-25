@@ -183,6 +183,11 @@ private fun appEntryProvider(
             .BotSettingsDestination(key)
     }
 
+    entry<CharacterKey> { key ->
+        com.m57.hermescontrol.ui.profiles.character
+            .CharacterDestination(key)
+    }
+
     entry<AddGatewayScreen> {
         AuthLoginScreenContent(
             onConnected = { NavigationController.resetTo(BotHomeScreen) },
