@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -75,6 +76,7 @@ import com.m57.hermescontrol.data.local.homeRowPreviewText
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.data.session.UnreadTrackingBaseline
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
@@ -638,6 +640,8 @@ private fun HomeBotListRow(
     val scope = rememberCoroutineScope()
     val haptic = rememberHapticClick()
     val openError = stringResource(R.string.bots_open_profile_failed)
+    val markReadError = stringResource(R.string.home_bot_mark_all_read_failed)
+    val appContext = LocalContext.current.applicationContext
     BotRow(
         profile = profile,
         avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
@@ -658,10 +662,18 @@ private fun HomeBotListRow(
                 title = profile.effectiveTitle,
                 isPinned = profile.name in state.pinnedProfiles,
                 isHidden = profile.isHidden || profile.name in state.hiddenProfiles,
+                hasUnread = profile.name in statuses.unread,
                 onAction = { action ->
                     when (action) {
                         HomeBotMenuAction.PIN -> viewModel.togglePinned(profile.name)
                         HomeBotMenuAction.HIDE -> viewModel.toggleHidden(profile.name)
+                        HomeBotMenuAction.MARK_ALL_READ ->
+                            markBotChatsRead(
+                                viewModel = viewModel,
+                                profile = profile.name,
+                                untrackedSince = UnreadTrackingBaseline.since(appContext),
+                                failedMessage = markReadError,
+                            )
                         else -> openBotTarget(scope, viewModel, profile, openError, action)
                     }
                 },

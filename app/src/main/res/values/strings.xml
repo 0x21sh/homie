@@ -3206,6 +3206,8 @@
     <string name="home_bot_menu_open">Bot options</string>
     <string name="home_bot_menu_new_session">New session</string>
     <string name="home_bot_menu_sessions">Sessions</string>
+    <string name="home_bot_menu_mark_all_read">Mark all as read</string>
+    <string name="home_bot_mark_all_read_failed">Not all chats could be marked as read. Try again.</string>
     <string name="home_bot_menu_routines">Routines</string>
     <string name="home_bot_menu_profile">Link to profile</string>
     <string name="home_bot_menu_pin">Pin</string>

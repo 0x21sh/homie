@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.home
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AddComment
+import androidx.compose.material.icons.filled.MarkChatRead
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -28,11 +29,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** Entries of the long-press menu on a home bot row. */
-internal enum class HomeBotMenuAction { NEW_SESSION, SESSIONS, ROUTINES, PROFILE, PIN, HIDE }
+internal enum class HomeBotMenuAction { NEW_SESSION, SESSIONS, MARK_ALL_READ, ROUTINES, PROFILE, PIN, HIDE }
 
 /**
  * Fork (homie): long-press sheet of a home bot row. Navigation entries act on the pressed bot,
- * Pin/Hide are local, on-device list preferences.
+ * Pin/Hide are local, on-device list preferences. "Mark all as read" is greyed out without [hasUnread].
  */
 @Composable
 internal fun HomeBotContextMenu(
@@ -41,6 +42,7 @@ internal fun HomeBotContextMenu(
     title: String,
     isPinned: Boolean,
     isHidden: Boolean,
+    hasUnread: Boolean,
     onAction: (HomeBotMenuAction) -> Unit,
 ) {
     if (!expanded) return
@@ -50,9 +52,11 @@ internal fun HomeBotContextMenu(
             action: HomeBotMenuAction,
             label: Int,
             icon: ImageVector,
+            enabled: Boolean = true,
         ) = SheetRow(
             label = stringResource(label),
             icon = icon,
+            enabled = enabled,
             onClick = {
                 onDismiss()
                 onAction(action)
@@ -62,6 +66,12 @@ internal fun HomeBotContextMenu(
         SheetHeader(title = title, onClose = onDismiss)
         item(HomeBotMenuAction.NEW_SESSION, R.string.home_bot_menu_new_session, Icons.Filled.AddComment)
         item(HomeBotMenuAction.SESSIONS, R.string.home_bot_menu_sessions, Icons.AutoMirrored.Filled.Chat)
+        item(
+            HomeBotMenuAction.MARK_ALL_READ,
+            R.string.home_bot_menu_mark_all_read,
+            Icons.Filled.MarkChatRead,
+            enabled = hasUnread,
+        )
         item(HomeBotMenuAction.ROUTINES, R.string.home_bot_menu_routines, Icons.Outlined.Schedule)
         item(HomeBotMenuAction.PROFILE, R.string.home_bot_menu_profile, Icons.Outlined.AccountCircle)
         TonalDivider()
@@ -100,7 +110,7 @@ internal fun openBotTarget(
                 NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.ROUTINES))
             HomeBotMenuAction.PROFILE ->
                 NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.OVERVIEW))
-            HomeBotMenuAction.PIN, HomeBotMenuAction.HIDE -> Unit
+            HomeBotMenuAction.MARK_ALL_READ, HomeBotMenuAction.PIN, HomeBotMenuAction.HIDE -> Unit
         }
     }
 }

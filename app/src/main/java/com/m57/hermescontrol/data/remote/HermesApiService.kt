@@ -300,6 +300,7 @@ interface HermesApiService : KanbanApiService {
     suspend fun setSessionRead(
         @Path("id", encoded = true) sessionId: String,
         @Body body: SessionRenameRequest,
+        @Tag scope: DataScope? = null,
     ): Response<Unit>
 
     @PATCH("api/sessions/{id}")
@@ -329,6 +330,10 @@ interface HermesApiService : KanbanApiService {
     @GET("api/sessions/{id}/mutation-snapshot")
     suspend fun getSessionMutationSnapshot(
         @Path("id", encoded = true) sessionId: String,
+        // Null = the active profile (ProfileScopeInterceptor). A session of another profile needs its
+        // owner here: under the wrong profile the backend answers revision 0 and the PATCH gets a 409.
+        @Query("profile") profile: String? = null,
+        @Tag scope: DataScope? = null,
     ): Response<SessionMutationSnapshot>
 
     @POST("api/sessions/prune")

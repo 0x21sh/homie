@@ -68,6 +68,7 @@ App stattdessen direkt im Chat.
 | --- | --- | --- | --- |
 | Neue Session (`home_bot_menu_new_session`) | Sprechblase mit Plus | Macht den Bot aktiv und öffnet einen neuen, leeren Chat. | – |
 | Sitzungen (`home_bot_menu_sessions`) | Sprechblase | Öffnet die letzten Chats des Bots (Bot-Einstellungen → Chats). | – |
+| Alle als gelesen markieren (`home_bot_menu_mark_all_read`) | Sprechblase mit Haken | Markiert alle ungelesenen Chats dieses Bots als gelesen (`HomeMarkAllRead.kt`). Zahl oder Punkt an der Zeile verschwinden. | Ausgegraut, wenn der Bot keine ungelesenen Chats hat. Klappt es nicht bei allen, kommt die Meldung „Nicht alle Chats konnten als gelesen markiert werden. Versuch es erneut.“ (`home_bot_mark_all_read_failed`), und der Rest bleibt gezählt. |
 | Routinen (`home_bot_menu_routines`) | Uhr | Öffnet die geplanten Aufgaben (Cron-Jobs) des Bots. | – |
 | Link zum Profil (`home_bot_menu_profile`) | Personen-Symbol | Öffnet die Übersicht der Bot-Einstellungen. | – |
 | Anheften / Lösen (`home_bot_menu_pin`, `home_bot_menu_unpin`) | Pinnadel | Heftet den Bot oben in der Liste an oder löst ihn wieder. | Gilt nur auf diesem Gerät. |

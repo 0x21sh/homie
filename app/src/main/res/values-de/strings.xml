@@ -2585,6 +2585,8 @@
     <string name="home_bot_menu_open">Bot-Optionen</string>
     <string name="home_bot_menu_new_session">Neue Session</string>
     <string name="home_bot_menu_sessions">Sitzungen</string>
+    <string name="home_bot_menu_mark_all_read">Alle als gelesen markieren</string>
+    <string name="home_bot_mark_all_read_failed">Nicht alle Chats konnten als gelesen markiert werden. Versuch es erneut.</string>
     <string name="home_bot_menu_routines">Routinen</string>
     <string name="home_bot_menu_profile">Link zum Profil</string>
     <string name="home_bot_menu_pin">Anheften</string>

@@ -8,6 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Home screen: the long-press menu of a bot has "Mark all as read", which clears all unread chats of that bot.
+
 ### Changed
 
 - Models tab: model settings, pinned models and providers use the segmented settings layout (group headers,
