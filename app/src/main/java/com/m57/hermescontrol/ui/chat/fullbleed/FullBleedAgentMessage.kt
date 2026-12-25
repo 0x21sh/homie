@@ -174,9 +174,12 @@ internal fun FullBleedAgentMessage(
             }
 
             if (!message.isStreaming) {
-                val localReaction = com.m57.hermescontrol.ui.chat.components.rememberLocalReaction(message.id)
+                val localReaction =
+                    com.m57.hermescontrol.ui.chat.components
+                        .rememberLocalReaction(message.id)
                 MessageReactionChips(
-                    com.m57.hermescontrol.ui.chat.components.withLocalReaction(message.reactions, localReaction),
+                    com.m57.hermescontrol.ui.chat.components
+                        .withLocalReaction(message.reactions, localReaction),
                     Modifier.padding(top = 2.dp),
                 )
             }

@@ -106,7 +106,9 @@ class SessionReadMarker(
     }
 
     // Fork (homie): sessions the user marked unread from the chat; leaving that chat must not re-read them.
-    private val keepUnread = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val keepUnread =
+        java.util.concurrent.ConcurrentHashMap
+            .newKeySet<String>()
 
     /** Marks [sessionId] unread on the server (`{"unread": true}`) and drops this phone's local read. */
     fun markUnread(sessionId: String?) {

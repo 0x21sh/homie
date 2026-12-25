@@ -267,7 +267,11 @@ internal fun ProviderSegment(
                 imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                 contentDescription =
                     stringResource(
-                        if (isExpanded) R.string.content_desc_collapse_provider else R.string.content_desc_expand_provider,
+                        if (isExpanded) {
+                            R.string.content_desc_collapse_provider
+                        } else {
+                            R.string.content_desc_expand_provider
+                        },
                         provider.name,
                     ),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -28,18 +28,19 @@ import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
+import com.m57.hermescontrol.ui.common.NeurologyIcon
+import com.m57.hermescontrol.ui.inbox.InboxMessagesContent
+import com.m57.hermescontrol.ui.inbox.InboxOverviewContent
+import com.m57.hermescontrol.ui.settings.ConnectionsPage
 import com.m57.hermescontrol.ui.achievements.AchievementsScreen as AchievementsScreenContent
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen as AnalyticsScreenContent
 import com.m57.hermescontrol.ui.billing.BillingScreen as BillingScreenContent
 import com.m57.hermescontrol.ui.capabilities.CapabilitiesScreen as CapabilitiesScreenContent
 import com.m57.hermescontrol.ui.channels.ChannelsScreen as ChannelsScreenContent
 import com.m57.hermescontrol.ui.chat.ChatScreen as ChatScreenContent
-import com.m57.hermescontrol.ui.common.NeurologyIcon
 import com.m57.hermescontrol.ui.config.ConfigScreen as ConfigScreenContent
 import com.m57.hermescontrol.ui.cron.CronJobsScreen as CronJobsScreenContent
 import com.m57.hermescontrol.ui.files.FilesScreen as FilesScreenContent
-import com.m57.hermescontrol.ui.inbox.InboxMessagesContent
-import com.m57.hermescontrol.ui.inbox.InboxOverviewContent
 import com.m57.hermescontrol.ui.inbox.InboxScreen as InboxScreenContent
 import com.m57.hermescontrol.ui.kanban.KanbanScreen as KanbanScreenContent
 import com.m57.hermescontrol.ui.keys.KeysScreen as KeysScreenContent
@@ -52,7 +53,6 @@ import com.m57.hermescontrol.ui.profiles.ProfilesScreen as ProfilesScreenContent
 import com.m57.hermescontrol.ui.projects.ProjectsScreen as ProjectsScreenContent
 import com.m57.hermescontrol.ui.providers.ProvidersScreen as ProvidersScreenContent
 import com.m57.hermescontrol.ui.sessions.SessionsScreen as HistoryScreenContent
-import com.m57.hermescontrol.ui.settings.ConnectionsPage
 import com.m57.hermescontrol.ui.settings.SettingsScreen as SettingsScreenContent
 import com.m57.hermescontrol.ui.system.SystemScreen as SystemScreenContent
 import com.m57.hermescontrol.ui.webhooks.WebhooksScreen as WebhooksScreenContent

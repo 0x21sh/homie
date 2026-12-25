@@ -283,8 +283,12 @@ private fun GradientDragBar(
         drawRoundRect(
             brush = brush,
             topLeft = Offset(0f, top),
-            size = androidx.compose.ui.geometry.Size(size.width, barHeight),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(barHeight / 2f),
+            size =
+                androidx.compose.ui.geometry
+                    .Size(size.width, barHeight),
+            cornerRadius =
+                androidx.compose.ui.geometry
+                    .CornerRadius(barHeight / 2f),
         )
         val x = fraction.coerceIn(0f, 1f) * size.width
         val center = Offset(x.coerceIn(size.height / 2f, size.width - size.height / 2f), size.height / 2f)

@@ -87,7 +87,10 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val allTiles = rememberHomeAppTiles(onDismiss)
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-    val profileLocked = ProfileLock.state.collectAsStateWithLifecycle().value.locked
+    val profileLocked =
+        ProfileLock.state
+            .collectAsStateWithLifecycle()
+            .value.locked
     // Same target as the profile name in the chat header: Bot Settings of the active profile.
     // Always shown, hidden only while the profile lock is on.
     val profileTile =
@@ -107,7 +110,9 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     val tiles = homeAppsOrder(allTiles + listOfNotNull(profileTile), HomeAppsPinned) { it.id }
     // Fork (homie): the advanced view shows every app flat. The simple view shows the apps chosen
     // with the pencil and folds the rest into the collapsed group below them.
-    val advancedView = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
+    val advancedView =
+        com.m57.hermescontrol.ui.viewmode
+            .isAdvancedView()
     val resources = LocalContext.current.resources
     val idOf: (HomeAppTile) -> String = { resources.getResourceEntryName(it.label) }
     val visibleIds by HomeAppsVisibilityStore.visible.collectAsStateWithLifecycle()
@@ -219,6 +224,7 @@ private fun HomeAppEditCell(
 @Composable
 private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
     val lockState by ProfileLock.state.collectAsStateWithLifecycle()
+
     fun tile(
         key: NavKey,
         label: Int,

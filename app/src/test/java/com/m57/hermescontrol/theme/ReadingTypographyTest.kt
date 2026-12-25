@@ -44,9 +44,21 @@ class ReadingTypographyTest {
         val styles =
             with(ui) {
                 listOf(
-                    displayLarge, displayMedium, displaySmall, headlineLarge, headlineMedium, headlineSmall,
-                    titleLarge, titleMedium, titleSmall, bodyLarge, bodyMedium, bodySmall,
-                    labelLarge, labelMedium, labelSmall,
+                    displayLarge,
+                    displayMedium,
+                    displaySmall,
+                    headlineLarge,
+                    headlineMedium,
+                    headlineSmall,
+                    titleLarge,
+                    titleMedium,
+                    titleSmall,
+                    bodyLarge,
+                    bodyMedium,
+                    bodySmall,
+                    labelLarge,
+                    labelMedium,
+                    labelSmall,
                 )
             }
         styles.forEach { assertTrue((it.fontWeight ?: FontWeight.Normal) >= FontWeight.Normal) }

@@ -120,7 +120,9 @@ internal fun BotProfileOverview(
 
         // Fork (homie): the simple view moves toolsets, webhooks and notifications
         // into one collapsed „Erweiterte Bot-Einstellungen“ card at the end.
-        val advanced = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
+        val advanced =
+            com.m57.hermescontrol.ui.viewmode
+                .isAdvancedView()
         // Fork (homie): server profile, skills and usage always sit in „Bot konfigurieren“, in both views.
         val profileRow = row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE)
         val technicalRows =
@@ -142,7 +144,10 @@ internal fun BotProfileOverview(
                     )
                 },
             ).map<@Composable () -> Unit, @Composable () -> Unit> { entry ->
-                { com.m57.hermescontrol.ui.viewmode.AdvancedEntry(content = entry) }
+                {
+                    com.m57.hermescontrol.ui.viewmode
+                        .AdvancedEntry(content = entry)
+                }
             }
 
         GroupedSection(stringResource(R.string.grouped_configure_bot)) {

@@ -218,26 +218,26 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
                     title = stringResource(R.string.view_mode_network_trust),
                     testTag = "settings_network_collapsible",
                 ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        SettingsCategoryCard(
-                            items =
-                                listOf(
-                                    SettingsRow(
-                                        icon = Icons.Filled.VerifiedUser,
-                                        label = stringResource(R.string.tls_mtls_title),
-                                        summary = stringResource(R.string.settings_security_certs_summary),
-                                        onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            SettingsCategoryCard(
+                                items =
+                                    listOf(
+                                        SettingsRow(
+                                            icon = Icons.Filled.VerifiedUser,
+                                            label = stringResource(R.string.tls_mtls_title),
+                                            summary = stringResource(R.string.settings_security_certs_summary),
+                                            onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
+                                        ),
                                     ),
-                                ),
-                        )
-                        ServerTrustSection()
+                            )
+                            ServerTrustSection()
+                        }
                     }
-                }
                 }
             }
         }
@@ -259,7 +259,8 @@ internal fun SettingsAppearancePage(
     ) {
         SettingsPageColumn {
             // Fork (homie): global „Ansicht“ (simple/advanced) heads the look & feel page.
-            com.m57.hermescontrol.ui.settings.components.ViewModeSection()
+            com.m57.hermescontrol.ui.settings.components
+                .ViewModeSection()
             AppearanceSection(
                 themePreference = state.themePreference,
                 onThemeChange = viewModel::onThemeChange,

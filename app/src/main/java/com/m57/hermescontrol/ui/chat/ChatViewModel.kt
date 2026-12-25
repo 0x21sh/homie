@@ -7852,12 +7852,16 @@ class ChatViewModel(
     fun refreshSettings() {
         // Fork (homie): the simple view hides stats/provider and folds tool steps; stored prefs stay.
         val details =
-            com.m57.hermescontrol.ui.viewmode.ChatDetailPrefs(
-                messageStats = AuthManager.isMessageStatsEnabled(),
-                showModelProvider = AuthManager.isModelProviderShown(),
-                groupConsecutiveTools = AuthManager.isGroupConsecutiveTools(),
-                compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
-            ).effective(com.m57.hermescontrol.data.local.AppViewModeStore.isAdvanced())
+            com.m57.hermescontrol.ui.viewmode
+                .ChatDetailPrefs(
+                    messageStats = AuthManager.isMessageStatsEnabled(),
+                    showModelProvider = AuthManager.isModelProviderShown(),
+                    groupConsecutiveTools = AuthManager.isGroupConsecutiveTools(),
+                    compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
+                ).effective(
+                    com.m57.hermescontrol.data.local.AppViewModeStore
+                        .isAdvanced(),
+                )
         _uiState.update { state ->
             state.copy(
                 typingEffectEnabled = AuthManager.isTypingEffectEnabled(),

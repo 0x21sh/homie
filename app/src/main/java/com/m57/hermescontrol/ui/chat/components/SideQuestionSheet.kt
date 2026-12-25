@@ -62,6 +62,7 @@ fun SideQuestionSheet(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
     val context = LocalContext.current
+    val copiedMessage = stringResource(R.string.homie_side_question_copied)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -201,7 +202,12 @@ fun SideQuestionSheet(
                                                 Context.CLIPBOARD_SERVICE,
                                             ) as? ClipboardManager
                                         clipboard?.setPrimaryClip(ClipData.newPlainText("Side Question Answer", answer))
-                                        Toast.makeText(context, context.getString(R.string.homie_side_question_copied), Toast.LENGTH_SHORT).show()
+                                        Toast
+                                            .makeText(
+                                                context,
+                                                copiedMessage,
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
                                     },
                                     modifier = Modifier.size(24.dp),
                                 ) {

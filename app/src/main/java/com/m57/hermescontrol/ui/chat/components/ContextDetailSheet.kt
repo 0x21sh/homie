@@ -171,8 +171,15 @@ fun ContextDetailSheet(
                     )
                     ContextRow(label = stringResource(R.string.context_cache_read), value = breakdown.cacheReadTokens)
                     ContextRow(label = stringResource(R.string.context_cache_write), value = breakdown.cacheWriteTokens)
-                    ContextRow(label = stringResource(R.string.homie_context_reasoning), value = breakdown.reasoningTokens)
-                    ContextRow(label = stringResource(R.string.homie_context_messages), value = breakdown.messageCount.toLong(), isCount = true)
+                    ContextRow(
+                        label = stringResource(R.string.homie_context_reasoning),
+                        value = breakdown.reasoningTokens,
+                    )
+                    ContextRow(
+                        label = stringResource(R.string.homie_context_messages),
+                        value = breakdown.messageCount.toLong(),
+                        isCount = true,
+                    )
 
                     Text(
                         text = stringResource(R.string.context_tokens_note),

@@ -38,6 +38,7 @@ private val NordErrorBright = Color(0xFFDE858F)
 private val NordErrorInk = Color(0xFFA53547)
 private val Nord13 = Color(0xFFEBCB8B) // Aurora yellow — warning
 private val Nord14 = Color(0xFFA3BE8C) // Aurora green — success
+
 // Light-mode status marks: Aurora green/yellow and Frost blue fall below 3:1 on Snow Storm.
 private val NordLightSuccess = Color(0xFF5B7A45)
 private val NordLightWarning = Color(0xFF8A6A1F)

@@ -45,33 +45,37 @@ enum class AppFont(
     }
 }
 
-val ManropeFontFamily = FontFamily(
-    Font(R.font.manrope_400, FontWeight.Normal),
-    Font(R.font.manrope_500, FontWeight.Medium),
-    Font(R.font.manrope_600, FontWeight.SemiBold),
-    Font(R.font.manrope_700, FontWeight.Bold),
-)
+val ManropeFontFamily =
+    FontFamily(
+        Font(R.font.manrope_400, FontWeight.Normal),
+        Font(R.font.manrope_500, FontWeight.Medium),
+        Font(R.font.manrope_600, FontWeight.SemiBold),
+        Font(R.font.manrope_700, FontWeight.Bold),
+    )
 
-val NunitoFontFamily = FontFamily(
-    Font(R.font.nunito_400, FontWeight.Normal),
-    Font(R.font.nunito_500, FontWeight.Medium),
-    Font(R.font.nunito_600, FontWeight.SemiBold),
-    Font(R.font.nunito_700, FontWeight.Bold),
-)
+val NunitoFontFamily =
+    FontFamily(
+        Font(R.font.nunito_400, FontWeight.Normal),
+        Font(R.font.nunito_500, FontWeight.Medium),
+        Font(R.font.nunito_600, FontWeight.SemiBold),
+        Font(R.font.nunito_700, FontWeight.Bold),
+    )
 
-val InterFontFamily = FontFamily(
-    Font(R.font.inter_400, FontWeight.Normal),
-    Font(R.font.inter_500, FontWeight.Medium),
-    Font(R.font.inter_600, FontWeight.SemiBold),
-    Font(R.font.inter_700, FontWeight.Bold),
-)
+val InterFontFamily =
+    FontFamily(
+        Font(R.font.inter_400, FontWeight.Normal),
+        Font(R.font.inter_500, FontWeight.Medium),
+        Font(R.font.inter_600, FontWeight.SemiBold),
+        Font(R.font.inter_700, FontWeight.Bold),
+    )
 
-val LiterataFontFamily = FontFamily(
-    Font(R.font.literata_400, FontWeight.Normal),
-    Font(R.font.literata_500, FontWeight.Medium),
-    Font(R.font.literata_600, FontWeight.SemiBold),
-    Font(R.font.literata_700, FontWeight.Bold),
-)
+val LiterataFontFamily =
+    FontFamily(
+        Font(R.font.literata_400, FontWeight.Normal),
+        Font(R.font.literata_500, FontWeight.Medium),
+        Font(R.font.literata_600, FontWeight.SemiBold),
+        Font(R.font.literata_700, FontWeight.Bold),
+    )
 
 /** Referencable family names: "standard", "monospace", "sans-serif", "Manrope", "Nunito", "Inter", "Literata". */
 val AppFontFamilies: Map<String, FontFamily> by lazy { AppFont.entries.associate { it.id to it.family } }

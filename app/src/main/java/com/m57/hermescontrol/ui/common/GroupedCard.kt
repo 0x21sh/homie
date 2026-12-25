@@ -52,7 +52,7 @@ object GroupedCardDefaults {
     val IconSlot = 22.dp
     val IconGap = 16.dp
     val GroupSpacing = TonalDefaults.GroupSpacing
-    const val DisabledAlpha = 0.38f
+    const val DISABLED_ALPHA = 0.38f
 }
 
 /** A group label above a [GroupedCard] (e.g. „Allgemein"). */
@@ -117,7 +117,7 @@ private fun GroupedRowLayout(
     Row(
         modifier =
             modifier
-                .alpha(if (enabled) 1f else GroupedCardDefaults.DisabledAlpha)
+                .alpha(if (enabled) 1f else GroupedCardDefaults.DISABLED_ALPHA)
                 .fillMaxWidth()
                 .heightIn(min = GroupedCardDefaults.RowMinHeight)
                 .padding(horizontal = GroupedCardDefaults.HorizontalPadding, vertical = 12.dp),

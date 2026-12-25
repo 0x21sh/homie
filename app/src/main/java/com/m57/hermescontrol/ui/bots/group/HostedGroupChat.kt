@@ -222,7 +222,7 @@ internal fun HostedGroupChatContent(
                     EmptyState(title = stringResource(R.string.hosted_rooms_empty), modifier = area)
                 }
 
-                state.snapshot == null || events.isEmpty() && state.cursor < (state.snapshot.room.latestSeq ?: 0) -> {
+                state.snapshot == null || (events.isEmpty() && state.cursor < (state.snapshot.room.latestSeq ?: 0)) -> {
                     SkeletonListState(modifier = area)
                 }
 

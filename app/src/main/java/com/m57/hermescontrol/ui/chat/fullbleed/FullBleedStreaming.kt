@@ -25,9 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import kotlinx.coroutines.delay
-import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 /**
  * Wraps a streaming [FullBleedAgentMessage] with a word-by-word typing reveal
