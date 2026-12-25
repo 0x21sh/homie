@@ -71,6 +71,8 @@ internal data class BotSettingsKey(
 
 @Serializable data class HostedRoomsKey(
     val roomId: String? = null,
+    /** Fork (homie): show [roomId] as a plain group chat instead of the room view. */
+    val asChat: Boolean = false,
 ) : NavKey
 
 @Serializable data class GroupChatKey(

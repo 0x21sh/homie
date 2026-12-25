@@ -1,5 +1,7 @@
 package com.m57.hermescontrol.ui.home
 
+import com.m57.hermescontrol.GroupChatKey
+import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.data.model.BotRosterMeta
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.HostedRoom
@@ -40,6 +42,13 @@ class HomeGroupsTest {
 
         assertEquals(listOf("room_new", "group_Tea", "room_old"), state.homeGroups().map { it.key })
         assertEquals(2, state.homeGroups()[1].memberCount)
+    }
+
+    @Test
+    fun `every group opens as a chat, a hosted room by id because names can repeat`() {
+        assertEquals(HostedRoomsKey(roomId = "r1", asChat = true), HomeGroup("Tea", 2, 0.0, "r1").chatKey())
+        assertEquals(GroupChatKey("Tea"), HomeGroup("Tea", 2, 0.0).chatKey())
+        assertEquals(null, HomeGroup("Tea", 0, 0.0).chatKey())
     }
 
     @Test

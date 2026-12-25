@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation3.runtime.NavKey
 import com.m57.hermescontrol.GroupChatKey
 import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.NavigationController
@@ -64,6 +65,14 @@ internal data class HomeGroup(
 ) {
     val key: String get() = if (roomId != null) "room_$roomId" else "group_$name"
 }
+
+/** Both kinds of group open as a chat; a hosted room keeps its own log, so it is addressed by id, not by name. */
+internal fun HomeGroup.chatKey(): NavKey? =
+    when {
+        roomId != null -> HostedRoomsKey(roomId = roomId, asChat = true)
+        memberCount > 0 -> GroupChatKey(name)
+        else -> null
+    }
 
 /** Profile groups and hosted rooms as one list, latest activity (epoch seconds) first. */
 internal fun BotsUiState.homeGroups(): List<HomeGroup> {
@@ -264,10 +273,5 @@ private fun HomeGroupContextMenu(
 }
 
 private fun openHomeGroup(group: HomeGroup) {
-    if (ProfileLock.isLocked) return
-    if (group.roomId != null) {
-        NavigationController.navigateTo(HostedRoomsKey(roomId = group.roomId))
-    } else if (group.memberCount > 0) {
-        NavigationController.navigateTo(GroupChatKey(group.name))
-    }
+    if (!ProfileLock.isLocked) group.chatKey()?.let(NavigationController::navigateTo)
 }
