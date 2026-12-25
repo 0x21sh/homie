@@ -25,6 +25,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Spacing follows the 4 dp grid; title and headline line heights match Material 3.
 - Accessibility: status colours and outlines meet WCAG contrast in every preset, checked by a unit test.
 
+### Fixed
+
+- GPT-Live calls no longer lose a spoken request: a delegation waits until your words have settled, and a
+  request the voice only promised out loud is recovered instead of never reaching Hermes. An empty
+  delegation now says it was not understood instead of being dropped silently.
+- A "thanks" or a status question during a GPT-Live call no longer starts a new task or cuts the answer off,
+  and requests are still recovered after the first task of a call has finished.
+- German voice commands are recognised for stopping the call, status questions and "Ja, mach ich" style promises.
+
 ## [1.0.2] – 2026-12-14
 
 - Choose a profile photo when creating a bot.

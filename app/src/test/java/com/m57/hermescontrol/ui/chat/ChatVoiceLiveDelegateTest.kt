@@ -564,6 +564,124 @@ class ChatVoiceLiveDelegateTest {
             assertEquals(listOf("Save this note"), persisted)
         }
 
+    @Test
+    fun `a delegation without any words asks the voice to say so instead of dropping it`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val submitted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { prompt, _, _ ->
+                        submitted += prompt
+                        VoiceLiveSubmitResult(accepted = true)
+                    },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                delegationId = "del-empty",
+                context = emptyList(),
+                options = null,
+            )
+            advanceUntilIdle()
+
+            // Nothing is submitted, but the model is told to admit it and the user sees why.
+            assertTrue(submitted.isEmpty())
+            assertEquals(1, transport.instructions.size)
+            assertTrue(transport.instructions.single().contains("did not reach the agent"))
+            assertEquals("Voice request did not reach Hermes — say it once more.", delegate.uiState.value.errorMessage)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+
+            delegate.dismissError()
+            assertNull(delegate.uiState.value.errorMessage)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            delegate.endCall()
+        }
+
+    @Test
+    fun `a reaction or status question while a task runs never becomes a turn but a correction does`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val submitted = mutableListOf<String>()
+            val delegate = startedGptCall(this, transport, submitted)
+            val first = LiveTranscriptFragment(LiveSpeaker.USER, "Compare Paris and Lisbon", 0L, 100L)
+            transport.handlers!!.onDelegation("del-1", listOf(first), null)
+            advanceUntilIdle()
+            val dropped = transport.droppedQueuedCount
+
+            for ((index, words) in listOf("Danke!", "Wie weit bist du?").withIndex()) {
+                val said = LiveTranscriptFragment(LiveSpeaker.USER, words, 200L + index, 300L + index)
+                transport.handlers!!.onDelegation("del-1", listOf(first, said), asideOf(words))
+            }
+            advanceUntilIdle()
+            assertEquals(listOf("Compare Paris and Lisbon"), submitted)
+            assertEquals(dropped, transport.droppedQueuedCount)
+
+            val change = LiveTranscriptFragment(LiveSpeaker.USER, "Actually swap Paris for Rome", 400L, 500L)
+            transport.handlers!!.onDelegation("del-1", listOf(first, change), asideOf(change.text))
+            advanceUntilIdle()
+            assertEquals(listOf("Compare Paris and Lisbon", "Actually swap Paris for Rome"), submitted)
+            delegate.endCall()
+        }
+
+    @Test
+    fun `a late hand-off for recovered words joins the running turn and carries its result`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val submitted = mutableListOf<String>()
+            val delegate = startedGptCall(this, transport, submitted)
+            val said = LiveTranscriptFragment(LiveSpeaker.USER, "Check the tea prices", 0L, 100L)
+            transport.handlers!!.onDelegation("recovered_1", listOf(said), null)
+            transport.handlers!!.onDelegation("del-late", listOf(said), null)
+            advanceUntilIdle()
+
+            assertEquals(listOf("Check the tea prices"), submitted)
+            assertTrue(transport.instructions.isEmpty())
+            assertNull(delegate.uiState.value.errorMessage)
+
+            delegate.onWsEvent(WsEvent.MessageComplete("Sencha costs twelve euros.", "s1"))
+            assertTrue(transport.spokenLines.isNotEmpty())
+            assertTrue(transport.spokenLines.all { it.first == "del-late" })
+            assertEquals(listOf("del-late"), transport.finished)
+
+            // Only that one hand-off joins: the next empty one was really not heard.
+            transport.handlers!!.onDelegation("del-lost", listOf(said), null)
+            assertEquals(1, transport.instructions.size)
+            delegate.endCall()
+        }
+
+    private fun asideOf(request: String) =
+        VoiceLiveDelegationOptions(request = request, action = VoiceLiveDelegationAction.ASIDE)
+
+    private suspend fun startedGptCall(
+        testScope: TestScope,
+        transport: FakeVoiceLiveTransport,
+        submitted: MutableList<String>,
+    ): ChatVoiceLiveDelegate {
+        val delegate =
+            buildDelegate(
+                testScope = testScope,
+                fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                transport = transport,
+                submitPrompt = { prompt, _, _ ->
+                    submitted += prompt
+                    VoiceLiveSubmitResult(accepted = true)
+                },
+            )
+        delegate.refreshStatus(scopeA)
+        testScope.advanceUntilIdle()
+        delegate.startCall()
+        testScope.advanceUntilIdle()
+        return delegate
+    }
+
     private fun geminiAvailableStatus(): VoiceLiveStatusResponse =
         VoiceLiveStatusResponse(
             ok = true,
@@ -617,6 +735,8 @@ class ChatVoiceLiveDelegateTest {
         var startedHistory: List<VoiceLiveHistoryMessage>? = null
         val thoughtNotes = mutableListOf<Pair<String?, String>>()
         val spokenLines = mutableListOf<Pair<String?, String>>()
+        val instructions = mutableListOf<String>()
+        val finished = mutableListOf<String>()
         var droppedQueuedCount = 0
         var closed = false
         override var connected: Boolean = false
@@ -653,7 +773,13 @@ class ChatVoiceLiveDelegateTest {
             remainingItems: Int,
         ) {}
 
-        override fun instruct(content: String) {}
+        override fun instruct(content: String) {
+            instructions += content
+        }
+
+        override fun delegationFinished(delegationId: String) {
+            finished += delegationId
+        }
 
         override fun setMuted(muted: Boolean) {}
 

@@ -19,6 +19,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -186,6 +187,129 @@ class GptLiveWebRtcTransportTest {
             assertEquals("connection_lost", handlers.closed.first().first)
         }
 
+    @Test
+    fun `delegation opened before the user's words settle is held and then carries the request`() =
+        runBlocking {
+            val scheduler = ManualHoldScheduler()
+            val peer = FakeWebRtcPeerBridge(offerSdp = "v=0\r\n", completeIceImmediately = true)
+            val handlers = RecordingHandlers()
+            val transport =
+                GptLiveWebRtcTransport(
+                    scope = openingScope,
+                    createSession = { _, _ ->
+                        NetworkResult.Success(
+                            VoiceLiveSessionResponse(
+                                ok = true,
+                                engine = "gpt-live",
+                                session = VoiceLiveWebRtcSession(id = "sess-race"),
+                                transport = VoiceLiveTransportDescription(type = "answer", sdp = "v=0\r\n"),
+                                releaseId = "rel-race-1",
+                            ),
+                        )
+                    },
+                    releaseSession = { _, _, _ ->
+                        NetworkResult.Success(
+                            VoiceLiveReleaseResponse(ok = true, outcome = VoiceLiveReleaseOutcome.CONFIRMED),
+                        )
+                    },
+                    peerFactory = { peer },
+                    handlers = handlers,
+                    coroutineScope = scope,
+                    iceGatherTimeoutMs = 50L,
+                    closeTimeoutMs = 50L,
+                    holdScheduler = scheduler,
+                    log = {},
+                )
+
+            transport.start(emptyList())
+            peer.openDataChannel()
+            peer.emitServerEvent("""{"type":"session.started","session":{"id":"sess-race"}}""")
+
+            // GPT-Live opens the hand-off on the pause, before the rest of the words are transcribed.
+            peer.emitServerEvent(
+                """{"type":"session.input_transcript.delta","delta":"Check the tea prices","start_ms":10,"end_ms":90}""",
+            )
+            peer.emitServerEvent("""{"type":"session.delegation.created","delegation":{"id":"del-race"}}""")
+            assertTrue(handlers.delegations.isEmpty())
+            assertFalse(transport.userWordsSettled())
+
+            peer.emitServerEvent(
+                """{"type":"session.input_transcript.delta","delta":" and save them to a file","start_ms":120,"end_ms":400}""",
+            )
+            scheduler.advanceBy(VoiceLiveDelegationHold.DELEGATION_SETTLE_MS)
+
+            waitUntil { handlers.delegations.size == 1 }
+            val delegation = handlers.delegations.first()
+            assertEquals("del-race", delegation.id)
+            assertEquals(
+                "Check the tea prices and save them to a file",
+                LiveVoicePromptBuilder.delegationPrompt(delegation.context).prompt,
+            )
+            assertTrue(transport.userWordsSettled())
+            transport.close()
+            waitUntil { handlers.closed.isNotEmpty() }
+        }
+
+    @Test
+    fun `a promise after a finished task is recovered instead of going to the finished task`() =
+        runBlocking {
+            val scheduler = ManualHoldScheduler()
+            val peer = FakeWebRtcPeerBridge(offerSdp = "v=0\r\n", completeIceImmediately = true)
+            val handlers = RecordingHandlers()
+            val transport =
+                GptLiveWebRtcTransport(
+                    scope = openingScope,
+                    createSession = { _, _ ->
+                        NetworkResult.Success(
+                            VoiceLiveSessionResponse(
+                                ok = true,
+                                engine = "gpt-live",
+                                session = VoiceLiveWebRtcSession(id = "sess-race"),
+                                transport = VoiceLiveTransportDescription(type = "answer", sdp = "v=0\r\n"),
+                                releaseId = "rel-race-1",
+                            ),
+                        )
+                    },
+                    releaseSession = { _, _, _ ->
+                        NetworkResult.Success(
+                            VoiceLiveReleaseResponse(ok = true, outcome = VoiceLiveReleaseOutcome.CONFIRMED),
+                        )
+                    },
+                    peerFactory = { peer },
+                    handlers = handlers,
+                    coroutineScope = scope,
+                    iceGatherTimeoutMs = 50L,
+                    closeTimeoutMs = 50L,
+                    holdScheduler = scheduler,
+                    log = {},
+                )
+
+            transport.start(emptyList())
+            peer.openDataChannel()
+            peer.emitServerEvent("""{"type":"session.started","session":{"id":"sess-race"}}""")
+
+            peer.emitServerEvent("""{"type":"session.delegation.created","delegation":{"id":"del-1"}}""")
+            assertEquals("del-1", transport.activeDelegationId)
+            transport.delegationFinished("some-other")
+            assertEquals("del-1", transport.activeDelegationId)
+            transport.delegationFinished("del-1")
+            waitUntil { handlers.delegations.size == 1 }
+
+            peer.emitServerEvent(
+                """{"type":"session.input_transcript.delta","delta":"Now check the coffee prices","start_ms":10,"end_ms":90}""",
+            )
+            scheduler.advanceBy(VoiceLiveDelegationHold.ASIDE_SETTLE_MS)
+            peer.emitServerEvent(
+                """{"type":"session.output_transcript.delta","delta":"Sure, I'll check that.","start_ms":100,"end_ms":200}""",
+            )
+            scheduler.advanceBy(VoiceLiveDelegationHold.PROMISE_RECOVERY_MS)
+
+            waitUntil { handlers.delegations.size == 2 }
+            assertEquals("recovered_1", handlers.delegations.last().id)
+            transport.close()
+            waitUntil { handlers.closed.isNotEmpty() }
+        }
+
     private fun waitUntil(
         timeoutMs: Long = 3_000L,
         predicate: () -> Boolean,
@@ -259,6 +383,46 @@ class GptLiveWebRtcTransportTest {
         fun emitDisconnected() {
             isDataChannelOpen = false
             listener?.onPeerDisconnected()
+        }
+    }
+
+    /** Virtual clock the transport's hold schedules against, so the race test needs no sleeping. */
+    private class ManualHoldScheduler : HoldScheduler {
+        private var current = 1_000_000L
+        private var sequence = 0L
+        private val queue = mutableListOf<Task>()
+
+        private class Task(
+            val at: Long,
+            val order: Long,
+            var cancelled: Boolean = false,
+            val block: () -> Unit,
+        )
+
+        override fun now(): Long = current
+
+        override fun after(
+            delayMs: Long,
+            block: () -> Unit,
+        ): HoldTimer {
+            val task = Task(at = current + delayMs, order = sequence++, block = block)
+            queue += task
+            return HoldTimer { task.cancelled = true }
+        }
+
+        fun advanceBy(deltaMs: Long) {
+            val target = current + deltaMs
+            while (true) {
+                val next =
+                    queue
+                        .filter { !it.cancelled && it.at <= target }
+                        .minWithOrNull(compareBy({ it.at }, { it.order })) ?: break
+                queue.remove(next)
+                current = maxOf(current, next.at)
+                next.block()
+            }
+            current = target
+            queue.removeAll { it.cancelled }
         }
     }
 

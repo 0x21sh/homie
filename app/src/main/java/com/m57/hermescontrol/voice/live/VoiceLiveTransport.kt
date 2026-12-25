@@ -146,6 +146,9 @@ interface VoiceLiveTransport {
     /** The request was replaced: drop whatever of its reply is still waiting to be said. */
     fun dropQueuedSpeech() {}
 
+    /** Hermes is done with [delegationId]: words after it are no longer a correction to that task. */
+    fun delegationFinished(delegationId: String) {}
+
     /** The recent transcript window, newest last. */
     fun contextWindow(): List<LiveTranscriptFragment>
 
