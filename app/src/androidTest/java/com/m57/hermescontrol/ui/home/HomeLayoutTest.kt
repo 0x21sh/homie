@@ -10,10 +10,12 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.test.core.app.ApplicationProvider
@@ -128,6 +130,17 @@ class HomeLayoutTest {
 
         row("Zero").performTouchInput { longClick() }
         rule.onNodeWithTag("home_bot_menu").assertIsDisplayed()
+    }
+
+    @Test
+    fun minimal_keepsTheListClearOfTheTopButtons() {
+        HomeLayoutStore.setLayout(HomeLayout.MINIMAL)
+        showHome()
+        val button =
+            rule.onNodeWithContentDescription(context.getString(R.string.bots_action_create)).getUnclippedBoundsInRoot()
+        val list = rule.onNodeWithTag("home_bot_list").getUnclippedBoundsInRoot()
+        val gap = list.top - button.bottom
+        assertTrue("gap $gap", gap >= 20.dp && gap <= 28.dp)
     }
 
     @Test
