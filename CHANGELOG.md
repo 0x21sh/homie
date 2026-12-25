@@ -21,6 +21,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Bots: the accent colour of a new bot is now `#263B50` unless another one is picked; bots without a stored colour use
+  it too. The new-bot sheet also offers the free colour choice with hex code.
 - Chat text size: new installs start at 1.1× instead of 1.2×; existing installs keep their size. Pinch-to-zoom now
   steps through 0.85×, 1.0×, 1.1×, 1.2×, 1.3× and 1.5×.
 - New installs start with bubble chat on and the context row above the composer off. Existing installs keep their

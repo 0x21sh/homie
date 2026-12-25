@@ -507,6 +507,44 @@ class BotsViewModelTest {
         }
 
     @Test
+    fun accentColourIsStoredOnCreateAndReplacedByAnEdit() =
+        runTest(testDispatcher) {
+            var roster = listOf(ProfileInfo("default", is_default = true))
+            mockIconGateway { roster }
+            coEvery { api.getProfiles() } answers { Response.success(ProfilesResponse(profiles = roster)) }
+            coEvery { api.createProfile(any(), owner) } answers {
+                roster = roster + ProfileInfo("new-bot")
+                Response.success(Unit)
+            }
+            coEvery {
+                HermesWsClient.callOnSocket(RpcMethods.PROFILES_CONFIGURE, any(), owner, 1, any(), true)
+            } answers {
+                val params = secondArg<ProfilesConfigureParams>()
+                roster = roster.map { if (it.name == params.name) it.copy(ui_meta = params.uiMeta) else it }
+                applied(true)
+            }
+
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false)
+            vm.loadBots()
+            advanceUntilIdle()
+
+            fun storedColour() =
+                vm.uiState.value.profiles
+                    .first { it.name == "new-bot" }
+                    .botMeta()
+                    ?.avatar
+                    ?.color
+
+            vm.createBot("New-Bot", "", "", DEFAULT_BOT_ACCENT, null, null) {}
+            advanceUntilIdle()
+            assertEquals("#263B50", storedColour())
+
+            vm.updateBotMeta(name = "new-bot", title = "", description = "", color = "#3366CC") {}
+            advanceUntilIdle()
+            assertEquals("#3366CC", storedColour())
+        }
+
+    @Test
     fun twoScreensCannotAssignTheSameFreeIcon() =
         runTest(testDispatcher) {
             val one = fakeBot("one", BotIcon.PAPER_FOLD)

@@ -4,13 +4,8 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -36,12 +31,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,7 +44,6 @@ import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
 import com.m57.hermescontrol.launchExternalActivityWithLease
-import com.m57.hermescontrol.theme.parseHexColor
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedCardDefaults
@@ -64,20 +55,6 @@ import com.m57.hermescontrol.ui.pet.create.ReferenceImageEncoder
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
-
-private val PALETTE_COLORS =
-    listOf(
-        "#4F46E5", // Indigo
-        "#2563EB", // Blue
-        "#0D9488", // Teal
-        "#16A34A", // Green
-        "#D97706", // Amber
-        "#EA580C", // Orange
-        "#DC2626", // Red
-        "#DB2777", // Pink
-        "#9333EA", // Purple
-        "#4B5563", // Gray
-    )
 
 /**
  * New-bot sheet (home „+“ and bot list). Fork (homie): same grouped-card sheet as
@@ -105,7 +82,7 @@ fun CreateBotDialog(
     var name by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var selectedColor by remember { mutableStateOf(PALETTE_COLORS[0]) }
+    var selectedColor by remember { mutableStateOf(DEFAULT_BOT_ACCENT) }
     var selectedImageUrl by remember { mutableStateOf<String?>(null) }
     var showPetPicker by remember { mutableStateOf(false) }
     var isUploadingImage by remember { mutableStateOf(false) }
@@ -372,35 +349,7 @@ fun CreateBotDialog(
                             listOf(
                                 {
                                     GroupedPickerBlock(stringResource(R.string.bots_create_avatar_color)) {
-                                        val swatch: @Composable (String) -> Unit = { hex ->
-                                            Box(
-                                                modifier =
-                                                    Modifier
-                                                        .size(32.dp)
-                                                        .clip(CircleShape)
-                                                        .background(parseHexColor(hex, Color.Unspecified))
-                                                        .clickable(role = Role.RadioButton) { selectedColor = hex }
-                                                        .then(
-                                                            if (selectedColor == hex) {
-                                                                Modifier.border(
-                                                                    2.dp,
-                                                                    MaterialTheme.colorScheme.onSurface,
-                                                                    CircleShape,
-                                                                )
-                                                            } else {
-                                                                Modifier
-                                                            },
-                                                        ),
-                                            )
-                                        }
-                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                PALETTE_COLORS.take(5).forEach { swatch(it) }
-                                            }
-                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                PALETTE_COLORS.drop(5).forEach { swatch(it) }
-                                            }
-                                        }
+                                        BotAccentPicker(selected = selectedColor, onSelect = { selectedColor = it })
                                     }
                                 },
                             ),

@@ -66,8 +66,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
@@ -126,8 +124,8 @@ import com.m57.hermescontrol.theme.LocalChatFontScale
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.chatFontScaleForIndex
 import com.m57.hermescontrol.theme.chatFontScaleIndex
-import com.m57.hermescontrol.theme.parseHexColor
 import com.m57.hermescontrol.ui.bots.BotsViewModel
+import com.m57.hermescontrol.ui.bots.botAccentColor
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactPreviewDialog
@@ -932,8 +930,7 @@ fun ChatScreen(
         )
     HomeBotTheme(
         canvas = HomeChatCanvas,
-        userBubbleColor =
-            parseHexColor(headerBot?.displayAvatarMeta?.color, Color.Unspecified).takeIf { it.isSpecified },
+        userBubbleColor = headerBot?.let { botAccentColor(it.displayAvatarMeta?.color) },
     ) {
         HermesScaffold(
             showConnectionBanner = false,
