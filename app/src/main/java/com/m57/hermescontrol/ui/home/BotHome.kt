@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -74,6 +75,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.HostedRoomsKey
+import com.m57.hermescontrol.InboxOverviewScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
@@ -98,7 +100,6 @@ import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
-import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import com.m57.hermescontrol.ui.common.DisableDrawerGestures
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -111,6 +112,7 @@ import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.TonalCard
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
+import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
@@ -175,6 +177,11 @@ fun BotHome(
     val inboxUnread =
         remember(profilesOnHome, dataScope, homeInbox, activeInbox, lockState) {
             if (lockState.locked) emptyMap() else homeInboxUnread(profilesOnHome, dataScope, homeInbox, activeInbox)
+        }
+    // Every profile counts here, also hidden ones without a row of their own on home.
+    val anyInboxUnread =
+        remember(state.profiles, dataScope, homeInbox, activeInbox) {
+            homeInboxUnread(state.profiles, dataScope, homeInbox, activeInbox).isNotEmpty()
         }
     val workingBots = botStatuses.working
     val ringAngle = rememberHomeBotRingAngle(avatarMotion, workingBots.isNotEmpty())
@@ -321,7 +328,15 @@ fun BotHome(
                                     }
                                 },
                             )
+                            Spacer(Modifier.width(8.dp))
                         }
+                        HomeInboxButton(
+                            hasUnread = anyInboxUnread,
+                            onClick = {
+                                haptic()
+                                NavigationController.navigateTo(InboxOverviewScreen)
+                            },
+                        )
                     }
                     Spacer(Modifier.weight(1f))
                     if (!lockState.locked) {

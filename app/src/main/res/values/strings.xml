@@ -1575,6 +1575,9 @@
     <string name="cron_tab_jobs">Jobs</string>
     <string name="cron_tab_inbox">Inbox</string>
     <string name="cron_inbox_title">Inbox</string>
+    <string name="inbox_messages_empty_title">No messages</string>
+    <string name="inbox_messages_empty_desc">Reports and results for this profile will show up here.</string>
+    <string name="inbox_message_menu">Message options</string>
     <string name="cron_inbox_attention_title">Needs your reply</string>
     <string name="cron_inbox_deliveries_title">Routine results</string>
     <string name="cron_inbox_attention_approval">%1$s is waiting for approval</string>
@@ -1589,8 +1592,8 @@
         <item quantity="one">%d unread message</item>
         <item quantity="other">%d unread messages</item>
     </plurals>
-    <string name="cron_inbox_disconnected">Connect to the gateway to load the Cron inbox.</string>
-    <string name="cron_inbox_unavailable">This gateway does not support the Cron inbox.</string>
+    <string name="cron_inbox_disconnected">Connect to the gateway to load the inbox.</string>
+    <string name="cron_inbox_unavailable">This gateway does not support the inbox.</string>
     <string name="cron_inbox_empty_title">No inbox results yet</string>
     <string name="cron_inbox_empty_desc">Scheduled jobs that deliver to Inbox will show their run results here.</string>
     <string name="cron_inbox_action_mark_read">Mark read</string>

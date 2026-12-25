@@ -29,6 +29,8 @@ internal fun usesShellPalette(key: Any): Boolean =
         PetGalleryScreen,
         PetCreateScreen,
         CronInboxScreen,
+        InboxOverviewScreen,
+        InboxMessagesScreen,
         -> true
 
         is GroupListKey, is HostedRoomsKey, is GroupChatKey -> true

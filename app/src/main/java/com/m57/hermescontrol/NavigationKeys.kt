@@ -19,7 +19,14 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object CronJobsScreen : NavKey
 
+/** Fork (homie): the inbox messages of the active profile, opened straight from a badge on home. */
 @Serializable data object CronInboxScreen : NavKey
+
+/** Fork (homie): the inbox of all profiles, behind the top-left button on home. */
+@Serializable data object InboxOverviewScreen : NavKey
+
+/** Fork (homie): same page as [CronInboxScreen], but below [InboxOverviewScreen], where back returns to. */
+@Serializable data object InboxMessagesScreen : NavKey
 
 @Serializable data object GatewayScreen : NavKey
 

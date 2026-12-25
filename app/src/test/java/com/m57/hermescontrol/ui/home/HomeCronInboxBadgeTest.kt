@@ -5,6 +5,7 @@ import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.CronInboxBadgeState
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxState
+import com.m57.hermescontrol.ui.inbox.inboxProfileOrder
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -54,5 +55,16 @@ class HomeCronInboxBadgeTest {
         val foreign = owner.copy(connectionProfileId = "other")
         assertEquals(emptyMap<String, Int>(), homeInboxUnread(roster, foreign, state, CronInboxBadgeState()))
         assertEquals(emptyMap<String, Int>(), homeInboxUnread(roster, null, state, CronInboxBadgeState()))
+    }
+
+    @Test
+    fun overviewListsTheDefaultProfileFirstAndTheRestByTitle() {
+        val profiles =
+            listOf(
+                ProfileInfo("cody", display_name = "Zoe"),
+                ProfileInfo("alfred"),
+                ProfileInfo("default", is_default = true),
+            )
+        assertEquals(listOf("default", "alfred", "cody"), inboxProfileOrder(profiles).map { it.name })
     }
 }
