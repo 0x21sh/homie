@@ -134,7 +134,6 @@
     <string name="bots_create_desc_placeholder">Was macht dieser Agent?</string>
     <string name="bots_model_label">Modell</string>
     <string name="bots_model_default">Server-Standard</string>
-    <string name="bots_create_avatar_shape">Avatar-Form</string>
     <string name="bots_create_avatar_color">Akzentfarbe</string>
     <string name="bots_bubble_color_hex">Hexcode</string>
     <string name="bots_bubble_color_hue">Farbton</string>
@@ -2528,7 +2527,7 @@
     <string name="bots_icon_change">Icon ändern</string>
     <string name="bots_icon_automatic">Erstes freies Icon</string>
     <string name="bots_icon_occupied">Belegt von %1$s</string>
-    <string name="bots_icon_exhausted">Alle 18 Icons sind belegt. Bots ohne eigenes Icon zeigen ihren Server-Avatar.</string>
+    <string name="bots_icon_exhausted">Alle 28 Icons sind belegt. Bots ohne eigenes Icon zeigen ihren Server-Avatar.</string>
     <string name="bots_icon_taken">Dieses Icon ist inzwischen belegt. Wähle ein freies Icon.</string>
     <string name="bots_icon_roster_unavailable">Die Icon-Liste ist nicht verfügbar. Stelle die Verbindung wieder her oder aktualisiere die Liste.</string>
     <string name="bots_icon_refresh_failed">Einige Bot-Icons konnten nicht zugewiesen werden. Tippe hier, um es erneut zu versuchen.</string>

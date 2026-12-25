@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -79,7 +77,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
-private val AVAILABLE_SHAPES = listOf("circle", "square", "rounded", "hexagon")
 private val PALETTE_COLORS =
     listOf(
         "#4F46E5", // Indigo
@@ -102,7 +99,6 @@ fun EditBotBottomSheet(
     onSave: (
         title: String,
         description: String,
-        shape: String,
         color: String,
         imageUrl: String?,
         removeAvatar: Boolean,
@@ -119,7 +115,6 @@ fun EditBotBottomSheet(
     val meta = bot.botMeta()
     var title by remember { mutableStateOf(meta?.title ?: bot.effectiveTitle) }
     var description by remember { mutableStateOf(meta?.description ?: bot.effectiveDescription) }
-    var selectedShape by remember { mutableStateOf(meta?.avatar?.shape ?: "circle") }
     var selectedColor by remember { mutableStateOf(meta?.avatar?.color ?: PALETTE_COLORS[0]) }
     var showCustomColor by remember { mutableStateOf(selectedColor.uppercase() !in PALETTE_COLORS) }
     var selectedImageUrl by remember { mutableStateOf<String?>(null) }
@@ -245,7 +240,6 @@ fun EditBotBottomSheet(
                     name = bot.name,
                     avatar =
                         BotAvatarMeta(
-                            shape = selectedShape,
                             color = selectedColor,
                             image_url = previewImageUrl,
                         ),
@@ -361,30 +355,13 @@ fun EditBotBottomSheet(
                 )
             }
 
-            // Erscheinungsbild: shape + accent colour.
+            // Erscheinungsbild: accent colour (avatars are always round).
             Column(Modifier.fillMaxWidth()) {
                 GroupedCardLabel(stringResource(R.string.grouped_appearance))
                 GroupedCard(
                     insetDividers = false,
                     rows =
                         listOf(
-                            {
-                                GroupedPickerBlock(stringResource(R.string.bots_create_avatar_shape)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        AVAILABLE_SHAPES.forEach { shape ->
-                                            FilterChip(
-                                                selected = selectedShape == shape,
-                                                onClick = { selectedShape = shape },
-                                                label = { Text(shape.replaceFirstChar { it.uppercase() }) },
-                                                shape = CircleShape,
-                                            )
-                                        }
-                                    }
-                                }
-                            },
                             {
                                 GroupedPickerBlock(stringResource(R.string.bots_create_avatar_color)) {
                                     val swatch: @Composable (String) -> Unit = { hex ->
@@ -449,7 +426,6 @@ fun EditBotBottomSheet(
                     onSave(
                         title.trim(),
                         description.trim(),
-                        selectedShape,
                         selectedColor,
                         selectedImageUrl,
                         selectedImageUrl == null && hideServerAvatar,

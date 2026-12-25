@@ -150,7 +150,6 @@
     <string name="bots_create_desc_placeholder">What does this agent do?</string>
     <string name="bots_model_label">Model</string>
     <string name="bots_model_default">Server default</string>
-    <string name="bots_create_avatar_shape">Avatar Shape</string>
     <string name="bots_create_avatar_color">Accent Color</string>
     <string name="bots_bubble_color_hex">Hex code</string>
     <string name="bots_bubble_color_hue">Hue</string>
@@ -2981,7 +2980,7 @@
     <string name="bots_icon_change">Change icon</string>
     <string name="bots_icon_automatic">First available icon</string>
     <string name="bots_icon_occupied">Used by %1$s</string>
-    <string name="bots_icon_exhausted">All 18 icons are in use. Bots without one use their server avatar.</string>
+    <string name="bots_icon_exhausted">All 28 icons are in use. Bots without one use their server avatar.</string>
     <string name="bots_icon_taken">Another bot now uses this icon. Choose a free icon.</string>
     <string name="bots_icon_roster_unavailable">The bot icon list is unavailable. Reconnect or refresh to try again.</string>
     <string name="bots_icon_refresh_failed">Some bot icons could not be assigned. Tap to retry.</string>
@@ -3008,6 +3007,16 @@
     <string name="bots_icon_matte_amber_diamond">Matte amber diamond</string>
     <string name="bots_icon_matte_violet_cube">Matte violet cube</string>
     <string name="bots_icon_matte_teal_wave">Matte teal wave</string>
+    <string name="bots_icon_pip" translatable="false">Pip</string>
+    <string name="bots_icon_neko" translatable="false">Neko</string>
+    <string name="bots_icon_spark" translatable="false">Spark</string>
+    <string name="bots_icon_pulse" translatable="false">Pulse</string>
+    <string name="bots_icon_kuma" translatable="false">Kuma</string>
+    <string name="bots_icon_kiki" translatable="false">Kiki</string>
+    <string name="bots_icon_momo" translatable="false">Momo</string>
+    <string name="bots_icon_tobi" translatable="false">Tobi</string>
+    <string name="bots_icon_fynn" translatable="false">Fynn</string>
+    <string name="bots_icon_lumi" translatable="false">Lumi</string>
     <string name="bots_icon_conflict">Another bot has the same icon claim. Choose a free icon to resolve the conflict.</string>
     <string name="bots_default_logo_description">Hermes default hoodie character</string>
     <string name="agent_switcher_label">Switch agent</string>

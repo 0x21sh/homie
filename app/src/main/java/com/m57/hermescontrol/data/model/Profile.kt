@@ -157,11 +157,16 @@ data class BotRosterMeta(
 
 @Serializable
 data class BotAvatarMeta(
+    /** Wire field only: Homie draws every avatar round and always writes [SHAPE_CIRCLE]. */
     val shape: String? = null,
     val color: String? = null,
     val icon: String? = null,
     val image_url: String? = null,
-)
+) {
+    companion object {
+        const val SHAPE_CIRCLE = "circle"
+    }
+}
 
 @Serializable
 data class GroupChatSyncSnapshot(

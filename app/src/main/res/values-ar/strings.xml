@@ -97,7 +97,6 @@
 <string name="bots_create_title_placeholder">مثال: وكيل الاستكشاف</string>
 <string name="bots_create_desc_label">الوصف</string>
 <string name="bots_create_desc_placeholder">ما هي مهام هذا الوكيل؟</string>
-<string name="bots_create_avatar_shape">شكل الصورة الرمزية</string>
 <string name="bots_create_avatar_color">لون التمييز</string>
 <string name="bots_create_button">إنشاء</string>
 <string name="bots_action_create_group">إنشاء مجموعة دردشة</string>
@@ -2628,7 +2627,7 @@
     <string name="bots_icon_change">تغيير الأيقونة</string>
     <string name="bots_icon_automatic">أول أيقونة متاحة</string>
     <string name="bots_icon_occupied">مستخدمة من %1$s</string>
-    <string name="bots_icon_exhausted">جميع الأيقونات الـ 18 قيد الاستخدام. الروبوتات بدون أيقونة تستخدم صورة الخادم الرمزية.</string>
+    <string name="bots_icon_exhausted">جميع الأيقونات الـ 28 قيد الاستخدام. الروبوتات بدون أيقونة تستخدم صورة الخادم الرمزية.</string>
     <string name="bots_icon_taken">روبوت آخر يستخدم هذه الأيقونة الآن. اختر أيقونة غير مستخدمة.</string>
     <string name="bots_icon_roster_unavailable">قائمة أيقونات الروبوتات غير متاحة. أعد الاتصال أو حدّث ثم حاول مرة أخرى.</string>
     <string name="bots_icon_refresh_failed">تعذّر تعيين بعض أيقونات الروبوتات. انقر لإعادة المحاولة.</string>

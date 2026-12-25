@@ -106,7 +106,6 @@
     <string name="bots_create_title_placeholder">Pvz., paieškos agentas</string>
     <string name="bots_create_desc_label">Aprašymas</string>
     <string name="bots_create_desc_placeholder">Ką šis agentas daro?</string>
-    <string name="bots_create_avatar_shape">Profilio piktogramos forma</string>
     <string name="bots_create_avatar_color">Akcento spalva</string>
     <string name="bots_create_button">Sukurti</string>
     <string name="bots_action_create_group">Sukurti grupės pokalbį</string>
@@ -2402,7 +2401,7 @@
     <string name="bots_icon_change">Keisti piktogramą</string>
     <string name="bots_icon_automatic">Pirma laisva piktograma</string>
     <string name="bots_icon_occupied">Naudoja %1$s</string>
-    <string name="bots_icon_exhausted">Visos 18 piktogramų naudojamos. Robotai be piktogramos naudoja savo serverio avatarą.</string>
+    <string name="bots_icon_exhausted">Visos 28 piktogramų naudojamos. Robotai be piktogramos naudoja savo serverio avatarą.</string>
     <string name="bots_icon_taken">Kitas robotas dabar naudoja šią piktogramą. Pasirinkite laisvą piktogramą.</string>
     <string name="bots_icon_roster_unavailable">Robotų piktogramų sąrašas nepasiekiamas. Prisijunkite iš naujo arba atnaujinkite ir bandykite dar kartą.</string>
     <string name="bots_icon_refresh_failed">Kai kurių robotų piktogramų nepavyko priskirti. Palieskite, kad bandytumėte dar kartą.</string>

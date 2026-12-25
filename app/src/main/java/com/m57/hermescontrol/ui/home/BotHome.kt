@@ -169,8 +169,8 @@ fun BotHome(
                 viewModel.dismissCreateBot()
                 showCreate = false
             },
-            onCreate = { name, title, description, shape, color, imageUrl, icon ->
-                viewModel.createBot(name, title, description, shape, color, imageUrl, icon) {
+            onCreate = { name, title, description, color, imageUrl, icon ->
+                viewModel.createBot(name, title, description, color, imageUrl, icon) {
                     showCreate = false
                 }
             },
@@ -339,7 +339,9 @@ fun BotHome(
                             ).joinToString(", ").takeIf { it.isNotEmpty() }
                         // Pack artwork is wider than a photo; ring, contour and badge follow what is visible.
                         val centerUsesPack =
-                            centerImageUrl == null && centerIcon != null && center.name in state.avatarResolved
+                            centerImageUrl == null &&
+                                centerIcon?.onLightDisc == false &&
+                                center.name in state.avatarResolved
                         val heroDiameter =
                             if (centerUsesPack) homePackArtworkDiameter(HomeHeroPackIconSize) else HomeHeroSize
                         HomeHero(

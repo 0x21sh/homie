@@ -102,7 +102,6 @@
     <string name="bots_create_title_placeholder">es. Agente Scout</string>
     <string name="bots_create_desc_label">Descrizione</string>
     <string name="bots_create_desc_placeholder">Cosa fa questo agente?</string>
-    <string name="bots_create_avatar_shape">Forma avatar</string>
     <string name="bots_create_avatar_color">Colore risalto</string>
     <string name="bots_create_button">Crea</string>
     <string name="bots_action_create_group">Crea chat di gruppo</string>
@@ -2358,7 +2357,7 @@
     <string name="bots_icon_change">Cambia icona</string>
     <string name="bots_icon_automatic">Prima icona disponibile</string>
     <string name="bots_icon_occupied">Usata da %1$s</string>
-    <string name="bots_icon_exhausted">Tutte le 18 icone sono in uso. I bot senza icona usano l’avatar del loro server.</string>
+    <string name="bots_icon_exhausted">Tutte le 28 icone sono in uso. I bot senza icona usano l’avatar del loro server.</string>
     <string name="bots_icon_taken">Un altro bot usa ora questa icona. Scegli un’icona libera.</string>
     <string name="bots_icon_roster_unavailable">L’elenco delle icone dei bot non è disponibile. Riconnettiti o aggiorna per riprovare.</string>
     <string name="bots_icon_refresh_failed">Alcune icone dei bot non sono state assegnate. Tocca per riprovare.</string>

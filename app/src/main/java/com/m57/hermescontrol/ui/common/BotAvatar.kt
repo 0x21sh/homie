@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Build
@@ -30,20 +28,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -60,9 +52,9 @@ import com.m57.hermescontrol.ui.pet.create.decodeDataUriBitmap
 /**
  * Reusable Material3 avatar component for Bot Mode agents.
  *
- * Renders geometric shapes (circle, square, rounded, hexagon), custom hex colors,
- * Material symbol icons, external image URLs via Coil, or initials fallback, with
- * an optional active presence dot.
+ * Renders Material symbol icons, external image URLs via Coil, or initials fallback, with
+ * an optional active presence dot. Fork (homie): always round; a stored [BotAvatarMeta.shape]
+ * from older versions or other clients is ignored.
  */
 @Composable
 fun BotAvatar(
@@ -89,8 +81,8 @@ fun BotAvatar(
     val imageUrl = avatar?.image_url?.takeIf { it.isNotBlank() }
     var imageFailed by remember(imageUrl) { mutableStateOf(false) }
     val showImage = imageUrl != null && !imageFailed
-    val displaySize = if (mobileIcon != null && !showImage) packIconSize else size
-    val shape = remember(avatar?.shape, displaySize) { resolveAvatarShape(avatar?.shape, displaySize) }
+    // Icons on their own disc have no transparent margin to make up for, so they size like photos.
+    val displaySize = if (mobileIcon != null && !mobileIcon.onLightDisc && !showImage) packIconSize else size
 
     Box(
         modifier =
@@ -102,7 +94,7 @@ fun BotAvatar(
         if (mobileIcon != null && !showImage) {
             MobileBotIcon(
                 icon = mobileIcon,
-                modifier = Modifier.clip(shape),
+                modifier = Modifier.clip(CircleShape),
                 size = displaySize,
                 contentDescription = mobileIconDescription,
                 eyeClosure = eyeClosure,
@@ -112,7 +104,7 @@ fun BotAvatar(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .clip(shape)
+                        .clip(CircleShape)
                         .background(bgColor),
                 contentAlignment = Alignment.Center,
             ) {
@@ -183,45 +175,6 @@ fun BotAvatar(
         }
     }
 }
-
-object HexagonShape : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline {
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        val r = minOf(size.width, size.height) / 2f
-        val path =
-            Path().apply {
-                for (i in 0 until 6) {
-                    val angle = Math.toRadians(60.0 * i - 90.0)
-                    val x = cx + r * Math.cos(angle).toFloat()
-                    val y = cy + r * Math.sin(angle).toFloat()
-                    if (i == 0) moveTo(x, y) else lineTo(x, y)
-                }
-                close()
-            }
-        return Outline.Generic(path)
-    }
-}
-
-/**
- * Maps shape name to Compose [Shape].
- */
-fun resolveAvatarShape(
-    shapeKey: String?,
-    size: Dp,
-): Shape =
-    when (shapeKey?.lowercase()?.trim()) {
-        "square", "box", "boxy" -> RoundedCornerShape(size * 0.15f)
-        "rounded", "nub", "organic" -> RoundedCornerShape(size * 0.32f)
-        "hexagon" -> HexagonShape
-        "cut", "diamond", "cloud", "sun" -> CutCornerShape(size * 0.25f)
-        "circle", "round" -> CircleShape
-        else -> CircleShape
-    }
 
 /**
  * Maps known icon keys to Material [ImageVector] icons.

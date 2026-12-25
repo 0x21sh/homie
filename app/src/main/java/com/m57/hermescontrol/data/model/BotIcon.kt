@@ -6,6 +6,8 @@ import kotlinx.serialization.json.contentOrNull
 
 enum class BotIcon(
     val id: String,
+    /** Fork (homie): dark figure that needs its own light disc and fills the avatar circle like a photo. */
+    val onLightDisc: Boolean = false,
 ) {
     PAPER_FOLD("paper-fold"),
     ORANGE_SPIRAL("orange-spiral"),
@@ -25,6 +27,18 @@ enum class BotIcon(
     MATTE_AMBER_DIAMOND("matte-amber-diamond"),
     MATTE_VIOLET_CUBE("matte-violet-cube"),
     MATTE_TEAL_WAVE("matte-teal-wave"),
+
+    // Fork (homie): v5 characters. Ids are stored on the server; append only, automatic picks follow this order.
+    PIP("pip", onLightDisc = true),
+    NEKO("neko", onLightDisc = true),
+    SPARK("spark", onLightDisc = true),
+    PULSE("pulse", onLightDisc = true),
+    KUMA("kuma", onLightDisc = true),
+    KIKI("kiki", onLightDisc = true),
+    MOMO("momo", onLightDisc = true),
+    TOBI("tobi", onLightDisc = true),
+    FYNN("fynn", onLightDisc = true),
+    LUMI("lumi", onLightDisc = true),
 }
 
 internal const val BOT_ICON_META_KEY = "hermes-mobile"

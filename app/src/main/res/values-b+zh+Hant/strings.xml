@@ -103,7 +103,6 @@
     <string name="bots_create_title_placeholder">例如偵察兵</string>
     <string name="bots_create_desc_label">說明</string>
     <string name="bots_create_desc_placeholder">這個代理是做什麼的？</string>
-    <string name="bots_create_avatar_shape">頭像形狀</string>
     <string name="bots_create_avatar_color">強調色</string>
     <string name="bots_create_button">創建</string>
     <string name="bots_action_create_group">建立群組聊天</string>
@@ -2327,7 +2326,7 @@
     <string name="bots_icon_change">變更圖示</string>
     <string name="bots_icon_automatic">第一個可用圖示</string>
     <string name="bots_icon_occupied">已由 %1$s 使用</string>
-    <string name="bots_icon_exhausted">18 個圖示都已被使用。沒有圖示的機器人使用其伺服器頭像。</string>
+    <string name="bots_icon_exhausted">28 個圖示都已被使用。沒有圖示的機器人使用其伺服器頭像。</string>
     <string name="bots_icon_taken">另一個機器人現在使用此圖示。請選擇未使用的圖示。</string>
     <string name="bots_icon_roster_unavailable">機器人圖示清單無法使用。請重新連線或重新整理後再試。</string>
     <string name="bots_icon_refresh_failed">部分機器人圖示無法指派。輕點重試。</string>

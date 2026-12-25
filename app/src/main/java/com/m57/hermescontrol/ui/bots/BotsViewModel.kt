@@ -934,7 +934,6 @@ class BotsViewModel(
         name: String,
         title: String,
         description: String,
-        shape: String,
         color: String,
         imageUrl: String?,
         selection: BotIcon?,
@@ -1014,7 +1013,7 @@ class BotsViewModel(
                                     description = description.ifBlank { null },
                                     avatar =
                                         BotAvatarMeta(
-                                            shape = shape,
+                                            shape = BotAvatarMeta.SHAPE_CIRCLE,
                                             color = color,
                                             image_url = cleanImage?.takeUnless { it.startsWith("data:") },
                                         ),
@@ -1134,7 +1133,6 @@ class BotsViewModel(
         name: String,
         title: String,
         description: String,
-        shape: String,
         color: String,
         imageUrl: String? = null,
         removeAvatar: Boolean = false,
@@ -1167,7 +1165,7 @@ class BotsViewModel(
                         description = description.ifBlank { null },
                         avatar =
                             BotAvatarMeta(
-                                shape = shape,
+                                shape = BotAvatarMeta.SHAPE_CIRCLE,
                                 color = color,
                                 image_url = effectiveImage,
                             ),
