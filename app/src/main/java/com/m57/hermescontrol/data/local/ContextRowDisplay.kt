@@ -8,15 +8,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Fork (homie): device-wide "show context row" switch (on by default).
+ * Fork (homie): device-wide "show context row" switch (off by default).
  *
  * While on, the chat shows the context-window meter row above the composer. Stored per device,
- * not per profile, so it survives app restarts and profile switches.
+ * not per profile, so it survives app restarts and profile switches. The default itself is never
+ * stored: a saved value always comes from the user or from an older build.
  */
 object ContextRowDisplay {
     private const val FILE_NAME = "homie_context_row_display"
     internal const val KEY = "context_row_visible"
-    internal const val DEFAULT = true
+    internal const val DEFAULT = false
 
     // Earlier builds stored the inverted switch "suppress_tool_output" in another file.
     private const val LEGACY_FILE_NAME = "homie_tool_output_display"
@@ -32,9 +33,10 @@ object ContextRowDisplay {
         prefs = p
         if (!p.contains(KEY)) {
             val legacy = context.getSharedPreferences(LEGACY_FILE_NAME, Context.MODE_PRIVATE)
-            val legacySuppressed = if (legacy.contains(LEGACY_KEY)) legacy.getBoolean(LEGACY_KEY, false) else null
-            p.edit().putBoolean(KEY, migratedContextRowVisible(legacySuppressed)).apply()
-            legacy.edit().clear().apply()
+            if (legacy.contains(LEGACY_KEY)) {
+                p.edit().putBoolean(KEY, !legacy.getBoolean(LEGACY_KEY, false)).apply()
+                legacy.edit().clear().apply()
+            }
         }
         _visible.value = p.getBoolean(KEY, DEFAULT)
     }
@@ -50,6 +52,3 @@ object ContextRowDisplay {
         _visible.value = DEFAULT
     }
 }
-
-/** Maps the legacy inverted "suppress_tool_output" value (null = never set) onto the new switch. */
-internal fun migratedContextRowVisible(legacySuppressed: Boolean?): Boolean = legacySuppressed != true

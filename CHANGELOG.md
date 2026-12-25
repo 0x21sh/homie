@@ -18,6 +18,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- New installs start with bubble chat on and the context row above the composer off. Existing installs keep their
+  current setting.
 - App icon: the choices are now three pictures of the hooded character (Bitcoin grey, Bitcoin light, Zipper).
   Default, Glacier, Dusk and Ember are gone; whoever used one of them gets Bitcoin light.
 - Group chats: the title pill in the header has even space around the group name and member count.
