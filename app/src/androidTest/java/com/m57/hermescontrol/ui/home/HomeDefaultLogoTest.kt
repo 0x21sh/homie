@@ -1,6 +1,8 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.navigation3.runtime.NavBackStack
@@ -32,6 +34,8 @@ import io.mockk.unmockkObject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonObject
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -135,6 +139,23 @@ class HomeDefaultLogoTest {
     fun nothingPicked_everyBotShowsTheHoodie() {
         showHome(listOf(def, cody))
         logos().assertCountEquals(2)
+    }
+
+    @Test
+    fun theHoodieHasTheOrangeZipperAndNoBitcoinSign() {
+        showHome(listOf(def))
+        val pixels = logos()[0].captureToImage().toPixelMap()
+
+        fun orange(columns: ClosedFloatingPointRange<Float>): Int =
+            (0 until pixels.height).sumOf { y ->
+                (0 until pixels.width).count { x ->
+                    val c = pixels[x, y]
+                    x.toFloat() / pixels.width in columns && c.red > 0.6f && c.red - c.blue > 0.35f
+                }
+            }
+        // The zipper runs down the middle; the bitcoin sign of the former logo sat to the right of it.
+        assertTrue("no orange zipper", orange(0.44f..0.53f) > 20)
+        assertEquals("orange next to the zipper", 0, orange(0.55f..0.75f))
     }
 
     @Test

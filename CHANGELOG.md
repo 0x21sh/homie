@@ -32,7 +32,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Push relay: the app no longer suggests a relay address. The field starts empty with an example; existing
   pairings keep their relay.
 - App icon: the choices are now three pictures of the hooded character (Bitcoin grey, Bitcoin light, Zipper).
-  Default, Glacier, Dusk and Ember are gone; whoever used one of them gets Bitcoin light.
+  The hoodie with the orange zipper is the default, also for bots without a photo or a picked icon. An icon
+  picked in the settings stays. Glacier, Dusk and Ember are gone; whoever used one of them gets the zipper.
 - Group chats: the title pill in the header has even space around the group name and member count.
 - Home screen: the profile picker at the top left is gone; the inbox button takes its place. Unread inbox messages show
   only as its dot and as the dots in the profile list behind it: the inbox numbers in the side menu, on the inbox tabs,

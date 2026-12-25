@@ -36,12 +36,12 @@ class LauncherIconPickerTest {
         }
         val apply = compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_apply))
         apply.assertIsNotEnabled()
-        compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_zipper)).performClick()
+        compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_bitcoin_light)).performClick()
         compose.runOnIdle { assertEquals(emptyList<LauncherIcon>(), applied) }
         apply.assertIsEnabled().performClick()
         compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_error)).assertExists()
         compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_reset)).assertDoesNotExist()
-        compose.runOnIdle { assertEquals(listOf(LauncherIcon.Zipper), applied) }
+        compose.runOnIdle { assertEquals(listOf(LauncherIcon.BitcoinLight), applied) }
     }
 
     @Test

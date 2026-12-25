@@ -131,7 +131,7 @@ internal fun HoodieBotLogo(
     contentDescription: String?,
 ) {
     Image(
-        painter = painterResource(R.drawable.hoodie_bot_logo),
+        painter = painterResource(R.drawable.hoodie_zipper_bot_logo),
         contentDescription = contentDescription,
         modifier =
             modifier
