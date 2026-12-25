@@ -18,6 +18,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Chat text size: new installs start at 1.1× instead of 1.2×; existing installs keep their size. Pinch-to-zoom now
+  steps through 0.85×, 1.0×, 1.1×, 1.2×, 1.3× and 1.5×.
 - App icon: the choices are now three pictures of the hooded character (Bitcoin grey, Bitcoin light, Zipper).
   Default, Glacier, Dusk and Ember are gone; whoever used one of them gets Bitcoin light.
 - Group chats: the title pill in the header has even space around the group name and member count.

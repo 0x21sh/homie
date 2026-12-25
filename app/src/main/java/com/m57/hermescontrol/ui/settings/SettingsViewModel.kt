@@ -30,6 +30,7 @@ import com.m57.hermescontrol.data.ws.contract.ProviderAuthRefreshParams
 import com.m57.hermescontrol.data.ws.contract.ProviderAuthStatusParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.theme.AppFont
+import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.coroutines.CoroutineDispatcher
@@ -62,7 +63,7 @@ data class SettingsUiState(
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,
     val typingEffectDelayMs: Int = 30,
-    val chatFontScale: Float = 1.0f,
+    val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     val chatPinchZoomEnabled: Boolean = false,
     val hapticFeedbackEnabled: Boolean = true,
     val messageStatsEnabled: Boolean = false,

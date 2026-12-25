@@ -30,6 +30,7 @@ import com.m57.hermescontrol.data.model.VaultItem
 import com.m57.hermescontrol.data.model.VaultSource
 import com.m57.hermescontrol.data.update.AppUpdateState
 import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
@@ -364,7 +365,7 @@ private fun SettingsChatSubPagePreview() {
                     onPromptSuggestionsEnabledChange = {},
                     typingEffectDelayMs = 30,
                     onTypingEffectDelayMsChange = {},
-                    chatFontScale = 1.0f,
+                    chatFontScale = DEFAULT_CHAT_FONT_SCALE,
                     onChatFontScaleChange = {},
                     chatPinchZoomEnabled = true,
                     onChatPinchZoomEnabledChange = {},

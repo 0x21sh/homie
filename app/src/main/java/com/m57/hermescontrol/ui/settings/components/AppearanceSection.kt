@@ -43,6 +43,7 @@ import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.theme.ThemeRegistry
@@ -208,7 +209,7 @@ internal fun ChatSection(
     onTypingEffectEnabledChange: (Boolean) -> Unit,
     typingEffectDelayMs: Int,
     onTypingEffectDelayMsChange: (Int) -> Unit,
-    chatFontScale: Float = 1.0f,
+    chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     onChatFontScaleChange: (Float) -> Unit = {},
     chatPinchZoomEnabled: Boolean = false,
     onChatPinchZoomEnabledChange: (Boolean) -> Unit = {},

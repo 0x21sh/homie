@@ -32,7 +32,7 @@ data class CustomThemeOptions(
 
 val LocalThemePreference = compositionLocalOf { ThemePreference.SYSTEM }
 val LocalThemePreset = compositionLocalOf { ThemePreset.DEFAULT }
-val LocalChatFontScale = compositionLocalOf { 1.0f }
+val LocalChatFontScale = compositionLocalOf { DEFAULT_CHAT_FONT_SCALE }
 
 /**
  * Resolve the Material 3 [ColorScheme] for a preset + dark flag.
