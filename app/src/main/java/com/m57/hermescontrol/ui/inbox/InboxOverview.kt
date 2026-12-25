@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.m57.hermescontrol.InboxMessagesScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
@@ -113,13 +112,7 @@ fun InboxOverviewContent(viewModel: BotsViewModel = viewModel { BotsViewModel() 
                                             if (opening?.isActive != true) {
                                                 haptic()
                                                 opening =
-                                                    openBotInbox(
-                                                        scope,
-                                                        viewModel,
-                                                        profile,
-                                                        openError,
-                                                        InboxMessagesScreen,
-                                                    )
+                                                    openBotInbox(scope, viewModel, profile, openError)
                                             }
                                         },
                                         modifier =

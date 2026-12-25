@@ -1353,10 +1353,6 @@
         <item quantity="one">%d offene Anfrage</item>
         <item quantity="other">%d offene Anfragen</item>
     </plurals>
-    <plurals name="cron_inbox_unread_count">
-        <item quantity="one">%d ungelesene Nachricht</item>
-        <item quantity="other">%d ungelesene Nachrichten</item>
-    </plurals>
     <string name="cron_inbox_disconnected">Verbinde dich mit dem Gateway, um den Posteingang zu laden.</string>
     <string name="cron_inbox_unavailable">Dieses Gateway unterstützt den Posteingang nicht.</string>
     <string name="cron_inbox_empty_title">Der Cron-Posteingang ist leer</string>

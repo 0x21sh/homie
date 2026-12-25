@@ -1588,10 +1588,6 @@
         <item quantity="one">%d open request</item>
         <item quantity="other">%d open requests</item>
     </plurals>
-    <plurals name="cron_inbox_unread_count">
-        <item quantity="one">%d unread message</item>
-        <item quantity="other">%d unread messages</item>
-    </plurals>
     <string name="cron_inbox_disconnected">Connect to the gateway to load the inbox.</string>
     <string name="cron_inbox_unavailable">This gateway does not support the inbox.</string>
     <string name="cron_inbox_empty_title">No inbox results yet</string>

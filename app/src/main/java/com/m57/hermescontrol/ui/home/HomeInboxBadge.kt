@@ -11,22 +11,18 @@ import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import androidx.navigation3.runtime.NavKey
-import com.m57.hermescontrol.CronInboxScreen
+import com.m57.hermescontrol.InboxMessagesScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
@@ -63,7 +59,7 @@ internal fun homeInboxUnread(
         }.filterValues { it > 0 }
 }
 
-/** Red dot for unread inbox messages: [HomeInboxBadge] without its number. */
+/** Red dot for unread inbox messages, without a number. */
 @Composable
 internal fun HomeInboxDot(modifier: Modifier = Modifier) {
     Badge(modifier.size(10.dp).testTag("home_inbox_dot"))
@@ -105,40 +101,12 @@ internal fun HomeInboxButton(
     }
 }
 
-/** The drawer's inbox badge with its own 48 dp tap target. */
-@Composable
-internal fun HomeInboxBadge(
-    profileName: String,
-    unread: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (unread <= 0) return
-    val title = stringResource(R.string.cron_inbox_title)
-    val description = title + ", " + pluralStringResource(R.plurals.cron_inbox_unread_count, unread, unread)
-    Box(
-        modifier =
-            modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClickLabel = title, onClick = onClick)
-                .semantics { contentDescription = description }
-                .testTag("home_inbox_badge_$profileName"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Badge(Modifier.clearAndSetSemantics {}) {
-            Text(if (unread > 99) "99+" else unread.toString())
-        }
-    }
-}
-
-/** Opens the inbox of [profile]; the inbox screen always shows the active profile, so select it first. */
+/** Opens the inbox of [profile]; the messages page always shows the active profile, so select it first. */
 internal fun openBotInbox(
     scope: CoroutineScope,
     viewModel: BotsViewModel,
     profile: ProfileInfo,
     openError: String,
-    destination: NavKey = CronInboxScreen,
 ): Job =
     scope.launch {
         val current = AuthManager.currentDataScope()
@@ -147,7 +115,7 @@ internal fun openBotInbox(
                 current.activeProfileId == profile.name &&
                 current.connectionOwner() == viewModel.uiState.value.connectionOwner
         if (alreadyActive || viewModel.selectBot(profile) != null) {
-            NavigationController.navigateTo(destination)
+            NavigationController.navigateTo(InboxMessagesScreen)
         } else {
             viewModel.showToast(openError)
         }
