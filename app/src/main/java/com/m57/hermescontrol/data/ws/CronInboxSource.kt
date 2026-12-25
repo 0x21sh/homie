@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.merge
 
 private const val JSON_RPC_METHOD_NOT_FOUND = -32601
 
+/** The gateway's maximum, and the window its unread count covers: a shorter list could hide what the dot means. */
+internal const val INBOX_LIST_LIMIT = 200
+
 /** Transport boundary for the profile-scoped Cron Inbox (`inbox.list` / `inbox.read`, board #1145). */
 interface CronInboxSource {
     suspend fun list(

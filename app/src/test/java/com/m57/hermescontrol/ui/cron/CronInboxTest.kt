@@ -134,6 +134,8 @@ class CronInboxTest {
                     limit: Int,
                 ): InboxListResult {
                     requestedProfiles += profile
+                    // The unread count covers 200 items; a shorter list would hide what the badge points at.
+                    assertEquals(200, limit)
                     return if (profile == "work") {
                         workDeferred.await()
                     } else {
