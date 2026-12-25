@@ -10,8 +10,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
-- Home screen: a profile with unread inbox deliveries (cron reports) shows the inbox badge; one tap on it opens
-  that profile's inbox.
+- Home screen: an inbox button next to the profile picker, with a red dot while any profile has unread messages. It opens
+  a list of all profiles, each marked when it has news; a tap shows that profile's messages. The new pages replace the
+  former cron inbox page with its bot strip and filter chips, and the red inbox numbers on the bots.
 - Home screen: the long-press menu of a bot has "Mark all as read", which clears all unread chats of that bot.
 
 ### Changed

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -74,6 +75,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.HostedRoomsKey
+import com.m57.hermescontrol.InboxOverviewScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
@@ -98,7 +100,6 @@ import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
-import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import com.m57.hermescontrol.ui.common.DisableDrawerGestures
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -111,6 +112,7 @@ import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.TonalCard
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
+import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
@@ -172,9 +174,10 @@ fun BotHome(
     val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
     val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
     val activeInbox by CronInboxBadgeStore.state.collectAsStateWithLifecycle()
-    val inboxUnread =
-        remember(profilesOnHome, dataScope, homeInbox, activeInbox, lockState) {
-            if (lockState.locked) emptyMap() else homeInboxUnread(profilesOnHome, dataScope, homeInbox, activeInbox)
+    // Every profile counts here, also hidden ones without a row of their own on home.
+    val anyInboxUnread =
+        remember(state.profiles, dataScope, homeInbox, activeInbox) {
+            homeInboxUnread(state.profiles, dataScope, homeInbox, activeInbox).isNotEmpty()
         }
     val workingBots = botStatuses.working
     val ringAngle = rememberHomeBotRingAngle(avatarMotion, workingBots.isNotEmpty())
@@ -321,7 +324,15 @@ fun BotHome(
                                     }
                                 },
                             )
+                            Spacer(Modifier.width(8.dp))
                         }
+                        HomeInboxButton(
+                            hasUnread = anyInboxUnread,
+                            onClick = {
+                                haptic()
+                                NavigationController.navigateTo(InboxOverviewScreen)
+                            },
+                        )
                     }
                     Spacer(Modifier.weight(1f))
                     if (!lockState.locked) {
@@ -389,17 +400,6 @@ fun BotHome(
                             isWorking = centerIsWorking,
                             unreadChats = centerUnreadChats,
                             ringAngle = ringAngle,
-                            inboxBadge = { badgeModifier ->
-                                HomeInboxBadge(
-                                    profileName = center.name,
-                                    unread = inboxUnread[center.name] ?: 0,
-                                    onClick = {
-                                        haptic()
-                                        openBotInbox(scope, viewModel, center, openError)
-                                    },
-                                    modifier = badgeModifier,
-                                )
-                            },
                         ) {
                             Box(
                                 modifier =
@@ -508,7 +508,6 @@ fun BotHome(
                                                     viewModel = viewModel,
                                                     avatarMotion = avatarMotion,
                                                     statuses = botStatuses,
-                                                    inboxUnread = inboxUnread[profile.name] ?: 0,
                                                     ringAngle = ringAngle,
                                                 )
                                             }
@@ -704,7 +703,6 @@ private fun HomeBotListRow(
     viewModel: BotsViewModel,
     avatarMotion: InfiniteTransition?,
     statuses: HomeBotStatus,
-    inboxUnread: Int,
     ringAngle: State<Float>?,
 ) {
     val scope = rememberCoroutineScope()
@@ -720,11 +718,6 @@ private fun HomeBotListRow(
         avatarMotion = avatarMotion,
         isWorking = profile.name in statuses.working,
         unreadChats = statuses.unreadChats[profile.name] ?: 0,
-        inboxUnread = inboxUnread,
-        onOpenInbox = {
-            haptic()
-            openBotInbox(scope, viewModel, profile, openError)
-        },
         ringAngle = ringAngle,
         onClick = {
             haptic()
@@ -764,7 +757,6 @@ private fun HomeHero(
     isWorking: Boolean,
     unreadChats: Int,
     ringAngle: State<Float>?,
-    inboxBadge: @Composable (Modifier) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -792,8 +784,6 @@ private fun HomeHero(
                 }
             }
         }
-        // Mirrors the unread chat badge on the upper left edge, so both stay readable side by side.
-        inboxBadge(Modifier.offset(x = -diameter * 0.3536f, y = -diameter * 0.3536f))
     }
 }
 
@@ -839,8 +829,6 @@ private fun BotRow(
     avatarMotion: InfiniteTransition?,
     isWorking: Boolean,
     unreadChats: Int,
-    inboxUnread: Int,
-    onOpenInbox: () -> Unit,
     ringAngle: State<Float>?,
     onClick: () -> Unit,
     menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit = { _, _ -> },
@@ -922,7 +910,6 @@ private fun BotRow(
                 )
             }
         }
-        HomeInboxBadge(profile.name, inboxUnread, onOpenInbox)
         Column(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(6.dp),

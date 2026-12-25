@@ -22,6 +22,7 @@ import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.ChangeEvents
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxSource
+import com.m57.hermescontrol.data.ws.INBOX_LIST_LIMIT
 import com.m57.hermescontrol.data.ws.WsCronInboxSource
 import com.m57.hermescontrol.data.ws.contract.InboxItem
 import com.m57.hermescontrol.data.ws.isInboxMethodUnsupported
@@ -260,7 +261,8 @@ class CronJobsViewModel(
         inboxLoadJob =
             viewModelScope.launch {
                 try {
-                    val result = withContext(ioDispatcher) { inboxSource.list(profile = profile) }
+                    val result =
+                        withContext(ioDispatcher) { inboxSource.list(profile = profile, limit = INBOX_LIST_LIMIT) }
                     if (generation != inboxGeneration || scopeProvider() != requestScope) return@launch
                     val unreadCount = result.unreadCount.coerceAtLeast(0)
                     _uiState.update {
