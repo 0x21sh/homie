@@ -506,7 +506,13 @@ fun BotHome(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding =
                                     androidx.compose.foundation.layout
-                                        .PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                                        .PaddingValues(
+                                            start = 16.dp,
+                                            // Without the hero the list would stick to the buttons above.
+                                            top = if (minimalLayout) 16.dp else 0.dp,
+                                            end = 16.dp,
+                                            bottom = 16.dp,
+                                        ),
                             ) {
                                 if (errorsVisible && !connected) {
                                     item(key = "connection") {
