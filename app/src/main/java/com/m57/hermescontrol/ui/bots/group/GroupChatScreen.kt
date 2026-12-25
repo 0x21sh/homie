@@ -106,6 +106,7 @@ import com.m57.hermescontrol.ui.chat.formatTimestamp
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
+import com.m57.hermescontrol.ui.common.FloatingPillTextPadding
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
@@ -189,11 +190,14 @@ fun GroupChatScreen(
         title = {
             Column(
                 modifier = Modifier.clickable(onClickLabel = groupSettingsLabel) { showSettingsDialog = true },
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = state.groupName.ifBlank { groupName },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (state.members.isNotEmpty()) {
                     Text(
@@ -208,6 +212,7 @@ fun GroupChatScreen(
         drawerGesturesEnabled = false,
         // Fork (homie): same floating header as the 1:1 chat.
         floatingTopBar = true,
+        floatingTitlePadding = FloatingPillTextPadding,
         actions = {
             if (state.activeSpeaker != null) {
                 HermesIconButton(

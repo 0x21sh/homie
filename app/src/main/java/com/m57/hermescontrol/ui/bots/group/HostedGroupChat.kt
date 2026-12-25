@@ -49,6 +49,7 @@ import com.m57.hermescontrol.ui.chat.components.TypingIndicator
 import com.m57.hermescontrol.ui.chat.components.rememberChatScrollController
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
+import com.m57.hermescontrol.ui.common.FloatingPillTextPadding
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
@@ -163,7 +164,7 @@ internal fun HostedGroupChatContent(
 
     HermesScaffold(
         title = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = room?.name.orEmpty(),
                     style = MaterialTheme.typography.titleMedium,
@@ -183,6 +184,7 @@ internal fun HostedGroupChatContent(
         navigationIcon = NavIcon.Back(onBack),
         drawerGesturesEnabled = false,
         floatingTopBar = true,
+        floatingTitlePadding = FloatingPillTextPadding,
         actions = {
             HermesIconButton(
                 imageVector = Icons.Filled.Settings,

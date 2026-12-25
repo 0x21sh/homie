@@ -18,6 +18,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Group chats: the title pill in the header has even space around the group name and member count.
 - Home screen: the profile picker at the top left is gone; the inbox button takes its place. Unread inbox messages show
   only as its dot and as the dots in the profile list behind it: the inbox numbers in the side menu, on the inbox tabs,
   on the bot strip, in the filter chips and in the section headings are removed.
