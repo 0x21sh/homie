@@ -13,6 +13,8 @@ import com.m57.hermescontrol.data.model.SessionListResponse
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
+import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
+import com.m57.hermescontrol.data.session.isInternalRun
 import com.m57.hermescontrol.ui.common.resolvedOpenSessionId
 import com.m57.hermescontrol.ui.sessions.activityEpochSeconds
 
@@ -24,7 +26,7 @@ internal suspend fun loadRecentBotChats(scope: DataScope): NetworkResult<List<Se
             ApiClient.hermesApi.getSessions(
                 limit = RECENT_BOT_CHATS_LIMIT,
                 order = "recent",
-                excludeSources = "cron",
+                excludeSources = INTERNAL_RUN_SOURCES_QUERY,
                 archived = "include",
                 scope = scope,
             )
@@ -58,7 +60,7 @@ internal fun openBotChat(
 internal fun recentBotChats(sessions: List<SessionInfo>): List<SessionInfo> =
     sessions
         .asSequence()
-        .filter { it.hidden != true && it.source != "cron" && it.id.isNotBlank() }
+        .filter { it.hidden != true && !it.isInternalRun && it.id.isNotBlank() }
         .sortedByDescending { it.activityEpochSeconds() ?: 0.0 }
         .distinctBy { it.id }
         .take(RECENT_BOT_CHATS_LIMIT)

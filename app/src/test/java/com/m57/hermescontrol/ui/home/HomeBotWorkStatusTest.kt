@@ -196,7 +196,7 @@ class HomeBotWorkStatusTest {
         assertFalse(hasSharedUnread(listOf(untracked()), mapOf("new" to 600.0), 1_000.0, 400.0))
         assertTrue(hasSharedUnread(listOf(untracked(lastActive = 700.0)), mapOf("new" to 600.0), 1_000.0, 400.0))
         // Internal runs stay excluded; a tracked read row or an old backend without read state never lights.
-        for (source in listOf("cron", "oneshot", "subagent")) {
+        for (source in listOf("cron", "oneshot", "subagent", "kanban", "tool")) {
             assertFalse(source, hasSharedUnread(listOf(untracked(source = source)), emptyMap(), 1_000.0, 400.0))
         }
         val tracked = SessionInfo("t", last_active = 500.0, unread = false, last_read_at = 550.0)

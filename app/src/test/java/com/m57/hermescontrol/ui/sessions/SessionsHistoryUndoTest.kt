@@ -11,6 +11,7 @@ import com.m57.hermescontrol.data.model.SessionMutationSnapshot
 import com.m57.hermescontrol.data.model.SessionRenameRequest
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.HermesApiService
+import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
 import io.mockk.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -496,8 +497,8 @@ class SessionsHistoryUndoTest {
         vm.togglePin("s")
         idle()
         for (key in listOf(
-            "CONVERSATIONS:null:cron:false",
-            "CONVERSATIONS:null:cron:true",
+            "CONVERSATIONS:null:$INTERNAL_RUN_SOURCES_QUERY:false",
+            "CONVERSATIONS:null:$INTERNAL_RUN_SOURCES_QUERY:true",
             "AUTOMATIONS:cron:null:false",
             "AUTOMATIONS:cron:null:true",
         )) {

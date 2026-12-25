@@ -29,7 +29,7 @@ class SessionSharedStatusTest {
 
     @Test
     fun `an internal run is never unread but still shows work`() {
-        for (source in listOf("oneshot", "subagent", "cron")) {
+        for (source in listOf("oneshot", "subagent", "cron", "kanban", "tool")) {
             val run = row(unread = true).copy(source = source)
             assertNull(source, sharedStatusOf(run, null, now))
             val state = SessionsUiState(sessions = listOf(run), attention = mapOf("s" to SessionLiveStatus.DONE))
