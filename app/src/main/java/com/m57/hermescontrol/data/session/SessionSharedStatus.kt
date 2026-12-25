@@ -2,6 +2,7 @@ package com.m57.hermescontrol.data.session
 
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionLiveStatus
+import java.util.Locale
 
 /**
  * How recent `last_activity_at` must be, in seconds, for the shared activity description to mean a turn
@@ -9,6 +10,16 @@ import com.m57.hermescontrol.data.model.SessionLiveStatus
  * `last_activity_at` after a turn ends, so an old timestamp must not read as work in progress.
  */
 const val SHARED_ACTIVITY_FRESH_SECONDS = 180
+
+/** Sources of runs nobody chats in: scripts (`hermes -z`), delegated agents and scheduled jobs. */
+private val INTERNAL_RUN_SOURCES = setOf("oneshot", "subagent", "cron")
+
+/** [INTERNAL_RUN_SOURCES] as the `exclude_sources` query of the session list. */
+internal val INTERNAL_RUN_SOURCES_QUERY = INTERNAL_RUN_SOURCES.joinToString(",")
+
+/** Fork (homie): such a run never counts as an unread chat, whatever its read state says. */
+internal val SessionInfo.isInternalRun: Boolean
+    get() = source?.trim()?.lowercase(Locale.ROOT) in INTERNAL_RUN_SOURCES
 
 /**
  * Badge for [row] from the fields of the shared session database, which every surface writes (desktop,
@@ -37,7 +48,7 @@ fun sharedStatusOf(
 
 /**
  * Fork (homie): the backend reports a row with no `last_read_at` watermark as read, so a chat that no
- * client ever marked read (a new chat, a CLI/oneshot turn, another surface) can never turn unread. Such
+ * client ever marked read (a new chat, a CLI turn, another surface) can never turn unread. Such
  * a row counts as unread here when its activity postdates [untrackedSince] (when this phone started
  * tracking read state, so the untracked history stays quiet) and this phone has not read it since.
  * Only for backends that send read state at all (`unread == false`).
@@ -47,6 +58,7 @@ internal fun isUntrackedSessionUnread(
     localReadAt: Double?,
     untrackedSince: Double?,
 ): Boolean {
+    if (row.isInternalRun) return false
     if (untrackedSince == null || row.unread != false || row.last_read_at != null) return false
     val lastActive = row.last_active?.takeIf { it > 0.0 } ?: row.started_at ?: return false
     return lastActive > untrackedSince && (localReadAt == null || lastActive > localReadAt)
@@ -57,7 +69,7 @@ internal fun isSessionUnread(
     row: SessionInfo,
     localReadAt: Double?,
 ): Boolean {
-    if (row.unread != true) return false
+    if (row.unread != true || row.isInternalRun) return false
     val lastActive = row.last_active?.takeIf { it > 0.0 } ?: row.started_at
     return localReadAt == null || (lastActive != null && lastActive > localReadAt)
 }

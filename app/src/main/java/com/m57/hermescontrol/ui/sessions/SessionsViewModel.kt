@@ -34,6 +34,7 @@ import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.fenceSessionPatch
 import com.m57.hermescontrol.data.session.fetchSessionMutationFence
 import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
+import com.m57.hermescontrol.data.session.isInternalRun
 import com.m57.hermescontrol.data.session.sharedStatusOf
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.ChangeEvents
@@ -176,15 +177,14 @@ data class SessionsUiState(
     fun statusFor(
         sessionId: String,
         nowSeconds: Double = System.currentTimeMillis() / 1000.0,
-    ): SessionLiveStatus? =
-        liveStatuses[sessionId] ?: attention[sessionId]
-            ?: sessions.firstOrNull { it.id == sessionId }?.let {
-                sharedStatusOf(
-                    it,
-                    localReads[sessionId],
-                    nowSeconds,
-                )
-            }
+    ): SessionLiveStatus? {
+        val row = sessions.firstOrNull { it.id == sessionId }
+        val status =
+            liveStatuses[sessionId] ?: attention[sessionId]
+                ?: row?.let { sharedStatusOf(it, localReads[sessionId], nowSeconds) }
+        // DONE is drawn as unread, which an internal run never is.
+        return status.takeUnless { it == SessionLiveStatus.DONE && row?.isInternalRun == true }
+    }
 
     val archivedQuery: String? get() = if (showArchived) "only" else null
 

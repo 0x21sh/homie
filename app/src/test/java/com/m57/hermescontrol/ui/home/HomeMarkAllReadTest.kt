@@ -71,6 +71,7 @@ class HomeMarkAllReadTest {
                     unread("hidden").copy(hidden = true),
                     unread("archived").copy(archived = true),
                     unread("cron").copy(source = "cron"),
+                    unread("oneshot").copy(source = "oneshot"),
                 )
             serve(listOf(unread("new")) + skipped + read + unread("old"))
             val marker = marker()

@@ -2,6 +2,7 @@ package com.m57.hermescontrol.widget
 
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.SessionInfo
+import com.m57.hermescontrol.data.session.isInternalRun
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -73,7 +74,7 @@ internal fun parseSessionActivity(payload: JsonElement): SessionActivityPayload?
 
 /**
  * Derive a [SessionActivityPayload] from the real `GET /api/sessions` response (#2057).
- * Running = `is_active == true`; waiting = inactive sessions with `unread == true`;
+ * Running = `is_active == true`; waiting = inactive chats with `unread == true`;
  * today's finished/failed = sessions whose `ended_at` falls in the current UTC day.
  */
 internal fun summarizeSessionActivity(
@@ -90,7 +91,7 @@ internal fun summarizeSessionActivity(
     for (session in sessions) {
         if (session.is_active == true) {
             running++
-        } else if (session.unread == true) {
+        } else if (session.unread == true && !session.isInternalRun) {
             waiting++
         }
         val endedAt = session.ended_at?.toLong()

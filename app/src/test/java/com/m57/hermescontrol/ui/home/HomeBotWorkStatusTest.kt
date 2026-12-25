@@ -103,9 +103,24 @@ class HomeBotWorkStatusTest {
         assertFalse(hasSharedUnread(listOf(row("b", archived = true)), emptyMap(), nowSeconds = 1_000.0))
         assertFalse(hasSharedUnread(listOf(row("c", source = "cron")), emptyMap(), nowSeconds = 1_000.0))
         assertTrue(hasSharedUnread(listOf(row("c", source = "cron"), row("d")), emptyMap(), nowSeconds = 1_000.0))
+        assertFalse(hasSharedUnread(listOf(row("o", source = "oneshot")), emptyMap(), nowSeconds = 1_000.0))
+        assertFalse(hasSharedUnread(listOf(row("s", source = "Subagent")), emptyMap(), nowSeconds = 1_000.0))
         val rows = listOf(row("a", hidden = true), row("c", source = "cron"), row("d"), row("e"), row("f"))
         assertEquals(2, countSharedUnread(rows, mapOf("f" to 200.0), nowSeconds = 1_000.0))
     }
+
+    @Test
+    fun `internal runs filling the newest page do not hide an older unread chat`() =
+        runTest {
+            val runs = (1..20).map { SessionInfo("run-$it", last_active = 300.0, unread = false, source = "oneshot") }
+            val chat = SessionInfo("chat", last_active = 200.0, unread = true, source = "local")
+
+            assertEquals(listOf(chat), withoutInternalRuns(runs, limit = 20) { listOf(chat) })
+            assertEquals(emptyList<SessionInfo>(), withoutInternalRuns(runs, limit = 20) { null })
+            // No second request when the page already holds every session, or only chats.
+            assertEquals(listOf(chat), withoutInternalRuns(runs.take(5) + chat, limit = 20) { error("reloaded") })
+            assertEquals(listOf(chat), withoutInternalRuns(listOf(chat), limit = 1) { error("reloaded") })
+        }
 
     @Test
     fun fetchHomeBotStatusesSeparatesWorkingAndUnread() =
@@ -171,7 +186,7 @@ class HomeBotWorkStatusTest {
         fun untracked(
             id: String = "new",
             lastActive: Double = 500.0,
-            source: String? = "oneshot",
+            source: String? = "local",
         ) = SessionInfo(id, last_active = lastActive, unread = false, last_read_at = null, source = source)
 
         assertTrue(hasSharedUnread(listOf(untracked()), emptyMap(), nowSeconds = 1_000.0, untrackedSince = 400.0))
@@ -180,8 +195,10 @@ class HomeBotWorkStatusTest {
         // Opened on this phone: the local read clears it until new activity.
         assertFalse(hasSharedUnread(listOf(untracked()), mapOf("new" to 600.0), 1_000.0, 400.0))
         assertTrue(hasSharedUnread(listOf(untracked(lastActive = 700.0)), mapOf("new" to 600.0), 1_000.0, 400.0))
-        // Cron stays excluded; a tracked read row or an old backend without read state never lights.
-        assertFalse(hasSharedUnread(listOf(untracked(source = "cron")), emptyMap(), 1_000.0, 400.0))
+        // Internal runs stay excluded; a tracked read row or an old backend without read state never lights.
+        for (source in listOf("cron", "oneshot", "subagent")) {
+            assertFalse(source, hasSharedUnread(listOf(untracked(source = source)), emptyMap(), 1_000.0, 400.0))
+        }
         val tracked = SessionInfo("t", last_active = 500.0, unread = false, last_read_at = 550.0)
         assertFalse(hasSharedUnread(listOf(tracked), emptyMap(), 1_000.0, 400.0))
         assertFalse(hasSharedUnread(listOf(SessionInfo("o", last_active = 500.0)), emptyMap(), 1_000.0, 400.0))
