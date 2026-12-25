@@ -42,7 +42,11 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 
 ## Screenshots
 
-The gallery shows Homie **1.0.19** in the dark theme.
+The gallery shows Homie **1.0.19** in the dark theme. The home screen in full:
+
+<p align="center">
+  <img src="docs/screenshots/readme-1.0.19/home-current.png" width="280" alt="Homie home screen with the 0x21 portrait, four agents including a Cody unread badge, and the bottom search bar" />
+</p>
 
 ### Home and apps
 
