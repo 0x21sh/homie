@@ -1,16 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Fork (homie): German labels for the voice settings (upstream ships them in English only). -->
 <resources>
-    <string name="settings_voice_input_title">Spracheingabe (Mikrofon)</string>
-    <string name="settings_voice_input_gateway">Hermes diktieren</string>
-    <string name="settings_voice_input_on_device">Android-Erkennung</string>
-    <string name="settings_voice_input_desc_gateway">Nimmt in der App auf, Hermes macht Text daraus. Der Text landet im Eingabefeld.</string>
-    <string name="settings_voice_input_desc_on_device">Nutzt die Spracherkennung des Handys (z. B. Google oder FUTO), ohne Server.</string>
-    <string name="settings_tts_mode_title">Vorlesen</string>
-    <string name="settings_tts_mode_gateway">Hermes</string>
-    <string name="settings_tts_mode_on_device">Auf dem Gerät</string>
-    <string name="settings_tts_mode_desc_gateway">Hermes erzeugt die Sprachausgabe, die App spielt sie ab.</string>
-    <string name="settings_tts_mode_desc_on_device">Nutzt die Sprachausgabe des Handys für sofortiges Vorlesen.</string>
-    <string name="settings_auto_speak_title">Antworten automatisch vorlesen</string>
-    <string name="settings_auto_speak_desc">Liest neue Antworten vor, sobald sie fertig sind.</string>
 </resources>
