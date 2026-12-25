@@ -176,7 +176,11 @@ private fun appEntryProvider(
             .BotHome()
     }
 
-    entry<BotSettingsKey> { key ->
+    // One identity for the overview of every profile: swiping to another bot replaces the key in
+    // place, and the page must stay (no transition, no lost pager) instead of being rebuilt.
+    entry<BotSettingsKey>(
+        clazzContentKey = { if (it.page == BotSettingsPage.OVERVIEW) "bot_settings_overview" else it.toString() },
+    ) { key ->
         com.m57.hermescontrol.ui.bots
             .BotSettingsDestination(key)
     }

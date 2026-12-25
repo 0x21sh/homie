@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Bot settings: swipe the avatar at the top to move to the next bot on the same page. The neighbours peek in at
+  the edges, dots show the position, and a failed switch slides back to the previous bot.
 - Models tab: model settings, pinned models and providers use the segmented settings layout (group headers,
   segmented rows, hairline-separated model lists) instead of the old tinted cards; behaviour is unchanged.
 - System-Tab (Übersicht) im Segmented-Layout der Einstellungen: Gruppenköpfe, segmentierte Karten, Shell-Hooks als Segmentgruppe; alte Card-/SectionHeader-Bausteine entfernt.
