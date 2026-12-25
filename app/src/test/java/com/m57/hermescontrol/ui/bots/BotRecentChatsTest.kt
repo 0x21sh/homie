@@ -14,6 +14,7 @@ class BotRecentChatsTest {
                 listOf(
                     SessionInfo("hidden", last_active = 100.0, hidden = true),
                     SessionInfo("automation", last_active = 110.0, source = "cron"),
+                    SessionInfo("worker", last_active = 140.0, source = "kanban"),
                     SessionInfo("chat-30", last_active = 120.0, title = "Latest version"),
                     SessionInfo("older-but-recently-used", started_at = 1.0, last_active = 130.0),
                 )

@@ -27,6 +27,7 @@ import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.remote.safeApiRead
 import com.m57.hermescontrol.data.session.DeletedSessionEvents
+import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.session.SessionMutationFence
@@ -512,7 +513,7 @@ class SessionsViewModel(
         get() = if (this == HistorySection.AUTOMATIONS) "cron" else null
 
     private val HistorySection.excludeSources: String?
-        get() = if (this == HistorySection.CONVERSATIONS) "cron" else null
+        get() = if (this == HistorySection.CONVERSATIONS) INTERNAL_RUN_SOURCES_QUERY else null
 
     private fun com.m57.hermescontrol.data.model.SessionListResponse.nextOffset(requestOffset: Int): Int =
         if (limit > 0) offset + limit else requestOffset + PAGE_SIZE

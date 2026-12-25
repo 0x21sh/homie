@@ -68,6 +68,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
+- A bot no longer shows unread messages from its kanban work. The unread count and the chat lists now follow the
+  same rule: runs of kanban workers, tools, scripts, other agents and the scheduler are in neither.
 - Unread markers only count chats you can read: runs started by scripts, by other agents or by the scheduler no longer
   raise the number on a bot, mark rows in the chat lists or count in the widget, and they no longer push older unread
   chats out of the count.

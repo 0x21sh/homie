@@ -11,8 +11,12 @@ import java.util.Locale
  */
 const val SHARED_ACTIVITY_FRESH_SECONDS = 180
 
-/** Sources of runs nobody chats in: scripts (`hermes -z`), delegated agents and scheduled jobs. */
-private val INTERNAL_RUN_SOURCES = setOf("oneshot", "subagent", "cron")
+/**
+ * Sources of runs nobody chats in: scripts (`hermes -z`), delegated agents, scheduled jobs, kanban workers
+ * and tool integrations. The one rule for the chat lists and the unread counts, so a count never points at
+ * a row the lists leave out. Covers the backend's own `INTERNAL_LISTING_SOURCES` (kanban, tool, oneshot).
+ */
+private val INTERNAL_RUN_SOURCES = setOf("oneshot", "subagent", "cron", "kanban", "tool")
 
 /** [INTERNAL_RUN_SOURCES] as the `exclude_sources` query of the session list. */
 internal val INTERNAL_RUN_SOURCES_QUERY = INTERNAL_RUN_SOURCES.joinToString(",")
