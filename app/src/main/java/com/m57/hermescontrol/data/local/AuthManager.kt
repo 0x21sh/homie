@@ -31,6 +31,7 @@ import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.AppFontStore
 import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.theme.isAccentRgb
@@ -96,7 +97,7 @@ object AuthManager {
     private val _customThemeFlow = MutableStateFlow(CustomThemeOptions())
     val customThemeFlow: StateFlow<CustomThemeOptions> = _customThemeFlow.asStateFlow()
 
-    private val _chatFontScaleFlow = MutableStateFlow<Float>(1.0f)
+    private val _chatFontScaleFlow = MutableStateFlow<Float>(DEFAULT_CHAT_FONT_SCALE)
     val chatFontScaleFlow: StateFlow<Float> = _chatFontScaleFlow.asStateFlow()
 
     private val _chatPinchZoomEnabledFlow = MutableStateFlow<Boolean>(false)
