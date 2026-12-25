@@ -562,6 +562,55 @@ class ChatVoiceLiveDelegateTest {
             transport.handlers!!.onClosed("done", usageSeconds = null)
             advanceUntilIdle()
             assertEquals(listOf("Save this note"), persisted)
+            assertEquals(VoiceLivePhase.IDLE, delegate.uiState.value.phase)
+        }
+
+    @Test
+    fun `gpt-live call that loses its connection shows an error instead of vanishing`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val service = FakeServiceController()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = {
+                        NetworkResult.Success(
+                            VoiceLiveStatusResponse(
+                                ok = true,
+                                mode = "gpt-live",
+                                selected = "gpt-live",
+                                available = true,
+                                // The ChatGPT sign-in reports no voice (vendor default); the call must still start.
+                                engines =
+                                    mapOf(
+                                        "gpt-live" to
+                                            LiveEngineStatus(available = true, model = "gpt-live-1.1-codex", voice = ""),
+                                    ),
+                            ),
+                        )
+                    },
+                    transport = transport,
+                    serviceController = service,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            assertEquals(VoiceLiveMode.GPT_LIVE, delegate.uiState.value.engine)
+
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Save this note", 100L, 500L))
+            transport.handlers!!.onClosed("connection_lost", usageSeconds = null)
+            advanceUntilIdle()
+
+            assertEquals(VoiceLivePhase.ERROR, delegate.uiState.value.phase)
+            assertTrue(delegate.uiState.value.errorMessage!!.contains("connection was lost"))
+            assertFalse(delegate.uiState.value.isActive)
+            assertFalse(service.running)
+            assertEquals(listOf("Save this note"), persisted)
         }
 
     @Test
