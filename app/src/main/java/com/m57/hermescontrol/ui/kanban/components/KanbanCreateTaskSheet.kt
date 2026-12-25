@@ -11,12 +11,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -43,18 +43,19 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.applock.PrivateExposedDropdownMenu
 import com.m57.hermescontrol.data.model.CreateTaskBody
-import com.m57.hermescontrol.data.model.KanbanColumn
 import com.m57.hermescontrol.data.model.KanbanProfile
 import com.m57.hermescontrol.data.model.KanbanTask
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.TaskEstimate
+import com.m57.hermescontrol.theme.Spacing
+import com.m57.hermescontrol.ui.common.ActionSheet
+import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
+import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.rememberSyncedTextFieldState
 import com.m57.hermescontrol.ui.kanban.KanbanModelOverride
-import com.m57.hermescontrol.ui.kanban.KanbanStatusConstraints
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
@@ -64,10 +65,12 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 private const val PARKED_VALUE = "__parked__"
 
+/** Statuses a new task may start in. */
+internal val KANBAN_START_STATUSES = listOf("triage", "todo", "ready")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun KanbanCreateTaskDialog(
-    columns: List<KanbanColumn>,
+fun KanbanCreateTaskSheet(
     defaultColumn: String,
     profiles: List<KanbanProfile>,
     existingTasks: List<KanbanTask>,
@@ -85,10 +88,17 @@ fun KanbanCreateTaskDialog(
     var title by remember { mutableStateOf("") }
     var desc by remember { mutableStateOf("") }
     val descTextFieldState = rememberSyncedTextFieldState(desc) { desc = it }
-    var selectedColumn by remember(defaultColumn) { mutableStateOf(defaultColumn) }
-    var selectedAssignee by remember(defaultAssignee) {
-        mutableStateOf(defaultAssignee.orEmpty())
+    var selectedColumn by remember(defaultColumn) {
+        mutableStateOf(defaultColumn.lowercase().takeIf { it in KANBAN_START_STATUSES } ?: "todo")
     }
+    var selectedAssignee by remember(defaultAssignee) {
+        mutableStateOf(defaultAssignee?.takeIf { it.isNotBlank() } ?: PARKED_VALUE)
+    }
+    val assigneeOptions =
+        remember(profiles, defaultAssignee) {
+            (profiles.map { it.name } + listOfNotNull(defaultAssignee?.takeIf { it.isNotBlank() })).distinct() +
+                PARKED_VALUE
+        }
     var priority by remember { mutableIntStateOf(0) }
     var goalMode by remember { mutableStateOf(false) }
 
@@ -107,26 +117,12 @@ fun KanbanCreateTaskDialog(
     var workspacePath by remember { mutableStateOf("") }
     var skillsText by remember { mutableStateOf("") }
 
-    var assigneeExpanded by remember { mutableStateOf(false) }
-    var columnExpanded by remember { mutableStateOf(false) }
     var parentExpanded by remember { mutableStateOf(false) }
 
-    val writableColumns =
-        remember(columns) {
-            columns.filter { KanbanStatusConstraints.isUserWritableTarget(it.name) }
-        }
-
-    AlertDialog(
-        onDismissRequest = { if (!isCreating) onDismiss() },
-        modifier = modifier,
-        title = { Text(stringResource(R.string.kanban_add_new_task)) },
-        text = {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-            ) {
+    ActionSheet(onDismiss = { if (!isCreating) onDismiss() }, modifier = modifier) {
+        SheetHeader(title = stringResource(R.string.kanban_new_task), onClose = null)
+        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.lg)) {
+            Column(Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -148,118 +144,61 @@ fun KanbanCreateTaskDialog(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Target Column selector
-                if (writableColumns.isNotEmpty()) {
-                    ExposedDropdownMenuBox(
-                        expanded = columnExpanded,
-                        onExpandedChange = { if (!isCreating) columnExpanded = it },
-                    ) {
-                        OutlinedTextField(
-                            value = selectedColumn.uppercase(),
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text(stringResource(R.string.kanban_target_column)) },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = columnExpanded) },
-                            modifier =
-                                Modifier
-                                    .menuAnchor(
-                                        ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                                    ).fillMaxWidth(),
-                            enabled = !isCreating,
-                        )
-                        PrivateExposedDropdownMenu(
-                            expanded = columnExpanded,
-                            onDismissRequest = { columnExpanded = false },
-                        ) {
-                            writableColumns.forEach { col ->
-                                DropdownMenuItem(
-                                    text = { Text(col.name.uppercase()) },
-                                    onClick = {
-                                        selectedColumn = col.name
-                                        columnExpanded = false
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
+                KanbanSheetLabel(stringResource(R.string.kanban_starts_in))
+                ExpressiveChoiceRow(
+                    options = KANBAN_START_STATUSES.map { kanbanColumnLabel(it) },
+                    selectedIndex = KANBAN_START_STATUSES.indexOf(selectedColumn),
+                    onSelect = { selectedColumn = KANBAN_START_STATUSES[it] },
+                    enabled = !isCreating,
+                    icons = KANBAN_START_STATUSES.map { kanbanStatusIcon(it) },
+                    modifier = Modifier.testTag("kanban_start_status"),
+                )
 
-                // Assignee dropdown
-                ExposedDropdownMenuBox(
-                    expanded = assigneeExpanded,
-                    onExpandedChange = { if (!isCreating) assigneeExpanded = it },
+                Spacer(modifier = Modifier.height(Spacing.md))
+
+                KanbanSheetLabel(stringResource(R.string.kanban_sheet_assignee))
+                ExpressiveChoiceRow(
+                    options =
+                        assigneeOptions.map { name ->
+                            when (name) {
+                                PARKED_VALUE -> stringResource(R.string.kanban_assign_nobody)
+                                defaultAssignee -> stringResource(R.string.kanban_assignee_default_suffix, name)
+                                else -> name
+                            }
+                        },
+                    selectedIndex = assigneeOptions.indexOf(selectedAssignee),
+                    onSelect = { selectedAssignee = assigneeOptions[it] },
+                    enabled = !isCreating,
+                    modifier = Modifier.testTag("kanban_start_assignee"),
+                )
+
+                Spacer(modifier = Modifier.height(Spacing.sm))
+
+                // Advanced Options Toggle
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { showAdvanced = !showAdvanced }
+                            .testTag("kanban_advanced_options")
+                            .padding(vertical = 8.dp),
                 ) {
-                    val displayAssignee =
-                        when {
-                            selectedAssignee == PARKED_VALUE -> {
-                                stringResource(R.string.kanban_assignee_parked)
-                            }
-
-                            selectedAssignee == defaultAssignee && !defaultAssignee.isNullOrBlank() -> {
-                                "$defaultAssignee (Default)"
-                            }
-
-                            selectedAssignee.isNullOrBlank() -> {
-                                stringResource(R.string.kanban_assignee_unassigned)
-                            }
-
-                            else -> {
-                                selectedAssignee
-                            }
-                        }
-                    OutlinedTextField(
-                        value = displayAssignee,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.kanban_assignee)) },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = assigneeExpanded) },
-                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-                        enabled = !isCreating,
+                    Text(
+                        text = stringResource(R.string.kanban_advanced_options),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
                     )
-                    PrivateExposedDropdownMenu(
-                        expanded = assigneeExpanded,
-                        onDismissRequest = { assigneeExpanded = false },
-                    ) {
-                        profiles.forEach { profile ->
-                            val isDef = profile.name == defaultAssignee
-                            DropdownMenuItem(
-                                text = {
-                                    Column {
-                                        Text(
-                                            if (isDef) {
-                                                stringResource(R.string.kanban_assignee_default_suffix, profile.name)
-                                            } else {
-                                                profile.name
-                                            },
-                                        )
-                                        if (profile.model != null) {
-                                            Text(
-                                                profile.model,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                },
-                                onClick = {
-                                    selectedAssignee = profile.name
-                                    assigneeExpanded = false
-                                },
-                            )
-                        }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.kanban_assignee_parked)) },
-                            onClick = {
-                                selectedAssignee = PARKED_VALUE
-                                assigneeExpanded = false
-                            },
-                        )
-                    }
+                    Icon(
+                        imageVector = if (showAdvanced) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
+                AnimatedVisibility(visible = showAdvanced) {
+                    Column {
                 // Priority chips
                 Text(
                     text = stringResource(R.string.kanban_priority),
@@ -301,31 +240,6 @@ fun KanbanCreateTaskDialog(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Advanced Options Toggle
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { showAdvanced = !showAdvanced }
-                            .testTag("kanban_advanced_options")
-                            .padding(vertical = 8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.kanban_advanced_options),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Icon(
-                        imageVector = if (showAdvanced) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-
-                AnimatedVisibility(visible = showAdvanced) {
-                    Column {
                         // Parent Task
                         if (existingTasks.isNotEmpty()) {
                             ExposedDropdownMenuBox(
@@ -516,12 +430,26 @@ fun KanbanCreateTaskDialog(
                             CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.5.dp)
                             Spacer(modifier = Modifier.width(4.dp))
                         }
-                        Text(if (estimate != null) "Re-estimate" else "Estimate tokens")
+                        Text(
+                            stringResource(
+                                if (estimate != null) R.string.kanban_reestimate_action else R.string.kanban_estimate_action,
+                            ),
+                        )
                     }
                 }
             }
-        },
-        confirmButton = {
+            Spacer(Modifier.height(Spacing.lg))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+            TextButton(
+                onClick = onDismiss,
+                enabled = !isCreating,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.action_cancel))
+            }
             Button(
                 onClick = {
                     if (title.isNotBlank()) {
@@ -569,6 +497,7 @@ fun KanbanCreateTaskDialog(
                     }
                 },
                 enabled = title.isNotBlank() && !isCreating,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("kanban_create_confirm"),
             ) {
                 if (isCreating) {
                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -576,16 +505,9 @@ fun KanbanCreateTaskDialog(
                 }
                 Text(stringResource(R.string.action_add))
             }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                enabled = !isCreating,
-            ) {
-                Text(stringResource(R.string.action_cancel))
             }
-        },
-    )
+        }
+    }
 }
 
 /** Priority chips wrap onto extra lines so every label stays fully visible at any width or font scale. */

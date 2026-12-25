@@ -20,6 +20,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Kanban board rebuilt for phones: one full-width column at a time, switched by swiping or with the status chips.
+  Cards carry quick actions (accept, discard, release, unblock), a tap opens a sheet with status, assignee and history,
+  a long press selects several tasks, and moves and archiving can be undone where the server allows it.
+  Collapsible side-by-side columns are gone.
 - Chat text size: new installs start at 1.1× instead of 1.2×; existing installs keep their size. Pinch-to-zoom now
   steps through 0.85×, 1.0×, 1.1×, 1.2×, 1.3× and 1.5×.
 - New installs start with bubble chat on and the context row above the composer off. Existing installs keep their

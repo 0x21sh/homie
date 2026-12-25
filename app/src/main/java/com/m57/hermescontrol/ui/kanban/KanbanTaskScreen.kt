@@ -91,6 +91,7 @@ import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.kanban.components.KanbanModelOverrideEditor
+import com.m57.hermescontrol.ui.kanban.components.kanbanColumnLabel
 import com.m57.hermescontrol.util.StreamingUriRequestBody
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -1057,22 +1058,22 @@ private fun TaskRunsTab(
 }
 
 @Composable
-private fun localizedKanbanEventLabel(event: FormattedKanbanEvent): String =
+internal fun localizedKanbanEventLabel(event: FormattedKanbanEvent): String =
     when (event.message) {
         KanbanEventMessage.CREATED -> {
-            stringResource(R.string.kanban_event_created, event.arguments.getOrElse(0) { "Todo" })
+            stringResource(R.string.kanban_event_created, kanbanColumnLabel(event.arguments.getOrElse(0) { "todo" }))
         }
 
         KanbanEventMessage.CREATED_BY -> {
             stringResource(
                 R.string.kanban_event_created_by,
-                event.arguments.getOrElse(0) { "Todo" },
+                kanbanColumnLabel(event.arguments.getOrElse(0) { "todo" }),
                 event.arguments.getOrElse(1) { "" },
             )
         }
 
         KanbanEventMessage.MOVED -> {
-            stringResource(R.string.kanban_event_moved, event.arguments.getOrElse(0) { "?" })
+            stringResource(R.string.kanban_event_moved, kanbanColumnLabel(event.arguments.getOrElse(0) { "?" }))
         }
 
         KanbanEventMessage.ASSIGNED -> {
@@ -1111,7 +1112,7 @@ private fun localizedKanbanEventLabel(event: FormattedKanbanEvent): String =
             if (event.arguments.isEmpty()) {
                 stringResource(R.string.kanban_event_unblocked)
             } else {
-                stringResource(R.string.kanban_event_unblocked_to, event.arguments[0])
+                stringResource(R.string.kanban_event_unblocked_to, kanbanColumnLabel(event.arguments[0]))
             }
         }
 

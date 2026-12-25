@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.kanban
 
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -9,10 +10,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,41 +23,52 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,28 +86,29 @@ import com.m57.hermescontrol.data.remote.GatewayFileClient
 import com.m57.hermescontrol.data.remote.GatewayFileResult
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
-import com.m57.hermescontrol.theme.LocalHermesStatusColors
-import com.m57.hermescontrol.ui.common.ActionSheet
-import com.m57.hermescontrol.ui.common.Card
+import com.m57.hermescontrol.theme.Spacing
+import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
-import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SearchBar
-import com.m57.hermescontrol.ui.common.SheetHeader
-import com.m57.hermescontrol.ui.common.SheetRow
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.kanban.components.KanbanBoardPicker
 import com.m57.hermescontrol.ui.kanban.components.KanbanBoardSettingsDialog
-import com.m57.hermescontrol.ui.kanban.components.KanbanBoardTabs
-import com.m57.hermescontrol.ui.kanban.components.KanbanCollapsedColumnLabel
-import com.m57.hermescontrol.ui.kanban.components.KanbanColumnTitle
-import com.m57.hermescontrol.ui.kanban.components.KanbanCreateTaskDialog
+import com.m57.hermescontrol.ui.kanban.components.KanbanCreateTaskSheet
 import com.m57.hermescontrol.ui.kanban.components.KanbanFilterSheet
+import com.m57.hermescontrol.ui.kanban.components.KanbanLiveIndicator
 import com.m57.hermescontrol.ui.kanban.components.KanbanOrchestrationDialog
+import com.m57.hermescontrol.ui.kanban.components.KanbanStatusChips
 import com.m57.hermescontrol.ui.kanban.components.KanbanTaskCard
+import com.m57.hermescontrol.ui.kanban.components.KanbanTaskSheet
+import com.m57.hermescontrol.ui.kanban.components.kanbanColumnLabel
+import com.m57.hermescontrol.ui.kanban.components.kanbanPairedButtonWidth
+import com.m57.hermescontrol.ui.kanban.components.kanbanStatusIcon
+import com.m57.hermescontrol.ui.kanban.components.kanbanStatusTabs
 import com.m57.hermescontrol.util.StreamingUriRequestBody
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -108,10 +122,11 @@ import java.io.File
 import kotlin.coroutines.coroutineContext
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
-import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
+import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
-private const val DEFAULT_COLUMN = "todo"
+/** The board opens on the running tasks, like the desktop's focus. */
+private const val START_STATUS = "running"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,8 +139,10 @@ fun KanbanScreen(
     val nowSeconds = rememberKanbanNowSeconds(state.tasks.any { it.status.equals("running", ignoreCase = true) })
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var showSearch by rememberSaveable { mutableStateOf(false) }
     var selectedAssignee by remember { mutableStateOf<String?>(null) }
     var selectedTenant by remember { mutableStateOf<String?>(null) }
     var showFilterSheet by remember { mutableStateOf(false) }
@@ -149,7 +166,6 @@ fun KanbanScreen(
                     query.isBlank() ||
                         task.title.contains(query, ignoreCase = true) ||
                         task.description?.contains(query, ignoreCase = true) == true ||
-                        task.status.contains(query, ignoreCase = true) ||
                         task.assignedTo?.contains(query, ignoreCase = true) == true ||
                         task.id.contains(query, ignoreCase = true)
                 val matchesAssignee =
@@ -158,16 +174,27 @@ fun KanbanScreen(
                 matchesQuery && matchesAssignee && matchesTenant
             }
         }
-
-    val tasksByColumn =
-        remember(filteredTasks) {
-            filteredTasks.groupBy { it.status.lowercase() }
+    val tasksByStatus = remember(filteredTasks) { filteredTasks.groupBy { it.status.lowercase() } }
+    val archiveLoaded = state.columns.any { it.name.equals("archived", ignoreCase = true) }
+    // Chips follow the unfiltered board, so a search never removes the page under the user's finger.
+    val tabs =
+        remember(state.tasks, tasksByStatus, archiveLoaded) {
+            val present = state.tasks.groupingBy { it.status.lowercase() }.eachCount()
+            kanbanStatusTabs(present, archiveLoaded).map { tab ->
+                if (tab.count == null) tab else tab.copy(count = tasksByStatus[tab.status]?.size ?: 0)
+            }
         }
-    var showAddTaskDialog by remember { mutableStateOf(false) }
-    var createTaskDefaultColumn by remember { mutableStateOf(DEFAULT_COLUMN) }
-    var taskForActions by remember { mutableStateOf<KanbanTask?>(null) }
+    val pagerState = rememberPagerState(tabs.indexOfFirst { it.status == START_STATUS }) { tabs.size }
+    val currentTabs by rememberUpdatedState(tabs)
+
+    fun showStatus(status: String) {
+        val index = currentTabs.indexOfFirst { it.status == status }
+        if (index >= 0) coroutineScope.launch { pagerState.animateScrollToPage(index) }
+    }
+
+    var showAddTaskSheet by remember { mutableStateOf(false) }
     var confirmTarget by remember { mutableStateOf<Pair<KanbanTask, KanbanTaskAction>?>(null) }
-    var summaryTarget by remember { mutableStateOf<Pair<KanbanTask, KanbanTaskAction>?>(null) }
+    var summaryTarget by remember { mutableStateOf<KanbanTask?>(null) }
 
     // Multi-select & Bulk operations state
     var isMultiSelectMode by remember { mutableStateOf(false) }
@@ -176,6 +203,7 @@ fun KanbanScreen(
     var showBulkCompleteDialog by remember { mutableStateOf(false) }
     var showBulkAssignDialog by remember { mutableStateOf(false) }
     var showBulkDeleteDialog by remember { mutableStateOf(false) }
+    var showBulkArchiveDialog by remember { mutableStateOf(false) }
 
     // Board management dialogs
     var showBoardMenu by remember { mutableStateOf(false) }
@@ -183,6 +211,47 @@ fun KanbanScreen(
     var showBoardSettingsDialog by remember { mutableStateOf(false) }
     var showDeleteBoardDialog by remember { mutableStateOf(false) }
     var showOrchestrationDialog by remember { mutableStateOf(false) }
+
+    fun endSelection() {
+        isMultiSelectMode = false
+        selectedTaskIds = emptySet()
+    }
+
+    fun afterBulk(failed: Set<String>) {
+        selectedTaskIds = failed
+        if (failed.isEmpty()) isMultiSelectMode = false
+    }
+
+    fun toggleSelection(taskId: String) {
+        selectedTaskIds = if (taskId in selectedTaskIds) selectedTaskIds - taskId else selectedTaskIds + taskId
+        isMultiSelectMode = selectedTaskIds.isNotEmpty()
+    }
+
+    fun closeSearch() {
+        showSearch = false
+        query = ""
+    }
+
+    fun requestAction(
+        task: KanbanTask,
+        action: KanbanTaskAction,
+    ) {
+        when {
+            action.needsSummary -> {
+                summaryTarget = task
+            }
+
+            action.needsConfirm -> {
+                confirmTarget = task to action
+            }
+
+            else -> {
+                // The sheet covers the snackbar with the undo action, so it closes with the move.
+                viewModel.closeTaskSheet()
+                viewModel.moveTask(task, action)
+            }
+        }
+    }
 
     // Board Transfer (Export / Import)
     var pendingExportPath by rememberPendingKanbanExportPath()
@@ -322,131 +391,75 @@ fun KanbanScreen(
         viewModel.loadBoards()
     }
 
+    // The server only sends archived tasks on request; opening the page asks for them.
+    val settledStatus = tabs.getOrNull(pagerState.settledPage)?.status
+    LaunchedEffect(settledStatus, state.selectedBoard?.id) {
+        if (settledStatus == "archived" && !state.includeArchived) viewModel.setIncludeArchived(true)
+    }
+
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
 
+    state.notice?.let { notice ->
+        val message = kanbanNoticeText(notice)
+        val undoLabel = stringResource(R.string.kanban_undo)
+        LaunchedEffect(notice.id) {
+            if (notice.kind == KanbanNoticeKind.CREATED) showStatus(notice.status)
+            val canUndo = notice.undo.isNotEmpty()
+            val result =
+                snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = undoLabel.takeIf { canUndo },
+                    duration = if (canUndo) SnackbarDuration.Long else SnackbarDuration.Short,
+                )
+            viewModel.clearNotice(notice.id)
+            if (result == SnackbarResult.ActionPerformed) viewModel.undoMove(notice)
+        }
+    }
+
+    BackHandler(enabled = showSearch && !isMultiSelectMode) { closeSearch() }
+    BackHandler(enabled = isMultiSelectMode) { endSelection() }
+
     HermesScaffold(
+        modifier = modifier,
         title = {
             Text(
-                stringResource(R.string.kanban_board_title),
+                stringResource(R.string.kanban_screen_title),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         },
         navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        // Horizontal swipes belong to the status pager.
+        drawerGesturesEnabled = false,
+        pinTopBar = true,
         actions = {
+            val scheme = MaterialTheme.colorScheme
             HermesIconButton(
-                imageVector = Icons.Default.FilterList,
-                label = stringResource(R.string.kanban_filter),
-                onClick = { showFilterSheet = true },
+                imageVector = Icons.Default.Search,
+                label =
+                    stringResource(if (showSearch) R.string.content_desc_clear_search else R.string.kanban_search),
+                onClick = { if (showSearch) closeSearch() else showSearch = true },
+                tint = if (showSearch) scheme.onPrimaryContainer else scheme.onSurface,
+                modifier =
+                    Modifier
+                        .testTag("kanban_search_toggle")
+                        .then(if (showSearch) Modifier.background(scheme.primaryContainer, CircleShape) else Modifier),
             )
-            Box {
-                HermesIconButton(
-                    imageVector = Icons.Default.MoreVert,
-                    label = stringResource(R.string.kanban_board_options),
-                    onClick = { showBoardMenu = true },
-                )
-                DropdownMenu(
-                    expanded = showBoardMenu,
-                    onDismissRequest = { showBoardMenu = false },
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.kanban_new_board)) },
-                        onClick = {
-                            showBoardMenu = false
-                            showCreateBoardDialog = true
-                        },
-                    )
-                    if (state.selectedBoard != null) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.kanban_active_workers)) },
-                            onClick = {
-                                showBoardMenu = false
-                                showWorkersDialog = true
-                                viewModel.loadActiveWorkers()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.kanban_board_settings)) },
-                            onClick = {
-                                showBoardMenu = false
-                                showBoardSettingsDialog = true
-                            },
-                        )
-                        if (state.boards.size > 1 && !state.selectedBoard?.id.equals("default", ignoreCase = true)) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.kanban_archive_board)) },
-                                onClick = {
-                                    showBoardMenu = false
-                                    showDeleteBoardDialog = true
-                                },
-                            )
-                        }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.kanban_export_board)) },
-                            onClick = {
-                                showBoardMenu = false
-                                state.selectedBoard?.let { b ->
-                                    coroutineScope.launch {
-                                        when (val res = viewModel.exportBoard(b.id)) {
-                                            is NetworkResult.Success -> {
-                                                val download =
-                                                    GatewayFileClient.fetch(
-                                                        res.data.archive,
-                                                        context.cacheDir,
-                                                    )
-                                                if (download is GatewayFileResult.Success) {
-                                                    pendingExportPath = download.file.cacheFile.absolutePath
-                                                    exportLauncher.launch("${b.slug}.tar.gz")
-                                                } else {
-                                                    viewModel.showToast("Failed to download board export")
-                                                }
-                                            }
-
-                                            is NetworkResult.Failure -> {
-                                                viewModel.showToast("Export failed: ${res.error.message}")
-                                            }
-                                        }
-                                    }
-                                }
-                            },
-                        )
-                    }
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.kanban_import_board)) },
-                        onClick = {
-                            showBoardMenu = false
-                            importLauncher.launch(
-                                arrayOf("application/gzip", "application/x-gzip", "application/octet-stream", "*/*"),
-                            )
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.kanban_orchestration_settings)) },
-                        onClick = {
-                            showBoardMenu = false
-                            showOrchestrationDialog = true
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(if (isMultiSelectMode) "Exit Multi-Select" else "Select Multiple") },
-                        onClick = {
-                            showBoardMenu = false
-                            isMultiSelectMode = !isMultiSelectMode
-                            if (!isMultiSelectMode) selectedTaskIds = emptySet()
-                        },
-                    )
-                }
-            }
+            HermesIconButton(
+                imageVector = Icons.Default.Add,
+                label = stringResource(R.string.kanban_new_task),
+                onClick = { showAddTaskSheet = true },
+                enabled = state.selectedBoard != null,
+                modifier = Modifier.testTag("kanban_add_task"),
+            )
         },
-        isRefreshing = state.isLoading,
-        onRefresh = { viewModel.loadBoards(isRefresh = true) },
-    ) { paddingValues ->
+    ) { _ ->
         when {
             state.isLoading && state.boards.isEmpty() -> {
                 SkeletonListState()
             }
 
-            state.errorMessage != null -> {
+            state.errorMessage != null && state.boards.isEmpty() -> {
                 ErrorState(
                     message = state.errorMessage ?: "",
                     onRetry = { viewModel.loadBoards() },
@@ -455,447 +468,233 @@ fun KanbanScreen(
 
             else -> {
                 Box(Modifier.fillMaxSize()) {
-                    if (state.isLoading) {
-                        CircularProgressIndicator()
-                    } else if (state.errorMessage != null) {
-                        Text(
-                            text = state.errorMessage ?: "",
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    } else {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
+                    Column(Modifier.fillMaxSize()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            modifier = Modifier.fillMaxWidth().padding(start = Spacing.lg, end = 4.dp),
                         ) {
+                            Box(Modifier.weight(1f)) {
+                                if (state.boards.isNotEmpty()) {
+                                    KanbanBoardPicker(
+                                        boards = state.boards,
+                                        selected = state.selectedBoard,
+                                        onSelect = { board ->
+                                            endSelection()
+                                            selectedAssignee = null
+                                            selectedTenant = null
+                                            viewModel.selectBoard(board)
+                                        },
+                                    )
+                                }
+                            }
+                            if (state.selectedBoard != null) KanbanLiveIndicator(state.streamState)
+                            Box {
+                                HermesIconButton(
+                                    imageVector = Icons.Default.MoreVert,
+                                    label = stringResource(R.string.kanban_board_options),
+                                    onClick = { showBoardMenu = true },
+                                    modifier = Modifier.testTag("kanban_board_menu"),
+                                )
+                                DropdownMenu(
+                                    expanded = showBoardMenu,
+                                    onDismissRequest = { showBoardMenu = false },
+                                ) {
+                                    val item: @Composable (Int, () -> Unit) -> Unit = { label, action ->
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(label)) },
+                                            onClick = {
+                                                showBoardMenu = false
+                                                action()
+                                            },
+                                        )
+                                    }
+                                    if (state.selectedBoard != null) {
+                                        item(R.string.kanban_filters) { showFilterSheet = true }
+                                        item(R.string.kanban_select_multiple) { isMultiSelectMode = true }
+                                    }
+                                    item(R.string.kanban_refresh) { viewModel.loadBoards(isRefresh = true) }
+                                    HorizontalDivider()
+                                    item(R.string.kanban_new_board) { showCreateBoardDialog = true }
+                                    if (state.selectedBoard != null) {
+                                        item(R.string.kanban_active_workers) {
+                                            showWorkersDialog = true
+                                            viewModel.loadActiveWorkers()
+                                        }
+                                        item(R.string.kanban_board_settings) { showBoardSettingsDialog = true }
+                                        if (state.boards.size > 1 &&
+                                            !state.selectedBoard?.id.equals("default", ignoreCase = true)
+                                        ) {
+                                            item(R.string.kanban_archive_board) { showDeleteBoardDialog = true }
+                                        }
+                                        item(R.string.kanban_export_board) {
+                                            state.selectedBoard?.let { b ->
+                                                coroutineScope.launch {
+                                                    when (val res = viewModel.exportBoard(b.id)) {
+                                                        is NetworkResult.Success -> {
+                                                            val download =
+                                                                GatewayFileClient.fetch(
+                                                                    res.data.archive,
+                                                                    context.cacheDir,
+                                                                )
+                                                            if (download is GatewayFileResult.Success) {
+                                                                pendingExportPath = download.file.cacheFile.absolutePath
+                                                                exportLauncher.launch("${b.slug}.tar.gz")
+                                                            } else {
+                                                                viewModel.showToast("Failed to download board export")
+                                                            }
+                                                        }
+
+                                                        is NetworkResult.Failure -> {
+                                                            viewModel.showToast("Export failed: ${res.error.message}")
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    item(R.string.kanban_import_board) {
+                                        importLauncher.launch(
+                                            arrayOf(
+                                                "application/gzip",
+                                                "application/x-gzip",
+                                                "application/octet-stream",
+                                                "*/*",
+                                            ),
+                                        )
+                                    }
+                                    item(R.string.kanban_orchestration_settings) { showOrchestrationDialog = true }
+                                }
+                            }
+                        }
+
+                        if (showSearch) {
+                            val focusRequester = remember { FocusRequester() }
+                            LaunchedEffect(Unit) { focusRequester.requestFocus() }
                             SearchBar(
                                 query = query,
                                 onQueryChange = { query = it },
-                                placeholder = stringResource(R.string.kanban_filter_placeholder),
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                placeholder = stringResource(R.string.kanban_search_tasks),
+                                modifier =
+                                    Modifier
+                                        .padding(horizontal = Spacing.lg)
+                                        .padding(bottom = Spacing.sm)
+                                        .focusRequester(focusRequester)
+                                        .testTag("kanban_search_field"),
                             )
-                            // Board selector tab row
-                            if (state.boards.isNotEmpty()) {
-                                KanbanBoardTabs(
-                                    boardNames = state.boards.map { it.displayName },
-                                    selectedIndex = state.boards.indexOf(state.selectedBoard).coerceAtLeast(0),
-                                    onSelect = { viewModel.selectBoard(state.boards[it]) },
-                                    modifier = Modifier.fillMaxWidth(),
+                        }
+
+                        when {
+                            state.selectedBoard == null -> {
+                                EmptyState(title = stringResource(R.string.kanban_no_boards))
+                            }
+
+                            state.errorMessage != null -> {
+                                ErrorState(
+                                    message = state.errorMessage ?: "",
+                                    onRetry = { viewModel.loadBoards() },
                                 )
                             }
 
-                            if (state.selectedBoard == null) {
-                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Text(stringResource(R.string.kanban_no_boards))
+                            state.columns.isEmpty() && state.isLoading -> {
+                                SkeletonListState()
+                            }
+
+                            state.columns.isEmpty() -> {
+                                EmptyState(title = stringResource(R.string.kanban_no_columns))
+                            }
+
+                            else -> {
+                                KanbanStatusChips(
+                                    tabs = tabs,
+                                    selectedIndex = pagerState.targetPage.coerceIn(tabs.indices),
+                                    onSelect = { showStatus(tabs[it].status) },
+                                )
+                                val filtersActive =
+                                    selectedAssignee != null ||
+                                        selectedTenant != null ||
+                                        state.selectedWorkflowTemplateId != null ||
+                                        state.selectedCurrentStepKey != null
+                                if (filtersActive) {
+                                    TextButton(
+                                        onClick = {
+                                            selectedAssignee = null
+                                            selectedTenant = null
+                                            viewModel.setWorkflowFilters(null, null)
+                                        },
+                                        modifier = Modifier.padding(horizontal = Spacing.sm).heightIn(min = 48.dp),
+                                    ) { Text(stringResource(R.string.kanban_reset_filters)) }
                                 }
-                            } else if (state.columns.isEmpty()) {
-                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Text(stringResource(R.string.kanban_no_columns))
-                                }
-                            } else {
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.End,
-                                    verticalAlignment = Alignment.CenterVertically,
+                                PullToRefreshBox(
+                                    isRefreshing = state.isLoading,
+                                    onRefresh = { viewModel.loadBoards(isRefresh = true) },
+                                    modifier = Modifier.weight(1f).fillMaxWidth(),
                                 ) {
-                                    LiveStatusPill(streamState = state.streamState)
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    HermesTooltip(stringResource(R.string.kanban_filters)) {
-                                        IconButton(onClick = { showFilterSheet = true }) {
-                                            Icon(
-                                                imageVector = Icons.Default.FilterList,
-                                                contentDescription = stringResource(R.string.kanban_filters),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    HorizontalPager(
+                                        state = pagerState,
+                                        key = { tabs.getOrNull(it)?.status ?: it },
+                                        modifier = Modifier.fillMaxSize().testTag("kanban_pager"),
+                                    ) { page ->
+                                        val status = tabs.getOrNull(page)?.status ?: return@HorizontalPager
+                                        KanbanStatusPage(
+                                            status = status,
+                                            tasks = tasksByStatus[status].orEmpty(),
+                                            isLoading = status == "archived" && !archiveLoaded && state.includeArchived,
+                                            isFiltered = query.isNotBlank() || filtersActive,
+                                            groupByAssignee = status == "running" && state.groupRunning,
+                                        ) { task ->
+                                            KanbanTaskCard(
+                                                task = task,
+                                                nowSeconds = nowSeconds,
+                                                defaultAssignee = state.orchestration?.resolvedDefaultAssignee,
+                                                isSelected = isMultiSelectMode && task.id in selectedTaskIds,
+                                                selectionMode = isMultiSelectMode,
+                                                isBusy = task.id in state.operatingTaskIds,
+                                                onClick = {
+                                                    if (isMultiSelectMode) {
+                                                        toggleSelection(task.id)
+                                                    } else {
+                                                        viewModel.loadTaskSheet(task.id)
+                                                    }
+                                                },
+                                                onLongClick = { toggleSelection(task.id) },
+                                                onAction = { requestAction(task, it) },
                                             )
                                         }
                                     }
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    HermesTooltip(stringResource(R.string.kanban_add_task)) {
-                                        IconButton(
-                                            onClick = {
-                                                createTaskDefaultColumn = DEFAULT_COLUMN
-                                                showAddTaskDialog = true
-                                            },
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Add,
-                                                contentDescription = stringResource(R.string.kanban_add_task),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
+                                    // Inside the page, so it never covers the selection bar.
+                                    SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
                                 }
-
-                                val boardHasWork = state.tasks.isNotEmpty()
-                                val statusColors = LocalHermesStatusColors.current
-
-                                LazyRow(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentPadding =
-                                        PaddingValues(
-                                            start = 16.dp,
-                                            top = 16.dp,
-                                            end = 16.dp,
-                                            bottom = 16.dp,
-                                        ),
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                ) {
-                                    items(state.columns.size, key = { index ->
-                                        state.columns[index].name
-                                    }) { columnIndex ->
-                                        val column = state.columns[columnIndex]
-                                        val colName = column.name
-                                        val colTasks = tasksByColumn[colName.lowercase()] ?: emptyList()
-                                        val isCollapsed =
-                                            KanbanColumnCollapseHelper.isColumnCollapsed(
-                                                columnName = colName,
-                                                columnTaskCount = colTasks.size,
-                                                boardHasWork = boardHasWork,
-                                                overrides = state.columnCollapseOverrides,
+                                if (isMultiSelectMode) {
+                                    val pageIds =
+                                        tasksByStatus[settledStatus].orEmpty().map { it.id }.toSet()
+                                    KanbanSelectionBar(
+                                        count = selectedTaskIds.size,
+                                        onReady = {
+                                            viewModel.bulkMove(
+                                                selectedTaskIds.toList(),
+                                                "ready",
+                                                onComplete = ::afterBulk,
                                             )
-                                        val statusTone =
-                                            when (colName.lowercase()) {
-                                                "ready" -> statusColors.info
-                                                "running" -> statusColors.success
-                                                "blocked" -> statusColors.error
-                                                "review" -> statusColors.warning
-                                                "done" -> statusColors.success
-                                                else -> MaterialTheme.colorScheme.outline
-                                            }
-
-                                        if (isCollapsed) {
-                                            Card(
-                                                modifier =
-                                                    Modifier
-                                                        .width(56.dp)
-                                                        .fillMaxHeight()
-                                                        .clip(TonalDefaults.CardShape)
-                                                        .clickable {
-                                                            viewModel.toggleColumnCollapse(
-                                                                colName,
-                                                                boardHasWork,
-                                                                colTasks.size,
-                                                            )
-                                                        },
-                                            ) {
-                                                Column(
-                                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                                    modifier = Modifier.fillMaxSize().padding(vertical = 12.dp),
-                                                ) {
-                                                    Box(
-                                                        modifier =
-                                                            Modifier
-                                                                .size(8.dp)
-                                                                .background(statusTone, shape = CircleShape),
-                                                    )
-                                                    Spacer(modifier = Modifier.height(8.dp))
-                                                    Text(
-                                                        text = colTasks.size.toString(),
-                                                        style = MaterialTheme.typography.labelMedium,
-                                                        fontWeight = FontWeight.Bold,
-                                                    )
-                                                    Spacer(modifier = Modifier.height(16.dp))
-                                                    Spacer(modifier = Modifier.height(8.dp))
-                                                    KanbanCollapsedColumnLabel(
-                                                        name = colName,
-                                                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                                                    )
-                                                    if (KanbanStatusConstraints.isUserWritableTarget(colName)) {
-                                                        HermesTooltip(
-                                                            label =
-                                                                stringResource(
-                                                                    R.string.kanban_add_to_column,
-                                                                    colName,
-                                                                ),
-                                                        ) {
-                                                            IconButton(
-                                                                onClick = {
-                                                                    createTaskDefaultColumn = colName
-                                                                    showAddTaskDialog = true
-                                                                },
-                                                                modifier = Modifier.size(32.dp),
-                                                            ) {
-                                                                Icon(
-                                                                    imageVector = Icons.Default.Add,
-                                                                    contentDescription =
-                                                                        stringResource(
-                                                                            R.string.kanban_add_to_column,
-                                                                            colName,
-                                                                        ),
-                                                                    modifier = Modifier.size(16.dp),
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                    HermesTooltip(
-                                                        label =
-                                                            stringResource(
-                                                                R.string.kanban_expand_column,
-                                                                colName,
-                                                            ),
-                                                    ) {
-                                                        IconButton(
-                                                            onClick = {
-                                                                viewModel.toggleColumnCollapse(
-                                                                    colName,
-                                                                    boardHasWork,
-                                                                    colTasks.size,
-                                                                )
-                                                            },
-                                                            modifier = Modifier.size(32.dp),
-                                                        ) {
-                                                            Icon(
-                                                                imageVector =
-                                                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                                                contentDescription =
-                                                                    stringResource(
-                                                                        R.string.kanban_expand_column,
-                                                                        colName,
-                                                                    ),
-                                                                modifier = Modifier.size(16.dp),
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        } else {
-                                            Column(
-                                                modifier =
-                                                    Modifier
-                                                        .width(280.dp)
-                                                        .fillMaxSize(),
-                                            ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                                    modifier =
-                                                        Modifier
-                                                            .fillMaxWidth()
-                                                            .padding(bottom = 8.dp),
-                                                ) {
-                                                    KanbanColumnTitle(
-                                                        name = colName,
-                                                        count = colTasks.size,
-                                                        modifier = Modifier.weight(1f),
-                                                    )
-                                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        if (KanbanStatusConstraints.isUserWritableTarget(colName)) {
-                                                            HermesTooltip(
-                                                                label =
-                                                                    stringResource(
-                                                                        R.string.kanban_add_to_column,
-                                                                        colName,
-                                                                    ),
-                                                            ) {
-                                                                IconButton(
-                                                                    onClick = {
-                                                                        createTaskDefaultColumn = colName
-                                                                        showAddTaskDialog = true
-                                                                    },
-                                                                    modifier = Modifier.size(28.dp),
-                                                                ) {
-                                                                    Icon(
-                                                                        imageVector = Icons.Default.Add,
-                                                                        contentDescription =
-                                                                            stringResource(
-                                                                                R.string.kanban_add_to_column,
-                                                                                colName,
-                                                                            ),
-                                                                        modifier = Modifier.size(18.dp),
-                                                                    )
-                                                                }
-                                                            }
-                                                        }
-                                                        HermesTooltip(
-                                                            label =
-                                                                stringResource(
-                                                                    R.string.kanban_collapse_column,
-                                                                    colName,
-                                                                ),
-                                                        ) {
-                                                            IconButton(
-                                                                onClick = {
-                                                                    viewModel.toggleColumnCollapse(
-                                                                        colName,
-                                                                        boardHasWork,
-                                                                        colTasks.size,
-                                                                    )
-                                                                },
-                                                                modifier = Modifier.size(28.dp),
-                                                            ) {
-                                                                Icon(
-                                                                    imageVector =
-                                                                        Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                                                    contentDescription =
-                                                                        stringResource(
-                                                                            R.string.kanban_collapse_column,
-                                                                            colName,
-                                                                        ),
-                                                                    modifier = Modifier.size(18.dp),
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                }
-
-                                                if (colTasks.isEmpty()) {
-                                                    Box(
-                                                        modifier =
-                                                            Modifier
-                                                                .fillMaxWidth()
-                                                                .padding(vertical = 16.dp),
-                                                        contentAlignment = Alignment.Center,
-                                                    ) {
-                                                        Text(
-                                                            text = stringResource(R.string.kanban_no_tasks),
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        )
-                                                    }
-                                                } else if (colName.equals("running", ignoreCase = true) &&
-                                                    state.groupRunning
-                                                ) {
-                                                    val runningGroups =
-                                                        remember(colTasks) {
-                                                            KanbanLaneGrouping.groupRunningTasks(colTasks)
-                                                        }
-                                                    LazyColumn(
-                                                        modifier = Modifier.weight(1f),
-                                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                                    ) {
-                                                        runningGroups.forEach { group ->
-                                                            item(key = "group_${group.assignee ?: "unassigned"}") {
-                                                                Row(
-                                                                    verticalAlignment = Alignment.CenterVertically,
-                                                                    modifier =
-                                                                        Modifier.fillMaxWidth().padding(
-                                                                            vertical = 4.dp,
-                                                                        ),
-                                                                ) {
-                                                                    Icon(
-                                                                        imageVector = Icons.Default.Person,
-                                                                        contentDescription = null,
-                                                                        modifier = Modifier.size(14.dp),
-                                                                        tint = MaterialTheme.colorScheme.primary,
-                                                                    )
-                                                                    Spacer(modifier = Modifier.width(4.dp))
-                                                                    Text(
-                                                                        text =
-                                                                            "${group.assignee ?: stringResource(
-                                                                                R.string.kanban_unassigned_group,
-                                                                            )} (${group.tasks.size})",
-                                                                        style = MaterialTheme.typography.labelMedium,
-                                                                        fontWeight = FontWeight.Bold,
-                                                                        color = MaterialTheme.colorScheme.primary,
-                                                                    )
-                                                                }
-                                                            }
-                                                            items(group.tasks, key = { it.id }) { task ->
-                                                                KanbanTaskCard(
-                                                                    task = task,
-                                                                    nowSeconds = nowSeconds,
-                                                                    defaultAssignee =
-                                                                        state.orchestration
-                                                                            ?.resolvedDefaultAssignee,
-                                                                    isSelected =
-                                                                        isMultiSelectMode && task.id in selectedTaskIds,
-                                                                    onTaskClick = { clickedTask ->
-                                                                        if (isMultiSelectMode) {
-                                                                            selectedTaskIds =
-                                                                                if (clickedTask.id in selectedTaskIds) {
-                                                                                    selectedTaskIds - clickedTask.id
-                                                                                } else {
-                                                                                    selectedTaskIds + clickedTask.id
-                                                                                }
-                                                                        } else {
-                                                                            state.selectedBoard?.let { board ->
-                                                                                NavigationController.navigateTo(
-                                                                                    KanbanTaskDetailKey(
-                                                                                        boardSlug = board.id,
-                                                                                        taskId = clickedTask.id,
-                                                                                    ),
-                                                                                )
-                                                                            }
-                                                                        }
-                                                                    },
-                                                                    onActionClick = { clickedTask ->
-                                                                        if (isMultiSelectMode) {
-                                                                            selectedTaskIds =
-                                                                                if (clickedTask.id in selectedTaskIds) {
-                                                                                    selectedTaskIds - clickedTask.id
-                                                                                } else {
-                                                                                    selectedTaskIds + clickedTask.id
-                                                                                }
-                                                                        } else {
-                                                                            taskForActions = clickedTask
-                                                                        }
-                                                                    },
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                } else {
-                                                    LazyColumn(
-                                                        modifier = Modifier.weight(1f),
-                                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                                    ) {
-                                                        items(colTasks, key = { it.id }) { task ->
-                                                            KanbanTaskCard(
-                                                                task = task,
-                                                                nowSeconds = nowSeconds,
-                                                                defaultAssignee =
-                                                                    state.orchestration
-                                                                        ?.resolvedDefaultAssignee,
-                                                                isSelected =
-                                                                    isMultiSelectMode && task.id in selectedTaskIds,
-                                                                onTaskClick = { clickedTask ->
-                                                                    if (isMultiSelectMode) {
-                                                                        selectedTaskIds =
-                                                                            if (clickedTask.id in selectedTaskIds) {
-                                                                                selectedTaskIds - clickedTask.id
-                                                                            } else {
-                                                                                selectedTaskIds + clickedTask.id
-                                                                            }
-                                                                    } else {
-                                                                        state.selectedBoard?.let { board ->
-                                                                            NavigationController.navigateTo(
-                                                                                KanbanTaskDetailKey(
-                                                                                    boardSlug = board.id,
-                                                                                    taskId = clickedTask.id,
-                                                                                ),
-                                                                            )
-                                                                        }
-                                                                    }
-                                                                },
-                                                                onActionClick = { clickedTask ->
-                                                                    if (isMultiSelectMode) {
-                                                                        selectedTaskIds =
-                                                                            if (clickedTask.id in selectedTaskIds) {
-                                                                                selectedTaskIds - clickedTask.id
-                                                                            } else {
-                                                                                selectedTaskIds + clickedTask.id
-                                                                            }
-                                                                    } else {
-                                                                        taskForActions = clickedTask
-                                                                    }
-                                                                },
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
+                                        },
+                                        onArchive = { showBulkArchiveDialog = true },
+                                        onClose = ::endSelection,
+                                        onSelectAll = { selectedTaskIds = selectedTaskIds + pageIds },
+                                        onMove = { showBulkMoveDialog = true },
+                                        onAssign = { showBulkAssignDialog = true },
+                                        onUnassign = {
+                                            viewModel.bulkAssign(selectedTaskIds.toList(), null, ::afterBulk)
+                                        },
+                                        onDelete = { showBulkDeleteDialog = true },
+                                    )
                                 }
                             }
                         }
                     }
 
-                    if (showAddTaskDialog) {
-                        KanbanCreateTaskDialog(
-                            columns = state.columns,
-                            defaultColumn = createTaskDefaultColumn,
+                    if (showAddTaskSheet) {
+                        KanbanCreateTaskSheet(
+                            defaultColumn = settledStatus.orEmpty(),
                             profiles = state.profiles,
                             existingTasks = state.tasks,
                             isCreating = state.isCreatingTask,
@@ -905,55 +704,84 @@ fun KanbanScreen(
                             modelProviders = state.modelProviders,
                             pinnedModels = state.pinnedModels,
                             onEstimate = viewModel::estimateNewTask,
-                            onDismiss = { showAddTaskDialog = false },
+                            onDismiss = { showAddTaskSheet = false },
                             onConfirm = { body, targetStatus ->
                                 viewModel.createTask(body, targetStatus)
-                                showAddTaskDialog = false
+                                showAddTaskSheet = false
                             },
                         )
                     }
 
-                    taskForActions?.let { task ->
-                        val actions = kanbanActionsForStatus(task.status)
-                        if (actions.isNotEmpty()) {
-                            TaskActionSheet(
+                    state.taskSheet?.let { sheet ->
+                        val task = state.tasks.firstOrNull { it.id == sheet.taskId }
+                        if (task != null) {
+                            // Live updates and reassignments add history entries.
+                            var seen by remember(task.id) { mutableStateOf(task.status to task.assignee) }
+                            LaunchedEffect(task.status, task.assignee) {
+                                val now = task.status to task.assignee
+                                if (seen != now) {
+                                    seen = now
+                                    viewModel.loadTaskSheet(task.id)
+                                }
+                            }
+                            KanbanTaskSheet(
                                 task = task,
-                                actions = actions,
-                                onAction = { action ->
-                                    taskForActions = null
-                                    when {
-                                        action.needsSummary -> summaryTarget = task to action
-                                        action.needsConfirm -> confirmTarget = task to action
-                                        else -> viewModel.moveTask(task, action)
+                                sheet = sheet,
+                                profiles = state.profiles.map { it.name },
+                                isBusy = task.id in state.operatingTaskIds,
+                                nowSeconds = nowSeconds,
+                                onAction = { requestAction(task, it) },
+                                onAssign = { viewModel.assignTask(task.id, it) },
+                                onOpenDetails = {
+                                    viewModel.closeTaskSheet()
+                                    state.selectedBoard?.let { board ->
+                                        NavigationController.navigateTo(
+                                            KanbanTaskDetailKey(boardSlug = board.id, taskId = task.id),
+                                        )
                                     }
                                 },
-                                onDismiss = { taskForActions = null },
+                                onDismiss = viewModel::closeTaskSheet,
                             )
                         }
                     }
 
                     confirmTarget?.let { (task, action) ->
-                        ConfirmActionDialog(
-                            message = stringResource(action.confirmRes()),
-                            onConfirm = {
-                                confirmTarget = null
-                                if (action.needsSummary) {
-                                    summaryTarget = task to action
-                                } else {
-                                    viewModel.moveTask(task, action)
-                                }
-                            },
-                            onDismiss = { confirmTarget = null },
-                        )
+                        val run: (String?) -> Unit = { reason ->
+                            confirmTarget = null
+                            viewModel.closeTaskSheet()
+                            viewModel.moveTask(task, action, blockReason = reason)
+                        }
+                        if (action == KanbanTaskAction.BLOCK) {
+                            BlockTaskDialog(onConfirm = run, onDismiss = { confirmTarget = null })
+                        } else {
+                            ArchiveDialog(
+                                message = stringResource(R.string.kanban_confirm_archive),
+                                onConfirm = { run(null) },
+                                onDismiss = { confirmTarget = null },
+                            )
+                        }
                     }
 
-                    summaryTarget?.let { (task, action) ->
+                    summaryTarget?.let { task ->
                         CompleteTaskDialog(
                             onConfirm = { summary ->
                                 summaryTarget = null
-                                viewModel.moveTask(task, action, summary)
+                                viewModel.closeTaskSheet()
+                                viewModel.moveTask(task, KanbanTaskAction.COMPLETE, summary)
                             },
                             onDismiss = { summaryTarget = null },
+                        )
+                    }
+
+                    if (showBulkArchiveDialog) {
+                        val count = selectedTaskIds.size
+                        ArchiveDialog(
+                            message = pluralStringResource(R.plurals.kanban_bulk_archive_message, count, count),
+                            onConfirm = {
+                                showBulkArchiveDialog = false
+                                viewModel.bulkArchive(selectedTaskIds.toList(), ::afterBulk)
+                            },
+                            onDismiss = { showBulkArchiveDialog = false },
                         )
                     }
 
@@ -1007,111 +835,6 @@ fun KanbanScreen(
                         )
                     }
 
-                    if (isMultiSelectMode) {
-                        Card(
-                            shape = TonalDefaults.SheetShape,
-                            modifier =
-                                Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .fillMaxWidth(),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier =
-                                    Modifier
-                                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                                        .fillMaxWidth(),
-                            ) {
-                                Text(
-                                    text = "${selectedTaskIds.size} selected",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    TextButton(
-                                        onClick = {
-                                            selectedTaskIds =
-                                                if (selectedTaskIds.size == filteredTasks.size) {
-                                                    emptySet()
-                                                } else {
-                                                    filteredTasks.map { it.id }.toSet()
-                                                }
-                                        },
-                                    ) {
-                                        Text(
-                                            if (selectedTaskIds.size == filteredTasks.size) {
-                                                stringResource(R.string.kanban_clear_selection)
-                                            } else {
-                                                stringResource(R.string.kanban_select_all)
-                                            },
-                                        )
-                                    }
-                                    Button(
-                                        onClick = { showBulkMoveDialog = true },
-                                        enabled = selectedTaskIds.isNotEmpty(),
-                                    ) {
-                                        Text(stringResource(R.string.kanban_move))
-                                    }
-                                    Button(
-                                        onClick = { showBulkAssignDialog = true },
-                                        enabled = selectedTaskIds.isNotEmpty(),
-                                    ) {
-                                        Text(stringResource(R.string.kanban_bulk_assign))
-                                    }
-                                    Button(
-                                        onClick = {
-                                            viewModel.bulkAssign(selectedTaskIds.toList(), null) { failed ->
-                                                selectedTaskIds = failed
-                                                if (failed.isEmpty()) isMultiSelectMode = false
-                                            }
-                                        },
-                                        enabled = selectedTaskIds.isNotEmpty(),
-                                    ) {
-                                        Text(stringResource(R.string.kanban_bulk_unassign))
-                                    }
-                                    Button(
-                                        onClick = {
-                                            viewModel.bulkArchive(selectedTaskIds.toList()) { failed ->
-                                                selectedTaskIds = failed
-                                                if (failed.isEmpty()) isMultiSelectMode = false
-                                            }
-                                        },
-                                        enabled = selectedTaskIds.isNotEmpty(),
-                                    ) {
-                                        Text(stringResource(R.string.kanban_action_archive))
-                                    }
-                                    Button(
-                                        onClick = { showBulkDeleteDialog = true },
-                                        enabled = selectedTaskIds.isNotEmpty(),
-                                        colors =
-                                            ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.error,
-                                            ),
-                                    ) {
-                                        Text(stringResource(R.string.kanban_bulk_delete))
-                                    }
-                                    HermesTooltip(stringResource(R.string.kanban_close_multi_select)) {
-                                        IconButton(
-                                            onClick = {
-                                                isMultiSelectMode = false
-                                                selectedTaskIds = emptySet()
-                                            },
-                                        ) {
-                                            Icon(
-                                                Icons.Default.Close,
-                                                contentDescription = stringResource(R.string.kanban_close_multi_select),
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
                     if (showBulkMoveDialog) {
                         val writableMoveColumns =
                             remember(state.columns) {
@@ -1137,7 +860,7 @@ fun KanbanScreen(
                                             },
                                             modifier = Modifier.fillMaxWidth(),
                                         ) {
-                                            Text(col.name.uppercase(), modifier = Modifier.fillMaxWidth())
+                                            Text(kanbanColumnLabel(col.name), modifier = Modifier.fillMaxWidth())
                                         }
                                     }
                                 }
@@ -1444,72 +1167,209 @@ fun KanbanScreen(
     }
 }
 
+/** One full-width status column. */
 @Composable
-private fun LiveStatusPill(streamState: KanbanStreamState) {
-    val color =
-        if (streamState == KanbanStreamState.LIVE) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        }
-    val label =
-        when (streamState) {
-            KanbanStreamState.LIVE -> R.string.kanban_live
-            KanbanStreamState.CONNECTING -> R.string.kanban_connecting
-            KanbanStreamState.RECONNECTING -> R.string.kanban_reconnecting
-            KanbanStreamState.UNAVAILABLE -> R.string.kanban_updates_manual
-        }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier =
-                Modifier
-                    .size(6.dp)
-                    .background(color, CircleShape),
-        )
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(
-            text = stringResource(label),
-            style = MaterialTheme.typography.labelSmall,
-            color = color,
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TaskActionSheet(
-    task: KanbanTask,
-    actions: List<KanbanTaskAction>,
-    onAction: (KanbanTaskAction) -> Unit,
-    onDismiss: () -> Unit,
+private fun KanbanStatusPage(
+    status: String,
+    tasks: List<KanbanTask>,
+    isLoading: Boolean,
+    isFiltered: Boolean,
+    groupByAssignee: Boolean,
+    card: @Composable (KanbanTask) -> Unit,
 ) {
-    ActionSheet(onDismiss = onDismiss) {
-        SheetHeader(title = task.title, onClose = onDismiss)
-        actions.forEach { action ->
-            SheetRow(label = stringResource(action.labelRes()), onClick = { onAction(action) })
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm, bottom = Spacing.xl),
+        modifier = Modifier.fillMaxSize().testTag("kanban_page_$status"),
+    ) {
+        when {
+            isLoading -> {
+                item {
+                    Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+            }
+
+            tasks.isEmpty() -> {
+                item {
+                    EmptyState(
+                        title =
+                            stringResource(
+                                if (isFiltered) R.string.kanban_empty_search else R.string.kanban_empty_column,
+                            ),
+                        subtitle = kanbanColumnLabel(status),
+                        icon = kanbanStatusIcon(status),
+                        modifier = Modifier.fillParentMaxHeight(),
+                    )
+                }
+            }
+
+            groupByAssignee -> {
+                KanbanLaneGrouping.groupRunningTasks(tasks).forEach { group ->
+                    item(key = "group_${group.assignee.orEmpty()}") {
+                        val name = group.assignee ?: stringResource(R.string.kanban_unassigned_group)
+                        Text(
+                            text = "$name (${group.tasks.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(top = Spacing.sm).semantics { heading() },
+                        )
+                    }
+                    items(group.tasks, key = { it.id }) { card(it) }
+                }
+            }
+
+            else -> {
+                items(tasks, key = { it.id }) { card(it) }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun KanbanSelectionBar(
+    count: Int,
+    onReady: () -> Unit,
+    onArchive: () -> Unit,
+    onClose: () -> Unit,
+    onSelectAll: () -> Unit,
+    onMove: () -> Unit,
+    onAssign: () -> Unit,
+    onUnassign: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var showMenu by remember { mutableStateOf(false) }
+    val enabled = count > 0
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = TonalDefaults.SheetShape,
+        modifier = Modifier.fillMaxWidth().testTag("kanban_selection_bar"),
+    ) {
+        Column(Modifier.padding(start = Spacing.lg, end = Spacing.sm, bottom = Spacing.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = pluralStringResource(R.plurals.kanban_selected_count, count, count),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                Box {
+                    HermesIconButton(
+                        imageVector = Icons.Default.MoreVert,
+                        label = stringResource(R.string.kanban_more_actions),
+                        onClick = { showMenu = true },
+                    )
+                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                        val item: @Composable (Int, Boolean, () -> Unit) -> Unit = { label, active, action ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(label)) },
+                                enabled = active,
+                                onClick = {
+                                    showMenu = false
+                                    action()
+                                },
+                            )
+                        }
+                        item(R.string.kanban_select_all, true, onSelectAll)
+                        item(R.string.kanban_move, enabled, onMove)
+                        item(R.string.kanban_bulk_assign, enabled, onAssign)
+                        item(R.string.kanban_bulk_unassign, enabled, onUnassign)
+                        item(R.string.kanban_bulk_delete, enabled, onDelete)
+                    }
+                }
+                HermesIconButton(
+                    imageVector = Icons.Default.Close,
+                    label = stringResource(R.string.kanban_close_multi_select),
+                    onClick = onClose,
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                modifier = Modifier.fillMaxWidth().padding(end = Spacing.sm),
+            ) {
+                Button(
+                    onClick = onReady,
+                    enabled = enabled,
+                    modifier = kanbanPairedButtonWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.kanban_action_ready), maxLines = 1) }
+                OutlinedButton(
+                    onClick = onArchive,
+                    enabled = enabled,
+                    modifier = kanbanPairedButtonWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.kanban_action_archive), maxLines = 1) }
+            }
         }
     }
 }
 
 @Composable
-private fun ConfirmActionDialog(
+private fun kanbanNoticeText(notice: KanbanNotice): String {
+    val status = kanbanColumnLabel(notice.status)
+    return when {
+        notice.kind == KanbanNoticeKind.CREATED -> {
+            stringResource(R.string.kanban_notice_created)
+        }
+
+        notice.kind == KanbanNoticeKind.REVERTED -> {
+            pluralStringResource(R.plurals.kanban_notice_reverted, notice.count, notice.count, status)
+        }
+
+        notice.status.equals("archived", ignoreCase = true) -> {
+            pluralStringResource(R.plurals.kanban_notice_archived, notice.count, notice.count)
+        }
+
+        else -> {
+            pluralStringResource(R.plurals.kanban_notice_moved, notice.count, notice.count, status)
+        }
+    }
+}
+
+@Composable
+private fun ArchiveDialog(
     message: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.kanban_confirm_action)) },
+        title = { Text(stringResource(R.string.kanban_archive_title)) },
         text = { Text(message) },
         confirmButton = {
-            Button(onClick = onConfirm) {
-                Text(stringResource(R.string.action_confirm))
+            Button(onClick = onConfirm) { Text(stringResource(R.string.kanban_action_archive)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun BlockTaskDialog(
+    onConfirm: (String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var reason by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.kanban_block_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                Text(stringResource(R.string.kanban_confirm_blocked))
+                OutlinedTextField(
+                    value = reason,
+                    onValueChange = { reason = it },
+                    label = { Text(stringResource(R.string.kanban_block_reason_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onConfirm(reason.trim().ifBlank { null }) }) {
+                Text(stringResource(R.string.kanban_action_block))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -1584,21 +1444,3 @@ private fun BulkCompleteTasksDialog(
         },
     )
 }
-
-private fun KanbanTaskAction.labelRes(): Int =
-    when (this) {
-        KanbanTaskAction.TRIAGE -> R.string.kanban_action_triage
-        KanbanTaskAction.READY -> R.string.kanban_action_ready
-        KanbanTaskAction.BLOCK -> R.string.kanban_action_block
-        KanbanTaskAction.UNBLOCK -> R.string.kanban_action_unblock
-        KanbanTaskAction.COMPLETE -> R.string.kanban_action_complete
-        KanbanTaskAction.ARCHIVE -> R.string.kanban_action_archive
-    }
-
-private fun KanbanTaskAction.confirmRes(): Int =
-    when (this) {
-        KanbanTaskAction.BLOCK -> R.string.kanban_confirm_blocked
-        KanbanTaskAction.COMPLETE -> R.string.kanban_confirm_done
-        KanbanTaskAction.ARCHIVE -> R.string.kanban_confirm_archive
-        else -> R.string.kanban_confirm_blocked
-    }

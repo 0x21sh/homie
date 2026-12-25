@@ -90,6 +90,7 @@ data class KanbanTask(
     val currentRunId: Long? = null,
     val workflowTemplateId: String? = null,
     val currentStepKey: String? = null,
+    val currentRunStartedAt: Long? = null,
 ) {
     val description: String? get() = body
     val assignedTo: String? get() = assignee

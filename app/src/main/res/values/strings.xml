@@ -664,7 +664,7 @@
     <string name="kanban_priority_high">2 (High)</string>
     <string name="kanban_priority_urgent">3 (Urgent)</string>
     <string name="kanban_column_triage">Triage</string>
-    <string name="kanban_column_todo">Todo</string>
+    <string name="kanban_column_todo">To-do</string>
     <string name="kanban_column_scheduled">Scheduled</string>
     <string name="kanban_column_ready">Ready</string>
     <string name="kanban_column_running">Running</string>

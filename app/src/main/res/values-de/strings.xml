@@ -506,7 +506,7 @@
     <string name="kanban_task_desc">Aufgabenbeschreibung</string>
     <string name="kanban_add_task">Aufgabe hinzufügen</string>
     <string name="kanban_action_triage">Triage</string>
-    <string name="kanban_action_ready">Bereit</string>
+    <string name="kanban_action_ready">Ready</string>
     <string name="kanban_action_block">Blockieren</string>
     <string name="kanban_action_unblock">Freigeben</string>
     <string name="kanban_action_complete">Abschließen</string>
@@ -528,9 +528,9 @@
     <string name="kanban_priority_high">2 (Hoch)</string>
     <string name="kanban_priority_urgent">3 (Dringend)</string>
     <string name="kanban_column_triage">Triage</string>
-    <string name="kanban_column_todo">Offen</string>
+    <string name="kanban_column_todo">To-do</string>
     <string name="kanban_column_scheduled">Geplant</string>
-    <string name="kanban_column_ready">Bereit</string>
+    <string name="kanban_column_ready">Ready</string>
     <string name="kanban_column_running">Läuft</string>
     <string name="kanban_column_blocked">Blockiert</string>
     <string name="kanban_column_review">Prüfung</string>
