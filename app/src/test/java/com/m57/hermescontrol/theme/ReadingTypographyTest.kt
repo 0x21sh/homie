@@ -30,8 +30,8 @@ class ReadingTypographyTest {
     }
 
     @Test
-    fun `default font is inter for ui and reading, manual picks apply to both`() {
-        assertEquals(AppFont.STANDARD, AppFont.DEFAULT)
+    fun `default font is sans serif, every pick applies to ui and reading`() {
+        assertEquals(AppFont.SANS_SERIF, AppFont.DEFAULT)
         assertEquals(InterFontFamily, AppFont.STANDARD.family)
         assertEquals(InterFontFamily, AppFont.STANDARD.readingFamily)
         assertEquals(FontFamily.SansSerif, AppFont.SANS_SERIF.readingFamily)

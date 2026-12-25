@@ -20,9 +20,19 @@ class AppFontPersistenceTest {
         }
 
     @Test
-    fun `store written before the font setting defaults to the standard pair`() =
+    fun `new install and store without a font start with sans serif`() =
         runBlocking {
+            assertEquals(AppFont.SANS_SERIF, AppFont.fromId(ServerStoreSerializer.defaultValue.appFontId))
             val read = ServerStoreSerializer.readFrom(ByteArrayInputStream("""{"baseUrl":"http://x"}""".toByteArray()))
+            assertEquals(AppFont.SANS_SERIF, AppFont.fromId(read.appFontId))
+        }
+
+    @Test
+    fun `stored standard font stays inter`() =
+        runBlocking {
+            val json = """{"chatFontScale":1.1,"appFontId":"standard"}"""
+            val read = ServerStoreSerializer.readFrom(ByteArrayInputStream(json.toByteArray()))
             assertEquals(AppFont.STANDARD, AppFont.fromId(read.appFontId))
+            assertEquals(1.1f, read.chatFontScale)
         }
 }

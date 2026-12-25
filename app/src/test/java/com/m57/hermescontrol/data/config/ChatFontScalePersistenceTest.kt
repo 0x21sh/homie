@@ -29,13 +29,14 @@ class ChatFontScalePersistenceTest {
 
     @Test
     fun newInstallStartsAtDefault() {
-        assertEquals(1.1f, ServerStoreSerializer.defaultValue.chatFontScale)
+        assertEquals(1.15f, ServerStoreSerializer.defaultValue.chatFontScale)
     }
 
     @Test
     fun existingStoresKeepTheirSize() {
         assertEquals(1.0f, read("""{"chatFontScale":1.0}"""))
-        assertEquals(1.15f, read("""{"chatFontScale":1.15}"""))
+        // 1.1 was the default before 1.15 and is no pinch preset any more.
+        assertEquals(1.1f, read("""{"chatFontScale":1.1}"""))
         // 1.2 was the default and therefore never written.
         assertEquals(1.2f, read("""{"port":9119}"""))
     }
@@ -43,7 +44,7 @@ class ChatFontScalePersistenceTest {
     @Test
     fun everySizeSurvivesRestartIncludingTheDefault() {
         assertTrue(write(DEFAULT_CHAT_FONT_SCALE).contains("chatFontScale"))
-        (CHAT_FONT_SCALE_PRESETS + 1.15f).forEach { assertEquals(it, read(write(it))) }
+        (CHAT_FONT_SCALE_PRESETS + 1.1f).forEach { assertEquals(it, read(write(it))) }
     }
 
     @Test
