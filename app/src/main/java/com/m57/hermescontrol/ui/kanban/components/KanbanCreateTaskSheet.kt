@@ -199,46 +199,46 @@ fun KanbanCreateTaskSheet(
 
                 AnimatedVisibility(visible = showAdvanced) {
                     Column {
-                // Priority chips
-                Text(
-                    text = stringResource(R.string.kanban_priority),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                KanbanPriorityChips(
-                    selected = priority,
-                    onSelect = { priority = it },
-                    enabled = !isCreating,
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Autonomous Goal Mode switch
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                        // Priority chips
                         Text(
-                            text = stringResource(R.string.kanban_goal_mode),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Text(
-                            text = stringResource(R.string.kanban_goal_mode_desc),
-                            style = MaterialTheme.typography.bodySmall,
+                            text = stringResource(R.string.kanban_priority),
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                    }
-                    Switch(
-                        checked = goalMode,
-                        onCheckedChange = { goalMode = it },
-                        enabled = !isCreating,
-                    )
-                }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        KanbanPriorityChips(
+                            selected = priority,
+                            onSelect = { priority = it },
+                            enabled = !isCreating,
+                        )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Autonomous Goal Mode switch
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.kanban_goal_mode),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.kanban_goal_mode_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(
+                                checked = goalMode,
+                                onCheckedChange = { goalMode = it },
+                                enabled = !isCreating,
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
 
                         // Parent Task
                         if (existingTasks.isNotEmpty()) {
@@ -432,7 +432,13 @@ fun KanbanCreateTaskSheet(
                         }
                         Text(
                             stringResource(
-                                if (estimate != null) R.string.kanban_reestimate_action else R.string.kanban_estimate_action,
+                                if (estimate !=
+                                    null
+                                ) {
+                                    R.string.kanban_reestimate_action
+                                } else {
+                                    R.string.kanban_estimate_action
+                                },
                             ),
                         )
                     }
@@ -443,68 +449,68 @@ fun KanbanCreateTaskSheet(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-            TextButton(
-                onClick = onDismiss,
-                enabled = !isCreating,
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(R.string.action_cancel))
-            }
-            Button(
-                onClick = {
-                    if (title.isNotBlank()) {
-                        val skillsList =
-                            skillsText
-                                .split(",")
-                                .map { it.trim() }
-                                .filter { it.isNotEmpty() }
-                                .takeIf { it.isNotEmpty() }
-
-                        val finalWorkspaceKind = if (workspaceKind == "scratch") null else workspaceKind
-                        val finalWorkspacePath =
-                            if (finalWorkspaceKind != null && workspacePath.isNotBlank()) {
-                                workspacePath.trim()
-                            } else {
-                                null
-                            }
-
-                        val finalModel = modelOverride.model.trim().ifBlank { null }
-                        val finalProvider =
-                            if (finalModel != null && modelOverride.provider.isNotBlank()) {
-                                modelOverride.provider.trim()
-                            } else {
-                                null
-                            }
-                        val finalEffort = modelOverride.effort.trim().ifBlank { null }
-
-                        val body =
-                            CreateTaskBody(
-                                title = title.trim(),
-                                body = desc.trim().ifBlank { null },
-                                assignee = if (selectedAssignee == PARKED_VALUE) null else selectedAssignee,
-                                priority = priority,
-                                goalMode = goalMode,
-                                parents = parentTaskId?.let { listOf(it) } ?: emptyList(),
-                                modelOverride = finalModel,
-                                providerOverride = finalProvider,
-                                reasoningEffort = finalEffort,
-                                workspaceKind = finalWorkspaceKind,
-                                workspacePath = finalWorkspacePath,
-                                skills = skillsList,
-                                triage = selectedColumn.equals("triage", ignoreCase = true),
-                            )
-                        onConfirm(body, selectedColumn)
-                    }
-                },
-                enabled = title.isNotBlank() && !isCreating,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("kanban_create_confirm"),
-            ) {
-                if (isCreating) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                    Spacer(modifier = Modifier.width(8.dp))
+                TextButton(
+                    onClick = onDismiss,
+                    enabled = !isCreating,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.action_cancel))
                 }
-                Text(stringResource(R.string.action_add))
-            }
+                Button(
+                    onClick = {
+                        if (title.isNotBlank()) {
+                            val skillsList =
+                                skillsText
+                                    .split(",")
+                                    .map { it.trim() }
+                                    .filter { it.isNotEmpty() }
+                                    .takeIf { it.isNotEmpty() }
+
+                            val finalWorkspaceKind = if (workspaceKind == "scratch") null else workspaceKind
+                            val finalWorkspacePath =
+                                if (finalWorkspaceKind != null && workspacePath.isNotBlank()) {
+                                    workspacePath.trim()
+                                } else {
+                                    null
+                                }
+
+                            val finalModel = modelOverride.model.trim().ifBlank { null }
+                            val finalProvider =
+                                if (finalModel != null && modelOverride.provider.isNotBlank()) {
+                                    modelOverride.provider.trim()
+                                } else {
+                                    null
+                                }
+                            val finalEffort = modelOverride.effort.trim().ifBlank { null }
+
+                            val body =
+                                CreateTaskBody(
+                                    title = title.trim(),
+                                    body = desc.trim().ifBlank { null },
+                                    assignee = if (selectedAssignee == PARKED_VALUE) null else selectedAssignee,
+                                    priority = priority,
+                                    goalMode = goalMode,
+                                    parents = parentTaskId?.let { listOf(it) } ?: emptyList(),
+                                    modelOverride = finalModel,
+                                    providerOverride = finalProvider,
+                                    reasoningEffort = finalEffort,
+                                    workspaceKind = finalWorkspaceKind,
+                                    workspacePath = finalWorkspacePath,
+                                    skills = skillsList,
+                                    triage = selectedColumn.equals("triage", ignoreCase = true),
+                                )
+                            onConfirm(body, selectedColumn)
+                        }
+                    },
+                    enabled = title.isNotBlank() && !isCreating,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("kanban_create_confirm"),
+                ) {
+                    if (isCreating) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    Text(stringResource(R.string.action_add))
+                }
             }
         }
     }
