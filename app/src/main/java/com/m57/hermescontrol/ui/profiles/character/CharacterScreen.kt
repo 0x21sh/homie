@@ -195,8 +195,9 @@ internal fun CharacterFlow(
     val savedText = stringResource(R.string.character_saved)
     val undoLabel = stringResource(R.string.cron_inbox_action_undo)
     val canUndo = state.undo != null
-    LaunchedEffect(canUndo) {
-        if (!canUndo) return@LaunchedEffect
+    // Keyed on busy too, so a failed undo is offered again.
+    LaunchedEffect(canUndo, state.busy) {
+        if (!canUndo || state.busy) return@LaunchedEffect
         when (undoHost.showSnackbar(savedText, undoLabel, duration = SnackbarDuration.Long)) {
             SnackbarResult.ActionPerformed -> viewModel.undo()
             SnackbarResult.Dismissed -> viewModel.undoExpired()

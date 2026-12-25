@@ -192,6 +192,99 @@ class CharacterViewModelTest {
     }
 
     @Test
+    fun keepCurrentTextAfterKeepMineKeepsTheOtherEdit() {
+        val vm = open()
+        vm.chooseTemplate(CharacterTemplate.COACH, de)
+        server = own + "Von woanders.\n"
+        vm.save()
+        vm.keepMine()
+        vm.keepCurrentText()
+        vm.save()
+        assertEquals(own + "Von woanders.\n", server)
+    }
+
+    @Test
+    fun keepCurrentTextAfterKeepMineKeepsAnotherEditOfTheSection() {
+        server = "${CharacterText.START}\nMein eigener Ton.\n${CharacterText.END}\n"
+        val vm = open()
+        vm.chooseTemplate(CharacterTemplate.COACH, de)
+        vm.confirmTemplate(de)
+        val theirs = server.replace("eigener", "neuer")
+        server = theirs
+        vm.save()
+        vm.keepMine()
+        assertEquals(CharacterTemplate.COACH, CharacterText.read(server).template)
+        vm.keepCurrentText()
+        vm.save()
+        assertEquals(theirs, server)
+    }
+
+    @Test
+    fun cancelledTextEditAfterFailedKeepMineAsksAgain() {
+        val vm = open()
+        vm.chooseTemplate(CharacterTemplate.COACH, de)
+        vm.show(CharacterPage.TEXT)
+        vm.editText(vm.state.draft.replace("ermutigender", "strenger"))
+        val theirs = own + "Von woanders.\n"
+        server = theirs
+        vm.save()
+        failWrites = true
+        vm.keepMine()
+        assertEquals(CharacterProblem.SAVE, vm.state.problem)
+        assertTrue("strenger" in vm.state.draft)
+        failWrites = false
+        vm.cancelTextEdit()
+        vm.save()
+        assertEquals(theirs, server)
+        assertEquals(theirs, vm.state.conflict)
+
+        vm.keepMine()
+        assertEquals(theirs, CharacterText.withoutSection(server))
+        assertEquals(server, vm.state.draft)
+        vm.undo()
+        assertEquals(theirs, server)
+    }
+
+    @Test
+    fun textEditCanBeCancelledAfterTakingTheServerText() {
+        val vm = open()
+        vm.show(CharacterPage.TEXT)
+        vm.editText("x")
+        server = "theirs"
+        vm.save()
+        vm.takeTheirs()
+        vm.editText("y")
+        vm.cancelTextEdit()
+        assertEquals(CharacterPage.TUNE, vm.state.page)
+        assertEquals("theirs", vm.state.draft)
+    }
+
+    @Test
+    fun textEditCanBeCancelledAfterUndo() {
+        val vm = open()
+        vm.chooseTemplate(CharacterTemplate.COACH, de)
+        vm.save()
+        vm.show(CharacterPage.TEXT)
+        vm.undo()
+        vm.cancelTextEdit()
+        assertEquals(CharacterPage.TUNE, vm.state.page)
+        assertEquals(own, vm.state.draft)
+    }
+
+    @Test
+    fun failedUndoCanBeRepeated() {
+        val vm = open()
+        vm.chooseTemplate(CharacterTemplate.COACH, de)
+        vm.save()
+        failWrites = true
+        vm.undo()
+        assertEquals(CharacterProblem.UNDO, vm.state.problem)
+        failWrites = false
+        vm.undo()
+        assertEquals(own, server)
+    }
+
+    @Test
     fun templateOverHandEditedTextAsksFirst() {
         server = "${CharacterText.START}\nMein eigener Ton.\n${CharacterText.END}\n"
         val vm = open()

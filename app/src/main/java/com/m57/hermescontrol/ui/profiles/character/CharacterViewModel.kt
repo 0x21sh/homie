@@ -93,11 +93,7 @@ internal class CharacterViewModel(
         _uiState.value = CharacterUiState()
     }
 
-    fun show(page: CharacterPage) =
-        _uiState.update {
-            val before = CharacterDraft(it.draft, it.keep, it.kept).takeIf { page == CharacterPage.TEXT }
-            it.copy(page = page, beforeEdit = before)
-        }
+    fun show(page: CharacterPage) = _uiState.update { it.onPage(page) }
 
     fun cancelTextEdit() =
         _uiState.update {
@@ -145,38 +141,46 @@ internal class CharacterViewModel(
     fun save() {
         val state = _uiState.value
         val original = state.original ?: return
-        if (!state.canSave) return
-        val draft = state.draft
-        run(CharacterProblem.SAVE) {
-            when (val server = fetch()) {
-                is NetworkResult.Failure -> {
-                    fail(CharacterProblem.SAVE, server.error.message)
-                }
+        if (state.canSave) write(state.draft, over = original)
+    }
 
-                is NetworkResult.Success -> {
-                    when (server.data) {
-                        // An earlier attempt arrived although its answer got lost.
-                        draft -> saved(draft, previous = original)
+    /** Writes [text] only while the server still has [over]; anything else there is a conflict. */
+    private fun write(
+        text: String,
+        over: String,
+    ) = run(CharacterProblem.SAVE) {
+        when (val server = fetch()) {
+            is NetworkResult.Failure -> {
+                fail(CharacterProblem.SAVE, server.error.message)
+            }
 
-                        original -> put(draft, CharacterProblem.SAVE) { saved(draft, previous = original) }
+            is NetworkResult.Success -> {
+                when (server.data) {
+                    // An earlier attempt arrived although its answer got lost.
+                    text -> saved(text, previous = over)
 
-                        else -> _uiState.update { it.copy(busy = false, conflict = server.data) }
-                    }
+                    over -> put(text, CharacterProblem.SAVE) { saved(text, previous = over) }
+
+                    else -> _uiState.update { it.copy(busy = false, conflict = server.data) }
                 }
             }
         }
     }
 
+    /**
+     * The state moves to the server's text only once the merge is written (see [saved]). Until then
+     * every older text in it still belongs to [CharacterUiState.original], so saving one asks again.
+     */
     fun keepMine() {
-        _uiState.update {
-            val theirs = it.conflict ?: return@update it
-            val merged = CharacterText.mergeMine(base = it.original.orEmpty(), mine = it.draft, theirs = theirs)
-            it.withDraft(merged).copy(original = theirs, conflict = null)
-        }
-        save()
+        val state = _uiState.value
+        val base = state.original ?: return
+        val theirs = state.conflict ?: return
+        if (state.busy) return
+        _uiState.update { it.copy(conflict = null) }
+        write(CharacterText.mergeMine(base = base, mine = state.draft, theirs = theirs), over = theirs)
     }
 
-    fun takeTheirs() = _uiState.update { state -> state.conflict?.let { loaded(it).copy(page = state.page) } ?: state }
+    fun takeTheirs() = _uiState.update { state -> state.conflict?.let { loaded(it).onPage(state.page) } ?: state }
 
     fun dismissConflict() = _uiState.update { it.copy(conflict = null) }
 
@@ -193,9 +197,18 @@ internal class CharacterViewModel(
 
                 is NetworkResult.Success -> {
                     when (server.data) {
-                        previous -> undone(previous, current)
-                        current -> put(previous, CharacterProblem.UNDO) { undone(previous, current) }
-                        else -> fail(CharacterProblem.UNDO_CHANGED, null)
+                        previous -> {
+                            undone(previous, current)
+                        }
+
+                        current -> {
+                            put(previous, CharacterProblem.UNDO) { undone(previous, current) }
+                        }
+
+                        else -> {
+                            fail(CharacterProblem.UNDO_CHANGED, null)
+                            undoExpired()
+                        }
                     }
                 }
             }
@@ -262,7 +275,13 @@ internal class CharacterViewModel(
         previous: String,
     ) = _uiState.update {
         val page = if (it.page == CharacterPage.TEXT) CharacterPage.TUNE else it.page
-        it.copy(busy = false, original = text, undo = previous, page = page, beforeEdit = null)
+        it.rebasedOn(previous).copy(
+            busy = false,
+            original = text,
+            undo = previous.takeIf { previous != text },
+            page = page,
+            beforeEdit = null,
+        )
     }
 
     private fun undone(
@@ -270,7 +289,7 @@ internal class CharacterViewModel(
         current: String,
     ) = _uiState.update {
         if (it.draft == current) {
-            loaded(previous).copy(page = it.page)
+            loaded(previous).onPage(it.page)
         } else {
             it.copy(busy = false, original = previous, undo = null)
         }
@@ -279,6 +298,32 @@ internal class CharacterViewModel(
     private fun loaded(text: String): CharacterUiState =
         CharacterUiState(original = text, draft = text, kept = text)
             .let { it.copy(keep = it.reading.template == null) }
+}
+
+private fun CharacterUiState.onPage(page: CharacterPage) =
+    copy(page = page, beforeEdit = CharacterDraft(draft, keep, kept).takeIf { page == CharacterPage.TEXT })
+
+/** Carries the edit someone else made to the file, [theirs], into the texts held here. */
+private fun CharacterUiState.rebasedOn(theirs: String): CharacterUiState {
+    val base = original ?: return this
+    if (theirs == base) return this
+    val outside = CharacterText.withoutSection(base)
+    val keptMergeable = CharacterText.withoutSection(kept) == outside
+    val draftMergeable = CharacterText.withoutSection(draft) == outside
+    return copy(
+        draft = CharacterText.mergeMine(base = base, mine = draft, theirs = theirs),
+        kept =
+            when {
+                kept == base -> theirs
+
+                keptMergeable -> CharacterText.mergeMine(base = base, mine = kept, theirs = theirs)
+
+                // Their edit was merged into the draft, but cannot be merged into this text.
+                draftMergeable -> theirs
+
+                else -> kept
+            },
+    )
 }
 
 private fun CharacterUiState.withTemplate(
