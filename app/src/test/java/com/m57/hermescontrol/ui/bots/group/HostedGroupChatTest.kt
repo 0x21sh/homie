@@ -32,7 +32,8 @@ class HostedGroupChatTest {
 
     @Test
     fun `room bookkeeping stays out of the chat but failures do not`() {
-        val kinds = listOf("room.created", "message.user", "turn.settled", "message.member", "turn.failed", "turn.tools")
+        val kinds =
+            listOf("room.created", "message.user", "turn.settled", "message.member", "turn.failed", "turn.tools")
         val shown = kinds.mapIndexed { i, kind -> event(i + 1L, kind) }.chatEvents().map { it.kind }
         assertEquals(listOf("message.user", "message.member", "turn.failed"), shown)
     }

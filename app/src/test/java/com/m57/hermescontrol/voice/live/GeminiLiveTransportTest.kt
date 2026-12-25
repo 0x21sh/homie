@@ -238,7 +238,11 @@ class GeminiLiveTransportTest {
             sock.send(
                 """{"toolCall":{"functionCalls":[{"id":"c2","name":"steer_hermes","args":{"message":"make it Naples"}}]}}""",
             )
-            val steerReceipt = json.parseToJsonElement(requireNotNull(serverFrames.poll(3, TimeUnit.SECONDS))).jsonObject
+            val steerReceipt =
+                json
+                    .parseToJsonElement(
+                        requireNotNull(serverFrames.poll(3, TimeUnit.SECONDS)),
+                    ).jsonObject
             val steerResp = steerReceipt["toolResponse"]!!.jsonObject["functionResponses"]!!.jsonArray[0].jsonObject
             assertEquals("SILENT", steerResp["scheduling"]!!.jsonPrimitive.content)
             waitUntil { handlers.delegations.size == 2 }

@@ -31,10 +31,14 @@ internal val fastNavTransition:
         val enteringHome = targetState.showsOnTop(BotHomeScreen)
         if ((leavingHome && enteringChat) || (leavingChat && enteringHome)) {
             val direction = if (enteringChat) 1 else -1
-            (slideInHorizontally(tween(TRANSITION_MS, easing = FastOutSlowInEasing)) { direction * it / 12 } +
-                fadeIn(tween(TRANSITION_FADE_MS))) togetherWith
-                (slideOutHorizontally(tween(TRANSITION_MS, easing = FastOutSlowInEasing)) { -direction * it / 12 } +
-                    fadeOut(tween(TRANSITION_FADE_MS)))
+            (
+                slideInHorizontally(tween(TRANSITION_MS, easing = FastOutSlowInEasing)) { direction * it / 12 } +
+                    fadeIn(tween(TRANSITION_FADE_MS))
+            ) togetherWith
+                (
+                    slideOutHorizontally(tween(TRANSITION_MS, easing = FastOutSlowInEasing)) { -direction * it / 12 } +
+                        fadeOut(tween(TRANSITION_FADE_MS))
+                )
         } else {
             fadeIn(tween(TRANSITION_FADE_MS)) togetherWith fadeOut(tween(TRANSITION_OUT_MS))
         }

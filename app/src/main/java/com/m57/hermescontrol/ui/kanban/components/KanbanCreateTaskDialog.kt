@@ -471,7 +471,14 @@ fun KanbanCreateTaskDialog(
                                         .padding(vertical = 4.dp),
                             ) {
                                 Text(
-                                    text = stringResource(R.string.homie_kanban_estimated_tokens, (est.tokens ?: stringResource(R.string.homie_value_not_available)).toString()),
+                                    text =
+                                        stringResource(
+                                            R.string.homie_kanban_estimated_tokens,
+                                            (
+                                                est.tokens
+                                                    ?: stringResource(R.string.homie_value_not_available)
+                                            ).toString(),
+                                        ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                 )

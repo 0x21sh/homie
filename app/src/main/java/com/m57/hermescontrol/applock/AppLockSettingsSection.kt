@@ -92,7 +92,7 @@ private fun TimeoutRow(
                 Modifier
                     .fillMaxWidth()
                     .clickable(enabled = enabled, role = Role.Button) { showTimeouts = true }
-                    .alpha(if (enabled) 1f else GroupedCardDefaults.DisabledAlpha)
+                    .alpha(if (enabled) 1f else GroupedCardDefaults.DISABLED_ALPHA)
                     .padding(16.dp),
         )
         DropdownMenu(expanded = showTimeouts, onDismissRequest = { showTimeouts = false }) {

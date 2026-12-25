@@ -52,10 +52,12 @@ object AgentBubbleStyle {
         val value = resolve(all)
         val legacy = all.keys.filter { it != GLOBAL_KEY }
         if (legacy.isNotEmpty() || all[GLOBAL_KEY] != value) {
-            p.edit().apply {
-                legacy.forEach { remove(it) }
-                putBoolean(GLOBAL_KEY, value)
-            }.apply()
+            p
+                .edit()
+                .apply {
+                    legacy.forEach { remove(it) }
+                    putBoolean(GLOBAL_KEY, value)
+                }.apply()
         }
         return value
     }

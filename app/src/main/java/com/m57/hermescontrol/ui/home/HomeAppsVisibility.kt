@@ -73,7 +73,11 @@ private class SharedPreferencesHomeAppsVisibility(
 }
 
 internal fun decodeHomeAppIds(raw: String): Set<String> =
-    raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toCollection(LinkedHashSet())
+    raw
+        .split(',')
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .toCollection(LinkedHashSet())
 
 /** Fork (homie): process-wide selection of the visible home apps; [init] runs in HermesControlApp. */
 object HomeAppsVisibilityStore {

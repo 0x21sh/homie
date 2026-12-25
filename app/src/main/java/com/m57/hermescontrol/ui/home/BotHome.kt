@@ -112,11 +112,11 @@ import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
@@ -485,51 +485,53 @@ fun BotHome(
                         EmptyState(stringResource(R.string.bots_empty_title), modifier = Modifier.weight(1f))
                     }
 
-                    else -> Box(Modifier.weight(1f).fillMaxWidth()) {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding =
-                                androidx.compose.foundation.layout
-                                    .PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                        ) {
-                            state.iconRefreshError?.let { error ->
-                                item {
-                                    TextButton(onClick = { viewModel.loadBots(isRefresh = true) }) {
-                                        Text(stringResource(error))
+                    else -> {
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding =
+                                    androidx.compose.foundation.layout
+                                        .PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                            ) {
+                                state.iconRefreshError?.let { error ->
+                                    item {
+                                        TextButton(onClick = { viewModel.loadBots(isRefresh = true) }) {
+                                            Text(stringResource(error))
+                                        }
                                     }
                                 }
-                            }
-                            if (others.isNotEmpty()) {
-                                item(key = "bots") {
-                                    TonalCard(Modifier.testTag("home_bot_list")) {
-                                        others.forEachIndexed { index, profile ->
-                                            key(profile.name) {
-                                                if (index > 0) TonalDivider()
-                                                HomeBotListRow(
-                                                    profile = profile,
-                                                    state = state,
-                                                    viewModel = viewModel,
-                                                    avatarMotion = avatarMotion,
-                                                    statuses = botStatuses,
-                                                    ringAngle = ringAngle,
-                                                )
+                                if (others.isNotEmpty()) {
+                                    item(key = "bots") {
+                                        TonalCard(Modifier.testTag("home_bot_list")) {
+                                            others.forEachIndexed { index, profile ->
+                                                key(profile.name) {
+                                                    if (index > 0) TonalDivider()
+                                                    HomeBotListRow(
+                                                        profile = profile,
+                                                        state = state,
+                                                        viewModel = viewModel,
+                                                        avatarMotion = avatarMotion,
+                                                        statuses = botStatuses,
+                                                        ringAngle = ringAngle,
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
-                            }
-                            // Shared content goes to one bot, and a locked profile has no group chats.
-                            if (showGroups) {
-                                item(key = "groups") {
-                                    HomeGroupsSection(
-                                        groups = homeGroups,
-                                        unread = groupUnread,
-                                        error = state.hostedRoomsError,
-                                        expanded = groupsExpanded,
-                                        onToggle = { groupsExpanded = !groupsExpanded },
-                                        canDeleteHosted = state.canDisbandHostedRooms,
-                                        viewModel = viewModel,
-                                    )
+                                // Shared content goes to one bot, and a locked profile has no group chats.
+                                if (showGroups) {
+                                    item(key = "groups") {
+                                        HomeGroupsSection(
+                                            groups = homeGroups,
+                                            unread = groupUnread,
+                                            error = state.hostedRoomsError,
+                                            expanded = groupsExpanded,
+                                            onToggle = { groupsExpanded = !groupsExpanded },
+                                            canDeleteHosted = state.canDisbandHostedRooms,
+                                            viewModel = viewModel,
+                                        )
+                                    }
                                 }
                             }
                         }

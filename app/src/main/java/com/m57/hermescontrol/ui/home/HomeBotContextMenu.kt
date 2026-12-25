@@ -58,16 +58,26 @@ internal fun HomeBotMenu(
         hasUnread = hasUnread,
         onAction = { action ->
             when (action) {
-                HomeBotMenuAction.PIN -> viewModel.togglePinned(profile.name)
-                HomeBotMenuAction.HIDE -> viewModel.toggleHidden(profile.name)
-                HomeBotMenuAction.MARK_ALL_READ ->
+                HomeBotMenuAction.PIN -> {
+                    viewModel.togglePinned(profile.name)
+                }
+
+                HomeBotMenuAction.HIDE -> {
+                    viewModel.toggleHidden(profile.name)
+                }
+
+                HomeBotMenuAction.MARK_ALL_READ -> {
                     markBotChatsRead(
                         viewModel = viewModel,
                         profile = profile.name,
                         untrackedSince = UnreadTrackingBaseline.since(appContext),
                         failedMessage = markReadError,
                     )
-                else -> openBotTarget(scope, viewModel, profile, openError, action)
+                }
+
+                else -> {
+                    openBotTarget(scope, viewModel, profile, openError, action)
+                }
             }
         },
     )
@@ -145,14 +155,25 @@ internal fun openBotTarget(
             return@launch
         }
         when (action) {
-            HomeBotMenuAction.NEW_SESSION -> NavigationController.openNewChat(returnToList = true, scope = owner)
-            HomeBotMenuAction.SESSIONS ->
+            HomeBotMenuAction.NEW_SESSION -> {
+                NavigationController.openNewChat(returnToList = true, scope = owner)
+            }
+
+            HomeBotMenuAction.SESSIONS -> {
                 NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.CHATS))
-            HomeBotMenuAction.ROUTINES ->
+            }
+
+            HomeBotMenuAction.ROUTINES -> {
                 NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.ROUTINES))
-            HomeBotMenuAction.PROFILE ->
+            }
+
+            HomeBotMenuAction.PROFILE -> {
                 NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.OVERVIEW))
-            HomeBotMenuAction.MARK_ALL_READ, HomeBotMenuAction.PIN, HomeBotMenuAction.HIDE -> Unit
+            }
+
+            HomeBotMenuAction.MARK_ALL_READ, HomeBotMenuAction.PIN, HomeBotMenuAction.HIDE -> {
+                Unit
+            }
         }
     }
 }

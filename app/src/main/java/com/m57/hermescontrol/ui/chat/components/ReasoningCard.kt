@@ -56,12 +56,12 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.chat.MarkdownText
 import com.m57.hermescontrol.ui.chat.buildHighlightedString
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
-import com.m57.hermescontrol.theme.rememberAnimationsEnabled
-import com.m57.hermescontrol.ui.common.TonalDefaults
 
 private val PARAGRAPH_BREAK_RE = Regex("""\n\s*\n""")
 

@@ -59,17 +59,18 @@ class ThemeContrastTest {
     fun statusMarksStayVisibleOnTheirCanvas() {
         val failures =
             ThemeRegistry.flatMap { def ->
-                listOf(true, false).mapNotNull { dark ->
-                    val scheme = def.palette.schemeFor(dark) ?: return@mapNotNull null
-                    val status = def.palette.statusFor(dark) ?: return@mapNotNull null
-                    listOf(
-                        "success" to status.success,
-                        "warning" to status.warning,
-                        "error" to status.error,
-                        "info" to status.info,
-                    ).filter { ratio(it.second, scheme.surface) < 3f }
-                        .map { "${def.preset}/${if (dark) "dark" else "light"} ${it.first}" }
-                }.flatten()
+                listOf(true, false)
+                    .mapNotNull { dark ->
+                        val scheme = def.palette.schemeFor(dark) ?: return@mapNotNull null
+                        val status = def.palette.statusFor(dark) ?: return@mapNotNull null
+                        listOf(
+                            "success" to status.success,
+                            "warning" to status.warning,
+                            "error" to status.error,
+                            "info" to status.info,
+                        ).filter { ratio(it.second, scheme.surface) < 3f }
+                            .map { "${def.preset}/${if (dark) "dark" else "light"} ${it.first}" }
+                    }.flatten()
             }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }

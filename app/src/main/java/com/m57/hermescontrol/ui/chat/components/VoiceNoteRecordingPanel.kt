@@ -63,9 +63,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
-import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 /**
  * Telegram-style recording strip shown in place of the input field while a
@@ -320,4 +320,3 @@ private fun CancelChevron(tint: Color) {
         )
     }
 }
-

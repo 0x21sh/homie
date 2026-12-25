@@ -52,11 +52,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
-import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 // Unified loading / error / empty / skeleton placeholders so every screen
 // shares the same visual language.

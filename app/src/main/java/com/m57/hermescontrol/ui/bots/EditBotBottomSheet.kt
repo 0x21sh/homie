@@ -303,17 +303,19 @@ fun EditBotBottomSheet(
                                     onClick = { showPetPicker = true },
                                 )
                             },
-                            (@Composable {
-                                GroupedRow(
-                                    title = stringResource(R.string.bots_avatar_back_to_shape),
-                                    icon = Icons.Outlined.Restore,
-                                    showChevron = false,
-                                    onClick = {
-                                        selectedImageUrl = null
-                                        hideServerAvatar = true
-                                    },
-                                )
-                            }).takeIf { previewImageUrl != null },
+                            (
+                                @Composable {
+                                    GroupedRow(
+                                        title = stringResource(R.string.bots_avatar_back_to_shape),
+                                        icon = Icons.Outlined.Restore,
+                                        showChevron = false,
+                                        onClick = {
+                                            selectedImageUrl = null
+                                            hideServerAvatar = true
+                                        },
+                                    )
+                                }
+                            ).takeIf { previewImageUrl != null },
                         ),
                 )
             }

@@ -207,7 +207,8 @@ internal fun SettingsSegmentedSwitchItem(
             if (inGroup) {
                 ListItemDefaults.segmentedColors(containerColor = Color.Transparent).withStaticSelection()
             } else {
-                ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                ListItemDefaults
+                    .segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                     .withStaticSelection()
             },
         // Fork (homie): M3 top-aligns three-line rows, which leaves uneven space above and below.

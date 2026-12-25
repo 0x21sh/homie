@@ -1541,7 +1541,6 @@ fun ChatScreen(
                     }
                 }
 
-
                 // Workspace: pickable until the first message, then a read-only badge (#1527).
                 LaunchedEffect(state.isConnected, state.hasConversation) {
                     if (state.isConnected && !state.hasConversation) viewModel.loadStartableProjects()
