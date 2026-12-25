@@ -38,8 +38,8 @@ import com.m57.hermescontrol.applock.AppLockSettingsSection
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.notification.push.ConnectorPushManager
 import com.m57.hermescontrol.notification.push.ConnectorPushUiStatus
-import com.m57.hermescontrol.notification.push.HOMIE_DEFAULT_RELAY_URL
 import com.m57.hermescontrol.notification.push.HomiePushPairing
+import com.m57.hermescontrol.notification.push.relayFieldValue
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.profilelock.ProfileLockCard
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -376,9 +376,7 @@ internal fun SettingsNotificationsPage(
             connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
             val inspected = ConnectorPushManager.inspectStatus(context, currentOwner)
             connectorStatus = inspected
-            if (relayUrlInput.isBlank()) {
-                relayUrlInput = inspected.relayUrl ?: HOMIE_DEFAULT_RELAY_URL
-            }
+            relayUrlInput = relayFieldValue(relayUrlInput, inspected.relayUrl)
             pairAllSummary = HomiePushPairing.pairedSummary(context, currentOwner)
         }
     }
@@ -387,9 +385,7 @@ internal fun SettingsNotificationsPage(
         val currentOwner = dataScope ?: return@LaunchedEffect
         val inspected = ConnectorPushManager.inspectStatus(context, currentOwner)
         connectorStatus = inspected
-        if (relayUrlInput.isBlank()) {
-            relayUrlInput = inspected.relayUrl ?: HOMIE_DEFAULT_RELAY_URL
-        }
+        relayUrlInput = relayFieldValue(relayUrlInput, inspected.relayUrl)
         pairAllSummary = HomiePushPairing.pairedSummary(context, currentOwner)
     }
 
