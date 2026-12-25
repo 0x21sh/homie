@@ -175,6 +175,7 @@ fun HermesScaffold(
 ) {
     val gestureController = LocalDrawerGestureController.current
     val rawTitle = title
+
     // Fork (homie): design variant C top-bar title (20sp Medium, never clipped mid-word).
     @Suppress("NAME_SHADOWING")
     val title: @Composable () -> Unit = { ProvideTextStyle(TonalDefaults.TopBarTitle) { rawTitle() } }

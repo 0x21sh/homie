@@ -213,7 +213,8 @@ fun CreateBotDialog(
                 )
                 Text(
                     text =
-                        title.ifBlank { state.createdBotName ?: name }
+                        title
+                            .ifBlank { state.createdBotName ?: name }
                             .ifBlank { stringResource(R.string.bots_create_title) },
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
@@ -266,48 +267,54 @@ fun CreateBotDialog(
                                     defaultLogo = true,
                                 )
                             },
-                            (@Composable {
-                                GroupedRow(
-                                    title = stringResource(R.string.bots_avatar_upload_photo),
-                                    icon = Icons.Outlined.PhotoLibrary,
-                                    subtitle = uploadError,
-                                    showChevron = !isUploadingImage,
-                                    onClick =
-                                        if (isUploadingImage || busy) {
-                                            null
-                                        } else {
-                                            {
-                                                launchExternalActivityWithLease(context) {
-                                                    photoPickerLauncher.launch(
-                                                        PickVisualMediaRequest(
-                                                            ActivityResultContracts.PickVisualMedia.ImageOnly,
-                                                        ),
-                                                    )
+                            (
+                                @Composable {
+                                    GroupedRow(
+                                        title = stringResource(R.string.bots_avatar_upload_photo),
+                                        icon = Icons.Outlined.PhotoLibrary,
+                                        subtitle = uploadError,
+                                        showChevron = !isUploadingImage,
+                                        onClick =
+                                            if (isUploadingImage || busy) {
+                                                null
+                                            } else {
+                                                {
+                                                    launchExternalActivityWithLease(context) {
+                                                        photoPickerLauncher.launch(
+                                                            PickVisualMediaRequest(
+                                                                ActivityResultContracts.PickVisualMedia.ImageOnly,
+                                                            ),
+                                                        )
+                                                    }
                                                 }
+                                            },
+                                        trailing = {
+                                            if (isUploadingImage) {
+                                                CircularProgressIndicator(modifier = Modifier.size(20.dp))
                                             }
                                         },
-                                    trailing = {
-                                        if (isUploadingImage) {
-                                            CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                                        }
-                                    },
-                                )
-                            }).takeIf { !iconStep },
-                            (@Composable {
-                                GroupedRow(
-                                    title = stringResource(R.string.bots_avatar_pick_pet),
-                                    icon = Icons.Outlined.Pets,
-                                    onClick = if (busy) null else ({ showPetPicker = true }),
-                                )
-                            }).takeIf { !iconStep },
-                            (@Composable {
-                                GroupedRow(
-                                    title = stringResource(R.string.bots_avatar_back_to_shape),
-                                    icon = Icons.Outlined.Restore,
-                                    showChevron = false,
-                                    onClick = if (busy) null else ({ selectedImageUrl = null }),
-                                )
-                            }).takeIf { !iconStep && selectedImageUrl != null },
+                                    )
+                                }
+                            ).takeIf { !iconStep },
+                            (
+                                @Composable {
+                                    GroupedRow(
+                                        title = stringResource(R.string.bots_avatar_pick_pet),
+                                        icon = Icons.Outlined.Pets,
+                                        onClick = if (busy) null else ({ showPetPicker = true }),
+                                    )
+                                }
+                            ).takeIf { !iconStep },
+                            (
+                                @Composable {
+                                    GroupedRow(
+                                        title = stringResource(R.string.bots_avatar_back_to_shape),
+                                        icon = Icons.Outlined.Restore,
+                                        showChevron = false,
+                                        onClick = if (busy) null else ({ selectedImageUrl = null }),
+                                    )
+                                }
+                            ).takeIf { !iconStep && selectedImageUrl != null },
                         ),
                 )
             }

@@ -86,7 +86,9 @@ fun SettingsScreen(
     val context = LocalContext.current
 
     val effectiveState = state.copy(chatFontScale = liveChatFontScale)
-    val advancedView = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
+    val advancedView =
+        com.m57.hermescontrol.ui.viewmode
+            .isAdvancedView()
     val sections =
         settingsSections(
             state = effectiveState,
@@ -127,7 +129,10 @@ internal fun SettingsHubContent(
         sections.forEach { section ->
             if (section.collapsed) {
                 // Fork (homie): simple view folds technical rows into one collapsed section.
-                com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(title = section.title, testTag = "settings_more_collapsible") {
+                com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
+                    title = section.title,
+                    testTag = "settings_more_collapsible",
+                ) {
                     SettingsCategoryCard(items = section.items)
                 }
             } else {

@@ -71,8 +71,7 @@ internal data class BotCarouselItem(
 )
 
 /** Size factor of an avatar [distance] pages away from the middle. */
-internal fun carouselScale(distance: Float): Float =
-    lerp(1f, NEIGHBOUR_SCALE, distance.absoluteValue.coerceAtMost(1f))
+internal fun carouselScale(distance: Float): Float = lerp(1f, NEIGHBOUR_SCALE, distance.absoluteValue.coerceAtMost(1f))
 
 /** Where the centre of an avatar [distance] pages away from the middle is drawn, in dp. */
 internal fun carouselOffset(distance: Float): Float {

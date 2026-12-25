@@ -513,12 +513,37 @@ private fun TaskOverviewTab(
                         }
                     }
 
-                    task.priority?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_priority), value = it.toString()) }
+                    task.priority?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_priority),
+                            value = it.toString(),
+                        )
+                    }
                     task.tenant?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_tenant), value = it) }
-                    task.workspaceKind?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_workspace), value = "$it ${task.workspacePath ?: ""}") }
-                    task.workerPid?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_worker_pid), value = it.toString()) }
-                    task.workflowTemplateId?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_workflow), value = it) }
-                    task.currentStepKey?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_step), value = it) }
+                    task.workspaceKind?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_workspace),
+                            value = "$it ${task.workspacePath ?: ""}",
+                        )
+                    }
+                    task.workerPid?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_worker_pid),
+                            value = it.toString(),
+                        )
+                    }
+                    task.workflowTemplateId?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_workflow),
+                            value = it,
+                        )
+                    }
+                    task.currentStepKey?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_step),
+                            value = it,
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(8.dp))
                     HorizontalDivider()

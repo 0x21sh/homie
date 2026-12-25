@@ -315,6 +315,7 @@ fun SheetRow(
                 leading()
                 Spacer(Modifier.width(14.dp))
             }
+
             icon != null -> {
                 Icon(
                     icon,

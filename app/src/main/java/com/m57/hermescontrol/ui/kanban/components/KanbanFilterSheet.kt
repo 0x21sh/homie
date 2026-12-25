@@ -118,7 +118,11 @@ fun KanbanFilterSheet(
                     onSelectWorkflowFilters(value, selectedCurrentStepKey)
                 }
             }
-            Text(stringResource(R.string.homie_kanban_current_step), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(
+                stringResource(R.string.homie_kanban_current_step),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
             FilterChoiceRow("All steps", selectedCurrentStepKey == null) {
                 onSelectWorkflowFilters(selectedWorkflowTemplateId, null)
             }

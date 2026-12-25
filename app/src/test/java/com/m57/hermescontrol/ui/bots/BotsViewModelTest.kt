@@ -803,8 +803,7 @@ class BotsViewModelTest {
             assertEquals(1, vm.uiState.value.totalGroupsCount)
         }
 
-    private fun hostedStatus(vm: BotsViewModel) =
-        vm.uiState.value.let { it.hostedRoomsStatus(it.hostedRoomsFor(null)) }
+    private fun hostedStatus(vm: BotsViewModel) = vm.uiState.value.let { it.hostedRoomsStatus(it.hostedRoomsFor(null)) }
 
     @Test
     fun hostedRoomsAreListedWhenThereAreNoBotsOrGroupChats() =
@@ -817,9 +816,17 @@ class BotsViewModelTest {
             assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
             advanceUntilIdle()
 
-            assertTrue(vm.uiState.value.allGroups.isEmpty())
+            assertTrue(
+                vm.uiState.value.allGroups
+                    .isEmpty(),
+            )
             assertEquals(HostedRoomsStatus.READY, hostedStatus(vm))
-            assertEquals(listOf("Ops"), vm.uiState.value.hostedRoomsFor(null).map { it.name })
+            assertEquals(
+                listOf("Ops"),
+                vm.uiState.value
+                    .hostedRoomsFor(null)
+                    .map { it.name },
+            )
         }
 
     @Test
@@ -853,7 +860,10 @@ class BotsViewModelTest {
             every { AuthManager.currentDataScope() } returns mockk(relaxed = true)
             advanceUntilIdle()
 
-            assertTrue(vm.uiState.value.hostedRooms.isEmpty())
+            assertTrue(
+                vm.uiState.value.hostedRooms
+                    .isEmpty(),
+            )
             assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
         }
 

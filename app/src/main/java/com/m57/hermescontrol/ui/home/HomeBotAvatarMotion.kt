@@ -26,10 +26,10 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.hasBlinkingEyes
 import kotlin.random.Random
-import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 
 private const val IDLE_CYCLE_MS = 10_000
 internal val HomeBotRowAvatarSize = 40.dp

@@ -585,7 +585,11 @@ class ChatVoiceLiveDelegateTest {
                                 engines =
                                     mapOf(
                                         "gpt-live" to
-                                            LiveEngineStatus(available = true, model = "gpt-live-1.1-codex", voice = ""),
+                                            LiveEngineStatus(
+                                                available = true,
+                                                model = "gpt-live-1.1-codex",
+                                                voice = "",
+                                            ),
                                     ),
                             ),
                         )
@@ -607,7 +611,10 @@ class ChatVoiceLiveDelegateTest {
             advanceUntilIdle()
 
             assertEquals(VoiceLivePhase.ERROR, delegate.uiState.value.phase)
-            assertTrue(delegate.uiState.value.errorMessage!!.contains("connection was lost"))
+            assertTrue(
+                delegate.uiState.value.errorMessage!!
+                    .contains("connection was lost"),
+            )
             assertFalse(delegate.uiState.value.isActive)
             assertFalse(service.running)
             assertEquals(listOf("Save this note"), persisted)

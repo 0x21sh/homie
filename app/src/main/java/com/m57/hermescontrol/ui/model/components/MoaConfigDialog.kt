@@ -275,7 +275,13 @@ private fun MoaConfigEditor(
 
         // Default preset indicator
         Text(
-            text = stringResource(R.string.homie_moa_default_preset, draft.default_preset.ifBlank { stringResource(R.string.homie_value_none) }),
+            text =
+                stringResource(
+                    R.string.homie_moa_default_preset,
+                    draft.default_preset.ifBlank {
+                        stringResource(R.string.homie_value_none)
+                    },
+                ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

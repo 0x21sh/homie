@@ -46,5 +46,4 @@ internal fun homeRowPreviewText(
     previewEnabled: Boolean,
     sessionPreview: String?,
     description: String,
-): String =
-    if (!previewEnabled) "" else sessionPreview?.takeIf { it.isNotBlank() } ?: description
+): String = if (!previewEnabled) "" else sessionPreview?.takeIf { it.isNotBlank() } ?: description

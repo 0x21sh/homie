@@ -33,8 +33,8 @@ import com.m57.hermescontrol.data.session.SessionMutationFence
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.fenceSessionPatch
 import com.m57.hermescontrol.data.session.fetchSessionMutationFence
-import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
 import com.m57.hermescontrol.data.session.isInternalRun
+import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
 import com.m57.hermescontrol.data.session.sharedStatusOf
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.ChangeEvents

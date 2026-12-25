@@ -213,7 +213,13 @@ fun ModelScreen(
                             else -> {
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
-                                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
+                                    contentPadding =
+                                        PaddingValues(
+                                            start = 16.dp,
+                                            top = 8.dp,
+                                            end = 16.dp,
+                                            bottom = 24.dp,
+                                        ),
                                 ) {
                                     item(key = "model_settings") {
                                         Column {
@@ -262,13 +268,21 @@ fun ModelScreen(
                                                 Column(modifier = Modifier.padding(top = 16.dp).animateContentSize()) {
                                                     PinnedModelsHeader(
                                                         isExpanded = isPinnedSectionExpanded,
-                                                        onToggleExpanded = { isPinnedSectionExpanded = !isPinnedSectionExpanded },
+                                                        onToggleExpanded = {
+                                                            isPinnedSectionExpanded =
+                                                                !isPinnedSectionExpanded
+                                                        },
                                                     )
                                                     PinnedModelsGroup(
                                                         pinnedModels = filteredPinned,
                                                         isExpanded = isPinnedSectionExpanded,
                                                         activeProfile = state.activeProfile,
-                                                        onModelClick = { slug, model -> viewModel.selectModel(slug, model) },
+                                                        onModelClick = {
+                                                            slug,
+                                                            model,
+                                                            ->
+                                                            viewModel.selectModel(slug, model)
+                                                        },
                                                         onUnpin = { slug, model -> viewModel.unpinModel(slug, model) },
                                                     )
                                                 }
@@ -303,11 +317,24 @@ fun ModelScreen(
                                                 query = query,
                                                 activeProfile = state.activeProfile,
                                                 pinnedModels = state.pinnedModels,
-                                                onToggleExpand = { expandedProviderSlug = if (isExpanded) null else provider.slug },
+                                                onToggleExpand = {
+                                                    expandedProviderSlug =
+                                                        if (isExpanded) null else provider.slug
+                                                },
                                                 onModelClick = { slug, model -> viewModel.selectModel(slug, model) },
                                                 onPin = { slug, model -> viewModel.pinModel(slug, model) },
                                                 onUnpin = { slug, model -> viewModel.unpinModel(slug, model) },
-                                                modifier = Modifier.padding(top = if (index > 0) ListItemDefaults.SegmentedGap else 0.dp),
+                                                modifier =
+                                                    Modifier.padding(
+                                                        top =
+                                                            if (index >
+                                                                0
+                                                            ) {
+                                                                ListItemDefaults.SegmentedGap
+                                                            } else {
+                                                                0.dp
+                                                            },
+                                                    ),
                                             )
                                         }
                                     }
@@ -460,7 +487,10 @@ private fun AuxTasksDialog(
                             onClick = { onSetTask(info.key) },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         ) {
-                            Text(stringResource(R.string.action_change_homie), style = MaterialTheme.typography.labelSmall)
+                            Text(
+                                stringResource(R.string.action_change_homie),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
                         }
                     }
                     HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
