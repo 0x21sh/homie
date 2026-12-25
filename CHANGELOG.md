@@ -16,6 +16,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Bot settings: Skills and Usage are always listed under "Configure bot", no longer only in the advanced settings.
 - Advanced view: menu entries that only this view shows carry a thin outline in the filled-button colour.
 - "Show context row" moved from Appearance to Chat → Message details and tools; the saved value is kept.
 - Top bar: the hamburger icon is replaced by the back arrow on every page; it still leads to the home screen

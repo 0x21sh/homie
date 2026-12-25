@@ -192,9 +192,9 @@ Dieselbe Seite öffnet ein Tipp auf den Bot-Namen oben im Chat. Über das Menü 
 | Routinen (`bot_settings_routines`) | Gruppe „Bot konfigurieren“ | Öffnet die Cron-Jobs dieses Bots. | – |
 | Speicher (`screen_memory`) | Gruppe „Bot konfigurieren“ | Öffnet den Speicher. | – |
 | Projekte (`screen_projects`) | Gruppe „Bot konfigurieren“ | Öffnet die Projekte. | – |
-| Skills (`screen_skills`) | Erweiterte Bot-Einstellungen | Skills dieses Bots als eigene Seite (`BotSkillsPage`). | In der einfachen Ansicht eingeklappt unter „Erweiterte Bot-Einstellungen“ (`view_mode_bot_advanced`). |
-| Nutzung (`bot_settings_usage`) | Erweiterte Bot-Einstellungen | Öffnet Analytics. | wie oben |
-| Toolsets (`screen_toolsets`) | Erweiterte Bot-Einstellungen | Toolsets dieses Bots als eigene Seite (`BotToolsetsPage`). | wie oben |
+| Skills (`screen_skills`) | Bot konfigurieren | Skills dieses Bots als eigene Seite (`BotSkillsPage`). | In beiden Ansichten sichtbar. |
+| Nutzung (`bot_settings_usage`) | Bot konfigurieren | Öffnet Analytics. | In beiden Ansichten sichtbar. |
+| Toolsets (`screen_toolsets`) | Erweiterte Bot-Einstellungen | Toolsets dieses Bots als eigene Seite (`BotToolsetsPage`). | In der einfachen Ansicht eingeklappt unter „Erweiterte Bot-Einstellungen“ (`view_mode_bot_advanced`). |
 | Webhooks (`screen_webhooks`) | Erweiterte Bot-Einstellungen | Öffnet die Webhooks. | wie oben |
 | Benachrichtigungen (`grouped_notifications`) | Schalter in den erweiterten Bot-Einstellungen | Gibt Bescheid, wenn eine Antwort fertig ist und die App im Hintergrund läuft. Das ist derselbe Wert wie „Benachrichtigen, wenn eine Sitzung endet“ in den App-Einstellungen. | wie oben |
 
