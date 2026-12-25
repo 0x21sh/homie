@@ -10,7 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
-- Home screen: an inbox button next to the profile picker, with a red dot while any profile has unread messages. It opens
+- Home screen: an inbox button at the top left, with a red dot while any profile has unread messages. It opens
   a list of all profiles, each marked when it has news; a tap shows that profile's messages. The new pages replace the
   former cron inbox page with its bot strip and filter chips, and the red inbox numbers on the bots.
 - Home screen: the long-press menu of a bot has "Mark all as read", which clears all unread chats of that bot.
@@ -18,6 +18,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Home screen: the profile picker at the top left is gone; the inbox button takes its place. Unread inbox messages show
+  only as its dot and as the dots in the profile list behind it: the inbox numbers in the side menu, on the inbox tabs,
+  on the bot strip, in the filter chips and in the section headings are removed.
 - Bot settings: Skills and Usage are always listed under "Configure bot", no longer only in the advanced settings.
 - Advanced view: menu entries that only this view shows carry a thin outline in the filled-button colour.
 - "Show context row" moved from Appearance to Chat → Message details and tools; the saved value is kept.

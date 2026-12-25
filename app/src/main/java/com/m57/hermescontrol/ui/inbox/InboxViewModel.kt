@@ -107,9 +107,6 @@ data class InboxUiState(
     val finishedItems: List<AttentionSessionItem>
         get() = attentionItems.filter { it.status == SessionLiveStatus.DONE || it.status == SessionLiveStatus.FAILED }
 
-    val totalInboxBadgeCount: Int
-        get() = cronUnreadCount.coerceAtLeast(0) + attentionItems.size
-
     val agentsTotalCount: Int
         get() = activeAgents.size + backgroundProcesses.size
 }

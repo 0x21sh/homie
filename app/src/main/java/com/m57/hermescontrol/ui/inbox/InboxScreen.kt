@@ -156,7 +156,6 @@ internal fun InboxScreenScaffold(
             agentStrip()
             TriageTabs(
                 activeTab = state.activeTab,
-                inboxCount = state.totalInboxBadgeCount,
                 agentsCount = state.agentsTotalCount,
                 onSelectTab = onSelectTab,
             )
@@ -195,7 +194,6 @@ internal fun InboxScreenScaffold(
 @Composable
 internal fun TriageTabs(
     activeTab: TriageTab,
-    inboxCount: Int,
     agentsCount: Int,
     onSelectTab: (TriageTab) -> Unit,
     modifier: Modifier = Modifier,
@@ -209,9 +207,10 @@ internal fun TriageTabs(
             onClick = { onSelectTab(TriageTab.INBOX) },
             modifier = Modifier.testTag("triage_tab_inbox"),
             text = {
-                TabLabelWithBadge(
-                    label = stringResource(R.string.inbox_tab_inbox),
-                    count = inboxCount,
+                Text(
+                    text = stringResource(R.string.inbox_tab_inbox),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             },
             icon = { Icon(Icons.Filled.Inbox, contentDescription = null) },
@@ -277,9 +276,6 @@ internal fun UnifiedInboxContent(
     Column(modifier = modifier.fillMaxSize()) {
         InboxFilterRow(
             activeFilter = state.activeFilter,
-            actionCount = state.actionItems.size,
-            cronCount = state.cronUnreadCount,
-            finishedCount = state.finishedItems.size,
             cronSupported = state.cronInboxSupported,
             onSelectFilter = onSelectFilter,
         )
@@ -313,7 +309,7 @@ internal fun UnifiedInboxContent(
                     if (visibleAction.isNotEmpty()) {
                         item(key = "section_action") {
                             SectionLabel(
-                                text = stringResource(R.string.inbox_section_needs_action, visibleAction.size),
+                                text = stringResource(R.string.inbox_section_needs_action),
                             )
                         }
                         items(visibleAction, key = { "action_${it.sessionId}" }) { item ->
@@ -329,7 +325,7 @@ internal fun UnifiedInboxContent(
                     if (visibleFinished.isNotEmpty()) {
                         item(key = "section_finished") {
                             SectionLabel(
-                                text = stringResource(R.string.inbox_section_finished, visibleFinished.size),
+                                text = stringResource(R.string.inbox_section_finished),
                                 modifier = Modifier.padding(top = if (visibleAction.isNotEmpty()) spacing.sm else 0.dp),
                             )
                         }
@@ -346,7 +342,7 @@ internal fun UnifiedInboxContent(
                     if (visibleCron.isNotEmpty()) {
                         item(key = "section_cron") {
                             SectionLabel(
-                                text = stringResource(R.string.inbox_section_cron, visibleCron.size),
+                                text = stringResource(R.string.inbox_section_cron),
                                 modifier =
                                     Modifier.padding(
                                         top =
@@ -377,9 +373,6 @@ internal fun UnifiedInboxContent(
 @Composable
 internal fun InboxFilterRow(
     activeFilter: InboxFilter,
-    actionCount: Int,
-    cronCount: Int,
-    finishedCount: Int,
     cronSupported: Boolean,
     onSelectFilter: (InboxFilter) -> Unit,
 ) {
@@ -400,28 +393,19 @@ internal fun InboxFilterRow(
         FilterChip(
             selected = activeFilter == InboxFilter.ACTION,
             onClick = { onSelectFilter(InboxFilter.ACTION) },
-            label = {
-                val base = stringResource(R.string.inbox_filter_action)
-                Text(if (actionCount > 0) "$base ($actionCount)" else base)
-            },
+            label = { Text(stringResource(R.string.inbox_filter_action)) },
         )
         if (cronSupported) {
             FilterChip(
                 selected = activeFilter == InboxFilter.CRON,
                 onClick = { onSelectFilter(InboxFilter.CRON) },
-                label = {
-                    val base = stringResource(R.string.inbox_filter_cron)
-                    Text(if (cronCount > 0) "$base ($cronCount)" else base)
-                },
+                label = { Text(stringResource(R.string.inbox_filter_cron)) },
             )
         }
         FilterChip(
             selected = activeFilter == InboxFilter.FINISHED,
             onClick = { onSelectFilter(InboxFilter.FINISHED) },
-            label = {
-                val base = stringResource(R.string.inbox_filter_finished)
-                Text(if (finishedCount > 0) "$base ($finishedCount)" else base)
-            },
+            label = { Text(stringResource(R.string.inbox_filter_finished)) },
         )
     }
 }

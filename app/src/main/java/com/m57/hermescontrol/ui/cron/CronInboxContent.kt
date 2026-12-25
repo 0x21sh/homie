@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Badge
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -86,7 +85,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @Composable
 internal fun CronSectionTabs(
     activeSection: CronSection,
-    unreadCount: Int,
     onSelectSection: (CronSection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -112,21 +110,11 @@ internal fun CronSectionTabs(
             onClick = { onSelectSection(CronSection.INBOX) },
             modifier = Modifier.testTag("cron_tab_inbox"),
             text = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.cron_tab_inbox),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (unreadCount > 0) {
-                        Badge(modifier = Modifier.testTag("cron_inbox_tab_badge")) {
-                            Text(if (unreadCount > 99) "99+" else unreadCount.toString())
-                        }
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.cron_tab_inbox),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             },
             icon = { Icon(Icons.Filled.Inbox, contentDescription = null) },
         )
@@ -175,9 +163,6 @@ internal fun CronInboxContent(
     Column(modifier = modifier.fillMaxSize()) {
         InboxFilterRow(
             activeFilter = filter,
-            actionCount = attention?.items?.size ?: 0,
-            cronCount = items.count { it.unread },
-            finishedCount = items.count { !it.running },
             cronSupported = true,
             onSelectFilter = onSelectFilter,
         )
@@ -610,7 +595,6 @@ private fun CronInboxPreview() {
             Column(modifier = Modifier.fillMaxSize()) {
                 CronSectionTabs(
                     activeSection = CronSection.INBOX,
-                    unreadCount = 2,
                     onSelectSection = {},
                 )
                 CronInboxContent(
