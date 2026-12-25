@@ -18,6 +18,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Home screen: no red connection error any more while the app connects after a start or a return from the background.
+  A connection that stays down for ten seconds shows as a plain grey line above the bots.
 - App icon: the choices are now three pictures of the hooded character (Bitcoin grey, Bitcoin light, Zipper).
   Default, Glacier, Dusk and Ember are gone; whoever used one of them gets Bitcoin light.
 - Group chats: the title pill in the header has even space around the group name and member count.

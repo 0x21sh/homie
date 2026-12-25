@@ -84,8 +84,10 @@ import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.ChangeEventHub
+import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxProfile
+import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
@@ -162,11 +164,16 @@ fun BotHome(
             (listOfNotNull(center) + others).filter { ProfileLock.allowsActiveProfile(it.name) }
         }
     val homeGroups = remember(state.profiles, state.hostedRooms) { state.homeGroups() }
+    val connection by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
+    val connected = connection == ConnectionStatus.CONNECTED
+    val errorsVisible = rememberHomeErrorsVisible(connected)
+    // Without a connection the notice above the list says so; the raw transport error adds nothing.
+    val groupsError = state.hostedRoomsError.takeIf { errorsVisible && connected }
     val showGroups =
         !choosingShareBot &&
             !lockState.locked &&
             state.connectionOwner == connectionOwner &&
-            (homeGroups.isNotEmpty() || state.hostedRoomsError != null)
+            (homeGroups.isNotEmpty() || groupsError != null)
     val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
     val groupUnread =
         rememberHomeGroupUnread(
@@ -469,7 +476,7 @@ fun BotHome(
 
                 val error = state.errorMessage
                 when {
-                    state.profiles.isEmpty() && state.isLoading -> {
+                    state.profiles.isEmpty() && (state.isLoading || (error != null && !errorsVisible)) -> {
                         LoadingState(modifier = Modifier.weight(1f))
                     }
 
@@ -492,6 +499,11 @@ fun BotHome(
                                 androidx.compose.foundation.layout
                                     .PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                         ) {
+                            if (errorsVisible && !connected) {
+                                item(key = "connection") {
+                                    HomeConnectionNotice(connection, onReconnect = HermesWsClient::connect)
+                                }
+                            }
                             state.iconRefreshError?.let { error ->
                                 item {
                                     TextButton(onClick = { viewModel.loadBots(isRefresh = true) }) {
@@ -524,7 +536,7 @@ fun BotHome(
                                     HomeGroupsSection(
                                         groups = homeGroups,
                                         unread = groupUnread,
-                                        error = state.hostedRoomsError,
+                                        error = groupsError,
                                         expanded = groupsExpanded,
                                         onToggle = { groupsExpanded = !groupsExpanded },
                                         canDeleteHosted = state.canDisbandHostedRooms,
