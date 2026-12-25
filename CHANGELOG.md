@@ -27,6 +27,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Bots without a photo or a picked icon show the hoodie character on every screen that shows bot icons. The app no
   longer hands out pack icons by itself, and icons it had handed out before are not shown any more; photos and picked
   icons stay. New bots start with the hoodie unless an icon is chosen.
+- Apps sheet: the simple view starts with Settings, Profile settings and Kanban; Inbox and Models are now under
+  "More Apps". A selection made with the pencil is kept.
 - Home screen: no red connection error any more while the app connects after a start or a return from the background.
   A connection that stays down for ten seconds shows as a plain grey line above the bots.
 - Push relay: the app no longer suggests a relay address. The field starts empty with an example; existing
