@@ -695,10 +695,14 @@ class BotsViewModelTest {
                 )
 
             var callbackCalled = false
-            vm.createGroupChat("Packaging Team", listOf("default", "lead")) { callbackCalled = true }
+            var failed = false
+            vm.createGroupChat("Packaging Team", listOf("default", "lead"), onFailure = { failed = true }) {
+                callbackCalled = true
+            }
             advanceUntilIdle()
 
             assertFalse(callbackCalled)
+            assertTrue(failed)
             assertEquals("driver unavailable", vm.uiState.value.toastMessage)
             assertTrue(rpc.calls.isEmpty())
         }

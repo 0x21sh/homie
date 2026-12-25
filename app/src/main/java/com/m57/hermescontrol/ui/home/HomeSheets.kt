@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Visibility
@@ -50,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.m57.hermescontrol.BotSettingsKey
-import com.m57.hermescontrol.GroupListKey
 import com.m57.hermescontrol.InboxScreen
 import com.m57.hermescontrol.KanbanScreen
 import com.m57.hermescontrol.ModelScreen
@@ -104,7 +102,7 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
             )
         }
     // Default apps first (pinned order), everything else in registry order.
-    val tiles = homeAppsOrder(allTiles + listOfNotNull(profileTile), HomeAppsPinned) { homeAppSlot(it.id) }
+    val tiles = homeAppsOrder(allTiles + listOfNotNull(profileTile), HomeAppsPinned) { it.id }
     // Fork (homie): the advanced view shows every app flat. The simple view shows the apps chosen
     // with the pencil and folds the rest into the collapsed group below them.
     val advancedView = com.m57.hermescontrol.ui.viewmode.isAdvancedView()
@@ -214,7 +212,6 @@ private fun HomeAppEditCell(
 @Composable
 private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
     val lockState by ProfileLock.state.collectAsStateWithLifecycle()
-    val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     fun tile(
         key: NavKey,
         label: Int,
@@ -231,11 +228,6 @@ private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
                     val entrySection = if (lockState.locked) it.lockedDrawerSection else it.drawerSection
                     entrySection == section && ProfileLock.allows(it.key)
                 }.mapTo(this) { tile(it.key, it.labelRes, it.icon) }
-            val groupScope = dataScope
-            val converse = section == com.m57.hermescontrol.DrawerSection.CONVERSE
-            if (converse && !lockState.locked && groupScope != null) {
-                add(tile(GroupListKey(groupScope.inMemoryKey()), R.string.group_list_title, Icons.Outlined.Group))
-            }
         }
         // Settings has no drawer section (it was the drawer footer).
         if (ProfileLock.allows(SettingsScreen)) {
@@ -246,10 +238,7 @@ private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
 
 /** Fork (homie): the default apps lead in this order; everything else follows in registry order. */
 private val HomeAppsPinned: List<Any> =
-    listOf(InboxScreen, GroupListKey::class, SettingsScreen, "profile_settings", KanbanScreen, ModelScreen)
-
-/** Group-chat keys carry their data scope; they all occupy the same pinned slot. */
-private fun homeAppSlot(id: Any): Any = if (id is GroupListKey) GroupListKey::class else id
+    listOf(InboxScreen, SettingsScreen, "profile_settings", KanbanScreen, ModelScreen)
 
 @Composable
 private fun HomeAppTileCell(tile: HomeAppTile) {

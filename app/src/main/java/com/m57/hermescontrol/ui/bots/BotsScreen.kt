@@ -800,7 +800,7 @@ private fun GroupSectionHeader(
 }
 
 @Composable
-private fun GroupLeadingIcon(
+internal fun GroupLeadingIcon(
     hosted: Boolean,
     modifier: Modifier = Modifier,
 ) {

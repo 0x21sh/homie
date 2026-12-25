@@ -8,18 +8,20 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Fork (homie): which apps of the home apps sheet stay visible in the simple view; everything else
  * folds into the collapsed group below them. Ids are the resource entry names of the tile labels
- * (stable across builds, `screen_inbox`, `group_list_title` …). The advanced view ignores this
+ * (stable across builds, `screen_inbox`, `screen_settings` …). The advanced view ignores this
  * selection and shows every app.
  */
 internal val HOME_APPS_DEFAULT_VISIBLE: List<String> =
     listOf(
         "screen_inbox",
-        "group_list_title",
         "screen_settings",
         "home_apps_profile_settings",
         "screen_kanban",
         "screen_models",
     )
+
+/** Tiles that no longer exist; a saved choice may still name them. Group chats live on the home screen. */
+private val RETIRED_HOME_APPS = setOf("group_list_title")
 
 /** Visible tiles (in [tiles] order) and the folded rest. */
 internal data class HomeAppsSplit<T>(
@@ -85,7 +87,9 @@ object HomeAppsVisibilityStore {
 
     internal fun attach(store: HomeAppsVisibilityPersistence) {
         persistence = store
-        _visible.value = store.load() ?: LinkedHashSet(HOME_APPS_DEFAULT_VISIBLE)
+        // Only retired apps chosen: fall back to the defaults instead of showing an empty sheet.
+        _visible.value =
+            store.load()?.minus(RETIRED_HOME_APPS)?.ifEmpty { null } ?: LinkedHashSet(HOME_APPS_DEFAULT_VISIBLE)
     }
 
     /** Returns false when the toggle was refused (last visible app). */

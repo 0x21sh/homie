@@ -1298,6 +1298,7 @@ class BotsViewModel(
     fun createGroupChat(
         groupName: String,
         botNames: List<String>,
+        onFailure: () -> Unit = {},
         onSuccess: (createdHostedRoomId: String?) -> Unit,
     ) {
         viewModelScope.launch(ioDispatcher) {
@@ -1351,6 +1352,7 @@ class BotsViewModel(
                 } catch (e: Exception) {
                     val msg = e.message ?: "Failed to create hosted room"
                     _uiState.update { it.copy(errorMessage = msg, toastMessage = msg) }
+                    withContext(Dispatchers.Main) { onFailure() }
                 }
                 return@launch
             }

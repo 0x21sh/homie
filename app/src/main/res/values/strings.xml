@@ -353,6 +353,7 @@
     <string name="chat_empty_subtitle">Send a message to start a conversation</string>
     <string name="home_search">Search</string>
     <string name="home_apps_title">Discover apps</string>
+    <string name="home_new_group">New group</string>
     <string name="home_new_message">New message</string>
     <string name="home_profile_choose">Choose profile</string>
     <string name="home_profile_open">Open profile and settings</string>

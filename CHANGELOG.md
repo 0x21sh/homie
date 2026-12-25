@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Group chats live on the home screen: a foldable section below the bots opens and deletes them, and the pencil
+  sheet creates them through its round group button. The "Group chats" tile is gone from the apps sheet.
 - Group chats: hosted rooms are listed by name in their own section next to the group chats and open directly;
   loading, errors and "no hosted rooms" are told apart.
 - Models tab: model settings, pinned models and providers use the segmented settings layout (group headers,

@@ -32,6 +32,24 @@ import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
+/** What a group form would create; shared by [CreateGroupChatDialog] and the home sheet. */
+internal data class GroupDraft(
+    val name: String,
+    val duplicateName: Boolean,
+    val isValid: Boolean,
+)
+
+/** A blank name falls back to the member names; a group needs two bots and an unused name. */
+internal fun groupDraft(
+    input: String,
+    selectedBots: Set<String>,
+    existingGroupNames: List<String>,
+): GroupDraft {
+    val name = input.trim().ifBlank { selectedBots.joinToString(", ") }
+    val duplicate = existingGroupNames.any { it.equals(name, ignoreCase = true) }
+    return GroupDraft(name, duplicate, isValid = selectedBots.size >= 2 && name.isNotBlank() && !duplicate)
+}
+
 @Composable
 fun CreateGroupChatDialog(
     availableBots: List<ProfileInfo>,
@@ -50,9 +68,9 @@ fun CreateGroupChatDialog(
             stringResource(R.string.bots_create_group_name_placeholder)
         }
 
-    val effectiveName = groupName.trim().ifBlank { selectedBots.joinToString(", ") }
-    val duplicateName = existingGroupNames.any { it.equals(effectiveName, ignoreCase = true) }
-    val isValid = selectedBots.size >= 2 && effectiveName.isNotBlank() && !duplicateName
+    val draft = groupDraft(groupName, selectedBots, existingGroupNames)
+    val duplicateName = draft.duplicateName
+    val isValid = draft.isValid
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -154,7 +172,7 @@ fun CreateGroupChatDialog(
             Button(
                 onClick = {
                     if (isValid) {
-                        onCreateGroup(effectiveName.trim(), selectedBots.toList())
+                        onCreateGroup(draft.name, selectedBots.toList())
                     }
                 },
                 enabled = isValid,

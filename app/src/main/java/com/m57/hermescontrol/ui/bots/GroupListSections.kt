@@ -159,7 +159,7 @@ private fun SectionHint(
 }
 
 @Composable
-private fun SectionError(
+internal fun SectionError(
     message: String,
     onRetry: () -> Unit,
 ) {
