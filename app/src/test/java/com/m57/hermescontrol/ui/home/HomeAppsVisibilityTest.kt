@@ -16,6 +16,15 @@ class HomeAppsVisibilityTest {
     }
 
     @Test
+    fun `by default inbox and models fold below settings, profile settings and kanban`() {
+        val tiles =
+            listOf("screen_inbox", "screen_settings", "home_apps_profile_settings", "screen_kanban", "screen_models")
+        val split = splitHomeApps(tiles, HOME_APPS_DEFAULT_VISIBLE.toSet()) { it }
+        assertEquals(listOf("screen_settings", "home_apps_profile_settings", "screen_kanban"), split.visible)
+        assertEquals(listOf("screen_inbox", "screen_models"), split.folded)
+    }
+
+    @Test
     fun `hiding the last available visible app is refused`() {
         val available = listOf("screen_inbox", "screen_logs")
         // A stale id of an app that is not offered right now does not count as visible.
@@ -35,7 +44,14 @@ class HomeAppsVisibilityTest {
         assertTrue(HomeAppsVisibilityStore.toggle("screen_kanban", HOME_APPS_DEFAULT_VISIBLE))
         HomeAppsVisibilityStore.attach(FakePersistence(saved.stored))
         assertFalse("screen_kanban" in HomeAppsVisibilityStore.visible.value)
-        assertTrue("screen_inbox" in HomeAppsVisibilityStore.visible.value)
+        assertTrue("screen_settings" in HomeAppsVisibilityStore.visible.value)
+    }
+
+    @Test
+    fun `a saved choice with inbox and models is kept`() {
+        val chosen = setOf("screen_inbox", "screen_settings", "screen_models")
+        HomeAppsVisibilityStore.attach(FakePersistence(chosen))
+        assertEquals(chosen, HomeAppsVisibilityStore.visible.value)
     }
 
     @Test

@@ -13,11 +13,9 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 internal val HOME_APPS_DEFAULT_VISIBLE: List<String> =
     listOf(
-        "screen_inbox",
         "screen_settings",
         "home_apps_profile_settings",
         "screen_kanban",
-        "screen_models",
     )
 
 /** Tiles that no longer exist; a saved choice may still name them. Group chats live on the home screen. */
