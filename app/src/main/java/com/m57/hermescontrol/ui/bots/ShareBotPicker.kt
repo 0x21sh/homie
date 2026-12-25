@@ -200,6 +200,7 @@ private fun ShareBotPickerDialog(
                                 avatar = bot.resolvedBotAvatar(bots?.avatarDataUrls.orEmpty()),
                                 modifier = Modifier.clearAndSetSemantics {},
                                 mobileIcon = bots?.iconFor(bot.name),
+                                defaultLogo = bots?.usesDefaultLogo(bot.name) == true,
                                 showPresence = false,
                             )
                         },

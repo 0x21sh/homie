@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
+- Appearance: "Home screen layout" switches between Normal (large default bot, unchanged default) and Minimal,
+  which lists all bots in one list without the large picture and keeps the group chats below.
 - Home screen: an inbox button at the top left, with a red dot while any profile has unread messages. It opens
   a list of all profiles, each marked when it has news; a tap shows that profile's messages. The new pages replace the
   former cron inbox page with its bot strip and filter chips, and the red inbox numbers on the bots.
@@ -18,6 +20,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
+- Chat text size: new installs start at 1.1× instead of 1.2×; existing installs keep their size. Pinch-to-zoom now
+  steps through 0.85×, 1.0×, 1.1×, 1.2×, 1.3× and 1.5×.
+- New installs start with bubble chat on and the context row above the composer off. Existing installs keep their
+  current setting.
+- Bots without a photo or a picked icon show the hoodie character on every screen that shows bot icons. The app no
+  longer hands out pack icons by itself, and icons it had handed out before are not shown any more; photos and picked
+  icons stay. New bots start with the hoodie unless an icon is chosen.
+- Home screen: no red connection error any more while the app connects after a start or a return from the background.
+  A connection that stays down for ten seconds shows as a plain grey line above the bots.
+- Push relay: the app no longer suggests a relay address. The field starts empty with an example; existing
+  pairings keep their relay.
 - App icon: the choices are now three pictures of the hooded character (Bitcoin grey, Bitcoin light, Zipper).
   Default, Glacier, Dusk and Ember are gone; whoever used one of them gets Bitcoin light.
 - Group chats: the title pill in the header has even space around the group name and member count.

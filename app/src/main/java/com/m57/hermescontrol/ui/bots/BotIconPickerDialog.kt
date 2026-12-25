@@ -21,6 +21,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.storedIcon
+import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.MobileBotIcon
 import com.m57.hermescontrol.ui.common.botIconLabel
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -32,7 +33,7 @@ internal fun BotIconPickerDialog(
     selected: BotIcon?,
     onSelect: (BotIcon?) -> Unit,
     onDismiss: () -> Unit,
-    automatic: Boolean = false,
+    offerDefault: Boolean = false,
 ) {
     val owners = state.iconOwners
     val enabled = state.iconRosterReady && !state.savingIcon && !state.creatingBot
@@ -57,9 +58,10 @@ internal fun BotIconPickerDialog(
                 error?.let {
                     Text(stringResource(it), color = MaterialTheme.colorScheme.onSurface)
                 }
-                if (automatic) {
+                if (offerDefault) {
                     ListItem(
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        leadingContent = { HoodieBotLogo(size = 40.dp, contentDescription = null) },
                         trailingContent = {
                             RadioButton(
                                 selected = selected == null,
@@ -75,7 +77,7 @@ internal fun BotIconPickerDialog(
                                 onClick = { onSelect(null) },
                             ),
                     ) {
-                        Text(stringResource(R.string.bots_icon_automatic))
+                        Text(stringResource(R.string.bots_icon_default))
                     }
                 }
                 for (icon in BotIcon.entries) {

@@ -79,13 +79,17 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.HomeChatPreviewDisplay
+import com.m57.hermescontrol.data.local.HomeLayout
+import com.m57.hermescontrol.data.local.HomeLayoutStore
 import com.m57.hermescontrol.data.local.homeRowPreviewText
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.ChangeEventHub
+import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxProfile
+import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
@@ -157,16 +161,25 @@ fun BotHome(
         state.displayProfiles.filter { profile ->
             profile.name != center?.name
         }
+    // Fork (homie): "Layout der Startseite" (Darstellung); minimal lists the default bot as the first row.
+    val homeLayout by HomeLayoutStore.layout.collectAsStateWithLifecycle()
+    val minimalLayout = homeLayout == HomeLayout.MINIMAL
+    val listedBots = if (minimalLayout) listOfNotNull(center) + others else others
     val profilesOnHome =
         remember(center, others, lockState) {
             (listOfNotNull(center) + others).filter { ProfileLock.allowsActiveProfile(it.name) }
         }
     val homeGroups = remember(state.profiles, state.hostedRooms) { state.homeGroups() }
+    val connection by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
+    val connected = connection == ConnectionStatus.CONNECTED
+    val errorsVisible = rememberHomeErrorsVisible(connected)
+    // Without a connection the notice above the list says so; the raw transport error adds nothing.
+    val groupsError = state.hostedRoomsError.takeIf { errorsVisible && connected }
     val showGroups =
         !choosingShareBot &&
             !lockState.locked &&
             state.connectionOwner == connectionOwner &&
-            (homeGroups.isNotEmpty() || state.hostedRoomsError != null)
+            (homeGroups.isNotEmpty() || groupsError != null)
     val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
     val groupUnread =
         rememberHomeGroupUnread(
@@ -359,117 +372,119 @@ fun BotHome(
                     }
                 }
 
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp, bottom = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (center != null) {
-                        val centerAvatar = center.resolvedBotAvatar(state.avatarDataUrls)
-                        val centerImageUrl = centerAvatar?.image_url?.takeIf { it.isNotBlank() }
-                        val centerIcon = state.iconFor(center.name)
-                        val statusDescription =
-                            listOfNotNull(
-                                if (centerIsWorking) stringResource(R.string.bots_status_working) else null,
-                                if (centerUnreadChats > 0) stringResource(R.string.bots_status_unread) else null,
-                            ).joinToString(", ").takeIf { it.isNotEmpty() }
-                        // Pack artwork is wider than a photo; ring, contour and badge follow what is visible.
-                        val centerUsesPack =
-                            centerImageUrl == null &&
-                                centerIcon?.onLightDisc == false &&
-                                center.name in state.avatarResolved
-                        val heroDiameter =
-                            if (centerUsesPack) homePackArtworkDiameter(HomeHeroPackIconSize) else HomeHeroSize
-                        HomeHero(
-                            diameter = heroDiameter,
-                            isWorking = centerIsWorking,
-                            unreadChats = centerUnreadChats,
-                            ringAngle = ringAngle,
-                        ) {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        // Round like the avatar, so the tap ripple is not a square.
-                                        .clip(CircleShape)
-                                        .combinedClickable(
-                                            role = Role.Button,
-                                            onClick = {
-                                                haptic()
-                                                openBot(scope, viewModel, center, openError)
-                                            },
-                                            onLongClickLabel = botMenuLabel,
-                                            onLongClick = {
-                                                haptic()
-                                                centerMenuOpen = true
-                                            },
-                                        ).semantics {
-                                            contentDescription = center.effectiveTitle
-                                            statusDescription?.let { stateDescription = it }
-                                        },
+                if (!minimalLayout) {
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp, bottom = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        if (center != null) {
+                            val centerAvatar = center.resolvedBotAvatar(state.avatarDataUrls)
+                            val centerImageUrl = centerAvatar?.image_url?.takeIf { it.isNotBlank() }
+                            val centerIcon = state.iconFor(center.name)
+                            val statusDescription =
+                                listOfNotNull(
+                                    if (centerIsWorking) stringResource(R.string.bots_status_working) else null,
+                                    if (centerUnreadChats > 0) stringResource(R.string.bots_status_unread) else null,
+                                ).joinToString(", ").takeIf { it.isNotEmpty() }
+                            // Pack artwork is wider than a photo; ring, contour and badge follow what is visible.
+                            val centerUsesPack =
+                                centerImageUrl == null &&
+                                    centerIcon?.onLightDisc == false &&
+                                    center.name in state.avatarResolved
+                            val heroDiameter =
+                                if (centerUsesPack) homePackArtworkDiameter(HomeHeroPackIconSize) else HomeHeroSize
+                            HomeHero(
+                                diameter = heroDiameter,
+                                isWorking = centerIsWorking,
+                                unreadChats = centerUnreadChats,
+                                ringAngle = ringAngle,
                             ) {
-                                if (centerAvatar != null && centerImageUrl != null) {
-                                    BotAvatar(
-                                        name = center.effectiveTitle,
-                                        // Match the round default avatar even if the stored shape differs.
-                                        avatar = centerAvatar.copy(shape = "circle"),
-                                        size = 128.dp,
-                                        showPresence = false,
-                                        animateImage = false,
-                                        backgroundColor = MaterialTheme.colorScheme.background,
-                                    )
-                                } else if (center.name !in state.avatarResolved) {
-                                    // Photo lookup still running: stay empty rather than flash the stock icon.
-                                    Spacer(Modifier.size(128.dp))
-                                } else if (centerIcon != null) {
-                                    // The bot's chosen pack icon wins over the stock hoodie, like in the bot rows.
-                                    BotAvatar(
-                                        name = center.effectiveTitle,
-                                        avatar = centerAvatar?.copy(shape = "circle"),
-                                        size = 128.dp,
-                                        showPresence = false,
-                                        mobileIcon = centerIcon,
-                                        mobileIconDescription = center.effectiveTitle,
-                                        animateImage = false,
-                                        // Pack icons carry transparent padding, so they draw larger than photos.
-                                        packIconSize = HomeHeroPackIconSize,
-                                        backgroundColor = MaterialTheme.colorScheme.background,
-                                    )
-                                } else {
-                                    HoodieBotLogo(
-                                        size = 128.dp,
-                                        contentDescription = stringResource(R.string.bots_default_logo_description),
-                                    )
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            // Round like the avatar, so the tap ripple is not a square.
+                                            .clip(CircleShape)
+                                            .combinedClickable(
+                                                role = Role.Button,
+                                                onClick = {
+                                                    haptic()
+                                                    openBot(scope, viewModel, center, openError)
+                                                },
+                                                onLongClickLabel = botMenuLabel,
+                                                onLongClick = {
+                                                    haptic()
+                                                    centerMenuOpen = true
+                                                },
+                                            ).semantics {
+                                                contentDescription = center.effectiveTitle
+                                                statusDescription?.let { stateDescription = it }
+                                            },
+                                ) {
+                                    if (centerAvatar != null && centerImageUrl != null) {
+                                        BotAvatar(
+                                            name = center.effectiveTitle,
+                                            // Match the round default avatar even if the stored shape differs.
+                                            avatar = centerAvatar.copy(shape = "circle"),
+                                            size = 128.dp,
+                                            showPresence = false,
+                                            animateImage = false,
+                                            backgroundColor = MaterialTheme.colorScheme.background,
+                                        )
+                                    } else if (center.name !in state.avatarResolved) {
+                                        // Photo lookup still running: stay empty rather than flash the stock icon.
+                                        Spacer(Modifier.size(128.dp))
+                                    } else if (centerIcon != null) {
+                                        // The bot's chosen pack icon wins over the stock hoodie, like in the bot rows.
+                                        BotAvatar(
+                                            name = center.effectiveTitle,
+                                            avatar = centerAvatar?.copy(shape = "circle"),
+                                            size = 128.dp,
+                                            showPresence = false,
+                                            mobileIcon = centerIcon,
+                                            mobileIconDescription = center.effectiveTitle,
+                                            animateImage = false,
+                                            // Pack icons carry transparent padding, so they draw larger than photos.
+                                            packIconSize = HomeHeroPackIconSize,
+                                            backgroundColor = MaterialTheme.colorScheme.background,
+                                        )
+                                    } else {
+                                        HoodieBotLogo(
+                                            size = 128.dp,
+                                            contentDescription = stringResource(R.string.bots_default_logo_description),
+                                        )
+                                    }
                                 }
                             }
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = center.effectiveTitle,
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            HomeHeroStatus(isWorking = centerIsWorking, unreadChats = centerUnreadChats)
+                            HomeBotMenu(
+                                expanded = centerMenuOpen,
+                                onDismiss = { centerMenuOpen = false },
+                                profile = center,
+                                state = state,
+                                viewModel = viewModel,
+                                hasUnread = centerUnreadChats > 0,
+                            )
                         }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = center.effectiveTitle,
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        HomeHeroStatus(isWorking = centerIsWorking, unreadChats = centerUnreadChats)
-                        HomeBotMenu(
-                            expanded = centerMenuOpen,
-                            onDismiss = { centerMenuOpen = false },
-                            profile = center,
-                            state = state,
-                            viewModel = viewModel,
-                            hasUnread = centerUnreadChats > 0,
-                        )
                     }
                 }
 
                 val error = state.errorMessage
                 when {
-                    state.profiles.isEmpty() && state.isLoading -> {
+                    state.profiles.isEmpty() && (state.isLoading || (error != null && !errorsVisible)) -> {
                         LoadingState(modifier = Modifier.weight(1f))
                     }
 
@@ -493,17 +508,15 @@ fun BotHome(
                                     androidx.compose.foundation.layout
                                         .PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                             ) {
-                                state.iconRefreshError?.let { error ->
-                                    item {
-                                        TextButton(onClick = { viewModel.loadBots(isRefresh = true) }) {
-                                            Text(stringResource(error))
-                                        }
+                                if (errorsVisible && !connected) {
+                                    item(key = "connection") {
+                                        HomeConnectionNotice(connection, onReconnect = HermesWsClient::connect)
                                     }
                                 }
-                                if (others.isNotEmpty()) {
+                                if (listedBots.isNotEmpty()) {
                                     item(key = "bots") {
                                         TonalCard(Modifier.testTag("home_bot_list")) {
-                                            others.forEachIndexed { index, profile ->
+                                            listedBots.forEachIndexed { index, profile ->
                                                 key(profile.name) {
                                                     if (index > 0) TonalDivider()
                                                     HomeBotListRow(
@@ -525,7 +538,7 @@ fun BotHome(
                                         HomeGroupsSection(
                                             groups = homeGroups,
                                             unread = groupUnread,
-                                            error = state.hostedRoomsError,
+                                            error = groupsError,
                                             expanded = groupsExpanded,
                                             onToggle = { groupsExpanded = !groupsExpanded },
                                             canDeleteHosted = state.canDisbandHostedRooms,
@@ -808,12 +821,20 @@ private fun BotRow(
         ) {
             // Photo lookup running: keep the slot empty instead of flashing the pack icon.
             if (!photoPending) {
-                HomeBotAvatar(
-                    profile = profile,
-                    avatar = avatar,
-                    mobileIcon = mobileIcon,
-                    motion = avatarMotion,
-                )
+                if (profile.is_default == true && mobileIcon == null && avatar?.image_url.isNullOrBlank()) {
+                    // Same stock logo as the large picture; only the minimal layout lists the default bot.
+                    HoodieBotLogo(
+                        size = HomeBotRowAvatarSize,
+                        contentDescription = stringResource(R.string.bots_default_logo_description),
+                    )
+                } else {
+                    HomeBotAvatar(
+                        profile = profile,
+                        avatar = avatar,
+                        mobileIcon = mobileIcon,
+                        motion = avatarMotion,
+                    )
+                }
             }
         }
         Column(Modifier.weight(1f).padding(start = 12.dp, end = 12.dp)) {

@@ -6,10 +6,14 @@ import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ServerStoreState(
     /** Legacy host and port retained for one-time migration. */
@@ -36,7 +40,8 @@ data class ServerStoreState(
     val autoSpeakReplies: Boolean = false,
     val typingEffectDelayMs: Int = 30,
     // Comfort defaults: larger chat text, grouped tool calls, compact activity, dynamic colors.
-    val chatFontScale: Float = 1.2f,
+    // Always written, so a later change of the default cannot alter a stored choice.
+    @EncodeDefault val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     // App-wide font family id (see theme/AppFont); unknown ids fall back to the curated standard pair.
     val appFontId: String = "standard",
     // Two-finger pinch on the transcript steps through the same text-size

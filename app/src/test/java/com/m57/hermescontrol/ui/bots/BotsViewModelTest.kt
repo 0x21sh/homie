@@ -377,7 +377,7 @@ class BotsViewModelTest {
     ): ProfileInfo {
         val profile = ProfileInfo(name)
         return profile.copy(
-            ui_meta = mapOf(BOT_ICON_META_KEY to profile.iconMetadataFor(icon, name)),
+            ui_meta = mapOf(BOT_ICON_META_KEY to profile.iconMetadataFor(icon, name, preferIcon = true)),
             ui_meta_revisions = mapOf(BOT_ICON_META_KEY to 1),
         )
     }
@@ -474,6 +474,36 @@ class BotsViewModelTest {
             coVerify(exactly = 1) { api.createProfile(any(), owner) }
             assertEquals(1, completed)
             assertEquals(BotIcon.BLUE_WAVE, vm.uiState.value.iconFor("new-bot"))
+        }
+
+    @Test
+    fun botsWithoutAPickedIconKeepTheDefaultLogo() =
+        runTest(testDispatcher) {
+            var roster = listOf(ProfileInfo("default", is_default = true), ProfileInfo("scout"))
+            val iconWrites = mutableListOf<ProfilesConfigureParams>()
+            mockIconGateway { roster }
+            coEvery { api.createProfile(any(), owner) } answers {
+                roster = roster + ProfileInfo("new-bot")
+                Response.success(Unit)
+            }
+            coEvery {
+                HermesWsClient.callOnSocket(RpcMethods.PROFILES_CONFIGURE, any(), owner, 1, any(), true)
+            } answers {
+                val params = secondArg<ProfilesConfigureParams>()
+                if (params.uiMeta?.containsKey(BOT_ICON_META_KEY) == true) iconWrites += params
+                applied(true)
+            }
+
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false)
+            vm.loadBots()
+            advanceUntilIdle()
+            var completed = 0
+            vm.createBot("New-Bot", "", "", "#4F46E5", null, null) { completed++ }
+            advanceUntilIdle()
+
+            assertEquals(1, completed)
+            assertEquals(emptyList<ProfilesConfigureParams>(), iconWrites)
+            for (name in listOf("default", "scout", "new-bot")) assertTrue(name, vm.uiState.value.usesDefaultLogo(name))
         }
 
     @Test

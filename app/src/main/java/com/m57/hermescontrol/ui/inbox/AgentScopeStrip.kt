@@ -126,6 +126,7 @@ internal fun InboxAgentStrip(dataScope: DataScope?) {
                         size = 32.dp,
                         showPresence = false,
                         mobileIcon = bots.iconFor(profile.name),
+                        defaultLogo = bots.usesDefaultLogo(profile.name),
                         animateImage = false,
                         contentDescription = null,
                     )

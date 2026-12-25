@@ -2324,12 +2324,11 @@
     <string name="bots_avatar_upload_photo">上傳照片</string>
     <string name="bots_avatar_upload_failed">無法載入該照片</string>
     <string name="bots_icon_change">變更圖示</string>
-    <string name="bots_icon_automatic">第一個可用圖示</string>
+    <string name="bots_icon_default">預設（連帽衫）</string>
     <string name="bots_icon_occupied">已由 %1$s 使用</string>
     <string name="bots_icon_exhausted">28 個圖示都已被使用。沒有圖示的機器人使用其伺服器頭像。</string>
     <string name="bots_icon_taken">另一個機器人現在使用此圖示。請選擇未使用的圖示。</string>
     <string name="bots_icon_roster_unavailable">機器人圖示清單無法使用。請重新連線或重新整理後再試。</string>
-    <string name="bots_icon_refresh_failed">部分機器人圖示無法指派。輕點重試。</string>
     <string name="bots_icon_create_retry">機器人已建立，但其圖示無法儲存。你可以在此重試指派圖示。</string>
     <string name="bots_create_icon_step_hint">機器人已建立，請在下方選擇圖示。</string>
     <string name="bots_icon_save_failed">無法儲存圖示。請重新選擇以重試。</string>

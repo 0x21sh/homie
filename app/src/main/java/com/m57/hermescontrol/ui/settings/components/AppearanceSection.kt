@@ -43,6 +43,7 @@ import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.theme.ThemeRegistry
@@ -176,9 +177,10 @@ internal fun AppearanceSection(
         }
 
         SettingsTonalBlock {
-            BubbleChatSetting(index = 0, count = 3)
-            CollapseKeyboardSetting(index = 1, count = 3)
-            HomeChatPreviewSetting(index = 2, count = 3)
+            BubbleChatSetting(index = 0, count = 4)
+            CollapseKeyboardSetting(index = 1, count = 4)
+            HomeLayoutSetting(index = 2, count = 4)
+            HomeChatPreviewSetting(index = 3, count = 4)
         }
     }
 }
@@ -208,7 +210,7 @@ internal fun ChatSection(
     onTypingEffectEnabledChange: (Boolean) -> Unit,
     typingEffectDelayMs: Int,
     onTypingEffectDelayMsChange: (Int) -> Unit,
-    chatFontScale: Float = 1.0f,
+    chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     onChatFontScaleChange: (Float) -> Unit = {},
     chatPinchZoomEnabled: Boolean = false,
     onChatPinchZoomEnabledChange: (Boolean) -> Unit = {},

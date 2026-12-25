@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.notification.push.ConnectorAvailability
 import com.m57.hermescontrol.notification.push.ConnectorPushUiStatus
+import com.m57.hermescontrol.ui.common.rememberSyncedTextFieldState
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
@@ -123,11 +126,12 @@ internal fun ConnectorPushSection(
                 )
 
                 OutlinedTextField(
-                    value = relayUrlInput,
-                    onValueChange = onRelayUrlInputChange,
+                    state = rememberSyncedTextFieldState(relayUrlInput, onRelayUrlInputChange),
+                    // Fork: a resting label would hide the example address until the field is focused.
+                    labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
                     label = { Text(stringResource(R.string.settings_connector_push_relay_label)) },
                     placeholder = { Text(stringResource(R.string.settings_connector_push_relay_placeholder)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !status.isBusy,
                     modifier = Modifier.fillMaxWidth(),
                 )

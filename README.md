@@ -86,7 +86,7 @@ The gallery shows Homie **1.0.19** in the dark theme.
 2. **Prepare the Hermes host.** Use the gateway Webapp on current Hermes Agent installs and configure sign-in for access from your phone. Existing installs that still serve the legacy dashboard can use their configured dashboard URL. [Webapp authentication](https://hermesagent.com/docs/user-guide/features/webapp-auth) · [Legacy dashboard guide](https://hermesagent.com/docs/user-guide/features/web-dashboard)
 3. **Connect from Android.** Open Homie, choose **Sign in**, and enter the server URL with its port, if required. Follow the sign-in flow offered by the server. Use HTTPS for remote connections and limit plain HTTP to a trusted local network. [Connection guide](https://github.com/Hy4ri/hermes-mobile/wiki/Connecting-to-Hermes)
 
-On the sign-in screen, **Enable comfort features** is optional. It sets the chat text size to **1.2×** and turns on **Group consecutive tool calls**, **Compact chat activity**, and **Dynamic colors**. You can adjust the settings individually later under **Settings → Chat** and **Settings → Appearance**.
+New installs start with a chat text size of **1.1×** and with **Group consecutive tool calls**, **Compact chat activity**, and **Dynamic colors** turned on. You can adjust the settings individually under **Settings → Chat** and **Settings → Appearance**.
 
 The release app uses the Android package `co.homie.app`. The standard debug build uses `co.homie.app.dev` and keeps its settings separate.
 

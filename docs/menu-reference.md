@@ -56,6 +56,7 @@ App stattdessen direkt im Chat.
 | Bot-Liste | Zeilen unter dem Haupt-Bot | Ein Tipp öffnet den Chat dieses Bots und macht ihn zum aktiven Profil. | Bei Profilsperre erscheinen nur Bots des gesperrten Profils. Ist die Liste leer, steht dort „Keine Bots gefunden“ (`bots_empty_title`). |
 | Arbeitsanzeige „Arbeitet“ (`bots_status_working`) | Punkte bzw. Ring um das Bot-Bild | Zeigt, dass in diesem Bot gerade eine Sitzung läuft. Die App fragt den Status regelmäßig beim Gateway ab (`ui/home/HomeBotWorkStatus.kt`). | Hat Vorrang vor dem Ungelesen-Punkt. |
 | Ungelesen-Punkt „Ungelesen“ (`bots_status_unread`) | Kleiner Punkt am Bot | Der Bot hat eine fertige Antwort, die du noch nicht gelesen hast. | Verschwindet, sobald du den Chat öffnest. |
+| Verbindungshinweis (`HomeConnectionNotice.kt`) | Graue Zeile über der Bot-Liste | Zeigt den Verbindungsstand, wenn die Verbindung zum Gateway länger als zehn Sekunden fehlt. „Neu verbinden“ startet einen neuen Versuch. | Beim Start und beim Zurückholen der App bleibt die Startseite in dieser Zeit ohne Meldung. |
 | Bot-Optionen (`home_bot_menu_open`) | Langes Drücken auf eine Zeile der Bot-Liste (`HomeBotContextMenu.kt`) | Öffnet das Kontextmenü dieses Bots, siehe nächste Tabelle. | Nur für die Zeilen der Liste, nicht für den Haupt-Bot in der Mitte. |
 | Apps entdecken (`home_apps_title`) | Rundes Raster-Symbol unten links | Öffnet das Fenster mit allen Apps der App, siehe [Apps entdecken](#apps-entdecken). | – |
 | Suchen (`home_search`) | Suchfeld unten | Durchsucht die Chats aller sichtbaren Bots. Ein Treffer öffnet den Chat im passenden Bot. Das Kreuz leert die Suche. | Mindestens zwei Zeichen („Gib mindestens zwei Zeichen ein“, `home_search_minimum`). Können einzelne Bots nicht durchsucht werden, erscheint ein Hinweis mit „Erneut versuchen“. |
@@ -236,8 +237,9 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Benutzerdefiniertes Theme (`settings_custom_theme_title`) | Gruppe „Personalisierung“ | Eigene Akzentfarbe (Vorlagen Violett, Blau, Petrol, Bernstein, Rosé oder ein Farbrad), Hintergrund und „Gesendete Nachrichtenblasen“ (Voll, Weich, Neutral). | Nur mit der Vorlage „Benutzerdefiniert“. |
 | Schriftart (`settings_item_font_family`) | Gruppe „Schrift“ | Schrift der App: Monospace, Sans Serif, Manrope oder Nunito. | – |
 | Gesendete Nachrichtenblasen (`settings_chat_bubble_style`) | Gruppe „Schrift“ | Stil der Blasen deiner eigenen Nachrichten. | – |
-| Bubble-Chat (`homie_bot_bubble_chat`) | Gruppe „Schrift“, Schalter | „Antworten aller Agenten in einer eigenen Bubble anzeigen“. | – |
+| Bubble-Chat (`homie_bot_bubble_chat`) | Gruppe „Schrift“, Schalter | „Antworten aller Agenten in einer eigenen Bubble anzeigen“. | Bei neuen Installationen an. |
 | Tastatur nach dem Senden einklappen (`homie_collapse_keyboard_after_send`) | Gruppe „Schrift“, Schalter | Schließt die Tastatur nach dem Absenden, auch bei automatisch gesendeten Sprachaufnahmen. | – |
+| Layout der Startseite (`homie_home_layout`) | Gruppe „Schrift“ | „Normal“ zeigt den Standard-Bot groß in der Mitte und die anderen Bots darunter. „Minimal“ zeigt alle Bots in einer Liste ohne großes Bild, der Standard-Bot steht oben. Die Gruppen stehen in beiden Fällen unter den Bots. | Standard ist „Normal“. Gilt nur für dieses Gerät. |
 | Bot-Einstellungen (`bot_settings_title`) | Gruppe „Bot“ | Öffnet die [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen) des aktiven Bots. | Nur mit aktivem Profil. |
 | Pet (`settings_item_pet`) | Gruppe „Begleiter“ | Öffnet die Pet-Einstellungen, siehe nächste Tabelle. | – |
 | App-Symbol (`settings_launcher_icon_title`) | Eigene Karte am Ende | Wahl des Symbols auf dem Startbildschirm des Handys mit Vorschau: „Bitcoin, grau“, „Bitcoin, hell“ (Standard) oder „Reißverschluss“; „Symbol übernehmen“ und „Standard wiederherstellen“. | Bis der Launcher das neue Symbol zeigt, kann es kurz dauern. |
@@ -274,7 +276,7 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Zum Zoomen zusammenziehen (`settings_item_chat_pinch_zoom`) | Schalter | Mit zwei Fingern im Chat die Schriftgröße ändern. | – |
 | Nachrichtenstatistik (`settings_item_message_stats`) | Gruppe „Nachrichtendetails & Tools“, Schalter | Zeigt Token-Zahlen und Tempo im Chat. Getrennt einstellbar sind „Tokens der Nutzernachricht“, „Tokens der Assistentennachricht“ und „Tokens pro Sekunde (TPS)“. | Die ganze Gruppe ist in der einfachen Ansicht eingeklappt („Nachrichtendetails & Werkzeuge“), und der Chat zeigt diese Werte dort nicht an. |
 | Providernamen anzeigen (`settings_item_show_model_provider`) | Schalter | Zeigt im Eingabefeld den Provider vor dem Modellnamen. | Wirkt nur in der erweiterten Ansicht. |
-| Kontextzeile anzeigen (`homie_context_row_visible`) | Schalter | Zeigt die Kontextzeile über dem Chat-Eingabefeld. | – |
+| Kontextzeile anzeigen (`homie_context_row_visible`) | Schalter | Zeigt die Kontextzeile über dem Chat-Eingabefeld. | Bei neuen Installationen aus. |
 | Aufeinanderfolgende Tool-Aufrufe gruppieren (`settings_item_group_consecutive_tools`) | Schalter | Fasst Tool-Aufrufe, die direkt nacheinander kommen, unter einer aufklappbaren Kopfzeile zusammen. | In der einfachen Ansicht immer an. |
 | Kompakte Chat-Aktivität (`settings_item_compact_chat_activity`) | Schalter | Blendet Denk- und Werkzeugschritte aus. Solange der Agent arbeitet, zeigen drei Punkte seine Aktivität. | In der einfachen Ansicht immer an. |
 

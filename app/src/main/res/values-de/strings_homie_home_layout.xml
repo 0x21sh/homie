@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fork (homie): appearance choice for the home screen layout -->
+    <string name="homie_home_layout">Layout der Startseite</string>
+    <string name="homie_home_layout_normal">Normal</string>
+    <string name="homie_home_layout_normal_desc">Standard-Bot groß in der Mitte, die anderen Bots darunter</string>
+    <string name="homie_home_layout_minimal">Minimal</string>
+    <string name="homie_home_layout_minimal_desc">Alle Bots in einer Liste, ohne das große Bild</string>
+</resources>

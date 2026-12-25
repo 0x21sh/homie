@@ -28,7 +28,7 @@ enum class BotIcon(
     MATTE_VIOLET_CUBE("matte-violet-cube"),
     MATTE_TEAL_WAVE("matte-teal-wave"),
 
-    // Fork (homie): v5 characters. Ids are stored on the server; append only, automatic picks follow this order.
+    // Fork (homie): v5 characters. Ids are stored on the server; append only.
     PIP("pip", onLightDisc = true),
     NEKO("neko", onLightDisc = true),
     SPARK("spark", onLightDisc = true),
@@ -46,11 +46,20 @@ internal const val BOT_ICON_META_KEY = "hermes-mobile"
 internal val ProfileInfo.iconMetadata: JsonObject?
     get() = ui_meta?.get(BOT_ICON_META_KEY) as? JsonObject
 
+/** The icon somebody picked for this bot; one that a client only assigned automatically does not count. */
 internal val ProfileInfo.storedIcon: BotIcon?
     get() {
+        if (hasAutomaticIcon) return null
         val id = (iconMetadata?.get("icon_id") as? JsonPrimitive)?.contentOrNull
         return BotIcon.entries.firstOrNull { it.id == id }
     }
+
+/**
+ * Fork (homie): earlier versions and upstream give every bot without an icon the next free one. That is the very
+ * first write of the icon metadata; a later pick raises the revision or sets [BOT_ICON_PREFER_KEY].
+ */
+private val ProfileInfo.hasAutomaticIcon: Boolean
+    get() = iconRevision == 1 && iconMetadata?.containsKey(BOT_ICON_PREFER_KEY) != true
 
 internal val ProfileInfo.iconClaim: String?
     get() = (iconMetadata?.get("icon_claim") as? JsonPrimitive)?.contentOrNull
@@ -71,10 +80,14 @@ internal fun ProfileInfo.iconMetadataFor(
 ): JsonObject =
     JsonObject(
         iconMetadata.orEmpty() +
-            mapOf("icon_id" to JsonPrimitive(icon.id), "icon_claim" to JsonPrimitive(claim)) +
-            (if (preferIcon) mapOf(BOT_ICON_PREFER_KEY to JsonPrimitive(true)) else emptyMap()),
+            mapOf(
+                "icon_id" to JsonPrimitive(icon.id),
+                "icon_claim" to JsonPrimitive(claim),
+                // Written even when false: the key marks the icon as picked, see [hasAutomaticIcon].
+                BOT_ICON_PREFER_KEY to JsonPrimitive(preferIcon || prefersIcon),
+            ),
     )
 
 /** Icon metadata with the preference dropped, so a freshly uploaded photo is shown again. */
 internal fun ProfileInfo.iconMetadataWithoutPreference(): JsonObject? =
-    iconMetadata?.takeIf { BOT_ICON_PREFER_KEY in it }?.let { JsonObject(it - BOT_ICON_PREFER_KEY) }
+    iconMetadata?.takeIf { prefersIcon }?.let { JsonObject(it - BOT_ICON_PREFER_KEY) }

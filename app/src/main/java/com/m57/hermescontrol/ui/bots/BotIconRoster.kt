@@ -59,19 +59,6 @@ internal fun findIconEditTarget(
         it.iconRevision == original.iconRevision && it.iconMetadata == original.iconMetadata
     }
 
-internal fun nextSeed(
-    profiles: List<ProfileInfo>,
-    except: String? = null,
-): Pair<ProfileInfo, BotIcon>? {
-    val free = BotIcon.entries.firstOrNull { it !in iconOwners(profiles) } ?: return null
-    val bot =
-        profiles
-            .sortedWith(compareByDescending<ProfileInfo> { it.is_default == true }.thenBy { it.name })
-            .firstOrNull { it.name != except && it.iconMetadata?.containsKey("icon_id") != true }
-            ?: return null
-    return bot to free
-}
-
 internal object BotIconRoster {
     // All screen ViewModels share the lock. Roster reads and writes in an allocation use the same socket.
     val lock = Mutex()
