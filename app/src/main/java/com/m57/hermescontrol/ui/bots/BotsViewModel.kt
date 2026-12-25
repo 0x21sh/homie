@@ -13,6 +13,7 @@ import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.BotRosterMeta
 import com.m57.hermescontrol.data.model.CreateProfileRequest
 import com.m57.hermescontrol.data.model.GroupChatRoomMeta
+import com.m57.hermescontrol.data.model.GroupChatSyncLogEntry
 import com.m57.hermescontrol.data.model.GroupChatSyncSnapshot
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
@@ -77,6 +78,7 @@ data class GroupInfo(
     val name: String,
     val members: List<ProfileInfo>,
     val lastActivity: Long = 0L,
+    val log: List<GroupChatSyncLogEntry> = emptyList(),
 )
 
 data class PetAvatarPickerState(
@@ -366,6 +368,7 @@ data class BotsUiState(
                         name = gName,
                         members = groupMembers,
                         lastActivity = lastAt,
+                        log = matchingRoom?.log.orEmpty(),
                     )
                 }.sortedWith(
                     compareByDescending<GroupInfo> { it.lastActivity }

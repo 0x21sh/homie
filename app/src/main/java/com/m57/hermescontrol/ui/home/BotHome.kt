@@ -168,6 +168,12 @@ fun BotHome(
             state.connectionOwner == connectionOwner &&
             (homeGroups.isNotEmpty() || state.hostedRoomsError != null)
     val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
+    val groupUnread =
+        rememberHomeGroupUnread(
+            rosterOwner = state.connectionOwner,
+            groups = if (showGroups) homeGroups else emptyList(),
+            pageLimit = state.hostedCapabilities?.maxLogLimit ?: GROUP_LOG_PAGE,
+        )
     val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
     val activeInbox by CronInboxBadgeStore.state.collectAsStateWithLifecycle()
     // Every profile counts here, also hidden ones without a row of their own on home.
@@ -517,6 +523,7 @@ fun BotHome(
                                 item(key = "groups") {
                                     HomeGroupsSection(
                                         groups = homeGroups,
+                                        unread = groupUnread,
                                         error = state.hostedRoomsError,
                                         expanded = groupsExpanded,
                                         onToggle = { groupsExpanded = !groupsExpanded },

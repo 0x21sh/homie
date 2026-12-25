@@ -88,6 +88,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
+import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.session.GroupReadMarker
+import com.m57.hermescontrol.data.session.groupReadKey
+import com.m57.hermescontrol.data.session.profileGroupReadKey
 import com.m57.hermescontrol.theme.LocalChatFontScale
 import com.m57.hermescontrol.ui.bots.group.components.GroupChatComposer
 import com.m57.hermescontrol.ui.bots.group.components.GroupChatSettingsDialog
@@ -141,6 +145,15 @@ fun GroupChatScreen(
 
     LaunchedEffect(groupName) {
         viewModel.setGroup(groupName)
+    }
+
+    // Fork (homie): what this screen shows is read; home drops the unread badge of the group at once.
+    val readContext = LocalContext.current
+    val shownUpTo = state.messages.filter { !it.isSystem && !it.isStreaming }.maxOfOrNull { it.timestamp } ?: 0L
+    LaunchedEffect(groupName, shownUpTo) {
+        AuthManager.currentDataScope()?.let {
+            GroupReadMarker.shared(readContext).markRead(it.groupReadKey(profileGroupReadKey(groupName)), shownUpTo)
+        }
     }
 
     LaunchedEffect(Unit) {

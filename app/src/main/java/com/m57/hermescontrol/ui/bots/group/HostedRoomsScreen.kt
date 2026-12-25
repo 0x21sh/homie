@@ -98,6 +98,9 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.session.GroupReadMarker
+import com.m57.hermescontrol.data.session.groupReadKey
+import com.m57.hermescontrol.data.session.hostedRoomGroupKey
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HostedAttachmentManifestEntry
@@ -199,6 +202,14 @@ fun HostedRoomsScreen(
         if (initialRoomId != null && !appliedInitialRoom && state.rooms.any { it.roomId == initialRoomId }) {
             appliedInitialRoom = true
             viewModel.select(initialRoomId)
+        }
+    }
+    // Fork (homie): what this screen has loaded is read; home drops the unread badge of the room at once.
+    LaunchedEffect(state.owner?.scopeKey, state.selectedRoomId, state.cursor) {
+        val roomId = state.selectedRoomId
+        val dataScope = AuthManager.currentDataScope()
+        if (roomId != null && dataScope != null && dataScope.inMemoryKey() == state.owner?.scopeKey) {
+            GroupReadMarker.shared(context).markRead(dataScope.groupReadKey(hostedRoomGroupKey(roomId)), state.cursor)
         }
     }
     LaunchedEffect(lifecycle, viewModel) {
