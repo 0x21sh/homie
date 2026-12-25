@@ -2,6 +2,7 @@ package com.m57.hermescontrol.data.session
 
 import android.util.Log
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.SessionRenameRequest
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.HermesApiService
@@ -10,11 +11,16 @@ import com.m57.hermescontrol.data.remote.safeApiCall
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 /**
  * Writes the shared read watermark (`PATCH /api/sessions/{id}` with `{"unread": false}`, the same call
@@ -57,6 +63,48 @@ class SessionReadMarker(
         }
     }
 
+    /**
+     * Fork (homie): marks each of [sessionIds], all owned by [profile], read and returns how many failed.
+     * One failure never stops the rest, and only a confirmed write moves the local watermark, so what the
+     * server still holds as unread keeps counting. [requestScope] pins each write to the connection it was
+     * made for and returns null once that connection is gone. A write is tried twice: switching bots or a
+     * running turn can invalidate the first attempt.
+     */
+    suspend fun markAllRead(
+        sessionIds: Collection<String>,
+        profile: String,
+        requestScope: () -> DataScope?,
+    ): Int =
+        coroutineScope {
+            val slots = Semaphore(MARK_ALL_PARALLEL)
+            sessionIds
+                .map { id ->
+                    async {
+                        slots.withPermit {
+                            val written =
+                                writeRead(id, profile, requestScope) || writeRead(id, profile, requestScope)
+                            if (written) _localReads.update { it + (id to nowSeconds()) }
+                            written
+                        }
+                    }
+                }.awaitAll()
+                .count { !it }
+        }
+
+    private suspend fun writeRead(
+        id: String,
+        profile: String,
+        requestScope: () -> DataScope?,
+    ): Boolean {
+        val target = requestScope() ?: return false
+        val client = api()
+        val request = SessionRenameRequest(unread = false, profile = profile)
+        val body = fenceSessionPatch(client, id, request, profile, target)
+        val result = safeApiCall { client.setSessionRead(id, body, target) }
+        if (result is NetworkResult.Failure) logFailure("Mark read failed for $id: ${result.error.message}", null)
+        return result is NetworkResult.Success
+    }
+
     // Fork (homie): sessions the user marked unread from the chat; leaving that chat must not re-read them.
     private val keepUnread = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
@@ -90,6 +138,7 @@ class SessionReadMarker(
 
     companion object {
         private const val TAG = "SessionReadMarker"
+        private const val MARK_ALL_PARALLEL = 4
 
         /** App-wide instance used by Chat and History. */
         val shared: SessionReadMarker by lazy {

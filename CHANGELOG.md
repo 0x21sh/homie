@@ -12,6 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - Home screen: a profile with unread inbox deliveries (cron reports) shows the inbox badge; one tap on it opens
   that profile's inbox.
+- Home screen: the long-press menu of a bot has "Mark all as read", which clears all unread chats of that bot.
 
 ### Changed
 
