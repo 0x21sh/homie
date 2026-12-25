@@ -5,6 +5,15 @@
     <string name="profile_page_provider">Provider</string>
     <string name="profile_page_path">Path</string>
     <string name="profile_page_none">None</string>
-    <string name="profile_page_section_personality">Personality</string>
+    <string name="profile_page_section_behavior">Behavior</string>
+    <string name="profile_page_section_name">Name &amp; description</string>
+    <string name="profile_page_knows_me">What it knows about me</string>
+    <string name="profile_page_how_it_works">How it works</string>
+    <string name="profile_page_learned">What it has learned</string>
+    <string name="profile_page_learned_desc">Skills and routines</string>
+    <string name="profile_page_learned_inactive">Activate this bot to see its skills and routines</string>
+    <string name="profile_page_coming_later">Coming later</string>
+    <string name="profile_page_auto_describe_desc">Suggests a description of this bot</string>
+    <string name="profile_page_agent_name_desc">Only on this device</string>
     <string name="profile_page_section_manage">Manage</string>
 </resources>

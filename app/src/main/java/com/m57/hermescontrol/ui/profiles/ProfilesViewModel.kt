@@ -17,7 +17,6 @@ import com.m57.hermescontrol.data.model.RenameProfileRequest
 import com.m57.hermescontrol.data.model.Skill
 import com.m57.hermescontrol.data.model.UpdateProfileDescriptionRequest
 import com.m57.hermescontrol.data.model.UpdateProfileModelRequest
-import com.m57.hermescontrol.data.model.UpdateProfileSoulRequest
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
@@ -41,8 +40,6 @@ data class ProfilesUiState(
     val profiles: List<ProfileInfo> = emptyList(),
     val activeProfileName: String? = null,
     val sharedGatewayProfiles: List<String> = emptyList(),
-    val selectedSoulContent: String? = null,
-    val isLoadingSoul: Boolean = false,
     val errorMessage: String? = null,
     val toastMessage: String? = null,
     val showHidden: Boolean = false,
@@ -132,8 +129,6 @@ class ProfilesViewModel(
                 profiles = emptyList(),
                 activeProfileName = null,
                 sharedGatewayProfiles = emptyList(),
-                selectedSoulContent = null,
-                isLoadingSoul = false,
                 errorMessage = null,
                 isAutoDescribing = false,
                 setupCommand = null,
@@ -252,71 +247,6 @@ class ProfilesViewModel(
         }
     }
 
-    fun loadSoul(profileName: String) {
-        _uiState.update { it.copy(isLoadingSoul = true, selectedSoulContent = null) }
-        viewModelScope.launch {
-            val result =
-                withContext(ioDispatcher) {
-                    safeApiRead { ApiClient.hermesApi.getProfileSoul(profileName) }
-                }
-            when (result) {
-                is NetworkResult.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingSoul = false,
-                            selectedSoulContent = result.data.content,
-                        )
-                    }
-                }
-
-                is NetworkResult.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingSoul = false,
-                            toastMessage = "Failed to load soul: ${result.error.message}",
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    fun saveSoul(
-        profileName: String,
-        content: String,
-    ) {
-        viewModelScope.launch {
-            val result =
-                withContext(ioDispatcher) {
-                    safeApiCall {
-                        ApiClient.hermesApi.updateProfileSoul(
-                            profileName,
-                            UpdateProfileSoulRequest(content),
-                        )
-                    }
-                }
-            when (result) {
-                is NetworkResult.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            selectedSoulContent = null,
-                            toastMessage = "Soul updated successfully",
-                        )
-                    }
-                    loadProfiles(forceRefresh = true)
-                }
-
-                is NetworkResult.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            toastMessage = "Failed to save soul: ${result.error.message}",
-                        )
-                    }
-                }
-            }
-        }
-    }
-
     fun updateModel(
         profileName: String,
         provider: String,
@@ -351,10 +281,6 @@ class ProfilesViewModel(
 
     override fun clearToast() {
         _uiState.update { it.copy(toastMessage = null) }
-    }
-
-    fun closeSoulDialog() {
-        _uiState.update { it.copy(selectedSoulContent = null) }
     }
 
     fun cloneProfile(

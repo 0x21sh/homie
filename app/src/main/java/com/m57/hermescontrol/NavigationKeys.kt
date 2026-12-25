@@ -54,6 +54,7 @@ internal enum class BotSettingsPage {
     SKILLS,
     TOOLSETS,
     KNOWLEDGE,
+    LEARNED,
     MEMORY,
     PROJECTS,
     ANALYTICS,
@@ -63,6 +64,12 @@ internal enum class BotSettingsPage {
 internal data class BotSettingsKey(
     val scopeKey: String,
     val page: BotSettingsPage = BotSettingsPage.OVERVIEW,
+) : NavKey
+
+/** Fork (homie): guided character setup of one profile, active or not. */
+@Serializable internal data class CharacterKey(
+    val scopeKey: String,
+    val profileName: String,
 ) : NavKey
 
 @Serializable internal data class GroupListKey(

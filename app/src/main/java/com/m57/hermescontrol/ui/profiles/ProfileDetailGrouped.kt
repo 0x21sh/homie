@@ -21,8 +21,11 @@ import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +55,8 @@ private typealias GroupedRowContent = @Composable () -> Unit
 /** Callbacks of the single-profile page; each one is the same action the old card menu fired. */
 internal class ProfileDetailActions(
     val onActivate: () -> Unit,
-    val onEditSoul: () -> Unit,
+    val onOpenCharacter: () -> Unit,
+    val onOpenLearned: () -> Unit,
     val onSetModel: () -> Unit,
     val onEditDescription: () -> Unit,
     val onAutoDescribe: () -> Unit,
@@ -77,6 +81,7 @@ internal fun ProfileDetailGrouped(
     isHidden: Boolean,
     isShared: Boolean,
     isAutoDescribing: Boolean,
+    characterSummary: String?,
     actions: ProfileDetailActions,
 ) {
     val isDefault = profile.is_default == true
@@ -139,22 +144,71 @@ internal fun ProfileDetailGrouped(
             )
         }
 
-        Section(stringResource(R.string.profile_page_section_personality)) {
+        Section(stringResource(R.string.profile_page_section_behavior)) {
+            GroupedCard(
+                rows =
+                    listOf<GroupedRowContent>(
+                        {
+                            GroupedRow(
+                                title = stringResource(R.string.character_title),
+                                icon = Icons.Outlined.Psychology,
+                                subtitle = characterSummary,
+                                onClick = actions.onOpenCharacter,
+                                modifier = Modifier.testTag("profile_detail_character"),
+                            )
+                        },
+                        {
+                            GroupedRow(
+                                title = stringResource(R.string.profile_page_knows_me),
+                                icon = Icons.Outlined.PersonSearch,
+                                subtitle = stringResource(R.string.profile_page_coming_later),
+                                onClick = {},
+                                enabled = false,
+                                showChevron = false,
+                            )
+                        },
+                        {
+                            GroupedRow(
+                                title = stringResource(R.string.profile_page_how_it_works),
+                                icon = Icons.Outlined.Tune,
+                                subtitle = stringResource(R.string.profile_page_coming_later),
+                                onClick = {},
+                                enabled = false,
+                                showChevron = false,
+                            )
+                        },
+                        {
+                            GroupedRow(
+                                title = stringResource(R.string.profile_page_learned),
+                                icon = Icons.Outlined.School,
+                                // Skills and routines pages always show the active bot.
+                                subtitle =
+                                    stringResource(
+                                        if (isActive) {
+                                            R.string.profile_page_learned_desc
+                                        } else {
+                                            R.string.profile_page_learned_inactive
+                                        },
+                                    ),
+                                onClick = actions.onOpenLearned,
+                                enabled = isActive,
+                                showChevron = isActive,
+                                modifier = Modifier.testTag("profile_detail_learned"),
+                            )
+                        },
+                    ),
+            )
+        }
+
+        Section(stringResource(R.string.profile_page_section_name)) {
             GroupedCard(
                 rows =
                     listOfNotNull<GroupedRowContent>(
                         {
                             GroupedRow(
-                                title = stringResource(R.string.profiles_action_edit_soul),
-                                icon = Icons.Outlined.Psychology,
-                                onClick = actions.onEditSoul,
-                                modifier = Modifier.testTag("profile_detail_soul"),
-                            )
-                        },
-                        {
-                            GroupedRow(
                                 title = stringResource(R.string.profiles_action_edit_description),
                                 icon = Icons.AutoMirrored.Outlined.Notes,
+                                subtitle = profile.description?.takeIf { it.isNotBlank() },
                                 onClick = actions.onEditDescription,
                             )
                         },
@@ -162,6 +216,7 @@ internal fun ProfileDetailGrouped(
                             GroupedRow(
                                 title = stringResource(R.string.profiles_action_auto_describe),
                                 icon = Icons.Outlined.AutoAwesome,
+                                subtitle = stringResource(R.string.profile_page_auto_describe_desc),
                                 onClick = actions.onAutoDescribe,
                                 enabled = !isAutoDescribing,
                             )
@@ -173,6 +228,7 @@ internal fun ProfileDetailGrouped(
                                 GroupedRow(
                                     title = stringResource(R.string.profiles_action_rename),
                                     icon = Icons.Outlined.DriveFileRenameOutline,
+                                    subtitle = profile.name,
                                     onClick = actions.onRename,
                                 )
                             }
@@ -181,6 +237,7 @@ internal fun ProfileDetailGrouped(
                             GroupedRow(
                                 title = stringResource(R.string.agent_name_menu_item),
                                 icon = Icons.Outlined.Badge,
+                                subtitle = stringResource(R.string.profile_page_agent_name_desc),
                                 onClick = actions.onAgentName,
                                 modifier = Modifier.testTag("profiles_action_agent_name"),
                             )

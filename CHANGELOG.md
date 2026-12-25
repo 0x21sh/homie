@@ -10,6 +10,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
+- Bot profile: "Character" sets up in two steps how a bot talks: pick one of six templates or keep the current text,
+  then adjust answer length, tone, initiative, disagreement and form of address. It replaces "Edit Soul"; the full text
+  stays editable. The app only changes its own marked section of `SOUL.md`, asks when the text was changed elsewhere,
+  and offers undo after saving. A text that failed to load can no longer be overwritten with an empty one.
 - Appearance: "Home screen layout" switches between Normal (large default bot, unchanged default) and Minimal,
   which lists all bots in one list without the large picture and keeps the group chats below.
 - Home screen: an inbox button at the top left, with a red dot while any profile has unread messages. It opens
