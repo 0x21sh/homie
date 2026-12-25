@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.common
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,12 @@ import com.m57.hermescontrol.R
 /** Diameter of the floating circle buttons and height of the title pill. */
 val FloatingControlSize: Dp = 48.dp
 
+/** Pill padding for a title that starts with an avatar, which brings its own start inset. */
+internal val FloatingPillAvatarPadding = PaddingValues(start = 4.dp, end = 16.dp)
+
+/** Pill padding for a title that is only text. */
+internal val FloatingPillTextPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+
 @Composable
 private fun floatingControlBorder(): BorderStroke =
     BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
@@ -53,6 +60,7 @@ internal fun FloatingTopBar(
     actions: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     centerTitle: Boolean = false,
+    titlePadding: PaddingValues = FloatingPillAvatarPadding,
 ) {
     val haptic = rememberHapticClick()
     Row(
@@ -95,7 +103,7 @@ internal fun FloatingTopBar(
             modifier = Modifier.weight(1f),
             contentAlignment = if (centerTitle) Alignment.Center else Alignment.CenterStart,
         ) {
-            FloatingPill { title() }
+            FloatingPill(contentPadding = titlePadding) { title() }
         }
         Spacer(Modifier.size(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -138,6 +146,7 @@ fun FloatingCircleButton(
 @Composable
 fun FloatingPill(
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = FloatingPillAvatarPadding,
     content: @Composable () -> Unit,
 ) {
     Surface(
@@ -148,7 +157,7 @@ fun FloatingPill(
         modifier = modifier.heightIn(min = FloatingControlSize),
     ) {
         Box(
-            modifier = Modifier.padding(start = 4.dp, end = 16.dp),
+            modifier = Modifier.padding(contentPadding),
             contentAlignment = Alignment.CenterStart,
         ) {
             content()

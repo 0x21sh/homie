@@ -165,6 +165,8 @@ fun HermesScaffold(
     floatingTopBar: Boolean = false,
     /** Centre the floating title pill between the leading and trailing buttons (GrokBot chat header). */
     centerFloatingTitle: Boolean = false,
+    /** Space between the floating title pill's edge and the title. */
+    floatingTitlePadding: PaddingValues = FloatingPillAvatarPadding,
     /** Show the app-wide connection-lost banner (issue #1686). Chat opts out; it has its own. */
     showConnectionBanner: Boolean = true,
     snackbarHost: @Composable () -> Unit = {},
@@ -327,6 +329,7 @@ fun HermesScaffold(
                     navigationIcon = navigationIcon,
                     actions = actions,
                     centerTitle = centerFloatingTitle,
+                    titlePadding = floatingTitlePadding,
                     modifier =
                         Modifier.onSizeChanged { size ->
                             floatingBarHeight = with(density) { size.height.toDp() }
