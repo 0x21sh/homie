@@ -2,10 +2,9 @@
 <resources>
     <string name="settings_launcher_icon_title">App-Symbol</string>
     <string name="settings_launcher_icon_description">Sieh dir ein Symbol an und übernimm es dann für deinen Launcher. Die Aktualisierung kann kurz dauern.</string>
-    <string name="settings_launcher_icon_default">Standard</string>
-    <string name="settings_launcher_icon_glacier">Gletscher</string>
-    <string name="settings_launcher_icon_dusk">Dämmerung</string>
-    <string name="settings_launcher_icon_ember">Glut</string>
+    <string name="settings_launcher_icon_bitcoin_grey">Bitcoin, grau</string>
+    <string name="settings_launcher_icon_bitcoin_light">Bitcoin, hell</string>
+    <string name="settings_launcher_icon_zipper">Reißverschluss</string>
     <string name="settings_launcher_icon_active">Aktuelles Symbol</string>
     <string name="settings_launcher_icon_apply">Symbol übernehmen</string>
     <string name="settings_launcher_icon_reset">Standard wiederherstellen</string>

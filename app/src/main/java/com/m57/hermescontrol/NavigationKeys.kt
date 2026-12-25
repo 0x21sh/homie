@@ -19,7 +19,14 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object CronJobsScreen : NavKey
 
+/** Fork (homie): the inbox messages of the active profile as a page of its own. */
 @Serializable data object CronInboxScreen : NavKey
+
+/** Fork (homie): the inbox of all profiles, behind the top-left button on home. */
+@Serializable data object InboxOverviewScreen : NavKey
+
+/** Fork (homie): same page as [CronInboxScreen], but below [InboxOverviewScreen], where back returns to. */
+@Serializable data object InboxMessagesScreen : NavKey
 
 @Serializable data object GatewayScreen : NavKey
 
@@ -64,6 +71,8 @@ internal data class BotSettingsKey(
 
 @Serializable data class HostedRoomsKey(
     val roomId: String? = null,
+    /** Fork (homie): show [roomId] as a plain group chat instead of the room view. */
+    val asChat: Boolean = false,
 ) : NavKey
 
 @Serializable data class GroupChatKey(

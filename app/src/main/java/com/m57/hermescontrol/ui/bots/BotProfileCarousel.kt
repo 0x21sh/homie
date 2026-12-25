@@ -28,12 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.m57.hermescontrol.R
@@ -44,13 +46,19 @@ import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import kotlin.math.absoluteValue
+import kotlin.math.sign
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 
-private val AvatarSize = 104.dp
+private const val AVATAR_SIZE = 104f
+private val AvatarSize = AVATAR_SIZE.dp
 private val MaxPageWidth = 220.dp
 private const val PAGE_WIDTH_FRACTION = 0.46f
 private const val NEIGHBOUR_SCALE = 0.6f
 private const val NEIGHBOUR_ALPHA = 0.6f
+
+/** Centre distance in dp from the active avatar to its neighbour, and between two neighbours. */
+private const val ACTIVE_PITCH = 88f
+private const val NEIGHBOUR_PITCH = 66f
 private const val MAX_DOTS = 20
 
 /** One page of the [BotProfileCarousel]. [name] is the profile id, [title] what the user reads. */
@@ -60,6 +68,20 @@ internal data class BotCarouselItem(
     val avatar: BotAvatarMeta?,
     val icon: BotIcon?,
 )
+
+/** Size factor of an avatar [distance] pages away from the middle. */
+internal fun carouselScale(distance: Float): Float =
+    lerp(1f, NEIGHBOUR_SCALE, distance.absoluteValue.coerceAtMost(1f))
+
+/** Where the centre of an avatar [distance] pages away from the middle is drawn, in dp. */
+internal fun carouselOffset(distance: Float): Float {
+    val pages = distance.absoluteValue
+    val offset = if (pages <= 1f) pages * ACTIVE_PITCH else ACTIVE_PITCH + (pages - 1f) * NEIGHBOUR_PITCH
+    return offset * distance.sign
+}
+
+/** Diameter in dp of a full-circle avatar [distance] pages away from the middle. */
+internal fun carouselDiameter(distance: Float): Float = AVATAR_SIZE * carouselScale(distance)
 
 /** A profile switch started by the carousel: away from [from], towards the profile [target]. */
 internal data class BotCarouselSwitch(
@@ -86,7 +108,8 @@ internal fun BotsUiState.carouselProfiles(activeName: String): List<ProfileInfo>
 
 /**
  * Fork (homie): head of the bot profile. The active avatar sits large in the middle, its neighbours
- * peek in at the edges. Settling on another page calls [onSelect]; while [switching] the pager is
+ * stand close beside it. The pages stay wide, so one swipe moves one bot; only the drawing is pulled
+ * together ([carouselOffset]). Settling on another page calls [onSelect]; while [switching] the pager is
  * frozen. When a switch ends without [activeName] following, the pager slides back by itself.
  * [finishedSwitches] counts ended switches: one refused at once flips [switching] on and off within a
  * single frame, which composition never sees.
@@ -119,13 +142,14 @@ internal fun BotProfileCarousel(
     }
 
     val shown = items.getOrNull(pager.currentPage) ?: return
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            // Reaches over the page padding, so the neighbours are cut by the screen edge.
+            // Reaches over the page padding, so a long row is cut by the screen edge.
             val width = maxWidth + TonalDefaults.PagePadding * 2
             val pageWidth = (width * PAGE_WIDTH_FRACTION).coerceIn(AvatarSize, MaxPageWidth)
             HorizontalPager(
@@ -133,7 +157,8 @@ internal fun BotProfileCarousel(
                 modifier = Modifier.requiredWidth(width).testTag("bot_profile_carousel"),
                 contentPadding = PaddingValues(horizontal = (width - pageWidth) / 2),
                 pageSize = PageSize.Fixed(pageWidth),
-                beyondViewportPageCount = 1,
+                // Avatars are drawn closer than their pages, so more of them fit than the pager knows.
+                beyondViewportPageCount = (width / 2 / NEIGHBOUR_PITCH.dp).toInt() + 1,
                 userScrollEnabled = !switching && items.size > 1,
                 key = { names[it] },
             ) { page ->
@@ -144,11 +169,14 @@ internal fun BotProfileCarousel(
                         avatar = item.avatar?.copy(shape = "circle"),
                         modifier =
                             Modifier.graphicsLayer {
-                                val distance = pager.getOffsetDistanceInPages(page).absoluteValue.coerceIn(0f, 1f)
-                                val scale = lerp(1f, NEIGHBOUR_SCALE, distance)
+                                // Negative before the middle, positive after it.
+                                val distance = pager.getOffsetDistanceInPages(page)
+                                val scale = carouselScale(distance)
                                 scaleX = scale
                                 scaleY = scale
-                                alpha = lerp(1f, NEIGHBOUR_ALPHA, distance)
+                                alpha = lerp(1f, NEIGHBOUR_ALPHA, distance.absoluteValue.coerceAtMost(1f))
+                                translationX =
+                                    (carouselOffset(distance).dp.toPx() - pageWidth.toPx() * distance) * direction
                             },
                         size = AvatarSize,
                         showPresence = false,

@@ -266,7 +266,6 @@
     <string name="home_apps_title">Apps entdecken</string>
     <string name="home_new_group">Neue Gruppe</string>
     <string name="home_new_message">Neue Nachricht</string>
-    <string name="home_profile_choose">Profil wählen</string>
     <string name="home_profile_open">Profil und Einstellungen öffnen</string>
     <string name="home_profile_connections">Verbindungen</string>
     <string name="home_search_minimum">Gib mindestens zwei Zeichen ein</string>
@@ -1336,6 +1335,9 @@
     <!-- CronJobs Screen -->
     <string name="cron_tab_inbox">Posteingang</string>
     <string name="cron_inbox_title">Posteingang</string>
+    <string name="inbox_messages_empty_title">Keine Nachrichten</string>
+    <string name="inbox_messages_empty_desc">Berichte und Ergebnisse für dieses Profil erscheinen hier.</string>
+    <string name="inbox_message_menu">Nachrichtenoptionen</string>
     <string name="cron_inbox_attention_title">Braucht deine Antwort</string>
     <string name="cron_inbox_deliveries_title">Routinenergebnisse</string>
     <string name="cron_inbox_action_delete">Aus dem Posteingang löschen</string>
@@ -1350,12 +1352,8 @@
         <item quantity="one">%d offene Anfrage</item>
         <item quantity="other">%d offene Anfragen</item>
     </plurals>
-    <plurals name="cron_inbox_unread_count">
-        <item quantity="one">%d ungelesene Nachricht</item>
-        <item quantity="other">%d ungelesene Nachrichten</item>
-    </plurals>
-    <string name="cron_inbox_disconnected">Verbinde dich mit dem Gateway, um den Cron-Posteingang zu laden.</string>
-    <string name="cron_inbox_unavailable">Dieses Gateway unterstützt den Cron-Posteingang nicht.</string>
+    <string name="cron_inbox_disconnected">Verbinde dich mit dem Gateway, um den Posteingang zu laden.</string>
+    <string name="cron_inbox_unavailable">Dieses Gateway unterstützt den Posteingang nicht.</string>
     <string name="cron_inbox_empty_title">Der Cron-Posteingang ist leer</string>
     <string name="cron_inbox_empty_desc">Hier erscheinen die Ergebnisse von Cron-Jobs, die an den Posteingang liefern.</string>
     <string name="cron_empty_title">Keine Cron-Jobs</string>
@@ -2685,9 +2683,9 @@
     <string name="inbox_filter_action">Braucht Aktion</string>
     <string name="inbox_filter_cron">Cron</string>
     <string name="inbox_filter_finished">Erledigt</string>
-    <string name="inbox_section_needs_action">Braucht Aktion (%1$d)</string>
-    <string name="inbox_section_finished">Erledigte Läufe (%1$d)</string>
-    <string name="inbox_section_cron">Cron-Posteingang (%1$d)</string>
+    <string name="inbox_section_needs_action">Braucht Aktion</string>
+    <string name="inbox_section_finished">Erledigte Läufe</string>
+    <string name="inbox_section_cron">Cron-Posteingang</string>
     <string name="inbox_empty_title">Alles erledigt</string>
     <string name="inbox_empty_desc">Freigaben, Eingabeanfragen, abgeschlossene Läufe und Cron-Zustellungen erscheinen hier.</string>
     <string name="inbox_load_failed">Posteingang konnte nicht geladen werden</string>

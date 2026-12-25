@@ -10,12 +10,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
-- Home screen: a profile with unread inbox deliveries (cron reports) shows the inbox badge; one tap on it opens
-  that profile's inbox.
+- Home screen: an inbox button at the top left, with a red dot while any profile has unread messages. It opens
+  a list of all profiles, each marked when it has news; a tap shows that profile's messages. The new pages replace the
+  former cron inbox page with its bot strip and filter chips, and the red inbox numbers on the bots.
 - Home screen: the long-press menu of a bot has "Mark all as read", which clears all unread chats of that bot.
+- Home screen: a long press on the big default bot opens the same menu as on the bots below.
 
 ### Changed
 
+- App icon: the choices are now three pictures of the hooded character (Bitcoin grey, Bitcoin light, Zipper).
+  Default, Glacier, Dusk and Ember are gone; whoever used one of them gets Bitcoin light.
+- Home screen: the profile picker at the top left is gone; the inbox button takes its place. Unread inbox messages show
+  only as its dot and as the dots in the profile list behind it: the inbox numbers in the side menu, on the inbox tabs,
+  on the bot strip, in the filter chips and in the section headings are removed.
+- Bot settings: Skills and Usage are always listed under "Configure bot", no longer only in the advanced settings.
 - Advanced view: menu entries that only this view shows carry a thin outline in the filled-button colour.
 - "Show context row" moved from Appearance to Chat → Message details and tools; the saved value is kept.
 - Top bar: the hamburger icon is replaced by the back arrow on every page; it still leads to the home screen
@@ -23,10 +31,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Profile accent colour: the hex code next to the preview can be typed or pasted; preview and sliders follow at once.
 - Ten new bot icons (Pip, Neko, Spark, Pulse, Kuma, Kiki, Momo, Tobi, Fynn, Lumi) in addition to the existing 18.
 - Profile avatars are always round; the avatar shape picker is gone and previously stored shapes are ignored.
-- Bot settings: swipe the avatar at the top to move to the next bot on the same page. The neighbours peek in at
-  the edges, dots show the position, and a failed switch slides back to the previous bot.
+- Bot settings: swipe the avatar at the top to move to the next bot on the same page. The neighbours stand
+  close beside it, dots show the position, and a failed switch slides back to the previous bot.
 - Group chats live on the home screen: a foldable section below the bots opens and deletes them, and the pencil
   sheet creates them through its round group button. The "Group chats" tile is gone from the apps sheet.
+- Home screen: a tap on a group hosted by the gateway opens it as a normal group chat; the room view with status,
+  members and settings is behind the gear.
 - Group chats: hosted rooms are listed by name in their own section next to the group chats and open directly;
   loading, errors and "no hosted rooms" are told apart.
 - Models tab: model settings, pinned models and providers use the segmented settings layout (group headers,

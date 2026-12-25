@@ -1,12 +1,16 @@
 # Supporter Pack launcher icons (#1057)
 
-All builds expose **Settings > Appearance > App icon**. Default is unchanged artwork; Glacier, Dusk and Ember keep the winged H in the adaptive safe zone. Android themed icons use the same monochrome mark for all four choices, so the palettes are only visible with launcher theming disabled. The picker uses the device's adaptive icon mask; another launcher may use a different mask.
+All builds expose **Settings > Appearance > App icon**. The three choices are the hooded character from `app/src/main/assets/app_icons/`: Bitcoin grey (`water-lion-pine.png`), Bitcoin light (`road-old-look.jpg`, the default, drawn by `ic_launcher`) and Zipper (`roof-moon-sign.jpg`). The launcher layers are those files scaled to 297 of 432 px with the edges extended. Android themed icons use one monochrome mark for the two Bitcoin choices and a separate one for Zipper.
+
+The former Glacier, Dusk and Ember choices are gone from the picker. Their aliases stay in the manifest with the default icon: an installation that had picked one has only that alias enabled, and removing it would leave the app without a launcher entry. The picker shows such an installation as Bitcoin light.
+
+The picker uses the device's adaptive icon mask; another launcher may use a different mask.
 
 Choose a preview and press **Apply icon** to commit. **Restore default** returns to the default icon. The active choice is read from PackageManager, not an app preference; Android owns persistence across process restarts and same-package updates, so alias names must remain stable. Android 13+ changes all aliases together; on older releases the new one is enabled first. MainActivity stays enabled as the target for notifications, widgets and explicit shortcut intents. The active alias owns the two free static actions and receives published session shortcuts.
 
 ## Release builds
 
-The four alias declarations live in the main manifest, so every distribution (GitHub, F-Droid, Play) registers them and the picker is available to everyone with no entitlement gate. `MainActivity` itself carries no LAUNCHER intent-filter; the enabled alias owns it. Local device icon choice is not a purchased item to restore across devices.
+The alias declarations live in the main manifest, so every distribution (GitHub, F-Droid, Play) registers them and the picker is available to everyone with no entitlement gate. `MainActivity` itself carries no LAUNCHER intent-filter; the enabled alias owns it. Local device icon choice is not a purchased item to restore across devices.
 
 Verify on a release build (for example the CI release candidate) on a device:
 

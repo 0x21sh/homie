@@ -7,23 +7,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LauncherIconSelectionTest {
-    private var enabled = setOf(LauncherIcon.Default)
+    private var enabled = listOf(LauncherIcon.Default)
     private val changes = mutableListOf<LauncherIcon>()
 
     private fun selection() =
         LauncherIconSelection({ enabled }) {
             changes += it
-            enabled = setOf(it)
+            enabled = listOf(it)
         }
 
     @Test
     fun alternateIconsSwitchFreelyAndBackToDefault() {
         val selection = selection()
-        assertTrue(selection.apply(LauncherIcon.Dusk))
-        assertEquals(LauncherIcon.Dusk, selection().active)
+        assertTrue(selection.apply(LauncherIcon.BitcoinGrey))
+        assertEquals(LauncherIcon.BitcoinGrey, selection().active)
         assertTrue(selection.apply(LauncherIcon.Default))
         assertEquals(LauncherIcon.Default, selection().active)
-        assertEquals(listOf(LauncherIcon.Dusk, LauncherIcon.Default), changes)
+        assertEquals(listOf(LauncherIcon.BitcoinGrey, LauncherIcon.Default), changes)
     }
 
     @Test
@@ -35,9 +35,12 @@ class LauncherIconSelectionTest {
     @Test
     fun missingOrDuplicateLauncherCanBeRepaired() {
         val selection = selection()
-        enabled = emptySet()
+        enabled = emptyList()
         assertNull(selection.active)
-        enabled = setOf(LauncherIcon.Default, LauncherIcon.Ember)
+        enabled = listOf(LauncherIcon.Default, LauncherIcon.Zipper)
+        assertNull(selection.active)
+        // A retired alias next to the default one: same icon, still two launcher entries.
+        enabled = listOf(LauncherIcon.Default, LauncherIcon.Default)
         assertNull(selection.active)
         assertTrue(selection.apply(LauncherIcon.Default))
         assertEquals(LauncherIcon.Default, selection.active)
@@ -48,7 +51,7 @@ class LauncherIconSelectionTest {
         val rejected = LauncherIconSelection({ enabled }) { throw SecurityException() }
         val unchanged = LauncherIconSelection({ enabled }) { }
         for (selection in listOf(rejected, unchanged)) {
-            assertFalse(selection.apply(LauncherIcon.Glacier))
+            assertFalse(selection.apply(LauncherIcon.Zipper))
             assertEquals(LauncherIcon.Default, selection.active)
         }
     }

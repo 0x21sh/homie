@@ -36,17 +36,17 @@ class LauncherIconPickerTest {
         }
         val apply = compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_apply))
         apply.assertIsNotEnabled()
-        compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_dusk)).performClick()
+        compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_zipper)).performClick()
         compose.runOnIdle { assertEquals(emptyList<LauncherIcon>(), applied) }
         apply.assertIsEnabled().performClick()
         compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_error)).assertExists()
         compose.onNodeWithText(context.getString(R.string.settings_launcher_icon_reset)).assertDoesNotExist()
-        compose.runOnIdle { assertEquals(listOf(LauncherIcon.Dusk), applied) }
+        compose.runOnIdle { assertEquals(listOf(LauncherIcon.Zipper), applied) }
     }
 
     @Test
     fun existingAlternateCanBeResetToDefault() {
-        val active = mutableStateOf(LauncherIcon.Ember)
+        val active = mutableStateOf(LauncherIcon.BitcoinGrey)
         compose.setContent {
             HermesControlTheme {
                 LauncherIconPicker(active.value) {

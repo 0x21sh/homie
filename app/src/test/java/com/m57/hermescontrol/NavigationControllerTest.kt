@@ -248,6 +248,24 @@ class NavigationControllerTest {
     }
 
     @Test
+    fun `back from a message opened through the overview returns through messages and overview`() {
+        val stack = NavBackStack<NavKey>(BotHomeScreen)
+        NavigationController.backStack = stack
+        NavigationController.navigateTo(InboxOverviewScreen)
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen), stack.toList())
+        NavigationController.navigateTo(InboxMessagesScreen)
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen, InboxMessagesScreen), stack.toList())
+
+        NavigationController.openChatSession("cron-session")
+        NavigationController.navigateTo(NavigationController.consumeChatReturnScreen()!!)
+
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen, InboxMessagesScreen), stack.toList())
+        NavigationController.goBack()
+        NavigationController.goBack()
+        assertEquals(listOf(BotHomeScreen), stack.toList())
+    }
+
+    @Test
     fun `notification open never arms a return screen`() {
         NavigationController.backStack = NavBackStack<NavKey>(HistoryScreen)
 

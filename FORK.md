@@ -36,7 +36,7 @@ Bei jedem Upstream-Merge: Punkt für Punkt prüfen, dass nichts verloren geht.
 - [ ] Launcher-Icon (Hoodie-Character)
 
 ### Cron Inbox
-- [ ] Cron Inbox auf Home, Outlined-Icon, Swipe-links zum Löschen
+- [ ] Posteingang auf Home (`HomeInboxButton`, `ui/inbox/InboxOverview.kt`, `ui/inbox/InboxMessages.kt`): Punkt über alle Profile, Übersicht, Nachrichten je Profil
 
 ### Chat
 - [ ] Schwebender Chat-Header (nur Bot-Name), Text blendet hinter der Leiste aus

@@ -134,6 +134,8 @@ class CronInboxTest {
                     limit: Int,
                 ): InboxListResult {
                     requestedProfiles += profile
+                    // The unread count covers 200 items; a shorter list would hide what the badge points at.
+                    assertEquals(200, limit)
                     return if (profile == "work") {
                         workDeferred.await()
                     } else {
@@ -286,6 +288,8 @@ class CronInboxTest {
         assertFalse("inbox" in vm.uiState.value.editorState.deliveryOptions)
     }
 
+    private fun CronJobsViewModel.pendingDeleteIds() = uiState.value.pendingInboxDeleteIds
+
     private fun listingSource(): CronInboxSource =
         object : CronInboxSource {
             override suspend fun list(
@@ -322,7 +326,7 @@ class CronInboxTest {
 
         vm.requestInboxDelete(finishedUnread)
         testDispatcher.scheduler.runCurrent()
-        assertTrue(finishedUnread.sessionId in vm.uiState.value.pendingInboxDeleteIds)
+        assertTrue(finishedUnread.sessionId in vm.pendingDeleteIds())
         assertEquals(1, CronInboxBadgeStore.state.value.unreadCountFor(workScope))
         assertTrue(deleted.isEmpty())
 
@@ -346,10 +350,7 @@ class CronInboxTest {
         settle()
 
         assertTrue(deleted.isEmpty())
-        assertTrue(
-            vm.uiState.value.pendingInboxDeleteIds
-                .isEmpty(),
-        )
+        assertTrue(vm.pendingDeleteIds().isEmpty())
         assertEquals(2, vm.uiState.value.inboxItems.size)
         assertEquals(2, CronInboxBadgeStore.state.value.unreadCountFor(workScope))
     }
@@ -392,10 +393,7 @@ class CronInboxTest {
         settle()
 
         assertTrue(deleted.isEmpty())
-        assertTrue(
-            vm.uiState.value.pendingInboxDeleteIds
-                .isEmpty(),
-        )
+        assertTrue(vm.pendingDeleteIds().isEmpty())
     }
 
     @Test

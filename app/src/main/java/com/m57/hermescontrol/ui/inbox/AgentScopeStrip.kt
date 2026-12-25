@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Badge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -49,7 +47,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Fork (homie): which agent's inbox is open, as a horizontal pill bar above the triage tabs.
- * One pill per profile (avatar + name + unread badge), the active one highlighted; a tap
+ * One pill per profile (avatar + name), the active one highlighted; a tap
  * switches the active profile and the existing dataScope effect reloads the inbox. No dropdown.
  * Shown with a single agent too, so the agent context of the inbox is always visible.
  */
@@ -89,17 +87,7 @@ internal fun InboxAgentStrip(dataScope: DataScope?) {
             val selected = (switching ?: activeName) == profile.name
             val enabled = switching == null && (!lock.locked || selected)
             val colors = MaterialTheme.colorScheme
-            val description =
-                if (profile.unreadCount > 0) {
-                    pluralStringResource(
-                        R.plurals.inbox_agent_pill_unread,
-                        profile.unreadCount,
-                        profile.title,
-                        profile.unreadCount,
-                    )
-                } else {
-                    stringResource(R.string.inbox_agent_pill, profile.title)
-                }
+            val description = stringResource(R.string.inbox_agent_pill, profile.title)
             Surface(
                 selected = selected,
                 onClick = {
@@ -149,11 +137,6 @@ internal fun InboxAgentStrip(dataScope: DataScope?) {
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 140.dp),
                     )
-                    if (profile.unreadCount > 0) {
-                        Badge {
-                            Text(if (profile.unreadCount > 99) "99+" else profile.unreadCount.toString())
-                        }
-                    }
                 }
             }
         }
@@ -161,7 +144,7 @@ internal fun InboxAgentStrip(dataScope: DataScope?) {
 }
 
 /**
- * Pills to show: the cached home roster (carries unread counts) when present, otherwise the bot
+ * Pills to show: the cached home roster when present, otherwise the bot
  * list; the active profile is always included so the current inbox never loses its label.
  */
 internal fun agentScopeProfiles(

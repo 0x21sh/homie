@@ -354,7 +354,6 @@ class InboxViewModelTest {
         assertEquals(listOf("sess-wait", "sess-fail", "sess-done"), state.attentionItems.map { it.sessionId })
         assertEquals(1, state.actionItems.size)
         assertEquals(2, state.finishedItems.size)
-        assertEquals(4, state.totalInboxBadgeCount)
 
         // Agents tab shows active sessions + background processes.
         assertEquals(listOf("sess-wait", "sess-work"), state.activeAgents.map { it.sessionId })

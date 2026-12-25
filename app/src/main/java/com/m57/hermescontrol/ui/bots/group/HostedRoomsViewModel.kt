@@ -10,10 +10,16 @@ import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HostedAttachmentBytes
 import com.m57.hermescontrol.data.ws.HostedAttachmentManifestEntry
 import com.m57.hermescontrol.data.ws.HostedRoomSnapshot
+import com.m57.hermescontrol.data.ws.HostedRoomsRpcCaller
 import com.m57.hermescontrol.data.ws.HostedRoomsSource
 import com.m57.hermescontrol.data.ws.HostedTask
+import com.m57.hermescontrol.data.ws.ProfileAvatarAssets
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
+import com.m57.hermescontrol.data.ws.contract.ProfilesGetAssetParams
+import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class HostedMembersEditorLoad(
@@ -37,6 +43,31 @@ class HostedRoomsViewModel : ViewModel() {
             }
         })
     val state = controller.state
+
+    private val mutableProfiles = MutableStateFlow<List<ProfileInfo>>(emptyList())
+
+    /** Local bots with their pictures, for the chat view. */
+    val profiles = mutableProfiles.asStateFlow()
+
+    /** Pictures are decoration: a failed read keeps the last ones and the chat falls back to initials. */
+    suspend fun loadProfiles() {
+        if (state.value.owner?.connected != true) return
+        try {
+            mutableProfiles.value =
+                ProfileAvatarAssets.enrich(source.listProfiles()) { name ->
+                    val asset =
+                        HostedRoomsRpcCaller.call(
+                            RpcMethods.PROFILES_GET_ASSET,
+                            ProfilesGetAssetParams(name = name, asset = "avatar"),
+                        )
+                    ProfileAvatarAssets.dataUrlOrNull(asset.found, asset.mime, asset.size, asset.data)
+                }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Keep what is shown.
+        }
+    }
 
     suspend fun refresh() = controller.refresh()
 

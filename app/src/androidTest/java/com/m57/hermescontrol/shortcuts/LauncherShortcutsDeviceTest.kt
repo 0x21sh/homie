@@ -88,7 +88,7 @@ class LauncherShortcutsDeviceTest {
             val actual = manager.dynamicShortcuts
             assertEquals(capacity, actual.size)
             val launcher =
-                LauncherIconStore(context).selection.active?.component(context)
+                LauncherIconStore(context).activeComponent
                     ?: ComponentName(context, MainActivity::class.java)
             assertTrue(actual.all { it.activity == launcher })
             assertTrue(

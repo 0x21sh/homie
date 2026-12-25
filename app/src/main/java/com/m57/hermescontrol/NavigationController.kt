@@ -86,6 +86,8 @@ object NavigationController {
     private var nextChatNavigationRequestId = 0L
     private var nextNewChatNavigationRequestId = 0L
 
+    private val HOME_INBOX_SCREENS = setOf<NavKey>(CronInboxScreen, InboxOverviewScreen, InboxMessagesScreen)
+
     /**
      * Top-level primary screens (all drawer-accessible screens).
      * Navigating to any of these clears the stack to `[ChatScreen, key]` (or `[ChatScreen]` for Chat),
@@ -130,11 +132,13 @@ object NavigationController {
             val root =
                 when {
                     stack.firstOrNull() == LandingScreen -> LandingScreen
-                    key == CronInboxScreen || stack.firstOrNull() == BotHomeScreen -> BotHomeScreen
+                    key in HOME_INBOX_SCREENS || stack.firstOrNull() == BotHomeScreen -> BotHomeScreen
                     else -> ChatScreen
                 }
             stack.clear()
             stack.add(root)
+            // Also after a message: its chat replaced the stack, and back leads through the overview again.
+            if (key == InboxMessagesScreen) stack.add(InboxOverviewScreen)
             stack.add(key)
             return
         }

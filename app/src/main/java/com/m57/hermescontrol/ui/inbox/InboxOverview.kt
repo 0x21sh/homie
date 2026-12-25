@@ -1,0 +1,152 @@
+package com.m57.hermescontrol.ui.inbox
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.m57.hermescontrol.NavigationController
+import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
+import com.m57.hermescontrol.data.ws.CronInboxProfile
+import com.m57.hermescontrol.data.ws.HomeCronInboxStore
+import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.ui.bots.BotsViewModel
+import com.m57.hermescontrol.ui.bots.connectionOwner
+import com.m57.hermescontrol.ui.common.EmptyState
+import com.m57.hermescontrol.ui.common.ErrorState
+import com.m57.hermescontrol.ui.common.HermesScaffold
+import com.m57.hermescontrol.ui.common.NavIcon
+import com.m57.hermescontrol.ui.common.SheetRow
+import com.m57.hermescontrol.ui.common.SkeletonListState
+import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalCardGroup
+import com.m57.hermescontrol.ui.common.rememberHapticClick
+import com.m57.hermescontrol.ui.common.resolvedBotAvatar
+import com.m57.hermescontrol.ui.home.HomeBotAvatar
+import com.m57.hermescontrol.ui.home.HomeCronInboxRefresh
+import com.m57.hermescontrol.ui.home.HomeInboxDot
+import com.m57.hermescontrol.ui.home.homeInboxUnread
+import com.m57.hermescontrol.ui.home.openBotInbox
+import kotlinx.coroutines.Job
+
+/** Default bot first, like on home; the others by name, so a row never moves under the finger. */
+internal fun inboxProfileOrder(profiles: List<ProfileInfo>): List<ProfileInfo> =
+    profiles.sortedWith(
+        compareByDescending<ProfileInfo> { it.is_default == true }.thenBy { it.effectiveTitle.lowercase() },
+    )
+
+/**
+ * Fork (homie): the inbox behind the top-left home button. Lists every profile, hidden ones too: the
+ * dot on home counts them all, so each one has to be reachable here.
+ */
+@Composable
+fun InboxOverviewContent(viewModel: BotsViewModel = viewModel { BotsViewModel() }) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
+    val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
+    val activeInbox by CronInboxBadgeStore.state.collectAsStateWithLifecycle()
+    val profiles =
+        remember(state.profiles, state.connectionOwner, dataScope) {
+            state.profiles
+                .takeIf { state.connectionOwner == dataScope?.connectionOwner() }
+                .orEmpty()
+                .let(::inboxProfileOrder)
+        }
+    val unread =
+        remember(profiles, dataScope, homeInbox, activeInbox) {
+            homeInboxUnread(profiles, dataScope, homeInbox, activeInbox)
+        }
+    val inboxProfiles = remember(state.profiles) { state.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) } }
+    HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
+    ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
+
+    val scope = rememberCoroutineScope()
+    val haptic = rememberHapticClick()
+    val openError = stringResource(R.string.bots_open_profile_failed)
+    val unreadLabel = stringResource(R.string.bots_status_unread)
+    var opening by remember { mutableStateOf<Job?>(null) }
+
+    HermesScaffold(
+        title = { Text(stringResource(R.string.cron_inbox_title)) },
+        navigationIcon = NavIcon.Back { NavigationController.goBack() },
+        drawerGesturesEnabled = false,
+    ) {
+        val error = state.errorMessage
+        when {
+            profiles.isNotEmpty() -> {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(LocalSpacing.current.lg),
+                ) {
+                    TonalCardGroup(
+                        modifier = Modifier.testTag("inbox_overview"),
+                        rows =
+                            profiles.map { profile ->
+                                {
+                                    val hasUnread = profile.name in unread
+                                    SheetRow(
+                                        label = profile.effectiveTitle,
+                                        onClick = {
+                                            if (opening?.isActive != true) {
+                                                haptic()
+                                                opening =
+                                                    openBotInbox(scope, viewModel, profile, openError)
+                                            }
+                                        },
+                                        modifier =
+                                            Modifier
+                                                .semantics { if (hasUnread) stateDescription = unreadLabel }
+                                                .testTag("inbox_profile_${profile.name}"),
+                                        leading = {
+                                            HomeBotAvatar(
+                                                profile = profile,
+                                                avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
+                                                mobileIcon = state.iconFor(profile.name),
+                                                motion = null,
+                                            )
+                                        },
+                                        // One dot for any number: which profile has news matters here, not how much.
+                                        trailing = { if (hasUnread) HomeInboxDot() },
+                                    )
+                                }
+                            },
+                    )
+                }
+            }
+
+            state.isLoading -> {
+                SkeletonListState()
+            }
+
+            error != null -> {
+                ErrorState(message = error, onRetry = { viewModel.loadBots() })
+            }
+
+            else -> {
+                EmptyState(icon = Icons.Outlined.Inbox, title = stringResource(R.string.bots_empty_title))
+            }
+        }
+    }
+}

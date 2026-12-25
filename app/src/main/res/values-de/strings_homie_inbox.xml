@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inbox_agent_pill">%1$s, Inbox</string>
-    <plurals name="inbox_agent_pill_unread">
-        <item quantity="one">%1$s, Inbox, %2$d ungelesen</item>
-        <item quantity="other">%1$s, Inbox, %2$d ungelesen</item>
-    </plurals>
 </resources>

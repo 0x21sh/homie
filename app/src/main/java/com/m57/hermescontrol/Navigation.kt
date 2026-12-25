@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
@@ -83,7 +82,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
-import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.update.WhatsNewNotice
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
@@ -305,6 +303,7 @@ private fun appEntryProvider(
         com.m57.hermescontrol.ui.bots.group.HostedRoomsScreen(
             initialRoomId = key.roomId,
             onBack = { NavigationController.goBack() },
+            asChat = key.asChat,
         )
     }
 
@@ -742,7 +741,6 @@ private fun NavigationDrawerBody(
     )
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-    val inboxBadgeState by CronInboxBadgeStore.state.collectAsState()
     if (hasToken && (!lockState.locked || ProfileLock.allows(BotHomeScreen))) {
         NavigationDrawerItem(
             icon = { Icon(Icons.Filled.Home, contentDescription = null) },
@@ -755,10 +753,6 @@ private fun NavigationDrawerBody(
         )
     }
 
-    val attentionMarks by SessionAttentionStore.marks.collectAsState()
-    val inboxUnreadTotal =
-        inboxBadgeState.unreadCountFor(dataScope) +
-            (dataScope?.persistentKey()?.let { attentionMarks[it]?.size } ?: 0)
     for (section in DrawerSection.entries) {
         val entries =
             ScreenRegistry.ALL_SCREENS.filter {
@@ -784,16 +778,6 @@ private fun NavigationDrawerBody(
                 NavigationDrawerItem(
                     icon = { Icon(entry.icon, contentDescription = null) },
                     label = { Text(stringResource(entry.labelRes)) },
-                    badge =
-                        if (entry.key == InboxScreen && inboxUnreadTotal > 0) {
-                            {
-                                Badge(modifier = Modifier.testTag("nav_drawer_inbox_badge")) {
-                                    Text(if (inboxUnreadTotal > 99) "99+" else inboxUnreadTotal.toString())
-                                }
-                            }
-                        } else {
-                            null
-                        },
                     selected = currentScreen == entry.key,
                     onClick = {
                         onItemClick()
