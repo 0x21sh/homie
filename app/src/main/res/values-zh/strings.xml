@@ -31,7 +31,7 @@
     <string name="action_progress_failed_exit">失败（退出码 %1$d）</string>
     <string name="action_delete">删除</string>
     <string name="content_desc_back">返回</string>
-    <string name="content_desc_open_drawer">打开导航抽屉</string>
+    <string name="content_desc_back_to_home">返回首页</string>
     <string name="content_desc_refresh">刷新</string>
     <string name="common_save">保存</string>
     <string name="empty_action_browse_hub">浏览技能中心</string>

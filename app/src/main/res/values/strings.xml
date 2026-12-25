@@ -55,7 +55,7 @@
 
     <!-- Content Descriptions -->
     <string name="content_desc_back">Back</string>
-    <string name="content_desc_open_drawer">Open navigation drawer</string>
+    <string name="content_desc_back_to_home">Back to home</string>
     <string name="content_desc_refresh">Refresh</string>
     <string name="common_save">Save</string>
 

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -79,8 +78,8 @@ internal fun FloatingTopBar(
 
             is NavIcon.Menu -> {
                 FloatingCircleButton(
-                    imageVector = Icons.Filled.Menu,
-                    label = stringResource(R.string.content_desc_open_drawer),
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    label = stringResource(R.string.content_desc_back_to_home),
                     onClick = {
                         haptic()
                         icon.onOpen()

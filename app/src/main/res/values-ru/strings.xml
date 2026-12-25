@@ -46,7 +46,7 @@
 
     <!-- Content Descriptions -->
     <string name="content_desc_back">Назад</string>
-    <string name="content_desc_open_drawer">Открыть навигационное меню</string>
+    <string name="content_desc_back_to_home">Вернуться на главную</string>
     <string name="content_desc_refresh">Обновить</string>
     <string name="common_save">Сохранить</string>
 

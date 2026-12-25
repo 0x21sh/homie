@@ -44,7 +44,7 @@
 
     <!-- Content Descriptions -->
     <string name="content_desc_back">Atrás</string>
-    <string name="content_desc_open_drawer">Abrir cajón de navegación</string>
+    <string name="content_desc_back_to_home">Volver al inicio</string>
     <string name="content_desc_refresh">Actualizar</string>
     <string name="common_save">Guardar</string>
 

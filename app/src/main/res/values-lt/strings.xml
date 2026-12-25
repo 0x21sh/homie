@@ -40,7 +40,7 @@
     <string name="action_progress_failed_exit">Nepavyko (baigimo kodas %1$d)</string>
     <string name="action_delete">Ištrinti</string>
     <string name="content_desc_back">Atgal</string>
-    <string name="content_desc_open_drawer">Atidaryti naršymo meniu</string>
+    <string name="content_desc_back_to_home">Grįžti į pradžią</string>
     <string name="content_desc_refresh">Atnaujinti</string>
     <string name="common_save">Išsaugoti</string>
     <string name="empty_action_browse_hub">Naršyti įgūdžių katalogą</string>

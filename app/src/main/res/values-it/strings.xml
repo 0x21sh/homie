@@ -39,7 +39,7 @@
     <string name="action_progress_failed_exit">Non riuscito (uscita %1$d)</string>
     <string name="action_delete">Elimina</string>
     <string name="content_desc_back">Indietro</string>
-    <string name="content_desc_open_drawer">Apri pannello di navigazione</string>
+    <string name="content_desc_back_to_home">Torna alla schermata iniziale</string>
     <string name="content_desc_refresh">Aggiorna</string>
     <string name="common_save">Salva</string>
     <string name="empty_action_browse_hub">Esplora hub delle skill</string>

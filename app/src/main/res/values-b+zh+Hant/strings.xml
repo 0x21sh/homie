@@ -40,7 +40,7 @@
     <string name="action_progress_failed_exit">失敗（結束碼 %1$d）</string>
     <string name="action_delete">刪除</string>
     <string name="content_desc_back">返回</string>
-    <string name="content_desc_open_drawer">開啟導覽抽屜</string>
+    <string name="content_desc_back_to_home">返回首頁</string>
     <string name="content_desc_refresh">重新整理</string>
     <string name="common_save">儲存</string>
     <string name="empty_action_browse_hub">瀏覽技能中心</string>

@@ -40,7 +40,7 @@
     <string name="action_progress_failed_exit">Gagal (keluar dari %1$d)</string>
     <string name="action_delete">Hapus</string>
     <string name="content_desc_back">Kembali</string>
-    <string name="content_desc_open_drawer">Buka laci navigasi</string>
+    <string name="content_desc_back_to_home">Kembali ke beranda</string>
     <string name="content_desc_refresh">Segarkan</string>
     <string name="common_save">Simpan</string>
     <string name="empty_action_browse_hub">Jelajahi pusat keterampilan</string>
