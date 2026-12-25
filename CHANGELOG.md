@@ -22,6 +22,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - Chat text size: new installs start at 1.1× instead of 1.2×; existing installs keep their size. Pinch-to-zoom now
   steps through 0.85×, 1.0×, 1.1×, 1.2×, 1.3× and 1.5×.
+- Home screen: the chat preview under the bot names is off by default. A saved choice is kept; installs that never
+  touched the switch under Appearance change to off as well.
 - New installs start with bubble chat on and the context row above the composer off. Existing installs keep their
   current setting.
 - Bots without a photo or a picked icon show the hoodie character on every screen that shows bot icons. The app no
