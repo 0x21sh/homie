@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.chat.fullbleed
 
 import androidx.compose.runtime.Immutable
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.data.model.DelegationOutcome
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ChatTimelineState
 import com.m57.hermescontrol.ui.chat.ChatUiState
@@ -55,6 +56,7 @@ data class TranscriptUiState(
     val speakingMessageId: String?,
     val preparingSpeechId: String? = null,
     val pendingSendStates: Map<String, PendingSendState> = emptyMap(),
+    val delegationOutcomes: List<DelegationOutcome> = emptyList(),
 ) {
     companion object {
         /** Resolve historical versus live mode at the state boundary, not in the screen call. */
@@ -105,6 +107,7 @@ data class TranscriptUiState(
                 speakingMessageId = speakingMessageId,
                 pendingSendStates =
                     if (historical) emptyMap() else chat.pendingSends.associate { it.id to it.state },
+                delegationOutcomes = if (historical) emptyList() else chat.delegationOutcomes,
             )
         }
     }

@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.model.DelegationOutcome
 import com.m57.hermescontrol.theme.LocalChatFontScale
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.chat.ChatMessage
@@ -599,7 +600,13 @@ fun FullBleedChatList(
                                         }
 
                                         is AgentEntry.ToolRow -> {
-                                            toolRow(entry.message, searchState, toolMilestones, maxToolCallsPerTurn)
+                                            toolRow(
+                                                entry.message,
+                                                searchState,
+                                                toolMilestones,
+                                                maxToolCallsPerTurn,
+                                                transcript.delegationOutcomes,
+                                            )
                                         }
 
                                         is AgentEntry.ToolGroup -> {
@@ -609,6 +616,7 @@ fun FullBleedChatList(
                                                     searchState,
                                                     toolMilestones,
                                                     maxToolCallsPerTurn,
+                                                    transcript.delegationOutcomes,
                                                 )
                                             } else {
                                                 val expanded = entry.id in expandedToolGroupIds
@@ -643,6 +651,7 @@ fun FullBleedChatList(
                                                             searchState,
                                                             toolMilestones,
                                                             maxToolCallsPerTurn,
+                                                            transcript.delegationOutcomes,
                                                         )
                                                     }
                                                 }
@@ -704,6 +713,7 @@ private fun LazyListScope.toolRow(
     searchState: ChatSearchState,
     milestones: Map<String, Int>,
     maxToolCallsPerTurn: Int?,
+    delegationOutcomes: List<DelegationOutcome>,
 ) {
     item(key = "tool-${message.id}", contentType = FullBleedContentType.TOOL) {
         Column(modifier = Modifier.padding(bottom = LocalSpacing.current.sm)) {
@@ -720,6 +730,7 @@ private fun LazyListScope.toolRow(
                 isCurrentMatch =
                     searchState.isActive && searchState.currentMatchId == message.id &&
                         searchState.matchTargets.getOrNull(searchState.currentIndex) == SearchTarget.TOOL,
+                delegationOutcomes = delegationOutcomes,
             )
             milestones[message.id]?.let { ToolCallDivider(it, maxToolCallsPerTurn) }
         }
