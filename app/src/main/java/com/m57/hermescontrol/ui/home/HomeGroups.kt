@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.home
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.MarkChatRead
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,9 +28,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -39,6 +44,11 @@ import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.model.GroupChatSyncLogEntry
+import com.m57.hermescontrol.data.session.GroupReadMarker
+import com.m57.hermescontrol.data.session.groupReadKey
+import com.m57.hermescontrol.data.session.hostedRoomGroupKey
+import com.m57.hermescontrol.data.session.profileGroupReadKey
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.bots.BotsUiState
@@ -62,8 +72,16 @@ internal data class HomeGroup(
     val memberCount: Int,
     val lastActivity: Double,
     val roomId: String? = null,
+    /** Profile that serves the room, and the newest entry of its log. */
+    val profile: String? = null,
+    val latestSeq: Long? = null,
+    /** Synced messages of a profile group; a room keeps its log on the gateway. */
+    val log: List<GroupChatSyncLogEntry> = emptyList(),
 ) {
-    val key: String get() = if (roomId != null) "room_$roomId" else "group_$name"
+    val key: String get() = if (roomId != null) hostedRoomGroupKey(roomId) else "group_$name"
+
+    /** What [GroupReadMarker] files this group under. */
+    val readKey: String get() = if (roomId != null) hostedRoomGroupKey(roomId) else profileGroupReadKey(name)
 }
 
 /** Both kinds of group open as a chat; a hosted room keeps its own log, so it is addressed by id, not by name. */
@@ -76,9 +94,18 @@ internal fun HomeGroup.chatKey(): NavKey? =
 
 /** Profile groups and hosted rooms as one list, latest activity (epoch seconds) first. */
 internal fun BotsUiState.homeGroups(): List<HomeGroup> {
-    val groups = allGroups.map { HomeGroup(it.name, it.members.size, it.lastActivity / 1000.0) }
+    val groups = allGroups.map { HomeGroup(it.name, it.members.size, it.lastActivity / 1000.0, log = it.log) }
     val rooms =
-        activeHostedRooms.map { HomeGroup(it.name, it.members.size, it.updatedAt ?: it.createdAt ?: 0.0, it.roomId) }
+        activeHostedRooms.map {
+            HomeGroup(
+                name = it.name,
+                memberCount = it.members.size,
+                lastActivity = it.updatedAt ?: it.createdAt ?: 0.0,
+                roomId = it.roomId,
+                profile = it.profile,
+                latestSeq = it.latestSeq,
+            )
+        }
     return (rooms + groups).sortedWith(compareByDescending<HomeGroup> { it.lastActivity }.thenBy { it.name })
 }
 
@@ -86,6 +113,7 @@ internal fun BotsUiState.homeGroups(): List<HomeGroup> {
 @Composable
 internal fun HomeGroupsSection(
     groups: List<HomeGroup>,
+    unread: Map<String, HomeGroupUnread>,
     error: String?,
     expanded: Boolean,
     onToggle: () -> Unit,
@@ -93,6 +121,7 @@ internal fun HomeGroupsSection(
     viewModel: BotsViewModel,
 ) {
     val haptic = rememberHapticClick()
+    val appContext = LocalContext.current.applicationContext
     var menuFor by remember { mutableStateOf<HomeGroup?>(null) }
     var deleting by remember { mutableStateOf<HomeGroup?>(null) }
 
@@ -100,8 +129,17 @@ internal fun HomeGroupsSection(
         HomeGroupContextMenu(
             group = group,
             canDelete = group.roomId == null || canDeleteHosted,
+            hasUnread = (unread[group.key]?.count ?: 0) > 0,
             onDismiss = { menuFor = null },
             onOpen = { openHomeGroup(group) },
+            onMarkRead = {
+                val scope = AuthManager.currentDataScope()
+                if (scope != null && scope.connectionOwner() == viewModel.uiState.value.connectionOwner) {
+                    unread[group.key]?.let {
+                        GroupReadMarker.shared(appContext).markRead(scope.groupReadKey(group.readKey), it.upTo)
+                    }
+                }
+            },
             onDelete = { deleting = group },
         )
     }
@@ -138,6 +176,7 @@ internal fun HomeGroupsSection(
                             if (index > 0) TonalDivider()
                             HomeGroupRow(
                                 group = group,
+                                unreadMessages = unread[group.key]?.count ?: 0,
                                 onClick = {
                                     haptic()
                                     openHomeGroup(group)
@@ -192,11 +231,14 @@ private fun HomeGroupsHeader(
 @Composable
 private fun HomeGroupRow(
     group: HomeGroup,
+    unreadMessages: Int,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val stamp = formatBotTime(group.lastActivity)
+    val hasUnread = unreadMessages > 0
+    val unreadLabel = stringResource(R.string.bots_status_unread)
     Row(
         modifier =
             Modifier
@@ -206,7 +248,8 @@ private fun HomeGroupRow(
                     onClick = onClick,
                     onLongClickLabel = stringResource(R.string.profiles_more_options),
                     onLongClick = onLongClick,
-                ).testTag("home_${group.key}")
+                ).semantics { if (hasUnread) stateDescription = unreadLabel }
+                .testTag("home_${group.key}")
                 .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -218,7 +261,7 @@ private fun HomeGroupRow(
                 text = group.name,
                 color = scheme.onSurface,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
-                fontWeight = FontWeight.Medium,
+                fontWeight = if (hasUnread) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -229,8 +272,19 @@ private fun HomeGroupRow(
                 maxLines = 1,
             )
         }
-        if (stamp.isNotEmpty()) {
-            Text(text = stamp, color = scheme.onSurfaceSubtle, style = TonalDefaults.Meta, maxLines = 1)
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (stamp.isNotEmpty()) {
+                Text(
+                    text = stamp,
+                    color = if (hasUnread) scheme.primary else scheme.onSurfaceSubtle,
+                    style = TonalDefaults.Meta,
+                    maxLines = 1,
+                )
+            }
+            HomeUnreadBadge(unreadMessages)
         }
     }
 }
@@ -240,8 +294,10 @@ private fun HomeGroupRow(
 private fun HomeGroupContextMenu(
     group: HomeGroup,
     canDelete: Boolean,
+    hasUnread: Boolean,
     onDismiss: () -> Unit,
     onOpen: () -> Unit,
+    onMarkRead: () -> Unit,
     onDelete: () -> Unit,
 ) {
     ActionSheet(onDismiss = onDismiss, modifier = Modifier.testTag("home_group_menu")) {
@@ -254,6 +310,16 @@ private fun HomeGroupContextMenu(
                 onOpen()
             },
             modifier = Modifier.testTag("home_group_menu_open"),
+        )
+        SheetRow(
+            label = stringResource(R.string.cron_inbox_action_mark_read),
+            icon = Icons.Filled.MarkChatRead,
+            enabled = hasUnread,
+            onClick = {
+                onDismiss()
+                onMarkRead()
+            },
+            modifier = Modifier.testTag("home_group_menu_mark_read"),
         )
         // An older gateway can host rooms without being able to delete them.
         if (canDelete) {
