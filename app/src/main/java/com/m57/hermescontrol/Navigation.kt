@@ -305,6 +305,7 @@ private fun appEntryProvider(
         com.m57.hermescontrol.ui.bots.group.HostedRoomsScreen(
             initialRoomId = key.roomId,
             onBack = { NavigationController.goBack() },
+            asChat = key.asChat,
         )
     }
 
