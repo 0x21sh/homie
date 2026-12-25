@@ -1,5 +1,7 @@
 # Homie
 
+**Your bots. Your Homies.**
+
 Homie is a native Android app for chatting with and managing your self-hosted Hermes agents. Open the latest chat with an agent, search across conversations, check scheduled results, or manage the server from your phone. The app connects to a compatible Hermes Agent gateway and runs alongside upstream Hermes Mobile with its own connections and settings. [Hermes Agent](https://github.com/NousResearch/hermes-agent) · [Upstream Hermes Mobile](https://github.com/Hy4ri/hermes-mobile)
 
 [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md)

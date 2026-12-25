@@ -1,4 +1,6 @@
-Hermes Mobile is a native Android app for Hermes Agent, the open source AI agent by Nous Research. It connects to the Hermes dashboard on your computer or server, so you can talk to your agent and check on it from your phone.
+Your bots. Your Homies.
+
+Homie is a native Android client for Hermes Agent, the open source AI agent by Nous Research. It connects to the Hermes dashboard on your computer or server, so you can talk to your agent and check on it from your phone.
 
 What you can do:
 • Chat with your agent, send photos, files, and voice notes, and answer approval prompts
