@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -127,7 +128,7 @@ internal fun MobileBotIcon(
 internal fun HoodieBotLogo(
     modifier: Modifier = Modifier,
     size: Dp,
-    contentDescription: String,
+    contentDescription: String?,
 ) {
     Image(
         painter = painterResource(R.drawable.hoodie_bot_logo),
@@ -135,6 +136,7 @@ internal fun HoodieBotLogo(
         modifier =
             modifier
                 .size(size)
-                .clip(CircleShape),
+                .clip(CircleShape)
+                .testTag("hoodie_bot_logo"),
     )
 }

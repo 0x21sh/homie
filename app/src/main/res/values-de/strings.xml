@@ -2524,12 +2524,11 @@
     <string name="chat_reasoning_always_on">Reasoning immer aktiv</string>
     <string name="chat_reasoning_unsupported">kein Reasoning-Parameter für dieses Modell</string>
     <string name="bots_icon_change">Icon ändern</string>
-    <string name="bots_icon_automatic">Erstes freies Icon</string>
+    <string name="bots_icon_default">Standard (Hoodie)</string>
     <string name="bots_icon_occupied">Belegt von %1$s</string>
     <string name="bots_icon_exhausted">Alle 28 Icons sind belegt. Bots ohne eigenes Icon zeigen ihren Server-Avatar.</string>
     <string name="bots_icon_taken">Dieses Icon ist inzwischen belegt. Wähle ein freies Icon.</string>
     <string name="bots_icon_roster_unavailable">Die Icon-Liste ist nicht verfügbar. Stelle die Verbindung wieder her oder aktualisiere die Liste.</string>
-    <string name="bots_icon_refresh_failed">Einige Bot-Icons konnten nicht zugewiesen werden. Tippe hier, um es erneut zu versuchen.</string>
     <string name="bots_icon_create_retry">Der Bot wurde erstellt. Das Icon konnte nicht gespeichert werden. Du kannst die Zuweisung hier wiederholen.</string>
     <string name="bots_create_icon_step_hint">Bot erstellt — wähle unten sein Icon.</string>
     <string name="bots_icon_save_failed">Das Icon konnte nicht gespeichert werden. Wähle es erneut, um es noch einmal zu versuchen.</string>

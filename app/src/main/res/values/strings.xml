@@ -2977,12 +2977,11 @@
     <string name="pet_manage_delete_body">This permanently deletes %1$s from this gateway profile.</string>
     <string name="pet_manage_uninstall_body">Uninstall %1$s from this profile? You can re-adopt it from the gallery anytime.</string>
     <string name="bots_icon_change">Change icon</string>
-    <string name="bots_icon_automatic">First available icon</string>
+    <string name="bots_icon_default">Default (hoodie)</string>
     <string name="bots_icon_occupied">Used by %1$s</string>
     <string name="bots_icon_exhausted">All 28 icons are in use. Bots without one use their server avatar.</string>
     <string name="bots_icon_taken">Another bot now uses this icon. Choose a free icon.</string>
     <string name="bots_icon_roster_unavailable">The bot icon list is unavailable. Reconnect or refresh to try again.</string>
-    <string name="bots_icon_refresh_failed">Some bot icons could not be assigned. Tap to retry.</string>
     <string name="bots_icon_create_retry">The bot was created, but its icon could not be saved. You can retry the icon assignment here.</string>
     <string name="bots_create_icon_step_hint">Bot created — choose its icon below.</string>
     <string name="bots_icon_save_failed">Could not save the icon. Choose it again to retry.</string>

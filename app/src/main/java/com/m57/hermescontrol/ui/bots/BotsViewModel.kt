@@ -209,7 +209,6 @@ data class BotsUiState(
     internal val connectionOwner: DataScope? = null,
     internal val iconInstallId: String? = null,
     val iconRosterReady: Boolean = false,
-    @StringRes val iconRefreshError: Int? = null,
     val creatingBot: Boolean = false,
     val createdBotName: String? = null,
     val createError: String? = null,
@@ -236,6 +235,9 @@ data class BotsUiState(
      */
     internal fun iconFor(name: String): BotIcon? =
         if (avatarDataUrls[name].isNullOrBlank() || name in iconPreferredBy) iconByBotName[name] else null
+
+    /** No picked icon: show the hoodie unless there is a photo, but not while the photo lookup is still running. */
+    internal fun usesDefaultLogo(name: String): Boolean = name in avatarResolved && iconFor(name) == null
 
     val hasHiddenBots: Boolean
         get() = profiles.any { it.isHidden || it.name in hiddenProfiles }
@@ -483,7 +485,6 @@ class BotsViewModel(
                                 avatarResolved = AvatarUrlCache.resolved(connection, null),
                                 activeProfileName = null,
                                 iconRosterReady = false,
-                                iconRefreshError = null,
                                 createdBotName = null,
                                 createError = null,
                                 createIconError = null,
@@ -604,7 +605,6 @@ class BotsViewModel(
                                 hiddenProfiles = AuthManager.getHiddenProfiles().toSet(),
                                 errorMessage = null,
                                 iconRosterReady = roster != null,
-                                iconRefreshError = null,
                             )
                         }
                         visibleProfiles
@@ -614,32 +614,8 @@ class BotsViewModel(
                         loadAvatarUrls(loaded, owner)
                         AvatarUrlCache.persist(loaded)
                     }
-                    if (gateway != null && _uiState.value.iconRosterReady && !ProfileLock.isLocked) {
-                        seedMissingIcons(gateway, loaded)
-                    }
                 }
             }
-    }
-
-    private suspend fun seedMissingIcons(
-        gateway: BotIconGateway,
-        profiles: List<ProfileInfo>,
-    ) {
-        BotIconRoster.lock.withLock {
-            if (nextSeed(profiles, pendingCreate?.name) == null) return@withLock
-            var current = gateway.roster()?.profiles ?: return@withLock
-            while (AuthManager.currentDataScope() == gateway.owner && !ProfileLock.isLocked) {
-                val (bot, icon) = nextSeed(current, pendingCreate?.name) ?: break
-                val saved = gateway.write(bot, icon)
-                if (AuthManager.currentDataScope() != gateway.owner) break
-                if (saved == null) {
-                    _uiState.update { it.copy(iconRefreshError = R.string.bots_icon_refresh_failed) }
-                    break
-                }
-                current = current.map { if (it.name == saved.name) saved else it }
-                _uiState.update { it.copy(profiles = current) }
-            }
-        }
     }
 
     private fun preserveIconMetadata(
@@ -1054,10 +1030,11 @@ class BotsViewModel(
                                 ?: return@withLock failCreateIcon(R.string.bots_icon_create_retry)
                         val owners = iconOwners(profiles)
                         val ownIcon = owners.entries.firstOrNull { it.value.name == target.name }?.key
-                        val icon = selection ?: ownIcon ?: BotIcon.entries.firstOrNull { it !in owners }
-                        if (icon != null && icon != ownIcon) {
-                            if (icon in owners) return@withLock failCreateIcon(R.string.bots_icon_taken)
-                            if (gateway?.write(target, icon) == null) {
+                        // Without a pick nothing is stored, so the bot shows the default hoodie.
+                        if (selection != null && selection != ownIcon) {
+                            if (selection in owners) return@withLock failCreateIcon(R.string.bots_icon_taken)
+                            // A photo from the same form stays in front of the icon.
+                            if (gateway?.write(target, selection, preferIcon = imageUrl.isNullOrBlank()) == null) {
                                 return@withLock failCreateIcon(R.string.bots_icon_create_retry)
                             }
                         }

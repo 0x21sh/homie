@@ -67,6 +67,7 @@ internal data class BotCarouselItem(
     val title: String,
     val avatar: BotAvatarMeta?,
     val icon: BotIcon?,
+    val defaultLogo: Boolean = false,
 )
 
 /** Size factor of an avatar [distance] pages away from the middle. */
@@ -181,6 +182,7 @@ internal fun BotProfileCarousel(
                         size = AvatarSize,
                         showPresence = false,
                         mobileIcon = item.icon,
+                        defaultLogo = item.defaultLogo,
                         // Canvas colour, not primaryContainer (= chat bubble colour in HomeBotTheme).
                         backgroundColor = MaterialTheme.colorScheme.background,
                     )

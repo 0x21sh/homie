@@ -954,6 +954,7 @@ fun ChatScreen(
                             name = headerBot.effectiveTitle,
                             avatar = headerBot.resolvedBotAvatar(botsState.avatarDataUrls)?.copy(shape = "circle"),
                             mobileIcon = botsState.iconFor(headerBot.name),
+                            defaultLogo = botsState.usesDefaultLogo(headerBot.name),
                             size = 26.dp,
                             modifier = Modifier.padding(start = 6.dp),
                             showPresence = false,
@@ -1530,6 +1531,7 @@ fun ChatScreen(
                                                     .resolvedBotAvatar(botsState.avatarDataUrls)
                                                     ?.copy(shape = "circle"),
                                             mobileIcon = botsState.iconFor(headerBot.name),
+                                            defaultLogo = botsState.usesDefaultLogo(headerBot.name),
                                             size = 32.dp,
                                             showPresence = false,
                                             animateImage = false,

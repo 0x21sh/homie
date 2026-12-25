@@ -2536,12 +2536,11 @@
     <string name="bots_avatar_upload_photo">Загрузить фото</string>
     <string name="bots_avatar_upload_failed">Не удалось загрузить это фото</string>
     <string name="bots_icon_change">Сменить значок</string>
-    <string name="bots_icon_automatic">Первый доступный значок</string>
+    <string name="bots_icon_default">По умолчанию (худи)</string>
     <string name="bots_icon_occupied">Занят: %1$s</string>
     <string name="bots_icon_exhausted">Все 28 значков заняты. Боты без значка используют аватар с сервера.</string>
     <string name="bots_icon_taken">Этот значок теперь у другого бота. Выберите свободный значок.</string>
     <string name="bots_icon_roster_unavailable">Список значков ботов недоступен. Переподключитесь или обновите и повторите.</string>
-    <string name="bots_icon_refresh_failed">Не удалось назначить некоторые значки ботов. Нажмите, чтобы повторить.</string>
     <string name="bots_icon_create_retry">Бот создан, но его значок не удалось сохранить. Повторить назначение можно здесь.</string>
     <string name="bots_create_icon_step_hint">Бот создан — выберите значок ниже.</string>
     <string name="bots_icon_save_failed">Не удалось сохранить значок. Выберите его снова, чтобы повторить.</string>

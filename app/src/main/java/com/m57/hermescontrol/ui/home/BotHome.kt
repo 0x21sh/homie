@@ -492,13 +492,6 @@ fun BotHome(
                                 androidx.compose.foundation.layout
                                     .PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                         ) {
-                            state.iconRefreshError?.let { error ->
-                                item {
-                                    TextButton(onClick = { viewModel.loadBots(isRefresh = true) }) {
-                                        Text(stringResource(error))
-                                    }
-                                }
-                            }
                             if (others.isNotEmpty()) {
                                 item(key = "bots") {
                                     TonalCard(Modifier.testTag("home_bot_list")) {

@@ -133,15 +133,13 @@ fun CreateBotDialog(
 
     var selectedIcon by remember { mutableStateOf<BotIcon?>(null) }
     var showIconPicker by remember { mutableStateOf(false) }
-    val owners = state.iconOwners
-    val suggested = state.createdBotName?.let(state::iconFor) ?: BotIcon.entries.firstOrNull { it !in owners }
 
     if (showIconPicker) {
         BotIconPickerDialog(
             state = state,
             ownName = state.createdBotName,
             selected = selectedIcon,
-            automatic = true,
+            offerDefault = true,
             onSelect = {
                 selectedIcon = it
                 showIconPicker = false
@@ -211,6 +209,7 @@ fun CreateBotDialog(
                         ),
                     size = 104.dp,
                     showPresence = false,
+                    defaultLogo = selectedIcon == null,
                 )
                 Text(
                     text =
@@ -226,7 +225,6 @@ fun CreateBotDialog(
             val iconMessage =
                 state.createIconError ?: when {
                     !state.iconRosterReady -> R.string.bots_icon_roster_unavailable
-                    suggested == null -> R.string.bots_icon_exhausted
                     else -> null
                 }
             val hints =
@@ -264,7 +262,8 @@ fun CreateBotDialog(
                                     title = stringResource(R.string.bots_icon_change),
                                     icon = Icons.Outlined.Face,
                                     onClick = { if (!busy) showIconPicker = true },
-                                    trailingIcon = selectedIcon ?: suggested,
+                                    trailingIcon = selectedIcon,
+                                    defaultLogo = true,
                                 )
                             },
                             (@Composable {

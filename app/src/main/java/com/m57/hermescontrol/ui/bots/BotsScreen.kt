@@ -430,14 +430,6 @@ fun BotsScreen(
                                         verticalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
                                         val activeNowNames = state.activeNowBots.mapTo(HashSet()) { it.name }
-                                        state.iconRefreshError?.let { error ->
-                                            item {
-                                                TextButton(onClick = { viewModel.loadBots(isRefresh = true) }) {
-                                                    Text(stringResource(error))
-                                                }
-                                            }
-                                        }
-
                                         items(
                                             items = state.displayProfiles,
                                             key = { it.name },
@@ -445,6 +437,7 @@ fun BotsScreen(
                                             BotCard(
                                                 profile = profile,
                                                 mobileIcon = state.iconFor(profile.name),
+                                                defaultLogo = state.usesDefaultLogo(profile.name),
                                                 avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
                                                 isActiveProfile = profile.name == state.activeProfileName,
                                                 isActiveNow = profile.name in activeNowNames,
@@ -588,6 +581,7 @@ internal fun BotCard(
     modifier: Modifier = Modifier,
     mobileIcon: BotIcon? = null,
     avatar: BotAvatarMeta? = profile.botMeta()?.avatar,
+    defaultLogo: Boolean = false,
 ) {
     val isHidden = profile.isHidden
 
@@ -625,6 +619,7 @@ internal fun BotCard(
                 isActive = isActiveProfile || isActiveNow,
                 showPresence = true,
                 mobileIcon = mobileIcon,
+                defaultLogo = defaultLogo,
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
