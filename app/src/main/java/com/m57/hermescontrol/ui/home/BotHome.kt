@@ -512,13 +512,6 @@ fun BotHome(
                                     HomeConnectionNotice(connection, onReconnect = HermesWsClient::connect)
                                 }
                             }
-                            state.iconRefreshError?.let { error ->
-                                item {
-                                    TextButton(onClick = { viewModel.loadBots(isRefresh = true) }) {
-                                        Text(stringResource(error))
-                                    }
-                                }
-                            }
                             if (listedBots.isNotEmpty()) {
                                 item(key = "bots") {
                                     TonalCard(Modifier.testTag("home_bot_list")) {
