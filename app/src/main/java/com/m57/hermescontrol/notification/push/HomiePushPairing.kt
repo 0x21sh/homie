@@ -12,8 +12,14 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
-/** Fork: push relay of the 0x21 deployment, prefilled while nothing is paired yet. */
-const val HOMIE_DEFAULT_RELAY_URL = "https://push.0x21.sh"
+/**
+ * Fork: text for the relay field. Keeps what the user typed, else the relay of an existing pairing.
+ * Without a pairing it stays empty: the app must never suggest a relay run by somebody else.
+ */
+internal fun relayFieldValue(
+    current: String,
+    pairedRelayUrl: String?,
+): String = current.ifBlank { pairedRelayUrl.orEmpty() }
 
 data class PairAllResult(
     val total: Int,
@@ -130,7 +136,10 @@ object HomiePushPairing {
         relayUrl: String,
     ): String? =
         if (looksLikeNtfyServer(relayUrl)) {
-            context.getString(R.string.homie_push_relay_is_ntfy, HOMIE_DEFAULT_RELAY_URL)
+            context.getString(
+                R.string.homie_push_relay_is_ntfy,
+                context.getString(R.string.settings_connector_push_relay_placeholder),
+            )
         } else {
             null
         }
