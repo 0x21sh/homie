@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Webhook
-import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,18 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
-import com.m57.hermescontrol.data.model.BotAvatarMeta
-import com.m57.hermescontrol.data.model.BotIcon
-import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedCardDefaults
 import com.m57.hermescontrol.ui.common.GroupedCardLabel
@@ -53,7 +45,6 @@ import com.m57.hermescontrol.ui.common.GroupedCircleButton
 import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.GroupedSwitchRow
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
-import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 
 /** Fork (homie): trailing action of the bot profile — a direct, confirmed delete button. */
 @Composable
@@ -89,16 +80,13 @@ internal fun BotProfileActions(
 }
 
 /**
- * Fork (homie): GrokBot-style bot profile — big avatar, name, „Bearbeiten" pill and calm grouped
+ * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]) and calm grouped
  * cards (Bibliothek, Computer, Bot konfigurieren). Same destinations as before, regrouped.
  */
 @Composable
 internal fun BotProfileOverview(
-    name: String,
-    avatar: BotAvatarMeta?,
-    mobileIcon: BotIcon?,
     onOpenPage: (BotSettingsPage) -> Unit,
-    onEdit: (() -> Unit)? = null,
+    header: @Composable () -> Unit,
     extraContent: @Composable () -> Unit = {},
 ) {
     var notify by remember { mutableStateOf(AuthManager.isNotifySessionCompletions()) }
@@ -113,33 +101,7 @@ internal fun BotProfileOverview(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(GroupedCardDefaults.GroupSpacing),
     ) {
-        Column(
-            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            BotAvatar(
-                name = name,
-                avatar = avatar?.copy(shape = "circle"),
-                size = 104.dp,
-                showPresence = false,
-                mobileIcon = mobileIcon,
-                // Canvas colour, not primaryContainer (= chat bubble colour in HomeBotTheme).
-                backgroundColor = MaterialTheme.colorScheme.background,
-            )
-            Text(
-                text = name,
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            if (onEdit != null) {
-                // The editor is a bottom sheet, which vibrates itself when it opens.
-                FilledTonalButton(onClick = onEdit, shape = CircleShape) {
-                    Text(stringResource(R.string.grouped_edit))
-                }
-            }
-        }
+        header()
 
         val row: (Int, androidx.compose.ui.graphics.vector.ImageVector, BotSettingsPage) -> @Composable () -> Unit =
             { label, icon, page ->

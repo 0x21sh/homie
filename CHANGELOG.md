@@ -17,6 +17,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Profile accent colour: the hex code next to the preview can be typed or pasted; preview and sliders follow at once.
 - Ten new bot icons (Pip, Neko, Spark, Pulse, Kuma, Kiki, Momo, Tobi, Fynn, Lumi) in addition to the existing 18.
 - Profile avatars are always round; the avatar shape picker is gone and previously stored shapes are ignored.
+- Bot settings: swipe the avatar at the top to move to the next bot on the same page. The neighbours peek in at
+  the edges, dots show the position, and a failed switch slides back to the previous bot.
 - Models tab: model settings, pinned models and providers use the segmented settings layout (group headers,
   segmented rows, hairline-separated model lists) instead of the old tinted cards; behaviour is unchanged.
 - System-Tab (Übersicht) im Segmented-Layout der Einstellungen: Gruppenköpfe, segmentierte Karten, Shell-Hooks als Segmentgruppe; alte Card-/SectionHeader-Bausteine entfernt.

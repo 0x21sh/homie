@@ -202,6 +202,36 @@ class NavigationControllerTest {
     }
 
     @Test
+    fun `swiping to another bot replaces the settings route in place`() {
+        val a = DataScope("gateway", "https://gateway.example", "a")
+        val b = a.copy(activeProfileId = "b")
+        val stack = NavBackStack<NavKey>(ChatScreen, BotSettingsKey(a.inMemoryKey()))
+        NavigationController.backStack = stack
+
+        NavigationController.retargetBotSettings(a, b)
+        assertEquals(listOf(ChatScreen, BotSettingsKey(b.inMemoryKey())), stack.toList())
+
+        // Left the page before the switch finished: nothing to move, nothing added.
+        NavigationController.goBack()
+        NavigationController.retargetBotSettings(b, a)
+        assertEquals(listOf<NavKey>(ChatScreen), stack.toList())
+    }
+
+    @Test
+    fun `an armed chat return target follows the swiped bot`() {
+        val a = DataScope("gateway", "https://gateway.example", "a")
+        val b = a.copy(activeProfileId = "b")
+        val chats = BotSettingsKey(a.inMemoryKey(), BotSettingsPage.CHATS)
+        NavigationController.backStack = NavBackStack<NavKey>(ChatScreen, BotSettingsKey(a.inMemoryKey()), chats)
+        NavigationController.openChatSession("session", scope = a)
+        NavigationController.navigateTo(BotSettingsKey(a.inMemoryKey()))
+
+        NavigationController.retargetBotSettings(a, b)
+
+        assertEquals(chats.copy(scopeKey = b.inMemoryKey()), NavigationController.consumeChatReturnScreen())
+    }
+
+    @Test
     fun `back from a cron inbox message returns through the inbox to home`() {
         val stack = NavBackStack<NavKey>(BotHomeScreen)
         NavigationController.backStack = stack

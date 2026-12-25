@@ -31,9 +31,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,11 +91,18 @@ import com.m57.hermescontrol.ui.settings.SettingsCategoryCard
 import com.m57.hermescontrol.ui.settings.SettingsRow
 import com.m57.hermescontrol.ui.skills.SkillsViewModel
 import com.m57.hermescontrol.ui.webhooks.WebhooksScreen
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+
+private const val SCOPE_FLOW_TIMEOUT_MS = 2_000L
 
 @Composable
 internal fun BotSettingsDestination(destination: BotSettingsKey) {
@@ -107,7 +116,11 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
     val lock by ProfileLock.state.collectAsStateWithLifecycle()
     val scope = dataScope
     val onBack: () -> Unit = { NavigationController.goBack() }
-    if (scope == null || scope.inMemoryKey() != destination.scopeKey || lock.locked) {
+    var switching by remember { mutableStateOf<BotCarouselSwitch?>(null) }
+    var finishedSwitches by remember { mutableIntStateOf(0) }
+    // While the carousel switches, route and scope change one after the other; both ends are ours.
+    val inScope = scope != null && (scope.inMemoryKey() == destination.scopeKey || switching?.covers(scope) == true)
+    if (scope == null || !inScope || lock.locked) {
         val title =
             if (destination.page == BotSettingsPage.CHATS) R.string.bot_settings_chats else R.string.bot_settings_title
         BotSettingsScaffold(title, onBack) {
@@ -119,7 +132,8 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
     when (destination.page) {
         BotSettingsPage.OVERVIEW -> {
             val botsViewModel: BotsViewModel =
-                viewModel(viewModelStoreOwner = rememberBotSettingsOwner(scope)) {
+                // Per connection, not per profile: the roster has to survive a swipe to another bot.
+                viewModel(viewModelStoreOwner = rememberBotSettingsOwner(scope.connectionOwner())) {
                     BotsViewModel()
                 }
             val bots by botsViewModel.uiState.collectAsStateWithLifecycle()
@@ -132,8 +146,38 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 bot?.effectiveTitle ?: AgentDisplayName.resolve(scope.connectionProfileId, scope.activeProfileId, names)
             var showEditor by remember(scope) { mutableStateOf(false) }
             val openPage: (BotSettingsPage) -> Unit = {
-                if (AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
-                    NavigationController.navigateTo(destination.copy(page = it))
+                if (switching == null && AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
+                    NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey(), it))
+                }
+            }
+            val coroutineScope = rememberCoroutineScope()
+            val switchFailed = stringResource(R.string.bots_open_profile_failed)
+            val switchTo: (String) -> Unit = { target ->
+                val targetBot = bots.profiles.firstOrNull { it.name == target }
+                if (switching == null && targetBot != null) {
+                    switching = BotCarouselSwitch(scope, target)
+                    coroutineScope.launch {
+                        try {
+                            // Leaving the page must not separate a committed switch from its route.
+                            val selected =
+                                withContext(NonCancellable) {
+                                    botsViewModel.selectBot(targetBot)?.also {
+                                        NavigationController.retargetBotSettings(scope, it)
+                                    }
+                                }
+                            if (selected == null) {
+                                botsViewModel.showToast(switchFailed)
+                            } else {
+                                // The scope flow trails the switch; ending earlier would flash the scope error.
+                                withTimeoutOrNull(SCOPE_FLOW_TIMEOUT_MS) {
+                                    AuthManager.dataScopeFlow.first { it != scope }
+                                }
+                            }
+                        } finally {
+                            switching = null
+                            finishedSwitches++
+                        }
+                    }
                 }
             }
             ToastEffect(toastMessage = bots.toastMessage, onClearToast = botsViewModel::clearToast)
@@ -142,18 +186,42 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 navigationIcon = NavIcon.Back(onBack),
                 drawerGesturesEnabled = false,
                 actions = {
-                    BotProfileActions(
-                        name = name,
-                        onDelete = bot?.let { b -> { botsViewModel.deleteBot(b.name) { onBack() } } },
-                    )
+                    // Keyed, so an open delete confirmation never carries over to another bot.
+                    key(bot?.name) {
+                        BotProfileActions(
+                            name = name,
+                            onDelete = bot?.let { b -> { botsViewModel.deleteBot(b.name) { onBack() } } },
+                        )
+                    }
                 },
             ) {
+                val items =
+                    remember(bots, bot == null, scope.activeProfileId, name) {
+                        if (bot == null) {
+                            listOf(BotCarouselItem(scope.activeProfileId, name, avatar = null, icon = null))
+                        } else {
+                            bots.carouselProfiles(scope.activeProfileId).map {
+                                BotCarouselItem(
+                                    name = it.name,
+                                    title = it.effectiveTitle,
+                                    avatar = it.resolvedBotAvatar(bots.avatarDataUrls),
+                                    icon = bots.iconFor(it.name),
+                                )
+                            }
+                        }
+                    }
                 BotProfileOverview(
-                    name = name,
-                    avatar = bot?.resolvedBotAvatar(bots.avatarDataUrls),
-                    mobileIcon = bot?.let { bots.iconFor(it.name) },
                     onOpenPage = openPage,
-                    onEdit = bot?.let { { showEditor = true } },
+                    header = {
+                        BotProfileCarousel(
+                            items = items,
+                            activeName = scope.activeProfileId,
+                            switching = switching != null,
+                            finishedSwitches = finishedSwitches,
+                            onSelect = switchTo,
+                            onEdit = bot?.let { { showEditor = true } },
+                        )
+                    },
                 )
             }
             if (showEditor && bot != null) {

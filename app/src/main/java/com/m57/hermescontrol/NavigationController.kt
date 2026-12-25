@@ -154,6 +154,24 @@ object NavigationController {
         stack.add(key)
     }
 
+    /**
+     * Moves an open Bot Settings overview from one profile to another in place: no new back stack
+     * entry. A chat return target of the old profile follows, it would only show the scope error.
+     */
+    internal fun retargetBotSettings(
+        from: DataScope,
+        to: DataScope,
+    ) {
+        val fromKey = from.inMemoryKey()
+        val toKey = to.inMemoryKey()
+        val stack = backStack
+        val index = stack?.lastIndexOf(BotSettingsKey(fromKey)) ?: -1
+        if (stack != null && index >= 0) stack[index] = BotSettingsKey(toKey)
+        (chatReturnScreen as? BotSettingsKey)
+            ?.takeIf { it.scopeKey == fromKey }
+            ?.let { chatReturnScreen = it.copy(scopeKey = toKey) }
+    }
+
     fun openChatSession(
         sessionId: String,
         readOnly: Boolean = false,
