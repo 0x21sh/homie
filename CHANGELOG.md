@@ -6,6 +6,14 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [1.3.2] - 2026-12-27
+
+### Added
+
+- Models: each bot can have backup models, added, reordered and removed below the main model. Hermes uses them
+  in that order when the main model fails (stored as `fallback_providers` in the bot's configuration on the
+  server).
+
 ## [1.2.1] - 2026-12-27
 
 ### Fixed

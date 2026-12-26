@@ -14,6 +14,7 @@ import com.m57.hermescontrol.data.model.CancelHermesUpdateRequest
 import com.m57.hermescontrol.data.model.CancelUpdateResponse
 import com.m57.hermescontrol.data.model.ChatImageUploadResponse
 import com.m57.hermescontrol.data.model.ChatMediaUploadResponse
+import com.m57.hermescontrol.data.model.ConfigUpdateRequest
 import com.m57.hermescontrol.data.model.CreateCronJobRequest
 import com.m57.hermescontrol.data.model.CreateProfileRequest
 import com.m57.hermescontrol.data.model.CreateTaskBody
@@ -462,6 +463,18 @@ interface HermesApiService : KanbanApiService {
 
     @GET("api/config")
     suspend fun getConfig(): Response<Map<String, JsonElement>>
+
+    // Fork (homie): backup models read and write only what the profile's config file holds.
+    @GET("api/config")
+    suspend fun getSavedConfig(
+        @Query("profile") profile: String? = null,
+        @Query("include_defaults") includeDefaults: Boolean = false,
+    ): Response<Map<String, JsonElement>>
+
+    @PUT("api/config")
+    suspend fun updateConfig(
+        @Body body: ConfigUpdateRequest,
+    ): Response<Unit>
 
     @GET("api/model/options")
     suspend fun getModelOptions(

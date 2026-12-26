@@ -32,19 +32,29 @@ fun ModelScreen(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     viewModel: ModelViewModel = viewModel { ModelViewModel() },
+    backupViewModel: BackupModelsViewModel = viewModel { BackupModelsViewModel() },
 ) {
+    val backups by backupViewModel.uiState.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
 
     LaunchedEffect(dataScope?.activeProfileId) { viewModel.loadAll() }
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
+    LaunchedEffect(dataScope) { backupViewModel.load() }
+    ToastEffect(
+        toastMessage = backups.message?.let { stringResource(it, backups.messageArg) },
+        onClearToast = backupViewModel::clearMessage,
+    )
 
     HermesScaffold(
         modifier = modifier,
         title = { Text(stringResource(R.string.profile_page_model)) },
         navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading && state.mainModelModel.isNotEmpty(),
-        onRefresh = { viewModel.loadAll(refresh = true) },
+        onRefresh = {
+            viewModel.loadAll(refresh = true)
+            backupViewModel.load()
+        },
     ) {
         when {
             state.mainModelModel.isEmpty() && state.isLoading -> {
@@ -73,6 +83,16 @@ fun ModelScreen(
                                     )
                                 },
                             ),
+                    )
+                    BackupModelsSection(
+                        state = backups,
+                        mainProvider = state.mainModelProvider,
+                        mainModel = state.mainModelModel,
+                        onAdd = { backupViewModel.openPicker() },
+                        onChange = { backupViewModel.openPicker(it) },
+                        onMove = backupViewModel::move,
+                        onRemove = backupViewModel::remove,
+                        onRetry = backupViewModel::load,
                     )
                 }
             }
@@ -104,8 +124,24 @@ fun ModelScreen(
             isLoading = (state.isLoading || state.catalogLoading) && state.providers.isEmpty(),
             pinnedModels = state.pinnedModels,
             onPinToggle = { provider, model -> viewModel.togglePinModel(provider, model) },
-            onSelect = { provider, model -> viewModel.setMainModel(provider, model) },
+            onSelect = { provider, model ->
+                viewModel.setMainModel(provider, model, onSaved = backupViewModel::dropMain)
+            },
             onDismiss = { viewModel.closeMainModelPicker() },
+        )
+    }
+
+    if (backups.pick != null) {
+        ModelPickerDialog(
+            providers = state.providers,
+            title = stringResource(R.string.model_backup_add),
+            isLoading = (state.isLoading || state.catalogLoading) && state.providers.isEmpty(),
+            pinnedModels = state.pinnedModels,
+            onPinToggle = { provider, model -> viewModel.togglePinModel(provider, model) },
+            onSelect = { provider, model ->
+                backupViewModel.choose(provider, model, state.mainModelProvider, state.mainModelModel)
+            },
+            onDismiss = backupViewModel::closePicker,
         )
     }
 }
