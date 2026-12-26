@@ -107,7 +107,6 @@ class TopBarIconActionRatchetTest {
                 "ui/common/HermesScaffold.kt",
                 "ui/sessions/SessionsScreen.kt",
                 "ui/chat/ChatScreen.kt",
-                "ui/logs/LogsScreen.kt",
                 "ui/capabilities/CapabilitiesScreen.kt",
                 "ui/skills/SkillsScreen.kt",
             )

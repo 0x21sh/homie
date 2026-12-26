@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Psychology
@@ -37,7 +36,6 @@ import com.m57.hermescontrol.ui.cron.CronJobsScreen as CronJobsScreenContent
 import com.m57.hermescontrol.ui.inbox.InboxScreen as InboxScreenContent
 import com.m57.hermescontrol.ui.kanban.KanbanScreen as KanbanScreenContent
 import com.m57.hermescontrol.ui.keys.KeysScreen as KeysScreenContent
-import com.m57.hermescontrol.ui.logs.LogsScreen as LogsScreenContent
 import com.m57.hermescontrol.ui.memory.MemoryScreen as MemoryScreenContent
 import com.m57.hermescontrol.ui.model.ModelScreen as ModelScreenContent
 import com.m57.hermescontrol.ui.pairing.PairingScreen as PairingScreenContent
@@ -176,12 +174,6 @@ object ScreenRegistry {
                 Icons.Filled.Cloud,
                 AppGroup.CONFIGURE,
             ) { _, onBack -> ProvidersScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                LogsScreen,
-                R.string.screen_logs,
-                Icons.Filled.HistoryEdu,
-                AppGroup.INSPECT,
-            ) { _, onBack -> LogsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 AnalyticsScreen,
                 R.string.screen_analytics,

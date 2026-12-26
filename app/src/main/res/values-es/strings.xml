@@ -121,7 +121,6 @@
     <string name="screen_pairing">Emparejamiento</string>
     <string name="screen_keys">Teclas</string>
     <string name="screen_channels">Canales</string>
-    <string name="screen_logs">Registros</string>
     <string name="screen_kanban">Kanban</string>
     <string name="screen_history">Historial</string>
     <string name="screen_providers">Proveedores</string>
@@ -553,23 +552,6 @@
     <string name="content_desc_save_changes">Guardar cambios</string>
 
     <!-- Logs Screen -->
-    <string name="logs_empty_title">No hay registros disponibles</string>
-    <string name="logs_empty_desc">La salida del registro de Hermes aparecerá aquí.</string>
-    <string name="logs_action_pause">Pausar</string>
-    <string name="logs_action_resume">Reanudar</string>
-    <string name="logs_action_export">Compartir</string>
-    <string name="logs_content_desc_jump_bottom">Desplácese hacia abajo</string>
-    <string name="logs_filter_all">Todo</string>
-    <string name="logs_filter_agent">Agente</string>
-    <string name="logs_filter_errors">Errores</string>
-    <string name="logs_filter_gateway">Gateway</string>
-    <string name="logs_filter_warning">Advertencia</string>
-    <string name="logs_filter_error">Error</string>
-    <string name="logs_filter_info">Información</string>
-    <string name="logs_filter_debug">Depuración</string>
-    <string name="logs_filter_tools">Herramientas</string>
-    <string name="logs_filter_cli">CLI</string>
-    <string name="logs_filter_cron">Cron</string>
 
     <!-- System Screen -->
 
@@ -1281,8 +1263,6 @@
     <string name="context_window">Ventana de contexto</string>
     <string name="context_window_usage_unavailable">Uso de la ventana de contexto no disponible</string>
     <string name="gif_play">Reproducir GIF</string>
-    <string name="logs_clipboard_label">Registros de Hermes</string>
-    <string name="logs_search_placeholder">Registros de búsqueda...</string>
     <string name="mcp_no_match">Ningún servidor coincide con \"%1$s\"</string>
     <string name="mcp_search_placeholder">Buscar servidores MCP...</string>
     <string name="memory_learned_skills">Habilidades aprendidas</string>

@@ -144,7 +144,6 @@
     <string name="screen_pairing">Kopplung</string>
     <string name="screen_keys">Schlüssel</string>
     <string name="screen_channels">Kanäle</string>
-    <string name="screen_logs">Logs</string>
     <string name="screen_kanban">Kanban</string>
     <string name="screen_history">Verlauf</string>
     <string name="screen_projects">Projekte</string>
@@ -626,23 +625,6 @@
     <string name="content_desc_save_changes">Änderungen speichern</string>
 
     <!-- Logs Screen -->
-    <string name="logs_empty_title">Keine Logs verfügbar</string>
-    <string name="logs_empty_desc">Log-Ausgaben von Hermes erscheinen hier.</string>
-    <string name="logs_action_pause">Pausieren</string>
-    <string name="logs_action_resume">Fortsetzen</string>
-    <string name="logs_action_export">Teilen</string>
-    <string name="logs_content_desc_jump_bottom">Nach unten scrollen</string>
-    <string name="logs_filter_all">Alle</string>
-    <string name="logs_filter_agent">Agent</string>
-    <string name="logs_filter_errors">Fehler</string>
-    <string name="logs_filter_gateway">Gateway</string>
-    <string name="logs_filter_warning">Warnung</string>
-    <string name="logs_filter_error">Fehler</string>
-    <string name="logs_filter_info">Info</string>
-    <string name="logs_filter_debug">Debug</string>
-    <string name="logs_filter_tools">Tools</string>
-    <string name="logs_filter_cli">CLI</string>
-    <string name="logs_filter_cron">Cron</string>
 
     <!-- System Screen -->
 
@@ -1397,8 +1379,6 @@
     <string name="context_window">Kontextfenster</string>
     <string name="context_window_usage_unavailable">Auslastung des Kontextfensters nicht verfügbar</string>
     <string name="gif_play">GIF abspielen</string>
-    <string name="logs_clipboard_label">Hermes-Logs</string>
-    <string name="logs_search_placeholder">Logs durchsuchen…</string>
     <string name="mcp_no_match">Keine Server passen zu &quot;%1$s&quot;</string>
     <string name="mcp_search_placeholder">MCP-Server suchen…</string>
     <string name="memory_learned_skills">Gelernte Skills</string>

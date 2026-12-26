@@ -6,7 +6,7 @@
     <string name="chat_reply_failed_details_collapsed">Réduits</string>
     <string name="chat_reply_failed_details_expanded">Développés</string>
     <string name="chat_reply_failed_copy">Copier les détails de l’erreur</string>
-    <string name="chat_reply_failed_logs">Ouvrir les journaux</string>
+    <string name="chat_reply_failed_logs_hint">Les journaux du serveur sont consultables dans l’application de bureau ou web.</string>
     <string name="chat_reply_failed_share">Partager les diagnostics</string>
     <string name="chat_reply_failed_share_note">Vérifiez les détails avant de partager. Les diagnostics comprennent cette erreur et la version de l’application, mais pas votre conversation ni ses pièces jointes.</string>
     <string name="chat_reply_failed_dismiss">Ignorer l’erreur</string>

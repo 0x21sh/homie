@@ -6,7 +6,7 @@
     <string name="chat_reply_failed_details_collapsed">Свернуто</string>
     <string name="chat_reply_failed_details_expanded">Развернуто</string>
     <string name="chat_reply_failed_copy">Копировать сведения об ошибке</string>
-    <string name="chat_reply_failed_logs">Открыть журналы</string>
+    <string name="chat_reply_failed_logs_hint">Журналы сервера можно посмотреть в настольном или веб-приложении.</string>
     <string name="chat_reply_failed_share">Поделиться диагностикой</string>
     <string name="chat_reply_failed_share_note">Проверьте сведения перед отправкой. Диагностика содержит эту ошибку и версию приложения, но не вашу беседу и вложения.</string>
     <string name="chat_reply_failed_dismiss">Скрыть ошибку</string>

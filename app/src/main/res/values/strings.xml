@@ -159,7 +159,6 @@
     <string name="screen_pairing">Pairing</string>
     <string name="screen_keys">Keys</string>
     <string name="screen_channels">Channels</string>
-    <string name="screen_logs">Logs</string>
     <string name="screen_kanban">Kanban</string>
     <string name="screen_history">History</string>
     <string name="screen_inbox">Inbox</string>
@@ -720,23 +719,6 @@
     <string name="content_desc_save_changes">Save Changes</string>
 
     <!-- Logs Screen -->
-    <string name="logs_empty_title">No logs available</string>
-    <string name="logs_empty_desc">Log output from Hermes will appear here.</string>
-    <string name="logs_action_pause">Pause</string>
-    <string name="logs_action_resume">Resume</string>
-    <string name="logs_action_export">Share</string>
-    <string name="logs_content_desc_jump_bottom">Scroll to bottom</string>
-    <string name="logs_filter_all">All</string>
-    <string name="logs_filter_agent">Agent</string>
-    <string name="logs_filter_errors">Errors</string>
-    <string name="logs_filter_gateway">Gateway</string>
-    <string name="logs_filter_warning">Warning</string>
-    <string name="logs_filter_error">Error</string>
-    <string name="logs_filter_info">Info</string>
-    <string name="logs_filter_debug">Debug</string>
-    <string name="logs_filter_tools">Tools</string>
-    <string name="logs_filter_cli">CLI</string>
-    <string name="logs_filter_cron">Cron</string>
 
     <!-- System Screen -->
 
@@ -1683,8 +1665,6 @@
     <string name="context_window">Context window</string>
     <string name="context_window_usage_unavailable">Context window usage unavailable</string>
     <string name="gif_play">Play GIF</string>
-    <string name="logs_clipboard_label">Hermes Logs</string>
-    <string name="logs_search_placeholder">Search logs...</string>
     <string name="mcp_no_match">No servers match &quot;%1$s&quot;</string>
     <string name="mcp_search_placeholder">Search MCP servers...</string>
     <string name="memory_learned_skills">Learned Skills</string>

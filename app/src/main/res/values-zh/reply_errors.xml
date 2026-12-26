@@ -6,7 +6,7 @@
     <string name="chat_reply_failed_details_collapsed">已折叠</string>
     <string name="chat_reply_failed_details_expanded">已展开</string>
     <string name="chat_reply_failed_copy">复制错误详情</string>
-    <string name="chat_reply_failed_logs">打开日志</string>
+    <string name="chat_reply_failed_logs_hint">可在桌面版或网页版应用中查看服务器日志。</string>
     <string name="chat_reply_failed_share">分享诊断信息</string>
     <string name="chat_reply_failed_share_note">分享前请检查详情。诊断信息仅包含此错误和应用版本，不包含您的对话或附件。</string>
     <string name="chat_reply_failed_dismiss">忽略错误</string>

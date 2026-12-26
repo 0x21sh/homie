@@ -6,7 +6,7 @@
     <string name="chat_reply_failed_details_collapsed">Eingeklappt</string>
     <string name="chat_reply_failed_details_expanded">Ausgeklappt</string>
     <string name="chat_reply_failed_copy">Fehlerdetails kopieren</string>
-    <string name="chat_reply_failed_logs">Logs öffnen</string>
+    <string name="chat_reply_failed_logs_hint">Die Server-Logs kannst du in der Desktop- oder Web-App ansehen.</string>
     <string name="chat_reply_failed_share">Diagnose teilen</string>
     <string name="chat_reply_failed_share_note">Prüfe die Details vor dem Teilen. Die Diagnose enthält diesen Fehler und die App-Version, nicht deine Unterhaltung oder Anhänge.</string>
     <string name="chat_reply_failed_dismiss">Fehler ausblenden</string>

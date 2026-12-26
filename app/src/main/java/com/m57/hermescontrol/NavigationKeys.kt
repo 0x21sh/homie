@@ -103,8 +103,6 @@ internal data class BotSettingsKey(
 
 @Serializable data object PairingScreen : NavKey
 
-@Serializable data object LogsScreen : NavKey
-
 @Serializable data object KeysScreen : NavKey
 
 @Serializable data object KanbanScreen : NavKey

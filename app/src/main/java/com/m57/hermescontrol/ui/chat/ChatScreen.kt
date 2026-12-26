@@ -86,7 +86,6 @@ import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.ExternalActivityLifecycleGuard
 import com.m57.hermescontrol.HistoryScreen
-import com.m57.hermescontrol.LogsScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.PendingChatNavigation
 import com.m57.hermescontrol.R
@@ -1307,12 +1306,6 @@ fun ChatScreen(
                                         ReplyErrorCard(
                                             failure = failure,
                                             onDismiss = { viewModel.dismissReplyFailure(failure.id) },
-                                            onOpenLogs =
-                                                {
-                                                    NavigationController.navigateTo(
-                                                        LogsScreen,
-                                                    )
-                                                },
                                             onCopy = { details ->
                                                 clipboard.setText(AnnotatedString(details))
                                                 scrollScope.launch { snackbarHostState.showSnackbar(copiedMessage) }

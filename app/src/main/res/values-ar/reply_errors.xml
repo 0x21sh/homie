@@ -6,7 +6,7 @@
     <string name="chat_reply_failed_details_collapsed">مطوي</string>
     <string name="chat_reply_failed_details_expanded">موسّع</string>
     <string name="chat_reply_failed_copy">نسخ تفاصيل الخطأ</string>
-    <string name="chat_reply_failed_logs">فتح السجلات</string>
+    <string name="chat_reply_failed_logs_hint">يمكنك عرض سجلات الخادم في تطبيق سطح المكتب أو الويب.</string>
     <string name="chat_reply_failed_share">مشاركة بيانات التشخيص</string>
     <string name="chat_reply_failed_share_note">راجع التفاصيل قبل المشاركة. تتضمن بيانات التشخيص هذا الخطأ وإصدار التطبيق، ولا تشمل محادثتك أو مرفقاتك.</string>
     <string name="chat_reply_failed_dismiss">تجاهل الخطأ</string>

@@ -6,7 +6,7 @@
     <string name="chat_reply_failed_details_collapsed">Contraído</string>
     <string name="chat_reply_failed_details_expanded">Expandido</string>
     <string name="chat_reply_failed_copy">Copiar detalles del error</string>
-    <string name="chat_reply_failed_logs">Abrir registros</string>
+    <string name="chat_reply_failed_logs_hint">Puedes ver los registros del servidor en la app de escritorio o web.</string>
     <string name="chat_reply_failed_share">Compartir diagnósticos</string>
     <string name="chat_reply_failed_share_note">Revisa los detalles antes de compartir. Los diagnósticos incluyen este error y la versión de la aplicación, no tu conversación ni tus adjuntos.</string>
     <string name="chat_reply_failed_dismiss">Descartar error</string>

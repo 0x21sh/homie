@@ -6,7 +6,7 @@
     <string name="chat_reply_failed_details_collapsed">Suskleista</string>
     <string name="chat_reply_failed_details_expanded">Išskleista</string>
     <string name="chat_reply_failed_copy">Kopijuoti klaidos informaciją</string>
-    <string name="chat_reply_failed_logs">Atverti žurnalus</string>
+    <string name="chat_reply_failed_logs_hint">Serverio žurnalus galite peržiūrėti darbalaukio arba žiniatinklio programoje.</string>
     <string name="chat_reply_failed_share">Bendrinti diagnostikos duomenis</string>
     <string name="chat_reply_failed_share_note">Prieš bendrindami peržiūrėkite išsamią informaciją. Diagnostikos duomenyse pateikiama ši klaida ir programėlės versija, bet ne pokalbis ar priedai.</string>
     <string name="chat_reply_failed_dismiss">Paslėpti klaidą</string>

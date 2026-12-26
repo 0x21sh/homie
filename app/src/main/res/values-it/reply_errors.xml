@@ -6,7 +6,7 @@
     <string name="chat_reply_failed_details_collapsed">Compresso</string>
     <string name="chat_reply_failed_details_expanded">Espanso</string>
     <string name="chat_reply_failed_copy">Copia dettagli errore</string>
-    <string name="chat_reply_failed_logs">Apri log</string>
+    <string name="chat_reply_failed_logs_hint">Puoi consultare i log del server nell’app desktop o web.</string>
     <string name="chat_reply_failed_share">Condividi diagnostica</string>
     <string name="chat_reply_failed_share_note">Controlla i dettagli prima di condividere. I dati diagnostici includono questo errore e la versione dell\'app, non la conversazione o gli allegati.</string>
     <string name="chat_reply_failed_dismiss">Ignora errore</string>

@@ -44,7 +44,6 @@ import com.m57.hermescontrol.data.model.LatestDescendantResponse
 import com.m57.hermescontrol.data.model.LearningGraphResponse
 import com.m57.hermescontrol.data.model.LockSkillRequest
 import com.m57.hermescontrol.data.model.LockSkillResponse
-import com.m57.hermescontrol.data.model.LogResponse
 import com.m57.hermescontrol.data.model.ManagedFileActionResponse
 import com.m57.hermescontrol.data.model.ManagedFileDelete
 import com.m57.hermescontrol.data.model.ManagedFileUpload
@@ -690,14 +689,6 @@ interface HermesApiService : KanbanApiService {
     suspend fun setModelAssignment(
         @Body body: ModelAssignmentRequest,
     ): Response<ModelAssignmentResponse>
-
-    @GET("api/logs")
-    suspend fun getLogs(
-        @Query("file") file: String = "agent",
-        @Query("lines") lines: Int = 100,
-        @Query("level") level: String = "ALL",
-        @Query("component") component: String = "all",
-    ): Response<LogResponse>
 
     @GET("api/dashboard/plugins/hub")
     suspend fun getPlugins(): Response<PluginsHubResponse>

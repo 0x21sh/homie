@@ -106,7 +106,6 @@
     <string name="screen_pairing">ペアリング</string>
     <string name="screen_keys">キー</string>
     <string name="screen_channels">チャネル</string>
-    <string name="screen_logs">ログ</string>
     <string name="screen_kanban">カンバン</string>
     <string name="screen_history">履歴</string>
     <string name="screen_projects">プロジェクト</string>
@@ -561,23 +560,6 @@
     <string name="content_desc_update_skills_hub">ハブからスキルを更新する</string>
     <string name="content_desc_save_changes">変更を保存</string>
     <!-- Logs Screen -->
-    <string name="logs_empty_title">ログなし</string>
-    <string name="logs_empty_desc">Hermesのログがここに表示されます。</string>
-    <string name="logs_action_pause">一時停止</string>
-    <string name="logs_action_resume">再開</string>
-    <string name="logs_action_export">共有</string>
-    <string name="logs_content_desc_jump_bottom">下にスクロール</string>
-    <string name="logs_filter_all">すべて</string>
-    <string name="logs_filter_agent">エージェント</string>
-    <string name="logs_filter_errors">エラー</string>
-    <string name="logs_filter_gateway">ゲートウェイ</string>
-    <string name="logs_filter_warning">警告</string>
-    <string name="logs_filter_error">エラー</string>
-    <string name="logs_filter_info">情報</string>
-    <string name="logs_filter_debug">デバッグ</string>
-    <string name="logs_filter_tools">ツール</string>
-    <string name="logs_filter_cli">CLI</string>
-    <string name="logs_filter_cron">Cron</string>
     <!-- System Screen -->
     <!-- Host section -->
     <string name="system_update_confirm_title">Hermesを更新しますか?</string>
@@ -1256,8 +1238,6 @@
     <string name="context_window">コンテキストウィンドウ</string>
     <string name="context_window_usage_unavailable">コンテキストウィンドウの使用は利用できません</string>
     <string name="gif_play">GIFを再生する</string>
-    <string name="logs_clipboard_label">エルメスログ</string>
-    <string name="logs_search_placeholder">ログを検索...</string>
     <string name="mcp_no_match">サーバーが「%1$s」にマッチしない</string>
     <string name="mcp_search_placeholder">MCP サーバーを探す</string>
     <string name="memory_learned_skills">学習したスキル</string>

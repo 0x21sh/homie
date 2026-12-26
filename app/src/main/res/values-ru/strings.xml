@@ -127,7 +127,6 @@
     <string name="screen_pairing">Сопряжение</string>
     <string name="screen_keys">Ключи</string>
     <string name="screen_channels">Каналы</string>
-    <string name="screen_logs">Логи</string>
     <string name="screen_kanban">Канбан</string>
     <string name="screen_history">История</string>
     <string name="screen_projects">Проекты</string>
@@ -624,23 +623,6 @@
     <string name="content_desc_save_changes">Сохранить изменения</string>
 
     <!-- Logs Screen -->
-    <string name="logs_empty_title">Логов нет</string>
-    <string name="logs_empty_desc">Здесь появится вывод Hermes.</string>
-    <string name="logs_action_pause">Пауза</string>
-    <string name="logs_action_resume">Продолжить</string>
-    <string name="logs_action_export">Поделиться</string>
-    <string name="logs_content_desc_jump_bottom">Прокрутить вниз</string>
-    <string name="logs_filter_all">Все</string>
-    <string name="logs_filter_agent">Агент</string>
-    <string name="logs_filter_errors">Ошибки</string>
-    <string name="logs_filter_gateway">Шлюз</string>
-    <string name="logs_filter_warning">Предупреждение</string>
-    <string name="logs_filter_error">Ошибка</string>
-    <string name="logs_filter_info">Инфо</string>
-    <string name="logs_filter_debug">Отладка</string>
-    <string name="logs_filter_tools">Инструменты</string>
-    <string name="logs_filter_cli">CLI</string>
-    <string name="logs_filter_cron">Cron</string>
 
     <!-- System Screen -->
 
@@ -1395,8 +1377,6 @@
     <string name="context_window">Окно контекста</string>
     <string name="context_window_usage_unavailable">Использование окна контекста недоступно</string>
     <string name="gif_play">Воспроизвести GIF</string>
-    <string name="logs_clipboard_label">Логи Hermes</string>
-    <string name="logs_search_placeholder">Поиск в логах...</string>
     <string name="mcp_no_match">Нет серверов по запросу &quot;%1$s&quot;</string>
     <string name="mcp_search_placeholder">Поиск MCP-серверов...</string>
     <string name="memory_learned_skills">Изученные навыки</string>

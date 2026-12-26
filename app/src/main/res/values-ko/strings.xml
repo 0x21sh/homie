@@ -96,7 +96,6 @@
     <string name="screen_pairing">페어링</string>
     <string name="screen_keys">키</string>
     <string name="screen_channels">채널</string>
-    <string name="screen_logs">로그</string>
     <string name="screen_kanban">칸반</string>
     <string name="screen_history">히스토리</string>
     <string name="screen_providers">제공자</string>
@@ -441,23 +440,6 @@
     <string name="content_desc_save_changes">변경사항 저장</string>
 
     <!-- Logs Screen -->
-    <string name="logs_empty_title">로그 없음</string>
-    <string name="logs_empty_desc">Hermes의 로그 출력이 여기에 표시됩니다.</string>
-    <string name="logs_action_pause">일시정지</string>
-    <string name="logs_action_resume">재개</string>
-    <string name="logs_action_export">공유</string>
-    <string name="logs_content_desc_jump_bottom">맨 아래로</string>
-    <string name="logs_filter_all">전체</string>
-    <string name="logs_filter_agent">에이전트</string>
-    <string name="logs_filter_errors">오류</string>
-    <string name="logs_filter_gateway">게이트웨이</string>
-    <string name="logs_filter_warning">경고</string>
-    <string name="logs_filter_error">에러</string>
-    <string name="logs_filter_info">정보</string>
-    <string name="logs_filter_debug">디버그</string>
-    <string name="logs_filter_tools">도구</string>
-    <string name="logs_filter_cli">CLI</string>
-    <string name="logs_filter_cron">크론</string>
 
     <!-- System Screen -->
 
@@ -1395,8 +1377,6 @@
     <string name="context_window">컨텍스트 창</string>
     <string name="context_window_usage_unavailable">컨텍스트 창 사용량 확인 불가</string>
     <string name="gif_play">GIF 재생</string>
-    <string name="logs_clipboard_label">헤르메스 로그</string>
-    <string name="logs_search_placeholder">로그 검색...</string>
     <string name="mcp_no_match">“%1$s”와(과) 일치하는 서버 없음</string>
     <string name="mcp_search_placeholder">MCP 서버 검색...</string>
     <string name="memory_learned_skills">학습된 스킬</string>
