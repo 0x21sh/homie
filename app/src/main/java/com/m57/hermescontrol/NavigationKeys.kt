@@ -86,8 +86,6 @@ internal data class BotSettingsKey(
 // into the System / Models / Channels / Analytics hubs (upstream v5.3.x).
 @Serializable data object ConfigScreen : NavKey
 
-@Serializable data object PairingScreen : NavKey
-
 @Serializable data object KeysScreen : NavKey
 
 @Serializable data object KanbanScreen : NavKey
