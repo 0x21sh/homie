@@ -1162,8 +1162,6 @@
     <string name="cron_delete_title">Удалить задачу?</string>
     <string name="cron_delete_message">Удалить «%1$s»? Это действие нельзя отменить.</string>
 
-    <!-- Achievements Screen -->
-
     <!-- Keys Screen -->
     <string name="keys_empty_title">Переменных окружения нет</string>
     <string name="keys_empty_desc">Здесь появятся переменные окружения из Hermes.</string>

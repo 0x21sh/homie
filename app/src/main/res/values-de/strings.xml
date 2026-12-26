@@ -1164,8 +1164,6 @@
     <string name="cron_delete_title">Job löschen?</string>
     <string name="cron_delete_message">\"%1$s\" löschen? Das kann nicht rückgängig gemacht werden.</string>
 
-    <!-- Achievements Screen -->
-
     <!-- Keys Screen -->
     <string name="keys_empty_title">Keine Umgebungsschlüssel gemeldet</string>
     <string name="keys_empty_desc">Umgebungsschlüssel von Hermes erscheinen hier.</string>

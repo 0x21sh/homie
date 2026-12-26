@@ -195,7 +195,7 @@ Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFo
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Erweiterte Funktionen (`view_mode_advanced_title`) | Gruppe „Ansicht“, Schalter | Schaltet die ganze App zwischen einfacher und erweiterter Ansicht um. Laut App-Text zeigt die einfache Ansicht „nur Chatten mit deinen Bots und Darstellung“, die erweiterte zusätzlich Werkzeugschritte, Token-Statistik, Server, Schlüssel und Logs. | Gilt für alle Bildschirme. Deine Einstellungen bleiben dabei gespeichert. |
+| Erweiterte Funktionen (`view_mode_advanced_title`) | Gruppe „Ansicht“, Schalter | Schaltet die ganze App zwischen einfacher und erweiterter Ansicht um. Laut App-Text zeigt die einfache Ansicht „nur Chatten mit deinen Bots und Darstellung“, die erweiterte zusätzlich Werkzeugschritte, Token-Statistik, Server und Schlüssel. | Gilt für alle Bildschirme. Deine Einstellungen bleiben dabei gespeichert. |
 | Design (`settings_item_theme`) | Gruppe „Design“ | Wahl zwischen System, Hell und Dunkel. | – |
 | Schriftart (`settings_item_font_family`) | Gruppe „Schrift“ | Schrift der App: Monospace, Sans Serif, Manrope oder Nunito. | – |
 | Gesendete Nachrichtenblasen (`settings_chat_bubble_style`) | Gruppe „Schrift“ | Stil der Blasen deiner eigenen Nachrichten: Voll, Weich oder Neutral. | – |

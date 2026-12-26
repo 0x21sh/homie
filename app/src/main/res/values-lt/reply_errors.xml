@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="chat_reply_failed_title">„Hermes“ nepavyko užbaigti šio atsakymo</string>
-    <string name="chat_reply_failed_description">„Hermes“ atsakant įvyko klaida. Atverkite išsamią informaciją arba žurnalus, kad sužinotumėte, kas nutiko.</string>
+    <string name="chat_reply_failed_description">„Hermes“ atsakant įvyko klaida. Atverkite išsamią informaciją, kad sužinotumėte, kas nutiko.</string>
     <string name="chat_reply_failed_details">Išsami informacija</string>
     <string name="chat_reply_failed_details_collapsed">Suskleista</string>
     <string name="chat_reply_failed_details_expanded">Išskleista</string>

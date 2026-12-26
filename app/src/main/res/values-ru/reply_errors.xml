@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="chat_reply_failed_title">Hermes не смог завершить этот ответ</string>
-    <string name="chat_reply_failed_description">Во время ответа Hermes что-то пошло не так. Откройте подробности или журналы, чтобы понять причину.</string>
+    <string name="chat_reply_failed_description">Во время ответа Hermes что-то пошло не так. Откройте подробности, чтобы понять причину.</string>
     <string name="chat_reply_failed_details">Подробности</string>
     <string name="chat_reply_failed_details_collapsed">Свернуто</string>
     <string name="chat_reply_failed_details_expanded">Развернуто</string>

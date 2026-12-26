@@ -1056,8 +1056,6 @@
     <string name="cron_delete_title">¿Eliminar trabajo?</string>
     <string name="cron_delete_message">¿Eliminar \"%1$s\"? Esto no se puede deshacer.</string>
 
-    <!-- Achievements Screen -->
-
     <!-- Keys Screen -->
     <string name="keys_empty_title">No se informaron claves de entorno.</string>
     <string name="keys_empty_desc">Las claves de entorno de Hermes aparecerán aquí.</string>

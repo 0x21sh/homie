@@ -794,8 +794,6 @@
     <string name="cron_delete_title">크론 작업을 삭제할까요?</string>
     <string name="cron_delete_message">\"%1$s\" 작업을 삭제하시겠습니까? 되돌릴 수 없습니다.</string>
 
-    <!-- Achievements Screen -->
-
     <!-- Keys Screen -->
     <string name="keys_empty_title">환경 변수 키가 없습니다</string>
     <string name="keys_empty_desc">Hermes의 환경 변수 키가 여기에 표시됩니다.</string>

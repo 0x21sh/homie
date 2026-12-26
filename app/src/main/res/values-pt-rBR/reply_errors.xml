@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="chat_reply_failed_title">Hermes não conseguiu terminar esta resposta</string>
-    <string name="chat_reply_failed_description">Algo deu errado enquanto Hermes respondia. Abra os detalhes ou registros para entender o que aconteceu.</string>
+    <string name="chat_reply_failed_description">Algo deu errado enquanto Hermes respondia. Abra os detalhes para entender o que aconteceu.</string>
     <string name="chat_reply_failed_details">Detalhes</string>
     <string name="chat_reply_failed_details_collapsed">recolhido</string>
     <string name="chat_reply_failed_details_expanded">Expandido</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="chat_reply_failed_title">Hermes가 이 답변을 완료하지 못했습니다</string>
-    <string name="chat_reply_failed_description">Hermes가 응답하는 동안 문제가 발생했습니다. 세부정보나 로그를 열어 발생한 상황을 확인하세요.</string>
+    <string name="chat_reply_failed_description">Hermes가 응답하는 동안 문제가 발생했습니다. 세부정보를 열어 발생한 상황을 확인하세요.</string>
     <string name="chat_reply_failed_details">세부정보</string>
     <string name="chat_reply_failed_details_collapsed">접힘</string>
     <string name="chat_reply_failed_details_expanded">펼침</string>

@@ -1036,7 +1036,6 @@
     <string name="cron_discard_message">保存されていない変更があります。破棄しますか？</string>
     <string name="cron_delete_title">ジョブを削除しますか？</string>
     <string name="cron_delete_message">「%1$s」を削除しますか？ この操作は元に戻せません。</string>
-    <!-- Achievements Screen -->
     <!-- Keys Screen -->
     <string name="keys_empty_title">環境変数がありません</string>
     <string name="keys_empty_desc">Hermesの環境変数がここに表示されます。</string>

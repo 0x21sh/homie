@@ -1340,8 +1340,6 @@
     <string name="inbox_agents_unsupported_desc">This gateway does not expose the global background process list.</string>
     <string name="inbox_agents_load_failed">Failed to load agents</string>
 
-    <!-- Achievements Screen -->
-
     <!-- Keys Screen -->
     <string name="keys_empty_title">No environment keys reported</string>
     <string name="keys_empty_desc">Environment keys from Hermes will appear here.</string>
