@@ -6,6 +6,7 @@ import com.m57.hermescontrol.ui.chat.MessageRole
 import com.m57.hermescontrol.ui.chat.SearchMatch
 import com.m57.hermescontrol.ui.chat.SearchTarget
 import com.m57.hermescontrol.ui.chat.ToolStatus
+import com.m57.hermescontrol.ui.chat.repeatedBotDeliveries
 
 /**
  * Turn model for the full-bleed chat renderer (issue #866).
@@ -143,8 +144,13 @@ fun groupIntoTurns(
         }
     }
 
+    val repeatedDeliveries = messages.repeatedBotDeliveries()
     messages.forEach { message ->
         when {
+            message.id in repeatedDeliveries -> {
+                // The gateway's second delivery of a bot message that is already shown.
+            }
+
             // Timeline markers (display_kind) ride as role=user rows but are
             // NOT user turns — group them as system-style timeline entries so
             // they render as centered chips, not fake user bubbles (issue #904).
@@ -343,6 +349,12 @@ internal fun fullBleedItemKeys(
             }
         }
     }
+
+/** The row that stands in for a repeated bot message once its original is loaded; null for any other row. */
+internal fun repeatedBotItemKey(
+    messages: List<ChatMessage>,
+    itemKey: Any,
+): String? = messages.repeatedBotDeliveries()[itemKey.toString().removePrefix("user-")]?.let { "user-$it" }
 
 /** Match groups by member identity so a prepended history page can extend an open group. */
 internal fun expandedToolGroups(

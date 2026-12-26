@@ -302,7 +302,15 @@ fun FullBleedChatList(
                     val anchorMember =
                         previousGroupMembers.value[anchor.key] ?: anchor.key.toString().removePrefix("tool-")
                     val group = toolGroupForMessage(turns, anchorMember)
-                    val anchorKey = if (anchor.key in keys) anchor.key else group?.key
+                    val anchorKey =
+                        when {
+                            anchor.key in keys -> anchor.key
+
+                            group != null -> group.key
+
+                            // The older page brought the original of a repeated bot message.
+                            else -> repeatedBotItemKey(renderedMessages, anchor.key)
+                        }
                     val newIndex = keys.indexOf(anchorKey)
                     if (newIndex >= 0 && (newIndex != anchor.index || anchorKey != anchor.key)) {
                         listState.requestScrollToItem(newIndex, listState.firstVisibleItemScrollOffset)

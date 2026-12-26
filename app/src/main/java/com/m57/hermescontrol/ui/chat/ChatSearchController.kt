@@ -87,7 +87,9 @@ class ChatSearchController {
                 from = hit + query.length
             }
         }
+        val repeatedDeliveries = messages.repeatedBotDeliveries()
         for ((idx, message) in messages.withIndex()) {
+            if (message.id in repeatedDeliveries) continue
             when (message.role) {
                 MessageRole.USER -> {
                     if (!message.isTimelineMarker() && !message.isSyntheticSystemRow()) {

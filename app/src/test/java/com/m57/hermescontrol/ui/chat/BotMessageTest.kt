@@ -8,6 +8,7 @@ import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.ui.chat.fullbleed.AgentEntry
 import com.m57.hermescontrol.ui.chat.fullbleed.ChatTurn
 import com.m57.hermescontrol.ui.chat.fullbleed.groupIntoTurns
+import com.m57.hermescontrol.ui.chat.fullbleed.repeatedBotItemKey
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import org.junit.Assert.assertEquals
@@ -183,6 +184,92 @@ class BotMessageTest {
         assertEquals("hermes", (profiles + ProfileInfo(name = "hermes")).profileForBotHandle("hermes")?.name)
     }
 
+    @Test
+    fun repeatedDeliveryShowsOnceAtItsOriginalPlace() {
+        val messages = map(retriedRows())
+
+        assertEquals(listOf(rest(1)), bubbleIds(messages))
+        // The rows stay in the transcript, only the list and the search leave the repeat out.
+        assertEquals(4, messages.size)
+        val search = ChatSearchController().findMatches(messages, "Two drafts")
+        assertEquals(listOf(0), search.matches.map { it.messageIndex })
+        assertEquals(1, search.totalMatches)
+    }
+
+    @Test
+    fun repeatIsPairedByDeliveryIdNotByText() {
+        val sameText = listOf(internalRow(1, signed, "bot:d1", "user"), internalRow(2, signed, "bot:d2", "user"))
+        assertEquals(listOf(rest(1), rest(2)), bubbleIds(map(sameText)))
+
+        val otherDelivery =
+            listOf(internalRow(1, signed, "bot:d1", "user"), internalRow(2, signed, "bot:d2:retry", "user"))
+        assertEquals(listOf(rest(1), rest(2)), bubbleIds(map(otherDelivery)))
+
+        // An original that is only a marker shows no text, so it must not hide the repeat.
+        val markerOriginal =
+            listOf(internalRow(1, signed, "bot:d1", "notice"), internalRow(2, signed, "bot:d1:retry", "user"))
+        assertEquals(listOf(rest(2)), bubbleIds(map(markerOriginal)))
+    }
+
+    @Test
+    fun repeatStaysABubbleUntilPagingLoadsTheOriginal() {
+        val newest = map(retriedRows().drop(2))
+        assertEquals(listOf(rest(3)), bubbleIds(newest))
+        assertEquals(1, ChatSearchController().findMatches(newest, "Two drafts").totalMatches)
+
+        val older = mapServerMessages("s", retriedRows().take(2), 0, true, newest, isPagingOlder = true)
+        val paged = older + newest
+
+        assertEquals(listOf(rest(1)), bubbleIds(paged))
+        // The scroll position moves from the repeat to the original.
+        assertEquals("user-${rest(1)}", repeatedBotItemKey(paged, "user-${rest(3)}"))
+        assertNull(repeatedBotItemKey(newest, "user-${rest(3)}"))
+    }
+
+    @Test
+    fun repeatShowsOnceAfterLiveSync() {
+        val beforeRetry = map(retriedRows().take(2))
+        val live = beforeRetry + ChatMessage(id = "live", role = MessageRole.ASSISTANT, content = "My rating")
+
+        val merged = sync(live, retriedRows())
+        assertEquals(listOf(rest(1)), bubbleIds(merged))
+        assertEquals(listOf(rest(1)), bubbleIds(sync(merged, retriedRows())))
+    }
+
+    @Test
+    fun repeatShowsOnceAfterReopeningFromCache() {
+        val reopened = map(retriedRows()).map { it.toEntity("s").toUiModel() }
+
+        assertEquals(listOf(rest(1)), bubbleIds(reopened))
+        assertEquals(listOf("bot:d1", "bot:d1:retry"), reopened.mapNotNull { it.submissionId })
+        assertEquals(
+            listOf(rest(1)),
+            bubbleIds(sync(reopened.map { it.copy(isHistoricalCache = true) }, retriedRows())),
+        )
+        assertEquals(listOf(rest(3)), bubbleIds(reopened.drop(2)))
+    }
+
+    private fun rest(row: Int) = RestMessageId.of("s", row)
+
+    private fun bubbleIds(messages: List<ChatMessage>) =
+        groupIntoTurns(messages)
+            .filterIsInstance<ChatTurn.User>()
+            .filter { it.message.botMessage != null }
+            .map { it.message.id }
+
+    private fun retriedRows() =
+        listOf(
+            internalRow(1, signed, "bot:d1", "user"),
+            SessionMessage(
+                id = 2,
+                role = "assistant",
+                content = JsonPrimitive("Turn failed"),
+                display_kind = "failed_turn",
+            ),
+            internalRow(3, signed, "bot:d1:retry", "user"),
+            SessionMessage(id = 4, role = "assistant", content = JsonPrimitive("My rating")),
+        )
+
     private fun prose(turn: ChatTurn): String =
         ((turn as ChatTurn.Agent).entries.single() as AgentEntry.Prose).message.content
 
@@ -195,12 +282,14 @@ class BotMessageTest {
     private fun history() = map(rows())
 
     /** The transcript sync after a turn or on reopening. */
-    private fun sync(current: List<ChatMessage>) =
-        mergeTranscriptWithLive(
-            restMessages = mapServerMessages("s", rows(), 0, true, current),
-            currentMessages = current,
-            preserveLiveIds = true,
-        )
+    private fun sync(
+        current: List<ChatMessage>,
+        rows: List<SessionMessage> = rows(),
+    ) = mergeTranscriptWithLive(
+        restMessages = mapServerMessages("s", rows, 0, true, current),
+        currentMessages = current,
+        preserveLiveIds = true,
+    )
 
     private fun map(rows: List<SessionMessage>) = mapServerMessages("s", rows, 0, true, emptyList())
 

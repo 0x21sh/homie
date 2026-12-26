@@ -15,6 +15,7 @@ internal data class BotMessage(
 )
 
 private const val BOT_SUBMISSION_PREFIX = "bot:"
+private const val BOT_RETRY_SUFFIX = ":retry"
 private const val NOTICE_PRESENTATION = "notice"
 private const val NO_REPLY_MARKER = "[no reply needed]"
 private const val DEFAULT_BOT_HANDLE = "hermes"
@@ -64,6 +65,37 @@ internal fun SessionMessage.isBotMessage(): Boolean {
 /** The parsed message of a row tagged [DisplayKind.BOT_MESSAGE]; [ChatMessage.content] keeps the raw text. */
 internal val ChatMessage.botMessage: BotMessage?
     get() = if (displayKind == DisplayKind.BOT_MESSAGE) parseBotMessage(content) else null
+
+/**
+ * After a transient failure the gateway delivers a bot message once more and stores it as a second row, `bot:<id>`
+ * and `bot:<id>:retry`. Maps the message id of each such repeat to the id of the original in this list. The rows are
+ * paired by delivery id only, never by text; a repeat whose original is not loaded is not in the map.
+ */
+internal fun List<ChatMessage>.repeatedBotDeliveries(): Map<String, String> {
+    val deliveries = filter { it.displayKind == DisplayKind.BOT_MESSAGE && it.submissionId != null }
+    if (deliveries.none { it.submissionId.orEmpty().endsWith(BOT_RETRY_SUFFIX) }) return emptyMap()
+    val bySubmission = deliveries.associateBy { it.submissionId }
+    return deliveries
+        .mapNotNull { message ->
+            val submissionId = message.submissionId.orEmpty()
+            if (!submissionId.endsWith(BOT_RETRY_SUFFIX)) return@mapNotNull null
+            bySubmission[submissionId.removeSuffix(BOT_RETRY_SUFFIX)]?.let { message.id to it.id }
+        }.toMap()
+}
+
+/**
+ * The message cache has no column for [ChatMessage.submissionId]. A bot message keeps its delivery id behind the
+ * kind, so a repeat is still recognised after reopening the chat from the cache.
+ */
+internal fun ChatMessage.cachedDisplayKind(): String? =
+    if (displayKind == DisplayKind.BOT_MESSAGE && submissionId != null) "$displayKind:$submissionId" else displayKind
+
+/** Reverses [cachedDisplayKind]. */
+internal fun ChatMessage.withCachedBotDelivery(): ChatMessage {
+    val submissionId = displayKind?.substringAfter(DisplayKind.BOT_MESSAGE + ":", "").orEmpty()
+    if (submissionId.isEmpty()) return this
+    return copy(displayKind = DisplayKind.BOT_MESSAGE, submissionId = submissionId)
+}
 
 /** The local profile behind a sender handle. A bot on another machine (`handle@machine`) has none here. */
 internal fun List<ProfileInfo>.profileForBotHandle(handle: String): ProfileInfo? =
