@@ -23,7 +23,6 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.HostedRoom
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -34,8 +33,7 @@ import com.m57.hermescontrol.ui.common.ToastEffect
 @Composable
 internal fun GroupListDestination(key: GroupListKey) {
     val scope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-    val lock by ProfileLock.state.collectAsStateWithLifecycle()
-    val owner = scope?.takeIf { it.inMemoryKey() == key.scopeKey && !lock.locked }
+    val owner = scope?.takeIf { it.inMemoryKey() == key.scopeKey }
     val onBack: () -> Unit = { NavigationController.goBack() }
     if (owner == null) {
         HermesScaffold(
@@ -74,7 +72,7 @@ internal fun GroupListScreen(
             availableBots = data.profiles,
             onDismiss = { creating = false },
             onCreateGroup = { name, members ->
-                if (AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
+                if (AuthManager.currentDataScope() == scope) {
                     viewModel.createGroupChat(name, members) { creating = false }
                 }
             },
@@ -88,7 +86,7 @@ internal fun GroupListScreen(
             groupName = group.name,
             onDismiss = { disbanding = null },
             onConfirm = {
-                if (AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
+                if (AuthManager.currentDataScope() == scope) {
                     viewModel.disbandGroupChat(group.name) { disbanding = null }
                 }
             },
@@ -100,7 +98,7 @@ internal fun GroupListScreen(
             groupName = room.name,
             onDismiss = { disbandingRoom = null },
             onConfirm = {
-                if (AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
+                if (AuthManager.currentDataScope() == scope) {
                     viewModel.disbandHostedRoom(room.roomId) { disbandingRoom = null }
                 }
             },

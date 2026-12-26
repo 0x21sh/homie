@@ -1830,27 +1830,6 @@
     <string name="notif_approval_open_app">여기서 응답할 수 없습니다. Hermes를 열어 응답하세요.</string>
     <string name="notif_approval_sent_deny">Hermes에 거부를 보냈습니다</string>
     <string name="notif_approval_sent_once">Hermes에 한 번 승인을 보냈습니다</string>
-    <string name="profile_lock_action_lock">잠금</string>
-    <string name="profile_lock_action_turn_off">잠금 끄기</string>
-    <string name="profile_lock_card_body">프로필, 서버 연결, 자격 증명 및 에이전트 설정이 숨겨집니다. 변경하려면 잠금을 해제하세요.</string>
-    <string name="profile_lock_connection_blocked">프로필 잠금이 켜져 있습니다. 이 요청에는 자격 증명이 필요하므로 소유자가 먼저 잠금을 해제해야 합니다.</string>
-    <string name="profile_lock_cooling_down">잘못된 PIN을 너무 많이 입력했습니다. %1$d초 후 다시 시도하세요.</string>
-    <string name="profile_lock_disabled_toast">프로필 잠금이 꺼졌습니다</string>
-    <string name="profile_lock_enabled_toast">%1$s(으)로 잠김</string>
-    <string name="profile_lock_forgot_pin_note">PIN을 잊어버린 경우 잠금을 해제하는 유일한 방법은 앱 데이터를 삭제하는 것입니다. 이 잠금은 이 앱에만 적용되며 에이전트 도구를 제한하지 않습니다.</string>
-    <string name="profile_lock_landing_body">로그인 및 서버 연결이 잠겨 있습니다. 소유자가 잠금을 해제하여 다시 로그인할 수 있습니다.</string>
-    <string name="profile_lock_locked_to">%1$s(으)로 잠김</string>
-    <string name="profile_lock_menu_item">이 프로필로 잠금</string>
-    <string name="profile_lock_pin_confirm_label">PIN 확인</string>
-    <string name="profile_lock_pin_invalid">4~8자리 숫자를 사용하세요.</string>
-    <string name="profile_lock_pin_label">PIN (4–8자리)</string>
-    <string name="profile_lock_pin_mismatch">PIN이 일치하지 않습니다.</string>
-    <string name="profile_lock_save_failed">프로필 잠금을 저장할 수 없습니다. 다시 시도하세요.</string>
-    <string name="profile_lock_set_body">이 기기는 이 프로필로 고정됩니다. 사이드바에는 대화, 기록, 프로젝트, 설정만 유지됩니다. 프로필, 서버 연결, 자격 증명 및 에이전트 설정에는 PIN이 필요합니다.</string>
-    <string name="profile_lock_set_title">%1$s(으)로 잠금</string>
-    <string name="profile_lock_title">프로필 잠금</string>
-    <string name="profile_lock_unlock_title">프로필 잠금을 해제하려면 PIN을 입력하세요</string>
-    <string name="profile_lock_unreadable">잠금 설정을 읽을 수 없습니다. 앱이 잠긴 상태로 유지됩니다. 잠금을 제거하려면 앱 데이터를 삭제하세요.</string>
     <string name="projects_action_add">추가</string>
     <string name="projects_action_add_folder">폴더 추가</string>
     <string name="projects_action_archive">보관</string>
@@ -1923,9 +1902,6 @@
     <string name="trust_user_cas_restart_required">이 변경 사항을 적용하려면 앱 프로세스를 다시 시작하세요.</string>
     <string name="trust_user_cas_save_failed">신뢰 설정을 저장할 수 없습니다. 다시 시도하세요.</string>
     <string name="trust_user_cas_title">사용자가 설치한 CA 신뢰</string>
-    <plurals name="profile_lock_wrong_pin">
-        <item quantity="other">잘못된 PIN입니다. 남은 시도 횟수: %1$d회.</item>
-    </plurals>
     <plurals name="projects_folder_count">
         <item quantity="other">폴더 %d개</item>
     </plurals>
@@ -2142,7 +2118,6 @@
     <string name="settings_sec_general">일반 및 동작</string>
     <string name="settings_summary_profile_active">%1$s · %2$d개 저장됨</string>
     <string name="settings_summary_not_configured">구성되지 않음</string>
-    <string name="settings_summary_security_profile_locked">프로필 잠김</string>
     <string name="settings_summary_security_app_lock_on">앱 잠금 켜짐</string>
     <string name="settings_summary_security_default">앱 잠금, 인증서 및 신뢰</string>
     <string name="settings_summary_appearance_detail">%1$s · %2$s</string>

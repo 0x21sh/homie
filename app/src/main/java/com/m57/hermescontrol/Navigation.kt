@@ -37,8 +37,6 @@ import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.WsCronInboxSource
 import com.m57.hermescontrol.data.ws.cronInboxRefreshes
 import com.m57.hermescontrol.data.ws.isInboxMethodUnsupported
-import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.profilelock.ProfileLockEnforcer
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.shortcuts.LauncherShortcutNavigationEffect
 import com.m57.hermescontrol.ui.bots.ShareBotPickerEffect
@@ -73,10 +71,6 @@ private fun appEntryProvider(sessionId: String?) =
                     // MainActivity applies the stored locale when it attaches its base context.
                     activity?.recreate()
                 },
-                locked =
-                    ProfileLock.state
-                        .collectAsState()
-                        .value.locked,
                 onConnections = { NavigationController.navigateTo(ConnectionsScreen) },
                 onAuthLogin = {
                     NavigationController.navigateTo(AuthLoginScreen)
@@ -234,17 +228,12 @@ fun MainNavigation(sessionId: String? = null) {
     val hasToken = !token.isNullOrBlank()
     val startScreen: NavKey =
         remember(hasToken) {
-            when {
-                !hasToken -> LandingScreen
-                ProfileLock.isLocked -> ChatScreen
-                else -> BotHomeScreen
-            }
+            if (hasToken) BotHomeScreen else LandingScreen
         }
 
     val backStack = remember(startScreen) { NavBackStack(startScreen) }
     NavigationController.backStack = backStack
     LauncherShortcutNavigationEffect(hasToken)
-    ProfileLockEnforcer(hasToken)
     CronInboxBadgeEffect(hasToken)
 
     val pendingNewChat = NavigationController.pendingNewChatNavigation

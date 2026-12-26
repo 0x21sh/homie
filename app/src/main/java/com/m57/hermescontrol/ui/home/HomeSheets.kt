@@ -59,7 +59,6 @@ import com.m57.hermescontrol.ScreenRegistry
 import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.viewmode.advancedEntryStroke
@@ -78,7 +77,7 @@ private data class HomeAppTile(
 
 /**
  * Fork (homie): "Apps entdecken" behind the home grid button. Offers every destination the old
- * classic navigation offered (same profile-lock filter) plus the profile settings in one
+ * classic navigation offered plus the profile settings in one
  * continuous list: up to three entries share a row of three, more go two per row.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,14 +86,9 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val allTiles = rememberHomeAppTiles(onDismiss)
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-    val profileLocked =
-        ProfileLock.state
-            .collectAsStateWithLifecycle()
-            .value.locked
     // Same target as the profile name in the chat header: Bot Settings of the active profile.
-    // Always shown, hidden only while the profile lock is on.
     val profileTile =
-        dataScope?.takeUnless { profileLocked }?.let { scope ->
+        dataScope?.let { scope ->
             HomeAppTile(
                 id = "profile_settings",
                 label = R.string.home_apps_profile_settings,
@@ -220,11 +214,9 @@ private fun HomeAppEditCell(
     }
 }
 
-/** Fork (homie): every app of the registry the profile lock allows, in group order. */
+/** Fork (homie): every app of the registry, in group order. */
 @Composable
 private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
-    val lockState by ProfileLock.state.collectAsStateWithLifecycle()
-
     fun tile(
         key: NavKey,
         label: Int,
@@ -236,15 +228,11 @@ private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
     return buildList {
         com.m57.hermescontrol.AppGroup.entries.forEach { group ->
             ScreenRegistry.ALL_SCREENS
-                .filter {
-                    val entryGroup = if (lockState.locked) it.lockedAppGroup else it.appGroup
-                    entryGroup == group && ProfileLock.allows(it.key)
-                }.mapTo(this) { tile(it.key, it.labelRes, it.icon) }
+                .filter { it.appGroup == group }
+                .mapTo(this) { tile(it.key, it.labelRes, it.icon) }
         }
         // Settings has no group: it always comes last.
-        if (ProfileLock.allows(SettingsScreen)) {
-            add(tile(SettingsScreen, R.string.screen_settings, Icons.Outlined.Settings))
-        }
+        add(tile(SettingsScreen, R.string.screen_settings, Icons.Outlined.Settings))
     }
 }
 

@@ -71,7 +71,6 @@ data class ScreenDefinition(
     val icon: ImageVector,
     /** Group in „Apps entdecken“; null keeps the screen out of it. */
     val appGroup: AppGroup?,
-    val lockedAppGroup: AppGroup? = appGroup,
     val content: @Composable (sessionId: String?, onBack: () -> Unit) -> Unit,
 )
 
@@ -83,14 +82,12 @@ object ScreenRegistry {
                 R.string.screen_chat,
                 Icons.AutoMirrored.Filled.Chat,
                 null,
-                lockedAppGroup = AppGroup.CONVERSE,
             ) { sessionId, _ -> ChatScreenContent(sessionId = sessionId) },
             ScreenDefinition(
                 HistoryScreen,
                 R.string.screen_history,
                 Icons.Filled.History,
                 null,
-                lockedAppGroup = AppGroup.CONVERSE,
             ) { _, onBack -> HistoryScreenContent(onBack = onBack) },
             ScreenDefinition(
                 InboxScreen,
@@ -103,7 +100,6 @@ object ScreenRegistry {
                 R.string.screen_projects,
                 Icons.Filled.Workspaces,
                 null,
-                lockedAppGroup = AppGroup.CONVERSE,
             ) { _, onBack -> ProjectsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ProfilesScreen,

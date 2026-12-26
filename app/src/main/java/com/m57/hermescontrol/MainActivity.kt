@@ -518,10 +518,7 @@ class MainActivity : ComponentActivity() {
                 if (!scope.isNullOrBlank() && !board.isNullOrBlank() && !taskId.isNullOrBlank()) {
                     lifecycleScope.launch {
                         AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
-                        if (scope == replyNotificationScopeId() &&
-                            com.m57.hermescontrol.profilelock.ProfileLock
-                                .allows(KanbanScreen)
-                        ) {
+                        if (scope == replyNotificationScopeId()) {
                             NavigationController.openKanbanTaskFromNotification(board, taskId)
                         }
                     }

@@ -49,7 +49,6 @@ import com.m57.hermescontrol.data.session.GroupReadMarker
 import com.m57.hermescontrol.data.session.groupReadKey
 import com.m57.hermescontrol.data.session.hostedRoomGroupKey
 import com.m57.hermescontrol.data.session.profileGroupReadKey
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
@@ -150,7 +149,7 @@ internal fun HomeGroupsSection(
             onConfirm = {
                 val sameConnection =
                     AuthManager.currentDataScope()?.connectionOwner() == viewModel.uiState.value.connectionOwner
-                if (sameConnection && !ProfileLock.isLocked) {
+                if (sameConnection) {
                     if (group.roomId != null) {
                         viewModel.disbandHostedRoom(group.roomId) { deleting = null }
                     } else {
@@ -339,5 +338,5 @@ private fun HomeGroupContextMenu(
 }
 
 private fun openHomeGroup(group: HomeGroup) {
-    if (!ProfileLock.isLocked) group.chatKey()?.let(NavigationController::navigateTo)
+    group.chatKey()?.let(NavigationController::navigateTo)
 }

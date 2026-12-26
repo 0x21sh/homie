@@ -17,6 +17,8 @@ internal object RemovedFeatureCleanup {
             "widget_ranges",
             "session_activity_widgets",
             "new_chat_widgets",
+            // Profile lock (target profile and PIN hash)
+            "profile_lock_policy",
         )
 
     fun run(context: Context) {

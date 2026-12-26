@@ -31,7 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - Bots: the accent colour of a new bot is now `#263B50` unless another one is picked; bots without a stored colour use
   it too. The new-bot sheet also offers the free colour choice with hex code.
-- Inbox & agents (app drawer): new Material 3 look with bot pills that show unread counts and the profile lock, tabs
+- Inbox & agents (app drawer): new Material 3 look with bot pills that show unread counts, tabs
   with counters, filter chips with counts, and status pills with icon and text. Without a connection the page says so
   and offers a retry.
 - Kanban board rebuilt for phones: one full-width column at a time, switched by swiping or with the status chips.
@@ -115,6 +115,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
   photo or an icon. Saved pet settings and cached pet images are deleted on the first start.
 - The home-screen widgets (new chat, session activity, token usage, daily activity, system stats). Widgets that are
   already placed stop working with the update. App shortcuts, launcher icons and the quick settings tile stay.
+- **The profile lock. If a phone was locked to one profile, all profiles are open again after the update, without a PIN,
+  and they send notifications again.** The saved PIN is deleted. To protect Homie itself, turn on the app lock under
+  Settings → Security & privacy; it is unchanged.
 - The 2026 year in review, with its settings row and share card.
 - The "Support Homie" row in the settings. The project link stays in the update and "What's new" dialogs.
 - Unreachable code: the old navigation drawer, the former bots, connect and language pages, and the free-tier notices.

@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material.icons.outlined.Psychology
@@ -62,7 +61,6 @@ internal class ProfileDetailActions(
     val onAutoDescribe: () -> Unit,
     val onRename: () -> Unit,
     val onAgentName: () -> Unit,
-    val onLock: () -> Unit,
     val onSetupCommand: () -> Unit,
     val onClone: () -> Unit,
     val onToggleHidden: () -> Unit,
@@ -249,19 +247,7 @@ internal fun ProfileDetailGrouped(
         Section(stringResource(R.string.profile_page_section_manage)) {
             GroupedCard(
                 rows =
-                    listOfNotNull<GroupedRowContent>(
-                        if (isActive) {
-                            {
-                                GroupedRow(
-                                    title = stringResource(R.string.profile_lock_menu_item),
-                                    icon = Icons.Outlined.Lock,
-                                    onClick = actions.onLock,
-                                    modifier = Modifier.testTag("profiles_action_lock"),
-                                )
-                            }
-                        } else {
-                            null
-                        },
+                    listOf<GroupedRowContent>(
                         {
                             GroupedRow(
                                 title = stringResource(R.string.profiles_action_setup_command),

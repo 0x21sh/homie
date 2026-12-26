@@ -1,7 +1,7 @@
 package com.m57.hermescontrol.data.local
 
 import android.content.Context
-import com.m57.hermescontrol.profilelock.FakeSharedPreferences
+import com.m57.hermescontrol.testing.FakeSharedPreferences
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.After

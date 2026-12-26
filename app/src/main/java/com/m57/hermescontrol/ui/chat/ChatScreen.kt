@@ -107,7 +107,6 @@ import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.launchExternalActivityWithLease
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.theme.HomeChatCanvas
@@ -231,10 +230,6 @@ fun ChatScreen(
     viewModel: ChatViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val profileLocked =
-        ProfileLock.state
-            .collectAsStateWithLifecycle()
-            .value.locked
     val streamingState by viewModel.streamingState.collectAsStateWithLifecycle()
     val timelineState by viewModel.timelineState.collectAsStateWithLifecycle()
     val transcriptState by viewModel.transcriptState.collectAsStateWithLifecycle()
@@ -478,8 +473,6 @@ fun ChatScreen(
             !chatNavigationPending &&
             shareDestination == state.composerScope &&
             shareDestination == AuthManager.currentDataScope() &&
-            ProfileLock.allowsConnection(shareDestination.connectionProfileId) &&
-            ProfileLock.allowsActiveProfile(shareDestination.activeProfileId) &&
             shareTargetReady &&
             state.connectionStatus == ConnectionStatus.CONNECTED
         ) {
@@ -813,7 +806,7 @@ fun ChatScreen(
     val haptic = rememberHapticClick()
     // Shared by the bot name in the header and the overflow menu, so both open the same Bot Settings.
     val openBotSettings: (() -> Unit)? =
-        dataScope?.takeUnless { profileLocked }?.let { scope ->
+        dataScope?.let { scope ->
             {
                 if (AuthManager.currentDataScope() == scope) {
                     NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey()))
@@ -1100,7 +1093,7 @@ fun ChatScreen(
                             onFix =
                                 {
                                     NavigationController.navigateTo(com.m57.hermescontrol.ProvidersScreen)
-                                }.takeUnless { profileLocked },
+                                },
                             onDismiss = { HermesWsClient.clearCredentialWarning() },
                         )
                     }
@@ -1321,7 +1314,7 @@ fun ChatScreen(
                                                     NavigationController.navigateTo(
                                                         LogsScreen,
                                                     )
-                                                }.takeUnless { profileLocked },
+                                                },
                                             onCopy = { details ->
                                                 clipboard.setText(AnnotatedString(details))
                                                 scrollScope.launch { snackbarHostState.showSnackbar(copiedMessage) }
@@ -1731,7 +1724,6 @@ fun ChatScreen(
                         }
                     },
                     onDismiss = viewModel::continueConnectionOperation,
-                    locked = profileLocked,
                 )
             }
 
@@ -1744,7 +1736,7 @@ fun ChatScreen(
                 onClearError = connectorsViewModel::clearError,
             )
 
-            if (showConnectionSwitcher && !profileLocked) {
+            if (showConnectionSwitcher) {
                 ConnectionQuickSwitcherSheet(
                     profiles = settingsState.profiles,
                     selectedProfileId = settingsState.selectedProfileId,
@@ -1764,7 +1756,7 @@ fun ChatScreen(
             }
         }
 
-        if (showMcpToggle && !profileLocked) {
+        if (showMcpToggle) {
             McpQuickToggleSheet(
                 toolsets = mcpState.toolsets,
                 mcpServers = mcpState.mcpServers,

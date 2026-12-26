@@ -13,9 +13,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,7 +43,6 @@ import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.common.BotAvatar
@@ -68,7 +63,6 @@ internal fun InboxAgentStrip(dataScope: DataScope?) {
     val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
     val botsViewModel: BotsViewModel = viewModel { BotsViewModel() }
     val bots by botsViewModel.uiState.collectAsStateWithLifecycle()
-    val lock by ProfileLock.state.collectAsStateWithLifecycle()
     val activeName = dataScope?.activeProfileId
     val profiles =
         agentScopeProfiles(
@@ -83,11 +77,9 @@ internal fun InboxAgentStrip(dataScope: DataScope?) {
     if (profiles.isEmpty()) return
     val activeInbox by CronInboxBadgeStore.state.collectAsStateWithLifecycle()
     val unread = homeInboxUnread(bots.profiles, dataScope, homeInbox, activeInbox)
-    if (!lock.locked) {
-        // Same roster as home, so opening this page never changes which counts home gets.
-        val roster = remember(bots.profiles) { bots.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) } }
-        HomeCronInboxRefresh(bots.connectionOwner, roster)
-    }
+    // Same roster as home, so opening this page never changes which counts home gets.
+    val roster = remember(bots.profiles) { bots.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) } }
+    HomeCronInboxRefresh(bots.connectionOwner, roster)
     var switching by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -107,8 +99,7 @@ internal fun InboxAgentStrip(dataScope: DataScope?) {
             InboxAgentPill(
                 title = profile.title,
                 selected = selected,
-                enabled = switching == null && (!lock.locked || selected),
-                locked = lock.locked && !selected,
+                enabled = switching == null,
                 unread = unread[profile.name] ?: 0,
                 onClick = {
                     if (profile.name != activeName && switching == null) {
@@ -141,13 +132,12 @@ internal fun InboxAgentStrip(dataScope: DataScope?) {
 
 private const val DISABLED_PILL_ALPHA = 0.5f
 
-/** One bot of the strip: 48dp pill with avatar, name, unread count and a lock while the profile lock is on. */
+/** One bot of the strip: 48dp pill with avatar, name and unread count. */
 @Composable
 internal fun InboxAgentPill(
     title: String,
     selected: Boolean,
     enabled: Boolean,
-    locked: Boolean,
     unread: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -157,7 +147,6 @@ internal fun InboxAgentPill(
     val name = stringResource(R.string.inbox_agent_pill, title)
     val description =
         if (unread > 0) pluralStringResource(R.plurals.inbox_agent_pill_unread, unread, name, unread) else name
-    val lockedLabel = stringResource(R.string.inbox_agent_locked)
     Surface(
         selected = selected,
         onClick = onClick,
@@ -172,7 +161,6 @@ internal fun InboxAgentPill(
                 .semantics {
                     this.selected = selected
                     contentDescription = description
-                    if (locked) stateDescription = lockedLabel
                 },
     ) {
         Row(
@@ -189,7 +177,6 @@ internal fun InboxAgentPill(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 140.dp),
             )
-            if (locked) Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
             CountBadge(unread, containerColor = colors.error, contentColor = colors.onError)
         }
     }

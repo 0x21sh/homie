@@ -43,27 +43,4 @@ class SettingsExpressiveTest {
         }
         compose.runOnIdle { assertEquals(listOf(0, 1, 2), clicks) }
     }
-
-    @Test
-    fun profileLockStillHidesConnectionAndVaultDestinations() {
-        compose.setContent {
-            HermesControlTheme {
-                val unlocked = settingsRows(SettingsUiState(), profileLocked = false)
-                val locked = settingsRows(SettingsUiState(), profileLocked = true)
-                // Keep this check tied to the production row builder, not a preview fixture.
-                // Unlocked: Appearance, Chat, Notifications, General,
-                // Connection, Security, Vault, Achievements, About (9)
-                // Locked hides Connection (index 4) and Vault (index 6).
-                assertEquals(9, unlocked.size)
-                assertEquals(
-                    unlocked
-                        .filterIndexed { index, _ -> index != 4 && index != 6 }
-                        .map { it.label },
-                    locked.map { it.label },
-                )
-                SettingsCategoryCard(locked)
-            }
-        }
-        compose.waitForIdle()
-    }
 }

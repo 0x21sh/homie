@@ -1986,27 +1986,6 @@
     <string name="notif_approval_open_app">Konnte von hier nicht antworten. Öffne Hermes, um zu reagieren.</string>
     <string name="notif_approval_sent_deny">Ablehnung an Hermes gesendet</string>
     <string name="notif_approval_sent_once">Einmalige Genehmigung an Hermes gesendet</string>
-    <string name="profile_lock_action_lock">Sperren</string>
-    <string name="profile_lock_action_turn_off">Sperre aufheben</string>
-    <string name="profile_lock_card_body">Profile, Serververbindungen, Zugangsdaten und Agenteneinstellungen sind verborgen. Schalte die Sperre aus, um sie zu bearbeiten.</string>
-    <string name="profile_lock_connection_blocked">Profilsperre ist aktiv. Diese Anforderung benötigt Zugangsdaten, daher muss der Besitzer die Sperre zuerst aufheben.</string>
-    <string name="profile_lock_cooling_down">Zu viele falsche PINs. Warte %1$d Sekunden und versuche es dann erneut.</string>
-    <string name="profile_lock_disabled_toast">Profilsperre ist aus</string>
-    <string name="profile_lock_enabled_toast">Auf %1$s gesperrt</string>
-    <string name="profile_lock_forgot_pin_note">Wenn du die PIN vergisst, lässt sich die Sperre nur durch Löschen der App-Daten entfernen. Diese Sperre gilt nur für diese App und schränkt die Werkzeuge des Agenten nicht ein.</string>
-    <string name="profile_lock_landing_body">Anmeldung und Serververbindungen sind gesperrt. Der Besitzer kann die Sperre aufheben, um sich erneut anzumelden.</string>
-    <string name="profile_lock_locked_to">Auf %1$s gesperrt</string>
-    <string name="profile_lock_menu_item">Auf dieses Profil sperren</string>
-    <string name="profile_lock_pin_confirm_label">PIN bestätigen</string>
-    <string name="profile_lock_pin_invalid">Verwende 4 bis 8 Ziffern.</string>
-    <string name="profile_lock_pin_label">PIN (4–8 Ziffern)</string>
-    <string name="profile_lock_pin_mismatch">Die PINs stimmen nicht überein.</string>
-    <string name="profile_lock_save_failed">Profilsperre konnte nicht gespeichert werden. Versuche es erneut.</string>
-    <string name="profile_lock_set_body">Dieses Gerät bleibt auf diesem Profil. Nur Chat, Verlauf, Projekte und Einstellungen bleiben in der Seitenleiste. Profile, Serververbindungen, Zugangsdaten und Agenteneinstellungen erfordern die PIN.</string>
-    <string name="profile_lock_set_title">Auf %1$s sperren</string>
-    <string name="profile_lock_title">Profilsperre</string>
-    <string name="profile_lock_unlock_title">PIN eingeben, um die Profilsperre aufzuheben</string>
-    <string name="profile_lock_unreadable">Die Sperreinstellungen können nicht gelesen werden. Die App bleibt gesperrt. Lösche die App-Daten, um die Sperre zu entfernen.</string>
     <string name="screen_local_models">Lokale Modelle</string>
     <string name="sessions_feedback_archived">Sitzung archiviert</string>
     <string name="sessions_feedback_pinned">Sitzung angeheftet</string>
@@ -2035,10 +2014,6 @@
     <string name="subagent_control_stop_requested">Stopp angefordert. Warten auf Abschluss des Subagenten.</string>
     <string name="subagent_control_stopping">Stopp wird angefordert…</string>
     <string name="subagent_control_unsupported">Subagent-Steuerung wird von diesem Gateway nicht unterstützt.</string>
-    <plurals name="profile_lock_wrong_pin">
-        <item quantity="one">Falsche PIN. Noch %1$d Versuch.</item>
-        <item quantity="other">Falsche PIN. Noch %1$d Versuche.</item>
-    </plurals>
 
     <!-- Tool group strings -->
     <string name="chat_tool_group_collapse">Einklappen</string>
@@ -2258,7 +2233,6 @@
     <string name="settings_sec_general">Allgemein &amp; Verhalten</string>
     <string name="settings_summary_profile_active">%1$s · %2$d gespeichert</string>
     <string name="settings_summary_not_configured">Nicht konfiguriert</string>
-    <string name="settings_summary_security_profile_locked">Profil gesperrt</string>
     <string name="settings_summary_security_app_lock_on">App-Sperre ein</string>
     <string name="settings_summary_security_default">App-Sperre, Zertifikate &amp; Vertrauen</string>
     <string name="settings_summary_appearance_detail">%1$s · %2$s</string>

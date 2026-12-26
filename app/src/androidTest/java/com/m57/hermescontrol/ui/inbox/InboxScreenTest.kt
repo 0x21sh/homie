@@ -1,8 +1,5 @@
 package com.m57.hermescontrol.ui.inbox
 
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -155,10 +152,10 @@ class InboxScreenTest {
     }
 
     @Test
-    fun lockedBotSaysSoAndNamesItsUnreadCount() {
+    fun disabledBotNamesItsUnreadCount() {
         rule.setContent {
             HermesControlTheme {
-                InboxAgentPill("Cody", selected = false, enabled = false, locked = true, unread = 3, onClick = {}) {}
+                InboxAgentPill("Cody", selected = false, enabled = false, unread = 3, onClick = {}) {}
             }
         }
         rule.mainClock.advanceTimeBy(1_000)
@@ -168,11 +165,5 @@ class InboxScreenTest {
                 context.resources.getQuantityString(R.plurals.inbox_agent_pill_unread, 3, name, 3),
             ).assertIsNotEnabled()
             .assertHeightIsAtLeast(48.dp)
-            .assert(
-                SemanticsMatcher.expectValue(
-                    SemanticsProperties.StateDescription,
-                    context.getString(R.string.inbox_agent_locked),
-                ),
-            )
     }
 }

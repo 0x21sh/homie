@@ -16,7 +16,6 @@ import com.m57.hermescontrol.data.ws.contract.RpcMethod
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.notification.DetachedReplyAdmissions
 import com.m57.hermescontrol.notification.ReplyAdmissionKey
-import com.m57.hermescontrol.profilelock.ProfileLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -114,7 +113,7 @@ object HermesWsClient {
 
     private fun detachedAdmissionOwner() =
         if (AuthManager.initializationState.value == AuthManager.InitializationState.Ready &&
-            AuthManager.isNotifySessionCompletions() && !ProfileLock.isLocked
+            AuthManager.isNotifySessionCompletions()
         ) {
             AuthManager.currentDataScope()
         } else {
@@ -458,19 +457,7 @@ object HermesWsClient {
         params: Map<String, Any> = emptyMap(),
         timeoutMs: Long = REQUEST_TIMEOUT_MS,
         suppressErrorEvent: Boolean = false,
-    ): CompletableDeferred<Any?> {
-        // #1643: persistent config writes need the owner while a profile lock is on.
-        if (!ProfileLock.allowsRpc(method, params)) {
-            return CompletableDeferred<Any?>().apply {
-                completeExceptionally(
-                    HermesRpcException(PROFILE_LOCKED_MESSAGE),
-                )
-            }
-        }
-        return rpcChannel.request(method, params, timeoutMs, suppressErrorEvent)
-    }
-
-    const val PROFILE_LOCKED_MESSAGE = "Profile lock is on: global settings need the owner PIN"
+    ): CompletableDeferred<Any?> = rpcChannel.request(method, params, timeoutMs, suppressErrorEvent)
 
     fun <P, R> requestTyped(
         method: RpcMethod<P, R>,
@@ -525,7 +512,6 @@ object HermesWsClient {
             if (AuthManager.currentDataScope() != expectedOwner) {
                 throw HermesRpcException("Socket owner changed")
             }
-            if (!ProfileLock.allowsRpc(rpcMethod, rpcParams)) throw HermesRpcException(PROFILE_LOCKED_MESSAGE)
             val request = rpcChannel.createRequest(rpcMethod, rpcParams)
             try {
                 transport.sendOnConnectedSocket(
@@ -589,15 +575,12 @@ object HermesWsClient {
         params: Map<String, Any>,
         onSent: ((String) -> Unit)?,
         queueIfDisconnected: Boolean,
-    ): String {
-        // A fire-and-forget write has no caller to fail; drop it and report a local id.
-        if (!ProfileLock.allowsRpc(method, params)) return "profile-locked-${java.util.UUID.randomUUID()}"
-        return transport.send(
+    ): String =
+        transport.send(
             rpcChannel.createRequest(method, params),
             onSent = onSent,
             queueIfDisconnected = queueIfDisconnected,
         )
-    }
 
     fun sendMessage(
         sessionId: String,

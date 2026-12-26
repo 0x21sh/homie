@@ -10,7 +10,6 @@ import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.ws.InboxAttentionItem
 import com.m57.hermescontrol.data.ws.contract.InboxItem
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.bots.connectionOwner
 
 /** Hides [item] and offers one undo; the delete is final once the snackbar is gone. */
@@ -43,8 +42,7 @@ internal suspend fun openInboxAttention(
     connectionOwner: DataScope?,
 ): Boolean? {
     if (connectionOwner == null ||
-        AuthManager.currentDataScope()?.connectionOwner() != connectionOwner ||
-        !ProfileLock.allowsActiveProfile(item.profile.name)
+        AuthManager.currentDataScope()?.connectionOwner() != connectionOwner
     ) {
         return null
     }
@@ -52,8 +50,7 @@ internal suspend fun openInboxAttention(
     val target = AuthManager.currentDataScope()
     if (result !is NetworkResult.Success ||
         target?.connectionOwner() != connectionOwner ||
-        target.activeProfileId != item.profile.name ||
-        ProfileLock.isLocked
+        target.activeProfileId != item.profile.name
     ) {
         return false
     }

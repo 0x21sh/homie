@@ -51,7 +51,7 @@ independent animation loops.
 
 - **Settings index**: interactive segmented Material list rows group destinations
   with native press-shape feedback, tonal surfaces, and `titleMedium` labels.
-  Current-setting summaries, profile-lock visibility, and destinations are unchanged.
+  Current-setting summaries and destinations are unchanged.
 - **Chat composer**: standard action buttons use Material's expressive press
   shapes. The primary action changes its outline between voice, send, and stop
   using the theme's fast spatial motion; glyph crossfades use fast effects motion.

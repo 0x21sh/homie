@@ -30,7 +30,6 @@ import com.m57.hermescontrol.notification.NotificationEnrollmentCleanup
 import com.m57.hermescontrol.notification.TurnCorrelationTracker
 import com.m57.hermescontrol.notification.startCronBackgroundAlerts
 import com.m57.hermescontrol.notification.startDetachedReplyAlerts
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.SHARE_INBOX_DIRECTORY
 import com.m57.hermescontrol.shortcuts.LauncherShortcuts
 import com.m57.hermescontrol.ui.chat.ChatSendStore
@@ -58,8 +57,6 @@ class HermesControlApp :
         ServerCaRestrictions.initialize(this)
         ClientCertificates.initialize(this)
         SshTunnelController.initialize(this)
-        // #1643: load the profile lock before AuthManager so restored selections respect it.
-        ProfileLock.init(this)
         AuthManager.init(this)
         appScope.launch(Dispatchers.IO) {
             AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }

@@ -1992,38 +1992,10 @@
     <string name="sessions_undo_failed">Не удалось отменить. Обновите историю, чтобы проверить текущее состояние.</string>
     <string name="sessions_undo_changed">Сессия изменилась. Отмена больше недоступна.</string>
     <string name="chat_attachment_send_original">Отправить оригинал</string>
-    <!-- Profile lock (#1643) -->
-    <string name="profile_lock_title">Блокировка профиля</string>
-    <string name="profile_lock_menu_item">Закрепить за этим профилем</string>
     <string name="agent_name_menu_item">Имя агента на этом устройстве</string>
     <string name="agent_name_title">Имя агента</string>
     <string name="agent_name_label">Имя для %1$s</string>
     <string name="agent_name_hint">Только на этом устройстве. Оставьте пустым, чтобы использовать имя профиля.</string>
-    <string name="profile_lock_set_title">Закрепить за %1$s</string>
-    <string name="profile_lock_set_body">Это устройство останется в этом профиле. В боковой панели остаются только «Чат», «История», «Проекты» и «Настройки». Профили, подключения к серверам, учётные данные и настройки агента требуют PIN-код.</string>
-    <string name="profile_lock_pin_label">PIN-код (4–8 цифр)</string>
-    <string name="profile_lock_pin_confirm_label">Подтвердите PIN-код</string>
-    <string name="profile_lock_forgot_pin_note">Если вы забудете PIN-код, снять блокировку можно только очисткой данных приложения. Эта блокировка действует только в этом приложении и не ограничивает инструменты агента.</string>
-    <string name="profile_lock_pin_invalid">Введите от 4 до 8 цифр.</string>
-    <string name="profile_lock_pin_mismatch">PIN-коды не совпадают.</string>
-    <string name="profile_lock_save_failed">Не удалось сохранить блокировку профиля. Попробуйте снова.</string>
-    <string name="profile_lock_action_lock">Заблокировать</string>
-    <string name="profile_lock_action_turn_off">Выключить блокировку</string>
-    <string name="profile_lock_unlock_title">Введите PIN-код, чтобы выключить блокировку профиля</string>
-    <string name="profile_lock_cooling_down">Слишком много неверных PIN-кодов. Подождите %1$d с и попробуйте снова.</string>
-    <plurals name="profile_lock_wrong_pin">
-        <item quantity="one">Неверный PIN-код. Осталась %1$d попытка.</item>
-        <item quantity="few">Неверный PIN-код. Осталось %1$d попытки.</item>
-        <item quantity="many">Неверный PIN-код. Осталось %1$d попыток.</item>
-        <item quantity="other">Неверный PIN-код. Осталось %1$d попытки.</item>
-    </plurals>
-    <string name="profile_lock_locked_to">Закреплено за %1$s</string>
-    <string name="profile_lock_unreadable">Настройки блокировки не читаются. Приложение остаётся заблокированным. Чтобы снять блокировку, очистите данные приложения.</string>
-    <string name="profile_lock_card_body">Профили, подключения к серверам, учётные данные и настройки агента скрыты. Выключите блокировку, чтобы изменить их.</string>
-    <string name="profile_lock_enabled_toast">Закреплено за %1$s</string>
-    <string name="profile_lock_disabled_toast">Блокировка профиля выключена</string>
-    <string name="profile_lock_connection_blocked">Блокировка профиля включена. Этому запросу нужны учётные данные, поэтому владелец сначала должен выключить блокировку.</string>
-    <string name="profile_lock_landing_body">Вход и подключения к серверам заблокированы. Владелец может выключить блокировку, чтобы войти снова.</string>
     <plurals name="chat_tool_group_calls">
         <item quantity="one">%1$d вызов инструмента</item>
         <item quantity="few">%1$d вызова инструментов</item>
@@ -2264,7 +2236,6 @@
     <string name="settings_sec_general">Общие и поведение</string>
     <string name="settings_summary_profile_active">%1$s · %2$d сохр.</string>
     <string name="settings_summary_not_configured">Не настроено</string>
-    <string name="settings_summary_security_profile_locked">Профиль заблокирован</string>
     <string name="settings_summary_security_app_lock_on">Блокировка приложения вкл.</string>
     <string name="settings_summary_security_default">Блокировка приложения, сертификаты и доверие</string>
     <string name="settings_summary_appearance_detail">%1$s · %2$s</string>

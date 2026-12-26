@@ -40,8 +40,6 @@ import com.m57.hermescontrol.notification.push.ConnectorPushManager
 import com.m57.hermescontrol.notification.push.ConnectorPushUiStatus
 import com.m57.hermescontrol.notification.push.HomiePushPairing
 import com.m57.hermescontrol.notification.push.relayFieldValue
-import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.profilelock.ProfileLockCard
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SshTunnelButton
@@ -187,11 +185,6 @@ internal fun SettingsConnectionPage(
 
 @Composable
 internal fun SettingsSecurityPage(onBack: () -> Unit) {
-    val profileLocked =
-        ProfileLock.state
-            .collectAsStateWithLifecycle()
-            .value.locked
-
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_security)) },
         navigationIcon = NavIcon.Back(onBack),
@@ -203,35 +196,32 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    ProfileLockCard()
                     AppLockSettingsSection()
                 }
             }
 
-            if (!profileLocked) {
-                com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-                    title = stringResource(R.string.view_mode_network_trust),
-                    testTag = "settings_network_collapsible",
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            SettingsCategoryCard(
-                                items =
-                                    listOf(
-                                        SettingsRow(
-                                            icon = Icons.Filled.VerifiedUser,
-                                            label = stringResource(R.string.tls_mtls_title),
-                                            summary = stringResource(R.string.settings_security_certs_summary),
-                                            onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
-                                        ),
+            com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
+                title = stringResource(R.string.view_mode_network_trust),
+                testTag = "settings_network_collapsible",
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        SettingsCategoryCard(
+                            items =
+                                listOf(
+                                    SettingsRow(
+                                        icon = Icons.Filled.VerifiedUser,
+                                        label = stringResource(R.string.tls_mtls_title),
+                                        summary = stringResource(R.string.settings_security_certs_summary),
+                                        onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
                                     ),
-                            )
-                            ServerTrustSection()
-                        }
+                                ),
+                        )
+                        ServerTrustSection()
                     }
                 }
             }

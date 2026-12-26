@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.profilelock
+package com.m57.hermescontrol.testing
 
 import android.content.SharedPreferences
 

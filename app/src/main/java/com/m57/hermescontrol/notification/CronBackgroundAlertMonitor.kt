@@ -4,7 +4,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.m57.hermescontrol.CronJobsScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
@@ -16,7 +15,6 @@ import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.ChangeEvents
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
-import com.m57.hermescontrol.profilelock.ProfileLock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -99,8 +97,7 @@ internal fun startCronBackgroundAlerts(
                         ChatNotificationService.isAppInForeground() ||
                             ChatNotificationService.activeServiceInstance != null
                     ) &&
-                    AuthManager.isNotifyCronCompletions() &&
-                    ProfileLock.allows(CronJobsScreen)
+                    AuthManager.isNotifyCronCompletions()
             }
             cronRefreshes().conflate().collect {
                 if (!canMonitor() || HermesWsClient.connectionStatus.value != ConnectionStatus.CONNECTED) {
@@ -136,7 +133,6 @@ internal fun startCronBackgroundAlerts(
 private fun cronRefreshes(): Flow<Unit> =
     merge(
         ChangeEventHub.events.filter { it.type == ChangeEvents.CRON }.map { Unit },
-        ProfileLock.state.map { Unit },
         HermesWsClient.connectionStatus.filter { it == ConnectionStatus.CONNECTED }.map { Unit },
         ChatNotificationService.appForeground.map { Unit },
         AuthManager.serverStore.stateFlow

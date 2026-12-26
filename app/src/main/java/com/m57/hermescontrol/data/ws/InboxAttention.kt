@@ -5,7 +5,6 @@ import com.m57.hermescontrol.data.model.ActiveSessionsResponse
 import com.m57.hermescontrol.data.ws.contract.ApprovalPendingParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.SessionActiveListParams
-import com.m57.hermescontrol.profilelock.ProfileLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -83,7 +82,7 @@ internal suspend fun readInboxAttention(
     profiles: List<CronInboxProfile>,
 ): InboxAttentionSnapshot =
     loadInboxAttention(
-        profiles = profiles.filter { ProfileLock.allowsActiveProfile(it.name) },
+        profiles = profiles,
         list = { profile ->
             quietAttentionRead {
                 SessionLiveStatusDecoder.decodeResponse(

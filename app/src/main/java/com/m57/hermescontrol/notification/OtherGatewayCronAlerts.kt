@@ -2,7 +2,6 @@ package com.m57.hermescontrol.notification
 
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
-import com.m57.hermescontrol.CronJobsScreen
 import com.m57.hermescontrol.data.config.ConnectionProfile
 import com.m57.hermescontrol.data.config.ServerStoreState
 import com.m57.hermescontrol.data.local.AuthManager
@@ -16,7 +15,6 @@ import com.m57.hermescontrol.data.remote.isGatewayAuthCookieName
 import com.m57.hermescontrol.data.remote.isSessionCookieName
 import com.m57.hermescontrol.data.tunnel.SshTunnelStore
 import com.m57.hermescontrol.data.tunnel.tunnelOriginOf
-import com.m57.hermescontrol.profilelock.ProfileLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
@@ -56,10 +54,9 @@ internal fun startOtherGatewayCronAlerts(
         combine(
             AuthManager.serverStore.stateFlow,
             ChatNotificationService.appForeground,
-            ProfileLock.state,
             AuthManager.authGenerationFlow,
-        ) { settings, foreground, lock, generation ->
-            generation to if (foreground || lock.locked) emptyList() else otherCronProfiles(settings)
+        ) { settings, foreground, generation ->
+            generation to if (foreground) emptyList() else otherCronProfiles(settings)
         }.distinctUntilChanged()
             .collectLatest { (generation, profiles) ->
                 val permits = Semaphore(2)
@@ -88,8 +85,7 @@ private suspend fun watchOtherGateway(
         }
     val owner = DataScope(profile.id, endpoint.baseUrl.toString(), AuthManager.DEFAULT_PROFILE_ID, generation)
     val canMonitor = {
-        ProfileLock.allows(CronJobsScreen) &&
-            !ChatNotificationService.isAppInForeground() &&
+        !ChatNotificationService.isAppInForeground() &&
             AuthManager.authGenerationFlow.value == generation &&
             !AuthManager.getToken().isNullOrBlank() &&
             profile in otherCronProfiles(AuthManager.serverStore.getLatestState()) &&

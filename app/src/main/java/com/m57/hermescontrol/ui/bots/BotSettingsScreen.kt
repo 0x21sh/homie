@@ -63,7 +63,6 @@ import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.isSessionUnread
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.theme.LocalSpacing
@@ -111,14 +110,13 @@ internal fun BotSettingsDestination(destination: BotSettingsKey) {
 @Composable
 private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-    val lock by ProfileLock.state.collectAsStateWithLifecycle()
     val scope = dataScope
     val onBack: () -> Unit = { NavigationController.goBack() }
     var switching by remember { mutableStateOf<BotCarouselSwitch?>(null) }
     var finishedSwitches by remember { mutableIntStateOf(0) }
     // While the carousel switches, route and scope change one after the other; both ends are ours.
     val inScope = scope != null && (scope.inMemoryKey() == destination.scopeKey || switching?.covers(scope) == true)
-    if (scope == null || !inScope || lock.locked) {
+    if (scope == null || !inScope) {
         val title =
             if (destination.page == BotSettingsPage.CHATS) R.string.bot_settings_chats else R.string.bot_settings_title
         BotSettingsScaffold(title, onBack) {
@@ -144,7 +142,7 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 bot?.effectiveTitle ?: AgentDisplayName.resolve(scope.connectionProfileId, scope.activeProfileId, names)
             var showEditor by remember(scope) { mutableStateOf(false) }
             val openPage: (BotSettingsPage) -> Unit = {
-                if (switching == null && AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
+                if (switching == null && AuthManager.currentDataScope() == scope) {
                     NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey(), it))
                 }
             }
@@ -513,7 +511,7 @@ private fun BotRecentChats(
                     ) {
                         items(sessions, key = { it.id }) { session ->
                             BotRecentChatRow(session, isUnread = isSessionUnread(session, localReads[session.id])) {
-                                if (AuthManager.currentDataScope() == scope && !ProfileLock.isLocked) {
+                                if (AuthManager.currentDataScope() == scope) {
                                     NavigationController.openChatSession(session.id, scope = scope)
                                 }
                             }

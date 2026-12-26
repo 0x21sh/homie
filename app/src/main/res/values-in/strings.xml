@@ -1758,7 +1758,6 @@
     <string name="settings_sec_general">Umum &amp; Perilaku</string>
     <string name="settings_summary_profile_active">%1$s · %2$d disimpan</string>
     <string name="settings_summary_not_configured">Tidak dikonfigurasi</string>
-    <string name="settings_summary_security_profile_locked">Profil  terkunci</string>
     <string name="settings_summary_security_app_lock_on">Kunci aplikasi aktif</string>
     <string name="settings_summary_security_default">Kunci aplikasi, sertifikat &amp; kepercayaan</string>
     <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
@@ -1996,34 +1995,10 @@
     <string name="sessions_undo_failed">Pembatalan gagal. Segarkan riwayat untuk memeriksa status saat ini.</string>
     <string name="sessions_undo_changed">Sesi  berubah. Urungkan tidak lagi tersedia.</string>
     <string name="chat_attachment_send_original">Kirim yang asli</string>
-    <string name="profile_lock_title">Kunci profil</string>
-    <string name="profile_lock_menu_item">Kunci ke profil ini</string>
     <string name="agent_name_menu_item">Nama agen di perangkat ini</string>
     <string name="agent_name_title">Nama agen</string>
     <string name="agent_name_label">Nama untuk %1$s</string>
     <string name="agent_name_hint">Hanya di perangkat ini. Biarkan kosong untuk menggunakan nama profil.</string>
-    <string name="profile_lock_set_title">Kunci ke %1$s</string>
-    <string name="profile_lock_set_body">Perangkat ini tetap berada di profil ini. Hanya Obrolan, Riwayat, Proyek, dan Pengaturan yang tetap berada di sidebar. Profil, koneksi server, kredensial, dan pengaturan agen memerlukan PIN.</string>
-    <string name="profile_lock_pin_label">PIN  (4–8 digit)</string>
-    <string name="profile_lock_pin_confirm_label">Konfirmasi PIN</string>
-    <string name="profile_lock_forgot_pin_note">Jika Anda lupa PIN, satu-satunya cara untuk menghapus kunci adalah dengan menghapus data aplikasi. Kunci ini hanya berlaku untuk aplikasi ini. Itu tidak membatasi alat agen.</string>
-    <string name="profile_lock_pin_invalid">Gunakan 4 hingga 8 digit.</string>
-    <string name="profile_lock_pin_mismatch">PIN tidak cocok.</string>
-    <string name="profile_lock_save_failed">Tidak dapat menyimpan kunci profil. Coba lagi.</string>
-    <string name="profile_lock_action_lock">Kunci</string>
-    <string name="profile_lock_action_turn_off">Matikan kunci</string>
-    <string name="profile_lock_unlock_title">Masukkan PIN untuk mematikan kunci profil</string>
-    <string name="profile_lock_cooling_down">Terlalu banyak PIN yang salah. Tunggu %1$d detik, lalu coba lagi.</string>
-    <plurals name="profile_lock_wrong_pin">
-        <item quantity="other">PIN salah. %1$d mencoba ke kiri.</item>
-    </plurals>
-    <string name="profile_lock_locked_to">Terkunci ke %1$s</string>
-    <string name="profile_lock_unreadable">Pengaturan kunci tidak dapat dibaca. Aplikasi tetap terkunci. Untuk menghapus kunci, hapus data aplikasi.</string>
-    <string name="profile_lock_card_body">Profil, koneksi server, kredensial, dan pengaturan agen disembunyikan. Matikan kunci untuk mengubahnya.</string>
-    <string name="profile_lock_enabled_toast">Terkunci ke %1$s</string>
-    <string name="profile_lock_disabled_toast">Kunci profil  tidak aktif</string>
-    <string name="profile_lock_connection_blocked">Kunci profil  aktif. Permintaan ini memerlukan kredensial, sehingga pemilik harus mematikan kunci terlebih dahulu.</string>
-    <string name="profile_lock_landing_body">Masuk dan koneksi server terkunci. Pemilik dapat menonaktifkan kunci untuk login kembali.</string>
     <plurals name="chat_tool_group_calls">
         <item quantity="other">Panggilan alat  %1$d</item>
     </plurals>

@@ -91,7 +91,6 @@ import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.LocalCustomAccentActive
 import com.m57.hermescontrol.theme.homeBot
@@ -133,7 +132,6 @@ fun BotHome(
     viewModel: BotsViewModel = viewModel { BotsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val lockState by ProfileLock.state.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connectionOwner = dataScope?.connectionOwner()
     var searchText by rememberSaveable(connectionOwner?.inMemoryKey()) { mutableStateOf("") }
@@ -164,8 +162,8 @@ fun BotHome(
     val minimalLayout = homeLayout == HomeLayout.MINIMAL
     val listedBots = if (minimalLayout) listOfNotNull(center) + others else others
     val profilesOnHome =
-        remember(center, others, lockState) {
-            (listOfNotNull(center) + others).filter { ProfileLock.allowsActiveProfile(it.name) }
+        remember(center, others) {
+            listOfNotNull(center) + others
         }
     val homeGroups = remember(state.profiles, state.hostedRooms) { state.homeGroups() }
     val connection by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
@@ -175,7 +173,6 @@ fun BotHome(
     val groupsError = state.hostedRoomsError.takeIf { errorsVisible && connected }
     val showGroups =
         !choosingShareBot &&
-            !lockState.locked &&
             state.connectionOwner == connectionOwner &&
             (homeGroups.isNotEmpty() || groupsError != null)
     val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
@@ -236,7 +233,7 @@ fun BotHome(
                 existingGroupNames = remember(state.profiles) { state.allGroups.map { it.name } },
                 creatingGroup = creatingGroup,
                 onCreateGroup = { name, members ->
-                    if (!creatingGroup && !lockState.locked && state.connectionOwner == connectionOwner) {
+                    if (!creatingGroup && state.connectionOwner == connectionOwner) {
                         haptic()
                         creatingGroup = true
                         viewModel.createGroupChat(name, members, onFailure = { creatingGroup = false }) { roomId ->
@@ -261,14 +258,12 @@ fun BotHome(
                     .navigationBarsPadding()
                     .imePadding(),
         ) {
-            if (!lockState.locked) {
-                val inboxProfiles =
-                    remember(state.profiles) {
-                        state.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) }
-                    }
-                HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
-            }
-            if (choosingShareBot && !lockState.locked) {
+            val inboxProfiles =
+                remember(state.profiles) {
+                    state.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) }
+                }
+            HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
+            if (choosingShareBot) {
                 ShareHomeBanner(onCancel = ShareInbox::discardPending)
             }
             if (searchQuery.isNotEmpty()) {
@@ -277,7 +272,6 @@ fun BotHome(
                     state.profiles
                         .takeIf { state.connectionOwner == connectionOwner }
                         .orEmpty()
-                        .filter { ProfileLock.allowsActiveProfile(it.name) }
                         .associateBy { it.name }
                 if (searchableBots.isEmpty() && state.isLoading) {
                     LoadingState(modifier = Modifier.weight(1f))
@@ -317,50 +311,46 @@ fun BotHome(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (!lockState.locked) {
-                        HomeInboxButton(
-                            hasUnread = anyInboxUnread,
-                            onClick = {
-                                haptic()
-                                NavigationController.navigateTo(InboxOverviewScreen)
-                            },
+                    HomeInboxButton(
+                        hasUnread = anyInboxUnread,
+                        onClick = {
+                            haptic()
+                            NavigationController.navigateTo(InboxOverviewScreen)
+                        },
+                    )
+                    Spacer(Modifier.weight(1f))
+                    if (state.hasHiddenBots) {
+                        HermesIconButton(
+                            imageVector =
+                                if (state.showHidden) {
+                                    Icons.Filled.VisibilityOff
+                                } else {
+                                    Icons.Filled.Visibility
+                                },
+                            label =
+                                stringResource(
+                                    if (state.showHidden) R.string.bots_hide_hidden else R.string.bots_show_hidden,
+                                ),
+                            onClick = viewModel::toggleShowHidden,
                         )
                     }
-                    Spacer(Modifier.weight(1f))
-                    if (!lockState.locked) {
-                        if (state.hasHiddenBots) {
-                            HermesIconButton(
-                                imageVector =
-                                    if (state.showHidden) {
-                                        Icons.Filled.VisibilityOff
-                                    } else {
-                                        Icons.Filled.Visibility
-                                    },
-                                label =
-                                    stringResource(
-                                        if (state.showHidden) R.string.bots_hide_hidden else R.string.bots_show_hidden,
-                                    ),
-                                onClick = viewModel::toggleShowHidden,
-                            )
-                        }
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                    .clickable(role = Role.Button) {
-                                        haptic()
-                                        showCreate = true
-                                    },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Add,
-                                contentDescription = stringResource(R.string.bots_action_create),
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .clickable(role = Role.Button) {
+                                    haptic()
+                                    showCreate = true
+                                },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Add,
+                            contentDescription = stringResource(R.string.bots_action_create),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
 
@@ -530,7 +520,7 @@ fun BotHome(
                                         }
                                     }
                                 }
-                                // Shared content goes to one bot, and a locked profile has no group chats.
+                                // Shared content goes to one bot, not to a group chat.
                                 if (showGroups) {
                                     item(key = "groups") {
                                         HomeGroupsSection(
@@ -903,8 +893,7 @@ private fun openBot(
             (profile.is_default == true && activeName == AuthManager.DEFAULT_PROFILE_ID)
     if (current != null &&
         current.connectionOwner() == viewModel.uiState.value.connectionOwner &&
-        isDefaultActive &&
-        ProfileLock.allowsActiveProfile(profile.name)
+        isDefaultActive
     ) {
         // Same bot is already selected: skip the suspend profile switch and open the chat at once.
         openChat(current)

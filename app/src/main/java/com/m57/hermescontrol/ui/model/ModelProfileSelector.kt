@@ -34,7 +34,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator
 import com.m57.hermescontrol.ui.profiles.AgentSwitcherMenu
@@ -53,14 +52,12 @@ internal fun ModelProfileSelector(
     val context = LocalContext.current
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val token by AuthManager.tokenFlow.collectAsStateWithLifecycle()
-    val lockState by ProfileLock.state.collectAsStateWithLifecycle()
     val agentName by AgentDisplayName.current.collectAsStateWithLifecycle()
     val profiles by switcherViewModel.agentProfiles.collectAsStateWithLifecycle()
     val loading by switcherViewModel.agentSwitchLoading.collectAsStateWithLifecycle()
     val switchError by switcherViewModel.switchError.collectAsStateWithLifecycle()
     var expanded by remember { mutableStateOf(false) }
     val hasToken = !token.isNullOrBlank()
-    val canSwitch = hasToken && !lockState.locked
     val activeId = dataScope?.activeProfileId ?: AuthManager.DEFAULT_PROFILE_ID
 
     LaunchedEffect(dataScope) {
@@ -85,7 +82,7 @@ internal fun ModelProfileSelector(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .clickable(enabled = canSwitch, onClickLabel = switchLabel) {
+                    .clickable(enabled = hasToken, onClickLabel = switchLabel) {
                         expanded = true
                         if (profiles.isEmpty()) switcherViewModel.loadAgents()
                     }.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -114,7 +111,7 @@ internal fun ModelProfileSelector(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false).testTag("model_profile_name"),
             )
-            if (canSwitch) {
+            if (hasToken) {
                 Spacer(Modifier.width(4.dp))
                 if (loading) {
                     ExpressiveCircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)

@@ -16,7 +16,6 @@ import com.m57.hermescontrol.data.ws.contract.ProfilesGetAssetParams
 import com.m57.hermescontrol.data.ws.contract.ProfilesListParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.TypedRpcCaller
-import com.m57.hermescontrol.profilelock.ProfileLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -31,8 +30,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 /**
  * Agent (server-side profile) list and switching for the navigation drawer
  * header popup. Owns the same load/switch flow the chat top bar used before
- * the switcher moved into the drawer, including the profile-lock guard:
- * while the device is locked to one profile, no other agent may become active.
+ * the switcher moved into the drawer.
  */
 class AgentSwitcherViewModel(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -112,7 +110,6 @@ class AgentSwitcherViewModel(
                 ?: AuthManager.DEFAULT_PROFILE_ID
         // Re-selecting the active agent must not wipe the conversation via a redundant switch.
         if (name.isBlank() || _agentSwitchLoading.value || name == active) return
-        if (!ProfileLock.allowsActiveProfile(name)) return
         _agentSwitchLoading.value = true
         viewModelScope.launch {
             try {

@@ -1758,7 +1758,6 @@
     <string name="settings_sec_general">一般與行為</string>
     <string name="settings_summary_profile_active">%1$s · %2$d 已儲存</string>
     <string name="settings_summary_not_configured">未配置</string>
-    <string name="settings_summary_security_profile_locked">設定檔已鎖定</string>
     <string name="settings_summary_security_app_lock_on">應用程式鎖定</string>
     <string name="settings_summary_security_default">應用程式鎖定、憑證與信任</string>
     <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
@@ -1996,34 +1995,10 @@
     <string name="sessions_undo_failed">撤消失敗。刷新歷史記錄以檢查目前狀態。</string>
     <string name="sessions_undo_changed">會話已變更。撤消不再可用。</string>
     <string name="chat_attachment_send_original">送原件</string>
-    <string name="profile_lock_title">型材鎖</string>
-    <string name="profile_lock_menu_item">鎖定此個人資料</string>
     <string name="agent_name_menu_item">該設備上的代理名稱</string>
     <string name="agent_name_title">代理名稱</string>
     <string name="agent_name_label">%1$s 的名稱</string>
     <string name="agent_name_hint">僅適用於本設備。留空以使用設定檔名稱。</string>
-    <string name="profile_lock_set_title">鎖定至 %1$s</string>
-    <string name="profile_lock_set_body">本設備保留在此設定檔上。只有聊天、歷史記錄、項目和設定保留在側邊欄中。設定檔、伺服器連線、憑證和代理設定都需要 PIN。</string>
-    <string name="profile_lock_pin_label">PIN（4–8 位數）</string>
-    <string name="profile_lock_pin_confirm_label">確認 PIN 碼</string>
-    <string name="profile_lock_forgot_pin_note">如果您忘記了 PIN，解除鎖定的唯一方法是清除應用程式資料。此鎖僅適用於該應用程式。它不限制代理的工具。</string>
-    <string name="profile_lock_pin_invalid">使用 4 至 8 位數字。</string>
-    <string name="profile_lock_pin_mismatch">PIN 碼不符。</string>
-    <string name="profile_lock_save_failed">無法儲存設定檔鎖定。再試一次。</string>
-    <string name="profile_lock_action_lock">鎖</string>
-    <string name="profile_lock_action_turn_off">關閉鎖</string>
-    <string name="profile_lock_unlock_title">輸入 PIN 碼以關閉個人資料鎖定</string>
-    <string name="profile_lock_cooling_down">PIN 碼錯誤次數太多。等待 %1$d 秒，然後再試一次。</string>
-    <plurals name="profile_lock_wrong_pin">
-        <item quantity="other">PIN 碼錯誤。 %1$d 嘗試向左。</item>
-    </plurals>
-    <string name="profile_lock_locked_to">鎖定至 %1$s</string>
-    <string name="profile_lock_unreadable">無法讀取鎖定設定。該應用程式保持鎖定狀態。若要解除鎖定，請清除應用程式資料。</string>
-    <string name="profile_lock_card_body">設定檔、伺服器連線、憑證和代理設定已隱藏。關閉鎖定即可更改它們。</string>
-    <string name="profile_lock_enabled_toast">鎖定至 %1$s</string>
-    <string name="profile_lock_disabled_toast">設定檔鎖已關閉</string>
-    <string name="profile_lock_connection_blocked">設定檔鎖已開啟。此請求需要憑證，因此所有者必須先關閉鎖。</string>
-    <string name="profile_lock_landing_body">登入和伺服器連線被鎖定。業主可以關閉鎖以重新登入。</string>
     <plurals name="chat_tool_group_calls">
         <item quantity="other">%1$d 工具調用</item>
     </plurals>

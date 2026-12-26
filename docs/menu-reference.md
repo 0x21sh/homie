@@ -25,7 +25,7 @@ zeigt die App nur den Startbildschirm zum Verbinden.
 - [Bot-Einstellungen (Profil-Einstellungen)](#bot-einstellungen-profil-einstellungen)
 - [Einstellungen](#einstellungen)
 - [Einstellungen – Unterseiten](#einstellungen--unterseiten)
-- [Profilsperre, App-Sperre und Rechte](#profilsperre-app-sperre-und-rechte)
+- [App-Sperre und Rechte](#app-sperre-und-rechte)
 - [Vollständigkeitsliste](#vollständigkeitsliste)
 
 ## Grundbegriffe und Voraussetzungen
@@ -38,20 +38,18 @@ zeigt die App nur den Startbildschirm zum Verbinden.
 | Aktives Profil | Das Profil, auf das sich Chat, Verlauf, Routinen usw. gerade beziehen. |
 | Einfache / erweiterte Ansicht | Globale Ansicht, siehe Einleitung (`AppViewModeStore`, `ui/viewmode/AppViewMode.kt`). In der einfachen Ansicht stehen technische Teile in eingeklappten Zeilen mit dem Hinweis „In der einfachen Ansicht eingeklappt · tippen zum Anzeigen“ (`view_mode_collapsible_hint`). Gelöscht wird dabei nichts. |
 | Einfacher Modus | Filter für das Fenster „Apps entdecken“ (`SimpleModeStore`, `data/local/SimpleModeStore.kt`). |
-| Profilsperre | Sperrt die App per PIN auf ein Profil, siehe [Profilsperre, App-Sperre und Rechte](#profilsperre-app-sperre-und-rechte). |
 
 ## Startseite
 
-Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Datei `ui/home/BotHome.kt`). Ist die Profilsperre aktiv, startet die
-App stattdessen direkt im Chat.
+Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Datei `ui/home/BotHome.kt`).
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Posteingang (`cron_inbox_title`) | Rundes Ablage-Symbol ganz oben links (`HomeInboxButton`) | Öffnet den Posteingang aller Profile. Ein blauer Punkt ohne Zahl erscheint, sobald irgendein Profil ungelesene Posteingangs-Nachrichten hat. | Ausgeblendet bei aktiver Profilsperre. |
-| Ausgeblendete Bots anzeigen / verbergen (`bots_show_hidden`, `bots_hide_hidden`) | Augen-Symbol oben rechts | Zeigt Bots, die du ausgeblendet hast, wieder in der Liste an oder blendet sie erneut aus. | Erscheint nur, wenn es ausgeblendete Bots gibt. Ausgeblendet bei Profilsperre. |
-| Bot erstellen (`bots_action_create`) | Plus-Symbol oben rechts | Öffnet den Dialog zum Anlegen eines neuen Bots mit Name, Titel, Beschreibung, Farbe, Bild oder Icon. (`CreateBotDialog`) | Ausgeblendet bei Profilsperre. Legt ein neues Profil auf dem Gateway an. |
+| Posteingang (`cron_inbox_title`) | Rundes Ablage-Symbol ganz oben links (`HomeInboxButton`) | Öffnet den Posteingang aller Profile. Ein blauer Punkt ohne Zahl erscheint, sobald irgendein Profil ungelesene Posteingangs-Nachrichten hat. | – |
+| Ausgeblendete Bots anzeigen / verbergen (`bots_show_hidden`, `bots_hide_hidden`) | Augen-Symbol oben rechts | Zeigt Bots, die du ausgeblendet hast, wieder in der Liste an oder blendet sie erneut aus. | Erscheint nur, wenn es ausgeblendete Bots gibt. |
+| Bot erstellen (`bots_action_create`) | Plus-Symbol oben rechts | Öffnet den Dialog zum Anlegen eines neuen Bots mit Name, Titel, Beschreibung, Farbe, Bild oder Icon. (`CreateBotDialog`) | Legt ein neues Profil auf dem Gateway an. |
 | Haupt-Bot | Großes rundes Bild in der Mitte mit dem Namen darunter | Öffnet den Chat des Standardprofils (des Profils mit `is_default`, sonst „default“, sonst des ersten). | Arbeitet der Bot gerade, pulsiert der Name in der Hinweisfarbe. |
-| Bot-Liste | Zeilen unter dem Haupt-Bot | Ein Tipp öffnet den Chat dieses Bots und macht ihn zum aktiven Profil. | Bei Profilsperre erscheinen nur Bots des gesperrten Profils. Ist die Liste leer, steht dort „Keine Bots gefunden“ (`bots_empty_title`). |
+| Bot-Liste | Zeilen unter dem Haupt-Bot | Ein Tipp öffnet den Chat dieses Bots und macht ihn zum aktiven Profil. | Ist die Liste leer, steht dort „Keine Bots gefunden“ (`bots_empty_title`). |
 | Arbeitsanzeige „Arbeitet“ (`bots_status_working`) | Punkte bzw. Ring um das Bot-Bild | Zeigt, dass in diesem Bot gerade eine Sitzung läuft. Die App fragt den Status regelmäßig beim Gateway ab (`ui/home/HomeBotWorkStatus.kt`). | Hat Vorrang vor dem Ungelesen-Punkt. |
 | Ungelesen-Punkt „Ungelesen“ (`bots_status_unread`) | Kleiner Punkt am Bot | Der Bot hat eine fertige Antwort, die du noch nicht gelesen hast. | Verschwindet, sobald du den Chat öffnest. |
 | Verbindungshinweis (`HomeConnectionNotice.kt`) | Graue Zeile über der Bot-Liste | Zeigt den Verbindungsstand, wenn die Verbindung zum Gateway länger als zehn Sekunden fehlt. „Neu verbinden“ startet einen neuen Versuch. | Beim Start und beim Zurückholen der App bleibt die Startseite in dieser Zeit ohne Meldung. |
@@ -60,8 +58,8 @@ App stattdessen direkt im Chat.
 | Suchen (`home_search`) | Suchfeld unten | Durchsucht die Chats aller sichtbaren Bots. Ein Treffer öffnet den Chat im passenden Bot. Das Kreuz leert die Suche. | Mindestens zwei Zeichen („Gib mindestens zwei Zeichen ein“, `home_search_minimum`). Können einzelne Bots nicht durchsucht werden, erscheint ein Hinweis mit „Erneut versuchen“. |
 | Neue Nachricht (`home_new_message`) | Stift-Symbol rechts neben der Suche (`HomeNewMessage.kt`) | Öffnet eine Bot-Auswahl. Nach dem Tipp auf einen Bot öffnet sich ein neuer Chat mit diesem Bot, und das Eingabefeld ist schon aktiv. | Nur sichtbar, wenn mindestens ein Bot da ist und du gerade nicht für eine Freigabe einen Bot auswählst. |
 | Neue Gruppe (`home_new_group`) | Runder Gruppen-Knopf oben rechts im Fenster „Neue Nachricht“, rot solange er an ist | Schaltet dasselbe Fenster auf „Neue Gruppe“ um: Bots antippen, Namen eingeben, „Gruppe erstellen“. Ohne Namen heißt die Gruppe wie ihre Mitglieder. | Braucht mindestens zwei Bots und einen noch nicht vergebenen Namen. |
-| Gruppenchats (`group_list_title`) | Abschnitt unter der Bot-Liste mit dünner Linie und Pfeil (`HomeGroups.kt`) | Zeigt Gruppenchats und gehostete Räume. Der Pfeil klappt sie ein oder aus, ein Tipp öffnet den Chat. Langes Drücken bietet „Chat öffnen“ und „Löschen“. | Erscheint nur, wenn es Gruppen gibt oder das Laden fehlschlug. Nicht bei Profilsperre oder beim Teilen. „Löschen“ fehlt bei Räumen, deren Gateway das nicht kann. |
-| Bot auswählen (`share_choose_bot`) | Leiste oben, wenn du aus einer anderen App etwas an Homie teilst | Hinweis, dass du einen Bot wählen sollst, der das Geteilte als Entwurf bekommt. „Abbrechen“ verwirft das Geteilte. | Nur beim Teilen. Nicht bei Profilsperre. |
+| Gruppenchats (`group_list_title`) | Abschnitt unter der Bot-Liste mit dünner Linie und Pfeil (`HomeGroups.kt`) | Zeigt Gruppenchats und gehostete Räume. Der Pfeil klappt sie ein oder aus, ein Tipp öffnet den Chat. Langes Drücken bietet „Chat öffnen“ und „Löschen“. | Erscheint nur, wenn es Gruppen gibt oder das Laden fehlschlug. Nicht beim Teilen. „Löschen“ fehlt bei Räumen, deren Gateway das nicht kann. |
+| Bot auswählen (`share_choose_bot`) | Leiste oben, wenn du aus einer anderen App etwas an Homie teilst | Hinweis, dass du einen Bot wählen sollst, der das Geteilte als Entwurf bekommt. „Abbrechen“ verwirft das Geteilte. | Nur beim Teilen. |
 
 ### Kontextmenü eines Bots (langes Drücken)
 
@@ -84,10 +82,9 @@ Posteingang, Modelle, Lokale Modelle, Provider und Einstellungen. Danach folgen 
 übrigen Apps in der Reihenfolge der Gruppen: Unterhalten, Automatisieren, Server konfigurieren,
 Untersuchen. Die Gruppen sortieren nur, Überschriften gibt es nicht.
 
-Mit Profilsperre bleiben Chat, Verlauf und Projekte (`lockedAppGroup`) und die Einstellungen.
 
-Nicht im Fenster stehen Profile, Cron, Webhooks, Speicher, Analytics und Verbindungen, ohne
-Profilsperre auch Chat, Verlauf und Projekte. Du erreichst sie über die Startseite, die
+Nicht im Fenster stehen Profile, Cron, Webhooks, Speicher, Analytics, Verbindungen,
+Chat, Verlauf und Projekte. Du erreichst sie über die Startseite, die
 Bot-Einstellungen oder andere Wege; wo genau, steht unter
 [Alle Bildschirme der App](#alle-bildschirme-der-app).
 
@@ -95,8 +92,8 @@ Bot-Einstellungen oder andere Wege; wo genau, steht unter
 | --- | --- | --- | --- |
 | Apps im einfachen Modus bearbeiten (`home_apps_edit_simple`) | Stift links neben dem Titel | Öffnet Einstellungen → „Simple-Mode-Sichtbarkeit“, wo du festlegst, welche Apps der einfache Modus zeigt. | – |
 | Alle Apps anzeigen (Advanced) / Weniger Apps anzeigen (Simple) (`home_apps_show_advanced`, `home_apps_show_simple`) | Auge rechts neben dem Titel. Durchgestrichen bedeutet, dass der einfache Modus an ist. | Schaltet den einfachen Modus dieses Fensters ein oder aus. Im einfachen Modus siehst du nur die ausgewählten Apps (ab Werk Einstellungen, Profil-Einstellungen und Kanban), sonst alle. | Ändert nur dieses Fenster, nicht die globale Ansicht. |
-| App-Kacheln | Raster mit Symbol und Name | Ein Tipp schließt das Fenster und öffnet die App. Alle Apps sind unter [Alle Bildschirme der App](#alle-bildschirme-der-app) erklärt. | Bei aktiver Profilsperre erscheinen nur die erlaubten Ziele. |
-| Profil-Einstellungen (`home_apps_profile_settings`) | Kachel mit Personen-Zahnrad, immer am Ende | Öffnet die Bot-Einstellungen des aktiven Profils, siehe [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen). | Erscheint immer, auch im einfachen Modus. Fehlt nur bei aktiver Profilsperre. |
+| App-Kacheln | Raster mit Symbol und Name | Ein Tipp schließt das Fenster und öffnet die App. Alle Apps sind unter [Alle Bildschirme der App](#alle-bildschirme-der-app) erklärt. | – |
+| Profil-Einstellungen (`home_apps_profile_settings`) | Kachel mit Personen-Zahnrad, immer am Ende | Öffnet die Bot-Einstellungen des aktiven Profils, siehe [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen). | Erscheint immer, auch im einfachen Modus. |
 | Technik (`view_mode_technical_apps`) | Eingeklappte Zeile am Ende | Sammelt die technischen Apps: Konfiguration, Kopplung, Schlüssel, Kanäle, System, Logs, Lokale Modelle, Provider, Fähigkeiten, Webhooks, Analytics, Abrechnung und Verbindungen. Ein Tipp klappt sie auf. | Nur, wenn das Auge alle Apps zeigt **und** die globale Ansicht „einfach“ ist. In der erweiterten Ansicht stehen diese Kacheln normal im Raster. |
 
 ## Alle Bildschirme der App
@@ -107,18 +104,18 @@ Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sin
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Chat (`screen_chat`, `ChatScreen`, `ui/chat/ChatScreen.kt`) | Sprechblase. Erreichbar über einen Bot auf der Startseite, „Neue Nachricht“ oder „Apps entdecken“ bei Profilsperre. | Die eigentliche Unterhaltung mit dem Bot: Nachrichten schreiben oder diktieren und Antworten lesen. Über „Chat verwalten“ (`chat_session_actions_open`) kannst du den Chat z. B. in ein Projekt verschieben. Auch einen Modellwechsel nur für diesen Chat (`chat_switch_model_title`) und das Zurückspulen der letzten Züge (`chat_undo_confirm_title`) bietet die App hier an. | In der einfachen Ansicht blendet der Chat Token-Statistik und Providernamen aus und klappt Werkzeugschritte zusammen (`ChatDetailPrefs.effective`). Mit Profilsperre funktionieren nur bestimmte Slash-Befehle, siehe [unten](#profilsperre-app-sperre-und-rechte). |
-| Verlauf (`screen_history`, `HistoryScreen`, `ui/sessions/SessionsScreen.kt`) | Uhr mit Pfeil. Erreichbar über die Bot-Einstellungen → Chats → Verlauf, die Chat-Liste und App-Verknüpfungen; bei Profilsperre auch über „Apps entdecken“. | Liste aller Sitzungen mit den Reitern „Unterhaltungen“, „Automatisierungen“ und „Archiviert“. Du kannst Sessions durchsuchen, „Nach Projekt gruppieren“ und „Ausgeblendete Sessions anzeigen“. Leere Sessions lassen sich gesammelt löschen, und „Alte Sessions bereinigen“ löscht Sessions ab einer bestimmten Zahl von Tagen, auf Wunsch auch archivierte. Ein Tipp öffnet die Sitzung. | Mehrfachlöschen und Bereinigen lassen sich nicht rückgängig machen. |
-| Posteingang (`screen_inbox`, `InboxScreen`, `ui/inbox/InboxScreen.kt`) | Ablage-Symbol. „Apps entdecken“ | Zwei Reiter. **Posteingang** sammelt Freigaben, Eingabeanfragen, erledigte Läufe und Cron-Zustellungen. Du kannst nach „Alle“, „Braucht Aktion“, „Cron“ und „Erledigt“ filtern, einzelne Einträge verwerfen und als gelesen oder ungelesen markieren. **Agenten** zeigt aktive Sitzungen und Hintergrundprozesse. | Zeigt einige Gateways die Prozessliste nicht an, erscheint ein Hinweis. Nicht bei Profilsperre. Ab Werk im einfachen Modus sichtbar. |
-| Projekte (`screen_projects`, `ProjectsScreen`, `ui/projects/ProjectsScreen.kt`) | Arbeitsflächen-Symbol. Bot-Einstellungen → Projekte; bei Profilsperre auch „Apps entdecken“ | Gruppiert Chats nach Ordnern auf dem Gateway-Host. „Neues Projekt“ legt ein Projekt mit Name, Ordnerpfad, Beschreibung, Farbe und Freigabe für Agenten an. Pro Projekt kannst du Ordner hinzufügen, einen primären Ordner festlegen, Ordner entfernen, das Projekt archivieren, wiederherstellen oder löschen. Unter „Aus deinen Sitzungen“ schlägt die App Projekte vor. | Beim Löschen bleiben die Chats erhalten. Ohne Ordner kannst du im Projekt keine neuen Chats starten. |
-| Profile (`screen_profiles`, `ProfilesScreen`, `ui/profiles/ProfilesScreen.kt`) | Personen-Symbol. Bot-Einstellungen → Profil | Zeigt das Serverprofil mit Modell, Provider, Skills und Pfad. Du kannst es aktivieren, das Modell festlegen und unter „Verhalten“ den [Charakter](#charakter-eines-bots) einrichten. Unter „Weitere Optionen“ findest du Umbenennen, Automatisch beschreiben, Beschreibung bearbeiten, Klonen, Einrichtungsbefehl, Ausblenden/Einblenden und Löschen. Dazu kommen „Agentenname auf diesem Gerät“ und „Auf dieses Profil sperren“ für die Profilsperre. | Keinen eigenen Eintrag in der Seitenleiste. Bei Profilsperre gesperrt. |
-| Cron (`screen_cron`, `CronJobsScreen`, `ui/cron/CronJobsScreen.kt`) | Uhr. Bot-Einstellungen → Routinen, Kontextmenü → Routinen, Cron-Benachrichtigungen | Geplante Aufgaben des Bots. In den Bot-Einstellungen heißt die Seite „Routinen“. „Cron-Job hinzufügen“ legt einen Job an. Pro Job gibt es Bearbeiten, Ausführen, Pausieren/Fortsetzen, Stoppen und Löschen. Angezeigt wird der Status (Läuft, Geplant, Abgeschlossen, Fehler, Pausiert …), dazu der aktive Lauf und die Zustellung. | Bei Profilsperre gesperrt. |
-| Posteingang aller Profile (`cron_inbox_title`, `InboxOverviewScreen`, `ui/inbox/InboxOverview.kt`) | Ablage-Symbol. Startseite ganz oben links | Listet alle Profile, auch ausgeblendete. Ein blauer Punkt markiert Profile mit ungelesenen Nachrichten. Ein Tipp macht das Profil aktiv und öffnet seine Nachrichten. | Nicht bei Profilsperre. |
+| Chat (`screen_chat`, `ChatScreen`, `ui/chat/ChatScreen.kt`) | Sprechblase. Erreichbar über einen Bot auf der Startseite oder „Neue Nachricht“. | Die eigentliche Unterhaltung mit dem Bot: Nachrichten schreiben oder diktieren und Antworten lesen. Über „Chat verwalten“ (`chat_session_actions_open`) kannst du den Chat z. B. in ein Projekt verschieben. Auch einen Modellwechsel nur für diesen Chat (`chat_switch_model_title`) und das Zurückspulen der letzten Züge (`chat_undo_confirm_title`) bietet die App hier an. | In der einfachen Ansicht blendet der Chat Token-Statistik und Providernamen aus und klappt Werkzeugschritte zusammen (`ChatDetailPrefs.effective`). |
+| Verlauf (`screen_history`, `HistoryScreen`, `ui/sessions/SessionsScreen.kt`) | Uhr mit Pfeil. Erreichbar über die Bot-Einstellungen → Chats → Verlauf, die Chat-Liste und App-Verknüpfungen. | Liste aller Sitzungen mit den Reitern „Unterhaltungen“, „Automatisierungen“ und „Archiviert“. Du kannst Sessions durchsuchen, „Nach Projekt gruppieren“ und „Ausgeblendete Sessions anzeigen“. Leere Sessions lassen sich gesammelt löschen, und „Alte Sessions bereinigen“ löscht Sessions ab einer bestimmten Zahl von Tagen, auf Wunsch auch archivierte. Ein Tipp öffnet die Sitzung. | Mehrfachlöschen und Bereinigen lassen sich nicht rückgängig machen. |
+| Posteingang (`screen_inbox`, `InboxScreen`, `ui/inbox/InboxScreen.kt`) | Ablage-Symbol. „Apps entdecken“ | Zwei Reiter. **Posteingang** sammelt Freigaben, Eingabeanfragen, erledigte Läufe und Cron-Zustellungen. Du kannst nach „Alle“, „Braucht Aktion“, „Cron“ und „Erledigt“ filtern, einzelne Einträge verwerfen und als gelesen oder ungelesen markieren. **Agenten** zeigt aktive Sitzungen und Hintergrundprozesse. | Zeigt einige Gateways die Prozessliste nicht an, erscheint ein Hinweis. Ab Werk im einfachen Modus sichtbar. |
+| Projekte (`screen_projects`, `ProjectsScreen`, `ui/projects/ProjectsScreen.kt`) | Arbeitsflächen-Symbol. Bot-Einstellungen → Projekte | Gruppiert Chats nach Ordnern auf dem Gateway-Host. „Neues Projekt“ legt ein Projekt mit Name, Ordnerpfad, Beschreibung, Farbe und Freigabe für Agenten an. Pro Projekt kannst du Ordner hinzufügen, einen primären Ordner festlegen, Ordner entfernen, das Projekt archivieren, wiederherstellen oder löschen. Unter „Aus deinen Sitzungen“ schlägt die App Projekte vor. | Beim Löschen bleiben die Chats erhalten. Ohne Ordner kannst du im Projekt keine neuen Chats starten. |
+| Profile (`screen_profiles`, `ProfilesScreen`, `ui/profiles/ProfilesScreen.kt`) | Personen-Symbol. Bot-Einstellungen → Profil | Zeigt das Serverprofil mit Modell, Provider, Skills und Pfad. Du kannst es aktivieren, das Modell festlegen und unter „Verhalten“ den [Charakter](#charakter-eines-bots) einrichten. Unter „Weitere Optionen“ findest du Umbenennen, Automatisch beschreiben, Beschreibung bearbeiten, Klonen, Einrichtungsbefehl, Ausblenden/Einblenden und Löschen. Dazu kommt „Agentenname auf diesem Gerät“. | Keinen eigenen Eintrag in der Seitenleiste. |
+| Cron (`screen_cron`, `CronJobsScreen`, `ui/cron/CronJobsScreen.kt`) | Uhr. Bot-Einstellungen → Routinen, Kontextmenü → Routinen, Cron-Benachrichtigungen | Geplante Aufgaben des Bots. In den Bot-Einstellungen heißt die Seite „Routinen“. „Cron-Job hinzufügen“ legt einen Job an. Pro Job gibt es Bearbeiten, Ausführen, Pausieren/Fortsetzen, Stoppen und Löschen. Angezeigt wird der Status (Läuft, Geplant, Abgeschlossen, Fehler, Pausiert …), dazu der aktive Lauf und die Zustellung. | |
+| Posteingang aller Profile (`cron_inbox_title`, `InboxOverviewScreen`, `ui/inbox/InboxOverview.kt`) | Ablage-Symbol. Startseite ganz oben links | Listet alle Profile, auch ausgeblendete. Ein blauer Punkt markiert Profile mit ungelesenen Nachrichten. Ein Tipp macht das Profil aktiv und öffnet seine Nachrichten. | – |
 | Posteingang eines Profils (`InboxMessagesScreen`, `ui/inbox/InboxMessages.kt`) | Über „Posteingang aller Profile“ | Alle Nachrichten des Profils, neueste zuerst; wartende Freigaben und Rückfragen stehen oben. Ein Tipp öffnet die Nachricht und markiert sie als gelesen. Langes Drücken bietet „Als gelesen/ungelesen markieren“ und „Aus dem Posteingang löschen“. | Einen laufenden Eintrag kannst du erst löschen, wenn er fertig ist. Fehlt dem Gateway diese Funktion, erscheint „Dieses Gateway unterstützt den Posteingang nicht.“ |
 | Webhooks (`screen_webhooks`, `WebhooksScreen`, `ui/webhooks/WebhooksScreen.kt`) | Webhook-Symbol. Bot-Einstellungen → Webhooks | Zeigt den globalen Webhook-Status mit der Empfänger-URL und die Abonnements. „Abonnement hinzufügen“ fragt Name, Beschreibung, Events, Zustellziel (z. B. log, telegram) und Secret ab; ein leeres Secret erzeugt die App selbst. Abonnements kannst du durchsuchen und löschen. | **Technik.** In den Bot-Einstellungen nur in der erweiterten Ansicht direkt sichtbar. |
 | Kanban (`screen_kanban`, `KanbanScreen`, `ui/kanban/KanbanScreen.kt`) | Kanban-Symbol. „Apps entdecken“ | Das Kanban-Board des Gateways mit Spalten und Aufgaben. Du kannst Aufgaben filtern und hinzufügen und Spalten auf- oder zuklappen. In der Mehrfachauswahl verschiebst, weist zu, archivierst oder löschst du mehrere Aufgaben auf einmal. Die Board-Optionen umfassen Neues Board, Aktive Worker, Board-Einstellungen, Archivieren, Export, Import und Orchestrierungseinstellungen. | Ab Werk im einfachen Modus sichtbar. Für Hinweise bei fertigen Aufgaben siehe [Benachrichtigungen](#benachrichtigungen). |
 | Fähigkeiten (`screen_capabilities`, `CapabilitiesScreen`, `ui/capabilities/CapabilitiesScreen.kt`) | Puzzle-Symbol. „Apps entdecken“ | Reiter „Skills“, „Toolsets“, „Plugins“ und „Konnektoren“. Bei Skills schaltest du zwischen „Installiert“ und „Hub durchsuchen“ um und kannst Skills aus dem Hub aktualisieren. | **Technik.** |
-| Konfiguration (`screen_config`, `ConfigScreen`, `ui/config/ConfigScreen.kt`) | Code-Symbol. „Apps entdecken“ | Bearbeitet die Hermes-Konfiguration des Gateways. Der Pfad wird angezeigt, du kannst Einstellungen suchen und einzelne Werte ändern, löschen oder auf den Standard zurücksetzen. Alternativ bearbeitest du alles als YAML („YAML speichern“). | **Technik.** Mit Profilsperre werden globale Konfigurationsänderungen abgelehnt. |
+| Konfiguration (`screen_config`, `ConfigScreen`, `ui/config/ConfigScreen.kt`) | Code-Symbol. „Apps entdecken“ | Bearbeitet die Hermes-Konfiguration des Gateways. Der Pfad wird angezeigt, du kannst Einstellungen suchen und einzelne Werte ändern, löschen oder auf den Standard zurücksetzen. Alternativ bearbeitest du alles als YAML („YAML speichern“). | **Technik.** |
 | Speicher (`screen_memory`, `MemoryScreen`, `ui/memory/MemoryScreen.kt`) | Gehirn-Symbol. Bot-Einstellungen → Speicher | Zeigt den integrierten Speicher (Größe von MEMORY.md und USER.md) und die Speicher-Provider. Unter „Selbstverbesserung & Lernaktivität“ stehen gelernte Skills, Erinnerungen und Fakten. „MEMORY.md zurücksetzen“, „USER.md zurücksetzen“ und „Alle zurücksetzen“ löschen diese Dateien. | Zurücksetzen lässt sich nicht rückgängig machen. Keinen Eintrag in der Seitenleiste. |
 | Modelle (`screen_models`, `ModelScreen`, `ui/model/ModelScreen.kt`) | Kopf-Symbol. „Apps entdecken“ | Legt das Hauptmodell, die Modelle für Hilfsaufgaben und Mixture of Agents fest; die Änderung „gilt für neue Sitzungen“. Du kannst Modelle suchen, anheften und „Nicht konfigurierte Provider anzeigen“. Mit „Alle auf Auto zurücksetzen“ gehen die Hilfsaufgaben zurück auf Auto. Bei einem teuren Modell fragt die App vorher nach. | Ab Werk im einfachen Modus sichtbar. |
 | Lokale Modelle (`screen_local_models`, `LocalModelsScreen`, `ui/localmodels/LocalModelsScreen.kt`) | Chip-Symbol. „Apps entdecken“ | Zeigt die lokale Engine (llama.cpp) mit Status, Backend und Version, dazu die Hardware (GPU, VRAM, RAM), laufende Downloads, die GGUF-Modelle auf dem Host und die letzten Aufgaben. | **Technik.** Braucht ein Gateway mit der Schnittstelle für lokale Modelle, sonst erscheint „Lokale Modelle nicht verfügbar“. |
@@ -133,13 +130,13 @@ Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sin
 | Dateien (`screen_files`, `FilesScreen`, `ui/files/FilesScreen.kt`) | Ordner. „Apps entdecken“ | Durchsucht die verwalteten Dateien auf dem Gateway. Du kannst nach oben wechseln, eine Datei hochladen, einen neuen Ordner anlegen und Einträge löschen. | Löschen lässt sich nicht rückgängig machen. |
 | Erfolge (`screen_achievements`, `AchievementsScreen`, `ui/achievements/AchievementsScreen.kt`) | Pokal. „Apps entdecken“; Einstellungen → App | Abzeichen und Meilensteine, gezählt als Freigeschaltet, Entdeckt, Geheim und Gesamt. Du kannst suchen und siehst die zuletzt freigeschalteten. Im Menü stehen „Alle Sitzungen neu scannen“ und „Alle Erfolgsdaten zurücksetzen“. | – |
 | Verbindungen (`screen_connections`, `ConnectionsScreen`, `ui/settings/ConnectionsPage.kt`) | Server-Symbol. Knopf auf dem Verbindungsbildschirm vor der Anmeldung | Dieselbe Seite wie Einstellungen → [Verbindung](#verbindung), nur ohne Abmelden-Knopf: Serverprofile verwalten, Verbindung testen, SSH-Tunnel. | **Technik.** |
-| Einstellungen (`screen_settings`, `SettingsScreen`, `ui/settings/SettingsScreen.kt`) | Zahnrad. „Apps entdecken“ | Die Einstellungen der App, siehe [Einstellungen](#einstellungen). | Auch bei Profilsperre erreichbar, aber eingeschränkt. |
+| Einstellungen (`screen_settings`, `SettingsScreen`, `ui/settings/SettingsScreen.kt`) | Zahnrad. „Apps entdecken“ | Die Einstellungen der App, siehe [Einstellungen](#einstellungen). | – |
 
 ### Gruppenchats
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Gruppenchats (`group_list_title`, `GroupListScreen`, `ui/bots/GroupListScreen.kt`) | Bot-Einstellungen → Chats | Liste der Gruppenchats, in denen mehrere Bots zusammenarbeiten. „Gruppenchat erstellen“ legt einen neuen an. Unter „Gehostete Räume“ stehen die Räume des Gateways. | Kein Eintrag aus `ALL_SCREENS`. Nicht bei Profilsperre. |
+| Gruppenchats (`group_list_title`, `GroupListScreen`, `ui/bots/GroupListScreen.kt`) | Bot-Einstellungen → Chats | Liste der Gruppenchats, in denen mehrere Bots zusammenarbeiten. „Gruppenchat erstellen“ legt einen neuen an. Unter „Gehostete Räume“ stehen die Räume des Gateways. | Kein Eintrag aus `ALL_SCREENS`. |
 
 ### Charakter eines Bots
 
@@ -148,7 +145,7 @@ selbst liegt in `ui/profiles/character/`.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Charakter (`character_title`, `CharacterFlow`) | Gruppe „Verhalten“ | Richtet in zwei Schritten ein, wie der Bot mit dir redet. Schritt 1: eine von sechs Vorlagen oder „Meinen Text behalten“. Schritt 2: Antwortlänge, Ton, Initiative, Widerspruch, Anrede und ein freier Zusatz. „Text bearbeiten“ zeigt den kompletten Text. Nach dem Speichern gibt es „Rückgängig“. | Gilt für neue Chats und für das offene Profil, auch wenn es nicht aktiv ist. Die App verwaltet nur ihren markierten Abschnitt in `SOUL.md`; der übrige Text bleibt unverändert. Bei Profilsperre gesperrt. |
+| Charakter (`character_title`, `CharacterFlow`) | Gruppe „Verhalten“ | Richtet in zwei Schritten ein, wie der Bot mit dir redet. Schritt 1: eine von sechs Vorlagen oder „Meinen Text behalten“. Schritt 2: Antwortlänge, Ton, Initiative, Widerspruch, Anrede und ein freier Zusatz. „Text bearbeiten“ zeigt den kompletten Text. Nach dem Speichern gibt es „Rückgängig“. | Gilt für neue Chats und für das offene Profil, auch wenn es nicht aktiv ist. Die App verwaltet nur ihren markierten Abschnitt in `SOUL.md`; der übrige Text bleibt unverändert. |
 | Was er über mich weiß (`profile_page_knows_me`) | Gruppe „Verhalten“ | Noch ohne Funktion („Kommt später“). | – |
 | Wie er arbeitet (`profile_page_how_it_works`) | Gruppe „Verhalten“ | Noch ohne Funktion („Kommt später“). | – |
 | Was er gelernt hat (`profile_page_learned`) | Gruppe „Verhalten“ | Führt zu Skills und Routinen des Bots. | Nur beim aktiven Profil. |
@@ -182,8 +179,7 @@ Dieselbe Seite öffnet ein Tipp auf den Bot-Namen oben im Chat. Über das Menü 
 
 Die Einstellungen (`SettingsScreen`, `ui/settings/SettingsScreen.kt`) sind in drei Gruppen
 geordnet. In der einfachen Ansicht wandern die als technisch markierten Zeilen in eine eingeklappte
-Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFold.kt`). Bei aktiver
-Profilsperre steht ganz oben die Karte der Profilsperre.
+Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFold.kt`).
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
@@ -192,9 +188,9 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Benachrichtigungen (`settings_sec_notifications`) | Gruppe „Darstellung & Bedienung“, Glocke | Öffnet [Benachrichtigungen](#benachrichtigungen). Darunter steht, wie viele Hinweise an sind. | – |
 | Allgemein & Verhalten (`settings_sec_general`) | Gruppe „Darstellung & Bedienung“, Regler | Öffnet [Allgemein & Verhalten](#allgemein--verhalten). Darunter stehen die Sprache und die Zahl aktiver Optionen. | – |
 | Simple-Mode-Sichtbarkeit (`settings_simple_mode_title`) | Gruppe „Darstellung & Bedienung“, Auge | Öffnet [Simple-Mode-Sichtbarkeit](#simple-mode-sichtbarkeit). Darunter steht z. B. „5 von 17 Apps sichtbar“ oder „Aus, alle Apps sichtbar“. | – |
-| Verbindung (`settings_sec_connection`) | Gruppe „Arbeitsbereich & Sicherheit“, Server | Öffnet [Verbindung](#verbindung). Darunter stehen das aktive Serverprofil und die Zahl der Profile. | Technisch, fehlt bei Profilsperre. |
-| Sicherheit & Datenschutz (`settings_sec_security`) | Gruppe „Arbeitsbereich & Sicherheit“, Schild | Öffnet [Sicherheit & Datenschutz](#sicherheit--datenschutz). Darunter steht der Stand von Profilsperre und App-Sperre. | – |
-| Zugangsdaten-Tresor (`settings_sec_vault`) | Gruppe „Arbeitsbereich & Sicherheit“, Schloss | Öffnet [Zugangsdaten-Tresor](#zugangsdaten-tresor) („Passwortmanager & Zugangsdaten“). | Technisch, fehlt bei Profilsperre. |
+| Verbindung (`settings_sec_connection`) | Gruppe „Arbeitsbereich & Sicherheit“, Server | Öffnet [Verbindung](#verbindung). Darunter stehen das aktive Serverprofil und die Zahl der Profile. | Technisch. |
+| Sicherheit & Datenschutz (`settings_sec_security`) | Gruppe „Arbeitsbereich & Sicherheit“, Schild | Öffnet [Sicherheit & Datenschutz](#sicherheit--datenschutz). Darunter steht der Stand der App-Sperre. | – |
+| Zugangsdaten-Tresor (`settings_sec_vault`) | Gruppe „Arbeitsbereich & Sicherheit“, Schloss | Öffnet [Zugangsdaten-Tresor](#zugangsdaten-tresor) („Passwortmanager & Zugangsdaten“). | Technisch. |
 | Erfolge (`screen_achievements`) | Gruppe „App“, Pokal | Öffnet [Erfolge](#alle-bildschirme-der-app) („Abzeichen und Meilensteine“). | Technisch. |
 | Über (`settings_sec_about`) | Gruppe „App“, Info | Öffnet [Über](#über). Darunter steht die Versionsnummer. | – |
 
@@ -277,7 +273,7 @@ entdecken“ erreichbar.
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
 | Einfacher Modus (`settings_simple_mode_enabled`) | Schalter | Ist er an, zeigt „Apps entdecken“ nur die unten gewählten Apps. Das ist derselbe Wert wie das Auge im App-Fenster. | – |
-| Sichtbare Apps (`settings_simple_mode_group_apps`) | Liste mit Häkchen | Wählt die Apps, die der einfache Modus zeigt. Ohne Profilsperre stehen 17 Apps zur Wahl (Posteingang, Gruppenchats, Modelle, Lokale Modelle, Provider, Einstellungen, Kanban, Fähigkeiten, Konfiguration, Kopplung, Schlüssel, Kanäle, System, Logs, Abrechnung, Dateien, Erfolge). Mit Profilsperre fallen die Gruppenchats weg, dafür kommen Chat, Verlauf und Projekte dazu. | Mindestens eine App bleibt sichtbar („Mindestens eine App bleibt sichtbar“). |
+| Sichtbare Apps (`settings_simple_mode_group_apps`) | Liste mit Häkchen | Wählt die Apps, die der einfache Modus zeigt. Es stehen 17 Apps zur Wahl (Posteingang, Gruppenchats, Modelle, Lokale Modelle, Provider, Einstellungen, Kanban, Fähigkeiten, Konfiguration, Kopplung, Schlüssel, Kanäle, System, Logs, Abrechnung, Dateien, Erfolge). | Mindestens eine App bleibt sichtbar („Mindestens eine App bleibt sichtbar“). |
 | Standard wiederherstellen (`settings_simple_mode_reset`) | Knopf | Setzt die Auswahl zurück auf Posteingang, Gruppenchats, Kanban, Einstellungen und Modelle. | – |
 
 ### Verbindung
@@ -287,7 +283,7 @@ entdecken“ erreichbar.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Gespeicherte Profile (`settings_saved_profiles`) | Gruppe „Serverprofile“ | Liste deiner gespeicherten Gateway-Verbindungen. Ein Tipp wählt eine aus. „Profil bearbeiten“ und „Profil löschen“ stehen pro Eintrag zur Verfügung. | Bei Profilsperre nicht erreichbar. |
+| Gespeicherte Profile (`settings_saved_profiles`) | Gruppe „Serverprofile“ | Liste deiner gespeicherten Gateway-Verbindungen. Ein Tipp wählt eine aus. „Profil bearbeiten“ und „Profil löschen“ stehen pro Eintrag zur Verfügung. | – |
 | Gateway hinzufügen (`add_gateway_title`) | Gruppe „Serverprofile“ | Öffnet den Dialog für eine neue Gateway-Verbindung. | – |
 | Verbindung testen (`settings_action_test_connection`) | Knopf | Prüft die gewählte Verbindung und zeigt das Ergebnis in einer Karte. | – |
 | SSH-Tunnel (`ssh_tunnel_title`) | Gruppe „Transport“ | „Über SSH verbinden“: Die Verbindung zum Dashboard läuft über einen SSH-Server. Abgefragt werden SSH-Server, Port, Benutzername, Passwort oder privater Schlüssel samt Passphrase sowie Remote-Host und Remote-Port. Beim ersten Verbinden bestätigst du den Host-Schlüssel („Diesem Host-Schlüssel vertrauen“), später kannst du ihn mit „Gespeicherten Host-Schlüssel vergessen“ entfernen. | Die Zugangsdaten liegen verschlüsselt auf dem Gerät. Der Tunnel öffnet einen lokalen Port auf 127.0.0.1, den auch andere Apps erreichen können. |
@@ -296,15 +292,14 @@ entdecken“ erreichbar.
 
 ### Sicherheit & Datenschutz
 
-`SettingsSecurityPage`, Bausteine `ProfileLockCard` (`profilelock/ProfileLockUi.kt`),
+`SettingsSecurityPage`, Bausteine
 `AppLockSettingsSection` (`applock/AppLockSettingsSection.kt`) und `ServerTrustSection`.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Profilsperre (`profile_lock_title`) | Gruppe „Zugriffssperre“ | Zeigt, ob und auf welches Profil die App gesperrt ist. „Sperre aufheben“ fragt die PIN ab. Eingeschaltet wird die Sperre unter Profile → „Auf dieses Profil sperren“. | Siehe [Profilsperre](#profilsperre-app-sperre-und-rechte). |
 | App-Sperre (`app_lock_title`) | Gruppe „Zugriffssperre“ | Verlangt beim Start und nach der Hintergrundwartezeit eine Entsperrung. „Sperren nach Hintergrundwechsel“ bietet Sofort, 30 Sekunden, 1 Minute und 5 Minuten. | Schaltet sich das Display aus, sperrt die App immer. Screenshots und die Vorschau in „Zuletzt verwendet“ sind ausgeblendet. Direktantworten aus Benachrichtigungen gehen nicht. |
-| TLS- und mTLS-Konfiguration (`tls_mtls_title`) | Eingeklappte Gruppe „Netzwerk & Zertifikate“ → „Zertifikate & Vertrauen“ | Öffnet die Liste der Zertifikats-Konfigurationen (`ClientCertificatesPage.kt`). Pro Serveradresse und HTTPS-Port legst du entweder eine **TLS**-Einschränkung fest (welche CA den Server bestätigen darf) oder eine **mTLS**-Client-Identität (ein Clientzertifikat aus Android). Konfigurationen lassen sich hinzufügen, bearbeiten und löschen. | Beim Löschen bleibt das Zertifikat in Android erhalten. Fehlt bei Profilsperre. |
-| Vom Nutzer installierten CAs vertrauen (`trust_user_cas_title`) | Gleiche Gruppe, Schalter | Vertraut auch den Zertifizierungsstellen, die du selbst in Android installiert hast. Zertifikats- und Hostnamenprüfung bleiben an. | Ab Werk aus. Wirkt erst nach einem Neustart der App. Fehlt bei Profilsperre. |
+| TLS- und mTLS-Konfiguration (`tls_mtls_title`) | Eingeklappte Gruppe „Netzwerk & Zertifikate“ → „Zertifikate & Vertrauen“ | Öffnet die Liste der Zertifikats-Konfigurationen (`ClientCertificatesPage.kt`). Pro Serveradresse und HTTPS-Port legst du entweder eine **TLS**-Einschränkung fest (welche CA den Server bestätigen darf) oder eine **mTLS**-Client-Identität (ein Clientzertifikat aus Android). Konfigurationen lassen sich hinzufügen, bearbeiten und löschen. | Beim Löschen bleibt das Zertifikat in Android erhalten. |
+| Vom Nutzer installierten CAs vertrauen (`trust_user_cas_title`) | Gleiche Gruppe, Schalter | Vertraut auch den Zertifizierungsstellen, die du selbst in Android installiert hast. Zertifikats- und Hostnamenprüfung bleiben an. | Ab Werk aus. Wirkt erst nach einem Neustart der App. |
 
 ### Zugangsdaten-Tresor
 
@@ -312,7 +307,7 @@ entdecken“ erreichbar.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Passwortmanager (`vault_sources_title`) | Gruppe oben | Externe Passwortmanager, aus denen der Agent Zugangsdaten zum Ausfüllen bekommt. Angezeigt wird Entsperrt, Gesperrt oder Nicht installiert, mit den Knöpfen „Entsperren“ (Master-Passwort), „Sperren“ und „Alle Manager sperren“. | Fehlt bei Profilsperre. |
+| Passwortmanager (`vault_sources_title`) | Gruppe oben | Externe Passwortmanager, aus denen der Agent Zugangsdaten zum Ausfüllen bekommt. Angezeigt wird Entsperrt, Gesperrt oder Nicht installiert, mit den Knöpfen „Entsperren“ (Master-Passwort), „Sperren“ und „Alle Manager sperren“. | – |
 | Gespeicherte Einträge (`vault_items_title`) | Gruppe unten | Liste der gespeicherten Einträge. Lokale Einträge kannst du bearbeiten. | Einträge aus dem Passwortmanager sind schreibgeschützt. Ältere Hermes-Versionen erlauben kein Bearbeiten. |
 
 ### Über
@@ -326,30 +321,7 @@ entdecken“ erreichbar.
 | Nach Updates suchen (`settings_about_update_check`) | Gruppe „Update“ | Sucht eine neuere Version. „Aktualisieren“ lädt sie herunter und installiert sie. Fehlt die Erlaubnis, führt „Einstellungen öffnen“ zu „Installationen aus dieser Quelle erlauben“. | Nur in Builds, die sich selbst aktualisieren (`UpdatableAboutSection`). |
 | Nach Release-Candidate-Updates suchen (`settings_about_rc_updates_title`) | Schalter | Bietet auch Vorabversionen (RC-Builds) an. | Diese können weniger stabil sein. |
 
-## Profilsperre, App-Sperre und Rechte
-
-**Profilsperre** (`profilelock/ProfileLock.kt`). Du schaltest sie unter Profile → „Auf dieses Profil
-sperren“ mit einer PIN aus 4–8 Ziffern ein. Danach gilt:
-
-- Erreichbar bleiben nur der Chat, der Verlauf und die Projekte, die Einstellungen mit den Seiten
-  Darstellung, Sprache, Chat, Allgemein & Verhalten, Simple-Mode-Sichtbarkeit,
-  Benachrichtigungen, Sicherheit & Datenschutz und Über sowie der Verbindungsbildschirm
-  (`allowedWhileLocked`).
-- Es **fehlen**: die Startseite und damit „Profil wählen“, „Bot erstellen“ und das Kontextmenü.
-  Ebenso der Posteingang, Kanban, die ganze Sektion „Server konfigurieren“ (Fähigkeiten,
-  Konfiguration, Modelle, Lokale Modelle, Kopplung, Schlüssel, Kanäle, Provider), die Sektion
-  „Untersuchen“ (System, Logs, Abrechnung, Dateien, Erfolge), Profile, Cron, Webhooks, Speicher,
-  Analytics, Verbindungen, Gruppenchats und die Profil-Einstellungen. In den Einstellungen fallen
-  Verbindung, Zugangsdaten-Tresor sowie Netzwerk & Zertifikate weg.
-- Das Profil und die Gateway-Verbindung lassen sich nicht wechseln.
-- Abgelehnt werden das Ändern von Profilen und Profilbildern und globale Konfigurationsänderungen.
-  Änderungen nur für die laufende Sitzung bleiben erlaubt (`allowsRpc`).
-- Im Chat funktionieren nur noch harmlose Slash-Befehle wie `/help`, `/status`, `/new`, `/resume`,
-  `/retry`, `/undo`, `/stop` und `/model` ohne `--global`. Befehle wie `/config`, `/tools`,
-  `/skills`, `/cron` oder `/profile` sind gesperrt (`allowsSlashCommand`).
-- Nach 5 falschen PINs musst du 30 Sekunden warten. Hast du die PIN vergessen, hilft nur das Löschen
-  der App-Daten. Die Sperre gilt nur in dieser App und begrenzt nicht, was die Werkzeuge des
-  Agenten auf dem Server dürfen.
+## App-Sperre und Rechte
 
 **App-Sperre** (`applock/`). Sie schützt die App als Ganzes vor fremden Blicken: Beim Kaltstart,
 nach der eingestellten Hintergrundzeit und immer beim Ausschalten des Displays musst du entsperren.

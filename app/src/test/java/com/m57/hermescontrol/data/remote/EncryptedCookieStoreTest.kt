@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
-import com.m57.hermescontrol.profilelock.FakeSharedPreferences
+import com.m57.hermescontrol.testing.FakeSharedPreferences
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic

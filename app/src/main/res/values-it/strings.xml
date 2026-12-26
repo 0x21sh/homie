@@ -1737,27 +1737,6 @@
     <string name="notif_approval_open_app">Impossibile rispondere da qui. Apri Hermes per rispondere.</string>
     <string name="notif_approval_sent_deny">Rifiuto inviato a Hermes</string>
     <string name="notif_approval_sent_once">Approvazione singola inviata a Hermes</string>
-    <string name="profile_lock_action_lock">Blocca</string>
-    <string name="profile_lock_action_turn_off">Disattiva blocco</string>
-    <string name="profile_lock_card_body">Profili, connessioni server, credenziali e impostazioni dell\'agente sono nascosti. Disattiva il blocco per modificarli.</string>
-    <string name="profile_lock_connection_blocked">Il blocco profilo è attivo. Questa richiesta necessita di credenziali, quindi il proprietario deve prima disattivare il blocco.</string>
-    <string name="profile_lock_cooling_down">Troppi PIN errati. Attendi %1$d secondi e riprova.</string>
-    <string name="profile_lock_disabled_toast">Blocco profilo disattivato</string>
-    <string name="profile_lock_enabled_toast">Bloccato su %1$s</string>
-    <string name="profile_lock_forgot_pin_note">Se dimentichi il PIN, l\'unico modo per rimuovere il blocco è cancellare i dati dell\'app. Questo blocco si applica solo a questa app e non limita gli strumenti dell\'agente.</string>
-    <string name="profile_lock_landing_body">Accesso e connessioni server sono bloccati. Il proprietario può disattivare il blocco per accedere di nuovo.</string>
-    <string name="profile_lock_locked_to">Bloccato su %1$s</string>
-    <string name="profile_lock_menu_item">Blocca su questo profilo</string>
-    <string name="profile_lock_pin_confirm_label">Conferma PIN</string>
-    <string name="profile_lock_pin_invalid">Usa da 4 a 8 cifre.</string>
-    <string name="profile_lock_pin_label">PIN (4–8 cifre)</string>
-    <string name="profile_lock_pin_mismatch">I PIN non corrispondono.</string>
-    <string name="profile_lock_save_failed">Impossibile salvare il blocco profilo. Riprova.</string>
-    <string name="profile_lock_set_body">Questo dispositivo rimane su questo profilo. Solo Chat, Cronologia, Progetti e Impostazioni rimangono nella barra laterale. Profili, connessioni server, credenziali e impostazioni dell\'agente richiedono il PIN.</string>
-    <string name="profile_lock_set_title">Blocca su %1$s</string>
-    <string name="profile_lock_title">Blocco profilo</string>
-    <string name="profile_lock_unlock_title">Inserisci il PIN per disattivare il blocco profilo</string>
-    <string name="profile_lock_unreadable">Impossibile leggere le impostazioni di blocco. L\'app rimane bloccata. Per rimuovere il blocco, cancella i dati dell\'app.</string>
     <string name="projects_action_add">Aggiungi</string>
     <string name="projects_action_add_folder">Aggiungi cartella</string>
     <string name="projects_action_archive">Archivia</string>
@@ -1830,10 +1809,6 @@
     <string name="trust_user_cas_restart_required">Riavvia il processo dell\'app per applicare questa modifica.</string>
     <string name="trust_user_cas_save_failed">Impossibile salvare l\'impostazione di attendibilità. Riprova.</string>
     <string name="trust_user_cas_title">Considera attendibili le CA installate dall\'utente</string>
-    <plurals name="profile_lock_wrong_pin">
-        <item quantity="one">PIN errato. Ancora %1$d tentativo.</item>
-        <item quantity="other">PIN errato. Ancora %1$d tentativi.</item>
-    </plurals>
     <plurals name="projects_folder_count">
         <item quantity="one">%d cartella</item>
         <item quantity="other">%d cartelle</item>
@@ -2061,7 +2036,6 @@
     <string name="settings_sec_general">Generale e comportamento</string>
     <string name="settings_summary_profile_active">%1$s · %2$d salvati</string>
     <string name="settings_summary_not_configured">Non configurato</string>
-    <string name="settings_summary_security_profile_locked">Profilo bloccato</string>
     <string name="settings_summary_security_app_lock_on">Blocco app attivo</string>
     <string name="settings_summary_security_default">Blocco app, certificati e attendibilità</string>
     <string name="settings_summary_appearance_detail">%1$s · %2$s</string>

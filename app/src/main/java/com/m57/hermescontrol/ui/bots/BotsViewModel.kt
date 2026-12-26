@@ -42,7 +42,6 @@ import com.m57.hermescontrol.data.ws.contract.ProfilesSetAssetParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.TypedRpcCaller
 import com.m57.hermescontrol.data.ws.toJsonElement
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.bots.group.canonicalLocalHostedMember
 import com.m57.hermescontrol.ui.common.ToastHost
 import kotlinx.coroutines.CancellationException
@@ -769,7 +768,7 @@ class BotsViewModel(
 
     suspend fun selectBot(bot: ProfileInfo): DataScope? {
         val owner = _uiState.value.connectionOwner ?: return null
-        if (AuthManager.currentDataScope()?.connectionOwner() != owner || !ProfileLock.allowsActiveProfile(bot.name)) {
+        if (AuthManager.currentDataScope()?.connectionOwner() != owner) {
             return null
         }
         val result = ProfileSwitchCoordinator.switchProfile(bot.name, expectedConnection = owner)
@@ -801,10 +800,6 @@ class BotsViewModel(
         onSuccess: () -> Unit,
     ) {
         if (_uiState.value.creatingBot) return
-        if (ProfileLock.isLocked) {
-            failCreateIcon(R.string.profile_lock_card_body)
-            return
-        }
         val owner = AuthManager.currentDataScope()
         val initialState = _uiState.value
         val expectedInstall = initialState.iconInstallId
@@ -1000,7 +995,7 @@ class BotsViewModel(
         removeAvatar: Boolean = false,
         onSuccess: () -> Unit,
     ) {
-        if (saveMetaJob?.isActive == true || ProfileLock.isLocked) return
+        if (saveMetaJob?.isActive == true) return
         val owner = AuthManager.currentDataScope()
         if (owner == null && rpcCaller === HermesRpcCaller) return
         val gateway = owner?.let(::BotIconGateway)

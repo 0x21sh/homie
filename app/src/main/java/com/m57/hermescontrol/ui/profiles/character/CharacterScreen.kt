@@ -75,7 +75,6 @@ import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
@@ -142,9 +141,8 @@ internal fun characterSummary(text: String): String {
 internal fun CharacterDestination(key: CharacterKey) {
     HomeBotTheme {
         val scope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-        val lock by ProfileLock.state.collectAsStateWithLifecycle()
         val names by AgentDisplayName.names.collectAsStateWithLifecycle()
-        val current = scope?.takeIf { it.inMemoryKey() == key.scopeKey && !lock.locked }
+        val current = scope?.takeIf { it.inMemoryKey() == key.scopeKey }
         if (current == null) {
             HermesScaffold(
                 title = { Text(stringResource(R.string.character_title)) },

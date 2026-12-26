@@ -29,7 +29,6 @@ import com.m57.hermescontrol.data.model.SessionSearchResult
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.LoadingState
@@ -83,7 +82,7 @@ private suspend fun searchBot(
     profile: String,
     query: String,
 ): List<SessionSearchResult>? {
-    if (AuthManager.currentDataScope() != scope || !ProfileLock.allowsActiveProfile(profile)) return null
+    if (AuthManager.currentDataScope() != scope) return null
     val result =
         safeApiRead(retries = 0) {
             ApiClient.hermesApi.searchSessions(
@@ -95,7 +94,7 @@ private suspend fun searchBot(
             )
         }
     return (result as? NetworkResult.Success)?.data?.results?.takeIf {
-        AuthManager.currentDataScope() == scope && ProfileLock.allowsActiveProfile(profile)
+        AuthManager.currentDataScope() == scope
     }
 }
 

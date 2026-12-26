@@ -34,7 +34,6 @@ import com.m57.hermescontrol.data.ws.SessionLiveStatusDecoder
 import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.SessionActiveListParams
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -119,7 +118,6 @@ internal fun rememberHomeBotStatuses(
                 val byName = profiles.associateBy { it.name }
                 val fetched =
                     fetchHomeBotStatuses(profiles.map { it.name }) { profile ->
-                        if (!ProfileLock.allowsActiveProfile(profile)) return@fetchHomeBotStatuses (false to 0)
                         val snapshot = if (scopedSocket) quietSnapshot { fetch(profile) } else legacy
                         val sharedSessions = readSharedBotSessions(scope, profile).orEmpty()
                         val socketWorking =
@@ -138,11 +136,7 @@ internal fun rememberHomeBotStatuses(
                 if (AuthManager.currentDataScope() == scope &&
                     (!haveSocket || HermesWsClient.connectionGeneration == generation)
                 ) {
-                    status =
-                        HomeBotStatus(
-                            working = fetched.working.filterTo(mutableSetOf(), ProfileLock::allowsActiveProfile),
-                            unreadChats = fetched.unreadChats.filterKeys(ProfileLock::allowsActiveProfile),
-                        )
+                    status = fetched
                 }
             }
         }

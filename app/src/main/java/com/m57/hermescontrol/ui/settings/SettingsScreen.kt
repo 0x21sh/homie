@@ -40,8 +40,6 @@ import com.m57.hermescontrol.SettingsSecurity
 import com.m57.hermescontrol.SettingsVault
 import com.m57.hermescontrol.applock.LocalAppLockController
 import com.m57.hermescontrol.data.local.AuthManager
-import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.profilelock.ProfileLockCard
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.chat.label
 import com.m57.hermescontrol.ui.common.GroupedCard
@@ -66,10 +64,6 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val liveChatFontScale by AuthManager.chatFontScaleFlow.collectAsStateWithLifecycle()
-    val profileLocked =
-        ProfileLock.state
-            .collectAsStateWithLifecycle()
-            .value.locked
     val appLockEnabled =
         LocalAppLockController.current
             ?.session
@@ -83,7 +77,6 @@ fun SettingsScreen(
     val sections =
         settingsSections(
             state = effectiveState,
-            profileLocked = profileLocked,
             appLockEnabled = appLockEnabled,
             advanced = advancedView,
         )
@@ -94,9 +87,6 @@ fun SettingsScreen(
         navigationIcon = NavIcon.Back { NavigationController.goBack() },
     ) {
         SettingsPageColumn(modifier = modifier) {
-            if (profileLocked) {
-                ProfileLockCard()
-            }
             SettingsHubContent(sections = sections)
         }
     }
@@ -217,15 +207,14 @@ private fun connectionSummary(state: SettingsUiState): String {
 }
 
 @Composable
-private fun securitySummary(
-    profileLocked: Boolean,
-    appLockEnabled: Boolean,
-): String =
-    when {
-        profileLocked -> stringResource(R.string.settings_summary_security_profile_locked)
-        appLockEnabled -> stringResource(R.string.settings_summary_security_app_lock_on)
-        else -> stringResource(R.string.settings_summary_security_default)
-    }
+private fun securitySummary(appLockEnabled: Boolean): String =
+    stringResource(
+        if (appLockEnabled) {
+            R.string.settings_summary_security_app_lock_on
+        } else {
+            R.string.settings_summary_security_default
+        },
+    )
 
 @Composable
 private fun appearanceSummary(state: SettingsUiState): String {
@@ -288,23 +277,22 @@ private fun behaviorSummary(state: SettingsUiState): String {
 @Composable
 internal fun settingsSections(
     state: SettingsUiState,
-    profileLocked: Boolean,
     appLockEnabled: Boolean = false,
     advanced: Boolean = true,
 ): List<SettingsSection> {
     val workspaceItems =
-        listOfNotNull(
+        listOf(
             SettingsRow(
                 icon = Icons.Outlined.Dns,
                 label = stringResource(R.string.settings_sec_connection),
                 summary = connectionSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsConnection) },
                 technical = true,
-            ).takeUnless { profileLocked },
+            ),
             SettingsRow(
                 icon = Icons.Outlined.Shield,
                 label = stringResource(R.string.settings_sec_security),
-                summary = securitySummary(profileLocked, appLockEnabled),
+                summary = securitySummary(appLockEnabled),
                 onClick = { NavigationController.navigateTo(SettingsSecurity) },
             ),
             SettingsRow(
@@ -313,7 +301,7 @@ internal fun settingsSections(
                 summary = stringResource(R.string.settings_summary_vault),
                 onClick = { NavigationController.navigateTo(SettingsVault) },
                 technical = true,
-            ).takeUnless { profileLocked },
+            ),
         )
 
     val experienceItems =
@@ -377,13 +365,3 @@ internal fun settingsSections(
         ),
     ).let { foldTechnicalRows(it, advanced, moreTitle) }
 }
-
-@Composable
-internal fun settingsRows(
-    state: SettingsUiState,
-    profileLocked: Boolean,
-): List<SettingsRow> =
-    settingsSections(
-        state = state,
-        profileLocked = profileLocked,
-    ).flatMap { it.items }
