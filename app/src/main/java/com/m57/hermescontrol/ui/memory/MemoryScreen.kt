@@ -58,8 +58,6 @@ import com.m57.hermescontrol.ui.common.TonalCardGroup
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
-import com.m57.hermescontrol.ui.plugins.memoryProviderStatusLabel
-import com.m57.hermescontrol.ui.plugins.memoryProviderStatusType
 import com.m57.hermescontrol.util.formatBytes
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton

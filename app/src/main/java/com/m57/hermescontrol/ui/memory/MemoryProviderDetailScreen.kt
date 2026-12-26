@@ -3,7 +3,7 @@
     androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
 )
 
-package com.m57.hermescontrol.ui.plugins
+package com.m57.hermescontrol.ui.memory
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

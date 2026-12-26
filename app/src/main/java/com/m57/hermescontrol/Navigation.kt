@@ -43,7 +43,7 @@ import com.m57.hermescontrol.ui.bots.ShareBotPickerEffect
 import com.m57.hermescontrol.ui.common.WhatsNewDialog
 import com.m57.hermescontrol.ui.common.fastNavTransition
 import com.m57.hermescontrol.ui.common.rememberHapticClick
-import com.m57.hermescontrol.ui.plugins.MemoryProviderDetailScreen
+import com.m57.hermescontrol.ui.memory.MemoryProviderDetailScreen
 import com.m57.hermescontrol.ui.settings.ClientCertificatesPage
 import com.m57.hermescontrol.ui.settings.SettingsAboutPage
 import com.m57.hermescontrol.ui.settings.SettingsAppearancePage

@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.ui.plugins
+package com.m57.hermescontrol.ui.memory
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
