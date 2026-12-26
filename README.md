@@ -31,8 +31,8 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 ### Routines and server management
 
 - **Cron Inbox.** An orange dot on the home screen’s inbox icon signals unread routine results across agents on the current connection. Open the inbox and tap the agent name to switch profiles. The selector shows unread counts by agent. Routine completion notifications are available while the app stays connected in the background.
-- **Automations and work.** Schedule and edit routines, manage webhooks, and track work on Kanban boards.
-- **Agent configuration.** Manage profiles, memory, skills and their hub, plugins, toolsets, account connectors, models, providers, environment keys, channels, and device pairing.
+- **Automations and work.** Schedule and edit routines and track work on Kanban boards.
+- **Agent configuration.** Manage profiles, memory, skills and models. Providers, keys and server settings are set up in Hermes Desktop or Web.
 - **Usage.** View usage analytics.
 
 ### Android and connectivity

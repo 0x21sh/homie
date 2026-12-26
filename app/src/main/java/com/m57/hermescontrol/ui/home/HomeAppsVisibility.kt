@@ -24,9 +24,15 @@ private val RETIRED_HOME_APPS =
         "group_list_title",
         "screen_achievements",
         "screen_billing",
+        "screen_capabilities",
+        "screen_channels",
+        "screen_config",
         "screen_files",
+        "screen_keys",
         "screen_local_models",
         "screen_logs",
+        "screen_pairing",
+        "screen_providers",
         "screen_system",
     )
 

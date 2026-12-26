@@ -8,8 +8,6 @@
     <string name="homie_state_selected">Ausgewählt</string>
     <string name="homie_value_not_available">k. A.</string>
     <string name="homie_value_none">(keine)</string>
-    <string name="homie_channels_gateway_not_running">Das Gateway läuft nicht. Richte die Kanäle hier ein und starte das Gateway dann mit:</string>
-    <string name="homie_channels_admin">Admin</string>
     <string name="homie_kanban_attributes">Eigenschaften</string>
     <string name="homie_kanban_meta_status">Status</string>
     <string name="homie_kanban_meta_priority">Priorität</string>

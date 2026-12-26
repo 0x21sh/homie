@@ -136,7 +136,7 @@ class GatewayRestContractTest {
         }
 
         val stale = (TRACKED_RETROFIT_GAPS.keys - seenTracked).sorted()
-        assertTrue("Expected >= 150 Retrofit endpoints, checked only $checkedCount", checkedCount >= 150)
+        assertTrue("Expected >= 130 Retrofit endpoints, checked only $checkedCount", checkedCount >= 130)
         val failures =
             buildList {
                 if (pathParamProblems.isNotEmpty()) {

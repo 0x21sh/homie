@@ -1734,7 +1734,6 @@ fun ChatScreen(
             }
         }
 
-
         if (voiceLiveState.isActive && voiceLiveState.isExpanded) {
             VoiceLiveSheet(
                 state = voiceLiveState,

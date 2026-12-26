@@ -35,6 +35,10 @@ Bei jedem Upstream-Merge: Punkt für Punkt prüfen, dass nichts verloren geht.
 - Jahresrückblick 2026 (`ui/wrapped`, `data/wrapped`)
 - Seiten Abrechnung, Erfolge, Dateien, lokale Modelle, System, Logs (`ui/billing`, `ui/achievements`, `ui/files`,
   `ui/localmodels`, `ui/system`, `ui/logs`) und die Tresor-Verwaltung; die Tresor-Karten im Chat bleiben
+- Seiten Fähigkeiten-Hub, Plugins, MCP, Toolsets, Webhooks, Kanäle, Kopplung, Konfiguration, Schlüssel, Provider
+  (`ui/capabilities`, `ui/connectors`, `ui/plugins`, `ui/mcp`, `ui/toolsets`, `ui/webhooks`, `ui/channels`,
+  `ui/pairing`, `ui/config`, `ui/keys`, `ui/providers`) samt Toolset-Schnellschalter im Chat; Skills je Bot,
+  Speicher-Provider und Push-Kopplung bleiben
 - 32-Bit- und x86-Bibliotheken: Release nur `arm64-v8a`, Debug zusätzlich `x86_64` für den Emulator
 
 ## Fork-Features (Checkliste)

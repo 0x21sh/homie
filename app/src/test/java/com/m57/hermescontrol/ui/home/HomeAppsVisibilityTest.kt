@@ -60,7 +60,9 @@ class HomeAppsVisibilityTest {
         assertEquals(setOf("screen_kanban"), HomeAppsVisibilityStore.visible.value)
 
         // Only removed apps chosen: the sheet must not come up empty.
-        HomeAppsVisibilityStore.attach(FakePersistence(setOf("screen_logs", "screen_system", "screen_files")))
+        HomeAppsVisibilityStore.attach(
+            FakePersistence(setOf("screen_logs", "screen_keys", "screen_providers", "screen_capabilities")),
+        )
         assertEquals(HOME_APPS_DEFAULT_VISIBLE.toSet(), HomeAppsVisibilityStore.visible.value)
 
         HomeAppsVisibilityStore.attach(FakePersistence(setOf("group_list_title")))

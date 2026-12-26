@@ -232,26 +232,6 @@ sealed interface ConnectorConnectResult {
     fun errorOrNull(): ConnectorError? = (this as? Error)?.error
 }
 
-/** Account-level connector records exposed outside the chat session lifecycle. */
-data class ConnectorAccount(
-    val connectionId: String,
-    val connector: String,
-    val status: String,
-    val statusReason: String?,
-    val label: String,
-    val alias: String?,
-    val active: Boolean,
-    val createdAt: String,
-    val updatedAt: String,
-)
-
-data class ConnectorCatalogEntry(
-    val slug: String,
-    val name: String,
-    val description: String,
-    val category: String,
-)
-
 data class ConnectorTool(
     val slug: String,
     val name: String,

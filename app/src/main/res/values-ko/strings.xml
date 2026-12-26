@@ -31,7 +31,6 @@
     <!-- Content Descriptions -->
     <string name="content_desc_back">뒤로</string>
     <string name="content_desc_refresh">새로고침</string>
-    <string name="common_save">저장</string>
     <string name="common_cancel">취소</string>
     <string name="content_desc_clear_search">검색 지우기</string>
 
@@ -87,15 +86,7 @@
     <string name="bots_edit_delete">봇 삭제</string>
     <string name="bots_edit_delete_confirm_title">%1$s을(를) 삭제하시겠습니까?</string>
     <string name="bots_edit_delete_confirm_msg">에이전트 프로필 및 해당 구성이 영구적으로 삭제됩니다.</string>
-    <string name="screen_webhooks">웹훅</string>
-    <string name="screen_toolsets">툴셋</string>
-    <string name="screen_plugins">플러그인</string>
-    <string name="screen_config">설정</string>
-    <string name="screen_mcp_servers">MCP 서버</string>
     <string name="screen_models">모델</string>
-    <string name="screen_pairing">페어링</string>
-    <string name="screen_keys">키</string>
-    <string name="screen_channels">채널</string>
     <string name="screen_kanban">칸반</string>
     <string name="screen_history">히스토리</string>
     <string name="screen_providers">제공자</string>
@@ -151,7 +142,6 @@
     <string name="content_desc_scroll_to_bottom">맨 아래로</string>
     <string name="content_desc_copy">복사</string>
     <string name="content_desc_copied">복사됨</string>
-    <string name="content_desc_edit">편집</string>
     <string name="chat_msg_tokens">%1$s 토큰</string>
     <string name="chat_msg_tps">%1$s t/s</string>
 
@@ -539,37 +529,10 @@
     <string name="sessions_live_status_failed_desc">세션이 오류로 종료되었지만 아직 열지 않았습니다</string>
 
     <!-- Toolsets Screen -->
-    <string name="toolsets_empty_title">툴셋이 없습니다</string>
-    <string name="toolsets_empty_desc">설정을 확인하거나 다시 시도하세요</string>
 
     <!-- Webhooks Screen -->
-    <string name="webhooks_sec_status">전체 웹훅 상태</string>
-    <string name="webhooks_sec_subscriptions">구독</string>
-    <string name="webhooks_empty_desc">설정된 웹훅 구독이 없습니다.</string>
-    <string name="webhooks_search_placeholder">구독 검색…</string>
-    <string name="webhooks_action_add">구독 추가</string>
-    <string name="webhooks_action_create">생성</string>
-    <string name="webhooks_action_delete">삭제</string>
-    <string name="webhooks_dialog_create_title">구독 생성</string>
-    <string name="webhooks_dialog_delete_title">구독 삭제</string>
-    <string name="webhooks_dialog_delete_message">정말 \"%1$s\"을(를) 삭제하시겠습니까? 되돌릴 수 없습니다. 이 URL로 전송되는 모든 이벤트가 거부됩니다.</string>
-    <string name="webhooks_field_name">이름 *</string>
-    <string name="webhooks_field_description">설명</string>
-    <string name="webhooks_field_events">이벤트</string>
-    <string name="webhooks_field_deliver">전달 대상</string>
-    <string name="webhooks_field_secret">시크릿</string>
-    <string name="webhooks_hint_name">예: github-push</string>
-    <string name="webhooks_hint_events">쉼표로 구분 (예: push, pull_request)</string>
-    <string name="webhooks_hint_deliver">log, telegram, discord, origin, all…</string>
-    <string name="webhooks_hint_secret">비워두면 자동 생성</string>
-    <string name="webhooks_no_matching">일치하는 구독 없음</string>
-    <string name="webhooks_no_matching_desc">검색어를 조정해보세요.</string>
 
     <!-- Config Screen -->
-    <string name="config_screen_title">설정</string>
-    <string name="config_action_reset">초기화</string>
-    <string name="config_action_save">저장</string>
-    <string name="config_action_save_yaml">YAML 저장</string>
 
     <!-- Profiles Screen -->
     <string name="profiles_empty_title">프로필이 없습니다</string>
@@ -660,98 +623,15 @@
     <string name="profiles_builder_action_add">추가</string>
 
     <!-- Plugins Screen -->
-    <string name="plugins_empty_title">플러그인이 없습니다</string>
-    <string name="plugins_empty_desc">설정을 확인하거나 다시 시도하세요</string>
-    <string name="plugins_no_desc">설명이 없습니다.</string>
-    <string name="plugins_action_update">업데이트</string>
-    <string name="plugins_action_uninstall">제거</string>
-    <string name="plugins_action_enable">활성화</string>
-    <string name="plugins_action_install">설치</string>
-    <string name="plugins_action_remove">제거</string>
-    <string name="plugins_install_heading">플러그인 설치</string>
-    <string name="plugins_install_hint">git/URL 소스에서 플러그인 설치</string>
-    <string name="plugins_force_reinstall">강제 재설치</string>
-    <string name="plugins_enable_after_install">설치 후 활성화</string>
-    <string name="plugins_providers_heading">플러그인 제공자</string>
-    <string name="plugins_providers_hint">활성 메모리 및 컨텍스트 제공자 선택</string>
-    <string name="plugins_memory_provider_label">메모리 제공자</string>
-    <string name="plugins_context_engine_label">컨텍스트 엔진</string>
-    <string name="plugins_provider_defaults">(설정 기본값)</string>
-    <string name="plugins_remove_confirm_title">플러그인 제거</string>
-    <string name="plugins_remove_confirm_text">\"%1$s\" 플러그인을 에이전트에서 제거합니다.</string>
-    <string name="plugins_auth_required">인증 필요</string>
-    <string name="plugins_auth_command_hint">인증 명령어: %1$s</string>
-    <string name="plugins_dashboard_slots">대시보드 슬롯: %1$s</string>
-    <string name="plugins_orphan_heading">고립된 대시보드 플러그인</string>
-    <string name="plugins_show_in_sidebar">사이드바에 표시</string>
-    <string name="plugins_hide_from_sidebar">사이드바에서 숨김</string>
 
     <!-- Shared detail dialog -->
     <string name="detail_dialog_category">카테고리</string>
     <string name="detail_dialog_source">출처</string>
-    <string name="detail_dialog_version">버전</string>
-    <string name="detail_dialog_status">상태</string>
     <string name="detail_dialog_description">설명</string>
     <string name="detail_dialog_tags">태그</string>
-    <string name="detail_dialog_transport">전송</string>
-    <string name="detail_dialog_label">레이블</string>
-    <string name="detail_dialog_url">URL</string>
-    <string name="detail_dialog_command">명령어</string>
-    <string name="detail_dialog_env_vars">환경 변수</string>
-    <string name="detail_dialog_tools">도구</string>
-    <string name="detail_dialog_events">이벤트</string>
-    <string name="detail_dialog_deliver">전달 대상</string>
-    <string name="detail_dialog_prompt">프롬프트</string>
-    <string name="detail_dialog_skills">스킬</string>
-    <string name="detail_dialog_created_at">생성일</string>
-    <string name="detail_dialog_error">오류</string>
-    <string name="detail_dialog_status_enabled">활성</string>
-    <string name="detail_dialog_status_disabled">비활성</string>
     <string name="detail_dialog_trust_level">신뢰 수준</string>
 
     <!-- McpServers Screen -->
-    <string name="mcp_servers_label_transport">전송: %1$s</string>
-    <string name="mcp_servers_label_command">명령어:</string>
-    <string name="mcp_servers_action_test">테스트</string>
-    <string name="mcp_servers_action_test_all">모두 테스트</string>
-    <string name="mcp_servers_action_import_json">JSON 가져오기</string>
-    <string name="mcp_servers_import_dialog_title">MCP 서버 가져오기</string>
-    <string name="mcp_servers_import_dialog_desc">Claude Desktop / Cursor mcpServers JSON 스니펫 또는 서버 정의를 붙여넣으세요.</string>
-    <string name="mcp_servers_import_dialog_paste">클립보드 붙여넣기</string>
-    <string name="mcp_servers_import_dialog_importing">가져오는 중…</string>
-    <string name="mcp_servers_status_healthy">정상</string>
-    <string name="mcp_servers_status_needs_auth">인증 필요</string>
-    <string name="mcp_servers_status_error">오류</string>
-    <string name="mcp_servers_status_testing">테스트 중…</string>
-    <string name="mcp_servers_status_connecting">연결 중…</string>
-    <string name="mcp_servers_status_disconnected">연결 해제됨</string>
-    <string name="mcp_servers_status_not_connected">연결되지 않음</string>
-    <string name="mcp_servers_add_server">서버 추가</string>
-    <string name="mcp_servers_add_http">HTTP URL</string>
-    <string name="mcp_servers_add_stdio">Stdio 명령어</string>
-    <string name="mcp_servers_field_name">서버명</string>
-    <string name="mcp_servers_field_url">URL (예: http://localhost:8000/sse)</string>
-    <string name="mcp_servers_field_command">명령어 (예: npx)</string>
-    <string name="mcp_servers_field_args">인자</string>
-    <string name="mcp_servers_action_submit">서버 추가</string>
-    <string name="mcp_servers_action_adding">추가 중…</string>
-    <string name="mcp_servers_env_vars">환경 변수</string>
-    <string name="mcp_servers_env_add">환경 변수 추가</string>
-    <string name="mcp_servers_env_key">키</string>
-    <string name="mcp_servers_env_value">값</string>
-    <string name="mcp_servers_env_no_vars">설정된 환경 변수가 없습니다.</string>
-    <string name="mcp_servers_catalog_search">카탈로그 검색…</string>
-    <string name="mcp_servers_catalog_empty">검색 결과가 없습니다.</string>
-    <string name="mcp_servers_catalog_install">설치</string>
-    <string name="mcp_servers_catalog_installing">설치 중…</string>
-    <string name="mcp_servers_catalog_source">출처: %1$s</string>
-    <string name="mcp_servers_catalog_required_env">필수 환경 변수</string>
-    <string name="mcp_servers_action_authorize">승인</string>
-    <string name="mcp_servers_oauth_dialog_title">MCP OAuth 플로우</string>
-    <string name="mcp_servers_oauth_dialog_status">상태: %1$s</string>
-    <string name="mcp_servers_oauth_dialog_error">오류: %1$s</string>
-    <string name="mcp_servers_oauth_dialog_desc">브라우저에 승인 페이지가 열렸습니다. 로그인을 완료한 후 여기로 돌아오세요.</string>
-    <string name="mcp_servers_oauth_dialog_open_browser">브라우저 열기</string>
 
     <!-- Gateway Screen -->
     <!-- CronJobs Screen -->
@@ -795,50 +675,10 @@
     <string name="cron_delete_message">\"%1$s\" 작업을 삭제하시겠습니까? 되돌릴 수 없습니다.</string>
 
     <!-- Keys Screen -->
-    <string name="keys_empty_title">환경 변수 키가 없습니다</string>
-    <string name="keys_empty_desc">Hermes의 환경 변수 키가 여기에 표시됩니다.</string>
-    <string name="keys_label_not_configured">설정 안 됨</string>
-    <string name="keys_action_toggle_visibility">표시 전환</string>
-    <string name="keys_search_placeholder">키 검색…</string>
-    <string name="keys_add_key_label">키</string>
-    <string name="keys_add_value_label">값</string>
-    <string name="keys_add_action">키 추가</string>
-    <string name="keys_restart_title">게이트웨이 재시작 필요</string>
-    <string name="keys_restart_desc">환경 변수 변경사항은 게이트웨이 재시작 후 적용됩니다.</string>
-    <string name="keys_restart_action">게이트웨이 재시작</string>
-    <string name="content_desc_delete_key">키 삭제</string>
 
     <!-- Channels Screen -->
-    <string name="channels_empty_title">설정된 채널이 없습니다</string>
-    <string name="channels_empty_desc">Hermes에서 메시징 플랫폼을 추가하면 여기에 표시됩니다.</string>
-    <string name="channels_action_configure">설정</string>
-    <string name="channels_sec_settings">설정</string>
-    <string name="channels_action_save_settings">설정 저장</string>
-    <string name="channels_action_test">테스트</string>
-    <string name="channels_action_restart_now">지금 재시작</string>
-    <string name="channels_restart_banner">변경사항이 저장되었습니다. 게이트웨이를 재시작하면 적용됩니다.</string>
-    <string name="channels_available_title">추가할 수 있는 플랫폼</string>
-    <string name="channels_available_install">설치</string>
-    <string name="channels_installing">설치 중</string>
-    <string name="channels_badge_official">공식</string>
-    <string name="channels_badge_verified">검증됨</string>
-    <string name="channels_state_connecting">연결 중</string>
-    <string name="channels_state_needs_setup">설정 필요</string>
-    <string name="channels_ingress_url">수신 URL</string>
-    <string name="channels_copy_ingress_url">수신 URL 복사</string>
 
     <!-- Pairing Screen -->
-    <string name="pairing_sec_pending">승인 대기</string>
-    <string name="pairing_sec_approved">승인된 사용자</string>
-    <string name="pairing_action_clear_all">모두 지우기</string>
-    <string name="pairing_action_approve">승인</string>
-    <string name="pairing_action_revoke">해제</string>
-    <string name="pairing_empty_title">페어링 요청 없음</string>
-    <string name="pairing_empty_desc">메시징 채널에 대한 접근을 요청한 사용자가 여기에 표시됩니다.</string>
-    <string name="pairing_empty_approved">아직 승인된 사용자가 없습니다.</string>
-    <string name="pairing_label_unknown_user">알 수 없는 사용자</string>
-    <string name="pairing_label_request_age_m">%1$d분 전</string>
-    <string name="pairing_label_request_age_hm">%1$d시간 %2$d분 전</string>
 
     <!-- Settings -->
     <string name="settings_saved_profiles">저장된 프로필 (%1$d)</string>
@@ -869,21 +709,6 @@
     <string name="auth_init_failed">앱 설정을 초기화하지 못했습니다</string>
 
     <!-- Providers Screen -->
-    <string name="providers_empty_title">OAuth 제공자가 없습니다</string>
-    <string name="providers_empty_desc">설정된 OAuth 제공자가 여기에 표시됩니다. 계정을 연결하면 앱에서 사용할 수 있습니다.</string>
-    <string name="providers_action_connect">연결</string>
-    <string name="providers_action_how_to_connect">연결 방법</string>
-    <string name="providers_action_disconnect">연결 해제</string>
-    <string name="providers_action_in_progress">진행 중…</string>
-    <string name="providers_action_submit_code">코드 제출</string>
-    <string name="providers_action_open_browser">브라우저에서 인증</string>
-    <string name="providers_external_hint">이 제공자는 외부 CLI로 관리됩니다. 호스트에서 아래 명령어를 실행한 후 이 목록을 새로고침하세요.</string>
-    <string name="providers_pkce_paste_hint">브라우저에서 인증한 후, 인증 코드(# 구분자 전 부분)를 아래에 붙여넣으세요.</string>
-    <string name="providers_code_label">인증 코드</string>
-    <string name="providers_device_code_hint">다른 기기에서 인증 URL에 이 코드를 입력하고 기다리세요 — 이 화면이 자동으로 폴링합니다.</string>
-    <string name="providers_expires_in">%1$s 후 만료</string>
-    <string name="providers_flow_success">OAuth 연결 성공.</string>
-    <string name="providers_action_fix">수정</string>
     <string name="action_dismiss">닫기</string>
     <string name="action_done">완료</string>
     <string name="action_close">닫기</string>
@@ -1109,11 +934,8 @@
     <string name="action_progress_failed_exit">실패 (종료 코드 %1$d)</string>
     <string name="empty_action_browse_hub">스킬 허브 둘러보기</string>
     <string name="empty_action_create_job">첫 작업 만들기</string>
-    <string name="empty_action_connect_telegram">Telegram 채널 연결</string>
     <string name="empty_action_configure_model">모델 설정</string>
     <string name="empty_action_start_chat">새 대화 시작</string>
-    <string name="empty_action_clear_search">검색 지우기</string>
-    <string name="screen_account_connectors">커넥터</string>
     <string name="screen_memory">메모리</string>
     <string name="notif_input_needed">헤르메스에 입력이 필요합니다</string>
     <string name="notif_session_complete">세션 완료: %1$s</string>
@@ -1139,21 +961,6 @@
     <string name="content_desc_stop_speaking">읽기 중지</string>
     <string name="tts_preparing">음성 생성 중</string>
     <string name="tts_error_synthesis">메시지 오디오를 합성할 수 없습니다</string>
-    <string name="account_connectors_unavailable_title">커넥터를 사용할 수 없음</string>
-    <string name="account_connectors_unavailable_description">이 계정에는 커넥터가 활성화되어 있지 않습니다. Nous Portal에서 계정에 관리형 도구를 활성화해야 하며 게이트웨이에서 커넥터를 허용해야 합니다. Portal 접근 권한이나 배포 상태를 확인하세요. 연결 오류가 아닙니다.</string>
-    <string name="account_connectors_check_again">다시 확인</string>
-    <string name="account_connectors_accounts">인증된 계정</string>
-    <string name="account_connectors_connect">연결</string>
-    <string name="account_connectors_tools">도구</string>
-    <string name="account_connectors_enabled">활성화됨</string>
-    <string name="account_connectors_not_connected">연결되지 않음</string>
-    <string name="account_connectors_no_accounts">인증된 커넥터 계정이 없습니다.</string>
-    <string name="account_connectors_remove">삭제</string>
-    <string name="account_connectors_remove_confirm_title">커넥터 계정을 삭제하시겠습니까?</string>
-    <string name="account_connectors_remove_confirm_message">%1$s 계정을 삭제하시겠습니까? 다시 인증해야 할 수 있습니다.</string>
-    <string name="account_connectors_reconnect">다시 연결</string>
-    <string name="account_connectors_no_tools">사용 가능한 도구 없음</string>
-    <string name="account_connectors_policy_locked">읽기 전용 정책 제한</string>
     <string name="settings_notify_session_completions_title">세션 완료 시 알림</string>
     <string name="settings_notify_session_completions_desc">앱이 백그라운드에 있을 때 헤르메스 세션이 완료되면 알림을 받습니다. 완료된 세션 알림을 위해 백그라운드 연결을 유지합니다 (지속적인 알림 표시, 배터리 추가 소모).</string>
     <string name="settings_summary_profiles">%1$d개 저장됨</string>
@@ -1218,79 +1025,6 @@
     <string name="sessions_pinned_indicator">고정됨</string>
     <string name="sessions_rename_title">세션 이름 변경</string>
     <string name="sessions_rename_hint">세션 제목</string>
-    <string name="toolset_detail_no_backends">이 툴셋에 설정 가능한 백엔드가 없습니다</string>
-    <string name="toolset_status_ready">준비됨</string>
-    <string name="toolset_status_needs_keys">키 필요</string>
-    <string name="toolset_status_needs_auth">로그인 필요</string>
-    <string name="toolset_status_needs_setup">설치 필요</string>
-    <string name="toolset_active_badge">활성</string>
-    <string name="toolset_action_use_backend">이 백엔드 사용</string>
-    <string name="toolset_nous_signin_hint">활성화하려면 Nous Portal 로그인이 필요합니다</string>
-    <string name="toolset_no_api_key_required">API 키가 필요하지 않습니다</string>
-    <string name="toolset_env_set">설정됨</string>
-    <string name="toolset_env_not_set">설정되지 않음</string>
-    <string name="toolset_env_save">저장</string>
-    <string name="toolset_action_delete">삭제</string>
-    <string name="toolset_delete_env_title">키를 삭제하시겠습니까?</string>
-    <string name="toolset_delete_env_message">환경에서 %1$s 키가 삭제됩니다.</string>
-    <string name="toolset_edit_env_desc">%1$s 수정</string>
-    <string name="toolset_reveal_env_desc">%1$s 표시</string>
-    <string name="toolset_hide_env_desc">%1$s 숨기기</string>
-    <string name="toolset_clear_env_desc">%1$s 지우기</string>
-    <string name="toolset_post_setup_run">설치 실행</string>
-    <string name="toolset_post_setup_rerun">설치 재실행</string>
-    <string name="toolset_post_setup_running">실행 중…</string>
-    <string name="toolset_post_setup_installed">설치됨</string>
-    <string name="toolset_post_setup_hint">이 백엔드에 필요한 누락된 종속 항목을 설치합니다</string>
-    <string name="toolset_post_setup_installed_hint">종속 항목이 설치되었습니다</string>
-    <string name="toolset_post_setup_done_ok">설치 완료 (종료 코드 %1$d)</string>
-    <string name="toolset_post_setup_done_fail">설치 실패 (종료 코드 %1$d)</string>
-    <string name="toolset_web_search_active">검색: %1$s</string>
-    <string name="toolset_web_extract_active">추출: %1$s</string>
-    <string name="webhooks_empty_title">구독 없음</string>
-    <string name="plugins_settings_loading">플러그인 설정 불러오는 중…</string>
-    <string name="plugins_settings_save">설정 저장</string>
-    <string name="plugins_diagnostics_heading">진단</string>
-    <string name="plugins_settings_heading">설정</string>
-    <string name="plugins_settings_secret_set">설정됨</string>
-    <string name="plugins_settings_secret_not_set">설정되지 않음</string>
-    <string name="plugins_settings_secret_hint">.env에 %1$s(으)로 저장됨 (유지하려면 비워두세요)</string>
-    <string name="plugins_server_state_connected">연결됨</string>
-    <string name="plugins_server_state_app_not_running">앱 실행 안 됨</string>
-    <string name="plugins_server_state_endpoint_unavailable">엔드포인트 사용 불가</string>
-    <string name="plugins_server_state_no_interactive_session">대화형 세션 없음</string>
-    <string name="plugins_server_state_version_too_old">버전이 너무 낮음</string>
-    <string name="plugins_server_state_missing_app">앱 누락</string>
-    <string name="plugins_server_state_unknown">상태 알 수 없음</string>
-    <string name="plugins_tab_installed">설치됨</string>
-    <string name="plugins_tab_catalog">카탈로그</string>
-    <string name="plugins_catalog_search_placeholder">카탈로그 플러그인 검색...</string>
-    <string name="plugins_catalog_empty_title">카탈로그 플러그인을 찾을 수 없음</string>
-    <string name="plugins_catalog_empty_desc">필터 또는 검색어와 일치하는 플러그인이 없습니다</string>
-    <string name="plugins_catalog_update">업데이트</string>
-    <string name="plugins_catalog_installed_badge">설치됨</string>
-    <string name="plugins_catalog_filter_all">전체</string>
-    <string name="plugins_catalog_filter_official">공식</string>
-    <string name="plugins_catalog_filter_community">커뮤니티</string>
-    <string name="plugins_catalog_maintainer">작성자: %1$s</string>
-    <string name="plugins_catalog_tier_official">공식</string>
-    <string name="plugins_catalog_tier_community">커뮤니티</string>
-    <string name="detail_dialog_tier">등급</string>
-    <string name="detail_dialog_maintainer">관리자</string>
-    <string name="detail_dialog_repository">저장소</string>
-    <string name="detail_dialog_commit">커밋 SHA</string>
-    <string name="detail_dialog_requires_hermes">헤르메스 필요</string>
-    <string name="detail_dialog_docs">문서</string>
-    <string name="detail_dialog_capabilities">기능</string>
-    <string name="mcp_servers_from_plugin">플러그인 %1$s 제공 · 읽기 전용</string>
-    <string name="mcp_servers_plugin_managed">플러그인 관리 · 읽기 전용</string>
-    <string name="mcp_servers_empty_title">MCP 서버 없음</string>
-    <string name="mcp_servers_empty_desc">위에서 서버를 추가하거나 카탈로그에서 추가하세요.</string>
-    <string name="mcp_servers_auth_mode">인증</string>
-    <string name="mcp_servers_auth_none">없음</string>
-    <string name="mcp_servers_auth_header">헤더</string>
-    <string name="mcp_servers_auth_oauth">OAuth</string>
-    <string name="mcp_servers_field_bearer_token">Bearer 토큰</string>
     <string name="cron_status_completed">완료됨</string>
     <string name="cron_status_error">오류</string>
     <string name="cron_edit_start_from">시작 기준</string>
@@ -1305,21 +1039,6 @@
     <string name="cron_status_blocked_config">차단됨 (설정)</string>
     <string name="cron_status_no_change">변경 사항 없음</string>
     <string name="cron_edit_hint_time">HH:MM</string>
-    <string name="keys_no_matching_title">일치하는 키 없음</string>
-    <string name="keys_no_matching_desc">다른 검색어로 시도해 보세요.</string>
-    <string name="content_desc_add_key">새 환경 변수 키 추가</string>
-    <string name="keys_dialog_delete_title">환경 변수 키 삭제</string>
-    <string name="keys_dialog_delete_message">환경 변수 키 \"%1$s\"을(를) 삭제하시겠습니까? 게이트웨이를 다시 시작한 후 변경 사항이 적용됩니다.</string>
-    <string name="keys_action_delete">삭제</string>
-    <string name="keys_dialog_add_title">환경 변수 키 추가</string>
-    <string name="keys_action_copy">값 복사</string>
-    <string name="keys_copied_toast">키 값을 클립보드에 복사했습니다</string>
-    <string name="keys_status_configured">설정됨</string>
-    <string name="keys_status_not_set">설정되지 않음</string>
-    <string name="keys_add_key_placeholder">예: OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">예: sk-...</string>
-    <string name="keys_action_open_url">제공자 문서 열기</string>
-    <string name="keys_filter_all">전체</string>
     <string name="auth_login_base_url_label">서버 URL</string>
     <string name="update_notice_banner_text">헤르메스 모바일 %1$s 버전을 사용할 수 있습니다</string>
     <string name="update_notice_banner_action">업데이트</string>
@@ -1328,7 +1047,6 @@
     <string name="update_dialog_action_install">다운로드 및 설치</string>
     <string name="update_dialog_action_later">나중에 알림</string>
     <string name="update_dialog_action_skip">이 버전 건너뛰기</string>
-    <string name="plugins_memory_manage">제공자 관리…</string>
     <string name="memory_provider_empty_title">제공자 설정 없음</string>
     <string name="memory_provider_empty_desc">이 제공자에는 설정 가능한 항목이 없습니다.</string>
     <string name="memory_provider_save">설정 저장</string>
@@ -1346,20 +1064,10 @@
     <string name="analytics_no_model_data">사용 가능한 모델 데이터 없음</string>
     <string name="analytics_no_skill_data">사용 가능한 스킬 데이터 없음</string>
     <string name="analytics_no_tool_data">사용 가능한 도구 데이터 없음</string>
-    <string name="channels_creds_path_format">자격 증명이 %1$s에 기록됩니다</string>
-    <string name="channels_expiry_format">만료: %1$s</string>
-    <string name="channels_search_placeholder">채널 검색…</string>
     <string name="chat_attach_file">파일 첨부</string>
     <string name="chat_reasoning_menu_desc">추론 옵션</string>
     <string name="chat_save_attachment">%1$s 저장</string>
     <string name="chat_switch_model_title">모델 전환 (현재 채팅)</string>
-    <string name="config_clear_value">값 지우기</string>
-    <string name="config_invalid_json">잘못된 JSON</string>
-    <string name="config_no_matches">일치하는 항목 없음</string>
-    <string name="config_path">경로: %1$s</string>
-    <string name="config_reset_default">기본값으로 초기화</string>
-    <string name="config_save_changes">변경 사항 저장</string>
-    <string name="config_search_placeholder">설정 검색…</string>
     <string name="context_cache_read">캐시 읽기</string>
     <string name="context_cache_write">캐시 쓰기</string>
     <string name="context_completion_output">완성 (출력)</string>
@@ -1369,8 +1077,6 @@
     <string name="context_window">컨텍스트 창</string>
     <string name="context_window_usage_unavailable">컨텍스트 창 사용량 확인 불가</string>
     <string name="gif_play">GIF 재생</string>
-    <string name="mcp_no_match">“%1$s”와(과) 일치하는 서버 없음</string>
-    <string name="mcp_search_placeholder">MCP 서버 검색...</string>
     <string name="memory_learned_skills">학습된 스킬</string>
     <string name="memory_memories_facts">기억 및 팩트</string>
     <string name="memory_recent_events">최근 에이전트 자기 개선 이벤트</string>
@@ -1408,19 +1114,12 @@
     <string name="model_set_aux">보조 모델 설정: %1$s</string>
     <string name="model_set_main">메인 모델로 설정</string>
     <string name="model_settings">모델 설정</string>
-    <string name="platform_disconnect_confirm_text">플랫폼을 비활성화하고 저장된 자격 증명과 설정 필드를 지웁니다. 메시지가 나타나면 게이트웨이를 다시 시작하세요.</string>
-    <string name="platform_disconnect_confirm_title">%1$s 연결을 해제하시겠습니까?</string>
-    <string name="platform_disconnect_desc">플랫폼 연결 해제</string>
-    <string name="platform_setup_qr">QR 코드로 설정</string>
-    <string name="plugins_repo_placeholder">owner/repo, owner/repo/subdir 또는 https://...</string>
-    <string name="plugins_search_placeholder">플러그인 검색...</string>
     <string name="profile_builder_placeholder">이 프로필의 목적을 설명하세요</string>
     <string name="profile_command">명령어: %1$s</string>
     <string name="profile_remove_server">서버 삭제</string>
     <string name="profile_transport">전송 방식: %1$s</string>
     <string name="profiles_create">프로필 만들기</string>
     <string name="profiles_more_options">추가 옵션</string>
-    <string name="providers_via">%1$s 경유</string>
     <string name="skills_source">소스: %1$s</string>
     <string name="subagent_subagents_header">서브에이전트</string>
     <string name="subagent_inspect_transcript">트랜스크립트 검사</string>
@@ -1429,21 +1128,8 @@
     <string name="subagent_transcript_empty">트랜스크립트 출력이 없습니다.</string>
     <string name="subagent_transcript_retry">재시도</string>
     <string name="subagent_transcript_truncated">최근 16KB 꼬리말 표시 중 (이전 출력 잘림)</string>
-    <string name="tg_onboarding_add_user_id">사용자 ID 추가</string>
-    <string name="tg_onboarding_allowed_users">허용된 사용자:</string>
-    <string name="tg_onboarding_connected_as">@%1$s(으)로 연결됨</string>
-    <string name="tg_onboarding_qr_expires">QR 코드 만료 시간: %1$s</string>
-    <string name="tg_onboarding_save_restart">저장 및 다시 시작</string>
-    <string name="tg_onboarding_saving">설정 저장 중…</string>
-    <string name="tg_onboarding_scan_hint">Telegram을 열고 앱에 표시된 QR 코드를 스캔하세요.</string>
-    <string name="tg_onboarding_user_id_placeholder">Telegram 사용자 ID</string>
     <string name="tool_duration">소요 시간: %1$s</string>
     <string name="tool_redacted"> · 마스킹됨</string>
-    <string name="toolsets_search_placeholder">툴셋 검색...</string>
-    <string name="webhooks_delete_subscription">구독 삭제</string>
-    <string name="webhooks_placeholder">이 웹훅의 역할...</string>
-    <string name="webhooks_receiver_url">수신자 URL: %1$s</string>
-    <string name="webhooks_secret_configured">시크릿 설정됨</string>
     <string name="group_chat_bot_passed">%1$s 건너뜀</string>
     <string name="group_chat_tool_running">실행 중…</string>
     <string name="group_chat_tool_no_output">출력 없음</string>
@@ -1478,15 +1164,7 @@
     <string name="custom_headers_hide">헤더 값 숨기기</string>
     <string name="custom_headers_invalid">고유한 HTTP 헤더 이름과 한 줄의 ASCII 값을 사용하세요. Authorization, Cookie, Host 및 연결 헤더는 앱에서 관리합니다.</string>
     <string name="custom_headers_save_failed">사용자 정의 헤더를 저장할 수 없습니다. 다시 시도하세요.</string>
-    <string name="plugins_update_consent_title">새 권한 검토</string>
-    <string name="plugins_update_consent_text">%1$s 업데이트에는 아래의 추가 권한이 필요합니다. 아직 설치된 항목이 없습니다. 이 권한을 수락하고 업데이트하시겠습니까?</string>
-    <string name="plugins_update_consent_missing">서버에서 기능 세부 정보를 제공하지 않았습니다.</string>
-    <string name="plugins_update_accept">수락 및 업데이트</string>
     <string name="sessions_storage_corrupt">%1$s의 세션 저장소가 손상되었습니다. 기록이 불완전할 수 있으며, 이전에 불러온 세션은 유지됩니다. 서버에서 데이터베이스를 복원하거나 복구한 후 새로고침하세요.</string>
-    <string name="mcp_tab_installed">설치됨</string>
-    <string name="mcp_tab_catalog">카탈로그</string>
-    <string name="mcp_servers_catalog_empty_title">카탈로그 항목 없음</string>
-    <string name="mcp_servers_catalog_installed">설치됨</string>
     <string name="screen_connections">연결</string>
     <string name="mtls_add">설정 추가</string>
     <string name="mtls_edit">설정 수정</string>
@@ -1543,8 +1221,6 @@
     <string name="chat_undo_confirm_action">되감기</string>
     <string name="chat_undo_confirm_desc">최근 대화 기록이 보관 처리됩니다.</string>
     <string name="chat_undo_confirm_title">%1$d턴을 되감으시겠습니까?</string>
-    <string name="connectors_tab_hosted">호스팅된 앱</string>
-    <string name="connectors_tab_mcp">MCP 서버</string>
     <string name="kanban_alert_completed">완료됨</string>
     <string name="kanban_alert_needs_attention">확인 필요</string>
     <string name="kanban_alert_title">Hermes Kanban</string>
@@ -1694,7 +1370,6 @@
     <string name="approval_deny_confirm">거부</string>
     <string name="chat_reply_continuing">계속하는 중…</string>
     <string name="clarify_dictate">음성으로 답변하기</string>
-    <string name="common_close">닫기</string>
     <string name="projects_action_browse_folder">폴더 찾아보기</string>
     <string name="projects_picker_title">폴더 선택</string>
     <string name="projects_picker_select_folder">이 폴더 선택</string>
@@ -1747,10 +1422,6 @@
     <string name="cron_detail_grace_value">%1$d분</string>
     <string name="cron_detail_catch_up">누락된 실행 정책</string>
     <string name="cron_edit_error_grace_minutes">유예 시간은 0에서 1440분 사이의 정수여야 합니다</string>
-    <string name="channels_relay_via">Team Gateway 경유</string>
-    <string name="channels_relay_managed">Team Gateway에서 관리됨</string>
-    <string name="channels_relay_shared_bot">Team Gateway</string>
-    <string name="channels_relay_managed_note">이 배포에서는 Team Gateway가 메시징을 처리하므로 시작할 때마다 게이트웨이가 직접 %1$s 연결을 끕니다. 릴레이와 함께 실행하려면 게이트웨이 환경에서 GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true를 설정하세요(직접 연결은 인스턴스가 0으로 축소되는 것을 막고 메시지를 두 번 전달할 수 있습니다).</string>
     <string name="add_gateway_title">게이트웨이 추가</string>
     <string name="auth_add_gateway_url_label">대시보드 URL</string>
     <string name="auth_add_gateway_url_hint">https:// 또는 http://를 포함하세요.</string>
@@ -1865,22 +1536,6 @@
     <string name="settings_notifications_group_alerts">백그라운드 알림</string>
     <string name="settings_connection_group_profiles">서버 프로필</string>
     <string name="settings_appearance_group_theme">테마</string>
-    <string name="plugins_updates_heading">플러그인 업데이트</string>
-    <string name="plugins_update_all">모두 업데이트</string>
-    <string name="plugins_updating_all">업데이트 중…</string>
-    <string name="plugins_update_all_hint">더 최신 카탈로그 핀이나 Git 커밋이 있는 모든 플러그인을 업데이트합니다.</string>
-    <string name="plugins_auto_update">자동 업데이트</string>
-    <string name="plugins_auto_update_hint_on">%1$d시간마다 확인하고 업데이트를 적용합니다.</string>
-    <string name="plugins_auto_update_hint_off">모두 업데이트를 누를 때만 업데이트가 적용됩니다.</string>
-    <string name="plugins_auto_update_hint_disabled">이 프로필에서는 자동 확인이 비활성화되어 있습니다.</string>
-    <string name="plugins_update_all_summary_title">업데이트 결과</string>
-    <string name="plugins_update_all_summary_counts">업데이트 %1$d개, 검토 필요 %2$d개, 실패 %3$d개</string>
-    <string name="plugins_update_all_review_hint">이 플러그인들은 업데이트를 적용하기 전에 검토가 필요합니다.</string>
-    <string name="plugins_update_all_updated">업데이트됨</string>
-    <string name="plugins_update_all_current">이미 최신 상태</string>
-    <string name="plugins_update_all_failed">실패함</string>
-    <string name="plugins_update_all_needs_review">검토 필요</string>
-    <string name="plugins_update_all_skipped">건너뜀</string>
     <string name="agent_name_menu_item">이 기기에서의 에이전트 이름</string>
     <string name="agent_name_title">에이전트 이름</string>
     <string name="agent_name_label">%1$s의 이름</string>
@@ -1964,8 +1619,6 @@
     <string name="chat_reasoning_unsupported">이 모델에는 추론 매개변수가 없습니다</string>
     <string name="bot_settings_profile">프로필</string>
     <string name="group_list_title">그룹 채팅</string>
-    <string name="bot_settings_automation">루틴 및 웹훅</string>
-    <string name="bot_settings_capabilities">스킬 및 도구</string>
     <string name="bot_settings_knowledge">지식</string>
     <string name="bot_settings_usage">사용량</string>
     <string name="group_name_exists">이 이름의 그룹이 이미 있습니다.</string>

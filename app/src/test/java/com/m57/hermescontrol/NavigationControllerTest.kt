@@ -278,18 +278,6 @@ class NavigationControllerTest {
     }
 
     @Test
-    fun `opening another app disarms a stale return screen`() {
-        NavigationController.backStack = NavBackStack<NavKey>(HistoryScreen)
-        NavigationController.openChatSession("stored-session")
-        assertEquals(HistoryScreen, NavigationController.chatReturnScreen)
-
-        // User picks Capabilities from the apps instead of pressing back.
-        NavigationController.navigateTo(CapabilitiesScreen)
-
-        assertNull("explicit navigation must invalidate the return", NavigationController.consumeChatReturnScreen())
-    }
-
-    @Test
     fun `resetTo disarms the return screen`() {
         NavigationController.backStack = NavBackStack<NavKey>(HistoryScreen)
         NavigationController.openChatSession("stored-session")

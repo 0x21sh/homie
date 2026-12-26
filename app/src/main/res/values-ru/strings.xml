@@ -47,15 +47,12 @@
     <!-- Content Descriptions -->
     <string name="content_desc_back">Назад</string>
     <string name="content_desc_refresh">Обновить</string>
-    <string name="common_save">Сохранить</string>
 
     <!-- Empty-state CTAs (issue #618) -->
     <string name="empty_action_browse_hub">Открыть каталог навыков</string>
     <string name="empty_action_create_job">Создать первую задачу</string>
-    <string name="empty_action_connect_telegram">Подключить канал Telegram</string>
     <string name="empty_action_configure_model">Настроить модель</string>
     <string name="empty_action_start_chat">Начать новый чат</string>
-    <string name="empty_action_clear_search">Очистить поиск</string>
     <string name="common_cancel">Отмена</string>
     <string name="content_desc_clear_search">Очистить поиск</string>
 
@@ -83,7 +80,6 @@
     <string name="screen_skills">Навыки</string>
     <string name="screen_cron">Cron</string>
     <string name="screen_settings">Настройки</string>
-    <string name="screen_account_connectors">Коннекторы</string>
     <string name="screen_profiles">Профили</string>
     <string name="bots_empty_title">Ботов не найдено</string>
     <string name="bots_show_hidden">Показать скрытых ботов</string>
@@ -115,18 +111,8 @@
     <string name="bots_edit_delete">Удалить бота</string>
     <string name="bots_edit_delete_confirm_title">Удалить %1$s?</string>
     <string name="bots_edit_delete_confirm_msg">Профиль агента и его конфигурация будут удалены без возможности восстановления.</string>
-    <string name="screen_webhooks">Вебхуки</string>
-    <string name="screen_toolsets">Наборы инструментов</string>
-    <string name="screen_plugins">Плагины</string>
-    <string name="screen_config">Конфигурация</string>
-    <string name="screen_mcp_servers">MCP-серверы</string>
-    <string name="connectors_tab_hosted">Размещённые приложения</string>
-    <string name="connectors_tab_mcp">MCP-серверы</string>
     <string name="screen_memory">Память</string>
     <string name="screen_models">Модели</string>
-    <string name="screen_pairing">Сопряжение</string>
-    <string name="screen_keys">Ключи</string>
-    <string name="screen_channels">Каналы</string>
     <string name="screen_kanban">Канбан</string>
     <string name="screen_history">История</string>
     <string name="screen_projects">Проекты</string>
@@ -288,7 +274,6 @@
     <string name="content_desc_stop_speaking">Остановить озвучивание</string>
     <string name="tts_preparing">Создание аудио</string>
     <string name="tts_error_synthesis">Не удалось озвучить сообщение</string>
-    <string name="content_desc_edit">Изменить</string>
     <string name="chat_msg_tokens">%1$s ток.</string>
     <string name="chat_msg_tps">%1$s т/с</string>
 
@@ -300,18 +285,6 @@
 
     <!-- Settings Screen -->
     <string name="settings_sec_connection">Подключение</string>
-    <string name="account_connectors_unavailable_title">Коннекторы недоступны</string>
-    <string name="account_connectors_unavailable_description">Коннекторы не включены для этого аккаунта. Nous Portal должен включить управляемые инструменты для вашего аккаунта, а шлюз должен разрешать коннекторы. Проверьте доступ к Portal или статус развёртывания; это не ошибка подключения.</string>
-    <string name="account_connectors_check_again">Проверить снова</string>
-    <string name="account_connectors_accounts">Авторизованные аккаунты</string>
-    <string name="account_connectors_connect">Подключить</string>
-    <string name="account_connectors_tools">Инструменты</string>
-    <string name="account_connectors_enabled">Включено</string>
-    <string name="account_connectors_not_connected">Не подключено</string>
-    <string name="account_connectors_no_accounts">Нет авторизованных аккаунтов коннекторов.</string>
-    <string name="account_connectors_remove">Удалить</string>
-    <string name="account_connectors_remove_confirm_title">Удалить аккаунт коннектора?</string>
-    <string name="account_connectors_remove_confirm_message">Удалить %1$s? Возможно, потребуется авторизовать его заново.</string>
     <string name="settings_field_token">Токен авторизации</string>
     <string name="settings_keep_connected_in_background_title">Оставаться на связи в фоне</string>
     <string name="settings_keep_connected_in_background_desc">Держать Hermes подключённым во время работы с другими приложениями. Показывает постоянное уведомление и может расходовать больше батареи.</string>
@@ -814,69 +787,12 @@
     <string name="sessions_rename_hint">Название сессии</string>
 
     <!-- Toolsets Screen -->
-    <string name="toolsets_empty_title">Нет наборов инструментов</string>
-    <string name="toolsets_empty_desc">Проверьте конфигурацию или повторите попытку</string>
 
     <!-- Toolset Detail Screen (issue #782) -->
-    <string name="toolset_detail_no_backends">Для этого набора инструментов нет настраиваемых бэкендов</string>
-    <string name="toolset_status_ready">Готово</string>
-    <string name="toolset_status_needs_keys">Нужны ключи</string>
-    <string name="toolset_status_needs_auth">Нужен вход</string>
-    <string name="toolset_status_needs_setup">Нужна настройка</string>
-    <string name="toolset_active_badge">Активен</string>
-    <string name="toolset_action_use_backend">Использовать этот бэкенд</string>
-    <string name="toolset_nous_signin_hint">Для активации нужен вход в Nous Portal</string>
-    <string name="toolset_no_api_key_required">API-ключ не нужен</string>
-    <string name="toolset_env_set">Задан</string>
-    <string name="toolset_env_not_set">Не задан</string>
-    <string name="toolset_env_save">Сохранить</string>
-    <string name="toolset_action_delete">Удалить</string>
-    <string name="toolset_delete_env_title">Удалить ключ?</string>
-    <string name="toolset_delete_env_message">Будет очищена переменная %1$s в окружении.</string>
-    <string name="toolset_edit_env_desc">Изменить %1$s</string>
-    <string name="toolset_reveal_env_desc">Показать %1$s</string>
-    <string name="toolset_hide_env_desc">Скрыть %1$s</string>
-    <string name="toolset_clear_env_desc">Очистить %1$s</string>
-    <string name="toolset_post_setup_run">Запустить настройку</string>
-    <string name="toolset_post_setup_rerun">Запустить настройку снова</string>
-    <string name="toolset_post_setup_running">Выполняется…</string>
-    <string name="toolset_post_setup_installed">Установлено</string>
-    <string name="toolset_post_setup_hint">Установит недостающие зависимости для этого бэкенда</string>
-    <string name="toolset_post_setup_installed_hint">Зависимости установлены</string>
-    <string name="toolset_post_setup_done_ok">Настройка завершена (код выхода %1$d)</string>
-    <string name="toolset_post_setup_done_fail">Настройка не удалась (код выхода %1$d)</string>
-    <string name="toolset_web_search_active">Поиск: %1$s</string>
-    <string name="toolset_web_extract_active">Извлечение: %1$s</string>
 
     <!-- Webhooks Screen -->
-    <string name="webhooks_sec_status">Общее состояние вебхуков</string>
-    <string name="webhooks_sec_subscriptions">Подписки</string>
-    <string name="webhooks_empty_desc">Подписки на вебхуки не настроены.</string>
-    <string name="webhooks_empty_title">Подписок нет</string>
-    <string name="webhooks_search_placeholder">Поиск подписок…</string>
-    <string name="webhooks_action_add">Добавить подписку</string>
-    <string name="webhooks_action_create">Создать</string>
-    <string name="webhooks_action_delete">Удалить</string>
-    <string name="webhooks_dialog_create_title">Новая подписка</string>
-    <string name="webhooks_dialog_delete_title">Удалить подписку</string>
-    <string name="webhooks_dialog_delete_message">Удалить «%1$s»? Это действие нельзя отменить. Все события, отправляемые на этот URL, будут отклоняться.</string>
-    <string name="webhooks_field_name">Название *</string>
-    <string name="webhooks_field_description">Описание</string>
-    <string name="webhooks_field_events">События</string>
-    <string name="webhooks_field_deliver">Доставлять в</string>
-    <string name="webhooks_field_secret">Секрет</string>
-    <string name="webhooks_hint_name">например, github-push</string>
-    <string name="webhooks_hint_events">через запятую (например, push, pull_request)</string>
-    <string name="webhooks_hint_deliver">log, telegram, discord, origin, all…</string>
-    <string name="webhooks_hint_secret">создаётся автоматически, если пусто</string>
-    <string name="webhooks_no_matching">Подходящих подписок нет</string>
-    <string name="webhooks_no_matching_desc">Попробуйте изменить запрос.</string>
 
     <!-- Config Screen -->
-    <string name="config_screen_title">Конфигурация</string>
-    <string name="config_action_reset">Сбросить</string>
-    <string name="config_action_save">Сохранить</string>
-    <string name="config_action_save_yaml">Сохранить YAML</string>
 
     <!-- Profiles Screen -->
     <string name="profiles_empty_title">Профилей нет</string>
@@ -969,141 +885,15 @@
     <string name="profiles_builder_action_add">Добавить</string>
 
     <!-- Plugins Screen -->
-    <string name="plugins_empty_title">Плагины не найдены</string>
-    <string name="plugins_empty_desc">Проверьте конфигурацию или повторите попытку</string>
-    <string name="plugins_no_desc">Описание не указано.</string>
-    <string name="plugins_action_update">Обновить</string>
-    <string name="plugins_action_uninstall">Удалить</string>
-    <string name="plugins_action_enable">Включить</string>
-    <string name="plugins_action_install">Установить</string>
-    <string name="plugins_action_remove">Удалить</string>
-    <string name="plugins_install_heading">Установка плагина</string>
-    <string name="plugins_install_hint">Установите плагин из источника git или по URL</string>
-    <string name="plugins_force_reinstall">Переустановить принудительно</string>
-    <string name="plugins_enable_after_install">Включить после установки</string>
-    <string name="plugins_providers_heading">Провайдеры плагинов</string>
-    <string name="plugins_providers_hint">Выберите активных провайдеров памяти и контекста</string>
-    <string name="plugins_memory_provider_label">Провайдер памяти</string>
-    <string name="plugins_context_engine_label">Движок контекста</string>
-    <string name="plugins_provider_defaults">(по умолчанию из конфигурации)</string>
-    <string name="plugins_remove_confirm_title">Удалить плагин</string>
-    <string name="plugins_remove_confirm_text">Плагин «%1$s» будет удалён из вашего агента.</string>
-    <string name="plugins_auth_required">Нужна авторизация</string>
-    <string name="plugins_settings_loading">Загрузка настроек плагина…</string>
-    <string name="plugins_settings_save">Сохранить настройки</string>
-    <string name="plugins_diagnostics_heading">Диагностика</string>
-    <string name="plugins_settings_heading">Настройки</string>
-    <string name="plugins_settings_secret_set">задан</string>
-    <string name="plugins_settings_secret_not_set">не задан</string>
-    <string name="plugins_settings_secret_hint">Хранится в .env как %1$s (оставьте пустым, чтобы не менять)</string>
-    <string name="plugins_server_state_connected">Подключено</string>
-    <string name="plugins_server_state_app_not_running">Приложение не запущено</string>
-    <string name="plugins_server_state_endpoint_unavailable">Эндпоинт недоступен</string>
-    <string name="plugins_server_state_no_interactive_session">Нет интерактивной сессии</string>
-    <string name="plugins_server_state_version_too_old">Версия устарела</string>
-    <string name="plugins_server_state_missing_app">Приложение отсутствует</string>
-    <string name="plugins_server_state_unknown">Статус неизвестен</string>
-    <string name="plugins_auth_command_hint">Команда авторизации: %1$s</string>
-    <string name="plugins_dashboard_slots">Слоты панели: %1$s</string>
-    <string name="plugins_orphan_heading">Осиротевшие плагины панели</string>
-    <string name="plugins_show_in_sidebar">Показывать в боковой панели</string>
-    <string name="plugins_hide_from_sidebar">Скрыть из боковой панели</string>
-    <string name="plugins_tab_installed">Установленные</string>
-    <string name="plugins_tab_catalog">Каталог</string>
-    <string name="plugins_catalog_search_placeholder">Поиск плагинов в каталоге...</string>
-    <string name="plugins_catalog_empty_title">Плагины в каталоге не найдены</string>
-    <string name="plugins_catalog_empty_desc">Нет плагинов, подходящих под фильтр или запрос</string>
-    <string name="plugins_catalog_update">Обновить</string>
-    <string name="plugins_catalog_installed_badge">Установлен</string>
-    <string name="plugins_catalog_filter_all">Все</string>
-    <string name="plugins_catalog_filter_official">Официальные</string>
-    <string name="plugins_catalog_filter_community">Сообщества</string>
-    <string name="plugins_catalog_maintainer">сопровождающий: %1$s</string>
-    <string name="plugins_catalog_tier_official">Официальный</string>
-    <string name="plugins_catalog_tier_community">Сообщества</string>
 
     <!-- Shared detail dialog (issue #500) -->
     <string name="detail_dialog_category">Категория</string>
     <string name="detail_dialog_source">Источник</string>
-    <string name="detail_dialog_version">Версия</string>
-    <string name="detail_dialog_status">Статус</string>
     <string name="detail_dialog_description">Описание</string>
     <string name="detail_dialog_tags">Теги</string>
-    <string name="detail_dialog_transport">Транспорт</string>
-    <string name="detail_dialog_label">Метка</string>
-    <string name="detail_dialog_url">URL</string>
-    <string name="detail_dialog_command">Команда</string>
-    <string name="detail_dialog_env_vars">Переменные окружения</string>
-    <string name="detail_dialog_tools">Инструменты</string>
-    <string name="detail_dialog_events">События</string>
-    <string name="detail_dialog_deliver">Доставлять в</string>
-    <string name="detail_dialog_prompt">Промпт</string>
-    <string name="detail_dialog_skills">Навыки</string>
-    <string name="detail_dialog_created_at">Создано</string>
-    <string name="detail_dialog_error">Ошибка</string>
-    <string name="detail_dialog_status_enabled">Включён</string>
-    <string name="detail_dialog_status_disabled">Выключен</string>
     <string name="detail_dialog_trust_level">Уровень доверия</string>
-    <string name="detail_dialog_tier">Уровень</string>
-    <string name="detail_dialog_maintainer">Сопровождающий</string>
-    <string name="detail_dialog_repository">Репозиторий</string>
-    <string name="detail_dialog_commit">SHA коммита</string>
-    <string name="detail_dialog_requires_hermes">Требуется Hermes</string>
-    <string name="detail_dialog_docs">Документация</string>
-    <string name="detail_dialog_capabilities">Возможности</string>
 
     <!-- McpServers Screen -->
-    <string name="mcp_servers_label_transport">Транспорт: %1$s</string>
-    <string name="mcp_servers_from_plugin">Из плагина %1$s · только чтение</string>
-    <string name="mcp_servers_plugin_managed">Управляется плагином · только чтение</string>
-    <string name="mcp_servers_label_command">Команда:</string>
-    <string name="mcp_servers_action_test">Проверить</string>
-    <string name="mcp_servers_action_test_all">Проверить все</string>
-    <string name="mcp_servers_action_import_json">Импорт JSON</string>
-    <string name="mcp_servers_import_dialog_title">Импорт MCP-серверов</string>
-    <string name="mcp_servers_import_dialog_desc">Вставьте фрагмент mcpServers JSON из Claude Desktop / Cursor или описание сервера.</string>
-    <string name="mcp_servers_import_dialog_paste">Вставить из буфера</string>
-    <string name="mcp_servers_import_dialog_importing">Импорт…</string>
-    <string name="mcp_servers_status_healthy">Работает</string>
-    <string name="mcp_servers_status_needs_auth">Нужна авторизация</string>
-    <string name="mcp_servers_status_error">Ошибка</string>
-    <string name="mcp_servers_status_testing">Проверка…</string>
-    <string name="mcp_servers_status_connecting">Подключение…</string>
-    <string name="mcp_servers_status_disconnected">Отключено</string>
-    <string name="mcp_servers_status_not_connected">Не подключено</string>
-    <string name="mcp_servers_add_server">Добавить сервер</string>
-    <string name="mcp_servers_add_http">HTTP URL</string>
-    <string name="mcp_servers_empty_title">MCP-серверов нет</string>
-    <string name="mcp_servers_empty_desc">Добавьте сервер выше или из каталога.</string>
-    <string name="mcp_servers_add_stdio">Команда stdio</string>
-    <string name="mcp_servers_field_name">Название сервера</string>
-    <string name="mcp_servers_field_url">URL (например, http://localhost:8000/sse)</string>
-    <string name="mcp_servers_field_command">Команда (например, npx)</string>
-    <string name="mcp_servers_field_args">Аргументы</string>
-    <string name="mcp_servers_action_submit">Добавить сервер</string>
-    <string name="mcp_servers_action_adding">Добавление…</string>
-    <string name="mcp_servers_env_vars">Переменные окружения</string>
-    <string name="mcp_servers_env_add">Добавить переменную</string>
-    <string name="mcp_servers_env_key">Ключ</string>
-    <string name="mcp_servers_env_value">Значение</string>
-    <string name="mcp_servers_env_no_vars">Переменные окружения не настроены.</string>
-    <string name="mcp_servers_catalog_search">Поиск в каталоге…</string>
-    <string name="mcp_servers_catalog_empty">По вашему запросу записей в каталоге нет.</string>
-    <string name="mcp_servers_catalog_install">Установить</string>
-    <string name="mcp_servers_catalog_installing">Установка…</string>
-    <string name="mcp_servers_catalog_source">источник: %1$s</string>
-    <string name="mcp_servers_catalog_required_env">Обязательные переменные окружения</string>
-    <string name="mcp_servers_auth_mode">Авторизация</string>
-    <string name="mcp_servers_auth_none">Нет</string>
-    <string name="mcp_servers_auth_header">Заголовок</string>
-    <string name="mcp_servers_auth_oauth">OAuth</string>
-    <string name="mcp_servers_field_bearer_token">Bearer-токен</string>
-    <string name="mcp_servers_action_authorize">Авторизовать</string>
-    <string name="mcp_servers_oauth_dialog_title">Авторизация MCP через OAuth</string>
-    <string name="mcp_servers_oauth_dialog_status">Статус: %1$s</string>
-    <string name="mcp_servers_oauth_dialog_error">Ошибка: %1$s</string>
-    <string name="mcp_servers_oauth_dialog_desc">Страница авторизации открыта в браузере. Войдите в аккаунт и вернитесь сюда.</string>
-    <string name="mcp_servers_oauth_dialog_open_browser">Открыть браузер</string>
 
     <!-- Gateway Screen -->
     <!-- Host pressure banner (issue #903) -->
@@ -1163,67 +953,12 @@
     <string name="cron_delete_message">Удалить «%1$s»? Это действие нельзя отменить.</string>
 
     <!-- Keys Screen -->
-    <string name="keys_empty_title">Переменных окружения нет</string>
-    <string name="keys_empty_desc">Здесь появятся переменные окружения из Hermes.</string>
-    <string name="keys_label_not_configured">Не настроено</string>
-    <string name="keys_action_toggle_visibility">Показать или скрыть</string>
-    <string name="keys_search_placeholder">Поиск ключей…</string>
-    <string name="keys_no_matching_title">Подходящих ключей нет</string>
-    <string name="keys_no_matching_desc">Попробуйте другой запрос.</string>
-    <string name="keys_add_key_label">Название ключа</string>
-    <string name="keys_add_value_label">Значение ключа</string>
-    <string name="keys_add_action">Добавить ключ</string>
-    <string name="keys_restart_title">Нужен перезапуск шлюза</string>
-    <string name="keys_restart_desc">Изменения переменных окружения вступят в силу после перезапуска шлюза.</string>
-    <string name="keys_restart_action">Перезапустить шлюз</string>
-    <string name="content_desc_delete_key">Удалить ключ</string>
-    <string name="content_desc_add_key">Добавить переменную окружения</string>
-    <string name="keys_dialog_delete_title">Удалить ключ?</string>
-    <string name="keys_dialog_delete_message">Удалить переменную окружения «%1$s»? Изменения вступят в силу после перезапуска шлюза.</string>
-    <string name="keys_action_delete">Удалить</string>
-    <string name="keys_dialog_add_title">Новая переменная окружения</string>
-    <string name="keys_action_copy">Копировать значение</string>
-    <string name="keys_copied_toast">Значение ключа скопировано в буфер обмена</string>
-    <string name="keys_status_configured">Задан</string>
-    <string name="keys_status_not_set">Не задан</string>
-    <string name="keys_add_key_placeholder">например, OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">например, sk-...</string>
-    <string name="keys_action_open_url">Открыть документацию провайдера</string>
-    <string name="keys_filter_all">Все</string>
 
     <!-- Files Screen -->
 
     <!-- Channels Screen -->
-    <string name="channels_empty_title">Каналы не настроены</string>
-    <string name="channels_empty_desc">Добавьте мессенджеры в Hermes, и они появятся здесь.</string>
-    <string name="channels_action_configure">Настроить</string>
-    <string name="channels_sec_settings">Настройки конфигурации</string>
-    <string name="channels_action_save_settings">Сохранить настройки</string>
-    <string name="channels_action_test">Проверить</string>
-    <string name="channels_action_restart_now">Перезапустить сейчас</string>
-    <string name="channels_restart_banner">Изменения сохранены. Перезапустите шлюз, чтобы они вступили в силу.</string>
-    <string name="channels_available_title">Доступные платформы</string>
-    <string name="channels_available_install">Установить</string>
-    <string name="channels_installing">Установка</string>
-    <string name="channels_badge_official">Официальная</string>
-    <string name="channels_badge_verified">Проверенная</string>
-    <string name="channels_state_connecting">Подключение</string>
-    <string name="channels_state_needs_setup">Нужна настройка</string>
-    <string name="channels_ingress_url">URL входящих запросов</string>
-    <string name="channels_copy_ingress_url">Копировать URL входящих запросов</string>
 
     <!-- Pairing Screen -->
-    <string name="pairing_sec_pending">Ожидают одобрения</string>
-    <string name="pairing_sec_approved">Одобренные пользователи</string>
-    <string name="pairing_action_clear_all">Очистить все</string>
-    <string name="pairing_action_approve">Одобрить</string>
-    <string name="pairing_action_revoke">Отозвать</string>
-    <string name="pairing_empty_title">Запросов на сопряжение нет</string>
-    <string name="pairing_empty_desc">Пользователи, которые запрашивают доступ к вашим каналам, появятся здесь для одобрения.</string>
-    <string name="pairing_empty_approved">Одобренных пользователей пока нет.</string>
-    <string name="pairing_label_unknown_user">Неизвестный пользователь</string>
-    <string name="pairing_label_request_age_m">%1$d мин назад</string>
-    <string name="pairing_label_request_age_hm">%1$d ч %2$d мин назад</string>
 
     <!-- Settings -->
     <string name="settings_saved_profiles">Сохранённые профили (%1$d)</string>
@@ -1263,21 +998,6 @@
     <string name="auth_init_failed">Не удалось инициализировать настройки приложения</string>
 
     <!-- Providers Screen (issue #534) -->
-    <string name="providers_empty_title">Провайдеров OAuth нет</string>
-    <string name="providers_empty_desc">Настроенные провайдеры OAuth появятся здесь. Подключите аккаунт, чтобы использовать его в приложении.</string>
-    <string name="providers_action_connect">Подключить</string>
-    <string name="providers_action_how_to_connect">Как подключить</string>
-    <string name="providers_action_disconnect">Отключить</string>
-    <string name="providers_action_in_progress">Выполняется…</string>
-    <string name="providers_action_submit_code">Отправить код</string>
-    <string name="providers_action_open_browser">Открыть браузер для авторизации</string>
-    <string name="providers_external_hint">Этот провайдер управляется внешним CLI. Выполните команду ниже на хосте, затем обновите список.</string>
-    <string name="providers_pkce_paste_hint">Авторизуйтесь в браузере и вставьте ниже код авторизации (часть до символа #).</string>
-    <string name="providers_code_label">Код авторизации</string>
-    <string name="providers_device_code_hint">Введите этот код на странице подтверждения на другом устройстве и подождите — этот экран обновляется автоматически.</string>
-    <string name="providers_expires_in">Истекает через %1$s</string>
-    <string name="providers_flow_success">OAuth успешно подключён.</string>
-    <string name="providers_action_fix">Исправить</string>
     <string name="action_dismiss">Скрыть</string>
     <string name="action_done">Готово</string>
     <string name="action_close">Закрыть</string>
@@ -1320,7 +1040,6 @@
     <string name="image_viewer_close">Закрыть</string>
     <string name="image_viewer_save">Сохранить на устройство</string>
     <string name="image_viewer_share">Поделиться</string>
-    <string name="plugins_memory_manage">Управлять провайдером…</string>
     <string name="memory_provider_empty_title">Нет конфигурации провайдера</string>
     <string name="memory_provider_empty_desc">У этого провайдера нет настраиваемых параметров.</string>
     <string name="memory_provider_save">Сохранить настройки</string>
@@ -1339,9 +1058,6 @@
     <string name="analytics_no_model_data">Данных о моделях нет</string>
     <string name="analytics_no_skill_data">Данных о навыках нет</string>
     <string name="analytics_no_tool_data">Данных об инструментах нет</string>
-    <string name="channels_creds_path_format">Учётные данные записаны в %1$s</string>
-    <string name="channels_expiry_format">Истекает: %1$s</string>
-    <string name="channels_search_placeholder">Поиск каналов…</string>
     <string name="chat_attach_file">Прикрепить файл</string>
     <string name="chat_attachment_camera">Камера</string>
     <string name="chat_attachment_photos">Фото</string>
@@ -1353,13 +1069,6 @@
     <string name="chat_reasoning_menu_desc">Параметры рассуждений</string>
     <string name="chat_save_attachment">Сохранить %1$s</string>
     <string name="chat_switch_model_title">Сменить модель (в этом чате)</string>
-    <string name="config_clear_value">Очистить значение</string>
-    <string name="config_invalid_json">Некорректный JSON</string>
-    <string name="config_no_matches">Совпадений нет</string>
-    <string name="config_path">Путь: %1$s</string>
-    <string name="config_reset_default">Сбросить до значения по умолчанию</string>
-    <string name="config_save_changes">Сохранить изменения</string>
-    <string name="config_search_placeholder">Поиск настроек…</string>
     <string name="context_cache_read">Чтение кэша</string>
     <string name="context_cache_write">Запись в кэш</string>
     <string name="context_completion_output">Ответ (вывод)</string>
@@ -1369,8 +1078,6 @@
     <string name="context_window">Окно контекста</string>
     <string name="context_window_usage_unavailable">Использование окна контекста недоступно</string>
     <string name="gif_play">Воспроизвести GIF</string>
-    <string name="mcp_no_match">Нет серверов по запросу &quot;%1$s&quot;</string>
-    <string name="mcp_search_placeholder">Поиск MCP-серверов...</string>
     <string name="memory_learned_skills">Изученные навыки</string>
     <string name="memory_memories_facts">Воспоминания и факты</string>
     <string name="memory_recent_events">Недавние события самосовершенствования агента</string>
@@ -1416,19 +1123,12 @@
     <string name="model_set_aux">Задать вспомогательную: %1$s</string>
     <string name="model_set_main">Назначить основную модель</string>
     <string name="model_settings">Настройки модели</string>
-    <string name="platform_disconnect_confirm_text">Платформа будет отключена, а её сохранённые учётные данные и поля настройки очищены. При необходимости перезапустите шлюз.</string>
-    <string name="platform_disconnect_confirm_title">Отключить %1$s?</string>
-    <string name="platform_disconnect_desc">Отключить платформу</string>
-    <string name="platform_setup_qr">Настроить по QR-коду</string>
-    <string name="plugins_repo_placeholder">owner/repo, owner/repo/subdir или https://...</string>
-    <string name="plugins_search_placeholder">Поиск плагинов...</string>
     <string name="profile_builder_placeholder">Опишите назначение этого профиля</string>
     <string name="profile_command">Команда: %1$s</string>
     <string name="profile_remove_server">Удалить сервер</string>
     <string name="profile_transport">Транспорт: %1$s</string>
     <string name="profiles_create">Создать профиль</string>
     <string name="profiles_more_options">Ещё</string>
-    <string name="providers_via">через %1$s</string>
     <string name="skills_source">Источник: %1$s</string>
     <string name="subagent_agent_plan">ПЛАН АГЕНТА</string>
     <string name="subagent_live_transcript">ПРЯМАЯ РАСШИФРОВКА</string>
@@ -1460,14 +1160,6 @@
     <string name="subagent_transcript_empty">Вывода расшифровки нет.</string>
     <string name="subagent_transcript_retry">Повторить</string>
     <string name="subagent_transcript_truncated">Скользящий хвост 16 КБ (старый вывод обрезан)</string>
-    <string name="tg_onboarding_add_user_id">Добавить ID пользователя</string>
-    <string name="tg_onboarding_allowed_users">Разрешённые пользователи:</string>
-    <string name="tg_onboarding_connected_as">Подключено как @%1$s</string>
-    <string name="tg_onboarding_qr_expires">QR-код истекает через: %1$s</string>
-    <string name="tg_onboarding_save_restart">Сохранить и перезапустить</string>
-    <string name="tg_onboarding_saving">Сохранение конфигурации…</string>
-    <string name="tg_onboarding_scan_hint">Откройте Telegram и отсканируйте QR-код, показанный в приложении.</string>
-    <string name="tg_onboarding_user_id_placeholder">ID пользователя Telegram</string>
     <string name="task_progress_count">Задачи %1$d/%2$d</string>
     <plurals name="task_progress_agents">
         <item quantity="one">%1$d агент</item>
@@ -1490,11 +1182,6 @@
     <string name="task_progress_open_details">Открыть детали задачи</string>
     <string name="tool_duration">Длительность: %1$s</string>
     <string name="tool_redacted">· скрыто</string>
-    <string name="toolsets_search_placeholder">Поиск наборов инструментов...</string>
-    <string name="webhooks_delete_subscription">Удалить подписку</string>
-    <string name="webhooks_placeholder">Что делает этот вебхук...</string>
-    <string name="webhooks_receiver_url">URL получателя: %1$s</string>
-    <string name="webhooks_secret_configured">Секрет настроен</string>
     <!-- system action toast templates -->
     <!-- Group Chat Room -->
     <string name="group_chat_composer_hint">Сообщение для %1$s… (используйте @bot для упоминания)</string>
@@ -1656,18 +1343,7 @@
     <string name="custom_headers_hide">Скрыть значения заголовков</string>
     <string name="custom_headers_invalid">Используйте уникальные имена HTTP-заголовков и однострочные ASCII-значения. Заголовки Authorization, Cookie, Host и заголовки соединения управляются приложением.</string>
     <string name="custom_headers_save_failed">Не удалось сохранить пользовательские заголовки. Попробуйте снова.</string>
-    <string name="plugins_update_consent_title">Проверьте новые возможности</string>
-    <string name="plugins_update_consent_text">Для обновления %1$s нужны дополнительные возможности ниже. Ничего ещё не установлено. Принять эти возможности и обновить?</string>
-    <string name="plugins_update_consent_missing">Сервер не передал сведения о возможностях.</string>
-    <string name="plugins_update_accept">Принять и обновить</string>
     <string name="sessions_storage_corrupt">Хранилище сессий для %1$s повреждено. История может быть неполной; ранее загруженные сессии сохранены. Восстановите или почините базу данных на сервере, затем обновите список.</string>
-    <string name="account_connectors_reconnect">Переподключить</string>
-    <string name="account_connectors_no_tools">Инструменты недоступны</string>
-    <string name="account_connectors_policy_locked">Ограничения политики только для чтения</string>
-    <string name="mcp_tab_installed">Установленные</string>
-    <string name="mcp_tab_catalog">Каталог</string>
-    <string name="mcp_servers_catalog_empty_title">Записей в каталоге нет</string>
-    <string name="mcp_servers_catalog_installed">Установлен</string>
     <string name="screen_connections">Подключения</string>
     <string name="mtls_add">Добавить конфигурацию</string>
     <string name="mtls_edit">Изменить конфигурацию</string>
@@ -1783,7 +1459,6 @@
     <string name="approval_deny_reason_label">Причина (необязательно)</string>
     <string name="approval_deny_confirm">Отклонить</string>
     <string name="chat_reply_continuing">Продолжаем…</string>
-    <string name="common_close">Закрыть</string>
     <string name="notif_cron_completed">Задача cron завершена</string>
     <string name="notif_cron_failed">Ошибка задачи cron</string>
     <string name="notif_cron_delivery_failed">Задача cron завершена, но доставка не удалась</string>
@@ -1827,10 +1502,6 @@
     <string name="cron_detail_grace_value">%1$d мин</string>
     <string name="cron_detail_catch_up">Политика пропущенных запусков</string>
     <string name="cron_edit_error_grace_minutes">Окно допуска должно быть целым числом от 0 до 1440 минут</string>
-    <string name="channels_relay_via">Через Team Gateway</string>
-    <string name="channels_relay_managed">Управляется Team Gateway</string>
-    <string name="channels_relay_shared_bot">Team Gateway</string>
-    <string name="channels_relay_managed_note">В этом развёртывании обмен сообщениями идёт через Team Gateway, поэтому шлюз отключает прямое подключение %1$s при каждом запуске. Чтобы запускать его параллельно с ретранслятором, задайте GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true в окружении шлюза (прямое подключение не даёт инстансу масштабироваться до нуля и может доставлять сообщения дважды).</string>
     <string name="add_gateway_title">Добавить шлюз</string>
     <string name="auth_add_gateway_url_label">URL панели управления</string>
     <string name="auth_add_gateway_url_hint">Укажите https:// или http://.</string>
@@ -1946,22 +1617,6 @@
     <string name="settings_notifications_group_alerts">Фоновые уведомления</string>
     <string name="settings_connection_group_profiles">Профили серверов</string>
     <string name="settings_appearance_group_theme">Тема</string>
-    <string name="plugins_updates_heading">Обновления плагинов</string>
-    <string name="plugins_update_all">Обновить все</string>
-    <string name="plugins_updating_all">Обновление…</string>
-    <string name="plugins_update_all_hint">Обновляет все плагины, для которых есть более новая версия в каталоге или коммит Git.</string>
-    <string name="plugins_auto_update">Автообновление</string>
-    <string name="plugins_auto_update_hint_on">Проверяет каждые %1$d ч и применяет обновления.</string>
-    <string name="plugins_auto_update_hint_off">Обновления применяются только при нажатии «Обновить все».</string>
-    <string name="plugins_auto_update_hint_disabled">Автоматические проверки отключены для этого профиля.</string>
-    <string name="plugins_update_all_summary_title">Результаты обновления</string>
-    <string name="plugins_update_all_summary_counts">Обновлено: %1$d, требуют проверки: %2$d, с ошибкой: %3$d</string>
-    <string name="plugins_update_all_review_hint">Эти плагины требуют вашей проверки перед применением обновления.</string>
-    <string name="plugins_update_all_updated">обновлено</string>
-    <string name="plugins_update_all_current">уже актуально</string>
-    <string name="plugins_update_all_failed">ошибка</string>
-    <string name="plugins_update_all_needs_review">требует проверки</string>
-    <string name="plugins_update_all_skipped">Пропущено</string>
     <plurals name="sessions_live_work_subagents_desc">
         <item quantity="one">Выполняется %1$d субагент</item>
         <item quantity="few">Выполняются %1$d субагента</item>
@@ -2062,8 +1717,6 @@
     <string name="chat_reasoning_unsupported">нет параметра рассуждения для этой модели</string>
     <string name="bot_settings_profile">Профиль</string>
     <string name="group_list_title">Групповые чаты</string>
-    <string name="bot_settings_automation">Рутины и вебхуки</string>
-    <string name="bot_settings_capabilities">Навыки и инструменты</string>
     <string name="bot_settings_knowledge">Знания</string>
     <string name="bot_settings_usage">Использование</string>
     <string name="group_name_exists">Группа с таким названием уже существует.</string>

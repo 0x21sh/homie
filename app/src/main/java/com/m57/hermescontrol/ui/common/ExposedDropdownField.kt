@@ -14,15 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.applock.PrivateExposedDropdownMenu
 
-/**
- * Shared dropdown field used by [com.m57.hermescontrol.ui.config.ConfigScreen]
- * and [com.m57.hermescontrol.ui.plugins.PluginsBody]. Extracted from the
- * byte-for-byte identical private copies that previously lived in each screen
- * (issue #796).
- */
+/** Dropdown field with a fixed list of options. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExposedDropdownField(

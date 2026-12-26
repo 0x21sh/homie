@@ -83,7 +83,7 @@ Posteingang, Einstellungen, Profil-Einstellungen, Kanban und Modelle. Danach fol
 Untersuchen. Die Gruppen sortieren nur, Überschriften gibt es nicht.
 
 
-Nicht im Fenster stehen Profile, Cron, Webhooks, Speicher, Analytics, Verbindungen,
+Nicht im Fenster stehen Profile, Cron, Speicher, Analytics, Verbindungen,
 Chat, Verlauf und Projekte. Du erreichst sie über die Startseite, die
 Bot-Einstellungen oder andere Wege; wo genau, steht unter
 [Alle Bildschirme der App](#alle-bildschirme-der-app).
@@ -94,7 +94,7 @@ Bot-Einstellungen oder andere Wege; wo genau, steht unter
 | Alle Apps anzeigen (Advanced) / Weniger Apps anzeigen (Simple) (`home_apps_show_advanced`, `home_apps_show_simple`) | Auge rechts neben dem Titel. Durchgestrichen bedeutet, dass der einfache Modus an ist. | Schaltet den einfachen Modus dieses Fensters ein oder aus. Im einfachen Modus siehst du nur die ausgewählten Apps (ab Werk Einstellungen, Profil-Einstellungen und Kanban), sonst alle. | Ändert nur dieses Fenster, nicht die globale Ansicht. |
 | App-Kacheln | Raster mit Symbol und Name | Ein Tipp schließt das Fenster und öffnet die App. Alle Apps sind unter [Alle Bildschirme der App](#alle-bildschirme-der-app) erklärt. | – |
 | Profil-Einstellungen (`home_apps_profile_settings`) | Kachel mit Personen-Zahnrad, immer am Ende | Öffnet die Bot-Einstellungen des aktiven Profils, siehe [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen). | Erscheint immer, auch im einfachen Modus. |
-| Technik (`view_mode_technical_apps`) | Eingeklappte Zeile am Ende | Sammelt die technischen Apps: Konfiguration, Kopplung, Schlüssel, Kanäle, Provider, Fähigkeiten, Webhooks, Analytics und Verbindungen. Ein Tipp klappt sie auf. | Nur, wenn das Auge alle Apps zeigt **und** die globale Ansicht „einfach“ ist. In der erweiterten Ansicht stehen diese Kacheln normal im Raster. |
+| Technik (`view_mode_technical_apps`) | Eingeklappte Zeile am Ende | Sammelt die Apps, die die einfache Ansicht nicht direkt zeigt, ab Werk Posteingang und Modelle. Ein Tipp klappt sie auf. | Nur in der einfachen Ansicht. |
 
 ## Alle Bildschirme der App
 
@@ -112,16 +112,9 @@ Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sin
 | Cron (`screen_cron`, `CronJobsScreen`, `ui/cron/CronJobsScreen.kt`) | Uhr. Bot-Einstellungen → Routinen, Kontextmenü → Routinen, Cron-Benachrichtigungen | Geplante Aufgaben des Bots. In den Bot-Einstellungen heißt die Seite „Routinen“. „Cron-Job hinzufügen“ legt einen Job an. Pro Job gibt es Bearbeiten, Ausführen, Pausieren/Fortsetzen, Stoppen und Löschen. Angezeigt wird der Status (Läuft, Geplant, Abgeschlossen, Fehler, Pausiert …), dazu der aktive Lauf und die Zustellung. | |
 | Posteingang aller Profile (`cron_inbox_title`, `InboxOverviewScreen`, `ui/inbox/InboxOverview.kt`) | Ablage-Symbol. Startseite ganz oben links | Listet alle Profile, auch ausgeblendete. Ein blauer Punkt markiert Profile mit ungelesenen Nachrichten. Ein Tipp macht das Profil aktiv und öffnet seine Nachrichten. | – |
 | Posteingang eines Profils (`InboxMessagesScreen`, `ui/inbox/InboxMessages.kt`) | Über „Posteingang aller Profile“ | Alle Nachrichten des Profils, neueste zuerst; wartende Freigaben und Rückfragen stehen oben. Ein Tipp öffnet die Nachricht und markiert sie als gelesen. Langes Drücken bietet „Als gelesen/ungelesen markieren“ und „Aus dem Posteingang löschen“. | Einen laufenden Eintrag kannst du erst löschen, wenn er fertig ist. Fehlt dem Gateway diese Funktion, erscheint „Dieses Gateway unterstützt den Posteingang nicht.“ |
-| Webhooks (`screen_webhooks`, `WebhooksScreen`, `ui/webhooks/WebhooksScreen.kt`) | Webhook-Symbol. Bot-Einstellungen → Webhooks | Zeigt den globalen Webhook-Status mit der Empfänger-URL und die Abonnements. „Abonnement hinzufügen“ fragt Name, Beschreibung, Events, Zustellziel (z. B. log, telegram) und Secret ab; ein leeres Secret erzeugt die App selbst. Abonnements kannst du durchsuchen und löschen. | **Technik.** In den Bot-Einstellungen nur in der erweiterten Ansicht direkt sichtbar. |
 | Kanban (`screen_kanban`, `KanbanScreen`, `ui/kanban/KanbanScreen.kt`) | Kanban-Symbol. „Apps entdecken“ | Das Kanban-Board des Gateways mit Spalten und Aufgaben. Du kannst Aufgaben filtern und hinzufügen und Spalten auf- oder zuklappen. In der Mehrfachauswahl verschiebst, weist zu, archivierst oder löschst du mehrere Aufgaben auf einmal. Die Board-Optionen umfassen Neues Board, Aktive Worker, Board-Einstellungen, Archivieren, Export, Import und Orchestrierungseinstellungen. | Ab Werk im einfachen Modus sichtbar. Für Hinweise bei fertigen Aufgaben siehe [Benachrichtigungen](#benachrichtigungen). |
-| Fähigkeiten (`screen_capabilities`, `CapabilitiesScreen`, `ui/capabilities/CapabilitiesScreen.kt`) | Puzzle-Symbol. „Apps entdecken“ | Reiter „Skills“, „Toolsets“, „Plugins“ und „Konnektoren“. Bei Skills schaltest du zwischen „Installiert“ und „Hub durchsuchen“ um und kannst Skills aus dem Hub aktualisieren. | **Technik.** |
-| Konfiguration (`screen_config`, `ConfigScreen`, `ui/config/ConfigScreen.kt`) | Code-Symbol. „Apps entdecken“ | Bearbeitet die Hermes-Konfiguration des Gateways. Der Pfad wird angezeigt, du kannst Einstellungen suchen und einzelne Werte ändern, löschen oder auf den Standard zurücksetzen. Alternativ bearbeitest du alles als YAML („YAML speichern“). | **Technik.** |
 | Speicher (`screen_memory`, `MemoryScreen`, `ui/memory/MemoryScreen.kt`) | Gehirn-Symbol. Bot-Einstellungen → Speicher | Zeigt den integrierten Speicher (Größe von MEMORY.md und USER.md) und die Speicher-Provider. Unter „Selbstverbesserung & Lernaktivität“ stehen gelernte Skills, Erinnerungen und Fakten. „MEMORY.md zurücksetzen“, „USER.md zurücksetzen“ und „Alle zurücksetzen“ löschen diese Dateien. | Zurücksetzen lässt sich nicht rückgängig machen. Keinen Eintrag in der Seitenleiste. |
 | Modelle (`screen_models`, `ModelScreen`, `ui/model/ModelScreen.kt`) | Kopf-Symbol. „Apps entdecken“ | Legt das Hauptmodell, die Modelle für Hilfsaufgaben und Mixture of Agents fest; die Änderung „gilt für neue Sitzungen“. Du kannst Modelle suchen, anheften und „Nicht konfigurierte Provider anzeigen“. Mit „Alle auf Auto zurücksetzen“ gehen die Hilfsaufgaben zurück auf Auto. Bei einem teuren Modell fragt die App vorher nach. | Ab Werk im einfachen Modus sichtbar. |
-| Kopplung (`screen_pairing`, `PairingScreen`, `ui/pairing/PairingScreen.kt`) | Geräte-Symbol. „Apps entdecken“ | Hier landen Anfragen von Nutzern, die über einen Messaging-Kanal Zugriff wollen. Unter „Ausstehende Freigaben“ gibst du sie frei („Freigeben“) oder leerst die Liste („Alle löschen“). Unter „Freigegebene Nutzer“ kannst du den Zugriff widerrufen. | **Technik.** |
-| Schlüssel (`screen_keys`, `KeysScreen`, `ui/keys/KeysScreen.kt`) | Schlüssel-Symbol. „Apps entdecken“ | Die Umgebungsschlüssel des Gateways, z. B. `OPENAI_API_KEY`. Du kannst sie suchen, hinzufügen, ihren Wert kopieren und sie löschen. Neben jedem Schlüssel steht „Konfiguriert“ oder „Nicht konfiguriert“. | **Technik.** Laut Löschdialog greifen Änderungen erst nach einem Neustart. |
-| Kanäle (`screen_channels`, `ChannelsScreen`, `ui/channels/ChannelsScreen.kt`) | Funk-Symbol. „Apps entdecken“ | Messaging-Plattformen wie Telegram: Du kannst konfigurierte Kanäle durchsuchen, Plattformen aus „Verfügbare Plattformen“ installieren und Einstellungen speichern. Der Bereich „Admin“ zeigt, wohin die Zugangsdaten geschrieben werden. Nach Änderungen bietet die App „Jetzt neu starten“ für das Gateway an. | **Technik.** Läuft das Gateway nicht, zeigt die App den Startbefehl an. |
-| Provider (`screen_providers`, `ProvidersScreen`, `ui/providers/ProvidersScreen.kt`) | Wolke. „Apps entdecken“ | OAuth-Provider wie das Nous Portal. Hier verbindest und trennst du Konten, fügst weitere hinzu und entfernst sie. Je nach Provider läuft die Anmeldung im Browser, über einen Autorisierungscode oder über eine CLI auf dem Host. | **Technik.** |
 | Analytics (`screen_analytics`, `AnalyticsScreen`, `ui/analytics/AnalyticsScreen.kt`) | Balkendiagramm. Bot-Einstellungen → Nutzung, App-Verknüpfung | Nutzungsstatistik mit den Reitern Übersicht, Modelle, Skills und Tools. Dazu gibt es eine Tagesaufschlüsselung und die Nutzung durch Hintergrundaufgaben wie Komprimierung oder Titel. | **Technik.** In den Bot-Einstellungen heißt der Eintrag „Nutzung“. |
 | Verbindungen (`screen_connections`, `ConnectionsScreen`, `ui/settings/ConnectionsPage.kt`) | Server-Symbol. Knopf auf dem Verbindungsbildschirm vor der Anmeldung | Dieselbe Seite wie Einstellungen → [Verbindung](#verbindung), nur ohne Abmelden-Knopf: Serverprofile verwalten, Verbindung testen. | **Technik.** |
 | Einstellungen (`screen_settings`, `SettingsScreen`, `ui/settings/SettingsScreen.kt`) | Zahnrad. „Apps entdecken“ | Die Einstellungen der App, siehe [Einstellungen](#einstellungen). | – |
@@ -165,8 +158,6 @@ Dieselbe Seite öffnet ein Tipp auf den Bot-Namen oben im Chat. Über das Menü 
 | Projekte (`screen_projects`) | Gruppe „Bot konfigurieren“ | Öffnet die Projekte. | – |
 | Skills (`screen_skills`) | Bot konfigurieren | Skills dieses Bots als eigene Seite (`BotSkillsPage`). | In beiden Ansichten sichtbar. |
 | Nutzung (`bot_settings_usage`) | Bot konfigurieren | Öffnet Analytics. | In beiden Ansichten sichtbar. |
-| Toolsets (`screen_toolsets`) | Erweiterte Bot-Einstellungen | Toolsets dieses Bots als eigene Seite (`BotToolsetsPage`). | In der einfachen Ansicht eingeklappt unter „Erweiterte Bot-Einstellungen“ (`view_mode_bot_advanced`). |
-| Webhooks (`screen_webhooks`) | Erweiterte Bot-Einstellungen | Öffnet die Webhooks. | wie oben |
 | Benachrichtigungen (`grouped_notifications`) | Schalter in den erweiterten Bot-Einstellungen | Gibt Bescheid, wenn eine Antwort fertig ist und die App im Hintergrund läuft. Das ist derselbe Wert wie „Benachrichtigen, wenn eine Sitzung endet“ in den App-Einstellungen. | wie oben |
 
 ## Einstellungen
@@ -311,15 +302,14 @@ sind abgeschaltet, solange die App-Sperre aktiv ist.
 **Admin-Token.** Ein eigenes Admin-Token oder eine Rollenprüfung gibt es in der App nicht. Die
 einzige Voraussetzung im Code ist das Anmelde-Token des Gateways (`AuthManager.tokenFlow`). Was ein
 Bildschirm dann darf, entscheidet das Gateway. Fehlt dort eine Funktion, zeigt der Bildschirm einen
-Hinweis, statt Daten anzuzeigen. Der Bereich „Admin“ unter Kanäle ist nur ein Infokasten mit dem Ablageort der
-Zugangsdaten, keine Rechtestufe.
+Hinweis, statt Daten anzuzeigen.
 
 ## Vollständigkeitsliste
 
 **`ScreenRegistry.ALL_SCREENS` (alle beschrieben):** Chat, Verlauf, Posteingang,
 Posteingang aller Profile, Posteingang eines Profils,
-Projekte, Profile, Cron, Webhooks, Kanban, Fähigkeiten, Konfiguration, Speicher,
-Modelle, Kopplung, Schlüssel, Kanäle, Provider, Analytics, Verbindungen, Einstellungen.
+Projekte, Profile, Cron, Kanban, Speicher,
+Modelle, Analytics, Verbindungen, Einstellungen.
 
 **Einstellungen (8 Zeilen der Übersicht, alle beschrieben):** Darstellung, Chat,
 Benachrichtigungen, Allgemein & Verhalten, Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit &

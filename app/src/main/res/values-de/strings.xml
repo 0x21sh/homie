@@ -46,15 +46,12 @@
     <!-- Content Descriptions -->
     <string name="content_desc_back">Zurück</string>
     <string name="content_desc_refresh">Aktualisieren</string>
-    <string name="common_save">Speichern</string>
 
     <!-- Empty-state CTAs (issue #618) -->
     <string name="empty_action_browse_hub">Skill-Hub durchstöbern</string>
     <string name="empty_action_create_job">Ersten Job erstellen</string>
-    <string name="empty_action_connect_telegram">Telegram-Kanal verbinden</string>
     <string name="empty_action_configure_model">Modell konfigurieren</string>
     <string name="empty_action_start_chat">Neuen Chat starten</string>
-    <string name="empty_action_clear_search">Suche zurücksetzen</string>
     <string name="common_cancel">Abbrechen</string>
     <string name="content_desc_clear_search">Suche zurücksetzen</string>
 
@@ -80,8 +77,6 @@
     <string name="screen_skills">Skills</string>
     <string name="bot_settings_profile">Profil</string>
     <string name="group_list_title">Gruppenchats</string>
-    <string name="bot_settings_automation">Routinen &amp; Webhooks</string>
-    <string name="bot_settings_capabilities">Skills &amp; Tools</string>
     <string name="bot_settings_knowledge">Wissen</string>
     <string name="bot_settings_usage">Nutzung</string>
     <string name="group_name_exists">Eine Gruppe mit diesem Namen gibt es bereits.</string>
@@ -93,7 +88,6 @@
     <string name="bot_settings_scope_changed">Dieser Bot ist nicht mehr aktiv. Geh zurück zu seinem Chat und versuche es erneut.</string>
     <string name="screen_cron">Cron</string>
     <string name="screen_settings">Einstellungen</string>
-    <string name="screen_account_connectors">Konnektoren</string>
     <string name="screen_profiles">Profile</string>
     <string name="bots_open_profile_failed">Dieser Bot konnte nicht geöffnet werden. Versuch es erneut.</string>
     <string name="bots_empty_title">Keine Bots gefunden</string>
@@ -134,16 +128,8 @@
     <string name="bots_edit_delete">Bot löschen</string>
     <string name="bots_edit_delete_confirm_title">%1$s löschen?</string>
     <string name="bots_edit_delete_confirm_msg">Das Agentenprofil und seine Konfiguration werden dauerhaft gelöscht.</string>
-    <string name="screen_webhooks">Webhooks</string>
-    <string name="screen_toolsets">Toolsets</string>
-    <string name="screen_plugins">Plugins</string>
-    <string name="screen_config">Konfiguration</string>
-    <string name="screen_mcp_servers">MCP-Server</string>
     <string name="screen_memory">Speicher</string>
     <string name="screen_models">Modelle</string>
-    <string name="screen_pairing">Kopplung</string>
-    <string name="screen_keys">Schlüssel</string>
-    <string name="screen_channels">Kanäle</string>
     <string name="screen_kanban">Kanban</string>
     <string name="screen_history">Verlauf</string>
     <string name="screen_projects">Projekte</string>
@@ -293,7 +279,6 @@
     <string name="content_desc_stop_speaking">Vorlesen stoppen</string>
     <string name="tts_preparing">Audio wird erzeugt</string>
     <string name="tts_error_synthesis">Audio der Nachricht konnte nicht erzeugt werden</string>
-    <string name="content_desc_edit">Bearbeiten</string>
     <string name="chat_msg_tokens">%1$s Tok.</string>
     <string name="chat_msg_tps">%1$s t/s</string>
 
@@ -305,18 +290,6 @@
 
     <!-- Settings Screen -->
     <string name="settings_sec_connection">Verbindung</string>
-    <string name="account_connectors_unavailable_title">Konnektoren nicht verfügbar</string>
-    <string name="account_connectors_unavailable_description">Konnektoren sind für dieses Konto nicht aktiviert. Nous Portal muss verwaltete Tools für dein Konto aktivieren, und das Gateway muss Konnektoren erlauben. Prüfe deinen Portal-Zugang oder den Rollout-Status; das ist kein Verbindungsfehler.</string>
-    <string name="account_connectors_check_again">Erneut prüfen</string>
-    <string name="account_connectors_accounts">Autorisierte Konten</string>
-    <string name="account_connectors_connect">Verbinden</string>
-    <string name="account_connectors_tools">Tools</string>
-    <string name="account_connectors_enabled">Aktiviert</string>
-    <string name="account_connectors_not_connected">Nicht verbunden</string>
-    <string name="account_connectors_no_accounts">Keine autorisierten Konnektor-Konten.</string>
-    <string name="account_connectors_remove">Entfernen</string>
-    <string name="account_connectors_remove_confirm_title">Konnektor-Konto entfernen?</string>
-    <string name="account_connectors_remove_confirm_message">%1$s entfernen? Möglicherweise musst du es erneut autorisieren.</string>
     <string name="settings_field_token">Auth-Token</string>
     <string name="settings_keep_connected_in_background_title">Im Hintergrund verbunden bleiben</string>
     <string name="settings_keep_connected_in_background_desc">Hält Hermes verbunden, während du andere Apps nutzt. Zeigt eine dauerhafte Benachrichtigung und kann mehr Akku verbrauchen.</string>
@@ -798,69 +771,12 @@
     <string name="sessions_rename_hint">Session-Titel</string>
 
     <!-- Toolsets Screen -->
-    <string name="toolsets_empty_title">Keine Toolsets gemeldet</string>
-    <string name="toolsets_empty_desc">Prüfe die Konfiguration oder versuche es erneut</string>
 
     <!-- Toolset Detail Screen (issue #782) -->
-    <string name="toolset_detail_no_backends">Keine konfigurierbaren Backends für dieses Toolset</string>
-    <string name="toolset_status_ready">Bereit</string>
-    <string name="toolset_status_needs_keys">Keys erforderlich</string>
-    <string name="toolset_status_needs_auth">Anmeldung erforderlich</string>
-    <string name="toolset_status_needs_setup">Einrichtung erforderlich</string>
-    <string name="toolset_active_badge">Aktiv</string>
-    <string name="toolset_action_use_backend">Dieses Backend verwenden</string>
-    <string name="toolset_nous_signin_hint">Zum Aktivieren ist eine Anmeldung beim Nous Portal erforderlich</string>
-    <string name="toolset_no_api_key_required">Kein API-Key erforderlich</string>
-    <string name="toolset_env_set">Gesetzt</string>
-    <string name="toolset_env_not_set">Nicht gesetzt</string>
-    <string name="toolset_env_save">Speichern</string>
-    <string name="toolset_action_delete">Löschen</string>
-    <string name="toolset_delete_env_title">Key entfernen?</string>
-    <string name="toolset_delete_env_message">Dadurch wird %1$s aus der Umgebung entfernt.</string>
-    <string name="toolset_edit_env_desc">%1$s bearbeiten</string>
-    <string name="toolset_reveal_env_desc">%1$s anzeigen</string>
-    <string name="toolset_hide_env_desc">%1$s verbergen</string>
-    <string name="toolset_clear_env_desc">%1$s leeren</string>
-    <string name="toolset_post_setup_run">Einrichtung ausführen</string>
-    <string name="toolset_post_setup_rerun">Einrichtung erneut ausführen</string>
-    <string name="toolset_post_setup_running">Läuft…</string>
-    <string name="toolset_post_setup_installed">Installiert</string>
-    <string name="toolset_post_setup_hint">Installiert fehlende Abhängigkeiten für dieses Backend</string>
-    <string name="toolset_post_setup_installed_hint">Abhängigkeiten sind installiert</string>
-    <string name="toolset_post_setup_done_ok">Einrichtung abgeschlossen (Exit %1$d)</string>
-    <string name="toolset_post_setup_done_fail">Einrichtung fehlgeschlagen (Exit %1$d)</string>
-    <string name="toolset_web_search_active">Suche: %1$s</string>
-    <string name="toolset_web_extract_active">Extraktion: %1$s</string>
 
     <!-- Webhooks Screen -->
-    <string name="webhooks_sec_status">Globaler Webhook-Status</string>
-    <string name="webhooks_sec_subscriptions">Abonnements</string>
-    <string name="webhooks_empty_desc">Keine Webhook-Abonnements konfiguriert.</string>
-    <string name="webhooks_empty_title">Keine Abonnements</string>
-    <string name="webhooks_search_placeholder">Abonnements durchsuchen…</string>
-    <string name="webhooks_action_add">Abonnement hinzufügen</string>
-    <string name="webhooks_action_create">Erstellen</string>
-    <string name="webhooks_action_delete">Löschen</string>
-    <string name="webhooks_dialog_create_title">Abonnement erstellen</string>
-    <string name="webhooks_dialog_delete_title">Abonnement löschen</string>
-    <string name="webhooks_dialog_delete_message">Möchtest du \"%1$s\" wirklich löschen? Das kann nicht rückgängig gemacht werden. Alle an diese URL gesendeten Events werden abgelehnt.</string>
-    <string name="webhooks_field_name">Name *</string>
-    <string name="webhooks_field_description">Beschreibung</string>
-    <string name="webhooks_field_events">Events</string>
-    <string name="webhooks_field_deliver">Zustellen an</string>
-    <string name="webhooks_field_secret">Secret</string>
-    <string name="webhooks_hint_name">z. B. github-push</string>
-    <string name="webhooks_hint_events">kommagetrennt (z. B. push, pull_request)</string>
-    <string name="webhooks_hint_deliver">log, telegram, discord, origin, all…</string>
-    <string name="webhooks_hint_secret">wird automatisch erzeugt, wenn leer</string>
-    <string name="webhooks_no_matching">Keine passenden Abonnements</string>
-    <string name="webhooks_no_matching_desc">Passe deine Suche an.</string>
 
     <!-- Config Screen -->
-    <string name="config_screen_title">Konfiguration</string>
-    <string name="config_action_reset">Zurücksetzen</string>
-    <string name="config_action_save">Speichern</string>
-    <string name="config_action_save_yaml">YAML speichern</string>
 
     <!-- Profiles Screen -->
     <string name="profiles_empty_title">Keine Profile verfügbar</string>
@@ -951,141 +867,15 @@
     <string name="profiles_builder_action_add">Hinzufügen</string>
 
     <!-- Plugins Screen -->
-    <string name="plugins_empty_title">Keine Plugins gefunden</string>
-    <string name="plugins_empty_desc">Prüfe die Konfiguration oder versuche es erneut</string>
-    <string name="plugins_no_desc">Keine Beschreibung vorhanden.</string>
-    <string name="plugins_action_update">Aktualisieren</string>
-    <string name="plugins_action_uninstall">Deinstallieren</string>
-    <string name="plugins_action_enable">Aktivieren</string>
-    <string name="plugins_action_install">Installieren</string>
-    <string name="plugins_action_remove">Entfernen</string>
-    <string name="plugins_install_heading">Plugin installieren</string>
-    <string name="plugins_install_hint">Ein Plugin aus einer Git-/URL-Quelle installieren</string>
-    <string name="plugins_force_reinstall">Neuinstallation erzwingen</string>
-    <string name="plugins_enable_after_install">Nach der Installation aktivieren</string>
-    <string name="plugins_providers_heading">Plugin-Provider</string>
-    <string name="plugins_providers_hint">Aktive Memory- und Kontext-Provider auswählen</string>
-    <string name="plugins_memory_provider_label">Memory-Provider</string>
-    <string name="plugins_context_engine_label">Kontext-Engine</string>
-    <string name="plugins_provider_defaults">(Konfigurationsstandards)</string>
-    <string name="plugins_remove_confirm_title">Plugin entfernen</string>
-    <string name="plugins_remove_confirm_text">Dadurch wird das Plugin \"%1$s\" von deinem Agent entfernt.</string>
-    <string name="plugins_auth_required">Authentifizierung erforderlich</string>
-    <string name="plugins_settings_loading">Plugin-Einstellungen werden geladen…</string>
-    <string name="plugins_settings_save">Einstellungen speichern</string>
-    <string name="plugins_diagnostics_heading">Diagnose</string>
-    <string name="plugins_settings_heading">Einstellungen</string>
-    <string name="plugins_settings_secret_set">gesetzt</string>
-    <string name="plugins_settings_secret_not_set">nicht gesetzt</string>
-    <string name="plugins_settings_secret_hint">Gespeichert in .env als %1$s (leer lassen, um beizubehalten)</string>
-    <string name="plugins_server_state_connected">Verbunden</string>
-    <string name="plugins_server_state_app_not_running">App läuft nicht</string>
-    <string name="plugins_server_state_endpoint_unavailable">Endpoint nicht verfügbar</string>
-    <string name="plugins_server_state_no_interactive_session">Keine interaktive Session</string>
-    <string name="plugins_server_state_version_too_old">Version zu alt</string>
-    <string name="plugins_server_state_missing_app">App fehlt</string>
-    <string name="plugins_server_state_unknown">Status unbekannt</string>
-    <string name="plugins_auth_command_hint">Auth-Befehl: %1$s</string>
-    <string name="plugins_dashboard_slots">Dashboard-Slots: %1$s</string>
-    <string name="plugins_orphan_heading">Verwaiste Dashboard-Plugins</string>
-    <string name="plugins_show_in_sidebar">In Seitenleiste anzeigen</string>
-    <string name="plugins_hide_from_sidebar">In Seitenleiste ausblenden</string>
-    <string name="plugins_tab_installed">Installiert</string>
-    <string name="plugins_tab_catalog">Katalog</string>
-    <string name="plugins_catalog_search_placeholder">Katalog-Plugins durchsuchen…</string>
-    <string name="plugins_catalog_empty_title">Keine Katalog-Plugins gefunden</string>
-    <string name="plugins_catalog_empty_desc">Keine Plugins passen zu deinem Filter oder deiner Suche</string>
-    <string name="plugins_catalog_update">Aktualisieren</string>
-    <string name="plugins_catalog_installed_badge">Installiert</string>
-    <string name="plugins_catalog_filter_all">Alle</string>
-    <string name="plugins_catalog_filter_official">Offiziell</string>
-    <string name="plugins_catalog_filter_community">Community</string>
-    <string name="plugins_catalog_maintainer">von %1$s</string>
-    <string name="plugins_catalog_tier_official">Offiziell</string>
-    <string name="plugins_catalog_tier_community">Community</string>
 
     <!-- Shared detail dialog (issue #500) -->
     <string name="detail_dialog_category">Kategorie</string>
     <string name="detail_dialog_source">Quelle</string>
-    <string name="detail_dialog_version">Version</string>
-    <string name="detail_dialog_status">Status</string>
     <string name="detail_dialog_description">Beschreibung</string>
     <string name="detail_dialog_tags">Tags</string>
-    <string name="detail_dialog_transport">Transport</string>
-    <string name="detail_dialog_label">Label</string>
-    <string name="detail_dialog_url">URL</string>
-    <string name="detail_dialog_command">Befehl</string>
-    <string name="detail_dialog_env_vars">Umgebungsvariablen</string>
-    <string name="detail_dialog_tools">Tools</string>
-    <string name="detail_dialog_events">Events</string>
-    <string name="detail_dialog_deliver">Zustellen an</string>
-    <string name="detail_dialog_prompt">Prompt</string>
-    <string name="detail_dialog_skills">Skills</string>
-    <string name="detail_dialog_created_at">Erstellt</string>
-    <string name="detail_dialog_error">Fehler</string>
-    <string name="detail_dialog_status_enabled">Aktiviert</string>
-    <string name="detail_dialog_status_disabled">Deaktiviert</string>
     <string name="detail_dialog_trust_level">Vertrauensstufe</string>
-    <string name="detail_dialog_tier">Stufe</string>
-    <string name="detail_dialog_maintainer">Maintainer</string>
-    <string name="detail_dialog_repository">Repository</string>
-    <string name="detail_dialog_commit">Commit-SHA</string>
-    <string name="detail_dialog_requires_hermes">Erfordert Hermes</string>
-    <string name="detail_dialog_docs">Dokumentation</string>
-    <string name="detail_dialog_capabilities">Fähigkeiten</string>
 
     <!-- McpServers Screen -->
-    <string name="mcp_servers_label_transport">Transport: %1$s</string>
-    <string name="mcp_servers_from_plugin">Aus Plugin %1$s · Schreibgeschützt</string>
-    <string name="mcp_servers_plugin_managed">Vom Plugin verwaltet · Schreibgeschützt</string>
-    <string name="mcp_servers_label_command">Befehl:</string>
-    <string name="mcp_servers_action_test">Testen</string>
-    <string name="mcp_servers_action_test_all">Alle testen</string>
-    <string name="mcp_servers_action_import_json">JSON importieren</string>
-    <string name="mcp_servers_import_dialog_title">MCP-Server importieren</string>
-    <string name="mcp_servers_import_dialog_desc">Füge ein mcpServers-JSON-Snippet von Claude Desktop / Cursor oder eine Server-Definition ein.</string>
-    <string name="mcp_servers_import_dialog_paste">Zwischenablage einfügen</string>
-    <string name="mcp_servers_import_dialog_importing">Wird importiert…</string>
-    <string name="mcp_servers_status_healthy">Fehlerfrei</string>
-    <string name="mcp_servers_status_needs_auth">Authentifizierung nötig</string>
-    <string name="mcp_servers_status_error">Fehler</string>
-    <string name="mcp_servers_status_testing">Wird getestet…</string>
-    <string name="mcp_servers_status_connecting">Verbindung wird hergestellt…</string>
-    <string name="mcp_servers_status_disconnected">Getrennt</string>
-    <string name="mcp_servers_status_not_connected">Nicht verbunden</string>
-    <string name="mcp_servers_add_server">Server hinzufügen</string>
-    <string name="mcp_servers_add_http">HTTP-URL</string>
-    <string name="mcp_servers_empty_title">Keine MCP-Server</string>
-    <string name="mcp_servers_empty_desc">Füge oben oder aus dem Katalog einen Server hinzu.</string>
-    <string name="mcp_servers_add_stdio">Stdio-Befehl</string>
-    <string name="mcp_servers_field_name">Servername</string>
-    <string name="mcp_servers_field_url">URL (z. B. http://localhost:8000/sse)</string>
-    <string name="mcp_servers_field_command">Befehl (z. B. npx)</string>
-    <string name="mcp_servers_field_args">Argumente</string>
-    <string name="mcp_servers_action_submit">Server hinzufügen</string>
-    <string name="mcp_servers_action_adding">Wird hinzugefügt…</string>
-    <string name="mcp_servers_env_vars">Umgebungsvariablen</string>
-    <string name="mcp_servers_env_add">Umgebungsvariable hinzufügen</string>
-    <string name="mcp_servers_env_key">Schlüssel</string>
-    <string name="mcp_servers_env_value">Wert</string>
-    <string name="mcp_servers_env_no_vars">Keine Umgebungsvariablen konfiguriert.</string>
-    <string name="mcp_servers_catalog_search">Katalog durchsuchen…</string>
-    <string name="mcp_servers_catalog_empty">Keine Katalogeinträge passen zu deiner Suche.</string>
-    <string name="mcp_servers_catalog_install">Installieren</string>
-    <string name="mcp_servers_catalog_installing">Wird installiert…</string>
-    <string name="mcp_servers_catalog_source">Quelle: %1$s</string>
-    <string name="mcp_servers_catalog_required_env">Erforderliche Umgebungsvariablen</string>
-    <string name="mcp_servers_auth_mode">Authentifizierung</string>
-    <string name="mcp_servers_auth_none">Keine</string>
-    <string name="mcp_servers_auth_header">Header</string>
-    <string name="mcp_servers_auth_oauth">OAuth</string>
-    <string name="mcp_servers_field_bearer_token">Bearer-Token</string>
-    <string name="mcp_servers_action_authorize">Autorisieren</string>
-    <string name="mcp_servers_oauth_dialog_title">MCP-OAuth-Ablauf</string>
-    <string name="mcp_servers_oauth_dialog_status">Status: %1$s</string>
-    <string name="mcp_servers_oauth_dialog_error">Fehler: %1$s</string>
-    <string name="mcp_servers_oauth_dialog_desc">Eine Autorisierungsseite wurde in deinem Browser geöffnet. Schließe die Anmeldung ab und kehre dann hierher zurück.</string>
-    <string name="mcp_servers_oauth_dialog_open_browser">Browser öffnen</string>
 
      <!-- Gateway Screen -->
     <!-- Host pressure banner (issue #903) -->
@@ -1165,67 +955,12 @@
     <string name="cron_delete_message">\"%1$s\" löschen? Das kann nicht rückgängig gemacht werden.</string>
 
     <!-- Keys Screen -->
-    <string name="keys_empty_title">Keine Umgebungsschlüssel gemeldet</string>
-    <string name="keys_empty_desc">Umgebungsschlüssel von Hermes erscheinen hier.</string>
-    <string name="keys_label_not_configured">Nicht konfiguriert</string>
-    <string name="keys_action_toggle_visibility">Sichtbarkeit umschalten</string>
-    <string name="keys_search_placeholder">Schlüssel suchen…</string>
-    <string name="keys_no_matching_title">Keine passenden Schlüssel</string>
-    <string name="keys_no_matching_desc">Versuche einen anderen Suchbegriff.</string>
-    <string name="keys_add_key_label">Schlüsselname</string>
-    <string name="keys_add_value_label">Schlüsselwert</string>
-    <string name="keys_add_action">Schlüssel hinzufügen</string>
-    <string name="keys_restart_title">Gateway-Neustart erforderlich</string>
-    <string name="keys_restart_desc">Änderungen an der Umgebung werden nach einem Gateway-Neustart wirksam.</string>
-    <string name="keys_restart_action">Gateway neu starten</string>
-    <string name="content_desc_delete_key">Schlüssel löschen</string>
-    <string name="content_desc_add_key">Neuen Umgebungsschlüssel hinzufügen</string>
-    <string name="keys_dialog_delete_title">Schlüssel löschen?</string>
-    <string name="keys_dialog_delete_message">Möchtest du den Umgebungsschlüssel \"%1$s\" wirklich löschen? Änderungen werden nach dem Neustart des Gateways wirksam.</string>
-    <string name="keys_action_delete">Löschen</string>
-    <string name="keys_dialog_add_title">Umgebungsschlüssel hinzufügen</string>
-    <string name="keys_action_copy">Wert kopieren</string>
-    <string name="keys_copied_toast">Schlüsselwert in die Zwischenablage kopiert</string>
-    <string name="keys_status_configured">Konfiguriert</string>
-    <string name="keys_status_not_set">Nicht gesetzt</string>
-    <string name="keys_add_key_placeholder">z. B. OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">z. B. sk-…</string>
-    <string name="keys_action_open_url">Provider-Dokumentation öffnen</string>
-    <string name="keys_filter_all">Alle</string>
 
     <!-- Files Screen -->
 
     <!-- Channels Screen -->
-    <string name="channels_empty_title">Keine Kanäle konfiguriert</string>
-    <string name="channels_empty_desc">Füge Messaging-Plattformen in Hermes hinzu, damit sie hier erscheinen.</string>
-    <string name="channels_action_configure">Konfigurieren</string>
-    <string name="channels_sec_settings">Konfigurationseinstellungen</string>
-    <string name="channels_action_save_settings">Einstellungen speichern</string>
-    <string name="channels_action_test">Testen</string>
-    <string name="channels_action_restart_now">Jetzt neu starten</string>
-    <string name="channels_restart_banner">Änderungen gespeichert. Starte das Gateway neu, damit sie wirksam werden.</string>
-    <string name="channels_available_title">Verfügbare Plattformen</string>
-    <string name="channels_available_install">Installieren</string>
-    <string name="channels_installing">Wird installiert</string>
-    <string name="channels_badge_official">Offiziell</string>
-    <string name="channels_badge_verified">Verifiziert</string>
-    <string name="channels_state_connecting">Verbindung wird hergestellt</string>
-    <string name="channels_state_needs_setup">Einrichtung nötig</string>
-    <string name="channels_ingress_url">Ingress-URL</string>
-    <string name="channels_copy_ingress_url">Ingress-URL kopieren</string>
 
     <!-- Pairing Screen -->
-    <string name="pairing_sec_pending">Ausstehende Freigaben</string>
-    <string name="pairing_sec_approved">Freigegebene Nutzer</string>
-    <string name="pairing_action_clear_all">Alle löschen</string>
-    <string name="pairing_action_approve">Freigeben</string>
-    <string name="pairing_action_revoke">Widerrufen</string>
-    <string name="pairing_empty_title">Keine Kopplungsanfragen</string>
-    <string name="pairing_empty_desc">Nutzer, die Zugriff auf deine Messaging-Kanäle anfragen, erscheinen hier zur Freigabe.</string>
-    <string name="pairing_empty_approved">Noch keine freigegebenen Nutzer.</string>
-    <string name="pairing_label_unknown_user">Unbekannter Nutzer</string>
-    <string name="pairing_label_request_age_m">vor %1$d Min.</string>
-    <string name="pairing_label_request_age_hm">vor %1$d Std. %2$d Min.</string>
 
     <!-- Settings -->
     <string name="settings_saved_profiles">Gespeicherte Profile (%1$d)</string>
@@ -1265,21 +1000,6 @@
     <string name="auth_init_failed">App-Einstellungen konnten nicht initialisiert werden</string>
 
     <!-- Providers Screen (issue #534) -->
-    <string name="providers_empty_title">Keine OAuth-Provider</string>
-    <string name="providers_empty_desc">Konfigurierte OAuth-Provider erscheinen hier. Verbinde ein Konto, um es in der App zu nutzen.</string>
-    <string name="providers_action_connect">Verbinden</string>
-    <string name="providers_action_how_to_connect">So verbindest du</string>
-    <string name="providers_action_disconnect">Trennen</string>
-    <string name="providers_action_in_progress">In Bearbeitung…</string>
-    <string name="providers_action_submit_code">Code senden</string>
-    <string name="providers_action_open_browser">Browser zur Autorisierung öffnen</string>
-    <string name="providers_external_hint">Dieser Provider wird über eine externe CLI verwaltet. Führe den Befehl unten auf dem Host aus und aktualisiere dann diese Liste.</string>
-    <string name="providers_pkce_paste_hint">Autorisiere im Browser und füge dann den Autorisierungscode (den Teil vor einem eventuellen #-Trennzeichen) unten ein.</string>
-    <string name="providers_code_label">Autorisierungscode</string>
-    <string name="providers_device_code_hint">Gib diesen Code unter der Verifizierungs-URL auf einem anderen Gerät ein und warte dann — dieser Bildschirm fragt automatisch ab.</string>
-    <string name="providers_expires_in">Läuft ab in %1$s</string>
-    <string name="providers_flow_success">OAuth erfolgreich verbunden.</string>
-    <string name="providers_action_fix">Beheben</string>
     <string name="action_dismiss">Schließen</string>
     <string name="action_done">Fertig</string>
     <string name="action_close">Schließen</string>
@@ -1322,7 +1042,6 @@
     <string name="image_viewer_close">Schließen</string>
     <string name="image_viewer_save">Auf dem Gerät speichern</string>
     <string name="image_viewer_share">Teilen</string>
-    <string name="plugins_memory_manage">Provider verwalten…</string>
     <string name="memory_provider_empty_title">Keine Provider-Konfiguration</string>
     <string name="memory_provider_empty_desc">Dieser Provider hat keine konfigurierbaren Optionen.</string>
     <string name="memory_provider_save">Einstellungen speichern</string>
@@ -1341,9 +1060,6 @@
     <string name="analytics_no_model_data">Keine Modelldaten verfügbar</string>
     <string name="analytics_no_skill_data">Keine Skill-Daten verfügbar</string>
     <string name="analytics_no_tool_data">Keine Tool-Daten verfügbar</string>
-    <string name="channels_creds_path_format">Zugangsdaten werden nach %1$s geschrieben</string>
-    <string name="channels_expiry_format">Läuft ab: %1$s</string>
-    <string name="channels_search_placeholder">Kanäle suchen…</string>
     <string name="chat_attach_file">Datei anhängen</string>
     <string name="chat_attachment_camera">Kamera</string>
     <string name="chat_attachment_photos">Fotos</string>
@@ -1355,13 +1071,6 @@
     <string name="chat_reasoning_menu_desc">Reasoning-Optionen</string>
     <string name="chat_save_attachment">%1$s speichern</string>
     <string name="chat_switch_model_title">Modell wechseln (dieser Chat)</string>
-    <string name="config_clear_value">Wert löschen</string>
-    <string name="config_invalid_json">Ungültiges JSON</string>
-    <string name="config_no_matches">Keine Treffer</string>
-    <string name="config_path">Pfad: %1$s</string>
-    <string name="config_reset_default">Auf Standard zurücksetzen</string>
-    <string name="config_save_changes">Änderungen speichern</string>
-    <string name="config_search_placeholder">Einstellungen suchen…</string>
     <string name="context_cache_read">Cache-Lesen</string>
     <string name="context_cache_write">Cache-Schreiben</string>
     <string name="context_completion_output">Completion (Ausgabe)</string>
@@ -1371,8 +1080,6 @@
     <string name="context_window">Kontextfenster</string>
     <string name="context_window_usage_unavailable">Auslastung des Kontextfensters nicht verfügbar</string>
     <string name="gif_play">GIF abspielen</string>
-    <string name="mcp_no_match">Keine Server passen zu &quot;%1$s&quot;</string>
-    <string name="mcp_search_placeholder">MCP-Server suchen…</string>
     <string name="memory_learned_skills">Gelernte Skills</string>
     <string name="memory_memories_facts">Erinnerungen &amp; Fakten</string>
     <string name="memory_recent_events">Letzte Selbstverbesserungs-Ereignisse des Agenten</string>
@@ -1418,19 +1125,12 @@
     <string name="model_set_aux">Hilfsmodell festlegen: %1$s</string>
     <string name="model_set_main">Hauptmodell festlegen</string>
     <string name="model_settings">Modelleinstellungen</string>
-    <string name="platform_disconnect_confirm_text">Dadurch wird die Plattform deaktiviert und ihre gespeicherten Zugangsdaten und Einrichtungsfelder werden gelöscht. Starte das Gateway neu, falls du dazu aufgefordert wirst.</string>
-    <string name="platform_disconnect_confirm_title">%1$s trennen?</string>
-    <string name="platform_disconnect_desc">Plattform trennen</string>
-    <string name="platform_setup_qr">Mit QR-Code einrichten</string>
-    <string name="plugins_repo_placeholder">owner/repo, owner/repo/subdir oder https://…</string>
-    <string name="plugins_search_placeholder">Plugins suchen…</string>
     <string name="profile_builder_placeholder">Beschreibe den Zweck dieses Profils</string>
     <string name="profile_command">Befehl: %1$s</string>
     <string name="profile_remove_server">Server entfernen</string>
     <string name="profile_transport">Transport: %1$s</string>
     <string name="profiles_create">Profil erstellen</string>
     <string name="profiles_more_options">Weitere Optionen</string>
-    <string name="providers_via">über %1$s</string>
     <string name="skills_source">Quelle: %1$s</string>
     <string name="subagent_agent_plan">AGENTENPLAN</string>
     <string name="subagent_live_transcript">LIVE-TRANSKRIPT</string>
@@ -1454,14 +1154,6 @@
     <string name="subagent_transcript_empty">Keine Transkriptausgabe verfügbar.</string>
     <string name="subagent_transcript_retry">Erneut versuchen</string>
     <string name="subagent_transcript_truncated">Rollierende letzte 16 KB (ältere Ausgabe gekürzt)</string>
-    <string name="tg_onboarding_add_user_id">Nutzer-ID hinzufügen</string>
-    <string name="tg_onboarding_allowed_users">Erlaubte Nutzer:</string>
-    <string name="tg_onboarding_connected_as">Verbunden als @%1$s</string>
-    <string name="tg_onboarding_qr_expires">QR-Code läuft ab in: %1$s</string>
-    <string name="tg_onboarding_save_restart">Speichern und neu starten</string>
-    <string name="tg_onboarding_saving">Konfiguration wird gespeichert…</string>
-    <string name="tg_onboarding_scan_hint">Öffne Telegram und scanne den in der App angezeigten QR-Code.</string>
-    <string name="tg_onboarding_user_id_placeholder">Telegram-Nutzer-ID</string>
     <string name="task_progress_count">Aufgaben %1$d/%2$d</string>
     <plurals name="task_progress_agents">
         <item quantity="one">%1$d Agent</item>
@@ -1478,11 +1170,6 @@
     <string name="task_progress_open_details">Aufgabendetails öffnen</string>
     <string name="tool_duration">Dauer: %1$s</string>
     <string name="tool_redacted">· geschwärzt</string>
-    <string name="toolsets_search_placeholder">Toolsets suchen…</string>
-    <string name="webhooks_delete_subscription">Abonnement löschen</string>
-    <string name="webhooks_placeholder">Was dieser Webhook tut…</string>
-    <string name="webhooks_receiver_url">Empfänger-URL: %1$s</string>
-    <string name="webhooks_secret_configured">Secret konfiguriert</string>
     <!-- system action toast templates -->
     <!-- Group Chat Room -->
     <string name="group_chat_composer_hint">Nachricht an %1$s… (@bot zum Erwähnen)</string>
@@ -1644,18 +1331,7 @@
     <string name="custom_headers_hide">Header-Werte ausblenden</string>
     <string name="custom_headers_invalid">Verwende eindeutige HTTP-Header-Namen und einzeilige ASCII-Werte. Authorization, Cookie, Host und Verbindungs-Header werden von der App verwaltet.</string>
     <string name="custom_headers_save_failed">Eigene Header konnten nicht gespeichert werden. Versuche es erneut.</string>
-    <string name="plugins_update_consent_title">Neue Berechtigungen prüfen</string>
-    <string name="plugins_update_consent_text">Das Update von %1$s erfordert die zusätzlichen Berechtigungen unten. Es wurde noch nichts installiert. Diese Berechtigungen akzeptieren und aktualisieren?</string>
-    <string name="plugins_update_consent_missing">Der Server hat keine Details zu den Berechtigungen geliefert.</string>
-    <string name="plugins_update_accept">Akzeptieren und aktualisieren</string>
     <string name="sessions_storage_corrupt">Der Sitzungsspeicher für %1$s ist beschädigt. Der Verlauf ist möglicherweise unvollständig; bereits geladene Sitzungen bleiben erhalten. Stelle die Datenbank auf dem Server wieder her oder repariere sie und aktualisiere dann.</string>
-    <string name="account_connectors_reconnect">Erneut verbinden</string>
-    <string name="account_connectors_no_tools">Keine Tools verfügbar</string>
-    <string name="account_connectors_policy_locked">Schreibgeschützte Richtlinieneinschränkungen</string>
-    <string name="mcp_tab_installed">Installiert</string>
-    <string name="mcp_tab_catalog">Katalog</string>
-    <string name="mcp_servers_catalog_empty_title">Keine Katalogeinträge</string>
-    <string name="mcp_servers_catalog_installed">Installiert</string>
     <string name="screen_connections">Verbindungen</string>
     <string name="mtls_add">Konfiguration hinzufügen</string>
     <string name="mtls_edit">Konfiguration bearbeiten</string>
@@ -1707,8 +1383,6 @@
     <string name="chat_undo_confirm_action">Zurückspulen</string>
     <string name="chat_undo_confirm_desc">Dadurch wird dein jüngster Unterhaltungsverlauf archiviert.</string>
     <string name="chat_undo_confirm_title">%1$d Züge zurückspulen?</string>
-    <string name="connectors_tab_hosted">Gehostete Apps</string>
-    <string name="connectors_tab_mcp">MCP-Server</string>
     <string name="kanban_alert_completed">abgeschlossen</string>
     <string name="kanban_alert_needs_attention">erfordert Aufmerksamkeit</string>
     <string name="kanban_alert_title">Hermes Kanban</string>
@@ -1809,7 +1483,6 @@
     <string name="approval_deny_confirm">Ablehnen</string>
     <string name="chat_reply_continuing">Wird fortgesetzt…</string>
     <string name="clarify_dictate">Antwort diktieren</string>
-    <string name="common_close">Schließen</string>
     <string name="projects_action_browse_folder">Ordner durchsuchen</string>
     <string name="projects_picker_title">Ordner auswählen</string>
     <string name="projects_picker_select_folder">Diesen Ordner auswählen</string>
@@ -1862,10 +1535,6 @@
     <string name="cron_detail_grace_value">%1$d Min.</string>
     <string name="cron_detail_catch_up">Richtlinie für verpasste Läufe</string>
     <string name="cron_edit_error_grace_minutes">Das Toleranzfenster muss eine ganze Zahl zwischen 0 und 1440 Minuten sein</string>
-    <string name="channels_relay_via">Über Team Gateway</string>
-    <string name="channels_relay_managed">Verwaltet von Team Gateway</string>
-    <string name="channels_relay_shared_bot">Team Gateway</string>
-    <string name="channels_relay_managed_note">Team Gateway übernimmt das Messaging in dieser Bereitstellung, daher deaktiviert das Gateway die direkte %1$s-Verbindung bei jedem Start. Um sie parallel zum Relay zu betreiben, setze GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true in der Umgebung des Gateways (eine direkte Verbindung verhindert, dass die Instanz auf null herunterskaliert, und kann Nachrichten doppelt zustellen).</string>
     <string name="add_gateway_title">Gateway hinzufügen</string>
     <string name="auth_add_gateway_url_label">Dashboard-URL</string>
     <string name="auth_add_gateway_url_hint">Mit https:// oder http:// angeben.</string>
@@ -1989,22 +1658,6 @@
     <string name="settings_font_family_nunito">Nunito</string>
     <string name="settings_font_family_inter">Inter</string>
     <string name="settings_font_family_literata">Literata</string>
-    <string name="plugins_updates_heading">Plugin-Updates</string>
-    <string name="plugins_update_all">Alle aktualisieren</string>
-    <string name="plugins_updating_all">Wird aktualisiert…</string>
-    <string name="plugins_update_all_hint">Aktualisiert jedes Plugin, für das ein neuerer Katalog-Pin oder Git-Commit vorliegt.</string>
-    <string name="plugins_auto_update">Auto-Update</string>
-    <string name="plugins_auto_update_hint_on">Prüft alle %1$d Stunden und installiert Updates.</string>
-    <string name="plugins_auto_update_hint_off">Updates werden nur installiert, wenn du auf „Alle aktualisieren“ drückst.</string>
-    <string name="plugins_auto_update_hint_disabled">Automatische Prüfungen sind für dieses Profil deaktiviert.</string>
-    <string name="plugins_update_all_summary_title">Update-Ergebnisse</string>
-    <string name="plugins_update_all_summary_counts">%1$d aktualisiert, %2$d Prüfung nötig, %3$d fehlgeschlagen</string>
-    <string name="plugins_update_all_review_hint">Diese Plugins müssen von dir geprüft werden, bevor ihr Update angewendet werden kann.</string>
-    <string name="plugins_update_all_updated">aktualisiert</string>
-    <string name="plugins_update_all_current">bereits aktuell</string>
-    <string name="plugins_update_all_failed">fehlgeschlagen</string>
-    <string name="plugins_update_all_needs_review">Prüfung nötig</string>
-    <string name="plugins_update_all_skipped">Übersprungen</string>
     <string name="agent_name_menu_item">Agentenname auf diesem Gerät</string>
     <string name="agent_name_title">Agentenname</string>
     <string name="agent_name_label">Name für %1$s</string>
@@ -2162,7 +1815,6 @@
     <string name="action_progress_needs_answer">Braucht deine Antwort</string>
     <string name="action_progress_open_chat">Chat öffnen</string>
     <string name="nav_drawer_manage_profiles">Profile verwalten</string>
-    <string name="screen_capabilities">Fähigkeiten</string>
     <string name="screen_inbox">Posteingang</string>
     <string name="projects_field_agents">Mit Agenten geteilt</string>
     <plurals name="projects_agent_count">
@@ -2251,22 +1903,12 @@
     <string name="inbox_agents_empty_desc">Laufende Agent-Sitzungen, Subagenten und Hintergrundprozesse erscheinen hier.</string>
     <string name="inbox_agents_unsupported_desc">Dieses Gateway stellt die globale Liste der Hintergrundprozesse nicht bereit.</string>
     <string name="inbox_agents_load_failed">Agenten konnten nicht geladen werden</string>
-    <string name="providers_action_accounts">Konten</string>
-    <string name="providers_action_add_account">Konto hinzufügen</string>
-    <string name="providers_cli_login_hint">Hermes führt die Anmeldung dieses Providers auf dem Gateway-Host aus. Öffne die Anmeldeseite oder füge einen Code ein, falls die CLI einen verlangt.</string>
-    <string name="providers_cli_login_waiting">Warte auf Abschluss der Anmeldung auf dem Host…</string>
-    <string name="providers_cli_login_failed">Die Anmeldung wurde nicht abgeschlossen. Starte sie erneut.</string>
     <string name="analytics_scope_active_profile">Aktives Profil</string>
     <string name="analytics_scope_all_profiles">Alle Profile (%1$d)</string>
     <string name="analytics_scope_all_profiles_desc">Kombinierte Auswertung über %1$d Profile</string>
     <string name="analytics_scope_active_profile_desc">Auswertung für Profil %1$s</string>
     <string name="analytics_partial_profiles_loaded">%1$d von %2$d Profilen werden angezeigt. Einige Profile konnten nicht geladen werden.</string>
     <string name="analytics_partial_profiles_loading">Lade %1$d von %2$d Profilen…</string>
-    <string name="providers_nous_sign_in_expired">Anmeldung abgelaufen. Verbinde erneut, um das Nous Portal weiter zu nutzen.</string>
-    <plurals name="providers_nous_sign_in_expiring">
-        <item quantity="one">Anmeldung läuft in %d Tag ab</item>
-        <item quantity="other">Anmeldung läuft in %d Tagen ab</item>
-    </plurals>
     <string name="subagent_thinking_header">Denkt nach (%1$d)</string>
     <string name="subagent_tools_more">+%1$d weitere</string>
     <string name="settings_notifications_group_push_connector">Push-Relay-Connector</string>
@@ -2297,10 +1939,6 @@
     <string name="connection_setup_target_removed">Dieser Server wurde entfernt</string>
     <string name="connection_setup_disable">Deaktivieren</string>
     <string name="connection_setup_remove">Entfernen</string>
-    <string name="plugins_install_consent_title">Plugin-Fähigkeiten prüfen</string>
-    <string name="plugins_install_consent_text">Die Installation von %1$s fordert die folgenden Fähigkeiten an. Es wurde noch nichts installiert. Diese Fähigkeiten gewähren und installieren?</string>
-    <string name="plugins_install_consent_accept">Gewähren und installieren</string>
-    <string name="plugins_platforms_restarted">Plattform-Adapter ohne Gateway-Neustart neu gestartet: %1$s</string>
     <string name="chat_pending_cron_read_only">Dieser geplante Lauf ist schreibgeschützt und kann nicht fortgesetzt werden.</string>
     <string name="chat_cron_running_read_only_banner">Dieser geplante Auftrag läuft noch. Senden ist deaktiviert, bis er abgeschlossen ist.</string>
     <string name="hosted_continue_title">Diskussion am Rundenlimit pausiert</string>
@@ -2356,9 +1994,6 @@
     <string name="hosted_composer_hint">Nachricht an den Raum…</string>
     <string name="hosted_pending_approval">Freigabe nötig</string>
     <string name="hosted_pending_retry">Wiederholung nötig</string>
-    <string name="chat_menu_mcp_toolsets">Tools &amp; MCP</string>
-    <string name="chat_mcp_toggle_loading">Wird geladen…</string>
-    <string name="chat_mcp_toggle_empty">Keine Toolsets oder MCP-Server konfiguriert.</string>
     <string name="approval_expired_save_rule_hint">Diese Freigabe ist abgelaufen. Regel speichern, damit passende Befehle beim nächsten Mal durchlaufen?</string>
     <string name="approval_save_rule">Regel für das nächste Mal speichern</string>
     <string name="approval_runs_on">Läuft auf %1$s</string>
