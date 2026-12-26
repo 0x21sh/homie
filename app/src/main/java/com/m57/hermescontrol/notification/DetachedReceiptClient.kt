@@ -9,8 +9,6 @@ import com.m57.hermescontrol.data.remote.OkHttpProvider
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.data.remote.isGatewayAuthCookieName
 import com.m57.hermescontrol.data.remote.isSessionCookieName
-import com.m57.hermescontrol.data.tunnel.SshTunnelStore
-import com.m57.hermescontrol.data.tunnel.tunnelOriginOf
 import com.m57.hermescontrol.data.ws.JsonRpcRequest
 import com.m57.hermescontrol.data.ws.JsonRpcResponse
 import com.m57.hermescontrol.data.ws.contract.PromptReceiptParams
@@ -84,18 +82,14 @@ internal suspend fun readDetachedReceipt(
         }
     if (profileEndpoint.baseUrl.toString() != endpoint.baseUrl.toString()) return null
 
-    if (SshTunnelStore.loadFailed || SshTunnelStore.get(tunnelOriginOf(profileBaseUrl))?.enabled == true) {
-        return null
-    }
+    if (profile.sshTunnelRemoved) return null
 
     val storedToken = AuthManager.getProfileToken(profile.id)?.takeIf(String::isNotBlank) ?: return null
 
     fun hasSameCredentials() =
         isScopeValid() &&
             AuthManager.getProfileToken(profile.id) == storedToken &&
-            AuthManager.getConnectionProfiles().any { it == profile } &&
-            !SshTunnelStore.loadFailed &&
-            SshTunnelStore.get(tunnelOriginOf(profileBaseUrl))?.enabled != true
+            AuthManager.getConnectionProfiles().any { it == profile }
 
     return try {
         val (authParam, credential) =

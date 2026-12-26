@@ -12,7 +12,6 @@ its repository or Maven artifact.
 | OkHttp, Retrofit | Apache License 2.0 |
 | Coil | Apache License 2.0 |
 | UnifiedPush connector | Apache License 2.0 |
-| JSch (mwiede fork) | BSD-style license |
 | SQLCipher for Android (Zetetic) | BSD-style license, with the Apache License 2.0 for the Android bindings |
 | LaTeX rendering libraries (`io.github.huarangmeng:latex-*`) | MIT License (as declared in their Maven POM files) |
 | KaTeX fonts bundled by `latex-fonts-katex` | Distributed under the MIT License by the library; the underlying fonts carry their own open font licenses |

@@ -8,17 +8,11 @@ import com.m57.hermescontrol.ui.kanban.components.readableOn
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Board text needs WCAG AA (4.5:1) in every preset, light and dark. */
+/** Board text needs WCAG AA (4.5:1) in light and dark. */
 class KanbanContrastTest {
     private fun eachTheme(check: (String, ColorScheme, HermesStatusColors) -> Unit) {
-        ThemeRegistry.forEach { def ->
-            listOf(true, false).forEach { dark ->
-                val scheme = def.palette.schemeFor(dark)
-                val status = def.palette.statusFor(dark)
-                if (scheme != null && status != null) {
-                    check("${def.preset}/${if (dark) "dark" else "light"}", scheme, status)
-                }
-            }
+        listOf(true, false).forEach { dark ->
+            check(if (dark) "dark" else "light", homeColorScheme(dark), homeStatusColors(dark))
         }
     }
 

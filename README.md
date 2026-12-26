@@ -15,14 +15,14 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 ### Agents and conversations
 
 - **Agent home.** The default agent has a fixed portrait above the other agents and, if switched on under Appearance, their recent chat previews. Tap an agent to reopen its most recently used chat or use **+** to create an agent. Three animated dots show which agents are working.
-- **Avatars and identity.** Pick from 18 built-in icons in three sets, upload a photo, or select a Pet avatar. Small home icons occasionally tilt and blink. The default portrait and the round icons in chat headers stay still.
+- **Avatars and identity.** Pick from 18 built-in icons in three sets or upload a photo. Small home icons occasionally tilt and blink. The default portrait and the round icons in chat headers stay still.
 - **Search across chats.** Use the home search field to find message content across accessible agents. It shows up to five results per agent with excerpts and opens the corresponding chat. The search uses the server index.
 - **Bot Settings.** Open a chat’s three-dot menu to revisit up to 25 recent chats or manage that agent’s routines and skills. **Advanced settings** groups in-chat search, the timeline, session integrations, Markdown export, chat management, and screen and background connection controls.
 - **Conversation organization.** Browse session history and projects or use hosted group chats with multiple agents. Android launcher shortcuts can open a new chat, history, or recent conversations on supported launchers.
 
 ### Reading, writing, and voice
 
-- **Streaming chat.** Follow replies as they arrive, attach files or photos, use an in-chat Pet companion, and select the model or reasoning level from the composer where the server supports it. The app keeps local chat history and drafts and supports replies from Android notifications.
+- **Streaming chat.** Follow replies as they arrive, attach files or photos, and select the model or reasoning level from the composer where the server supports it. The app keeps local chat history and drafts and supports replies from Android notifications.
 - **Compact chat activity.** Optionally hide reasoning and routine tool rows while keeping progress dots, questions, and approval requests visible. Open **Settings → Chat → Message Details & Tools** to enable it.
 - **Chat text size.** Adjust the transcript in small increments such as 1.0×, 1.1×, and 1.2× under **Settings → Chat → Reading & Typography**. Pinch-to-zoom is also available.
 - **Live Voice calls.** Start a hands-free call from the chat composer. Your Hermes server brokers the call and issues a single-use grant, so the app stores no vendor key. This needs a Hermes Agent version that serves the `api/audio/voice-live` routes and a configured voice engine on the server. Audio goes to the engine's provider while a call runs. See the [privacy policy](docs/privacy.html).
@@ -31,14 +31,14 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 ### Routines and server management
 
 - **Cron Inbox.** An orange dot on the home screen’s inbox icon signals unread routine results across agents on the current connection. Open the inbox and tap the agent name to switch profiles. The selector shows unread counts by agent. Routine completion notifications are available while the app stays connected in the background.
-- **Automations and work.** Schedule and edit routines, manage webhooks, and track work on Kanban boards.
-- **Agent configuration.** Manage profiles, memory, skills and their hub, plugins, toolsets, account connectors, models, providers, environment keys, channels, and device pairing.
-- **Server inspection.** Browse files, follow logs, inspect gateway and system status, and view usage analytics and achievements. Billing is available where supported by the build and server.
+- **Automations and work.** Schedule and edit routines and track work on Kanban boards.
+- **Agent configuration.** Manage profiles, memory, skills and models. Providers, keys and server settings are set up in Hermes Desktop or Web.
+- **Usage.** View usage analytics.
 
 ### Android and connectivity
 
-- Save multiple server connections, switch between them, and protect access with app or profile locks. Connection options include SSH tunnels, TLS and client certificates, and custom headers.
-- Choose from seven theme presets or use Android dynamic colors on supported devices. Server-backed features depend on the gateway version, active profile, and configured providers.
+- Save multiple server connections, switch between them, and protect access with an app lock. Connection options include TLS and client certificates, and custom headers.
+- One theme in light and dark, following the system if you like. Server-backed features depend on the gateway version, active profile, and configured providers.
 
 ## Screenshots
 
@@ -82,7 +82,7 @@ The gallery shows Homie **1.0.19** in the dark theme. The home screen in full:
 
 | Settings | Appearance | Fonts and bubbles | Chat settings |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/readme-1.0.19/settings.png" width="200" alt="Settings overview with appearance, chat, notifications and security" /> | <img src="docs/screenshots/readme-1.0.19/appearance.png" width="200" alt="Appearance settings with Advanced features, theme, dynamic colors and font family" /> | <img src="docs/screenshots/readme-1.0.19/appearance-fonts.png" width="200" alt="Font family, message bubble, keyboard and app icon options" /> | <img src="docs/screenshots/readme-1.0.19/chat-settings.png" width="200" alt="Chat settings with prompt suggestions, dictation and font size" /> |
+| <img src="docs/screenshots/readme-1.0.19/settings.png" width="200" alt="Settings overview with appearance, chat, notifications and security" /> | <img src="docs/screenshots/readme-1.0.19/appearance.png" width="200" alt="Appearance settings with Advanced features, theme and font family" /> | <img src="docs/screenshots/readme-1.0.19/appearance-fonts.png" width="200" alt="Font family, message bubble, keyboard and app icon options" /> | <img src="docs/screenshots/readme-1.0.19/chat-settings.png" width="200" alt="Chat settings with prompt suggestions, dictation and font size" /> |
 
 ## Getting started
 
@@ -90,7 +90,7 @@ The gallery shows Homie **1.0.19** in the dark theme. The home screen in full:
 2. **Prepare the Hermes host.** Use the gateway Webapp on current Hermes Agent installs and configure sign-in for access from your phone. Existing installs that still serve the legacy dashboard can use their configured dashboard URL. [Webapp authentication](https://hermesagent.com/docs/user-guide/features/webapp-auth) · [Legacy dashboard guide](https://hermesagent.com/docs/user-guide/features/web-dashboard)
 3. **Connect from Android.** Open Homie, choose **Sign in**, and enter the server URL with its port, if required. Follow the sign-in flow offered by the server. Use HTTPS for remote connections and limit plain HTTP to a trusted local network. [Connection guide](https://github.com/Hy4ri/hermes-mobile/wiki/Connecting-to-Hermes)
 
-New installs start with a chat text size of **1.15×**, the **Sans Serif** font, and with **Group consecutive tool calls**, **Compact chat activity**, and **Dynamic colors** turned on. You can adjust the settings individually under **Settings → Chat** and **Settings → Appearance**.
+New installs start with a chat text size of **1.15×**, the **Sans Serif** font, and with **Group consecutive tool calls** and **Compact chat activity** turned on. You can adjust the settings individually under **Settings → Chat** and **Settings → Appearance**.
 
 The release app uses the Android package `co.homie.app`. The standard debug build uses `co.homie.app.dev` and keeps its settings separate.
 

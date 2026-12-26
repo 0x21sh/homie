@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.m57.hermescontrol.KanbanScreen
 import com.m57.hermescontrol.MainActivity
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
@@ -22,7 +21,6 @@ import com.m57.hermescontrol.data.repository.KanbanRepositoryImpl
 import com.m57.hermescontrol.data.ws.KanbanEventsClient
 import com.m57.hermescontrol.data.ws.KanbanEventsEnvelope
 import com.m57.hermescontrol.data.ws.KanbanLiveStatus
-import com.m57.hermescontrol.profilelock.ProfileLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -365,7 +363,7 @@ internal class KanbanBackgroundAlertMonitor(
         eventId: Long,
         kind: KanbanAlertKind,
     ): Boolean {
-        if (!AuthManager.isNotifyKanbanAlerts() || !ProfileLock.allows(KanbanScreen)) return false
+        if (!AuthManager.isNotifyKanbanAlerts()) return false
         val epoch = AuthManager.notificationEnrollment(owner) ?: return false
         val cardScope = "$scopeKey:$epoch"
         if (!LiveNotificationPostingBoundary.isChannelEnabled(

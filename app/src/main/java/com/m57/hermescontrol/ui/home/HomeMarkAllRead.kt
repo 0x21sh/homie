@@ -9,7 +9,6 @@ import com.m57.hermescontrol.data.remote.HermesApiService
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
 import com.m57.hermescontrol.data.session.SessionReadMarker
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +28,6 @@ internal fun markBotChatsRead(
     failedMessage: String,
 ) {
     val owner = viewModel.uiState.value.connectionOwner ?: return
-    if (!ProfileLock.allowsActiveProfile(profile)) return
     viewModel.viewModelScope.launch(Dispatchers.IO) {
         val complete =
             markAllUnreadChatsRead(

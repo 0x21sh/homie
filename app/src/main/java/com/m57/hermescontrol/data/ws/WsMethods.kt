@@ -57,15 +57,7 @@ object WsMethods {
 
     /** Named workspaces (id, name, color, folders) used to label history rows. */
     const val PROJECTS_LIST = "projects.list"
-    const val PROJECTS_CREATE = "projects.create"
-    const val PROJECTS_UPDATE = "projects.update"
-    const val PROJECTS_DELETE = "projects.delete"
-    const val PROJECTS_ARCHIVE = "projects.archive"
-    const val PROJECTS_ADD_FOLDER = "projects.add_folder"
-    const val PROJECTS_REMOVE_FOLDER = "projects.remove_folder"
-    const val PROJECTS_SET_PRIMARY = "projects.set_primary"
-    const val PROJECTS_SET_AGENTS = "projects.set_agents"
-    const val PROJECTS_DISCOVER_REPOS = "projects.discover_repos"
+    const val PROJECTS_SET_ACTIVE = "projects.set_active"
 
     // ── Interaction ───────────────────────────────────────────────────────
     const val PROMPT_SUBMIT = "prompt.submit"
@@ -113,12 +105,6 @@ object WsMethods {
     const val VAULT_UNLOCK_RESPOND = "vault.unlock.respond"
     const val VAULT_SAVE_LOGIN_RESPOND = "vault.save_login.respond"
     const val VAULT_CODE_RESPOND = "vault.code.respond"
-    const val VAULT_LIST = "vault.list"
-    const val VAULT_SOURCES = "vault.sources"
-    const val VAULT_SOURCE_SET = "vault.source.set"
-    const val VAULT_UNLOCK = "vault.unlock"
-    const val VAULT_LOCK = "vault.lock"
-    const val VAULT_UPDATE = "vault.update"
 
     // ── Heartbeat & Latency (issue #1017) ──────────────────────────────────
 
@@ -218,29 +204,6 @@ object WsMethods {
     // ── Plugins ───────────────────────────────────────────────────────────
     const val PLUGINS_MANAGE = "plugins.manage"
 
-    // ── Billing / subscription (issue #628) ─────────────────────────────
-    // Adopted from the backend release audit (hermes-agent 0bf44d557..614dc194e).
-    // `credits.view` was REMOVED upstream; these replace it. `usage.bars`
-    // surfaces the same usage data the legacy credits block rendered.
-
-    /** Current subscription/plan state. Fail-open: logged-out → {logged_in:false}. */
-    const val SUBSCRIPTION_STATE = "subscription.state"
-
-    /** Chargeless effect quote for a target subscription type. */
-    const val SUBSCRIPTION_PREVIEW = "subscription.preview"
-
-    /** Schedule a downgrade or cancellation. */
-    const val SUBSCRIPTION_CHANGE = "subscription.change"
-
-    /** Resume a cancelled/paused subscription. */
-    const val SUBSCRIPTION_RESUME = "subscription.resume"
-
-    /** Upgrade — hits POST /api/billing/subscription/upgrade (prorate + charge). */
-    const val SUBSCRIPTION_UPGRADE = "subscription.upgrade"
-
-    /** Usage bars (token/cost breakdown the legacy credits block rendered). */
-    const val USAGE_BARS = "usage.bars"
-
     // ── Cron Inbox (board #1145) ────────────────────────────────────────
     const val INBOX_LIST = "inbox.list"
     const val INBOX_READ = "inbox.read"
@@ -263,24 +226,6 @@ object WsMethods {
     const val GROUPS_RETRY = "groups.retry"
     const val GROUPS_APPROVE = "groups.approve"
 
-    // ── Petdex companion (issue #2005) ──────────────────────────────────
-    const val PET_INFO = "pet.info"
-    const val PET_INFO_META = "pet.info.meta"
-    const val PET_GALLERY = "pet.gallery"
-    const val PET_SELECT = "pet.select"
-    const val PET_REMOVE = "pet.remove"
-    const val PET_EXPORT = "pet.export"
-    const val PET_RENAME = "pet.rename"
-    const val PET_THUMB = "pet.thumb"
-    const val PET_DISABLE = "pet.disable"
-    const val PET_SCALE = "pet.scale"
-
-    // Non-profile-scoped pet generation/cancel RPCs (gateway scoped=False).
-    const val PET_CANCEL = "pet.cancel"
-    const val PET_GENERATE_STATUS = "pet.generate.status"
-    const val PET_GENERATE = "pet.generate"
-    const val PET_HATCH = "pet.hatch"
-
     // ── Profile-scoped method set ────────────────────────────────────────
     // Methods that the TUI gateway resolves against the per-profile
     // HERMES_HOME / state.db when `params.profile` is present.
@@ -292,8 +237,7 @@ object WsMethods {
     //       the named profile's state.db explicitly.
     //
     // This set is the union of both.  Only methods the mobile app
-    // actually calls are listed (pet.* are included for completeness
-    // since they read per-profile config).  The set is intentionally an
+    // actually calls are listed.  The set is intentionally an
     // explicit allowlist: unknown / new methods default to un-scoped,
     // which is safe — the server ignores an unrecognised `profile` key.
 
@@ -328,35 +272,16 @@ object WsMethods {
             // mobile doesn't call it; documented for completeness.
             // Category (a): @_profile_scoped decorator
             // Evidence: methods_session.py @_profile_scoped at each @method
-            // Binds HERMES_HOME so config/skills/pets resolve to the
+            // Binds HERMES_HOME so config/skills resolve to the
             // focused profile.
             CONFIG_GET, // methods_config.py: @method("config.get") + @_profile_scoped
             CONFIG_SET, // methods_config_set.py: @method("config.set") + @_profile_scoped
             "verification.status", // line 282
             PROJECTS_LIST, // methods_projects.py: @_registry.profile_scoped
-            PROJECTS_CREATE, // same decorator (_projects_method) for every projects.* RPC
-            PROJECTS_UPDATE,
-            PROJECTS_DELETE,
-            PROJECTS_ARCHIVE,
-            PROJECTS_ADD_FOLDER,
-            PROJECTS_REMOVE_FOLDER,
-            PROJECTS_SET_PRIMARY,
-            PROJECTS_SET_AGENTS,
-            PROJECTS_DISCOVER_REPOS,
+            PROJECTS_SET_ACTIVE, // same decorator (_projects_method) as projects.list
             PLUGINS_MANAGE, // methods_tools.py: @_scoped_rpc
             SUBAGENT_ROSTER, // methods_subagents.py: _profile_db(scope) limits rows to the profile's state.db
             MCP_SERVERS_STATUS, // methods_tools.py: @_scoped_rpc("status") — profile-scoped runtime rows (#419)
-            PET_INFO,
-            PET_INFO_META,
-            "pet.cells", // terminal half-block path; listed for completeness
-            PET_GALLERY,
-            PET_SELECT,
-            PET_REMOVE,
-            PET_EXPORT,
-            PET_RENAME,
-            PET_THUMB,
-            PET_DISABLE,
-            PET_SCALE,
             // Methods bound to a session, process or request. The multi-profile gateway
             // (gateway/session_controls.py) routes a call by `params.profile`; without it the
             // session is looked up in the profile of the WS ticket and may not be found.

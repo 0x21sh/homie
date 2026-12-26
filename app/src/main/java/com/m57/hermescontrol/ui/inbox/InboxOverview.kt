@@ -31,6 +31,7 @@ import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
+import com.m57.hermescontrol.ui.common.CountBadge
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -41,6 +42,7 @@ import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.TonalCardGroup
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
+import com.m57.hermescontrol.ui.cron.rememberInboxAttention
 import com.m57.hermescontrol.ui.home.HomeBotAvatar
 import com.m57.hermescontrol.ui.home.HomeCronInboxRefresh
 import com.m57.hermescontrol.ui.home.HomeInboxDot
@@ -77,6 +79,12 @@ fun InboxOverviewContent(viewModel: BotsViewModel = viewModel { BotsViewModel() 
         }
     val inboxProfiles = remember(state.profiles) { state.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) } }
     HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
+    val waiting =
+        rememberInboxAttention(dataScope)
+            ?.items
+            .orEmpty()
+            .groupingBy { it.profile.name }
+            .eachCount()
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
 
     val scope = rememberCoroutineScope()
@@ -126,8 +134,15 @@ fun InboxOverviewContent(viewModel: BotsViewModel = viewModel { BotsViewModel() 
                                                 motion = null,
                                             )
                                         },
-                                        // One dot for any number: which profile has news matters here, not how much.
-                                        trailing = { if (hasUnread) HomeInboxDot() },
+                                        // Open requests are counted; unread results only get a dot.
+                                        trailing = {
+                                            val open = waiting[profile.name] ?: 0
+                                            if (open > 0) {
+                                                CountBadge(open)
+                                            } else if (hasUnread) {
+                                                HomeInboxDot()
+                                            }
+                                        },
                                     )
                                 }
                             },

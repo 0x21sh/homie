@@ -58,7 +58,12 @@ internal fun ConnectionSection(
                         index = index,
                         count = state.profiles.size,
                         name = profile.name,
-                        url = profile.resolveBaseUrl(state.baseUrl),
+                        url =
+                            if (profile.sshTunnelRemoved) {
+                                stringResource(R.string.connection_ssh_tunnel_removed)
+                            } else {
+                                profile.resolveBaseUrl(state.baseUrl)
+                            },
                         isActive = profile.id == state.selectedProfileId,
                         onSelect = { viewModel.selectProfile(profile.id) },
                         onEdit = { viewModel.openEditProfile(profile.id) },
@@ -148,7 +153,7 @@ internal fun SavedProfileRow(
                 )
                 Text(
                     text = url,
-                    maxLines = 1,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                     style =
                         MaterialTheme.typography.bodySmall.copy(

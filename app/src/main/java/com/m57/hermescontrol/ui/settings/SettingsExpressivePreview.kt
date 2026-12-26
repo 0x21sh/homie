@@ -20,11 +20,10 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.config.ConnectionProfile
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 
-/** Static fixture of the redesigned grouped settings hub, without a live ViewModel or profile lock. */
+/** Static fixture of the redesigned grouped settings hub, without a live ViewModel. */
 @Preview(name = "Light", widthDp = 360, heightDp = 800)
 @Preview(name = "Dark", widthDp = 360, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(name = "Narrow Arabic large text", widthDp = 320, heightDp = 800, fontScale = 1.5f, locale = "ar")
@@ -47,7 +46,6 @@ private fun SettingsExpressivePreview() {
                 ),
             selectedProfileId = "home",
             themePreference = ThemePreference.DARK,
-            themePreset = ThemePreset.CATPPUCCIN,
             autoReconnect = true,
             keepConnectedInBackground = true,
             notifySessionCompletions = true,
@@ -70,7 +68,6 @@ private fun SettingsExpressivePreview() {
                         sections =
                             settingsSections(
                                 state = sampleState,
-                                profileLocked = false,
                                 appLockEnabled = true,
                             ),
                     )

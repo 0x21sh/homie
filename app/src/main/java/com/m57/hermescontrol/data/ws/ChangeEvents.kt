@@ -16,6 +16,5 @@ object ChangeEvents {
     const val PLATFORMS = "platforms.changed"
     const val PAIRING = "pairing.changed"
     const val PROJECTS = "projects.changed"
-    const val PET = "pet.changed"
     const val MODEL_CATALOG = "model_catalog.changed"
 }

@@ -14,9 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.theme.HermesControlTheme
-import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.ui.sessions.components.SessionLiveStatusIndicator
 import com.m57.hermescontrol.ui.sessions.components.badgeType
 import org.junit.Assert.assertEquals
@@ -35,13 +33,11 @@ class StatusBadgeColorTest {
     fun badgesRenderPillColors() {
         lateinit var scheme: ColorScheme
         composeTestRule.setContent {
-            HermesControlTheme(themePreference = ThemePreference.LIGHT, themePreset = ThemePreset.CATPPUCCIN) {
-                HomeBotTheme {
-                    scheme = MaterialTheme.colorScheme
-                    Column {
-                        StatusBadgeType.entries.forEach { type ->
-                            StatusBadge(type.name, type, Modifier.testTag("badge_$type"))
-                        }
+            HermesControlTheme(themePreference = ThemePreference.LIGHT) {
+                scheme = MaterialTheme.colorScheme
+                Column {
+                    StatusBadgeType.entries.forEach { type ->
+                        StatusBadge(type.name, type, Modifier.testTag("badge_$type"))
                     }
                 }
             }
@@ -56,12 +52,10 @@ class StatusBadgeColorTest {
     fun liveIndicatorsRenderPillColors() {
         lateinit var scheme: ColorScheme
         composeTestRule.setContent {
-            HermesControlTheme(themePreference = ThemePreference.LIGHT, themePreset = ThemePreset.NORD) {
-                HomeBotTheme {
-                    scheme = MaterialTheme.colorScheme
-                    Column {
-                        SessionLiveStatus.entries.forEach { SessionLiveStatusIndicator(it, it.name) }
-                    }
+            HermesControlTheme(themePreference = ThemePreference.LIGHT) {
+                scheme = MaterialTheme.colorScheme
+                Column {
+                    SessionLiveStatus.entries.forEach { SessionLiveStatusIndicator(it, it.name) }
                 }
             }
         }

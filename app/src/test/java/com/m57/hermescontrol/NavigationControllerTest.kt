@@ -218,6 +218,35 @@ class NavigationControllerTest {
     }
 
     @Test
+    fun `renaming keeps the profile editor and back leads to renamed bot settings`() {
+        val old = DataScope("gateway", "https://gateway.example", "work")
+        val renamed = old.copy(activeProfileId = "renamed")
+        val settings = BotSettingsKey(old.inMemoryKey())
+        val profile = settings.copy(page = BotSettingsPage.PROFILE)
+        val stack = NavBackStack<NavKey>(ChatScreen, settings, profile)
+        NavigationController.backStack = stack
+
+        NavigationController.retargetBotSettings(old, renamed)
+
+        assertEquals(profile.copy(scopeKey = renamed.inMemoryKey()), stack.last())
+        NavigationController.goBack()
+        assertEquals(listOf(ChatScreen, BotSettingsKey(renamed.inMemoryKey())), stack.toList())
+    }
+
+    @Test
+    fun `deleting closes the profile editor and shows default bot settings`() {
+        val old = DataScope("gateway", "https://gateway.example", "work")
+        val default = old.copy(activeProfileId = "default")
+        val settings = BotSettingsKey(old.inMemoryKey())
+        val stack = NavBackStack<NavKey>(ChatScreen, settings, settings.copy(page = BotSettingsPage.PROFILE))
+        NavigationController.backStack = stack
+
+        NavigationController.retargetBotSettings(old, default, closeProfile = true)
+
+        assertEquals(listOf(ChatScreen, BotSettingsKey(default.inMemoryKey())), stack.toList())
+    }
+
+    @Test
     fun `an armed chat return target follows the swiped bot`() {
         val a = DataScope("gateway", "https://gateway.example", "a")
         val b = a.copy(activeProfileId = "b")
@@ -275,18 +304,6 @@ class NavigationControllerTest {
 
         assertEquals(ChatScreen, NavigationController.backStack?.lastOrNull())
         assertNull(NavigationController.consumeChatReturnScreen())
-    }
-
-    @Test
-    fun `opening another app disarms a stale return screen`() {
-        NavigationController.backStack = NavBackStack<NavKey>(HistoryScreen)
-        NavigationController.openChatSession("stored-session")
-        assertEquals(HistoryScreen, NavigationController.chatReturnScreen)
-
-        // User picks Capabilities from the apps instead of pressing back.
-        NavigationController.navigateTo(CapabilitiesScreen)
-
-        assertNull("explicit navigation must invalidate the return", NavigationController.consumeChatReturnScreen())
     }
 
     @Test

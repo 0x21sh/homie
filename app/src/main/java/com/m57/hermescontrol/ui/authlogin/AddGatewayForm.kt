@@ -184,7 +184,6 @@ internal fun GatewayConnectionOptions(
     enabled: Boolean,
     baseUrl: String,
     onConnectionOptionsSaved: () -> Unit,
-    sshTunnelButton: @Composable (Boolean) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         HorizontalDivider()
@@ -245,7 +244,6 @@ internal fun GatewayConnectionOptions(
                             enabled = enabled,
                             onSaved = onConnectionOptionsSaved,
                         )
-                        sshTunnelButton(enabled)
                     }
                 }
             }

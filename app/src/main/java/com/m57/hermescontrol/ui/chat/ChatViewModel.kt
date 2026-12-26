@@ -14,7 +14,6 @@ import com.m57.hermescontrol.data.model.AccountUsageResponse
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.DelegationOutcome
-import com.m57.hermescontrol.data.model.McpServer
 import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelInfoResponse
 import com.m57.hermescontrol.data.model.ModelProvider
@@ -24,7 +23,6 @@ import com.m57.hermescontrol.data.model.ProjectInfo
 import com.m57.hermescontrol.data.model.SessionCompressResponse
 import com.m57.hermescontrol.data.model.SessionMessagesResponse
 import com.m57.hermescontrol.data.model.SessionTimelineEntry
-import com.m57.hermescontrol.data.model.Toolset
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.UsageSnapshotResponse
 import com.m57.hermescontrol.data.model.VoiceInputMode
@@ -74,14 +72,11 @@ import com.m57.hermescontrol.data.ws.contract.ConfigGetParams
 import com.m57.hermescontrol.data.ws.contract.ConfigSetParams
 import com.m57.hermescontrol.data.ws.contract.DESKTOP_SESSION_SOURCE
 import com.m57.hermescontrol.data.ws.contract.DelegationPauseParams
-import com.m57.hermescontrol.data.ws.contract.EmptyParams
 import com.m57.hermescontrol.data.ws.contract.FileAttachParams
 import com.m57.hermescontrol.data.ws.contract.ImageAttachBytesParams
 import com.m57.hermescontrol.data.ws.contract.ImageAttachParams
 import com.m57.hermescontrol.data.ws.contract.MediaAttachBytesParams
 import com.m57.hermescontrol.data.ws.contract.MediaAttachParams
-import com.m57.hermescontrol.data.ws.contract.PetScaleParams
-import com.m57.hermescontrol.data.ws.contract.PetSlugParams
 import com.m57.hermescontrol.data.ws.contract.ProcessStopParams
 import com.m57.hermescontrol.data.ws.contract.PromptBackgroundParams
 import com.m57.hermescontrol.data.ws.contract.PromptBtwParams
@@ -119,16 +114,11 @@ import com.m57.hermescontrol.notification.RequestNoticeCoordinator
 import com.m57.hermescontrol.notification.captureTurnBoundary
 import com.m57.hermescontrol.notification.correlationScopeId
 import com.m57.hermescontrol.notification.replyNotificationScopeId
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.IncomingShare
 import com.m57.hermescontrol.share.describeFailedShares
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptUiState
 import com.m57.hermescontrol.ui.chat.tool.ToolViewCache
 import com.m57.hermescontrol.ui.common.HermesUpdateController
-import com.m57.hermescontrol.ui.pet.PetActivity
-import com.m57.hermescontrol.ui.pet.PetActivityController
-import com.m57.hermescontrol.ui.pet.PetState
-import com.m57.hermescontrol.ui.pet.toPetSignals
 import com.m57.hermescontrol.voice.audio.AndroidCallAudioPlatform
 import com.m57.hermescontrol.voice.audio.CallAudioRoute
 import com.m57.hermescontrol.voice.audio.CallAudioRouter
@@ -183,7 +173,6 @@ private const val TIMELINE_PAGE_SIZE = 500
 private const val HISTORY_WINDOW_SIZE = 120
 private const val MAX_PENDING_RECEIPT_LOOKUPS = 8
 private const val PROMPT_HISTORY_LOCAL_CAP = 100
-private const val ACCOUNT_USAGE_REFRESH_MS = 30_000L
 private const val VOICE_NOTE_OFFLINE_MESSAGE = "Voice note not sent — not connected"
 private const val VOICE_NOTE_EMPTY_MESSAGE = "No speech detected in the voice note"
 private const val VOICE_NOTE_FAILED_MESSAGE =
@@ -339,9 +328,6 @@ data class ChatUiState(
     // Transient nav request from /resume and /history (issue #864): the
     // screen consumes it by navigating to the history tab, then clears it.
     val openHistoryRequested: Boolean = false,
-    // Transient nav requests from /pet and /hatch (issue #2005).
-    val openPetSettingsRequested: Boolean = false,
-    val openPetCreatePrompt: String? = null,
     // In-session model picker (issue #589) — surfaced when the user types /model
     // (or taps the top-bar model chip). Mirror of the global model screen's
     // picker, but the selection hot-swaps the CURRENT session via the slash path.
@@ -1232,10 +1218,18 @@ class ChatViewModel(
     }
 
     private val wsClient = HermesWsClient
-    private var accountUsageJob: Job? = null
-    private var accountUsageLastFetchKey: String? = null
-    private var accountUsageLastFetchMs: Long = 0L
-    private val accountUsageRequestSequence = AtomicLong(0L)
+    private val accountUsageDelegate =
+        ChatAccountUsageDelegate(
+            scope = viewModelScope,
+            ioDispatcher = ioDispatcher,
+            wsClient = wsClient,
+            uiState = _uiState,
+            currentDataScope = { runCatching { AuthManager.currentDataScope() }.getOrNull() },
+            activeProfileId = { AuthManager.activeProfileId.value },
+            getRuntimeSessionId = { runtimeSessionId },
+            getSessionGeneration = { sessionGeneration },
+            getSessionDetail = { sessionId, profile -> ApiClient.hermesApi.getSessionDetail(sessionId, profile) },
+        )
 
     // ── Session persistence ──────────────────────────────────────────────
     private val repo: ChatPersistenceRepository = repo
@@ -1246,7 +1240,7 @@ class ChatViewModel(
      * Progress popup for `/update` from chat (issue #862). The backend `/update`
      * handler is interactive + session-exiting and can never answer the slash
      * worker (45s timeout), so the command is intercepted client-side and
-     * routed through the same REST action + shared popup as the System screen.
+     * routed through the same REST action + shared popup.
      */
     val serverUpdate = HermesUpdateController(scope = viewModelScope)
     private val searchDelegate =
@@ -1398,15 +1392,6 @@ class ChatViewModel(
             isTestEnvironment = { isTestEnvironment() },
         )
 
-    private val mcpDelegate = ChatMcpDelegate(scope = viewModelScope, ioDispatcher = ioDispatcher)
-    val mcpState: StateFlow<McpQuickToggleUiState> = mcpDelegate.state
-
-    fun openMcpToggle() = mcpDelegate.open()
-
-    fun toggleMcpToolset(toolset: Toolset) = mcpDelegate.toggleToolset(toolset)
-
-    fun toggleMcpServer(server: McpServer) = mcpDelegate.toggleMcpServer(server)
-
     // ── Public state ─────────────────────────────────────────────────────
 
     /**
@@ -1434,24 +1419,7 @@ class ChatViewModel(
             TranscriptUiState.resolve(_uiState.value, _timelineState.value, _streamingState.value, null, null),
         )
 
-    private val petActivityController = PetActivityController(viewModelScope)
-    val petActivity: StateFlow<PetActivity> = petActivityController.activity
-    val petState: StateFlow<PetState> = petActivityController.state
-    val petUnread: StateFlow<Boolean> = petActivityController.unread
-
-    fun setPetChatVisible(visible: Boolean) = petActivityController.setChatVisible(visible)
-
-    fun clearPetUnread() = petActivityController.clearUnread()
-
     init {
-        viewModelScope.launch {
-            combine(_uiState, _streamingState) { chat, streaming ->
-                chat.toPetSignals(streaming)
-            }.distinctUntilChanged().collect { signals ->
-                petActivityController.onChatSnapshot(signals)
-            }
-        }
-
         // Parse tool payloads off the main thread before the transcript
         // composes them (issue #1327); ToolBubble then reads a cache hit.
         viewModelScope.launch(searchDispatcher) {
@@ -5709,17 +5677,6 @@ class ChatViewModel(
         // mobile (issue #576, deliverable #3). These are also hidden from the
         // suggestion menu, but a user can still type one — intercept it here
         // (before any RPC fires) with a clear message instead of a doomed call.
-        // #1643: commands that can change the agent or server need the owner while a profile lock is on.
-        if (!ProfileLock.allowsSlashCommand(command)) {
-            addAssistantMessage(
-                "${command.split(
-                    " ",
-                    limit = 2,
-                )[0]} is locked on this device. The owner must turn off the profile lock first.",
-            )
-            return
-        }
-
         if (CommandBlocklist.contains(command)) {
             addAssistantMessage(
                 "${CommandBlocklist.blockedLabel(command)} is not supported on mobile",
@@ -5833,14 +5790,6 @@ class ChatViewModel(
 
             is SlashResult.Compress -> {
                 compressSession(result.focusTopic)
-            }
-
-            is SlashResult.Pet -> {
-                handlePetSlashCommand(result.action)
-            }
-
-            is SlashResult.Hatch -> {
-                _uiState.update { it.copy(openPetCreatePrompt = result.prompt) }
             }
 
             is SlashResult.RpcDispatch -> {
@@ -7685,10 +7634,10 @@ class ChatViewModel(
     /**
      * Tells whether a command needs a server session. These commands do not: local ones (new
      * chat, /update, history, queue management, interrupt without a turn) and ones the app
-     * refuses itself (blocklist, profile lock). They must not create the draft's session.
+     * refuses itself (blocklist). They must not create the draft's session.
      */
     private fun slashNeedsSession(command: String): Boolean {
-        if (!ProfileLock.allowsSlashCommand(command) || CommandBlocklist.contains(command)) return false
+        if (CommandBlocklist.contains(command)) return false
         return when (slashDispatcher.dispatch(command)) {
             SlashResult.NewSession,
             SlashResult.Update,
@@ -7696,8 +7645,6 @@ class ChatViewModel(
             SlashResult.Interrupt,
             SlashResult.Stop,
             is SlashResult.QueueManage,
-            is SlashResult.Pet,
-            is SlashResult.Hatch,
             -> false
 
             else -> true
@@ -7835,18 +7782,6 @@ class ChatViewModel(
     }
 
     fun refreshSettings() {
-        // Fork (homie): the simple view hides stats/provider and folds tool steps; stored prefs stay.
-        val details =
-            com.m57.hermescontrol.ui.viewmode
-                .ChatDetailPrefs(
-                    messageStats = AuthManager.isMessageStatsEnabled(),
-                    showModelProvider = AuthManager.isModelProviderShown(),
-                    groupConsecutiveTools = AuthManager.isGroupConsecutiveTools(),
-                    compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
-                ).effective(
-                    com.m57.hermescontrol.data.local.AppViewModeStore
-                        .isAdvanced(),
-                )
         _uiState.update { state ->
             state.copy(
                 typingEffectEnabled = AuthManager.isTypingEffectEnabled(),
@@ -7858,13 +7793,13 @@ class ChatViewModel(
                 promptSuggestion =
                     if (AuthManager.isPromptSuggestionsEnabled()) state.promptSuggestion else null,
                 typingEffectDelayMs = AuthManager.getTypingEffectDelayMs(),
-                messageStatsEnabled = details.messageStats,
+                messageStatsEnabled = AuthManager.isMessageStatsEnabled(),
                 showUserMessageTokens = AuthManager.isUserMessageTokensEnabled(),
                 showAssistantMessageTokens = AuthManager.isAssistantMessageTokensEnabled(),
                 showTokensPerSecond = AuthManager.isTokensPerSecondEnabled(),
-                showModelProvider = details.showModelProvider,
-                groupConsecutiveTools = details.groupConsecutiveTools,
-                compactChatActivity = details.compactChatActivity,
+                showModelProvider = AuthManager.isModelProviderShown(),
+                groupConsecutiveTools = AuthManager.isGroupConsecutiveTools(),
+                compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
             )
         }
         publishPendingSends()
@@ -9591,176 +9526,9 @@ class ChatViewModel(
             currentModel.substringAfter('/').equals(rpcModel, ignoreCase = true)
     }
 
-    private data class AccountUsageDetail(
-        val costUsd: Double?,
-        val costStatus: String?,
-        val provider: String?,
-    )
+    fun refreshAccountUsage() = accountUsageDelegate.refreshAccountUsage()
 
-    private suspend fun fetchAccountUsage(runtimeId: String): AccountUsageResponse? {
-        if (wsClient.sessionAuthority) {
-            try {
-                return wsClient.call(
-                    RpcMethods.SESSION_ACCOUNT_USAGE,
-                    SessionIdParams(runtimeId),
-                    suppressErrorEvent = true,
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: HermesWsClient.HermesRpcException) {
-                if (e.code != -32601) {
-                    Log.d(TAG, "account usage: session.account_usage failed (code=${e.code})")
-                    return null
-                }
-                Log.d(TAG, "account usage: session.account_usage unsupported (-32601), falling back to slash.exec")
-            } catch (e: Exception) {
-                Log.d(TAG, "account usage: session.account_usage failed: ${e.message}")
-                return null
-            }
-        }
-        return try {
-            val result =
-                wsClient.call(
-                    RpcMethods.SLASH_EXEC,
-                    SlashExecParams(sessionId = runtimeId, command = "usage"),
-                    suppressErrorEvent = true,
-                )
-            val output = (result as? JsonObject)?.get("output")?.jsonPrimitive?.contentOrNull
-            if (output == null) {
-                Log.d(TAG, "account usage: slash.exec /usage returned no output")
-                return null
-            }
-            parseSlashUsageAccountUsage(output) ?: run {
-                Log.d(TAG, "account usage: slash.exec /usage had no account block for active route")
-                AccountUsageResponse()
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.d(TAG, "account usage: slash.exec /usage failed: ${e.message}")
-            null
-        }
-    }
-
-    fun refreshAccountUsage() {
-        val state = _uiState.value
-        val sessionId = state.currentSessionId ?: return
-        val runtimeId = runtimeSessionId ?: return
-        if (wsClient.connectionStatus.value != ConnectionStatus.CONNECTED || !state.isSessionReady ||
-            state.isAgentTyping
-        ) {
-            return
-        }
-
-        val scope = runCatching { AuthManager.currentDataScope() }.getOrNull()
-        val profile = scope?.activeProfileId ?: AuthManager.activeProfileId.value
-        val capturedGeneration = sessionGeneration
-        val key =
-            listOf(
-                scope?.toString().orEmpty(),
-                sessionId,
-                runtimeId,
-                capturedGeneration.toString(),
-                state.currentSessionModel.orEmpty(),
-                state.sessionUsage
-                    ?.apiCalls
-                    ?.toString()
-                    .orEmpty(),
-            ).joinToString("\u001f")
-        val now = System.currentTimeMillis()
-        if (key == accountUsageLastFetchKey && now - accountUsageLastFetchMs < ACCOUNT_USAGE_REFRESH_MS) return
-
-        accountUsageLastFetchKey = key
-        accountUsageLastFetchMs = now
-        accountUsageJob?.cancel()
-        val requestSequence = accountUsageRequestSequence.incrementAndGet()
-        accountUsageJob =
-            viewModelScope.launch(ioDispatcher) {
-                val accountDeferred = async { fetchAccountUsage(runtimeId) }
-                val detailDeferred =
-                    async {
-                        try {
-                            when (
-                                val detailResult =
-                                    safeApiRead {
-                                        ApiClient.hermesApi.getSessionDetail(
-                                            sessionId,
-                                            profile,
-                                        )
-                                    }
-                            ) {
-                                is NetworkResult.Success -> {
-                                    val detail = detailResult.data
-                                    val actual = detail.actual_cost_usd?.takeIf { it.isFinite() && it >= 0.0 }
-                                    val estimated = detail.estimated_cost_usd?.takeIf { it.isFinite() && it > 0.0 }
-                                    val (costUsd, costStatus) =
-                                        when {
-                                            actual != null -> actual to "actual"
-                                            estimated != null -> estimated to "estimated"
-                                            else -> null to null
-                                        }
-                                    val provider = detail.billing_provider?.trim()?.takeIf { it.isNotBlank() }
-                                    if (costUsd != null || provider != null) {
-                                        AccountUsageDetail(
-                                            costUsd = costUsd,
-                                            costStatus = costStatus,
-                                            provider = provider,
-                                        )
-                                    } else {
-                                        null
-                                    }
-                                }
-
-                                is NetworkResult.Failure -> {
-                                    null
-                                }
-                            }
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            null
-                        }
-                    }
-                val accountResult = accountDeferred.await()
-                val detailInfo = detailDeferred.await()
-                if (accountResult == null && detailInfo == null) return@launch
-                _uiState.update { current ->
-                    if (
-                        requestSequence != accountUsageRequestSequence.get() ||
-                        current.currentSessionId != sessionId ||
-                        runtimeSessionId != runtimeId ||
-                        sessionGeneration != capturedGeneration ||
-                        runCatching { AuthManager.currentDataScope() }.getOrNull() != scope
-                    ) {
-                        current
-                    } else {
-                        val updatedUsage =
-                            if (detailInfo != null) {
-                                val base = current.sessionUsage ?: UsageSnapshotResponse()
-                                base.copy(
-                                    provider = detailInfo.provider ?: base.provider,
-                                    costUsd = detailInfo.costUsd ?: base.costUsd,
-                                    costStatus = detailInfo.costStatus ?: base.costStatus,
-                                )
-                            } else {
-                                current.sessionUsage
-                            }
-                        current.copy(
-                            accountUsage = accountResult ?: current.accountUsage,
-                            sessionUsage = updatedUsage,
-                        )
-                    }
-                }
-            }
-    }
-
-    private fun cancelAccountUsageRefresh() {
-        accountUsageJob?.cancel()
-        accountUsageJob = null
-        accountUsageLastFetchKey = null
-        accountUsageLastFetchMs = 0L
-        accountUsageRequestSequence.incrementAndGet()
-    }
+    private fun cancelAccountUsageRefresh() = accountUsageDelegate.cancelAccountUsageRefresh()
 
     /**
      * Refresh the context meter: used / full tokens for the current session.
@@ -10236,66 +10004,9 @@ class ChatViewModel(
         _uiState.update { it.copy(openHistoryRequested = false) }
     }
 
-    /** Consume the /pet settings navigation request (issue #2005). */
-    fun consumeOpenPetSettingsRequest() {
-        _uiState.update { it.copy(openPetSettingsRequested = false) }
-    }
-
-    /** Consume the /hatch create navigation request (issue #2005). */
-    fun consumeOpenPetCreateRequest() {
-        _uiState.update { it.copy(openPetCreatePrompt = null) }
-    }
-
     /** Post a plain local SYSTEM notice (displayKind = null so FullBleedChatList renders it, #1870). */
     fun postLocalNotice(text: String) {
         addSystemMessage(text)
-    }
-
-    private fun handlePetSlashCommand(action: PetSlashAction) {
-        when (action) {
-            PetSlashAction.OpenSettings -> {
-                _uiState.update { it.copy(openPetSettingsRequested = true) }
-            }
-
-            PetSlashAction.Disable -> {
-                viewModelScope.launch(ioDispatcher) {
-                    try {
-                        wsClient.call(RpcMethods.PET_DISABLE, EmptyParams)
-                        addSystemMessage("Pet disabled")
-                    } catch (e: Exception) {
-                        addSystemMessage("Could not disable pet: ${e.message ?: "request failed"}")
-                    }
-                }
-            }
-
-            is PetSlashAction.Select -> {
-                viewModelScope.launch(ioDispatcher) {
-                    try {
-                        val res = wsClient.call(RpcMethods.PET_SELECT, PetSlugParams(slug = action.slug))
-                        val label = res.displayName?.takeIf { it.isNotBlank() } ?: res.slug.ifBlank { action.slug }
-                        addSystemMessage("Switched pet to $label")
-                    } catch (e: Exception) {
-                        addSystemMessage("Could not select pet '${action.slug}': ${e.message ?: "request failed"}")
-                    }
-                }
-            }
-
-            is PetSlashAction.SetScale -> {
-                val clamped = action.scale.coerceIn(0.1, 3.0)
-                viewModelScope.launch(ioDispatcher) {
-                    try {
-                        val res = wsClient.call(RpcMethods.PET_SCALE, PetScaleParams(scale = clamped))
-                        addSystemMessage(String.format(java.util.Locale.US, "Pet scale set to %.2fx", res.scale))
-                    } catch (e: Exception) {
-                        addSystemMessage("Could not update pet scale: ${e.message ?: "request failed"}")
-                    }
-                }
-            }
-
-            is PetSlashAction.InvalidScale -> {
-                addSystemMessage("Usage: /pet scale <0.1-3.0>")
-            }
-        }
     }
 
     // ── Approval flow ───────────────────────────────────────────────────
@@ -10463,8 +10174,6 @@ class ChatViewModel(
         env: Map<String, String>,
         approved: Boolean,
     ) {
-        // #1643: providing credentials needs the owner while a profile lock is on; declining stays open.
-        if (approved && ProfileLock.isLocked) return
         viewModelScope.launch { connectionOperationDelegate.respond(target, env, approved) }
     }
 

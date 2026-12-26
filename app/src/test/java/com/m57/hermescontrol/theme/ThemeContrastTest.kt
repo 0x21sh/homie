@@ -7,8 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * WCAG floor for every preset and for the bot shell palette: text 4.5:1, non-text UI (outline, status
- * marks, accent on canvas) 3:1. A preset that slips below these values ships unreadable rows in one mode.
+ * WCAG floor for the app theme in both modes: text 4.5:1, non-text UI (outline, status marks, accent on
+ * canvas) 3:1.
  */
 class ThemeContrastTest {
     private fun ratio(
@@ -16,12 +16,7 @@ class ThemeContrastTest {
         b: Color,
     ): Float = luminanceContrast(a.luminance(), b.luminance())
 
-    private fun schemes(): List<Pair<String, ColorScheme>> =
-        ThemeRegistry.flatMap { def ->
-            listOf(true, false).mapNotNull { dark ->
-                def.palette.schemeFor(dark)?.let { "${def.preset}/${if (dark) "dark" else "light"}" to it }
-            }
-        }
+    private val modes = listOf("dark" to true, "light" to false)
 
     private fun violations(
         name: String,
@@ -50,46 +45,33 @@ class ThemeContrastTest {
     }
 
     @Test
-    fun everyPresetMeetsTheContrastFloor() {
-        val failures = schemes().flatMap { (name, scheme) -> violations(name, scheme) }
+    fun themeMeetsTheContrastFloor() {
+        val failures = modes.flatMap { (name, dark) -> violations(name, homeColorScheme(dark)) }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
     @Test
     fun statusMarksStayVisibleOnTheirCanvas() {
         val failures =
-            ThemeRegistry.flatMap { def ->
-                listOf(true, false)
-                    .mapNotNull { dark ->
-                        val scheme = def.palette.schemeFor(dark) ?: return@mapNotNull null
-                        val status = def.palette.statusFor(dark) ?: return@mapNotNull null
-                        listOf(
-                            "success" to status.success,
-                            "warning" to status.warning,
-                            "error" to status.error,
-                            "info" to status.info,
-                        ).filter { ratio(it.second, scheme.surface) < 3f }
-                            .map { "${def.preset}/${if (dark) "dark" else "light"} ${it.first}" }
-                    }.flatten()
+            modes.flatMap { (name, dark) ->
+                val status = homeStatusColors(dark)
+                listOf(
+                    "success" to status.success,
+                    "warning" to status.warning,
+                    "error" to status.error,
+                    "info" to status.info,
+                ).filter { ratio(it.second, homeColorScheme(dark).surface) < 3f }
+                    .map { "$name ${it.first}" }
             }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
     @Test
-    fun botShellPaletteIsReadableInBothModes() {
-        val failures =
-            listOf(true, false).flatMap { dark ->
-                val base = ThemePreset.DEFAULT.palette().schemeFor(dark)!!
-                violations("homeBot/${if (dark) "dark" else "light"}", base.homeBot())
-            }
-        assertTrue(failures.joinToString("\n"), failures.isEmpty())
-    }
-
-    @Test
-    fun defaultPrimaryIsTheHomeBlueAndTealIsTertiary() {
-        val dark = ThemePreset.DEFAULT.palette().schemeFor(true)!!
-        val light = ThemePreset.DEFAULT.palette().schemeFor(false)!!
+    fun primaryIsTheHomeBlueAndTealIsTertiary() {
+        val dark = homeColorScheme(true)
+        val light = homeColorScheme(false)
         assertTrue(dark.primary == HomeAccent && light.primary == HomeLightAccent)
+        assertTrue(dark.background == HomeCanvas && light.background == HomeLightCanvas)
         assertTrue(dark.tertiary != dark.primary && light.tertiary != light.primary)
     }
 }

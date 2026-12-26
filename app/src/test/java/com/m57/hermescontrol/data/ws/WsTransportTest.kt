@@ -10,7 +10,7 @@ import com.m57.hermescontrol.data.remote.NetworkMonitor
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
 import com.m57.hermescontrol.data.ws.contract.SessionEventsSinceResult
-import com.m57.hermescontrol.profilelock.FakeSharedPreferences
+import com.m57.hermescontrol.testing.FakeSharedPreferences
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject

@@ -31,11 +31,6 @@ import com.m57.hermescontrol.data.ws.HostedTask
 import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.data.ws.WsMethods
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
-import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
-import com.m57.hermescontrol.data.ws.contract.PetGalleryParams
-import com.m57.hermescontrol.data.ws.contract.PetGalleryResult
-import com.m57.hermescontrol.data.ws.contract.PetThumbParams
-import com.m57.hermescontrol.data.ws.contract.PetThumbResult
 import com.m57.hermescontrol.data.ws.contract.ProfilesConfigureParams
 import com.m57.hermescontrol.data.ws.contract.ProfilesListParams
 import com.m57.hermescontrol.data.ws.contract.ProfilesSetAssetParams
@@ -116,7 +111,7 @@ class BotsViewModelTest {
     }
 
     @Test
-    fun pickingPetWritesDesktopAvatarShapeAndSyncsProfileAsset() =
+    fun pickedPhotoWritesDesktopAvatarShapeAndSyncsProfileAsset() =
         runTest(testDispatcher) {
             val dataUri =
                 "data:image/png;base64," +
@@ -124,7 +119,6 @@ class BotsViewModelTest {
             val rpc =
                 FakeRpcCaller { method, _ ->
                     when (method) {
-                        WsMethods.PET_THUMB -> PetThumbResult(ok = true, slug = "boba", dataUri = dataUri)
                         WsMethods.PROFILES_CONFIGURE -> buildJsonObject { put("ok", JsonPrimitive(true)) }
                         WsMethods.PROFILES_SET_ASSET -> buildJsonObject { put("ok", JsonPrimitive(true)) }
                         else -> error("unexpected method: $method")
@@ -132,18 +126,13 @@ class BotsViewModelTest {
                 }
             val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, rpcCaller = rpc)
 
-            var pickedUri: String? = null
-            vm.pickPetAvatar(slug = "boba", url = "https://cdn.example/boba.webp") { pickedUri = it }
-            advanceUntilIdle()
-            assertEquals(dataUri, pickedUri)
-
             var saved = false
             vm.updateBotMeta(
                 name = "scout",
                 title = "Scout",
                 description = "Helper",
                 color = "#4F46E5",
-                imageUrl = pickedUri,
+                imageUrl = dataUri,
             ) { saved = true }
             advanceUntilIdle()
 
@@ -168,7 +157,7 @@ class BotsViewModelTest {
         }
 
     @Test
-    fun clearingPetAvatarBackToShapeClearsServerAsset() =
+    fun clearingAvatarBackToShapeClearsServerAsset() =
         runTest(testDispatcher) {
             val existingBot =
                 ProfileInfo(
@@ -290,67 +279,6 @@ class BotsViewModelTest {
             // A shape stored by an older version is normalised on the next save.
             assertEquals("circle", hermesBots["avatar"]!!.jsonObject["shape"]!!.jsonPrimitive.content)
             assertEquals("#0D9488", hermesBots["avatar"]!!.jsonObject["color"]!!.jsonPrimitive.content)
-        }
-
-    @Test
-    fun petThumbFailureSurfacesErrorWithoutChangingAvatar() =
-        runTest(testDispatcher) {
-            val rpc =
-                FakeRpcCaller { method, _ ->
-                    when (method) {
-                        WsMethods.PET_THUMB -> throw RuntimeException("network timeout")
-                        else -> error("unexpected method: $method")
-                    }
-                }
-            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, rpcCaller = rpc)
-
-            var pickedCalled = false
-            vm.pickPetAvatar(slug = "boba", url = null) { pickedCalled = true }
-            advanceUntilIdle()
-
-            assertFalse(pickedCalled)
-            assertEquals(BotsViewModel.PET_LOAD_FAILED_MESSAGE, vm.petPickerState.value.error)
-            assertEquals(BotsViewModel.PET_LOAD_FAILED_MESSAGE, vm.uiState.value.toastMessage)
-            assertNull(vm.petPickerState.value.pickingSlug)
-            assertTrue(rpc.calls.none { it.first == WsMethods.PROFILES_CONFIGURE })
-        }
-
-    @Test
-    fun loadPetAvatarOptionsRanksInstalledThenCuratedAndFallsBackToLocalOnly() =
-        runTest(testDispatcher) {
-            val rpc =
-                FakeRpcCaller { method, params ->
-                    when (method) {
-                        WsMethods.PET_GALLERY -> {
-                            val p = params as PetGalleryParams
-                            if (!p.localOnly) throw RuntimeException("manifest offline")
-                            PetGalleryResult(
-                                enabled = true,
-                                active = "boba",
-                                pets =
-                                    listOf(
-                                        PetGalleryEntry(slug = "zebra", displayName = "Zebra"),
-                                        PetGalleryEntry(slug = "owl", displayName = "Owl", curated = true),
-                                        PetGalleryEntry(slug = "boba", displayName = "Boba", installed = true),
-                                    ),
-                            )
-                        }
-
-                        else -> {
-                            error("unexpected method: $method")
-                        }
-                    }
-                }
-            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, rpcCaller = rpc)
-            vm.loadPetAvatarOptions()
-            advanceUntilIdle()
-
-            assertEquals(
-                listOf("boba", "owl", "zebra"),
-                vm.petPickerState.value.pets
-                    .map { it.slug },
-            )
-            assertNull(vm.petPickerState.value.error)
         }
 
     private val owner = DataScope("local", "http://example.test", "default")

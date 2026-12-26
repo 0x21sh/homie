@@ -259,7 +259,7 @@ class CronInboxTest {
     }
 
     @Test
-    fun `enabling no_agent clears deliver=inbox and removes inbox from delivery options`() {
+    fun `new routine can choose inbox when supported`() {
         val source =
             object : CronInboxSource {
                 override suspend fun list(
@@ -278,14 +278,10 @@ class CronInboxTest {
         settle()
 
         vm.openNewJobDialog()
-        assertTrue("inbox" in vm.uiState.value.editorState.deliveryOptions)
-
-        vm.updateEditorField("deliver", "inbox")
+        val state = vm.uiState.value
+        assertTrue("inbox" in state.editorState.deliveryOptions(state.inboxSupported))
+        vm.updateDeliver("inbox")
         assertEquals("inbox", vm.uiState.value.editorState.deliver)
-
-        vm.toggleNoAgent()
-        assertEquals("local", vm.uiState.value.editorState.deliver)
-        assertFalse("inbox" in vm.uiState.value.editorState.deliveryOptions)
     }
 
     private fun CronJobsViewModel.pendingDeleteIds() = uiState.value.pendingInboxDeleteIds

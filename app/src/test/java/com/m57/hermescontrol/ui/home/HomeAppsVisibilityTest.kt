@@ -56,8 +56,14 @@ class HomeAppsVisibilityTest {
 
     @Test
     fun `a saved choice drops the retired group chats tile and never ends up empty`() {
-        HomeAppsVisibilityStore.attach(FakePersistence(setOf("group_list_title", "screen_logs")))
-        assertEquals(setOf("screen_logs"), HomeAppsVisibilityStore.visible.value)
+        HomeAppsVisibilityStore.attach(FakePersistence(setOf("group_list_title", "screen_kanban")))
+        assertEquals(setOf("screen_kanban"), HomeAppsVisibilityStore.visible.value)
+
+        // Only removed apps chosen: the sheet must not come up empty.
+        HomeAppsVisibilityStore.attach(
+            FakePersistence(setOf("screen_logs", "screen_keys", "screen_providers", "screen_capabilities")),
+        )
+        assertEquals(HOME_APPS_DEFAULT_VISIBLE.toSet(), HomeAppsVisibilityStore.visible.value)
 
         HomeAppsVisibilityStore.attach(FakePersistence(setOf("group_list_title")))
         assertEquals(HOME_APPS_DEFAULT_VISIBLE.toSet(), HomeAppsVisibilityStore.visible.value)

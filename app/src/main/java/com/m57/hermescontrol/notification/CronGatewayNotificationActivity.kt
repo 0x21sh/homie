@@ -5,15 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import androidx.navigation3.runtime.NavKey
-import com.m57.hermescontrol.ChatScreen
-import com.m57.hermescontrol.CronJobsScreen
 import com.m57.hermescontrol.MainActivity
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
-import com.m57.hermescontrol.profilelock.ProfileLock
 
 internal data class CronGatewayTarget(
     val profileId: String,
@@ -26,7 +22,7 @@ internal data class CronGatewayTarget(
     fun notificationIntent(context: Context): Intent = gateway().notificationIntent(context, "hermes-cron")
 
     suspend fun applySelection(): Boolean =
-        gateway().applySelection(CronJobsScreen) {
+        gateway().applySelection {
             AuthManager.isNotifyCronCompletions() &&
                 (AuthManager.isNotifyCronAcrossConnections() || AuthManager.getSelectedProfileId() == profileId)
         }
@@ -39,7 +35,7 @@ internal data class DetachedReplyTarget(
     fun notificationIntent(context: Context): Intent = gateway.notificationIntent(context, "hermes-reply", sessionId)
 
     suspend fun applySelection(): DataScope? =
-        if (gateway.applySelection(ChatScreen) { AuthManager.isNotifySessionCompletions() && !ProfileLock.isLocked }) {
+        if (gateway.applySelection { AuthManager.isNotifySessionCompletions() }) {
             AuthManager.currentDataScope()
         } else {
             null
@@ -72,33 +68,24 @@ internal data class NotificationGatewayTarget(
                     }.build()
         }
 
-    suspend fun applySelection(
-        destination: NavKey,
-        enabled: () -> Boolean,
-    ): Boolean {
-        if (!canOpen(destination, enabled)) return false
+    suspend fun applySelection(enabled: () -> Boolean): Boolean {
+        if (!canOpen(enabled)) return false
         if (AuthManager.getSelectedProfileId() != profileId) {
             ProfileSwitchCoordinator.switchConnectionProfile(profileId)
         }
-        if (!canOpen(destination, enabled) || !isSelected(AuthManager.currentDataScope())) return false
+        if (!canOpen(enabled) || !isSelected(AuthManager.currentDataScope())) return false
         if (AuthManager.destructiveProfileId() != activeProfileId) {
             ProfileSwitchCoordinator.switchProfile(activeProfileId)
         }
         val actual = AuthManager.currentDataScope()
-        return canOpen(destination, enabled) && isSelected(actual) && actual?.activeProfileId == activeProfileId
+        return canOpen(enabled) && isSelected(actual) && actual?.activeProfileId == activeProfileId
     }
 
     private fun isSelected(actual: DataScope?): Boolean =
         actual?.connectionProfileId == profileId && actual.baseUrl.trimEnd('/') == baseUrl.trimEnd('/')
 
-    private fun canOpen(
-        destination: NavKey,
-        enabled: () -> Boolean,
-    ): Boolean =
-        ProfileLock.allows(destination) &&
-            ProfileLock.allowsConnection(profileId) &&
-            ProfileLock.allowsActiveProfile(activeProfileId) &&
-            enabled() &&
+    private fun canOpen(enabled: () -> Boolean): Boolean =
+        enabled() &&
             (
                 enrollment == null ||
                     AuthManager.notificationEnrollment(DataScope(profileId, baseUrl, activeProfileId)) == enrollment

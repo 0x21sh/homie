@@ -18,6 +18,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Removed
+
+- One view only: the simple/advanced switch is gone; connection and certificates sit in an “Advanced” settings group. Memory, projects, model and usage pages are reduced to the essentials and reached from the bot settings; the old inbox & agents page is removed.
+- Connections: the built-in SSH tunnel. A saved connection that used it stays in the list but no longer connects
+  until you enter a direct address. Stored SSH passwords, keys and host keys are deleted on the first start.
+
 ### Added
 
 - Approvals: scheduled jobs that a bot wants to create or change get their own approval card (Hermes server 1.1.0). A card
@@ -41,7 +47,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - Bots: the accent colour of a new bot is now `#263B50` unless another one is picked; bots without a stored colour use
   it too. The new-bot sheet also offers the free colour choice with hex code.
-- Inbox & agents (app drawer): new Material 3 look with bot pills that show unread counts and the profile lock, tabs
+- Inbox & agents (app drawer): new Material 3 look with bot pills that show unread counts, tabs
   with counters, filter chips with counts, and status pills with icon and text. Without a connection the page says so
   and offers a retry.
 - Kanban board rebuilt for phones: one full-width column at a time, switched by swiping or with the status chips.
@@ -122,6 +128,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Removed
 
+- **Color themes. Homie has one theme with System, Light and Dark.** The presets (Monochrome, Gruvbox, Catppuccin,
+  AMOLED, Nord, Garnet, Custom), the own app accent and background and the wallpaper colors ("Dynamic colors") are
+  gone. After the update the app shows the Homie theme; Light/Dark, font, text size, bubble style, app icon and the
+  color of each bot stay as they were.
+- The pet companion: the pet in the chat, its settings, the gallery and creating new pets. `/pet` and `/hatch` now
+  answer that they are not supported on mobile. Bots that use a pet as their picture keep it; new pictures come from a
+  photo or an icon. Saved pet settings and cached pet images are deleted on the first start.
+- The home-screen widgets (new chat, session activity, token usage, daily activity, system stats). Widgets that are
+  already placed stop working with the update. App shortcuts, launcher icons and the quick settings tile stay.
+- **The profile lock. If a phone was locked to one profile, all profiles are open again after the update, without a PIN,
+  and they send notifications again.** The saved PIN is deleted. To protect Homie itself, turn on the app lock under
+  Settings → Security & privacy; it is unchanged.
 - The 2026 year in review, with its settings row and share card.
 - The "Support Homie" row in the settings. The project link stays in the update and "What's new" dialogs.
 - Unreachable code: the old navigation drawer, the former bots, connect and language pages, and the free-tier notices.

@@ -70,7 +70,7 @@ internal enum class ConnectorPushOutcome {
  *    authenticated REST when reachable so WebSocket and Push share one ledger identity
  *    ([replyMessageRowSourceKey]) and never double-alert.
  * 6. Routes the alert through [NotificationDeliveryCoordinator] with a tap intent that
- *    validates gateway, profile, enrollment, and [com.m57.hermescontrol.profilelock.ProfileLock].
+ *    validates gateway, profile, and enrollment.
  */
 internal class ConnectorPushDeliveryHandler(
     private val storeProvider: (Context) -> ConnectorPushStore? = ConnectorPushStore::getInstance,

@@ -86,10 +86,8 @@ import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.ExternalActivityLifecycleGuard
 import com.m57.hermescontrol.HistoryScreen
-import com.m57.hermescontrol.LogsScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.PendingChatNavigation
-import com.m57.hermescontrol.PetScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsConnection
 import com.m57.hermescontrol.applock.AlertDialog
@@ -108,10 +106,8 @@ import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.launchExternalActivityWithLease
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
-import com.m57.hermescontrol.theme.HomeBotTheme
-import com.m57.hermescontrol.theme.HomeChatCanvas
+import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatFontScale
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.chatFontScaleForIndex
@@ -138,7 +134,6 @@ import com.m57.hermescontrol.ui.chat.components.ConnectionSetupSheet
 import com.m57.hermescontrol.ui.chat.components.ContextDetailSheet
 import com.m57.hermescontrol.ui.chat.components.ContextUsageChip
 import com.m57.hermescontrol.ui.chat.components.LocalMessageMenuActions
-import com.m57.hermescontrol.ui.chat.components.McpQuickToggleSheet
 import com.m57.hermescontrol.ui.chat.components.MediaViewerDialog
 import com.m57.hermescontrol.ui.chat.components.MessageMenuActions
 import com.m57.hermescontrol.ui.chat.components.PendingSendRecovery
@@ -193,9 +188,6 @@ import com.m57.hermescontrol.ui.common.ReadableContentMaxWidth
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
-import com.m57.hermescontrol.ui.pet.ChatPetCompanion
-import com.m57.hermescontrol.ui.pet.PetBubble
-import com.m57.hermescontrol.ui.pet.PetViewModel
 import com.m57.hermescontrol.ui.settings.SettingsViewModel
 import com.m57.hermescontrol.util.ConnectorUrlValidator
 import kotlinx.coroutines.delay
@@ -235,14 +227,8 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     sessionId: String? = null,
     viewModel: ChatViewModel = viewModel(),
-    onOpenPetSettings: (() -> Unit)? = null,
-    onOpenPetCreate: ((initialPrompt: String) -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val profileLocked =
-        ProfileLock.state
-            .collectAsStateWithLifecycle()
-            .value.locked
     val streamingState by viewModel.streamingState.collectAsStateWithLifecycle()
     val timelineState by viewModel.timelineState.collectAsStateWithLifecycle()
     val transcriptState by viewModel.transcriptState.collectAsStateWithLifecycle()
@@ -335,44 +321,6 @@ fun ChatScreen(
     val speakingMessageId by speechController.speakingId.collectAsStateWithLifecycle()
     val preparingSpeechId by speechController.preparingId.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-    val mcpState by viewModel.mcpState.collectAsStateWithLifecycle()
-    val petViewModel: PetViewModel = viewModel(factory = remember(context) { PetViewModel.factory(context) })
-    val petInfo by petViewModel.petInfo.collectAsStateWithLifecycle()
-    val petPendingScale by petViewModel.pendingScale.collectAsStateWithLifecycle()
-    val petShowOnDevice by petViewModel.showOnDevice.collectAsStateWithLifecycle()
-    val petShowBubble by petViewModel.showBubble.collectAsStateWithLifecycle()
-    val petRoamEnabled by petViewModel.roamEnabled.collectAsStateWithLifecycle()
-    val petState by viewModel.petState.collectAsStateWithLifecycle()
-    val petUnread by viewModel.petUnread.collectAsStateWithLifecycle()
-
-    LaunchedEffect(dataScope) {
-        petViewModel.onScopeChanged(dataScope)
-    }
-
-    DisposableEffect(lifecycleOwner, petViewModel, viewModel) {
-        val petLifecycleObserver =
-            LifecycleEventObserver { _, event ->
-                when (event) {
-                    Lifecycle.Event.ON_RESUME -> {
-                        petViewModel.setChatVisible(true)
-                        viewModel.setPetChatVisible(true)
-                    }
-
-                    Lifecycle.Event.ON_PAUSE -> {
-                        petViewModel.setChatVisible(false)
-                        viewModel.setPetChatVisible(false)
-                    }
-
-                    else -> {}
-                }
-            }
-        lifecycleOwner.lifecycle.addObserver(petLifecycleObserver)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(petLifecycleObserver)
-            petViewModel.setChatVisible(false)
-            viewModel.setPetChatVisible(false)
-        }
-    }
     val activeSessionId by ActiveSessionHolder.activeSessionId.collectAsStateWithLifecycle()
     val listState = rememberChatTimelineListState()
     val scrollScope = rememberCoroutineScope()
@@ -427,31 +375,6 @@ fun ChatScreen(
         if (state.openHistoryRequested) {
             NavigationController.navigateTo(HistoryScreen)
             viewModel.consumeOpenHistoryRequest()
-        }
-    }
-
-    // /pet (issue #2005): open Pet settings.
-    LaunchedEffect(state.openPetSettingsRequested) {
-        if (state.openPetSettingsRequested) {
-            if (onOpenPetSettings != null) {
-                onOpenPetSettings()
-            } else {
-                NavigationController.navigateTo(PetScreen)
-            }
-            viewModel.consumeOpenPetSettingsRequest()
-        }
-    }
-
-    // /hatch [prompt] (issue #2005): open Pet creation screen with prefilled prompt.
-    LaunchedEffect(state.openPetCreatePrompt) {
-        val prompt = state.openPetCreatePrompt
-        if (prompt != null) {
-            if (onOpenPetCreate != null) {
-                onOpenPetCreate(prompt)
-            } else {
-                NavigationController.navigateToPetCreate(prompt)
-            }
-            viewModel.consumeOpenPetCreateRequest()
         }
     }
 
@@ -548,8 +471,6 @@ fun ChatScreen(
             !chatNavigationPending &&
             shareDestination == state.composerScope &&
             shareDestination == AuthManager.currentDataScope() &&
-            ProfileLock.allowsConnection(shareDestination.connectionProfileId) &&
-            ProfileLock.allowsActiveProfile(shareDestination.activeProfileId) &&
             shareTargetReady &&
             state.connectionStatus == ConnectionStatus.CONNECTED
         ) {
@@ -575,7 +496,6 @@ fun ChatScreen(
     var showSubagentInspectionSheet by rememberSaveable { mutableStateOf(false) }
     var showSessionControlSheet by rememberSaveable { mutableStateOf(false) }
     var showConnectionSwitcher by rememberSaveable { mutableStateOf(false) }
-    var showMcpToggle by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(showSubagentInspectionSheet) {
         if (showSubagentInspectionSheet) {
             viewModel.hydrateSubagents()
@@ -584,11 +504,6 @@ fun ChatScreen(
     LaunchedEffect(showSessionControlSheet) {
         if (showSessionControlSheet) {
             viewModel.hydrateSessionControl(background = false)
-        }
-    }
-    LaunchedEffect(showMcpToggle) {
-        if (showMcpToggle) {
-            viewModel.openMcpToggle()
         }
     }
     // Issue #1503: the gateway has no push event for background process start/exit,
@@ -785,7 +700,6 @@ fun ChatScreen(
             !showSubagentInspectionSheet &&
             !showSessionControlSheet &&
             !showConnectionSwitcher &&
-            !showMcpToggle &&
             state.btwState == null &&
             viewingImage == null &&
             !connectorsState.isVisible &&
@@ -883,7 +797,7 @@ fun ChatScreen(
     val haptic = rememberHapticClick()
     // Shared by the bot name in the header and the overflow menu, so both open the same Bot Settings.
     val openBotSettings: (() -> Unit)? =
-        dataScope?.takeUnless { profileLocked }?.let { scope ->
+        dataScope?.let { scope ->
             {
                 if (AuthManager.currentDataScope() == scope) {
                     NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey()))
@@ -934,9 +848,8 @@ fun ChatScreen(
                 }
             }
         }
-    HomeBotTheme(
-        canvas = HomeChatCanvas,
-        userBubbleColor = headerBot?.let { botAccentColor(it.displayAvatarMeta?.color) },
+    CompositionLocalProvider(
+        LocalBotBubbleColor provides headerBot?.let { botAccentColor(it.displayAvatarMeta?.color) },
     ) {
         HermesScaffold(
             showConnectionBanner = false,
@@ -1180,10 +1093,6 @@ fun ChatScreen(
                     credentialWarning?.let { warning ->
                         CredentialWarningBanner(
                             warning = warning,
-                            onFix =
-                                {
-                                    NavigationController.navigateTo(com.m57.hermescontrol.ProvidersScreen)
-                                }.takeUnless { profileLocked },
                             onDismiss = { HermesWsClient.clearCredentialWarning() },
                         )
                     }
@@ -1402,12 +1311,6 @@ fun ChatScreen(
                                         ReplyErrorCard(
                                             failure = failure,
                                             onDismiss = { viewModel.dismissReplyFailure(failure.id) },
-                                            onOpenLogs =
-                                                {
-                                                    NavigationController.navigateTo(
-                                                        LogsScreen,
-                                                    )
-                                                }.takeUnless { profileLocked },
                                             onCopy = { details ->
                                                 clipboard.setText(AnnotatedString(details))
                                                 scrollScope.launch { snackbarHostState.showSnackbar(copiedMessage) }
@@ -1470,46 +1373,6 @@ fun ChatScreen(
                             )
                         }
                     }
-
-                    // In-chat Petdex companion (issue #2005).
-                    val petOverlayVisible =
-                        petShowOnDevice &&
-                            !timelineState.isHistorical &&
-                            !searchState.isActive &&
-                            viewingImage == null &&
-                            viewingArtifact == null &&
-                            !state.showSessionPicker &&
-                            !state.showModelPicker
-                    ChatPetCompanion(
-                        info = if (petPendingScale != null) petInfo.copy(scale = petPendingScale!!) else petInfo,
-                        state = petState,
-                        preferences = petViewModel.preferences,
-                        unread = petUnread,
-                        visible = petOverlayVisible,
-                        roamEnabled = petRoamEnabled,
-                        onTap = {
-                            if (petUnread) {
-                                viewModel.clearPetUnread()
-                                scrollController.resumeFollowing()
-                            } else {
-                                petViewModel.toggleBubble()
-                            }
-                        },
-                        onLongPress = {
-                            if (onOpenPetSettings != null) {
-                                onOpenPetSettings()
-                            } else {
-                                NavigationController.navigateTo(PetScreen)
-                            }
-                        },
-                        onScaleCommit = petViewModel::onScalePreviewChanged,
-                        bubbleContent =
-                            if (petShowBubble) {
-                                { PetBubble(state = petState) }
-                            } else {
-                                null
-                            },
-                    )
 
                     Column(
                         modifier =
@@ -1857,7 +1720,6 @@ fun ChatScreen(
                         }
                     },
                     onDismiss = viewModel::continueConnectionOperation,
-                    locked = profileLocked,
                 )
             }
 
@@ -1870,7 +1732,7 @@ fun ChatScreen(
                 onClearError = connectorsViewModel::clearError,
             )
 
-            if (showConnectionSwitcher && !profileLocked) {
+            if (showConnectionSwitcher) {
                 ConnectionQuickSwitcherSheet(
                     profiles = settingsState.profiles,
                     selectedProfileId = settingsState.selectedProfileId,
@@ -1888,20 +1750,6 @@ fun ChatScreen(
                     onDismiss = { showConnectionSwitcher = false },
                 )
             }
-        }
-
-        if (showMcpToggle && !profileLocked) {
-            McpQuickToggleSheet(
-                toolsets = mcpState.toolsets,
-                mcpServers = mcpState.mcpServers,
-                isLoading = mcpState.isLoading,
-                errorMessage = mcpState.errorMessage,
-                onToggleToolset = viewModel::toggleMcpToolset,
-                onToggleMcpServer = viewModel::toggleMcpServer,
-                onDismiss = {
-                    showMcpToggle = false
-                },
-            )
         }
 
         if (voiceLiveState.isActive && voiceLiveState.isExpanded) {

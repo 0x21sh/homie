@@ -46,8 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.test.filters.MediumTest
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
-import com.m57.hermescontrol.theme.ThemeRegistry
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -57,7 +55,6 @@ import org.junit.runners.Parameterized
 @RunWith(Parameterized::class)
 @MediumTest
 class ThemeComponentGalleryTest(
-    private val preset: ThemePreset,
     private val dark: Boolean,
 ) {
     @get:Rule
@@ -69,7 +66,6 @@ class ThemeComponentGalleryTest(
     fun enabledControlsRenderTheirAccessibleDefaultStateColors() {
         composeTestRule.setContent {
             HermesControlTheme(
-                themePreset = preset,
                 themePreference = if (dark) ThemePreference.DARK else ThemePreference.LIGHT,
             ) {
                 Gallery()
@@ -82,7 +78,7 @@ class ThemeComponentGalleryTest(
             val a = sample.foreground.luminance()
             val b = sample.background.luminance()
             val ratio = (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
-            assertTrue("$preset dark=$dark ${sample.tag}: $ratio < ${sample.minimum}", ratio >= sample.minimum)
+            assertTrue("dark=$dark ${sample.tag}: $ratio < ${sample.minimum}", ratio >= sample.minimum)
         }
         // Pixel evidence catches defaults that differ from the actual rendered state (including focus).
         samples.groupBy { it.tag }.forEach { (tag, contracts) ->
@@ -101,12 +97,12 @@ class ThemeComponentGalleryTest(
             contracts.forEach { sample ->
                 if (sample.exactPixels) {
                     assertTrue(
-                        "$preset dark=$dark $tag must render its foreground",
+                        "dark=$dark $tag must render its foreground",
                         sample.foreground.toArgb() in rendered,
                     )
                 }
                 if (sample.checkBackground) {
-                    assertTrue("$preset dark=$dark $tag must render its fill", sample.background.toArgb() in rendered)
+                    assertTrue("dark=$dark $tag must render its fill", sample.background.toArgb() in rendered)
                 }
             }
         }
@@ -180,7 +176,7 @@ class ThemeComponentGalleryTest(
         }
         Surface(color = c.surface, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {
-                Text("$preset ${if (dark) "dark" else "light"}")
+                Text(if (dark) "dark" else "light")
                 Row {
                     ExpressiveSwitch(true, {}, Modifier.testTag("switch_on"))
                     ExpressiveSwitch(false, {}, Modifier.testTag("switch_off"))
@@ -256,8 +252,7 @@ class ThemeComponentGalleryTest(
 
     companion object {
         @JvmStatic
-        @Parameterized.Parameters(name = "{0} dark={1}")
-        fun presets(): List<Array<Any>> =
-            ThemeRegistry.flatMap { (preset, _) -> listOf(true, false).map { arrayOf<Any>(preset, it) } }
+        @Parameterized.Parameters(name = "dark={0}")
+        fun modes(): List<Array<Any>> = listOf(true, false).map { arrayOf<Any>(it) }
     }
 }

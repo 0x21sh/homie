@@ -36,16 +36,12 @@ import com.m57.hermescontrol.data.ws.HostedRoomsSource
 import com.m57.hermescontrol.data.ws.ProfileAvatarAssets
 import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.data.ws.contract.HermesRpcCaller
-import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
-import com.m57.hermescontrol.data.ws.contract.PetGalleryParams
-import com.m57.hermescontrol.data.ws.contract.PetThumbParams
 import com.m57.hermescontrol.data.ws.contract.ProfilesConfigureParams
 import com.m57.hermescontrol.data.ws.contract.ProfilesGetAssetParams
 import com.m57.hermescontrol.data.ws.contract.ProfilesSetAssetParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.TypedRpcCaller
 import com.m57.hermescontrol.data.ws.toJsonElement
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.bots.group.canonicalLocalHostedMember
 import com.m57.hermescontrol.ui.common.ToastHost
 import kotlinx.coroutines.CancellationException
@@ -79,14 +75,6 @@ data class GroupInfo(
     val members: List<ProfileInfo>,
     val lastActivity: Long = 0L,
     val log: List<GroupChatSyncLogEntry> = emptyList(),
-)
-
-data class PetAvatarPickerState(
-    val isLoading: Boolean = false,
-    val pets: List<PetGalleryEntry> = emptyList(),
-    val thumbs: Map<String, String> = emptyMap(),
-    val pickingSlug: String? = null,
-    val error: String? = null,
 )
 
 /** Marker returned by a photo lookup that failed (as opposed to "this bot has no photo"); compared by identity. */
@@ -436,10 +424,6 @@ class BotsViewModel(
     private val _uiState = MutableStateFlow(BotsUiState())
     val uiState: StateFlow<BotsUiState> = _uiState.asStateFlow()
 
-    private val _petPickerState = MutableStateFlow(PetAvatarPickerState())
-    val petPickerState: StateFlow<PetAvatarPickerState> = _petPickerState.asStateFlow()
-
-    private val inflightThumbs = mutableSetOf<String>()
     private var loadJob: Job? = null
     private var saveMetaJob: Job? = null
 
@@ -784,7 +768,7 @@ class BotsViewModel(
 
     suspend fun selectBot(bot: ProfileInfo): DataScope? {
         val owner = _uiState.value.connectionOwner ?: return null
-        if (AuthManager.currentDataScope()?.connectionOwner() != owner || !ProfileLock.allowsActiveProfile(bot.name)) {
+        if (AuthManager.currentDataScope()?.connectionOwner() != owner) {
             return null
         }
         val result = ProfileSwitchCoordinator.switchProfile(bot.name, expectedConnection = owner)
@@ -799,110 +783,6 @@ class BotsViewModel(
 
     override fun clearToast() {
         _uiState.update { it.copy(toastMessage = null) }
-    }
-
-    fun loadPetAvatarOptions() {
-        if (_petPickerState.value.isLoading) return
-        _petPickerState.update { it.copy(isLoading = true, error = null) }
-        viewModelScope.launch(ioDispatcher) {
-            try {
-                val res =
-                    try {
-                        rpcCaller.call(RpcMethods.PET_GALLERY, PetGalleryParams(localOnly = false))
-                    } catch (_: Exception) {
-                        rpcCaller.call(RpcMethods.PET_GALLERY, PetGalleryParams(localOnly = true))
-                    }
-                val ranked =
-                    res.pets.sortedWith(
-                        compareBy<PetGalleryEntry> {
-                            when {
-                                it.installed -> 0
-                                it.curated == true -> 1
-                                else -> 2
-                            }
-                        }.thenBy { it.displayName.lowercase() },
-                    )
-                _petPickerState.update { it.copy(isLoading = false, pets = ranked, error = null) }
-            } catch (e: Exception) {
-                _petPickerState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message?.takeIf { msg -> msg.isNotBlank() } ?: PET_LOAD_FAILED_MESSAGE,
-                    )
-                }
-            }
-        }
-    }
-
-    fun loadPetAvatarThumb(
-        slug: String,
-        url: String?,
-    ) {
-        if (slug.isBlank()) return
-        if (_petPickerState.value.thumbs.containsKey(slug)) return
-        synchronized(inflightThumbs) {
-            if (!inflightThumbs.add(slug)) return
-        }
-        viewModelScope.launch(ioDispatcher) {
-            try {
-                val res =
-                    rpcCaller.call(
-                        RpcMethods.PET_THUMB,
-                        PetThumbParams(slug = slug, url = url?.takeIf { it.isNotBlank() }),
-                    )
-                val uri = res.dataUri?.takeIf { res.ok && it.isNotBlank() }
-                if (uri != null) {
-                    _petPickerState.update { state ->
-                        state.copy(thumbs = state.thumbs + (slug to uri))
-                    }
-                }
-            } catch (_: Exception) {
-                // Never cache a failure so scrolling back or tapping retries.
-            } finally {
-                synchronized(inflightThumbs) {
-                    inflightThumbs.remove(slug)
-                }
-            }
-        }
-    }
-
-    fun pickPetAvatar(
-        slug: String,
-        url: String?,
-        onPicked: (String) -> Unit,
-    ) {
-        val cached = _petPickerState.value.thumbs[slug]
-        if (!cached.isNullOrBlank()) {
-            onPicked(cached)
-            return
-        }
-        _petPickerState.update { it.copy(pickingSlug = slug, error = null) }
-        viewModelScope.launch(ioDispatcher) {
-            try {
-                val res =
-                    rpcCaller.call(
-                        RpcMethods.PET_THUMB,
-                        PetThumbParams(slug = slug, url = url?.takeIf { it.isNotBlank() }),
-                    )
-                val uri = res.dataUri?.takeIf { res.ok && it.isNotBlank() }
-                if (uri != null) {
-                    _petPickerState.update { state ->
-                        state.copy(
-                            pickingSlug = null,
-                            thumbs = state.thumbs + (slug to uri),
-                            error = null,
-                        )
-                    }
-                    onPicked(uri)
-                } else {
-                    _petPickerState.update { it.copy(pickingSlug = null, error = PET_LOAD_FAILED_MESSAGE) }
-                    _uiState.update { it.copy(toastMessage = PET_LOAD_FAILED_MESSAGE) }
-                }
-            } catch (_: Exception) {
-                _petPickerState.update { it.copy(pickingSlug = null, error = PET_LOAD_FAILED_MESSAGE) }
-                _uiState.update { it.copy(toastMessage = PET_LOAD_FAILED_MESSAGE) }
-            }
-        }
     }
 
     fun dismissCreateBot() {
@@ -920,10 +800,6 @@ class BotsViewModel(
         onSuccess: () -> Unit,
     ) {
         if (_uiState.value.creatingBot) return
-        if (ProfileLock.isLocked) {
-            failCreateIcon(R.string.profile_lock_card_body)
-            return
-        }
         val owner = AuthManager.currentDataScope()
         val initialState = _uiState.value
         val expectedInstall = initialState.iconInstallId
@@ -1119,7 +995,7 @@ class BotsViewModel(
         removeAvatar: Boolean = false,
         onSuccess: () -> Unit,
     ) {
-        if (saveMetaJob?.isActive == true || ProfileLock.isLocked) return
+        if (saveMetaJob?.isActive == true) return
         val owner = AuthManager.currentDataScope()
         if (owner == null && rpcCaller === HermesRpcCaller) return
         val gateway = owner?.let(::BotIconGateway)
@@ -1171,7 +1047,7 @@ class BotsViewModel(
                 } catch (e: Exception) {
                     // Previously swallowed outright: onSuccess() ran unconditionally below, closing
                     // the sheet and refreshing from the server as if the save had worked even though
-                    // nothing was persisted (visible as an avatar upload/pet-pick that "does nothing").
+                    // nothing was persisted (visible as an avatar upload that "does nothing").
                     _uiState.update {
                         it.copy(toastMessage = "Failed to update bot: ${e.message ?: e.javaClass.simpleName}")
                     }
@@ -1609,8 +1485,4 @@ class BotsViewModel(
     }
 
     private fun Map<String, Any?>.toJsonObject(): JsonObject = toJsonElement() as JsonObject
-
-    companion object {
-        const val PET_LOAD_FAILED_MESSAGE = "Could not load pet"
-    }
 }

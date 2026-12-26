@@ -73,7 +73,7 @@ fun ChatLifecycleEffects(
     val pendingNewChatNavigation = NavigationController.pendingNewChatNavigation
 
     fun canStart(request: PendingNewChatNavigation): Boolean =
-        (request.scope == null || request.scope == AuthManager.currentDataScope()) && request.canStart()
+        request.scope == null || request.scope == AuthManager.currentDataScope()
 
     val tileNavigationAllowed =
         TileNavigationGuard(

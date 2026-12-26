@@ -97,15 +97,14 @@ class DetachedReplyAdmissionsTest {
                 selectedProfileId = "b",
                 notifySessionCompletions = true,
             )
-        assertEquals(pending, detachedReplyCandidates(settings, false, 42, pending))
-        assertTrue(detachedReplyCandidates(settings.copy(selectedProfileId = "a"), false, 42, pending).isEmpty())
+        assertEquals(pending, detachedReplyCandidates(settings, 42, pending))
+        assertTrue(detachedReplyCandidates(settings.copy(selectedProfileId = "a"), 42, pending).isEmpty())
         assertTrue(
-            detachedReplyCandidates(settings.copy(notifySessionCompletions = false), false, 42, pending).isEmpty(),
+            detachedReplyCandidates(settings.copy(notifySessionCompletions = false), 42, pending).isEmpty(),
         )
         assertTrue(
-            detachedReplyCandidates(settings.copy(connectionProfiles = emptyList()), false, 42, pending).isEmpty(),
+            detachedReplyCandidates(settings.copy(connectionProfiles = emptyList()), 42, pending).isEmpty(),
         )
-        assertTrue(detachedReplyCandidates(settings, true, 42, pending).isEmpty())
-        assertTrue(detachedReplyCandidates(settings, false, 43, pending).isEmpty())
+        assertTrue(detachedReplyCandidates(settings, 43, pending).isEmpty())
     }
 }

@@ -26,6 +26,7 @@ import com.m57.hermescontrol.data.session.fetchActiveProfile
 import com.m57.hermescontrol.ui.common.ToastHost
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -362,8 +363,10 @@ class ProfilesViewModel(
     fun renameProfile(
         oldName: String,
         newName: String,
+        onProfileSwitched: (DataScope, DataScope) -> Unit = { _, _ -> },
     ) {
         if (oldName == newName) return
+        val origin = AuthManager.currentDataScope()
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             val result =
@@ -377,7 +380,8 @@ class ProfilesViewModel(
                 }
             when (result) {
                 is NetworkResult.Success -> {
-                    AgentDisplayName.rename(AuthManager.dataScopeFlow.value?.connectionProfileId, oldName, newName)
+                    AgentDisplayName.rename(origin?.connectionProfileId, oldName, newName)
+                    followProfileMutation(origin, oldName, newName, onProfileSwitched)
                     _uiState.update {
                         it.copy(
                             toastMessage = "Profile '$oldName' renamed to '$newName'",
@@ -398,16 +402,21 @@ class ProfilesViewModel(
         }
     }
 
-    fun deleteProfile(name: String) {
+    fun deleteProfile(
+        name: String,
+        onProfileSwitched: (DataScope, DataScope) -> Unit = { _, _ -> },
+    ) {
+        val origin = AuthManager.currentDataScope()
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             val result =
                 withContext(ioDispatcher) {
-                    safeApiCall { ApiClient.hermesApi.deleteProfile(name) }
+                    safeApiCall { ApiClient.hermesApi.deleteProfile(name, origin) }
                 }
             when (result) {
                 is NetworkResult.Success -> {
-                    AgentDisplayName.set(AuthManager.dataScopeFlow.value?.connectionProfileId, name, null)
+                    AgentDisplayName.set(origin?.connectionProfileId, name, null)
+                    followProfileMutation(origin, name, AuthManager.DEFAULT_PROFILE_ID, onProfileSwitched)
                     _uiState.update {
                         it.copy(
                             toastMessage = "Profile '$name' deleted",
@@ -424,6 +433,21 @@ class ProfilesViewModel(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private suspend fun followProfileMutation(
+        origin: DataScope?,
+        previousName: String,
+        targetName: String,
+        onProfileSwitched: (DataScope, DataScope) -> Unit,
+    ) {
+        if (origin == null || origin.activeProfileId != previousName || AuthManager.currentDataScope() != origin) return
+        withContext(NonCancellable) {
+            val connection = origin.copy(activeProfileId = AuthManager.DEFAULT_PROFILE_ID)
+            if (ProfileSwitchCoordinator.switchProfile(targetName, connection) is NetworkResult.Success) {
+                onProfileSwitched(origin, origin.copy(activeProfileId = targetName))
             }
         }
     }

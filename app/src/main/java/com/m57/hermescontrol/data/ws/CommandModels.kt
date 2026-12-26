@@ -65,7 +65,9 @@ object CommandBlocklist {
             "/tools",
             "/toolsets",
             "/skills",
-            // "/pet" and "/hatch" are NOT blocked — handled client-side (#2005).
+            // The fork has no pet companion; the server refuses both outside a terminal.
+            "/pet",
+            "/hatch",
             "/cron",
             "/reload",
             "/browser",

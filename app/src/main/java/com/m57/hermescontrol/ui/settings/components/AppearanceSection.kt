@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.settings.components
 
-import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,11 +41,9 @@ import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.theme.AppFont
-import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
-import com.m57.hermescontrol.theme.ThemeRegistry
 import com.m57.hermescontrol.ui.chat.label
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
 import com.m57.hermescontrol.ui.common.rememberControlledSliderState
@@ -61,16 +58,11 @@ import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 internal fun AppearanceSection(
     themePreference: ThemePreference,
     onThemeChange: (ThemePreference) -> Unit,
-    useDynamicColors: Boolean,
-    onUseDynamicColorsChange: (Boolean) -> Unit,
-    themePreset: ThemePreset,
-    onThemePresetChange: (ThemePreset) -> Unit,
-    customTheme: CustomThemeOptions = CustomThemeOptions(),
-    onCustomThemeChange: (CustomThemeOptions) -> Unit = {},
+    bubbleStyle: ChatBubbleStyle = ChatBubbleStyle.SOLID,
+    onBubbleStyleChange: (ChatBubbleStyle) -> Unit = {},
     fontFamily: AppFont = AppFont.DEFAULT,
     onFontFamilyChange: (AppFont) -> Unit = {},
 ) {
-    val dynamicAvailable = useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -78,7 +70,7 @@ internal fun AppearanceSection(
         Column(modifier = Modifier.fillMaxWidth()) {
             SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_theme))
             SettingsTonalBlock {
-                SettingsSegmentedCard(index = 0, count = 2) {
+                SettingsSegmentedCard(index = 0, count = 1) {
                     Text(
                         text = stringResource(R.string.settings_item_theme),
                         style = MaterialTheme.typography.bodyLarge,
@@ -96,66 +88,6 @@ internal fun AppearanceSection(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                SettingsSegmentedSwitchItem(
-                    title = stringResource(R.string.settings_item_use_dynamic_colors),
-                    subtitle = stringResource(R.string.settings_desc_use_dynamic_colors),
-                    checked = useDynamicColors,
-                    onCheckedChange = onUseDynamicColorsChange,
-                    index = 1,
-                    count = 2,
-                )
-            }
-        }
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_preset))
-            SettingsSegmentedCard(index = 0, count = 1) {
-                Text(
-                    text = stringResource(R.string.settings_item_theme_preset),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                if (dynamicAvailable) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.settings_desc_theme_preset_dynamic),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                var presetsExpanded by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = { presetsExpanded = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(themePreset.label())
-                    }
-                    DropdownMenu(
-                        expanded = presetsExpanded,
-                        onDismissRequest = { presetsExpanded = false },
-                        modifier = Modifier.fillMaxWidth(0.85f),
-                    ) {
-                        ThemeRegistry.forEach { (preset, _) ->
-                            DropdownMenuItem(
-                                text = { Text(preset.label()) },
-                                onClick = {
-                                    onThemePresetChange(preset)
-                                    presetsExpanded = false
-                                },
-                            )
-                        }
-                    }
-                }
-                AnimatedVisibility(visible = themePreset == ThemePreset.CUSTOM && !dynamicAvailable) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                        CustomThemeInlineEditor(
-                            preset = themePreset,
-                            saved = customTheme,
-                            onThemeChange = onCustomThemeChange,
-                        )
-                    }
-                }
             }
         }
 
@@ -171,8 +103,8 @@ internal fun AppearanceSection(
 
         SettingsSegmentedCard(index = 0, count = 1) {
             BubbleStylePicker(
-                selected = customTheme.bubbleStyle,
-                onSelect = { onCustomThemeChange(customTheme.copy(bubbleStyle = it)) },
+                selected = bubbleStyle,
+                onSelect = onBubbleStyleChange,
             )
         }
 
@@ -184,21 +116,6 @@ internal fun AppearanceSection(
         }
     }
 }
-
-@Composable
-internal fun ThemePreset.label(): String =
-    stringResource(
-        when (this) {
-            ThemePreset.DEFAULT -> R.string.theme_preset_default
-            ThemePreset.MONOCHROME -> R.string.theme_preset_monochrome
-            ThemePreset.GRUVBOX -> R.string.theme_preset_gruvbox
-            ThemePreset.CATPPUCCIN -> R.string.theme_preset_catppuccin
-            ThemePreset.AMOLED -> R.string.theme_preset_amoled
-            ThemePreset.NORD -> R.string.theme_preset_nord
-            ThemePreset.GARNET -> R.string.theme_preset_garnet
-            ThemePreset.CUSTOM -> R.string.theme_preset_custom
-        },
-    )
 
 // Keep 0.85×…1.50×, but offer the half-step (0.05×) between the former 0.10× stops.
 private val chatFontSliderScales = (85..150 step 5).map { it / 100f }
@@ -633,92 +550,87 @@ internal fun ChatSection(
             }
         }
 
-        // 3. Message Details & Tools — Fork (homie): folded away in the simple view.
-        com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-            title = stringResource(R.string.view_mode_chat_details),
-            testTag = "settings_chat_details_collapsible",
-        ) {
-            SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_details))
-            SettingsTonalBlock {
-                SettingsSegmentedCard(index = 0, count = 5) {
+        // 3. Message Details & Tools
+        SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_details))
+        SettingsTonalBlock {
+            SettingsSegmentedCard(index = 0, count = 5) {
+                Text(
+                    text = stringResource(R.string.settings_item_message_stats),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = stringResource(R.string.settings_item_message_stats),
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = stringResource(R.string.settings_desc_message_stats),
+                        modifier = Modifier.weight(1f).padding(end = 16.dp),
+                        style =
+                            MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_desc_message_stats),
-                            modifier = Modifier.weight(1f).padding(end = 16.dp),
-                            style =
-                                MaterialTheme.typography.bodySmall.copy(
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
-                        )
-                        Switch(
-                            checked = messageStatsEnabled,
-                            onCheckedChange = onMessageStatsEnabledChange,
-                            modifier = Modifier.testTag("settings_message_stats"),
-                        )
-                    }
-                    MessageStatsOption(
-                        label = stringResource(R.string.settings_item_user_message_tokens),
-                        checked = showUserMessageTokens,
-                        enabled = messageStatsEnabled,
-                        onCheckedChange = onUserMessageTokensChange,
-                        testTag = "settings_user_message_tokens",
-                    )
-                    MessageStatsOption(
-                        label = stringResource(R.string.settings_item_assistant_message_tokens),
-                        checked = showAssistantMessageTokens,
-                        enabled = messageStatsEnabled,
-                        onCheckedChange = onAssistantMessageTokensChange,
-                        testTag = "settings_assistant_message_tokens",
-                    )
-                    MessageStatsOption(
-                        label = stringResource(R.string.settings_item_tokens_per_second),
-                        checked = showTokensPerSecond,
-                        enabled = messageStatsEnabled,
-                        onCheckedChange = onTokensPerSecondChange,
-                        testTag = "settings_tps",
+                    Switch(
+                        checked = messageStatsEnabled,
+                        onCheckedChange = onMessageStatsEnabledChange,
+                        modifier = Modifier.testTag("settings_message_stats"),
                     )
                 }
-
-                SettingsSegmentedSwitchItem(
-                    title = stringResource(R.string.settings_item_show_model_provider),
-                    subtitle = stringResource(R.string.settings_desc_show_model_provider),
-                    checked = showModelProvider,
-                    onCheckedChange = onShowModelProviderChange,
-                    index = 1,
-                    count = 5,
-                    modifier = Modifier.testTag("settings_show_model_provider"),
+                MessageStatsOption(
+                    label = stringResource(R.string.settings_item_user_message_tokens),
+                    checked = showUserMessageTokens,
+                    enabled = messageStatsEnabled,
+                    onCheckedChange = onUserMessageTokensChange,
+                    testTag = "settings_user_message_tokens",
                 )
-
-                ContextRowSetting(index = 2, count = 5)
-
-                SettingsSegmentedSwitchItem(
-                    title = stringResource(R.string.settings_item_group_consecutive_tools),
-                    subtitle = stringResource(R.string.settings_desc_group_consecutive_tools),
-                    checked = groupConsecutiveTools,
-                    onCheckedChange = onGroupConsecutiveToolsChange,
-                    index = 3,
-                    count = 5,
-                    modifier = Modifier.testTag("settings_group_consecutive_tools"),
+                MessageStatsOption(
+                    label = stringResource(R.string.settings_item_assistant_message_tokens),
+                    checked = showAssistantMessageTokens,
+                    enabled = messageStatsEnabled,
+                    onCheckedChange = onAssistantMessageTokensChange,
+                    testTag = "settings_assistant_message_tokens",
                 )
-
-                SettingsSegmentedSwitchItem(
-                    title = stringResource(R.string.settings_item_compact_chat_activity),
-                    subtitle = stringResource(R.string.settings_desc_compact_chat_activity),
-                    checked = compactChatActivity,
-                    onCheckedChange = onCompactChatActivityChange,
-                    index = 4,
-                    count = 5,
-                    modifier = Modifier.testTag("settings_compact_chat_activity"),
+                MessageStatsOption(
+                    label = stringResource(R.string.settings_item_tokens_per_second),
+                    checked = showTokensPerSecond,
+                    enabled = messageStatsEnabled,
+                    onCheckedChange = onTokensPerSecondChange,
+                    testTag = "settings_tps",
                 )
             }
+
+            SettingsSegmentedSwitchItem(
+                title = stringResource(R.string.settings_item_show_model_provider),
+                subtitle = stringResource(R.string.settings_desc_show_model_provider),
+                checked = showModelProvider,
+                onCheckedChange = onShowModelProviderChange,
+                index = 1,
+                count = 5,
+                modifier = Modifier.testTag("settings_show_model_provider"),
+            )
+
+            ContextRowSetting(index = 2, count = 5)
+
+            SettingsSegmentedSwitchItem(
+                title = stringResource(R.string.settings_item_group_consecutive_tools),
+                subtitle = stringResource(R.string.settings_desc_group_consecutive_tools),
+                checked = groupConsecutiveTools,
+                onCheckedChange = onGroupConsecutiveToolsChange,
+                index = 3,
+                count = 5,
+                modifier = Modifier.testTag("settings_group_consecutive_tools"),
+            )
+
+            SettingsSegmentedSwitchItem(
+                title = stringResource(R.string.settings_item_compact_chat_activity),
+                subtitle = stringResource(R.string.settings_desc_compact_chat_activity),
+                checked = compactChatActivity,
+                onCheckedChange = onCompactChatActivityChange,
+                index = 4,
+                count = 5,
+                modifier = Modifier.testTag("settings_compact_chat_activity"),
+            )
         }
     }
 }

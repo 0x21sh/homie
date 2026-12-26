@@ -9,7 +9,6 @@ import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.remote.OkHttpProvider
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.serialization.decodeFromString
 
 class ServerStoreMigration(
@@ -55,13 +54,6 @@ class ServerStoreMigration(
             runCatching { ThemePreference.valueOf(themePrefString!!) }
                 .getOrDefault(ThemePreference.SYSTEM)
 
-        val useDynamicColors = prefs.getBoolean("use_dynamic_colors", false)
-
-        val themePresetString = prefs.getString("theme_preset", ThemePreset.DEFAULT.name)
-        val themePreset =
-            runCatching { ThemePreset.valueOf(themePresetString!!) }
-                .getOrDefault(ThemePreset.DEFAULT)
-
         val connectionProfilesRaw = prefs.getString("connection_profiles", null)
         val connectionProfiles =
             if (connectionProfilesRaw != null) {
@@ -98,8 +90,6 @@ class ServerStoreMigration(
             baseUrl = ServerEndpoint.fromLegacy(host, port).baseUrl.toString(),
             autoReconnect = autoReconnect,
             themePreference = themePreference,
-            useDynamicColors = useDynamicColors,
-            themePreset = themePreset,
             connectionProfiles =
                 connectionProfiles.map { profile ->
                     profile.copy(

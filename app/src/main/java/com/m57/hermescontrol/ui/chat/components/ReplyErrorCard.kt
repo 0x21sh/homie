@@ -51,7 +51,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 fun ReplyErrorCard(
     failure: ReplyFailure,
     onDismiss: () -> Unit,
-    onOpenLogs: (() -> Unit)?,
     onCopy: (String) -> Unit,
     onShare: (String) -> Unit,
 ) {
@@ -109,13 +108,9 @@ fun ReplyErrorCard(
                     )
                 }
             }
+            Text(stringResource(R.string.chat_reply_failed_logs_hint), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.chat_reply_failed_share_note), style = MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                onOpenLogs?.let {
-                    OutlinedButton(
-                        onClick = it,
-                    ) { Text(stringResource(R.string.chat_reply_failed_logs)) }
-                }
                 OutlinedButton(onClick = { onCopy(details) }) { Text(stringResource(R.string.chat_reply_failed_copy)) }
                 OutlinedButton(
                     onClick = { onShare(details) },

@@ -22,7 +22,6 @@ import com.m57.hermescontrol.data.remote.nativeAuthClient
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.session.SessionAttentionStore
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.ProviderAuthHealthStore
 import com.m57.hermescontrol.data.ws.contract.ProviderAuthHealth
@@ -32,7 +31,6 @@ import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -50,8 +48,6 @@ data class SettingsUiState(
     val autoReconnect: Boolean = true,
     val restoreLastSession: Boolean = false,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
-    val useDynamicColors: Boolean = false,
-    val themePreset: ThemePreset = ThemePreset.DEFAULT,
     val appFontFamily: AppFont = AppFont.DEFAULT,
     val isTesting: Boolean = false,
     val testResult: String? = null,
@@ -153,8 +149,6 @@ class SettingsViewModel(
         val autoReconnect = AuthManager.isAutoReconnect()
         val restoreLastSession = AuthManager.isRestoreLastSession()
         val themePreference = AuthManager.getThemePreference()
-        val useDynamicColors = AuthManager.isUseDynamicColors()
-        val themePreset = AuthManager.getThemePreset()
         val appFontFamily = AuthManager.getAppFont()
         val typingEffectEnabled = AuthManager.isTypingEffectEnabled()
         val promptSuggestionsEnabled = AuthManager.isPromptSuggestionsEnabled()
@@ -193,8 +187,6 @@ class SettingsViewModel(
                 autoReconnect = autoReconnect,
                 restoreLastSession = restoreLastSession,
                 themePreference = themePreference,
-                useDynamicColors = useDynamicColors,
-                themePreset = themePreset,
                 appFontFamily = appFontFamily,
                 typingEffectEnabled = typingEffectEnabled,
                 promptSuggestionsEnabled = promptSuggestionsEnabled,
@@ -277,7 +269,9 @@ class SettingsViewModel(
                 showProfileDialog = true,
                 editingProfileId = profileId,
                 dialogProfileName = profile.name,
-                dialogProfileBaseUrl = profile.resolveBaseUrl(AuthManager.getBaseUrl()),
+                // Empty after the SSH tunnel removal, so the direct address is typed, not inherited.
+                dialogProfileBaseUrl =
+                    if (profile.sshTunnelRemoved) "" else profile.resolveBaseUrl(AuthManager.getBaseUrl()),
                 dialogProfileToken = token,
                 dialogProfileError = null,
             )
@@ -326,7 +320,7 @@ class SettingsViewModel(
                 profiles[index].resolveBaseUrl(AuthManager.getBaseUrl()) != normalized
 
         val oldToken = AuthManager.getProfileToken(editingId)
-        profiles[index] = profiles[index].copy(name = name, baseUrl = normalized)
+        profiles[index] = profiles[index].copy(name = name, baseUrl = normalized, sshTunnelRemoved = false)
         AuthManager.saveConnectionProfiles(profiles)
         if (token != oldToken) AuthManager.setProfileToken(editingId, token)
 
@@ -407,16 +401,6 @@ class SettingsViewModel(
     fun onThemeChange(theme: ThemePreference) {
         _uiState.update { it.copy(themePreference = theme, isSaved = false) }
         AuthManager.setThemePreference(theme)
-    }
-
-    fun onUseDynamicColorsChange(enabled: Boolean) {
-        _uiState.update { it.copy(useDynamicColors = enabled, isSaved = false) }
-        AuthManager.setUseDynamicColors(enabled)
-    }
-
-    fun onThemePresetChange(preset: ThemePreset) {
-        _uiState.update { it.copy(themePreset = preset, isSaved = false) }
-        AuthManager.setThemePreset(preset)
     }
 
     fun onAppFontChange(family: AppFont) {
@@ -596,8 +580,6 @@ class SettingsViewModel(
         SessionAttentionStore.clearAll()
         ProviderAuthHealthStore.clear()
         HermesWsClient.disconnect(clearPendingMessages = true)
-        // The tunnel only carries this dashboard's traffic; drop it with the session.
-        SshTunnelController.stop()
         // Don't rebuild ApiClient here — let the navigation complete first
     }
 
@@ -615,8 +597,6 @@ class SettingsViewModel(
         // B6 (Jun 18 2026, kanban t_86e9be9b): persist theme choice so it
         // survives a cold start (was previously dropped on save()).
         AuthManager.setThemePreference(state.themePreference)
-        AuthManager.setUseDynamicColors(state.useDynamicColors)
-        AuthManager.setThemePreset(state.themePreset)
         AuthManager.setTypingEffectEnabled(state.typingEffectEnabled)
         AuthManager.setPromptSuggestionsEnabled(state.promptSuggestionsEnabled)
         AuthManager.setTypingEffectDelayMs(state.typingEffectDelayMs)

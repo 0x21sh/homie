@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
-import com.m57.hermescontrol.data.model.DiscoveredRepo
 import com.m57.hermescontrol.data.model.ProjectInfo
 import com.m57.hermescontrol.data.ws.ChangeEvents
 import com.m57.hermescontrol.data.ws.HermesWsClient
@@ -13,7 +12,6 @@ import com.m57.hermescontrol.data.ws.ProjectsResult
 import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.ui.common.ToastHost
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,53 +20,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Which projects the list shows; archived projects stay out of pickers but remain manageable here. */
-enum class ProjectsFilter { ACTIVE, ARCHIVED }
-
-/** Values the create/edit sheet submits. [id] is null when creating. */
-data class ProjectDraft(
-    val id: String? = null,
-    val name: String = "",
-    val description: String = "",
-    val color: String? = null,
-    // Create only: the project's first folder. Edit manages folders on the project itself.
-    val folder: String = "",
-    val agents: List<String> = emptyList(),
-    val originalAgents: List<String> = emptyList(),
-)
+private const val BURST_DEBOUNCE_MS = 300L
 
 data class ProjectsUiState(
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
+    /** Archived projects are left out. */
     val projects: List<ProjectInfo> = emptyList(),
-    // Git roots from past sessions that are not a project yet: one-tap "Create project" suggestions.
-    val suggestions: List<DiscoveredRepo> = emptyList(),
-    val availableProfiles: List<String> = emptyList(),
-    val filter: ProjectsFilter = ProjectsFilter.ACTIVE,
-    val query: String = "",
-    // Id of the project an RPC is running for; its actions are disabled until it settles.
-    val busyId: String? = null,
-    val isSaving: Boolean = false,
-    val editor: ProjectDraft? = null,
-    val editorError: String? = null,
-    val deleteTarget: ProjectInfo? = null,
+    val activeId: String? = null,
+    val selecting: Boolean = false,
     val toastMessage: String? = null,
-) {
-    val visibleProjects: List<ProjectInfo>
-        get() {
-            val needle = query.trim()
-            return projects
-                .filter { it.isArchived == (filter == ProjectsFilter.ARCHIVED) }
-                .filter { project ->
-                    needle.isEmpty() ||
-                        project.name.contains(needle, ignoreCase = true) ||
-                        project.folders.any { it.path.contains(needle, ignoreCase = true) }
-                }
-        }
+)
 
-    val archivedCount: Int get() = projects.count { it.isArchived }
-}
-
+/** The bot's projects: look at them and pick the active one. */
 class ProjectsViewModel(
     private val repository: ProjectsRepository = ProjectsRepository(),
     private val scopes: StateFlow<DataScope?> = AuthManager.dataScopeFlow,
@@ -78,83 +42,51 @@ class ProjectsViewModel(
     private val _uiState = MutableStateFlow(ProjectsUiState())
     val uiState: StateFlow<ProjectsUiState> = _uiState.asStateFlow()
     private var loadJob: Job? = null
-    private var refreshJob: Job? = null
-    private var scopeGeneration: Long = 0L
 
     init {
         viewModelScope.launch {
             // Projects are per profile: a profile/server switch starts from a clean list.
             scopes.collect {
-                scopeGeneration++
-                refreshJob?.cancel()
-                refreshJob = null
-                loadJob?.cancel()
-                loadJob = null
                 _uiState.value = ProjectsUiState()
                 load()
             }
         }
         viewModelScope.launch {
             events.collect { event ->
-                when (event) {
-                    is WsEvent.GatewayReady -> {
-                        load()
-                    }
-
-                    is WsEvent.ChangeEvent -> {
-                        if (event.type == ChangeEvents.PROJECTS) {
-                            coalescedSilentRefresh(scopes.value)
-                        }
-                    }
-
-                    else -> {}
+                if (event is WsEvent.GatewayReady) {
+                    load()
+                } else if (event is WsEvent.ChangeEvent && event.type == ChangeEvents.PROJECTS) {
+                    load(silent = true)
                 }
             }
         }
     }
 
-    private fun coalescedSilentRefresh(expectedScope: DataScope?) {
-        val currentGeneration = scopeGeneration
-        refreshJob?.cancel()
-        refreshJob =
-            viewModelScope.launch {
-                delay(BURST_DEBOUNCE_MS)
-                val reposDeferred = async { repository.discoveredRepos() }
-                val result = repository.list()
-                val repos = reposDeferred.await()
-                if (currentGeneration == scopeGeneration && scopes.value == expectedScope) {
-                    when (result) {
-                        is ProjectsResult.Ok -> {
-                            applyProjects(result.value, repos)
-                        }
-
-                        is ProjectsResult.Failed -> {
-                            // Silent refresh: retain existing data, do not surface error
-                        }
-                    }
-                }
-            }
-    }
-
-    fun load() {
-        val currentGeneration = scopeGeneration
-        val currentScope = scopes.value
+    fun load(silent: Boolean = false) {
+        val scope = scopes.value
         loadJob?.cancel()
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        if (!silent) _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         loadJob =
             viewModelScope.launch {
-                val reposDeferred = async { repository.discoveredRepos() }
-                val profilesDeferred = async { repository.availableProfiles() }
+                // A burst of change events collapses into one request.
+                if (silent) delay(BURST_DEBOUNCE_MS)
                 val result = repository.list()
-                val repos = reposDeferred.await()
-                val profiles = profilesDeferred.await()
-                if (currentGeneration == scopeGeneration && scopes.value == currentScope) {
-                    when (result) {
-                        is ProjectsResult.Ok -> {
-                            applyProjects(result.value, repos, profiles)
+                if (scopes.value != scope) return@launch
+                when (result) {
+                    is ProjectsResult.Ok -> {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                errorMessage = null,
+                                projects = result.value.projects.filterNot(ProjectInfo::isArchived),
+                                activeId = result.value.activeId,
+                            )
                         }
+                    }
 
-                        is ProjectsResult.Failed -> {
+                    // A silent refresh keeps what is on screen.
+                    is ProjectsResult.Failed -> {
+                        if (!silent) {
                             _uiState.update { it.copy(isLoading = false, errorMessage = result.message) }
                         }
                     }
@@ -162,169 +94,23 @@ class ProjectsViewModel(
             }
     }
 
-    private fun applyProjects(
-        projects: List<ProjectInfo>,
-        repos: List<DiscoveredRepo>,
-        profiles: List<String>? = null,
-    ) {
-        val owned = projects.flatMap { project -> project.folders.map { it.path } }.toSet()
-        _uiState.update {
-            it.copy(
-                isLoading = false,
-                errorMessage = null,
-                projects = projects,
-                suggestions = repos.filter { repo -> repo.root !in owned },
-                availableProfiles = profiles ?: it.availableProfiles,
-            )
-        }
-    }
-
-    fun setFilter(filter: ProjectsFilter) = _uiState.update { it.copy(filter = filter) }
-
-    fun setQuery(query: String) = _uiState.update { it.copy(query = query) }
-
-    fun startCreate(repo: DiscoveredRepo? = null) =
-        _uiState.update {
-            val active = AuthManager.activeProfileId.value?.takeIf(String::isNotBlank)
-            val initialAgents =
-                when {
-                    active != null && active in it.availableProfiles -> listOf(active)
-                    it.availableProfiles.isNotEmpty() -> listOf(it.availableProfiles.first())
-                    else -> emptyList()
-                }
-            it.copy(
-                editor =
-                    ProjectDraft(
-                        name = repo?.label.orEmpty(),
-                        folder = repo?.root.orEmpty(),
-                        agents = initialAgents,
-                        originalAgents = initialAgents,
-                    ),
-                editorError = null,
-            )
-        }
-
-    fun startEdit(project: ProjectInfo) =
-        _uiState.update {
-            val currentAgents = project.agents.orEmpty().distinct()
-            it.copy(
-                editor =
-                    ProjectDraft(
-                        id = project.id,
-                        name = project.name,
-                        description = project.description.orEmpty(),
-                        color = project.color,
-                        agents = currentAgents,
-                        originalAgents = currentAgents,
-                    ),
-                editorError = null,
-            )
-        }
-
-    fun dismissEditor() = _uiState.update { it.copy(editor = null, editorError = null) }
-
-    fun save(draft: ProjectDraft) {
-        val name = draft.name.trim()
-        if (name.isEmpty()) {
-            _uiState.update { it.copy(editorError = NAME_REQUIRED) }
-            return
-        }
-        _uiState.update { it.copy(isSaving = true, editorError = null) }
+    /** Makes [project] the active one; selecting the active project again clears the selection. */
+    fun select(project: ProjectInfo) {
+        if (_uiState.value.selecting) return
+        val scope = scopes.value
+        val target = project.id.takeUnless { it == _uiState.value.activeId }
+        _uiState.update { it.copy(selecting = true) }
         viewModelScope.launch {
-            val selectedAgents = draft.agents.distinct()
-            val result =
-                if (draft.id == null) {
-                    repository.create(
-                        name = name,
-                        folder = draft.folder.trim().ifEmpty { null },
-                        color = draft.color,
-                        agents = selectedAgents.takeIf { it.isNotEmpty() },
-                    )
-                } else {
-                    val updated = repository.update(draft.id, name, draft.description.trim(), draft.color)
-                    if (
-                        updated is ProjectsResult.Ok &&
-                        selectedAgents.isNotEmpty() &&
-                        selectedAgents.toSet() != draft.originalAgents.toSet()
-                    ) {
-                        repository.setAgents(draft.id, selectedAgents)
-                    } else {
-                        updated
-                    }
-                }
-            when (result) {
-                is ProjectsResult.Ok -> {
-                    _uiState.update { it.copy(isSaving = false, editor = null) }
-                    load()
-                }
-
-                // Keep the sheet open with the gateway's reason (duplicate folder, bad name, …).
-                is ProjectsResult.Failed -> {
-                    _uiState.update { it.copy(isSaving = false, editorError = result.message) }
-                }
-            }
-        }
-    }
-
-    fun setArchived(
-        project: ProjectInfo,
-        archived: Boolean,
-    ) = mutate(project.id) { repository.setArchived(project.id, archived) }
-
-    fun requestDelete(project: ProjectInfo) = _uiState.update { it.copy(deleteTarget = project) }
-
-    fun dismissDelete() = _uiState.update { it.copy(deleteTarget = null) }
-
-    fun confirmDelete() {
-        val target = _uiState.value.deleteTarget ?: return
-        _uiState.update { it.copy(deleteTarget = null) }
-        mutate(target.id) { repository.delete(target.id) }
-    }
-
-    fun addFolder(
-        project: ProjectInfo,
-        path: String,
-    ) {
-        val trimmed = path.trim()
-        if (trimmed.isEmpty()) return
-        mutate(project.id) { repository.addFolder(project.id, trimmed) }
-    }
-
-    fun removeFolder(
-        project: ProjectInfo,
-        path: String,
-    ) = mutate(project.id) { repository.removeFolder(project.id, path) }
-
-    fun setPrimaryFolder(
-        project: ProjectInfo,
-        path: String,
-    ) = mutate(project.id) { repository.setPrimaryFolder(project.id, path) }
-
-    /** Runs one project RPC, then reloads so the list shows what the gateway actually stored. */
-    private fun mutate(
-        id: String,
-        call: suspend () -> ProjectsResult<Unit>,
-    ) {
-        if (_uiState.value.busyId != null) return
-        _uiState.update { it.copy(busyId = id) }
-        viewModelScope.launch {
-            val result = call()
+            val result = repository.setActive(target)
+            if (scopes.value != scope) return@launch
             _uiState.update {
-                it.copy(
-                    busyId = null,
-                    toastMessage = (result as? ProjectsResult.Failed)?.message,
-                )
+                when (result) {
+                    is ProjectsResult.Ok -> it.copy(selecting = false, activeId = result.value)
+                    is ProjectsResult.Failed -> it.copy(selecting = false, toastMessage = result.message)
+                }
             }
-            load()
         }
     }
 
     override fun clearToast() = _uiState.update { it.copy(toastMessage = null) }
-
-    companion object {
-        private const val BURST_DEBOUNCE_MS = 250L
-
-        /** Sentinel the screen maps to a localized "name is required" message. */
-        const val NAME_REQUIRED = "name_required"
-    }
 }

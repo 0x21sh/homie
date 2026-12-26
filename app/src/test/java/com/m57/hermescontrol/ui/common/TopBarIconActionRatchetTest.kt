@@ -107,10 +107,7 @@ class TopBarIconActionRatchetTest {
                 "ui/common/HermesScaffold.kt",
                 "ui/sessions/SessionsScreen.kt",
                 "ui/chat/ChatScreen.kt",
-                "ui/logs/LogsScreen.kt",
-                "ui/capabilities/CapabilitiesScreen.kt",
                 "ui/skills/SkillsScreen.kt",
-                "ui/achievements/AchievementsScreen.kt",
             )
 
         /**
@@ -152,12 +149,8 @@ class TopBarIconActionRatchetTest {
                     "Chat composer, bubble, or viewer: separate card (#1651 phase 4)",
                 "ui/authlogin/AuthLoginScreen.kt" to
                     "Password visibility toggle has contentDescription = null",
-                "ui/settings/components/VaultSection.kt" to
-                    "Password visibility toggle has contentDescription = null",
                 "ui/chat/components/VaultPromptCards.kt" to
                     "Password visibility toggles have contentDescription = null",
-                "ui/keys/KeysScreen.kt" to
-                    "Visibility toggles and field clear have contentDescription = null",
                 "ui/cron/CronJobsScreen.kt" to
                     "Editor save is a text button with a progress swap, not icon-only",
             )

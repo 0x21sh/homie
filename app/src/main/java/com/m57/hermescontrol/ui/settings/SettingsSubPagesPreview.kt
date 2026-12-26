@@ -26,14 +26,10 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.TtsMode
-import com.m57.hermescontrol.data.model.VaultItem
-import com.m57.hermescontrol.data.model.VaultSource
 import com.m57.hermescontrol.data.update.AppUpdateState
-import com.m57.hermescontrol.theme.CustomThemeOptions
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.settings.components.AboutSection
@@ -46,8 +42,6 @@ import com.m57.hermescontrol.ui.settings.components.SavedProfileRow
 import com.m57.hermescontrol.ui.settings.components.ServerTrustContent
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
 import com.m57.hermescontrol.ui.settings.components.TestConnectionButton
-import com.m57.hermescontrol.ui.settings.components.VaultItemsSection
-import com.m57.hermescontrol.ui.settings.components.VaultSourcesSection
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
@@ -102,16 +96,6 @@ private fun SettingsConnectionSubPagePreview() {
                         }
                     }
                     TestConnectionButton(isTesting = false, onTest = {})
-                }
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_transport))
-                    OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.ssh_tunnel_title))
-                    }
                 }
 
                 Button(
@@ -205,71 +189,6 @@ private fun SettingsSecuritySubPagePreview() {
     }
 }
 
-@Preview(name = "Vault Dark", widthDp = 360, heightDp = 760, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun SettingsVaultSubPagePreview() {
-    HermesControlTheme {
-        HermesScaffold(
-            title = { Text(stringResource(R.string.settings_sec_vault)) },
-            navigationIcon = NavIcon.Back {},
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                VaultSourcesSection(
-                    sources =
-                        listOf(
-                            VaultSource(
-                                name = "bitwarden",
-                                displayName = "Bitwarden",
-                                enabled = true,
-                                needsUnlock = true,
-                                unlocked = true,
-                                installed = true,
-                            ),
-                            VaultSource(
-                                name = "1password",
-                                displayName = "1Password",
-                                enabled = false,
-                                installed = false,
-                            ),
-                        ),
-                    isActionInProgress = false,
-                    onToggleSource = { _, _ -> },
-                    onUnlockClick = {},
-                    onLockClick = {},
-                    onLockAllClick = {},
-                )
-                VaultItemsSection(
-                    items =
-                        listOf(
-                            VaultItem(
-                                id = "1",
-                                backend = "local",
-                                label = "GitHub",
-                                origin = "https://github.com",
-                                identifier = "m57@example.com",
-                                hasOtp = true,
-                            ),
-                            VaultItem(
-                                id = "2",
-                                backend = "bitwarden",
-                                label = "Work email",
-                                origin = "https://mail.example",
-                                identifier = "m57@example.com",
-                            ),
-                        ),
-                )
-            }
-        }
-    }
-}
-
 @Preview(name = "Appearance Dark", widthDp = 360, heightDp = 720, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun SettingsAppearanceSubPagePreview() {
@@ -288,43 +207,6 @@ private fun SettingsAppearanceSubPagePreview() {
                 AppearanceSection(
                     themePreference = ThemePreference.DARK,
                     onThemeChange = {},
-                    useDynamicColors = false,
-                    onUseDynamicColorsChange = {},
-                    themePreset = ThemePreset.CATPPUCCIN,
-                    onThemePresetChange = {},
-                )
-            }
-        }
-    }
-}
-
-@Preview(name = "Appearance Custom Dark", widthDp = 360, heightDp = 1280, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun SettingsAppearanceCustomSubPagePreview() {
-    HermesControlTheme(
-        themePreference = ThemePreference.DARK,
-        themePreset = ThemePreset.CUSTOM,
-        customTheme = CustomThemeOptions(accentRgb = 0x2868BC),
-    ) {
-        HermesScaffold(
-            title = { Text(stringResource(R.string.settings_sec_appearance)) },
-            navigationIcon = NavIcon.Back {},
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            ) {
-                AppearanceSection(
-                    themePreference = ThemePreference.DARK,
-                    onThemeChange = {},
-                    useDynamicColors = false,
-                    onUseDynamicColorsChange = {},
-                    themePreset = ThemePreset.CUSTOM,
-                    onThemePresetChange = {},
-                    customTheme = CustomThemeOptions(accentRgb = 0x2868BC),
                 )
             }
         }

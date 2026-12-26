@@ -22,7 +22,7 @@ import java.lang.reflect.Method
  *
  * Covers every Retrofit endpoint in [HermesApiService] and [KanbanApiService] (Sessions, Kanban,
  * Cron, Skills, MCP, Channels, Keys, Analytics, Settings, Memory, Model, Profiles, Files, Audio)
- * plus every raw `endpoint.resolve("api/..." | "auth/...")` caller in widgets, notifications,
+ * plus every raw `endpoint.resolve("api/..." | "auth/...")` caller in notifications,
  * shortcuts, and auth flows.
  */
 class GatewayRestContractTest {
@@ -136,7 +136,7 @@ class GatewayRestContractTest {
         }
 
         val stale = (TRACKED_RETROFIT_GAPS.keys - seenTracked).sorted()
-        assertTrue("Expected >= 200 Retrofit endpoints, checked only $checkedCount", checkedCount >= 200)
+        assertTrue("Expected >= 130 Retrofit endpoints, checked only $checkedCount", checkedCount >= 130)
         val failures =
             buildList {
                 if (pathParamProblems.isNotEmpty()) {

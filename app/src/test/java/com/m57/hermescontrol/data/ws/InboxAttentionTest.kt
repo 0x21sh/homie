@@ -45,9 +45,9 @@ class InboxAttentionTest {
                             }
                         }
                     },
-                    firstApproval = { profile, runtime ->
+                    pendingApprovals = { profile, runtime ->
                         queried += profile to runtime
-                        "approval-1".takeIf { profile == research.name }
+                        if (profile == research.name) listOf("approval-1", "approval-2", "approval-1") else emptyList()
                     },
                 )
 
@@ -56,6 +56,7 @@ class InboxAttentionTest {
             assertEquals(
                 listOf(
                     InboxAttentionItem(research, "same-stored-id", "Report", 30.0, "approval-1"),
+                    InboxAttentionItem(research, "same-stored-id", "Report", 30.0, "approval-2"),
                     InboxAttentionItem(support, "same-stored-id", null, 20.0, null),
                 ),
                 snapshot.items,
@@ -70,7 +71,7 @@ class InboxAttentionTest {
                 {"approvals":[false,{"request_id":1},{"request_id":""},{"request_id":"first"},{"request_id":"later"}]}
                 """.trimIndent(),
             )
-        assertEquals("first", firstApprovalId(result))
-        assertNull(firstApprovalId(Json.parseToJsonElement("""{"approvals":{"request_id":"not-in-a-list"}}""")))
+        assertEquals(listOf("first", "later"), pendingApprovalIds(result))
+        assertNull(pendingApprovalIds(Json.parseToJsonElement("""{"approvals":{"request_id":"not-in-a-list"}}""")))
     }
 }

@@ -1,7 +1,7 @@
 package com.m57.hermescontrol.data.remote
 
 import com.m57.hermescontrol.data.local.DataScope
-import com.m57.hermescontrol.profilelock.FakeSharedPreferences
+import com.m57.hermescontrol.testing.FakeSharedPreferences
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl

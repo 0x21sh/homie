@@ -2,9 +2,6 @@ package com.m57.hermescontrol.applock
 
 import android.content.Context
 import android.content.SharedPreferences
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 import java.io.File
 
 internal data class AppLockSettings(
@@ -78,18 +75,6 @@ internal class AppLockStore(
         private const val KEY_ENABLED = "enabled"
         private const val KEY_TIMEOUT = "background_timeout_ms"
         private const val KEY_FINGERPRINT = "fingerprint_unlock"
-
-        fun enabledChanges(context: Context): Flow<Boolean> =
-            callbackFlow {
-                val store = AppLockStore(context)
-                val listener =
-                    SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                        if (key == KEY_ENABLED || key == null) trySend(store.read().enabled)
-                    }
-                store.prefs.registerOnSharedPreferenceChangeListener(listener)
-                trySend(store.read().enabled)
-                awaitClose { store.prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-            }
 
         /** Stale notification PendingIntents must not bypass an enabled lock, even after process death. */
         fun blocksNotificationReplies(context: Context): Boolean =

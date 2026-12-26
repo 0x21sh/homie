@@ -1,12 +1,10 @@
 package com.m57.hermescontrol.notification
 
-import com.m57.hermescontrol.CronJobsScreen
 import com.m57.hermescontrol.data.config.ConnectionProfile
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
-import com.m57.hermescontrol.profilelock.ProfileLock
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -27,7 +25,7 @@ class CronGatewayTargetTest {
 
     @Before
     fun setUp() {
-        mockkObject(AuthManager, ProfileLock, ProfileSwitchCoordinator)
+        mockkObject(AuthManager, ProfileSwitchCoordinator)
         every { AuthManager.getConnectionProfiles() } returns listOf(profile)
         every { AuthManager.isNotifyCronCompletions() } returns true
         every { AuthManager.isNotifyCronAcrossConnections() } returns true
@@ -37,9 +35,6 @@ class CronGatewayTargetTest {
         every { AuthManager.currentDataScope() } answers {
             DataScope(selected, if (selected == target.profileId) target.baseUrl else "http://a.local/", agent)
         }
-        every { ProfileLock.allows(CronJobsScreen) } returns true
-        every { ProfileLock.allowsConnection(target.profileId) } returns true
-        every { ProfileLock.allowsActiveProfile(target.activeProfileId) } returns true
         coEvery { ProfileSwitchCoordinator.switchConnectionProfile(target.profileId) } coAnswers {
             selected = target.profileId
         }
@@ -51,7 +46,7 @@ class CronGatewayTargetTest {
 
     @After
     fun tearDown() {
-        unmockkObject(AuthManager, ProfileLock, ProfileSwitchCoordinator)
+        unmockkObject(AuthManager, ProfileSwitchCoordinator)
     }
 
     @Test
@@ -65,16 +60,13 @@ class CronGatewayTargetTest {
         }
 
     @Test
-    fun rejectsRemovedEditedLockedOrSignedOutTarget() =
+    fun rejectsRemovedEditedOrSignedOutTarget() =
         runTest {
             every { AuthManager.getConnectionProfiles() } returns emptyList()
             assertFalse(target.applySelection())
             every { AuthManager.getConnectionProfiles() } returns listOf(profile.copy(baseUrl = "http://c.local/"))
             assertFalse(target.applySelection())
             every { AuthManager.getConnectionProfiles() } returns listOf(profile)
-            every { ProfileLock.allowsConnection(target.profileId) } returns false
-            assertFalse(target.applySelection())
-            every { ProfileLock.allowsConnection(target.profileId) } returns true
             every { AuthManager.getProfileToken(target.profileId) } returns null
             assertFalse(target.applySelection())
             coVerify(exactly = 0) { ProfileSwitchCoordinator.switchConnectionProfile(any()) }

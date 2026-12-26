@@ -4,5 +4,5 @@
     <string name="settings_menu_customize">App anpassen</string>
     <string name="settings_menu_security">Sicherheit</string>
     <string name="settings_menu_about">Über Homie</string>
-    <string name="settings_menu_advanced">Erweiterte Einstellungen</string>
+    <string name="settings_menu_advanced">Erweitert</string>
 </resources>

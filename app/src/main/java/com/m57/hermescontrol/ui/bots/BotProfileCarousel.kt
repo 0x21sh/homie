@@ -182,7 +182,7 @@ internal fun BotProfileCarousel(
                         showPresence = false,
                         mobileIcon = item.icon,
                         defaultLogo = item.defaultLogo,
-                        // Canvas colour, not primaryContainer (= chat bubble colour in HomeBotTheme).
+                        // Canvas colour, not primaryContainer (= chat bubble colour in this theme).
                         backgroundColor = MaterialTheme.colorScheme.background,
                     )
                 }

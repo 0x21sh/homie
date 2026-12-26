@@ -37,15 +37,12 @@ import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.WsCronInboxSource
 import com.m57.hermescontrol.data.ws.cronInboxRefreshes
 import com.m57.hermescontrol.data.ws.isInboxMethodUnsupported
-import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.profilelock.ProfileLockEnforcer
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.shortcuts.LauncherShortcutNavigationEffect
 import com.m57.hermescontrol.ui.bots.ShareBotPickerEffect
 import com.m57.hermescontrol.ui.common.WhatsNewDialog
 import com.m57.hermescontrol.ui.common.fastNavTransition
 import com.m57.hermescontrol.ui.common.rememberHapticClick
-import com.m57.hermescontrol.ui.plugins.MemoryProviderDetailScreen
 import com.m57.hermescontrol.ui.settings.ClientCertificatesPage
 import com.m57.hermescontrol.ui.settings.SettingsAboutPage
 import com.m57.hermescontrol.ui.settings.SettingsAppearancePage
@@ -54,10 +51,7 @@ import com.m57.hermescontrol.ui.settings.SettingsChatPage
 import com.m57.hermescontrol.ui.settings.SettingsConnectionPage
 import com.m57.hermescontrol.ui.settings.SettingsNotificationsPage
 import com.m57.hermescontrol.ui.settings.SettingsSecurityPage
-import com.m57.hermescontrol.ui.settings.SettingsVaultPage
 import com.m57.hermescontrol.ui.settings.SettingsViewModel
-import com.m57.hermescontrol.ui.toolsets.ToolsetDetailScreen
-import com.m57.hermescontrol.widget.NewChatWidgetNavigation
 import kotlinx.coroutines.CancellationException
 import com.m57.hermescontrol.ui.authlogin.AuthLoginScreen as AuthLoginScreenContent
 import com.m57.hermescontrol.ui.landing.LandingScreen as LandingScreenContent
@@ -74,10 +68,6 @@ private fun appEntryProvider(sessionId: String?) =
                     // MainActivity applies the stored locale when it attaches its base context.
                     activity?.recreate()
                 },
-                locked =
-                    ProfileLock.state
-                        .collectAsState()
-                        .value.locked,
                 onConnections = { NavigationController.navigateTo(ConnectionsScreen) },
                 onAuthLogin = {
                     NavigationController.navigateTo(AuthLoginScreen)
@@ -146,17 +136,6 @@ private fun appEntryProvider(sessionId: String?) =
                 viewModel = viewModel { SettingsViewModel() },
             )
         }
-        entry<PetScreen> {
-            com.m57.hermescontrol.ui.pet.PetSettingsScreen(
-                onBack = { NavigationController.goBack() },
-                onBrowsePets = { NavigationController.navigateTo(PetGalleryScreen) },
-            )
-        }
-        entry<PetGalleryScreen> {
-            com.m57.hermescontrol.ui.pet.PetGalleryScreen(
-                onBack = { NavigationController.goBack() },
-            )
-        }
         entry<SettingsChat> {
             SettingsChatPage(
                 onBack = { NavigationController.goBack() },
@@ -180,37 +159,8 @@ private fun appEntryProvider(sessionId: String?) =
                 onBack = { NavigationController.goBack() },
             )
         }
-        entry<SettingsVault> {
-            SettingsVaultPage(
-                onBack = { NavigationController.goBack() },
-            )
-        }
         entry<SettingsAbout> {
             SettingsAboutPage(
-                onBack = { NavigationController.goBack() },
-            )
-        }
-        // ── Petdex create & hatch (issue #2005) ────────────────────────────
-        entry<PetCreateScreen> {
-            com.m57.hermescontrol.ui.pet.create.PetCreateScreen(
-                onBack = { NavigationController.goBack() },
-            )
-        }
-
-        // ── Toolset detail drill-down (issue #782) ────────────────────────
-        entry<ToolsetDetailKey> { key ->
-            ToolsetDetailScreen(
-                name = key.name,
-                label = key.label,
-                onBack = { NavigationController.goBack() },
-            )
-        }
-
-        // ── Memory provider detail drill-down (issue #783) ─────────────────
-        entry<MemoryProviderDetailKey> { key ->
-            MemoryProviderDetailScreen(
-                name = key.name,
-                label = key.label,
                 onBack = { NavigationController.goBack() },
             )
         }
@@ -252,18 +202,12 @@ fun MainNavigation(sessionId: String? = null) {
     val hasToken = !token.isNullOrBlank()
     val startScreen: NavKey =
         remember(hasToken) {
-            when {
-                !hasToken -> LandingScreen
-                ProfileLock.isLocked -> ChatScreen
-                else -> BotHomeScreen
-            }
+            if (hasToken) BotHomeScreen else LandingScreen
         }
 
     val backStack = remember(startScreen) { NavBackStack(startScreen) }
     NavigationController.backStack = backStack
     LauncherShortcutNavigationEffect(hasToken)
-    NewChatWidgetNavigation()
-    ProfileLockEnforcer(hasToken)
     CronInboxBadgeEffect(hasToken)
 
     val pendingNewChat = NavigationController.pendingNewChatNavigation
@@ -280,14 +224,6 @@ fun MainNavigation(sessionId: String? = null) {
                 NavigationController.navigateTo(CronJobsScreen)
             }
             NavigationController.consumeCronNotification()
-        }
-    }
-
-    val pendingPetCreateNotification = NavigationController.pendingPetCreateNotification
-    LaunchedEffect(pendingPetCreateNotification, hasToken) {
-        if (pendingPetCreateNotification && hasToken) {
-            NavigationController.navigateTo(PetCreateScreen)
-            NavigationController.consumePetCreateNotification()
         }
     }
 
@@ -360,7 +296,7 @@ fun MainNavigation(sessionId: String? = null) {
             transitionSpec = fastNavTransition,
             popTransitionSpec = fastNavTransition,
             entryProvider =
-                withShellPalette(appEntryProvider(sessionId)),
+                appEntryProvider(sessionId),
             modifier =
                 Modifier
                     .padding(paddingValues)

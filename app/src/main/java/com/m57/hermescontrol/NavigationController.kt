@@ -9,7 +9,6 @@ import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.ProjectInfo
 import com.m57.hermescontrol.notification.CronGatewayTarget
 import com.m57.hermescontrol.notification.DetachedReplyTarget
-import com.m57.hermescontrol.profilelock.ProfileLock
 
 data class PendingChatNavigation(
     val sessionId: String,
@@ -39,7 +38,6 @@ data class PendingNewChatNavigation(
     val project: ProjectInfo? = null,
     val fromTile: Boolean = false,
     val scope: DataScope? = null,
-    internal val canStart: () -> Boolean = { true },
 ) {
     val protectsDraft: Boolean get() = fromTile || scope != null
 }
@@ -64,10 +62,6 @@ object NavigationController {
     var pendingKanbanNavigation: PendingKanbanNavigation? by mutableStateOf(null)
         private set
     internal var pendingCronNotification: PendingCronNavigation? by mutableStateOf(null)
-        private set
-    internal var pendingPetCreateNotification: Boolean by mutableStateOf(false)
-        private set
-    internal var pendingPetCreatePrompt: String? by mutableStateOf(null)
         private set
     internal var pendingDetachedReply: DetachedReplyTarget? by mutableStateOf(null)
         private set
@@ -100,9 +94,6 @@ object NavigationController {
 
     fun navigateTo(key: NavKey) {
         val stack = backStack ?: return
-        // #1643: protected destinations are unreachable while a profile lock is on, from any entry point.
-        if (!ProfileLock.allows(key)) return
-
         // Bot Settings belongs to the current chat, so keep its existing return target.
         // Other explicit navigation clears the target even when the dedup guard matches.
         if (key !is BotSettingsKey) chatReturnScreen = null
@@ -165,12 +156,22 @@ object NavigationController {
     internal fun retargetBotSettings(
         from: DataScope,
         to: DataScope,
+        closeProfile: Boolean = false,
     ) {
         val fromKey = from.inMemoryKey()
         val toKey = to.inMemoryKey()
         val stack = backStack
-        val index = stack?.lastIndexOf(BotSettingsKey(fromKey)) ?: -1
-        if (stack != null && index >= 0) stack[index] = BotSettingsKey(toKey)
+        if (stack != null) {
+            for (index in stack.indices.reversed()) {
+                val entry = stack[index] as? BotSettingsKey ?: continue
+                if (entry.scopeKey != fromKey) continue
+                if (closeProfile && entry.page == BotSettingsPage.PROFILE) {
+                    stack.removeAt(index)
+                } else {
+                    stack[index] = entry.copy(scopeKey = toKey)
+                }
+            }
+        }
         (chatReturnScreen as? BotSettingsKey)
             ?.takeIf { it.scopeKey == fromKey }
             ?.let { chatReturnScreen = it.copy(scopeKey = toKey) }
@@ -208,7 +209,6 @@ object NavigationController {
     ) {
         if (!Regex("[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}").matches(boardSlug)) return
         if (!Regex("t_[a-zA-Z0-9_-]{4,64}").matches(taskId)) return
-        if (!ProfileLock.allows(KanbanTaskDetailKey(boardSlug, taskId))) return
         pendingKanbanNavigation = PendingKanbanNavigation(boardSlug, taskId)
     }
 
@@ -226,25 +226,6 @@ object NavigationController {
 
     fun consumeCronNotification() {
         pendingCronNotification = null
-    }
-
-    fun openPetCreateFromNotification() {
-        pendingPetCreateNotification = true
-    }
-
-    fun consumePetCreateNotification() {
-        pendingPetCreateNotification = false
-    }
-
-    fun navigateToPetCreate(initialPrompt: String = "") {
-        pendingPetCreatePrompt = initialPrompt.trim().takeIf { it.isNotEmpty() }
-        navigateTo(PetCreateScreen)
-    }
-
-    fun consumePetCreatePrompt(): String? {
-        val prompt = pendingPetCreatePrompt
-        pendingPetCreatePrompt = null
-        return prompt
     }
 
     internal fun queueDetachedReplyNotification(target: DetachedReplyTarget) {
@@ -290,16 +271,6 @@ object NavigationController {
             )
         navigateTo(ChatScreen)
         chatReturnScreen = returnScreen
-    }
-
-    internal fun openScopedNewChat(
-        scope: DataScope,
-        canStart: () -> Boolean,
-    ) {
-        pendingChatNavigation = null
-        pendingNewChatNavigation =
-            PendingNewChatNavigation(++nextNewChatNavigationRequestId, scope = scope, canStart = canStart)
-        navigateTo(ChatScreen)
     }
 
     /** #1603: park the action through authentication; never navigate around the login gate. */
@@ -359,25 +330,9 @@ object NavigationController {
     /** Clear the stack and navigate to the given screen atomically. */
     fun resetTo(screen: NavKey) {
         val stack = backStack ?: return
-        val target = if (ProfileLock.allows(screen)) screen else ChatScreen
         chatReturnScreen = null
         stack.clear()
-        stack.add(target)
-    }
-
-    /**
-     * Drops protected entries left on the stack when a profile lock turns on (#1643), so back
-     * presses and return targets can never reach them. Returns true when the stack changed.
-     */
-    fun dropLockedDestinations(): Boolean {
-        val stack = backStack ?: return false
-        chatReturnScreen?.let { if (!ProfileLock.allows(it)) chatReturnScreen = null }
-        if (pendingKanbanNavigation != null && ProfileLock.isLocked) pendingKanbanNavigation = null
-        if (stack.all(ProfileLock::allows)) return false
-        val kept = stack.filter(ProfileLock::allows).ifEmpty { listOf(ChatScreen) }
-        stack.clear()
-        stack.addAll(kept)
-        return true
+        stack.add(screen)
     }
 
     /**

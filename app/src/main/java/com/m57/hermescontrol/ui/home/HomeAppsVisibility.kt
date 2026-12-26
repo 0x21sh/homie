@@ -19,7 +19,22 @@ internal val HOME_APPS_DEFAULT_VISIBLE: List<String> =
     )
 
 /** Tiles that no longer exist; a saved choice may still name them. Group chats live on the home screen. */
-private val RETIRED_HOME_APPS = setOf("group_list_title")
+private val RETIRED_HOME_APPS =
+    setOf(
+        "group_list_title",
+        "screen_achievements",
+        "screen_billing",
+        "screen_capabilities",
+        "screen_channels",
+        "screen_config",
+        "screen_files",
+        "screen_keys",
+        "screen_local_models",
+        "screen_logs",
+        "screen_pairing",
+        "screen_providers",
+        "screen_system",
+    )
 
 /** Visible tiles (in [tiles] order) and the folded rest. */
 internal data class HomeAppsSplit<T>(

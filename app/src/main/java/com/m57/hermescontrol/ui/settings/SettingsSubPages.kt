@@ -12,8 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,11 +38,8 @@ import com.m57.hermescontrol.notification.push.ConnectorPushManager
 import com.m57.hermescontrol.notification.push.ConnectorPushUiStatus
 import com.m57.hermescontrol.notification.push.HomiePushPairing
 import com.m57.hermescontrol.notification.push.relayFieldValue
-import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.profilelock.ProfileLockCard
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
-import com.m57.hermescontrol.ui.common.SshTunnelButton
 import com.m57.hermescontrol.ui.settings.components.AboutSection
 import com.m57.hermescontrol.ui.settings.components.AppearanceSection
 import com.m57.hermescontrol.ui.settings.components.BehaviorSection
@@ -59,10 +54,6 @@ import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.TestConnectionButton
 import com.m57.hermescontrol.ui.settings.components.TestResultCard
-import com.m57.hermescontrol.ui.settings.components.VaultEditDialog
-import com.m57.hermescontrol.ui.settings.components.VaultItemsSection
-import com.m57.hermescontrol.ui.settings.components.VaultSourcesSection
-import com.m57.hermescontrol.ui.settings.components.VaultUnlockDialog
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 
@@ -99,16 +90,6 @@ internal fun SettingsConnectionPage(
                         isTesting = state.isTesting,
                         onTest = viewModel::testConnection,
                     )
-                }
-            }
-
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_transport))
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    SshTunnelButton(baseUrl = state.baseUrl, onSaved = {})
                 }
             }
 
@@ -187,11 +168,6 @@ internal fun SettingsConnectionPage(
 
 @Composable
 internal fun SettingsSecurityPage(onBack: () -> Unit) {
-    val profileLocked =
-        ProfileLock.state
-            .collectAsStateWithLifecycle()
-            .value.locked
-
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_security)) },
         navigationIcon = NavIcon.Back(onBack),
@@ -203,36 +179,17 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    ProfileLockCard()
                     AppLockSettingsSection()
                 }
             }
 
-            if (!profileLocked) {
-                com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-                    title = stringResource(R.string.view_mode_network_trust),
-                    testTag = "settings_network_collapsible",
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            SettingsCategoryCard(
-                                items =
-                                    listOf(
-                                        SettingsRow(
-                                            icon = Icons.Filled.VerifiedUser,
-                                            label = stringResource(R.string.tls_mtls_title),
-                                            summary = stringResource(R.string.settings_security_certs_summary),
-                                            onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
-                                        ),
-                                    ),
-                            )
-                            ServerTrustSection()
-                        }
-                    }
+                    ServerTrustSection()
                 }
             }
         }
@@ -245,25 +202,18 @@ internal fun SettingsAppearancePage(
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val customTheme by AuthManager.customThemeFlow.collectAsStateWithLifecycle()
+    val chatBubbleStyle by AuthManager.chatBubbleStyleFlow.collectAsStateWithLifecycle()
 
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_appearance)) },
         navigationIcon = NavIcon.Back(onBack),
     ) {
         SettingsPageColumn {
-            // Fork (homie): global „Ansicht“ (simple/advanced) heads the look & feel page.
-            com.m57.hermescontrol.ui.settings.components
-                .ViewModeSection()
             AppearanceSection(
                 themePreference = state.themePreference,
                 onThemeChange = viewModel::onThemeChange,
-                useDynamicColors = state.useDynamicColors,
-                onUseDynamicColorsChange = viewModel::onUseDynamicColorsChange,
-                themePreset = state.themePreset,
-                onThemePresetChange = viewModel::onThemePresetChange,
-                customTheme = customTheme,
-                onCustomThemeChange = AuthManager::setCustomTheme,
+                bubbleStyle = chatBubbleStyle,
+                onBubbleStyleChange = AuthManager::setChatBubbleStyle,
                 fontFamily = state.appFontFamily,
                 onFontFamilyChange = viewModel::onAppFontChange,
             )
@@ -382,74 +332,69 @@ internal fun SettingsNotificationsPage(
                 )
             }
 
-            com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-                title = stringResource(R.string.view_mode_connector_push),
-                testTag = "settings_connector_push_collapsible",
-            ) {
-                SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_push_connector))
-                ConnectorPushSection(
-                    profileName = profileName,
-                    status = connectorStatus,
-                    relayUrlInput = relayUrlInput,
-                    onRelayUrlInputChange = { relayUrlInput = it },
-                    onPair = {
-                        val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
-                        scope.launch {
-                            connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
-                            HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
-                                connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
-                                return@launch
-                            }
-                            val result = ConnectorPushManager.pair(context, currentOwner, relayUrlInput)
-                            val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
-                            connectorStatus =
-                                result.fold(
-                                    onSuccess = { refreshed },
-                                    onFailure = { err ->
-                                        refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
-                                    },
-                                )
+            SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_push_connector))
+            ConnectorPushSection(
+                profileName = profileName,
+                status = connectorStatus,
+                relayUrlInput = relayUrlInput,
+                onRelayUrlInputChange = { relayUrlInput = it },
+                onPair = {
+                    val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
+                    scope.launch {
+                        connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
+                        HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
+                            connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
+                            return@launch
                         }
-                    },
-                    onUnpair = {
-                        val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
-                        scope.launch {
-                            connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
-                            val result = ConnectorPushManager.unpair(context, currentOwner)
-                            val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
-                            connectorStatus =
-                                result.fold(
-                                    onSuccess = { refreshed },
-                                    onFailure = { err ->
-                                        refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
-                                    },
-                                )
+                        val result = ConnectorPushManager.pair(context, currentOwner, relayUrlInput)
+                        val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
+                        connectorStatus =
+                            result.fold(
+                                onSuccess = { refreshed },
+                                onFailure = { err ->
+                                    refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
+                                },
+                            )
+                    }
+                },
+                onUnpair = {
+                    val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
+                    scope.launch {
+                        connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
+                        val result = ConnectorPushManager.unpair(context, currentOwner)
+                        val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
+                        connectorStatus =
+                            result.fold(
+                                onSuccess = { refreshed },
+                                onFailure = { err ->
+                                    refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
+                                },
+                            )
+                    }
+                },
+                onRefresh = ::refreshConnector,
+                pairAllSummary = pairAllSummary,
+                onPairAll = {
+                    val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
+                    scope.launch {
+                        connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
+                        HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
+                            connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
+                            return@launch
                         }
-                    },
-                    onRefresh = ::refreshConnector,
-                    pairAllSummary = pairAllSummary,
-                    onPairAll = {
-                        val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
-                        scope.launch {
-                            connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
-                            HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
-                                connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
-                                return@launch
-                            }
-                            val result = HomiePushPairing.pairAll(context, currentOwner, relayUrlInput)
-                            val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
-                            connectorStatus =
-                                result.fold(
-                                    onSuccess = { refreshed },
-                                    onFailure = { err ->
-                                        refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
-                                    },
-                                )
-                            result.onSuccess { pairAllSummary = HomiePushPairing.describe(context, it) }
-                        }
-                    },
-                )
-            }
+                        val result = HomiePushPairing.pairAll(context, currentOwner, relayUrlInput)
+                        val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
+                        connectorStatus =
+                            result.fold(
+                                onSuccess = { refreshed },
+                                onFailure = { err ->
+                                    refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
+                                },
+                            )
+                        result.onSuccess { pairAllSummary = HomiePushPairing.describe(context, it) }
+                    }
+                },
+            )
         }
     }
 }
@@ -565,73 +510,4 @@ private fun UpdatableAboutSection(
             context.startActivity(intent)
         },
     )
-}
-
-@Composable
-internal fun SettingsVaultPage(
-    onBack: () -> Unit,
-    viewModel: SettingsVaultViewModel = viewModel { SettingsVaultViewModel() },
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val savedMessage = stringResource(R.string.vault_edit_saved)
-    val readOnlyMessage = stringResource(R.string.vault_edit_readonly)
-
-    LaunchedEffect(state.toastMessage) {
-        state.toastMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
-            viewModel.clearToast()
-        }
-    }
-    LaunchedEffect(state.notice) {
-        val notice = state.notice ?: return@LaunchedEffect
-        val message =
-            when (notice) {
-                VaultNotice.Saved -> savedMessage
-                VaultNotice.ReadOnly -> readOnlyMessage
-            }
-        snackbarHostState.showSnackbar(message)
-        viewModel.clearNotice()
-    }
-
-    HermesScaffold(
-        title = { Text(stringResource(R.string.settings_sec_vault)) },
-        navigationIcon = NavIcon.Back(onBack),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) {
-        SettingsPageColumn {
-            VaultSourcesSection(
-                sources = state.sources,
-                isActionInProgress = state.isActionInProgress,
-                onToggleSource = viewModel::toggleSource,
-                onUnlockClick = viewModel::showUnlockDialog,
-                onLockClick = { source -> viewModel.lockSource(source.name) },
-                onLockAllClick = { viewModel.lockSource(null) },
-            )
-
-            VaultItemsSection(
-                items = state.items,
-                updateSupported = state.updateSupported,
-                onEdit = viewModel::beginEdit,
-            )
-        }
-
-        state.editDraft?.let { draft ->
-            VaultEditDialog(
-                draft = draft,
-                saving = state.isActionInProgress,
-                onDraftChange = viewModel::updateEditDraft,
-                onSave = viewModel::saveEdit,
-                onDismiss = viewModel::dismissEdit,
-            )
-        }
-
-        state.unlockDialogSource?.let { source ->
-            VaultUnlockDialog(
-                source = source,
-                onConfirm = { password -> viewModel.unlockSource(source.name, password) },
-                onDismiss = viewModel::dismissUnlockDialog,
-            )
-        }
-    }
 }

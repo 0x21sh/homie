@@ -21,7 +21,6 @@ import com.m57.hermescontrol.data.ws.InboxAttentionSnapshot
 import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.data.ws.cronInboxRefreshes
 import com.m57.hermescontrol.data.ws.readInboxAttention
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import kotlinx.coroutines.flow.conflate
@@ -34,8 +33,7 @@ internal fun rememberInboxAttention(
     scope: DataScope?,
     refresh: Int = 0,
 ): InboxAttentionSnapshot? {
-    val lock by ProfileLock.state.collectAsStateWithLifecycle()
-    if (scope == null || lock.locked) return null
+    if (scope == null) return null
     val connection by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
     val botsViewModel: BotsViewModel = viewModel { BotsViewModel() }
     val bots by botsViewModel.uiState.collectAsStateWithLifecycle()
@@ -47,8 +45,8 @@ internal fun rememberInboxAttention(
                 .orEmpty()
                 .map { CronInboxProfile(it.name, it.effectiveTitle) }
         }
-    var snapshot by remember(scope, profiles, connection, lock) { mutableStateOf<InboxAttentionSnapshot?>(null) }
-    LaunchedEffect(scope, profiles, connection, lifecycle, lock, refresh) {
+    var snapshot by remember(scope, profiles, connection) { mutableStateOf<InboxAttentionSnapshot?>(null) }
+    LaunchedEffect(scope, profiles, connection, lifecycle, refresh) {
         if (connection != ConnectionStatus.CONNECTED) return@LaunchedEffect
         val targets =
             profiles.ifEmpty {
@@ -78,8 +76,7 @@ internal fun rememberInboxAttention(
                         InboxAttentionSnapshot(emptyList(), incomplete = true)
                     }
                 if (AuthManager.currentDataScope() == scope &&
-                    HermesWsClient.connectionGeneration == generation &&
-                    !ProfileLock.isLocked
+                    HermesWsClient.connectionGeneration == generation
                 ) {
                     snapshot = read.copy(incomplete = read.incomplete || profiles.isEmpty())
                 }

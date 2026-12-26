@@ -38,7 +38,7 @@ data class HermesStatusColors(
 
 /**
  * Theme-aware colors for markdown/search highlighting. Built per-composition from
- * [LocalHermesStatusColors] so `==mark==` and search terms follow the active preset
+ * [LocalHermesStatusColors] so `==mark==` and search terms follow the theme
  * instead of a fixed yellow.
  */
 data class SearchHighlightColors(
@@ -49,7 +49,7 @@ data class SearchHighlightColors(
     val currentSearchForeground: Color,
 )
 
-/** Build the highlight palette for the current theme preset. */
+/** Build the highlight palette for the current theme. */
 internal fun onColorFor(color: Color): Color = if (color.luminance() > 0.5f) StatusGreyDark else StatusGreyLight
 
 internal fun searchHighlightColors(statusColors: HermesStatusColors): SearchHighlightColors =

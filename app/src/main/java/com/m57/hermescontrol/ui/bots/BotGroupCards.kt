@@ -63,7 +63,6 @@ internal fun BotEditorDialogs(
     onDismiss: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val petPickerState by viewModel.petPickerState.collectAsStateWithLifecycle()
     val bot = findIconProfile(original, state.profiles) ?: original
     var showIconPicker by remember(original.name) { mutableStateOf(false) }
     var modelEditingBot by remember(original.name) { mutableStateOf<ProfileInfo?>(null) }
@@ -89,12 +88,6 @@ internal fun BotEditorDialogs(
         onEditModel = {
             viewModel.loadModelOptions()
             modelEditingBot = bot
-        },
-        petPickerState = petPickerState,
-        onLoadPetOptions = viewModel::loadPetAvatarOptions,
-        onRequestPetThumb = viewModel::loadPetAvatarThumb,
-        onPickPet = { pet, onPicked ->
-            viewModel.pickPetAvatar(pet.slug, pet.spritesheetUrl, onPicked)
         },
     )
 

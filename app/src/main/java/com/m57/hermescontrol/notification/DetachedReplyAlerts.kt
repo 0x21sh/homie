@@ -15,7 +15,6 @@ import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.contract.PromptReceiptParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
-import com.m57.hermescontrol.profilelock.ProfileLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,11 +37,10 @@ private const val MAX_RECEIPT_BACKOFF_MS = 60_000L
 
 internal fun detachedReplyCandidates(
     settings: ServerStoreState,
-    locked: Boolean,
     authGeneration: Long,
     admissions: List<ReplyAdmission>,
 ): List<ReplyAdmission> {
-    if (!settings.notifySessionCompletions || locked || settings.selectedProfileId.isNullOrBlank()) return emptyList()
+    if (!settings.notifySessionCompletions || settings.selectedProfileId.isNullOrBlank()) return emptyList()
     return admissions.filter { admission ->
         val owner = admission.key.owner
         owner.activeProfileId == AuthManager.DEFAULT_PROFILE_ID &&
@@ -68,20 +66,17 @@ internal fun startDetachedReplyAlerts(
             combine(
                 AuthManager.dataScopeFlow,
                 AuthManager.serverStore.stateFlow,
-                ProfileLock.state,
-            ) { selected, settings, lock -> Triple(selected, settings, lock.locked) }
+            ) { selected, settings -> selected to settings }
         val readWakeups =
             merge(
                 HermesWsClient.connectionStatus.map { Unit },
                 ChatNotificationService.appForeground.map { Unit },
             )
-        combine(contextChanges, admissions.pending, readWakeups) { (selected, settings, locked), pending, _ ->
+        combine(contextChanges, admissions.pending, readWakeups) { (selected, settings), pending, _ ->
             val generation = AuthManager.authGenerationFlow.value
-            val detached = detachedReplyCandidates(settings, locked, generation, pending)
+            val detached = detachedReplyCandidates(settings, generation, pending)
             val selectedPending =
-                if (settings.notifySessionCompletions &&
-                    !locked
-                ) {
+                if (settings.notifySessionCompletions) {
                     pending.filter { it.key.owner == selected }
                 } else {
                     emptyList()
@@ -193,7 +188,6 @@ private suspend fun watchPendingReply(
     fun eligible() =
         admission.deadlineMs > System.currentTimeMillis() &&
             AuthManager.isNotifySessionCompletions() &&
-            !ProfileLock.isLocked &&
             admissions.pending.value.any { it.key == key } &&
             AuthManager.authGenerationFlow.value == key.owner.inMemoryAuthGeneration &&
             AuthManager.notificationEnrollment(key.owner) == enrollment &&

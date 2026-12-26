@@ -10,7 +10,6 @@ do not silently redesign unrelated screens.
 - [README.md](README.md): installation and product overview; connection details live in the [wiki](https://github.com/Hy4ri/hermes-mobile/wiki).
 - [CONTRIBUTING.md](CONTRIBUTING.md): contribution workflow and verification.
 - [AGENTS.md](AGENTS.md): operational rules and architecture conventions.
-- [THEMES.md](app/src/main/java/com/m57/hermescontrol/theme/THEMES.md): theme implementation and extension guide.
 
 Kotlin sources are authoritative for implemented token values and component APIs.
 Use this document for intent; investigate and report conflicts rather than assuming
@@ -23,9 +22,9 @@ Android layout dimensions use `dp`; text sizes, line heights, and tracking use `
 
 | Concern | Authoritative source |
 | --- | --- |
-| Presets and mode selection | [ThemeRegistry.kt](app/src/main/java/com/m57/hermescontrol/theme/ThemeRegistry.kt), [Theme.kt](app/src/main/java/com/m57/hermescontrol/theme/Theme.kt) |
-| Material slot mapping | [PaletteTemplate.kt](app/src/main/java/com/m57/hermescontrol/theme/PaletteTemplate.kt) |
-| Palette values | [presets/](app/src/main/java/com/m57/hermescontrol/theme/presets/) |
+| Mode selection | [Theme.kt](app/src/main/java/com/m57/hermescontrol/theme/Theme.kt) |
+| Material slot mapping and status colors | [HomeScheme.kt](app/src/main/java/com/m57/hermescontrol/theme/HomeScheme.kt) |
+| Palette values | `Home*` / `HomeLight*` in [Color.kt](app/src/main/java/com/m57/hermescontrol/theme/Color.kt) |
 | Semantic status model | [HermesStatusColors.kt](app/src/main/java/com/m57/hermescontrol/theme/HermesStatusColors.kt) |
 | Terminal, code, and diff colors | [Color.kt](app/src/main/java/com/m57/hermescontrol/theme/Color.kt) |
 | Typography | [Type.kt](app/src/main/java/com/m57/hermescontrol/theme/Type.kt) |
@@ -51,7 +50,7 @@ independent animation loops.
 
 - **Settings index**: interactive segmented Material list rows group destinations
   with native press-shape feedback, tonal surfaces, and `titleMedium` labels.
-  Current-setting summaries, profile-lock visibility, and destinations are unchanged.
+  Current-setting summaries and destinations are unchanged.
 - **Chat composer**: standard action buttons use Material's expressive press
   shapes. The primary action changes its outline between voice, send, and stop
   using the theme's fast spatial motion; glyph crossfades use fast effects motion.
@@ -88,20 +87,19 @@ independent animation loops.
   redundant controls, alter the B4 scaffold, or replace the composer gesture owner.
 
 ## Colors
-The app supports 7 built-in presets (`Default/Slate`, `Monochrome`, `Gruvbox`, `Catppuccin`, `AMOLED`, `Nord`, `Garnet`), plus optional Android 12+ wallpaper theming. `Theme.kt` selects the preset; `PaletteTemplate.kt` maps its colors to Material slots. AMOLED is dark-only; light mode falls back to Default.
+The app has one theme with a light and a dark mode (System, Light, Dark). There are no presets, no own app accent or background and no wallpaper colors.
 
 1. **Surfaces**:
    - `MaterialTheme.colorScheme.background`: Main canvas and full-bleed chat background.
    - `surface` and `surfaceContainer*`: Use the existing component's semantic surface tier for bars, panels, cards, and sheets.
-   - Pair surfaces with their corresponding foreground tokens; do not assume Default Dark values apply to light or dynamic themes.
+   - Pair surfaces with their corresponding foreground tokens; do not assume dark values apply to light mode.
 2. **Accents & Tints**:
    - Primary accent is reserved for interactive controls, user bubbles, and active tabs.
 3. **Semantic Status Colors (`HermesStatusColors`)**:
-   - Access semantic status colors through `LocalHermesStatusColors.current`, including when dynamic Material colors are active. Do not substitute Material accent colors for success/warning/error/info.
-   - Pair status colors with icons or labels; color alone is insufficient. AMOLED and custom accents keep Default's semantic palette.
-   - Custom theme applies one optional accent, one optional background, and one sent-message bubble style over a preset.
+   - Access semantic status colors through `LocalHermesStatusColors.current`. Do not substitute Material accent colors for success/warning/error/info.
+   - Pair status colors with icons or labels; color alone is insufficient. Success and info use the accent; only warnings and errors have their own color.
      Background changes the screen and main surface, not raised cards or status colors. Use one inline color editor at a time, keep both mode previews available, and identify which colors were adjusted for contrast in each.
-   - Every preset must explicitly define `onErrorContainer`. Apply the accessibility contrast requirements below to the actual foreground/background pair.
+   - Both modes must define `onErrorContainer`. Apply the accessibility contrast requirements below to the actual foreground/background pair.
 
 ## Typography
 - **UI Fonts**: `FontFamily.Default`, using Material typography roles. Do not assume a particular system font on every device.
@@ -133,7 +131,7 @@ The app supports 7 built-in presets (`Default/Slate`, `Monochrome`, `Gruvbox`, `
 - **Elevation Language**: Surface luminance layering (`surfaceContainer` tiers) and restrained `dp` borders (`outline` / `outlineVariant`) replace heavy drop shadows.
 - **Flat Surface Rule**:
   - Chat background is flat `colorScheme.background`.
-  - User message bubbles default to solid primary. The custom theme can use a soft accent tint or a neutral surface instead. All fills stay flat with automatically readable text; status colors and assistant messages are unaffected.
+  - User message bubbles default to solid primary. The user can choose a soft accent tint or a neutral surface instead. All fills stay flat with automatically readable text; status colors and assistant messages are unaffected.
   - Shimmer effects (`StateViews.kt`) are used strictly as animated loading states, never as static background decorations.
 
 ## Shapes
@@ -188,15 +186,12 @@ passed an accessibility audit.
 - **TalkBack**: Give meaningful images and icon-only actions localized labels. Decorative icons use `contentDescription = null`; avoid announcing the same label twice. Verify focus order and state announcements in the changed flow.
 - **RTL**: Use start/end spacing and auto-mirrored directional icons where appropriate. Check Arabic layout, mixed-direction text, and action order; do not mirror non-directional icons arbitrarily.
 - **Contrast**: Target at least `4.5:1` for normal text, `3:1` for large text, and `3:1` for meaningful non-text indicators/control boundaries against adjacent colors. This is not a blanket requirement that every decorative container contrast with every other container by `3:1`.
-- **Themes**: Check relevant light/dark presets and dynamic colors. Do not rely on color alone to convey selection, failure, or success.
+- **Themes**: Check light and dark. Do not rely on color alone to convey selection, failure, or success.
 - **Narrow layouts**: Check long localized labels, keyboard-open states, and scrolling at small widths; density must not hide essential actions.
 
-[ThemePaletteTest.kt](app/src/test/java/com/m57/hermescontrol/theme/ThemePaletteTest.kt)
-guards normal-text slot pairs, full-bleed prose/header contrast, complete Material
-role mapping, registry coverage, fixed-role mode invariance, and theme-mode invariants.
-[ThemeComponentContrastTest.kt](app/src/test/java/com/m57/hermescontrol/theme/ThemeComponentContrastTest.kt)
-and the instrumented component gallery also guard enabled Material control states.
-Those tests are useful but do not establish contrast or accessibility
-compliance for every rendered component, alpha blend, or dynamic palette.
+[ThemeContrastTest.kt](app/src/test/java/com/m57/hermescontrol/theme/ThemeContrastTest.kt)
+guards the contrast floor of the color scheme in both modes, and the instrumented component gallery
+guards enabled Material control states. Those tests are useful but do not establish contrast or
+accessibility compliance for every rendered component or alpha blend.
 Record device/emulator steps and observed results for changed UI; explicitly name
 any gate that could not be verified.
