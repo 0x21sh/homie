@@ -57,15 +57,7 @@ object WsMethods {
 
     /** Named workspaces (id, name, color, folders) used to label history rows. */
     const val PROJECTS_LIST = "projects.list"
-    const val PROJECTS_CREATE = "projects.create"
-    const val PROJECTS_UPDATE = "projects.update"
-    const val PROJECTS_DELETE = "projects.delete"
-    const val PROJECTS_ARCHIVE = "projects.archive"
-    const val PROJECTS_ADD_FOLDER = "projects.add_folder"
-    const val PROJECTS_REMOVE_FOLDER = "projects.remove_folder"
-    const val PROJECTS_SET_PRIMARY = "projects.set_primary"
-    const val PROJECTS_SET_AGENTS = "projects.set_agents"
-    const val PROJECTS_DISCOVER_REPOS = "projects.discover_repos"
+    const val PROJECTS_SET_ACTIVE = "projects.set_active"
 
     // ── Interaction ───────────────────────────────────────────────────────
     const val PROMPT_SUBMIT = "prompt.submit"
@@ -286,15 +278,7 @@ object WsMethods {
             CONFIG_SET, // methods_config_set.py: @method("config.set") + @_profile_scoped
             "verification.status", // line 282
             PROJECTS_LIST, // methods_projects.py: @_registry.profile_scoped
-            PROJECTS_CREATE, // same decorator (_projects_method) for every projects.* RPC
-            PROJECTS_UPDATE,
-            PROJECTS_DELETE,
-            PROJECTS_ARCHIVE,
-            PROJECTS_ADD_FOLDER,
-            PROJECTS_REMOVE_FOLDER,
-            PROJECTS_SET_PRIMARY,
-            PROJECTS_SET_AGENTS,
-            PROJECTS_DISCOVER_REPOS,
+            PROJECTS_SET_ACTIVE, // same decorator (_projects_method) as projects.list
             PLUGINS_MANAGE, // methods_tools.py: @_scoped_rpc
             SUBAGENT_ROSTER, // methods_subagents.py: _profile_db(scope) limits rows to the profile's state.db
             MCP_SERVERS_STATUS, // methods_tools.py: @_scoped_rpc("status") — profile-scoped runtime rows (#419)

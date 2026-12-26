@@ -484,66 +484,10 @@ object RpcMethods {
             JsonElement.serializer(),
         )
 
-    val PROJECTS_CREATE: RpcMethod<ProjectsCreateParams, JsonElement> =
+    val PROJECTS_SET_ACTIVE: RpcMethod<ProjectsSetActiveParams, JsonElement> =
         RpcMethod(
-            WsMethods.PROJECTS_CREATE,
-            ProjectsCreateParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_UPDATE: RpcMethod<ProjectsUpdateParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_UPDATE,
-            ProjectsUpdateParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_DELETE: RpcMethod<ProjectIdParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_DELETE,
-            ProjectIdParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_ARCHIVE: RpcMethod<ProjectsArchiveParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_ARCHIVE,
-            ProjectsArchiveParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_ADD_FOLDER: RpcMethod<ProjectsAddFolderParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_ADD_FOLDER,
-            ProjectsAddFolderParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_REMOVE_FOLDER: RpcMethod<ProjectFolderParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_REMOVE_FOLDER,
-            ProjectFolderParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_SET_PRIMARY: RpcMethod<ProjectFolderParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_SET_PRIMARY,
-            ProjectFolderParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_SET_AGENTS: RpcMethod<ProjectsSetAgentsParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_SET_AGENTS,
-            ProjectsSetAgentsParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_DISCOVER_REPOS: RpcMethod<ProjectsDiscoverReposParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_DISCOVER_REPOS,
-            ProjectsDiscoverReposParams.serializer(),
+            WsMethods.PROJECTS_SET_ACTIVE,
+            ProjectsSetActiveParams.serializer(),
             JsonElement.serializer(),
         )
 
@@ -947,15 +891,7 @@ object RpcMethods {
             PROCESS_STOP,
             PLUGINS_MANAGE,
             PROJECTS_LIST,
-            PROJECTS_CREATE,
-            PROJECTS_UPDATE,
-            PROJECTS_DELETE,
-            PROJECTS_ARCHIVE,
-            PROJECTS_ADD_FOLDER,
-            PROJECTS_REMOVE_FOLDER,
-            PROJECTS_SET_PRIMARY,
-            PROJECTS_SET_AGENTS,
-            PROJECTS_DISCOVER_REPOS,
+            PROJECTS_SET_ACTIVE,
             PROFILES_LIST,
             PROFILES_CONFIGURE,
             PROFILES_SET_ASSET,
