@@ -52,7 +52,6 @@ import com.m57.hermescontrol.ui.settings.SettingsChatPage
 import com.m57.hermescontrol.ui.settings.SettingsConnectionPage
 import com.m57.hermescontrol.ui.settings.SettingsNotificationsPage
 import com.m57.hermescontrol.ui.settings.SettingsSecurityPage
-import com.m57.hermescontrol.ui.settings.SettingsVaultPage
 import com.m57.hermescontrol.ui.settings.SettingsViewModel
 import com.m57.hermescontrol.ui.toolsets.ToolsetDetailScreen
 import kotlinx.coroutines.CancellationException
@@ -159,11 +158,6 @@ private fun appEntryProvider(sessionId: String?) =
         }
         entry<SettingsSecurity> {
             SettingsSecurityPage(
-                onBack = { NavigationController.goBack() },
-            )
-        }
-        entry<SettingsVault> {
-            SettingsVaultPage(
                 onBack = { NavigationController.goBack() },
             )
         }

@@ -12,8 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,10 +54,6 @@ import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.TestConnectionButton
 import com.m57.hermescontrol.ui.settings.components.TestResultCard
-import com.m57.hermescontrol.ui.settings.components.VaultEditDialog
-import com.m57.hermescontrol.ui.settings.components.VaultItemsSection
-import com.m57.hermescontrol.ui.settings.components.VaultSourcesSection
-import com.m57.hermescontrol.ui.settings.components.VaultUnlockDialog
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 
@@ -540,73 +534,4 @@ private fun UpdatableAboutSection(
             context.startActivity(intent)
         },
     )
-}
-
-@Composable
-internal fun SettingsVaultPage(
-    onBack: () -> Unit,
-    viewModel: SettingsVaultViewModel = viewModel { SettingsVaultViewModel() },
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val savedMessage = stringResource(R.string.vault_edit_saved)
-    val readOnlyMessage = stringResource(R.string.vault_edit_readonly)
-
-    LaunchedEffect(state.toastMessage) {
-        state.toastMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
-            viewModel.clearToast()
-        }
-    }
-    LaunchedEffect(state.notice) {
-        val notice = state.notice ?: return@LaunchedEffect
-        val message =
-            when (notice) {
-                VaultNotice.Saved -> savedMessage
-                VaultNotice.ReadOnly -> readOnlyMessage
-            }
-        snackbarHostState.showSnackbar(message)
-        viewModel.clearNotice()
-    }
-
-    HermesScaffold(
-        title = { Text(stringResource(R.string.settings_sec_vault)) },
-        navigationIcon = NavIcon.Back(onBack),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) {
-        SettingsPageColumn {
-            VaultSourcesSection(
-                sources = state.sources,
-                isActionInProgress = state.isActionInProgress,
-                onToggleSource = viewModel::toggleSource,
-                onUnlockClick = viewModel::showUnlockDialog,
-                onLockClick = { source -> viewModel.lockSource(source.name) },
-                onLockAllClick = { viewModel.lockSource(null) },
-            )
-
-            VaultItemsSection(
-                items = state.items,
-                updateSupported = state.updateSupported,
-                onEdit = viewModel::beginEdit,
-            )
-        }
-
-        state.editDraft?.let { draft ->
-            VaultEditDialog(
-                draft = draft,
-                saving = state.isActionInProgress,
-                onDraftChange = viewModel::updateEditDraft,
-                onSave = viewModel::saveEdit,
-                onDismiss = viewModel::dismissEdit,
-            )
-        }
-
-        state.unlockDialogSource?.let { source ->
-            VaultUnlockDialog(
-                source = source,
-                onConfirm = { password -> viewModel.unlockSource(source.name, password) },
-                onDismiss = viewModel::dismissUnlockDialog,
-            )
-        }
-    }
 }

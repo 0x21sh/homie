@@ -1732,20 +1732,6 @@
     <string name="group_chat_action_stop">Остановить генерацию</string>
 
     <!-- Credential Vault (issue #1090) -->
-    <string name="settings_sec_vault">Хранилище учётных данных</string>
-    <string name="settings_summary_vault">Менеджеры паролей &amp; учётные данные</string>
-    <string name="vault_sources_title">Менеджеры паролей</string>
-    <string name="vault_sources_desc">Внешние менеджеры паролей передают агенту учётные данные для автозаполнения.</string>
-    <string name="vault_source_not_installed">Не установлен</string>
-    <string name="vault_source_unlocked">Разблокирован</string>
-    <string name="vault_source_locked">Заблокирован</string>
-    <string name="vault_source_unlock">Разблокировать</string>
-    <string name="vault_source_lock">Заблокировать</string>
-    <string name="vault_lock_all">Заблокировать все менеджеры</string>
-    <string name="vault_items_title">Сохранённые элементы</string>
-    <string name="vault_items_empty">В хранилище нет элементов</string>
-    <string name="vault_unlock_dialog_title">Разблокировать %1$s</string>
-    <string name="vault_unlock_dialog_confirm">Разблокировать</string>
     <string name="vault_unlock_title">Разблокировать %1$s</string>
     <string name="vault_unlock_desc">Агенту нужны учётные данные для продолжения. Введите мастер-пароль, чтобы разблокировать %1$s.</string>
     <string name="vault_unlock_password_label">Мастер-пароль</string>

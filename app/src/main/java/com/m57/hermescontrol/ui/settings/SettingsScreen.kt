@@ -35,7 +35,6 @@ import com.m57.hermescontrol.SettingsChat
 import com.m57.hermescontrol.SettingsConnection
 import com.m57.hermescontrol.SettingsNotifications
 import com.m57.hermescontrol.SettingsSecurity
-import com.m57.hermescontrol.SettingsVault
 import com.m57.hermescontrol.applock.LocalAppLockController
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.theme.ThemePreference
@@ -283,13 +282,6 @@ internal fun settingsSections(
                 label = stringResource(R.string.settings_sec_security),
                 summary = securitySummary(appLockEnabled),
                 onClick = { NavigationController.navigateTo(SettingsSecurity) },
-            ),
-            SettingsRow(
-                icon = Icons.Outlined.Lock,
-                label = stringResource(R.string.settings_sec_vault),
-                summary = stringResource(R.string.settings_summary_vault),
-                onClick = { NavigationController.navigateTo(SettingsVault) },
-                technical = true,
             ),
         )
 

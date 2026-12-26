@@ -138,8 +138,6 @@ internal data class BotSettingsKey(
 
 @Serializable data object SettingsSecurity : NavKey
 
-@Serializable data object SettingsVault : NavKey
-
 @Serializable data object SettingsAbout : NavKey
 
 @Serializable data object ConnectionsScreen : NavKey

@@ -311,48 +311,6 @@ object RpcMethods {
             JsonElement.serializer(),
         )
 
-    val VAULT_LIST: RpcMethod<EmptyParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_LIST,
-            EmptyParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_SOURCES: RpcMethod<EmptyParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_SOURCES,
-            EmptyParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_SOURCE_SET: RpcMethod<VaultSourceSetParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_SOURCE_SET,
-            VaultSourceSetParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_UNLOCK: RpcMethod<VaultUnlockParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_UNLOCK,
-            VaultUnlockParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_LOCK: RpcMethod<VaultLockParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_LOCK,
-            VaultLockParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_UPDATE: RpcMethod<VaultUpdateParams, VaultUpdateResult> =
-        RpcMethod(
-            WsMethods.VAULT_UPDATE,
-            VaultUpdateParams.serializer(),
-            VaultUpdateResult.serializer(),
-        )
-
     // Passthrough JsonElement results: callers keep their existing legacy parsers.
     val CONNECTORS_LIST: RpcMethod<ConnectorsListParams, JsonElement> =
         RpcMethod(
@@ -967,12 +925,6 @@ object RpcMethods {
             PROVIDER_AUTH_STATUS,
             PROVIDER_AUTH_REFRESH,
             SESSION_ACTIVE_LIST,
-            VAULT_LIST,
-            VAULT_SOURCES,
-            VAULT_SOURCE_SET,
-            VAULT_UNLOCK,
-            VAULT_LOCK,
-            VAULT_UPDATE,
             CONNECTORS_LIST,
             CONNECTORS_CONNECT,
             CONNECTORS_OPERATION_STATUS,

@@ -1542,20 +1542,6 @@
     <string name="group_chat_stopped_by_user">会話を停止しました</string>
     <string name="group_chat_action_stop">生成を停止</string>
     <!-- Credential Vault (issue #1090) -->
-    <string name="settings_sec_vault">認証情報の保管庫</string>
-    <string name="settings_summary_vault">パスワード管理と認証情報</string>
-    <string name="vault_sources_title">パスワードマネージャー</string>
-    <string name="vault_sources_desc">外部のパスワードマネージャーを使って、エージェントに認証情報を入力できます。</string>
-    <string name="vault_source_not_installed">未インストール</string>
-    <string name="vault_source_unlocked">ロック解除済み</string>
-    <string name="vault_source_locked">ロック中</string>
-    <string name="vault_source_unlock">ロック解除</string>
-    <string name="vault_source_lock">ロック</string>
-    <string name="vault_lock_all">すべての保管庫をロック</string>
-    <string name="vault_items_title">保存済みの認証情報</string>
-    <string name="vault_items_empty">保管庫に保存された項目はありません</string>
-    <string name="vault_unlock_dialog_title">%1$sのロックを解除</string>
-    <string name="vault_unlock_dialog_confirm">ロック解除</string>
     <string name="vault_unlock_title">%1$sのロックを解除</string>
     <string name="vault_unlock_desc">処理の続行には認証情報が必要です。%1$sのロックを解除するにはマスターパスワードを入力してください。</string>
     <string name="vault_unlock_password_label">マスターパスワード</string>

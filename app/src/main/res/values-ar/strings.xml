@@ -1545,8 +1545,6 @@
     <string name="account_connectors_policy_locked">قيود سياسة للقراءة فقط</string>
     <string name="settings_notify_session_completions_title">إشعار عند اكتمال الجلسة</string>
     <string name="settings_notify_session_completions_desc">تنبيه عند انتهاء أي جلسة Hermes أثناء وجود التطبيق في الخلفية. يُبقي Hermes متصلاً في الخلفية (إشعار مستمر، استهلاك إضافي للبطارية) لتتمكن الجلسات المكتملة من تنبيهك.</string>
-    <string name="settings_sec_vault">خزنة بيانات الاعتماد</string>
-    <string name="settings_summary_vault">مديرو كلمات المرور وبيانات الاعتماد</string>
     <string name="kanban_bulk_complete_title">إكمال %1$d مهام</string>
     <string name="sessions_tab_conversations">المحادثات</string>
     <string name="sessions_tab_automations">الأتمتة</string>
@@ -1612,18 +1610,6 @@
     <string name="subagent_transcript_empty">لا يتوفر إخراج للنص.</string>
     <string name="subagent_transcript_retry">إعادة المحاولة</string>
     <string name="subagent_transcript_truncated">عرض آخر 16 ك.ب (تم اقتطاع الإخراج الأقدم)</string>
-    <string name="vault_sources_title">مديرو كلمات المرور</string>
-    <string name="vault_sources_desc">يوفر مديرو كلمات المرور الخارجيون بيانات اعتماد التعبئة التلقائية للوكيل.</string>
-    <string name="vault_source_not_installed">غير مثبت</string>
-    <string name="vault_source_unlocked">مفتوح</string>
-    <string name="vault_source_locked">مقفل</string>
-    <string name="vault_source_unlock">إلغاء القفل</string>
-    <string name="vault_source_lock">قفل</string>
-    <string name="vault_lock_all">قفل جميع المديرين</string>
-    <string name="vault_items_title">العناصر المخزنة</string>
-    <string name="vault_items_empty">لا توجد عناصر مخزنة في الخزنة</string>
-    <string name="vault_unlock_dialog_title">إلغاء قفل %1$s</string>
-    <string name="vault_unlock_dialog_confirm">إلغاء القفل</string>
     <string name="vault_unlock_title">إلغاء قفل %1$s</string>
     <string name="vault_unlock_desc">يحتاج الوكيل إلى بيانات اعتماد للمتابعة. أدخل كلمة المرور الرئيسية الخاصة بك لإلغاء قفل %1$s.</string>
     <string name="vault_unlock_password_label">كلمة المرور الرئيسية</string>

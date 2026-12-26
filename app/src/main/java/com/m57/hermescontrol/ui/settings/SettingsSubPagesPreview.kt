@@ -26,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.TtsMode
-import com.m57.hermescontrol.data.model.VaultItem
-import com.m57.hermescontrol.data.model.VaultSource
 import com.m57.hermescontrol.data.update.AppUpdateState
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.HermesControlTheme
@@ -44,8 +42,6 @@ import com.m57.hermescontrol.ui.settings.components.SavedProfileRow
 import com.m57.hermescontrol.ui.settings.components.ServerTrustContent
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
 import com.m57.hermescontrol.ui.settings.components.TestConnectionButton
-import com.m57.hermescontrol.ui.settings.components.VaultItemsSection
-import com.m57.hermescontrol.ui.settings.components.VaultSourcesSection
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
@@ -188,71 +184,6 @@ private fun SettingsSecuritySubPagePreview() {
                         onToggle = {},
                     )
                 }
-            }
-        }
-    }
-}
-
-@Preview(name = "Vault Dark", widthDp = 360, heightDp = 760, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun SettingsVaultSubPagePreview() {
-    HermesControlTheme {
-        HermesScaffold(
-            title = { Text(stringResource(R.string.settings_sec_vault)) },
-            navigationIcon = NavIcon.Back {},
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                VaultSourcesSection(
-                    sources =
-                        listOf(
-                            VaultSource(
-                                name = "bitwarden",
-                                displayName = "Bitwarden",
-                                enabled = true,
-                                needsUnlock = true,
-                                unlocked = true,
-                                installed = true,
-                            ),
-                            VaultSource(
-                                name = "1password",
-                                displayName = "1Password",
-                                enabled = false,
-                                installed = false,
-                            ),
-                        ),
-                    isActionInProgress = false,
-                    onToggleSource = { _, _ -> },
-                    onUnlockClick = {},
-                    onLockClick = {},
-                    onLockAllClick = {},
-                )
-                VaultItemsSection(
-                    items =
-                        listOf(
-                            VaultItem(
-                                id = "1",
-                                backend = "local",
-                                label = "GitHub",
-                                origin = "https://github.com",
-                                identifier = "m57@example.com",
-                                hasOtp = true,
-                            ),
-                            VaultItem(
-                                id = "2",
-                                backend = "bitwarden",
-                                label = "Work email",
-                                origin = "https://mail.example",
-                                identifier = "m57@example.com",
-                            ),
-                        ),
-                )
             }
         }
     }

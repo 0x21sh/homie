@@ -1564,20 +1564,6 @@
     <string name="group_chat_action_stop">Detener generación</string>
 
     <!-- Credential Vault (issue #1090) -->
-    <string name="settings_sec_vault">Bóveda de credenciales</string>
-    <string name="settings_summary_vault">Administradores de contraseñas y credenciales</string>
-    <string name="vault_sources_title">Administradores de contraseñas</string>
-    <string name="vault_sources_desc">Los administradores de contraseñas externos proporcionan credenciales de autocompletar al agente.</string>
-    <string name="vault_source_not_installed">No instalado</string>
-    <string name="vault_source_unlocked">Desbloqueado</string>
-    <string name="vault_source_locked">Bloqueado</string>
-    <string name="vault_source_unlock">Desbloquear</string>
-    <string name="vault_source_lock">Bloquear</string>
-    <string name="vault_lock_all">Bloquear todos los administradores</string>
-    <string name="vault_items_title">Elementos almacenados</string>
-    <string name="vault_items_empty">No hay elementos almacenados en la bóveda</string>
-    <string name="vault_unlock_dialog_title">Desbloquear%1$s</string>
-    <string name="vault_unlock_dialog_confirm">Desbloquear</string>
     <string name="vault_unlock_title">Desbloquear%1$s</string>
     <string name="vault_unlock_desc">El agente necesita credenciales para continuar. Ingrese su contraseña maestra para desbloquear%1$s.</string>
     <string name="vault_unlock_password_label">Contraseña maestra</string>
