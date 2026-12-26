@@ -134,7 +134,6 @@ import com.m57.hermescontrol.ui.chat.components.ConnectionSetupSheet
 import com.m57.hermescontrol.ui.chat.components.ContextDetailSheet
 import com.m57.hermescontrol.ui.chat.components.ContextUsageChip
 import com.m57.hermescontrol.ui.chat.components.LocalMessageMenuActions
-import com.m57.hermescontrol.ui.chat.components.McpQuickToggleSheet
 import com.m57.hermescontrol.ui.chat.components.MediaViewerDialog
 import com.m57.hermescontrol.ui.chat.components.MessageMenuActions
 import com.m57.hermescontrol.ui.chat.components.PendingSendRecovery
@@ -320,7 +319,6 @@ fun ChatScreen(
     val speakingMessageId by speechController.speakingId.collectAsStateWithLifecycle()
     val preparingSpeechId by speechController.preparingId.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-    val mcpState by viewModel.mcpState.collectAsStateWithLifecycle()
     val activeSessionId by ActiveSessionHolder.activeSessionId.collectAsStateWithLifecycle()
     val listState = rememberChatTimelineListState()
     val scrollScope = rememberCoroutineScope()
@@ -496,7 +494,6 @@ fun ChatScreen(
     var showSubagentInspectionSheet by rememberSaveable { mutableStateOf(false) }
     var showSessionControlSheet by rememberSaveable { mutableStateOf(false) }
     var showConnectionSwitcher by rememberSaveable { mutableStateOf(false) }
-    var showMcpToggle by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(showSubagentInspectionSheet) {
         if (showSubagentInspectionSheet) {
             viewModel.hydrateSubagents()
@@ -505,11 +502,6 @@ fun ChatScreen(
     LaunchedEffect(showSessionControlSheet) {
         if (showSessionControlSheet) {
             viewModel.hydrateSessionControl(background = false)
-        }
-    }
-    LaunchedEffect(showMcpToggle) {
-        if (showMcpToggle) {
-            viewModel.openMcpToggle()
         }
     }
     // Issue #1503: the gateway has no push event for background process start/exit,
@@ -706,7 +698,6 @@ fun ChatScreen(
             !showSubagentInspectionSheet &&
             !showSessionControlSheet &&
             !showConnectionSwitcher &&
-            !showMcpToggle &&
             state.btwState == null &&
             viewingImage == null &&
             !connectorsState.isVisible &&
@@ -1747,19 +1738,6 @@ fun ChatScreen(
             }
         }
 
-        if (showMcpToggle) {
-            McpQuickToggleSheet(
-                toolsets = mcpState.toolsets,
-                mcpServers = mcpState.mcpServers,
-                isLoading = mcpState.isLoading,
-                errorMessage = mcpState.errorMessage,
-                onToggleToolset = viewModel::toggleMcpToolset,
-                onToggleMcpServer = viewModel::toggleMcpServer,
-                onDismiss = {
-                    showMcpToggle = false
-                },
-            )
-        }
 
         if (voiceLiveState.isActive && voiceLiveState.isExpanded) {
             VoiceLiveSheet(

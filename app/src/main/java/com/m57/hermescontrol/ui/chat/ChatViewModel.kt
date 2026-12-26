@@ -14,7 +14,6 @@ import com.m57.hermescontrol.data.model.AccountUsageResponse
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.DelegationOutcome
-import com.m57.hermescontrol.data.model.McpServer
 import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelInfoResponse
 import com.m57.hermescontrol.data.model.ModelProvider
@@ -24,7 +23,6 @@ import com.m57.hermescontrol.data.model.ProjectInfo
 import com.m57.hermescontrol.data.model.SessionCompressResponse
 import com.m57.hermescontrol.data.model.SessionMessagesResponse
 import com.m57.hermescontrol.data.model.SessionTimelineEntry
-import com.m57.hermescontrol.data.model.Toolset
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.UsageSnapshotResponse
 import com.m57.hermescontrol.data.model.VoiceInputMode
@@ -1386,15 +1384,6 @@ class ChatViewModel(
             isCurrentSession = { sessionId -> isCurrentSession(sessionId) },
             isTestEnvironment = { isTestEnvironment() },
         )
-
-    private val mcpDelegate = ChatMcpDelegate(scope = viewModelScope, ioDispatcher = ioDispatcher)
-    val mcpState: StateFlow<McpQuickToggleUiState> = mcpDelegate.state
-
-    fun openMcpToggle() = mcpDelegate.open()
-
-    fun toggleMcpToolset(toolset: Toolset) = mcpDelegate.toggleToolset(toolset)
-
-    fun toggleMcpServer(server: McpServer) = mcpDelegate.toggleMcpServer(server)
 
     // ── Public state ─────────────────────────────────────────────────────
 
