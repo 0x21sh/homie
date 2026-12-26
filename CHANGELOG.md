@@ -6,6 +6,16 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-27
+
+### Fixed
+
+- Chat: a message another bot delivers into the chat now shows up as a regular bubble with sender, avatar and full
+  text. Before, it was reduced to a terse marker line, so the content was invisible; a message the server delivers
+  again after a temporary failure now appears only once.
+- Home: after a fresh install the default bot keeps its own icon instead of showing the automatic pack icon when the
+  server has assigned an icon on its own.
+
 ## [Unreleased]
 
 ### Added
