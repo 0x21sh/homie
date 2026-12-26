@@ -44,6 +44,8 @@ import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.isSessionUnread
+import com.m57.hermescontrol.share.IncomingShare
+import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -260,7 +262,14 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 viewModel(viewModelStoreOwner = rememberBotSettingsOwner(scope)) {
                     SkillsViewModel(application, ApiClient.hermesApiForScope(scope))
                 }
-            BotSkillsPage(viewModel = skills, onBack = onBack)
+            val request = stringResource(R.string.skill_request_draft)
+            BotSkillsPage(viewModel = skills, onBack = onBack, onRequest = {
+                if (AuthManager.currentDataScope() == scope) {
+                    ShareInbox.offer(IncomingShare(text = request))
+                    ShareInbox.addressTo(scope)
+                    NavigationController.openNewChat(returnToList = true, scope = scope)
+                }
+            })
         }
     }
 }

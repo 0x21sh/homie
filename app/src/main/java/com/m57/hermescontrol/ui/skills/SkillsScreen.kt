@@ -1,143 +1,131 @@
 package com.m57.hermescontrol.ui.skills
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
-import com.m57.hermescontrol.ui.common.HermesIconButton
+import com.m57.hermescontrol.applock.AlertDialog
+import com.m57.hermescontrol.data.remote.NetworkResult
+import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.ui.common.Card
+import com.m57.hermescontrol.ui.common.ErrorState
+import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton
+import com.m57.hermescontrol.ui.common.ExpressiveSwitch
+import com.m57.hermescontrol.ui.common.ExpressiveTextButton
+import com.m57.hermescontrol.ui.common.LoadingState
+import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
-import com.m57.hermescontrol.ui.skills.components.HubBrowseView
-import com.m57.hermescontrol.ui.skills.components.InstalledSkillsView
-import com.m57.hermescontrol.ui.skills.components.SkillEditorDialog
-import com.m57.hermescontrol.ui.skills.components.SkillPreviewDialog
-
-internal const val CATEGORY_ALL = "All"
-
-@Composable
-fun SkillsActions(viewModel: SkillsViewModel) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    if (state.viewMode == SkillsViewMode.INSTALLED) {
-        HermesIconButton(
-            imageVector = Icons.Filled.CloudDownload,
-            label = stringResource(R.string.content_desc_update_skills_hub),
-            onClick = { viewModel.updateSkillsFromHub() },
-        )
-    }
-}
+import com.m57.hermescontrol.ui.common.listContentPadding
+import com.m57.hermescontrol.ui.common.listItemSpacing
 
 @Composable
 fun SkillsBody(
     viewModel: SkillsViewModel,
+    onRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
-    var selectedStatus by rememberSaveable { mutableStateOf(SkillFilter.ALL_STATUSES) }
-    var selectedCategory by rememberSaveable { mutableStateOf(CATEGORY_ALL) }
-
-    Column(
-        modifier = modifier.fillMaxSize(),
-    ) {
-        // ── View mode tabs ──────────────────────────────────────
-        ExpressiveChoiceRow(
-            options =
-                listOf(
-                    stringResource(R.string.skills_mode_installed),
-                    stringResource(R.string.skills_mode_hub),
-                ),
-            selectedIndex = if (state.viewMode == SkillsViewMode.INSTALLED) 0 else 1,
-            onSelect = { index ->
-                viewModel.setViewMode(if (index == 0) SkillsViewMode.INSTALLED else SkillsViewMode.HUB)
-            },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+    var details by rememberSaveable { mutableStateOf<String?>(null) }
+    val spacing = LocalSpacing.current
+    Column(modifier = modifier.fillMaxSize().imePadding()) {
+        ExpressiveFilledTonalButton(onClick = onRequest, modifier = Modifier.padding(horizontal = spacing.md)) {
+            Text(stringResource(R.string.skill_request_button))
+        }
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text(stringResource(R.string.skill_search)) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.md),
+            singleLine = true,
         )
-
-        when (state.viewMode) {
-            SkillsViewMode.INSTALLED -> {
-                InstalledSkillsView(
-                    state = state,
-                    query = query,
-                    onQueryChange = { query = it },
-                    selectedStatus = selectedStatus,
-                    onStatusChange = { selectedStatus = it },
-                    selectedCategory = selectedCategory,
-                    onCategoryChange = { selectedCategory = it },
-                    onToggle = viewModel::toggleSkill,
-                    onEdit = viewModel::loadSkillContent,
-                    onUninstall = viewModel::uninstallSkill,
-                    onSetSourceFilter = viewModel::setSourceFilter,
-                    sourceFilter = state.sourceFilter,
-                    isUninstalling = state.isUninstalling,
-                    uninstallingSkillName = state.uninstallingSkillName,
-                    isLockSaving = state.isLocking,
-                    lockingSkillName = state.lockingSkillName,
-                    onToggleLock = viewModel::lockSkill,
-                    onRefresh = viewModel::loadSkills,
-                    onBrowseHub = { viewModel.setViewMode(SkillsViewMode.HUB) },
-                )
+        when {
+            state.isLoading && state.skills.isEmpty() -> {
+                SkeletonListState()
             }
 
-            SkillsViewMode.HUB -> {
-                HubBrowseView(
-                    state = state,
-                    hubQuery = state.hubQuery,
-                    onHubQueryChange = viewModel::setHubQuery,
-                    onSearch = viewModel::searchHub,
-                    onClearSearch = viewModel::clearHubSearch,
-                    onInstall = viewModel::installSkill,
-                    onPreviewHubSkill = viewModel::previewHubSkill,
-                    onScanHubSkill = viewModel::scanHubSkill,
-                    onClearHubScan = viewModel::clearHubScan,
-                    onLoadHubSources = viewModel::loadHubSources,
-                    isInstalling = state.isInstalling,
-                    installingSkillName = state.installingSkillName,
-                )
+            state.errorMessage != null -> {
+                ErrorState(message = state.errorMessage.orEmpty(), onRetry = { viewModel.loadSkills(true) })
+            }
+
+            else -> {
+                val filtered =
+                    state.skills.filter { skill ->
+                        skill.name.contains(query.trim(), true) ||
+                            skill.description.orEmpty().contains(query.trim(), true)
+                    }
+                LazyColumn(contentPadding = listContentPadding, verticalArrangement = listItemSpacing) {
+                    if (filtered.isEmpty()) item { Text(stringResource(R.string.skill_no_results)) }
+                    items(filtered, key = { it.name }) { skill ->
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(spacing.sm),
+                            ) {
+                                Column(
+                                    Modifier.weight(1f).clickable { details = skill.name }.padding(spacing.sm),
+                                ) {
+                                    Text(skill.name, style = MaterialTheme.typography.titleMedium)
+                                    skill.description?.let { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                                }
+                                ExpressiveSwitch(
+                                    checked = skill.enabled,
+                                    onCheckedChange = { viewModel.toggleSkill(skill) },
+                                    enabled = skill.locked != true,
+                                    modifier = Modifier.semantics { contentDescription = skill.name },
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
-
-    // ── Dialogs ────────────────────────────────────────────────────
-
-    state.editingSkillName?.let { skillName ->
-        SkillEditorDialog(
-            skillName = skillName,
-            isLoading = state.isLoadingContent,
-            initialContent = state.skillContent,
-            isSaving = state.isSavingContent,
-            saveSuccess = state.saveContentSuccess,
-            onSave = { content -> viewModel.saveSkillContent(skillName, content) },
-            onDismiss = { viewModel.clearEditor() },
-            onClearSaveSuccess = { viewModel.clearSaveSuccess() },
+    state.skills.firstOrNull { it.name == details }?.let { skill ->
+        val loaded by produceState<NetworkResult<String>?>(null, viewModel, skill.name) {
+            value = viewModel.readSkill(skill.name)
+        }
+        AlertDialog(
+            onDismissRequest = { details = null },
+            title = { Text(skill.name) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    skill.description?.let { Text(it) }
+                    when (val result = loaded) {
+                        null -> LoadingState()
+                        is NetworkResult.Success -> Text(result.data, modifier = Modifier.padding(top = spacing.sm))
+                        is NetworkResult.Failure -> Text(result.error.message)
+                    }
+                }
+            },
+            confirmButton = {
+                ExpressiveTextButton(onClick = { details = null }) { Text(stringResource(R.string.action_close)) }
+            },
         )
     }
-
-    state.previewSkillName?.let { skillName ->
-        SkillPreviewDialog(
-            skillName = skillName,
-            isLoading = state.isLoadingPreview,
-            content = state.previewSkillContent,
-            onDismiss = { viewModel.clearPreview() },
-        )
-    }
-
-    ToastEffect(
-        toastMessage = state.toastMessage,
-        onClearToast = viewModel::clearToast,
-    )
+    ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
 }

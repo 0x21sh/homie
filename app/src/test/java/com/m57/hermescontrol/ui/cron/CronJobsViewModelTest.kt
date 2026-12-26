@@ -1,9 +1,6 @@
 package com.m57.hermescontrol.ui.cron
 
 import android.app.Application
-import com.m57.hermescontrol.data.model.CronBlueprint
-import com.m57.hermescontrol.data.model.CronBlueprintField
-import com.m57.hermescontrol.data.model.CronBlueprintListResponse
 import com.m57.hermescontrol.data.model.CronCancelResult
 import com.m57.hermescontrol.data.model.CronJob
 import com.m57.hermescontrol.data.model.DeliveryTarget
@@ -26,7 +23,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -40,31 +36,6 @@ class CronJobsViewModelTest {
     private val mockApi = mockk<HermesApiService>(relaxed = true)
     private val mockApp = mockk<Application>(relaxed = true)
 
-    private val morningBrief =
-        CronBlueprint(
-            key = "morning-brief",
-            title = "Morning briefing",
-            description = "A short daily briefing.",
-            fields =
-                listOf(
-                    CronBlueprintField(
-                        name = "time",
-                        type = "time",
-                        label = "What time?",
-                        default = JsonPrimitive("08:00"),
-                        help = "24h local time, e.g. 08:00",
-                    ),
-                    CronBlueprintField(
-                        name = "deliver",
-                        type = "enum",
-                        label = "Where to deliver?",
-                        default = JsonPrimitive("origin"),
-                        options = listOf("origin", "local", "telegram"),
-                        strict = false,
-                    ),
-                ),
-        )
-
     private fun createViewModel(): CronJobsViewModel {
         val vm = CronJobsViewModel(mockApp)
         vm.ioDispatcher = testDispatcher
@@ -77,8 +48,6 @@ class CronJobsViewModelTest {
     }
 
     private fun stubEditorData() {
-        coEvery { mockApi.getCronBlueprints() } returns
-            Response.success(CronBlueprintListResponse(blueprints = listOf(morningBrief)))
         coEvery { mockApi.getCronDeliveryTargets() } returns
             Response.success(
                 DeliveryTargetsResponse(
@@ -105,8 +74,10 @@ class CronJobsViewModelTest {
             val err = secondArg<Array<out Any>>().firstOrNull() ?: ""
             "Failed to stop job: $err"
         }
-        every { mockApp.getString(com.m57.hermescontrol.R.string.cron_edit_error_grace_minutes) } returns
-            "Grace window must be a whole number between 0 and 1440 minutes"
+        every { mockApp.getString(eq(com.m57.hermescontrol.R.string.cron_toast_pause_failed), any()) } returns
+            "Could not pause routine: HTTP 500"
+        every { mockApp.getString(eq(com.m57.hermescontrol.R.string.cron_toast_delete_failed), any()) } returns
+            "Could not delete routine: HTTP 500"
         stubEditorData()
     }
 
@@ -114,55 +85,6 @@ class CronJobsViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
         unmockkAll()
-    }
-
-    @Test
-    fun `new job editor loads templates and lets the user override or discard blueprint defaults`() {
-        val vm = createViewModel()
-        vm.openNewJobDialog()
-        settle()
-
-        val editor = vm.uiState.value.editorState
-        assertTrue(editor.isOpen)
-        assertTrue(editor.isNew)
-        assertEquals(listOf("morning-brief"), editor.blueprints.map { it.key })
-        assertEquals(listOf("local", "telegram"), editor.deliveryTargets.map { it.id })
-        assertEquals(listOf("origin", "local", "telegram"), editor.deliveryOptions)
-
-        vm.selectBlueprint("morning-brief")
-        val selected = vm.uiState.value.editorState
-        assertEquals("morning-brief", selected.selectedBlueprintKey)
-        assertEquals(mapOf("time" to "08:00", "deliver" to "origin"), selected.blueprintValues)
-        assertEquals("Morning briefing", selected.selectedBlueprint?.title)
-
-        vm.updateBlueprintValue("time", "09:30")
-        assertEquals(mapOf("time" to "09:30", "deliver" to "origin"), vm.uiState.value.editorState.blueprintValues)
-
-        vm.selectBlueprint(null)
-        assertNull(vm.uiState.value.editorState.selectedBlueprintKey)
-        assertTrue(
-            vm.uiState.value.editorState.blueprintValues
-                .isEmpty(),
-        )
-    }
-
-    @Test
-    fun `saveEditor blueprint validation error surfaces backend detail`() {
-        val vm = createViewModel()
-        vm.openNewJobDialog()
-        settle()
-        vm.selectBlueprint("morning-brief")
-        coEvery { mockApi.instantiateBlueprint(any()) } returns
-            Response.error(422, """{"detail":"invalid time '25:00' - use HH:MM (24h)"}""".toResponseBody())
-
-        vm.saveEditor()
-        settle()
-
-        val toast =
-            vm.uiState.value.editorState.toastMessage
-                .orEmpty()
-        assertTrue(toast, toast.contains("invalid time '25:00'"))
-        assertFalse(vm.uiState.value.editorState.isSaving)
     }
 
     @Test
@@ -188,37 +110,6 @@ class CronJobsViewModelTest {
         settle()
         assertNull(vm.uiState.value.deleteTarget)
         coVerify(exactly = 1) { mockApi.deleteCronJob("j-del") }
-    }
-
-    @Test
-    fun `monitor update failure rolls back the created job`() {
-        val vm = createViewModel()
-        vm.openNewJobDialog()
-        settle()
-        vm.updateEditorField("name", "Watch job")
-        vm.updateEditorField("schedule", "every 10m")
-        vm.updateEditorField("prompt", "Run it")
-        vm.setMonitorMode("url")
-        vm.updateEditorField("monitor_url", "https://example.com/status")
-        val created = CronJob(id = "j5", name = "Watch job")
-        coEvery { mockApi.createCronJob(any()) } returns Response.success(created)
-        coEvery { mockApi.updateCronJob(eq("j5"), any()) } returns
-            Response.error(
-                400,
-                """{"detail":"monitor_script and monitor_url are mutually exclusive"}""".toResponseBody(),
-            )
-        coEvery { mockApi.deleteCronJob(eq("j5")) } returns Response.success(Unit)
-
-        vm.saveEditor()
-        settle()
-
-        coVerify { mockApi.deleteCronJob("j5") }
-        assertTrue(vm.uiState.value.editorState.isOpen)
-        assertTrue(
-            vm.uiState.value.editorState.toastMessage
-                .orEmpty()
-                .contains("Failed to save"),
-        )
     }
 
     // ── Cron loading and mutations ──────────────────────────────────────
@@ -291,27 +182,29 @@ class CronJobsViewModelTest {
     }
 
     @Test
-    fun `invalid cron grace intervals keep the editor open and never submit`() {
-        val vm = createViewModel()
-        vm.openNewJobDialog()
-        settle()
-        vm.updateEditorField("name", "Test")
-        vm.updateEditorField("schedule", "0 0 * * *")
-        vm.updateEditorField("prompt", "Run it")
-
-        for (value in listOf("abc", "1.5", "-5", "1441", "99999999999999999999")) {
-            vm.updateEditorField("grace_minutes", value)
-            vm.saveEditor()
-            settle()
-
-            coVerify(exactly = 0) { mockApi.createCronJob(any()) }
-            coVerify(exactly = 0) { mockApi.updateCronJob(any(), any()) }
-            assertTrue(value, vm.uiState.value.editorState.isOpen)
-            assertEquals(
-                value,
-                "Grace window must be a whole number between 0 and 1440 minutes",
-                vm.uiState.value.editorState.toastMessage,
+    fun `editing a desktop job sends only the changed answer`() {
+        val job =
+            CronJob(
+                id = "desktop",
+                name = "Desktop",
+                schedule = JsonPrimitive("0 8 15 * *"),
+                prompt = "Original",
+                script = "desktop.py",
+                workdir = "/desktop",
+                base_url = "https://example.com",
+                context_from = listOf("other-job"),
             )
+        coEvery { mockApi.getCronJob(job.id) } returns Response.success(job)
+        coEvery { mockApi.updateCronJob(job.id, any()) } returns Response.success(job)
+        val vm = createViewModel()
+        vm.openEditJobDialog(job.id)
+        settle()
+        assertTrue(vm.uiState.value.editorState.schedule is RoutineSchedule.Custom)
+        vm.updatePrompt("Changed")
+        vm.saveEditor()
+        settle()
+        coVerify(exactly = 1) {
+            mockApi.updateCronJob(job.id, match { it.updates == mapOf("prompt" to JsonPrimitive("Changed")) })
         }
     }
 }
