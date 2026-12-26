@@ -18,10 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -92,24 +94,24 @@ internal fun BackupModelsSection(
                                 },
                         )
                     }
-                    IconButton(onClick = { onMove(entry, -1) }, enabled = !state.busy && index > 0) {
-                        Icon(
-                            Icons.Filled.KeyboardArrowUp,
-                            contentDescription = stringResource(R.string.model_backup_move_up, entry.model),
-                        )
-                    }
-                    IconButton(onClick = { onMove(entry, 1) }, enabled = !state.busy && index < models.lastIndex) {
-                        Icon(
-                            Icons.Filled.KeyboardArrowDown,
-                            contentDescription = stringResource(R.string.model_backup_move_down, entry.model),
-                        )
-                    }
-                    IconButton(onClick = { onRemove(entry) }, enabled = !state.busy) {
-                        Icon(
-                            Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.model_backup_remove, entry.model),
-                        )
-                    }
+                    BackupAction(
+                        label = stringResource(R.string.model_backup_move_up, entry.model),
+                        icon = Icons.Filled.KeyboardArrowUp,
+                        enabled = !state.busy && index > 0,
+                        onClick = { onMove(entry, -1) },
+                    )
+                    BackupAction(
+                        label = stringResource(R.string.model_backup_move_down, entry.model),
+                        icon = Icons.Filled.KeyboardArrowDown,
+                        enabled = !state.busy && index < models.lastIndex,
+                        onClick = { onMove(entry, 1) },
+                    )
+                    BackupAction(
+                        label = stringResource(R.string.model_backup_remove, entry.model),
+                        icon = Icons.Filled.Close,
+                        enabled = !state.busy,
+                        onClick = { onRemove(entry) },
+                    )
                 }
             }
         }
@@ -126,6 +128,20 @@ internal fun BackupModelsSection(
                 Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(text = stringResource(R.string.model_backup_add), style = MaterialTheme.typography.bodyLarge)
             }
+        }
+    }
+}
+
+@Composable
+private fun BackupAction(
+    label: String,
+    icon: ImageVector,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    HermesTooltip(label) {
+        IconButton(onClick = onClick, enabled = enabled) {
+            Icon(icon, contentDescription = label)
         }
     }
 }
