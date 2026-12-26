@@ -552,7 +552,7 @@
     <string name="connect_server_url_label">Server URL</string>
     <string name="connect_placeholder_server_url">https://host:9120/ or http://127.0.0.1:9120/</string>
     <string name="connect_http_confirm_title">Use unencrypted HTTP?</string>
-    <string name="connect_http_confirm_body">%1$s does not use encryption. Anyone who can see this connection can read your credentials and messages. Use HTTPS or an SSH tunnel unless you trust this network.</string>
+    <string name="connect_http_confirm_body">%1$s does not use encryption. Anyone who can see this connection can read your credentials and messages. Use HTTPS unless you trust this network.</string>
     <string name="connect_http_confirm_action">Allow HTTP for this gateway</string>
     <string name="connect_error_url_invalid">Enter a valid server URL (https:// or http://)</string>
     <string name="connect_error_lan_permission_denied">Local network access denied. Grant the Local network permission in Settings, or connect to a remote gateway URL instead.</string>
@@ -1661,7 +1661,7 @@
     <string name="auth_add_gateway_browser_handoff">Use your browser to sign in, then return here.</string>
     <string name="auth_add_gateway_browser_waiting">Waiting for browser sign-in…</string>
     <string name="auth_add_gateway_cancel_sign_in">Cancel sign-in</string>
-    <string name="auth_add_gateway_options_summary">Custom headers and SSH tunnel</string>
+    <string name="auth_add_gateway_options_summary">Custom headers</string>
     <string name="auth_add_gateway_options_url_required">Enter a dashboard URL to configure these options.</string>
     <string name="auth_add_gateway_options_expanded">Expanded</string>
     <string name="auth_add_gateway_options_collapsed">Collapsed</string>
@@ -1699,7 +1699,7 @@
     <string name="auth_login_use_profile">Enter as %1$s</string>
     <string name="auth_login_setup_guide_title">How to set up the Hermes dashboard</string>
     <string name="auth_login_setup_step_start">On the computer that runs Hermes, run this command. The first time, choose Username &amp; password, then pick yours.</string>
-    <string name="auth_login_setup_step_connect_play">Use HTTPS or an SSH tunnel when possible. To use HTTP on a trusted network, enter the full http:// dashboard URL and confirm before connecting.</string>
+    <string name="auth_login_setup_step_connect_play">Use HTTPS when possible. To use HTTP on a trusted network, enter the full http:// dashboard URL and confirm before connecting.</string>
     <string name="auth_login_setup_step_connect">Back in this app, type the computer\'s IP address and port 9120 in the Server URL field, for example %1$s. Then enter the username and password from step&#160;1 here to sign in.</string>
     <string name="auth_login_setup_help">No connection? Phone and computer must be on the same network, the command must still be running, and the computer\'s firewall must allow port 9120.</string>
 
@@ -2111,7 +2111,6 @@
     <string name="settings_connector_push_refresh">Refresh</string>
     <string name="settings_connector_push_footnote">Previews stay AES-256-GCM encrypted end-to-end. Android force-stop halts background push delivery until you reopen the app.</string>
     <string name="settings_connection_group_profiles">Server Profiles</string>
-    <string name="settings_connection_group_transport">Transport</string>
     <string name="settings_appearance_group_theme">Theme</string>
     <string name="settings_appearance_group_font">Font</string>
     <string name="settings_item_font_family">Font family</string>
@@ -2439,43 +2438,6 @@
     <string name="chat_pending_new_conversation">New conversation</string>
     <string name="chat_pending_attachments_not_carried">Attachments were not carried. Add them again in the new conversation.</string>
 
-    <!-- SSH tunnel (optional connection transport) -->
-    <string name="ssh_tunnel_title">SSH tunnel</string>
-    <string name="ssh_tunnel_desc">Reach this dashboard through an SSH server. The URL above stays the same; only the connection is carried by SSH. Credentials are stored encrypted on this device.</string>
-    <string name="ssh_tunnel_enable">Connect through SSH</string>
-    <string name="ssh_tunnel_host">SSH server</string>
-    <string name="ssh_tunnel_port">SSH port</string>
-    <string name="ssh_tunnel_username">SSH username</string>
-    <string name="ssh_tunnel_auth_password">Password</string>
-    <string name="ssh_tunnel_auth_key">Private key</string>
-    <string name="ssh_tunnel_password">SSH password</string>
-    <string name="ssh_tunnel_private_key">Private key (OpenSSH or PEM)</string>
-    <string name="ssh_tunnel_passphrase">Key passphrase (optional)</string>
-    <string name="ssh_tunnel_remote_desc">Dashboard address as seen from the SSH server:</string>
-    <string name="ssh_tunnel_remote_host">Remote host</string>
-    <string name="ssh_tunnel_remote_port">Remote port</string>
-    <string name="ssh_tunnel_status_off">Tunnel disabled.</string>
-    <string name="ssh_tunnel_status_connecting">Connecting to the SSH server…</string>
-    <string name="ssh_tunnel_status_connected">Tunnel up on 127.0.0.1:%1$d</string>
-    <string name="ssh_tunnel_status_awaiting_key">First connection to this server. Verify the host key before trusting it: %1$s %2$s</string>
-    <string name="ssh_tunnel_trust_key">Trust this host key</string>
-    <string name="ssh_tunnel_forget_key">Forget stored host key</string>
-    <string name="ssh_tunnel_error_host">Enter the SSH server address.</string>
-    <string name="ssh_tunnel_error_port">Enter an SSH port between 1 and 65535.</string>
-    <string name="ssh_tunnel_error_username">Enter the SSH username.</string>
-    <string name="ssh_tunnel_error_password">Enter the SSH password.</string>
-    <string name="ssh_tunnel_error_private_key">Paste an unencrypted or passphrase-protected private key.</string>
-    <string name="ssh_tunnel_error_remote_host">Enter the dashboard host as seen from the SSH server.</string>
-    <string name="ssh_tunnel_error_remote_port">Enter a remote port between 1 and 65535.</string>
-    <string name="ssh_tunnel_error_save">Could not save the SSH tunnel settings.</string>
-    <string name="ssh_tunnel_error_unreachable">SSH tunnel: the SSH server could not be reached.</string>
-    <string name="ssh_tunnel_error_authentication">SSH tunnel: the SSH server rejected these credentials.</string>
-    <string name="ssh_tunnel_error_host_key_changed">SSH tunnel: the host key changed since the last connection. Forget the stored key only if you re-installed the server.</string>
-    <string name="ssh_tunnel_error_forwarding">SSH tunnel: the SSH server refused to open the forward.</string>
-    <string name="ssh_tunnel_error_unknown">SSH tunnel failed.</string>
-    <string name="ssh_tunnel_error_host_key_unconfirmed">SSH tunnel: confirm the host key in the SSH tunnel settings (fingerprint %1$s).</string>
-    <string name="ssh_tunnel_error_load">Could not load SSH tunnel settings. Existing settings cannot be overwritten.</string>
-    <string name="ssh_tunnel_loopback_warning">The tunnel binds to a local port on 127.0.0.1; other apps on this device may connect to the open local port.</string>
     <plurals name="sessions_live_work_subagents_desc">
         <item quantity="one">%1$d subagent running</item>
         <item quantity="other">%1$d subagents running</item>
@@ -2786,4 +2748,5 @@
     <string name="home_bot_menu_hide">Hide bot</string>
     <string name="home_bot_menu_unhide">Show bot</string>
     <string name="model_settings_for">Settings for:</string>
+    <string name="connection_ssh_tunnel_removed">SSH tunnels are no longer supported. Enter the direct address.</string>
 </resources>

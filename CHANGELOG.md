@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Removed
+
+- Connections: the built-in SSH tunnel. A saved connection that used it stays in the list but no longer connects
+  until you enter a direct address. Stored SSH passwords, keys and host keys are deleted on the first start.
+
 ### Added
 
 - Approvals: scheduled jobs that a bot wants to create or change get their own approval card (Hermes server 1.1.0). A card

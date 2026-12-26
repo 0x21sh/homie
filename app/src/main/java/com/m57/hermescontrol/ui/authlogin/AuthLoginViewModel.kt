@@ -20,16 +20,13 @@ import com.m57.hermescontrol.data.remote.ClientCertificates
 import com.m57.hermescontrol.data.remote.NativeSessionStore
 import com.m57.hermescontrol.data.remote.NativeTokens
 import com.m57.hermescontrol.data.remote.OkHttpProvider
+import com.m57.hermescontrol.data.remote.RetiredSshTunnelInterceptor
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.data.remote.await
 import com.m57.hermescontrol.data.remote.isClientCertificateAuthenticationFailure
 import com.m57.hermescontrol.data.remote.requiresLocalNetworkPermission
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
-import com.m57.hermescontrol.data.tunnel.AddGatewayTunnel
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
-import com.m57.hermescontrol.data.tunnel.SshTunnelState
-import com.m57.hermescontrol.ui.common.sshTunnelFailureMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -40,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -97,12 +95,11 @@ class AuthLoginViewModel(
     private val _uiState =
         MutableStateFlow(
             AuthLoginUiState(
-                baseUrl = if (addGateway) "" else AuthManager.getBaseUrl(),
+                baseUrl = if (addGateway) "" else savedAddress(),
             ),
         )
     val uiState: StateFlow<AuthLoginUiState> = _uiState.asStateFlow()
 
-    internal val addGatewayTunnel = if (addGateway) AddGatewayTunnel(app) else null
     private var draftSelection: String? = null
     private var draftAuthGeneration = 0L
     private var activeTransport: ServerEndpoint? = null
@@ -119,7 +116,7 @@ class AuthLoginViewModel(
     )
 
     private fun candidateFor(endpoint: ServerEndpoint): DraftAttempt? {
-        val tunnel = addGatewayTunnel ?: return null
+        if (!addGateway) return null
         draftAttempt?.takeIf { it.endpoint == endpoint }?.let { return it }
         val cookies = AddGatewayCookies(endpoint.baseUrl)
         val client =
@@ -127,8 +124,11 @@ class AuthLoginViewModel(
                 .newBuilder()
                 .cookieJar(cookies)
                 // Even a second login on the same origin must not inherit the active OIDC bearer.
-                .apply { interceptors().remove(OkHttpProvider.nativeSessionInterceptor) }
-                .let(tunnel::configure)
+                .apply {
+                    interceptors().remove(OkHttpProvider.nativeSessionInterceptor)
+                    // A new connection's address was typed for it, whatever the selected one used before.
+                    interceptors().remove(RetiredSshTunnelInterceptor)
+                }.connectionPool(ConnectionPool())
                 .build()
         return DraftAttempt(endpoint, cookies, client).also { draftAttempt = it }
     }
@@ -160,7 +160,18 @@ class AuthLoginViewModel(
     private var pendingLanProfileId: String? = null
 
     init {
-        if (!addGateway) loadLoggedInProfiles()
+        if (!addGateway) {
+            loadLoggedInProfiles()
+            showTunnelRemovedNotice()
+        }
+    }
+
+    /** A former SSH tunnel address is not prefilled: the user has to enter the direct one. */
+    private fun savedAddress(): String = if (AuthManager.isSshTunnelRemoved()) "" else AuthManager.getBaseUrl()
+
+    private fun showTunnelRemovedNotice() {
+        if (!AuthManager.isSshTunnelRemoved()) return
+        _uiState.update { it.copy(errorMessage = app.getString(R.string.connection_ssh_tunnel_removed)) }
     }
 
     /** Refresh cached login state when the selected local connection changes. */
@@ -188,7 +199,8 @@ class AuthLoginViewModel(
         cancelLanPermissionRequest()
         browserJob?.cancel()
         certificatePrompt.reset()
-        _uiState.value = AuthLoginUiState(baseUrl = currentBaseUrl)
+        _uiState.value = AuthLoginUiState(baseUrl = savedAddress())
+        showTunnelRemovedNotice()
         loadLoggedInProfiles()
     }
 
@@ -206,7 +218,11 @@ class AuthLoginViewModel(
         cancelLanPermissionRequest()
         viewModelScope.launch {
             ProfileSwitchCoordinator.switchConnectionProfile(profileId)
-            _uiState.update { it.copy(connectionSuccess = true) }
+            if (AuthManager.isSshTunnelRemoved()) {
+                refreshForSelectedConnection()
+            } else {
+                _uiState.update { it.copy(connectionSuccess = true) }
+            }
         }
     }
 
@@ -237,14 +253,13 @@ class AuthLoginViewModel(
             probeJob?.cancel()
             connectJob?.cancel()
             draftAttempt = null
-            addGatewayTunnel?.close()
         }
         val trimmed = value.trim()
         val endpoint = runCatching { ServerEndpoint.parseForBuild(trimmed) }.getOrNull()
         val sharesTransport =
             endpoint != null &&
                 activeTransport?.baseUrl?.let { active ->
-                    // The SSH router matches host + port, independent of paths and scheme.
+                    // Transport options apply to host + port, independent of paths and scheme.
                     active.host == endpoint.baseUrl.host && active.port == endpoint.baseUrl.port
                 } == true
         _uiState.update {
@@ -268,7 +283,7 @@ class AuthLoginViewModel(
 
     internal fun resetGatewayDiscovery() {
         if (!addGateway) return
-        // A tunnel edit can change the server behind the same URL. Discard discovered credentials.
+        // A transport option can change the server behind the same URL. Discard discovered credentials.
         onBaseUrlChange(_uiState.value.baseUrl)
     }
 
@@ -281,7 +296,6 @@ class AuthLoginViewModel(
             connectJob?.cancel()
             browserJob?.cancel()
             draftAttempt = null
-            addGatewayTunnel?.close()
             _uiState.value = AuthLoginUiState(baseUrl = "")
             return
         }
@@ -324,6 +338,7 @@ class AuthLoginViewModel(
         ) {
             return
         }
+        if (!addGateway && profileId == null) AuthManager.confirmDirectAddress(url)
         val attempt = ++permissionAttempt
         pendingLanAction = null
         pendingLanUrl = null
@@ -337,11 +352,8 @@ class AuthLoginViewModel(
         }
         permissionJob =
             viewModelScope.launch {
-                // LAN permission check MUST precede SSH connect/dial.
-                // When an SSH tunnel is configured, its host decides the network gate.
-                val tunnelHost = withContext(Dispatchers.IO) { SshTunnelController.configFor(url)?.host }
                 val required =
-                    withContext(Dispatchers.IO) { requiresLocalNetworkPermission(sdkVersion, url, tunnelHost) }
+                    withContext(Dispatchers.IO) { requiresLocalNetworkPermission(sdkVersion, url) }
                 if (attempt != permissionAttempt || !isCurrentLanTarget(url, profileId)) return@launch
                 if (required &&
                     ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_LOCAL_NETWORK) !=
@@ -355,39 +367,7 @@ class AuthLoginViewModel(
                     return@launch
                 }
 
-                // An SSH tunnel has to be dialed before the first dashboard request, and it
-                // replaces the URL host as the address the platform actually connects to.
-                val tunnel =
-                    withContext(Dispatchers.IO) {
-                        addGatewayTunnel?.prepareForBaseUrl(url) ?: SshTunnelController.prepareForBaseUrl(url)
-                    }
-                if (attempt != permissionAttempt || !isCurrentLanTarget(url, profileId)) return@launch
-                val tunnelFailure =
-                    when (tunnel) {
-                        is SshTunnelState.Failed -> {
-                            app.getString(sshTunnelFailureMessage(tunnel.reason))
-                        }
-
-                        is SshTunnelState.AwaitingHostKey -> {
-                            app.getString(R.string.ssh_tunnel_error_host_key_unconfirmed, tunnel.fingerprint)
-                        }
-
-                        is SshTunnelState.Connecting -> {
-                            app.getString(R.string.ssh_tunnel_status_connecting)
-                        }
-
-                        is SshTunnelState.Connected, SshTunnelState.Disabled -> {
-                            null
-                        }
-                    }
                 _uiState.update { it.copy(preparing = false) }
-                if (tunnelFailure != null) {
-                    if (isCurrentLanTarget(url, profileId)) {
-                        _uiState.update { it.copy(errorMessage = tunnelFailure) }
-                    }
-                    return@launch
-                }
-
                 action()
             }
     }

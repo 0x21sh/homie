@@ -46,7 +46,6 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DatabaseUnavailableException
 import com.m57.hermescontrol.data.local.HermesDatabase
 import com.m57.hermescontrol.data.remote.requiresLocalNetworkPermission
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.update.UpdateNoticeManager
 import com.m57.hermescontrol.data.update.WhatsNewNotice
 import com.m57.hermescontrol.data.ws.HermesWsClient
@@ -77,8 +76,7 @@ internal fun needsSavedSessionLanGate(
     token: String?,
     gatedMode: Boolean,
     url: String,
-    tunnelSshHost: String? = null,
-): Boolean = (gatedMode || !token.isNullOrBlank()) && requiresLocalNetworkPermission(sdkInt, url, tunnelSshHost)
+): Boolean = (gatedMode || !token.isNullOrBlank()) && requiresLocalNetworkPermission(sdkInt, url)
 
 class MainActivity : ComponentActivity() {
     companion object {
@@ -305,16 +303,14 @@ class MainActivity : ComponentActivity() {
                 startupLanState = startupLanState.next(StartupLanEvent.PermissionResult(granted))
             }
         LaunchedEffect(token, gatedMode, url) {
+            // A former SSH tunnel address is never dialed on its own: ask for the direct one.
+            if (AuthManager.isSshTunnelRemoved()) {
+                startupLanState = startupLanState.next(StartupLanEvent.DirectAddressRequired)
+                return@LaunchedEffect
+            }
             val required =
                 withContext(Dispatchers.IO) {
-                    // A tunneled connection dials the SSH server, so it decides the LAN gate.
-                    needsSavedSessionLanGate(
-                        Build.VERSION.SDK_INT,
-                        token,
-                        gatedMode,
-                        url,
-                        SshTunnelController.configFor(url)?.host,
-                    )
+                    needsSavedSessionLanGate(Build.VERSION.SDK_INT, token, gatedMode, url)
                 }
             val grantedOrNotRequired =
                 !required || ContextCompat.checkSelfPermission(
@@ -341,18 +337,17 @@ class MainActivity : ComponentActivity() {
                 launcher.launch(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
             }
         }
-        LaunchedEffect(startupLanState, url) {
-            if (startupLanState == StartupLanState.Ready) {
-                withContext(Dispatchers.IO) {
-                    SshTunnelController.applyForBaseUrl(url)
-                }
-            }
-        }
         when (startupLanState) {
             StartupLanState.ChooseConnection -> {
                 AuthLoginScreen(
                     onConnected = { startupLanState = startupLanState.next(StartupLanEvent.Connected) },
-                    onBack = { startupLanState = startupLanState.next(StartupLanEvent.Back) },
+                    onBack = {
+                        if (AuthManager.isSshTunnelRemoved()) {
+                            finish()
+                        } else {
+                            startupLanState = startupLanState.next(StartupLanEvent.Back)
+                        }
+                    },
                 )
             }
 

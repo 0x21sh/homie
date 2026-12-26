@@ -228,7 +228,6 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.jsch)
     implementation(libs.unifiedpush.connector) {
         // androidx.security:security-crypto brings com.google.crypto.tink:tink-android;
         // exclude the duplicate JVM com.google.crypto.tink:tink artifact.

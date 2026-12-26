@@ -45,6 +45,13 @@ class ServerStore private constructor(
             }
         }
     }
+
+    /** [update] that waits for the write; false when it did not reach disk. */
+    suspend fun updateAndPersist(transform: (ServerStoreState) -> ServerStoreState): Boolean {
+        val updated = transform(getLatestState()).selfHealed()
+        _stateFlow.value = updated
+        return runCatching { dataStore.updateData { updated } }.isSuccess
+    }
 }
 
 object ServerStoreSerializer : Serializer<ServerStoreState> {

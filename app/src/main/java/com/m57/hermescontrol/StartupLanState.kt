@@ -49,6 +49,10 @@ internal enum class StartupLanState {
                 if (this == Denied) ChooseConnection else this
             }
 
+            StartupLanEvent.DirectAddressRequired -> {
+                if (this == Checking) ChooseConnection else this
+            }
+
             StartupLanEvent.Back -> {
                 if (this == ChooseConnection) Denied else this
             }
@@ -77,6 +81,8 @@ internal sealed interface StartupLanEvent {
     data object ChooseConnection : StartupLanEvent
 
     data object Back : StartupLanEvent
+
+    data object DirectAddressRequired : StartupLanEvent
 
     data object Connected : StartupLanEvent
 }

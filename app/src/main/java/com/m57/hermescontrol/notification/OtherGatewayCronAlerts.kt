@@ -13,8 +13,6 @@ import com.m57.hermescontrol.data.remote.NativeTokens
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.data.remote.isGatewayAuthCookieName
 import com.m57.hermescontrol.data.remote.isSessionCookieName
-import com.m57.hermescontrol.data.tunnel.SshTunnelStore
-import com.m57.hermescontrol.data.tunnel.tunnelOriginOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
@@ -157,8 +155,8 @@ private suspend fun credentialsFor(
     profile: ConnectionProfile,
     endpoint: ServerEndpoint,
 ): CronReadCredentials? {
-    // Tunnels are owned by the selected connection. Never try a direct fallback.
-    if (SshTunnelStore.loadFailed || SshTunnelStore.get(tunnelOriginOf(profile.baseUrl))?.enabled == true) return null
+    // Its address only worked through the removed SSH tunnel.
+    if (profile.sshTunnelRemoved) return null
     // Sign-in installs a dashboard cookie AND a stored WebSocket ticket in gated mode.
     // An old cookie alone is not enough if the app can no longer open that connection.
     val storedCredential = AuthManager.getProfileToken(profile.id)?.takeIf(String::isNotBlank) ?: return null

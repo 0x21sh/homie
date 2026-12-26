@@ -130,7 +130,12 @@ internal fun ConnectionQuickSwitcherContent(
                 val isActive = profile.id == activeProfile?.id
                 ConnectionProfileRow(
                     name = connectionDisplayName(profile, fallbackBaseUrl),
-                    url = profile.resolveBaseUrl(fallbackBaseUrl),
+                    url =
+                        if (profile.sshTunnelRemoved) {
+                            stringResource(R.string.connection_ssh_tunnel_removed)
+                        } else {
+                            profile.resolveBaseUrl(fallbackBaseUrl)
+                        },
                     isActive = isActive,
                     colors = rowColors,
                     modifier = Modifier.testTag("connection_switcher_item_" + profile.id),
@@ -203,7 +208,7 @@ private fun ConnectionProfileRow(
                 text = url,
                 style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
         },

@@ -37,7 +37,7 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 
 ### Android and connectivity
 
-- Save multiple server connections, switch between them, and protect access with an app lock. Connection options include SSH tunnels, TLS and client certificates, and custom headers.
+- Save multiple server connections, switch between them, and protect access with an app lock. Connection options include TLS and client certificates, and custom headers.
 - One theme in light and dark, following the system if you like. Server-backed features depend on the gateway version, active profile, and configured providers.
 
 ## Screenshots

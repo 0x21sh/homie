@@ -15,6 +15,8 @@ data class ConnectionProfile(
     val baseUrl: String? = null,
     /** Null is reserved for legacy profiles before auth-mode migration. */
     val wsAuthParam: String? = null,
+    /** This connection used the removed SSH tunnel and needs a direct address. */
+    val sshTunnelRemoved: Boolean = false,
 ) {
     /**
      * Resolves this profile's own base URL, falling back to the legacy loopback

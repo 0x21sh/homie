@@ -42,7 +42,6 @@ import com.m57.hermescontrol.notification.push.HomiePushPairing
 import com.m57.hermescontrol.notification.push.relayFieldValue
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
-import com.m57.hermescontrol.ui.common.SshTunnelButton
 import com.m57.hermescontrol.ui.settings.components.AboutSection
 import com.m57.hermescontrol.ui.settings.components.AppearanceSection
 import com.m57.hermescontrol.ui.settings.components.BehaviorSection
@@ -97,16 +96,6 @@ internal fun SettingsConnectionPage(
                         isTesting = state.isTesting,
                         onTest = viewModel::testConnection,
                     )
-                }
-            }
-
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_transport))
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    SshTunnelButton(baseUrl = state.baseUrl, onSaved = {})
                 }
             }
 

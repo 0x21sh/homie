@@ -1884,7 +1884,7 @@
     <string name="language_german">Deutsch</string>
     <string name="language_russian">Русский</string>
     <string name="connect_http_confirm_title">暗号化されていないHTTPを使う？</string>
-    <string name="connect_http_confirm_body">%1$s は暗号化されていません。この接続を監視できる人には、ログイン情報やメッセージを読み取られるおそれがあります。信頼できないネットワークでは、HTTPS または SSH トンネルを使用してください。</string>
+    <string name="connect_http_confirm_body">%1$s は暗号化されていません。この接続を監視できる人には、ログイン情報やメッセージを読み取られるおそれがあります。信頼できないネットワークでは、HTTPSを使用してください。</string>
     <string name="connect_http_confirm_action">このゲートウェイにはHTTPを使う</string>
     <string name="skills_lock_title">エージェントがスキルを変更できないようにする</string>
     <string name="skills_lock_hint">エージェントがこのスキルを変更または削除できないようにします。独自の編集は引き続き許可されます。</string>
@@ -1944,7 +1944,7 @@
     <string name="login_keepalive_text">ブラウザでのサインインを完了し、Homie に戻ります。</string>
     <string name="auth_login_setup_guide_title">Hermes ダッシュボードの設定方法</string>
     <string name="auth_login_setup_step_start">Hermes を実行しているコンピューターで、次のコマンドを実行します。初回は「ユーザー名とパスワード」を選び、任意のユーザー名とパスワードを設定します。</string>
-    <string name="auth_login_setup_step_connect_play">可能な場合は、HTTPS または SSH トンネルを使用してください。信頼されたネットワークで HTTP を使用するには、完全な http:// ダッシュボード URL を入力し、接続する前に確認します。</string>
+    <string name="auth_login_setup_step_connect_play">可能な場合は、HTTPSを使用してください。信頼されたネットワークで HTTP を使用するには、完全な http:// ダッシュボード URL を入力し、接続する前に確認します。</string>
     <string name="auth_login_setup_step_connect">このアプリに戻り、[サーバー URL] フィールドにコンピューターの IP アドレスとポート 9120 (例: %1$s) を入力します。次に、ステップ 1 のユーザー名とパスワードを入力してサインインします。</string>
     <string name="auth_login_setup_help">接続できない場合は、スマートフォンとコンピューターが同じネットワークにあること、コマンドが実行中であること、コンピューターのファイアウォールでポート 9120 が許可されていることを確認してください。</string>
     <string name="analytics_days_short">%1$d日</string>

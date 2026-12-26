@@ -22,7 +22,6 @@ import com.m57.hermescontrol.data.remote.nativeAuthClient
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.session.SessionAttentionStore
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.ProviderAuthHealthStore
 import com.m57.hermescontrol.data.ws.contract.ProviderAuthHealth
@@ -270,7 +269,9 @@ class SettingsViewModel(
                 showProfileDialog = true,
                 editingProfileId = profileId,
                 dialogProfileName = profile.name,
-                dialogProfileBaseUrl = profile.resolveBaseUrl(AuthManager.getBaseUrl()),
+                // Empty after the SSH tunnel removal, so the direct address is typed, not inherited.
+                dialogProfileBaseUrl =
+                    if (profile.sshTunnelRemoved) "" else profile.resolveBaseUrl(AuthManager.getBaseUrl()),
                 dialogProfileToken = token,
                 dialogProfileError = null,
             )
@@ -319,7 +320,7 @@ class SettingsViewModel(
                 profiles[index].resolveBaseUrl(AuthManager.getBaseUrl()) != normalized
 
         val oldToken = AuthManager.getProfileToken(editingId)
-        profiles[index] = profiles[index].copy(name = name, baseUrl = normalized)
+        profiles[index] = profiles[index].copy(name = name, baseUrl = normalized, sshTunnelRemoved = false)
         AuthManager.saveConnectionProfiles(profiles)
         if (token != oldToken) AuthManager.setProfileToken(editingId, token)
 
@@ -579,8 +580,6 @@ class SettingsViewModel(
         SessionAttentionStore.clearAll()
         ProviderAuthHealthStore.clear()
         HermesWsClient.disconnect(clearPendingMessages = true)
-        // The tunnel only carries this dashboard's traffic; drop it with the session.
-        SshTunnelController.stop()
         // Don't rebuild ApiClient here — let the navigation complete first
     }
 

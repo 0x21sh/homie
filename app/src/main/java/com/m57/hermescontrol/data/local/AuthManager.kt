@@ -10,10 +10,14 @@ import com.m57.hermescontrol.data.config.ServerStore
 import com.m57.hermescontrol.data.config.ServerStoreMigration
 import com.m57.hermescontrol.data.config.ServerStoreSerializer
 import com.m57.hermescontrol.data.config.ServerUrlMigration
+import com.m57.hermescontrol.data.config.isRetiredTunnelUrl
 import com.m57.hermescontrol.data.config.migrateConnectionAuthParam
+import com.m57.hermescontrol.data.config.originKeyOf
+import com.m57.hermescontrol.data.config.resolveBaseUrl
 import com.m57.hermescontrol.data.config.resolvedBaseUrl
 import com.m57.hermescontrol.data.config.resolvedHost
 import com.m57.hermescontrol.data.config.resolvedPort
+import com.m57.hermescontrol.data.config.selectedSshTunnelRemoved
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.TtsMode
@@ -24,8 +28,6 @@ import com.m57.hermescontrol.data.remote.NativeSessionStore
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.data.remote.ServerHeaders
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
-import com.m57.hermescontrol.data.tunnel.SshTunnelStore
 import com.m57.hermescontrol.notification.NotificationEnrollmentCleanup
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.AppFontStore
@@ -237,8 +239,7 @@ object AuthManager {
                         migrateLegacyDefaultIfNeeded(p)
                         NativeSessionStore.initialize(p)
                         ServerHeaders.initialize(p)
-                        // Preserve sign-in UI on a corrupt blob; transport stays fail-closed until repaired.
-                        runCatching { SshTunnelStore.initialize(p) }
+                        removeSshTunnelData(p, store, context.filesDir)
                         synchronized(this@AuthManager) {
                             readyPrefs = p
                             cachedToken = getTokenInternal(p)
@@ -254,7 +255,6 @@ object AuthManager {
                             current.copy(wsAuthParam = selected?.wsAuthParam ?: current.wsAuthParam)
                         }
                         _selectedProfileFlow.value = state.selectedProfileId
-                        SshTunnelController.applyForBaseUrl(state.resolvedBaseUrl)
                         _baseUrlFlow.value = state.resolvedBaseUrl
                         val profileId = normalizedProfileId(state.selectedProfileId)
                         CookieManager.initialize(context, prefs, profileId)
@@ -593,7 +593,6 @@ object AuthManager {
         // server's URL (previously stale — reactive consumers saw the old
         // server's URL after a switch).
         val baseUrl = serverStore.getLatestState().resolvedBaseUrl
-        SshTunnelController.applyForBaseUrl(baseUrl)
         _baseUrlFlow.value = baseUrl
         _selectedProfileFlow.value = normalizedId
         synchronized(this) {
@@ -709,8 +708,6 @@ object AuthManager {
         }
         _activeProfileId.value = null
         _baseUrlFlow.value = ""
-        SshTunnelController.stop()
-        SshTunnelStore.resetForTest()
     }
 
     @VisibleForTesting
@@ -886,7 +883,6 @@ object AuthManager {
                     CleartextPolicy.ALLOW_WITH_WARNING,
                 ).baseUrl
                 .toString()
-        SshTunnelController.applyForBaseUrl(normalized)
         _baseUrlFlow.value = normalized
         val selectedId =
             getSelectedProfileId() ?: run {
@@ -897,10 +893,13 @@ object AuthManager {
             val profiles =
                 state.connectionProfiles.map { profile ->
                     if (profile.id == selectedId) {
+                        val sameAddress =
+                            originKeyOf(profile.resolveBaseUrl(state.baseUrl)) == originKeyOf(normalized)
                         profile.copy(
                             host = "",
                             port = 0,
                             baseUrl = normalized,
+                            sshTunnelRemoved = profile.sshTunnelRemoved && sameAddress,
                         )
                     } else {
                         profile
@@ -918,6 +917,24 @@ object AuthManager {
             )
         }
         retireNotificationOrigin(selectedId, normalized.trimEnd('/'))
+    }
+
+    /** The selected connection used the removed SSH tunnel and has no direct address yet. */
+    fun isSshTunnelRemoved(): Boolean = _serverStore?.getLatestState()?.selectedSshTunnelRemoved == true
+
+    fun isRetiredTunnelUrl(url: String): Boolean = _serverStore?.getLatestState()?.isRetiredTunnelUrl(url) == true
+
+    /** The user typed [url] as the direct address; lifts the block when it equals the former tunnel address. */
+    fun confirmDirectAddress(url: String) {
+        if (!isRetiredTunnelUrl(url)) return
+        serverStore.update { state ->
+            state.copy(
+                connectionProfiles =
+                    state.connectionProfiles.map {
+                        if (it.id == state.selectedProfileId) it.copy(sshTunnelRemoved = false) else it
+                    },
+            )
+        }
     }
 
     /** Convenience accessors for the resolved host/port (WebSocket + chat). */

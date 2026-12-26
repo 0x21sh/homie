@@ -67,7 +67,6 @@ import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.ui.common.CustomHeadersButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
-import com.m57.hermescontrol.ui.common.SshTunnelButton
 import com.m57.hermescontrol.ui.common.httpGatewayRequiringConfirmation
 import com.m57.hermescontrol.ui.common.rememberHttpGatewayConfirmation
 import okhttp3.HttpUrl
@@ -189,22 +188,6 @@ fun AuthLoginScreen(
                 }
             },
             onCancelBrowser = viewModel::cancelBrowserLogin,
-            sshTunnelButton = { enabled ->
-                if (addGateway) {
-                    SshTunnelButton(
-                        baseUrl = state.baseUrl,
-                        enabled = enabled,
-                        onSaved = reprobeAfterConnectionOptionsChange,
-                        candidateTunnel = viewModel.addGatewayTunnel,
-                    )
-                } else {
-                    SshTunnelButton(
-                        baseUrl = state.baseUrl,
-                        enabled = enabled,
-                        onSaved = reprobeAfterConnectionOptionsChange,
-                    )
-                }
-            },
             modifier = contentModifier,
         )
     }
@@ -257,13 +240,6 @@ internal fun AuthLoginContent(
     onPrimaryAction: () -> Unit,
     onCancelBrowser: () -> Unit,
     modifier: Modifier = Modifier,
-    sshTunnelButton: @Composable (enabled: Boolean) -> Unit = { enabled ->
-        SshTunnelButton(
-            baseUrl = state.baseUrl,
-            enabled = enabled,
-            onSaved = onConnectionOptionsSaved,
-        )
-    },
 ) {
     var tokenVisible by remember(state.baseUrl) { mutableStateOf(false) }
     var passwordVisible by remember(state.baseUrl, state.selectedProvider) { mutableStateOf(false) }
@@ -387,12 +363,6 @@ internal fun AuthLoginContent(
 
         if (!addGateway) {
             CustomHeadersButton(
-                baseUrl = state.baseUrl,
-                enabled = !state.probing && !state.isLoading && !state.lanPermissionNeeded,
-                onSaved = onConnectionOptionsSaved,
-            )
-
-            SshTunnelButton(
                 baseUrl = state.baseUrl,
                 enabled = !state.probing && !state.isLoading && !state.lanPermissionNeeded,
                 onSaved = onConnectionOptionsSaved,
@@ -650,7 +620,6 @@ internal fun AuthLoginContent(
                 enabled = !busy,
                 baseUrl = state.baseUrl,
                 onConnectionOptionsSaved = onConnectionOptionsSaved,
-                sshTunnelButton = sshTunnelButton,
             )
         } else {
             // Error message

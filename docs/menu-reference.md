@@ -129,7 +129,7 @@ Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sin
 | Abrechnung (`screen_billing`, `BillingScreen`, `ui/billing/BillingScreen.kt`) | Geldbörse. „Apps entdecken“ | Zeigt Nutzung, Tarif, verbleibende Credits und das Verlängerungsdatum. „Aufladen“ lädt Guthaben nach. | **Technik.** Nur in Builds außerhalb von Google Play. Braucht eine Anmeldung beim Nous Portal und ein Gateway mit dieser Funktion. |
 | Dateien (`screen_files`, `FilesScreen`, `ui/files/FilesScreen.kt`) | Ordner. „Apps entdecken“ | Durchsucht die verwalteten Dateien auf dem Gateway. Du kannst nach oben wechseln, eine Datei hochladen, einen neuen Ordner anlegen und Einträge löschen. | Löschen lässt sich nicht rückgängig machen. |
 | Erfolge (`screen_achievements`, `AchievementsScreen`, `ui/achievements/AchievementsScreen.kt`) | Pokal. „Apps entdecken“; Einstellungen → App | Abzeichen und Meilensteine, gezählt als Freigeschaltet, Entdeckt, Geheim und Gesamt. Du kannst suchen und siehst die zuletzt freigeschalteten. Im Menü stehen „Alle Sitzungen neu scannen“ und „Alle Erfolgsdaten zurücksetzen“. | – |
-| Verbindungen (`screen_connections`, `ConnectionsScreen`, `ui/settings/ConnectionsPage.kt`) | Server-Symbol. Knopf auf dem Verbindungsbildschirm vor der Anmeldung | Dieselbe Seite wie Einstellungen → [Verbindung](#verbindung), nur ohne Abmelden-Knopf: Serverprofile verwalten, Verbindung testen, SSH-Tunnel. | **Technik.** |
+| Verbindungen (`screen_connections`, `ConnectionsScreen`, `ui/settings/ConnectionsPage.kt`) | Server-Symbol. Knopf auf dem Verbindungsbildschirm vor der Anmeldung | Dieselbe Seite wie Einstellungen → [Verbindung](#verbindung), nur ohne Abmelden-Knopf: Serverprofile verwalten, Verbindung testen. | **Technik.** |
 | Einstellungen (`screen_settings`, `SettingsScreen`, `ui/settings/SettingsScreen.kt`) | Zahnrad. „Apps entdecken“ | Die Einstellungen der App, siehe [Einstellungen](#einstellungen). | – |
 
 ### Gruppenchats
@@ -275,15 +275,13 @@ entdecken“ erreichbar.
 
 ### Verbindung
 
-`SettingsConnectionPage` in `ui/settings/SettingsSubPages.kt`, Bausteine `ConnectionSection.kt` und
-`ui/common/SshTunnelButton.kt`.
+`SettingsConnectionPage` in `ui/settings/SettingsSubPages.kt`, Bausteine `ConnectionSection.kt`.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
 | Gespeicherte Profile (`settings_saved_profiles`) | Gruppe „Serverprofile“ | Liste deiner gespeicherten Gateway-Verbindungen. Ein Tipp wählt eine aus. „Profil bearbeiten“ und „Profil löschen“ stehen pro Eintrag zur Verfügung. | – |
 | Gateway hinzufügen (`add_gateway_title`) | Gruppe „Serverprofile“ | Öffnet den Dialog für eine neue Gateway-Verbindung. | – |
 | Verbindung testen (`settings_action_test_connection`) | Knopf | Prüft die gewählte Verbindung und zeigt das Ergebnis in einer Karte. | – |
-| SSH-Tunnel (`ssh_tunnel_title`) | Gruppe „Transport“ | „Über SSH verbinden“: Die Verbindung zum Dashboard läuft über einen SSH-Server. Abgefragt werden SSH-Server, Port, Benutzername, Passwort oder privater Schlüssel samt Passphrase sowie Remote-Host und Remote-Port. Beim ersten Verbinden bestätigst du den Host-Schlüssel („Diesem Host-Schlüssel vertrauen“), später kannst du ihn mit „Gespeicherten Host-Schlüssel vergessen“ entfernen. | Die Zugangsdaten liegen verschlüsselt auf dem Gerät. Der Tunnel öffnet einen lokalen Port auf 127.0.0.1, den auch andere Apps erreichen können. |
 | Provider-OAuth-Status (`provider_auth_title`) | Eigene Gruppe | Zeigt für jeden Provider „In Ordnung“, „Veraltet“ oder „Nicht angemeldet“. „Aktualisieren“ erneuert die Anmeldung. | Erscheint nur, wenn das Gateway diese Daten liefert. |
 | Abmelden (`settings_logout`) | Roter Knopf unten | Meldet die App vom Gateway ab. | Fehlt, wenn du die Seite über „Verbindungen“ öffnest. |
 

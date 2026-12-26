@@ -22,7 +22,7 @@ This is backend verification, not an Android lifecycle, push-notification, or de
 
 ## Android verification
 
-Enable **Settings → Behavior → Notify when a session completes**. Use two signed-in, independently configured gateways on a build with the session-authority protocol. The watch is in-memory only and covers the default agent on a directly reachable gateway. It expires after 30 minutes, stops reading if you return to the source gateway, and does not fetch the response body. Legacy gateways, named agents, and inactive SSH tunnels are not watched.
+Enable **Settings → Behavior → Notify when a session completes**. Use two signed-in, independently configured gateways on a build with the session-authority protocol. The watch is in-memory only and covers the default agent on a directly reachable gateway. It expires after 30 minutes, stops reading if you return to the source gateway, and does not fetch the response body. Legacy gateways, named agents, and connections that still need a direct address are not watched.
 
 1. On A, start a reply that takes more than a few seconds. Switch to B after A has accepted the message.
 2. Complete a reply on B. Leave B selected until A finishes.

@@ -25,7 +25,6 @@ import com.m57.hermescontrol.data.remote.ServerCaRestrictions
 import com.m57.hermescontrol.data.remote.ServerTrust
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.session.SessionAttentionTracker
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.notification.NotificationEnrollmentCleanup
 import com.m57.hermescontrol.notification.TurnCorrelationTracker
 import com.m57.hermescontrol.notification.startCronBackgroundAlerts
@@ -56,7 +55,6 @@ class HermesControlApp :
         ServerTrust.initialize(this)
         ServerCaRestrictions.initialize(this)
         ClientCertificates.initialize(this)
-        SshTunnelController.initialize(this)
         AuthManager.init(this)
         appScope.launch(Dispatchers.IO) {
             AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }

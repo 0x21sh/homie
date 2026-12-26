@@ -102,16 +102,6 @@ private fun SettingsConnectionSubPagePreview() {
                     TestConnectionButton(isTesting = false, onTest = {})
                 }
 
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_transport))
-                    OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.ssh_tunnel_title))
-                    }
-                }
-
                 Button(
                     onClick = {},
                     modifier = Modifier.fillMaxWidth(),
