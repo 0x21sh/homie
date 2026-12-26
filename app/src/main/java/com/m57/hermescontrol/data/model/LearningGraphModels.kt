@@ -40,3 +40,15 @@ data class LearningGraphResponse(
     val edges: List<LearningGraphEdge> = emptyList(),
     val memory: List<LearningGraphMemoryCard> = emptyList(),
 )
+
+/** Body of `DELETE /api/learning/node`. */
+@Serializable
+data class LearningNodeRef(
+    val id: String,
+)
+
+@Serializable
+data class LearningNodeResult(
+    val ok: Boolean = false,
+    val message: String = "",
+)

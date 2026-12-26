@@ -72,11 +72,6 @@ internal data class BotSettingsKey(
     val groupName: String,
 ) : NavKey
 
-@Serializable data class MemoryProviderDetailKey(
-    val name: String,
-    val label: String? = null,
-) : NavKey
-
 @Serializable data object MemoryScreen : NavKey
 
 @Serializable data object ModelScreen : NavKey

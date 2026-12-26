@@ -31,20 +31,14 @@ import com.m57.hermescontrol.data.model.KanbanBoardResponse
 import com.m57.hermescontrol.data.model.KanbanBoardsResponse
 import com.m57.hermescontrol.data.model.LatestDescendantResponse
 import com.m57.hermescontrol.data.model.LearningGraphResponse
+import com.m57.hermescontrol.data.model.LearningNodeRef
+import com.m57.hermescontrol.data.model.LearningNodeResult
 import com.m57.hermescontrol.data.model.LockSkillRequest
 import com.m57.hermescontrol.data.model.LockSkillResponse
 import com.m57.hermescontrol.data.model.ManagedFileActionResponse
 import com.m57.hermescontrol.data.model.ManagedFileDelete
 import com.m57.hermescontrol.data.model.ManagedFileUpload
 import com.m57.hermescontrol.data.model.ManagedFilesListResponse
-import com.m57.hermescontrol.data.model.MemoryProviderConfigResponse
-import com.m57.hermescontrol.data.model.MemoryProviderConfigUpdateRequest
-import com.m57.hermescontrol.data.model.MemoryProviderConfigUpdateResponse
-import com.m57.hermescontrol.data.model.MemoryProviderSetupRequest
-import com.m57.hermescontrol.data.model.MemoryProviderSetupResponse
-import com.m57.hermescontrol.data.model.MemoryResetRequest
-import com.m57.hermescontrol.data.model.MemoryResetResponse
-import com.m57.hermescontrol.data.model.MemoryResponse
 import com.m57.hermescontrol.data.model.MoaConfigResponse
 import com.m57.hermescontrol.data.model.ModelAssignmentRequest
 import com.m57.hermescontrol.data.model.ModelAssignmentResponse
@@ -557,31 +551,11 @@ interface HermesApiService : KanbanApiService {
         @Query("profile") profile: String? = null,
     ): Response<LearningGraphResponse>
 
-    // ── Admin: Memory ─────────────────────────────────────────────────
-    @GET("api/memory")
-    suspend fun getMemory(): Response<MemoryResponse>
-
-    @GET("api/memory/providers/{name}/config")
-    suspend fun getMemoryProviderConfig(
-        @Path("name") name: String,
-    ): Response<MemoryProviderConfigResponse>
-
-    @PUT("api/memory/providers/{name}/config")
-    suspend fun updateMemoryProviderConfig(
-        @Path("name") name: String,
-        @Body body: MemoryProviderConfigUpdateRequest,
-    ): Response<MemoryProviderConfigUpdateResponse>
-
-    @POST("api/memory/providers/{name}/setup")
-    suspend fun setupMemoryProvider(
-        @Path("name") name: String,
-        @Body body: MemoryProviderSetupRequest,
-    ): Response<MemoryProviderSetupResponse>
-
-    @POST("api/memory/reset")
-    suspend fun resetMemory(
-        @Body body: MemoryResetRequest,
-    ): Response<MemoryResetResponse>
+    @HTTP(method = "DELETE", path = "api/learning/node", hasBody = true)
+    suspend fun deleteLearningNode(
+        @Body body: LearningNodeRef,
+        @Query("profile") profile: String? = null,
+    ): Response<LearningNodeResult>
 
     @POST("api/skills/hub/update")
     suspend fun updateSkillsFromHub(

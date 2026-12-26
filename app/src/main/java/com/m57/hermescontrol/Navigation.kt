@@ -43,7 +43,6 @@ import com.m57.hermescontrol.ui.bots.ShareBotPickerEffect
 import com.m57.hermescontrol.ui.common.WhatsNewDialog
 import com.m57.hermescontrol.ui.common.fastNavTransition
 import com.m57.hermescontrol.ui.common.rememberHapticClick
-import com.m57.hermescontrol.ui.memory.MemoryProviderDetailScreen
 import com.m57.hermescontrol.ui.settings.ClientCertificatesPage
 import com.m57.hermescontrol.ui.settings.SettingsAboutPage
 import com.m57.hermescontrol.ui.settings.SettingsAppearancePage
@@ -162,15 +161,6 @@ private fun appEntryProvider(sessionId: String?) =
         }
         entry<SettingsAbout> {
             SettingsAboutPage(
-                onBack = { NavigationController.goBack() },
-            )
-        }
-
-        // ── Memory provider detail drill-down (issue #783) ─────────────────
-        entry<MemoryProviderDetailKey> { key ->
-            MemoryProviderDetailScreen(
-                name = key.name,
-                label = key.label,
                 onBack = { NavigationController.goBack() },
             )
         }

@@ -1,8 +1,11 @@
 package com.m57.hermescontrol.ui.memory
 
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.model.LearningGraphMemoryCard
+import com.m57.hermescontrol.data.model.LearningGraphNode
 import com.m57.hermescontrol.data.model.LearningGraphResponse
-import com.m57.hermescontrol.data.model.MemoryResponse
+import com.m57.hermescontrol.data.model.LearningNodeRef
+import com.m57.hermescontrol.data.model.LearningNodeResult
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.HermesApiService
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
@@ -30,11 +33,21 @@ import retrofit2.Response
 class MemoryGraphScopeTest {
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var mockApi: HermesApiService
-    private val mockSwitchFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    private val mockConnSwitchFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
-    private val sampleMemory = MemoryResponse(active = "local")
-    private val sampleGraph = LearningGraphResponse(nodes = emptyList())
+    private val graph =
+        LearningGraphResponse(
+            nodes =
+                listOf(
+                    LearningGraphNode(id = "memory:profile:1:bb", label = "b", kind = "memory"),
+                    LearningGraphNode(id = "some-skill", label = "s", kind = "skill"),
+                    LearningGraphNode(id = "memory:memory:0:aa", label = "a", kind = "memory"),
+                ),
+            memory =
+                listOf(
+                    LearningGraphMemoryCard(source = "memory", title = "a", body = "Note"),
+                    LearningGraphMemoryCard(source = "profile", title = "b", body = "User"),
+                ),
+        )
 
     @Before
     fun setUp() {
@@ -42,11 +55,11 @@ class MemoryGraphScopeTest {
         Dispatchers.setMain(testDispatcher)
         mockkObject(ApiClient)
         mockkObject(ProfileSwitchCoordinator)
-        every { ProfileSwitchCoordinator.switched } returns mockSwitchFlow
-        every { ProfileSwitchCoordinator.connectionSwitched } returns mockConnSwitchFlow
+        every { ProfileSwitchCoordinator.switched } returns MutableSharedFlow()
+        every { ProfileSwitchCoordinator.connectionSwitched } returns MutableSharedFlow()
         mockApi = mockk(relaxed = true)
         every { ApiClient.hermesApi } returns mockApi
-        coEvery { mockApi.getMemory() } returns Response.success(sampleMemory)
+        AuthManager.setActiveProfileId("work")
     }
 
     @After
@@ -56,66 +69,59 @@ class MemoryGraphScopeTest {
         Dispatchers.resetMain()
     }
 
-    @Test
-    fun `load passes captured active profile to getLearningGraph`() {
-        AuthManager.setActiveProfileId("work-profile")
-        coEvery { mockApi.getLearningGraph(profile = "work-profile") } returns Response.success(sampleGraph)
-
+    private fun loaded(): MemoryViewModel {
+        coEvery { mockApi.getLearningGraph(profile = "work") } returns Response.success(graph)
         val vm = MemoryViewModel()
         vm.load()
         testDispatcher.scheduler.advanceUntilIdle()
-
-        coVerify(exactly = 1) { mockApi.getLearningGraph(profile = "work-profile") }
-        assertEquals(sampleGraph, vm.uiState.value.learningGraph)
+        return vm
     }
 
     @Test
-    fun `load passes fallback active profile when scope profile sentinel applies`() {
-        // Without an active profile set, it uses captured requestScope.activeProfileId or fallback sentinel (e.g. "default")
-        AuthManager.setBaseUrlForTest("http://127.0.0.1:9119")
-        val expectedProfile = requireNotNull(AuthManager.currentDataScope()).activeProfileId
-        coEvery { mockApi.getLearningGraph(profile = expectedProfile) } returns Response.success(sampleGraph)
+    fun `entries carry the card text of their position and skills are left out`() {
+        val entries = loaded().uiState.value.entries.orEmpty()
 
-        val vm = MemoryViewModel()
-        vm.load()
+        assertEquals(listOf("Note", "User"), entries.map { it.text })
+        assertEquals(listOf(false, true), entries.map { it.aboutUser })
+    }
+
+    @Test
+    fun `delete removes by node id for the captured profile and reloads`() {
+        coEvery { mockApi.deleteLearningNode(any(), any()) } returns Response.success(LearningNodeResult(ok = true))
+        val vm = loaded()
+
+        vm.delete(vm.uiState.value.entries!!.first())
         testDispatcher.scheduler.advanceUntilIdle()
 
-        coVerify(exactly = 1) { mockApi.getLearningGraph(profile = expectedProfile) }
-        assertEquals(sampleGraph, vm.uiState.value.learningGraph)
+        coVerify(exactly = 1) { mockApi.deleteLearningNode(LearningNodeRef("memory:memory:0:aa"), "work") }
+        coVerify(exactly = 2) { mockApi.getLearningGraph(profile = "work") }
+        assertNull(vm.uiState.value.toastMessage)
     }
 
     @Test
-    fun `scope change after memory await fences late graph publication`() {
-        AuthManager.setActiveProfileId("initial-profile")
+    fun `refused delete shows the server message`() {
+        coEvery { mockApi.deleteLearningNode(any(), any()) } returns
+            Response.success(LearningNodeResult(ok = false, message = "stale"))
+        val vm = loaded()
 
-        val graphDeferred = CompletableDeferred<Response<LearningGraphResponse>>()
-        coEvery { mockApi.getLearningGraph(profile = any()) } coAnswers { graphDeferred.await() }
+        vm.delete(vm.uiState.value.entries!!.first())
+        testDispatcher.scheduler.advanceUntilIdle()
 
+        assertEquals("stale", vm.uiState.value.toastMessage)
+    }
+
+    @Test
+    fun `graph of a profile that is no longer active is not published`() {
+        val late = CompletableDeferred<Response<LearningGraphResponse>>()
+        coEvery { mockApi.getLearningGraph(profile = any()) } coAnswers { late.await() }
         val vm = MemoryViewModel()
         vm.load()
-
-        // Advance until memory call has finished awaiting but graph call is still suspended
         testDispatcher.scheduler.runCurrent()
 
-        // Memory should be populated
-        assertEquals(
-            "local",
-            vm.uiState.value.memory
-                ?.active,
-        )
-        assertNull(vm.uiState.value.learningGraph)
-
-        // Now change scope / profile BEFORE graph completes
-        AuthManager.setActiveProfileId("different-profile")
-
-        // Now resume graph deferred
-        graphDeferred.complete(Response.success(sampleGraph))
+        AuthManager.setActiveProfileId("other")
+        late.complete(Response.success(graph))
         testDispatcher.scheduler.advanceUntilIdle()
 
-        // Late graph response must be fenced — NOT published to UI state because scope changed
-        assertNull(
-            "Late graph publication must be fenced when scope changes after memory await",
-            vm.uiState.value.learningGraph,
-        )
+        assertNull(vm.uiState.value.entries)
     }
 }

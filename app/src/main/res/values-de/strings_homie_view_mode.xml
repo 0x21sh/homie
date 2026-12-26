@@ -2,4 +2,7 @@
 <!-- Fork (homie): globale Ansicht. -->
 <resources>
     <string name="home_apps_more">Weitere Apps</string>
+    <string name="memory_delete_title">Diesen Eintrag löschen?</string>
+    <string name="memory_group_notes">Notizen</string>
+    <string name="memory_group_user">Über dich</string>
 </resources>

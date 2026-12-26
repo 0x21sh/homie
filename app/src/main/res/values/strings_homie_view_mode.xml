@@ -2,4 +2,7 @@
 <!-- Fork (homie): global view mode ("Ansicht"). -->
 <resources>
     <string name="home_apps_more">More apps</string>
+    <string name="memory_delete_title">Delete this entry?</string>
+    <string name="memory_group_notes">Notes</string>
+    <string name="memory_group_user">About you</string>
 </resources>
