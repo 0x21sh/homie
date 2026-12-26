@@ -28,7 +28,6 @@ import com.m57.hermescontrol.ui.inbox.InboxMessagesContent
 import com.m57.hermescontrol.ui.inbox.InboxOverviewContent
 import com.m57.hermescontrol.ui.settings.ConnectionsPage
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen as AnalyticsScreenContent
-import com.m57.hermescontrol.ui.capabilities.CapabilitiesScreen as CapabilitiesScreenContent
 import com.m57.hermescontrol.ui.channels.ChannelsScreen as ChannelsScreenContent
 import com.m57.hermescontrol.ui.chat.ChatScreen as ChatScreenContent
 import com.m57.hermescontrol.ui.config.ConfigScreen as ConfigScreenContent
@@ -126,12 +125,6 @@ object ScreenRegistry {
                 Icons.Filled.ViewKanban,
                 AppGroup.AUTOMATE,
             ) { _, onBack -> KanbanScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                CapabilitiesScreen,
-                R.string.screen_capabilities,
-                Icons.Filled.Extension,
-                AppGroup.CONFIGURE,
-            ) { _, onBack -> CapabilitiesScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ConfigScreen,
                 R.string.screen_config,

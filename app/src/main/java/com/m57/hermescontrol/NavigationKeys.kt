@@ -15,8 +15,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object SettingsScreen : NavKey
 
-@Serializable data object CapabilitiesScreen : NavKey
-
 @Serializable data object CronJobsScreen : NavKey
 
 /** Fork (homie): the inbox of all profiles, behind the top-left button on home. */
