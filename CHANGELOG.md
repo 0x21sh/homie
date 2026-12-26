@@ -10,6 +10,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
+- Approvals: scheduled jobs that a bot wants to create or change get their own approval card (Hermes server 1.1.0). A card
+  for several jobs lets you pick which ones to allow.
+- Chat: messages sent from another device appear while the bot answers, not only after a reload. Finished background
+  tasks keep their result after a restart of the app.
 - Bot profile: "Character" sets up in two steps how a bot talks: pick one of six templates or keep the current text,
   then adjust answer length, tone, initiative, disagreement and form of address. It replaces "Edit Soul"; the full text
   stays editable. The app only changes its own marked section of `SOUL.md`, asks when the text was changed elsewhere,
@@ -89,6 +93,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
+- Voice notes record through a connected Bluetooth headset.
+- Read aloud works with voices that use 22,050 Hz.
+- A reply no longer triggers two notifications when push and the live connection both report it.
 - A bot no longer shows unread messages from its kanban work. The unread count and the chat lists now follow the
   same rule: runs of kanban workers, tools, scripts, other agents and the scheduler are in neither.
 - Unread markers only count chats you can read: runs started by scripts, by other agents or by the scheduler no longer
