@@ -40,7 +40,7 @@ Bei jedem Upstream-Merge: Punkt für Punkt prüfen, dass nichts verloren geht.
 ### Home / Bots
 - [ ] Bot-Home (`ui/home/BotHome.kt`): Bot-Liste, Suche in Bot-Chats, Gruppenchats als Icon in der unteren Leiste
 - [ ] Aktive Bots auf Home (Avatar-Glow, drei animierte Punkte), wartende Chats im Inbox
-- [ ] Bot-Icons: animierte/persistente exklusive Icon-Packs, größere Augen, Foto-Upload und Pet-Auswahl im Avatar-Editor
+- [ ] Bot-Icons: animierte/persistente exklusive Icon-Packs, größere Augen, Foto-Upload im Avatar-Editor
 - [ ] Bot-Settings: Profil- und Gruppennavigation konsolidiert, im Chat-Menü erreichbar
 - [ ] Share-Intent: Bot auswählen beim Teilen nach Hermes
 - [ ] Launcher-Icon (Hoodie-Character)

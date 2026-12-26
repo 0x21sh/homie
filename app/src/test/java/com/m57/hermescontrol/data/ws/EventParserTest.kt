@@ -119,7 +119,7 @@ class EventParserTest {
     fun testParseChangeEvents_returnsChangeEvent() {
         // Issue #784: gateway broadcasts change events. All must map to
         // ChangeEvent with the type preserved and the payload attached.
-        // #1562: projects.changed added; #2005: pet.changed added.
+        // #1562: projects.changed added.
         val cases =
             mapOf(
                 "cron.changed" to mapOf("a" to "1"),
@@ -127,7 +127,6 @@ class EventParserTest {
                 "platforms.changed" to mapOf("c" to "3"),
                 "pairing.changed" to mapOf("d" to "4"),
                 "projects.changed" to mapOf("e" to "5"),
-                "pet.changed" to mapOf("enabled" to true, "slug" to "boba", "spritesheetRevision" to "1:2"),
             )
         cases.forEach { (type, payload) ->
             val response =
@@ -928,71 +927,6 @@ class EventParserTest {
         io.mockk.verify(atLeast = 1) {
             android.util.Log.w("EventParser", match<String> { it.contains("truly.unknown.type.xyz") })
         }
-    }
-
-    @Test
-    fun testParsePetGenerateProgress_initAndDraftFrames() {
-        val initEvent =
-            EventParser.parseParams(
-                mapOf(
-                    "type" to "pet.generate.progress",
-                    "payload" to mapOf("token" to "tok-1", "count" to 4),
-                ),
-            )
-        assertEquals(
-            WsEvent.PetGenerateProgress(token = "tok-1", count = 4, index = null, dataUri = null),
-            initEvent,
-        )
-
-        val draftEvent =
-            EventParser.parseParams(
-                mapOf(
-                    "type" to "pet.generate.progress",
-                    "payload" to
-                        mapOf(
-                            "token" to "tok-1",
-                            "count" to 4,
-                            "index" to 2,
-                            "dataUri" to "data:image/png;base64,AAA",
-                        ),
-                ),
-            )
-        assertEquals(
-            WsEvent.PetGenerateProgress(
-                token = "tok-1",
-                count = 4,
-                index = 2,
-                dataUri = "data:image/png;base64,AAA",
-            ),
-            draftEvent,
-        )
-    }
-
-    @Test
-    fun testParsePetHatchProgress_numericAndStringCounts() {
-        val rowEvent =
-            EventParser.parseParams(
-                mapOf(
-                    "type" to "pet.hatch.progress",
-                    "payload" to
-                        mapOf(
-                            "event" to "row",
-                            "state" to "waving",
-                            "done" to "3",
-                            "total" to 9,
-                        ),
-                ),
-            )
-        assertEquals(
-            WsEvent.PetHatchProgress(
-                event = "row",
-                detail = null,
-                state = "waving",
-                done = 3,
-                total = 9,
-            ),
-            rowEvent,
-        )
     }
 
     @Test

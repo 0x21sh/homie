@@ -146,17 +146,6 @@ private fun appEntryProvider(sessionId: String?) =
                 viewModel = viewModel { SettingsViewModel() },
             )
         }
-        entry<PetScreen> {
-            com.m57.hermescontrol.ui.pet.PetSettingsScreen(
-                onBack = { NavigationController.goBack() },
-                onBrowsePets = { NavigationController.navigateTo(PetGalleryScreen) },
-            )
-        }
-        entry<PetGalleryScreen> {
-            com.m57.hermescontrol.ui.pet.PetGalleryScreen(
-                onBack = { NavigationController.goBack() },
-            )
-        }
         entry<SettingsChat> {
             SettingsChatPage(
                 onBack = { NavigationController.goBack() },
@@ -187,12 +176,6 @@ private fun appEntryProvider(sessionId: String?) =
         }
         entry<SettingsAbout> {
             SettingsAboutPage(
-                onBack = { NavigationController.goBack() },
-            )
-        }
-        // ── Petdex create & hatch (issue #2005) ────────────────────────────
-        entry<PetCreateScreen> {
-            com.m57.hermescontrol.ui.pet.create.PetCreateScreen(
                 onBack = { NavigationController.goBack() },
             )
         }
@@ -280,14 +263,6 @@ fun MainNavigation(sessionId: String? = null) {
                 NavigationController.navigateTo(CronJobsScreen)
             }
             NavigationController.consumeCronNotification()
-        }
-    }
-
-    val pendingPetCreateNotification = NavigationController.pendingPetCreateNotification
-    LaunchedEffect(pendingPetCreateNotification, hasToken) {
-        if (pendingPetCreateNotification && hasToken) {
-            NavigationController.navigateTo(PetCreateScreen)
-            NavigationController.consumePetCreateNotification()
         }
     }
 

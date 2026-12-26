@@ -320,7 +320,7 @@ fun ChatInputBar(
                     val commandNames =
                         (
                             CommandBlocklist.visibleCatalogCommands(commandCatalog) +
-                                listOf("/btw", "/queue", "/fork", "/model", "/new", "/stop", "/pet", "/hatch")
+                                listOf("/btw", "/queue", "/fork", "/model", "/new", "/stop")
                         ).distinct()
                             .filterNot(CommandBlocklist::contains)
 

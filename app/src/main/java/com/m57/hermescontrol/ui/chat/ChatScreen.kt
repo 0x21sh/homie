@@ -89,7 +89,6 @@ import com.m57.hermescontrol.HistoryScreen
 import com.m57.hermescontrol.LogsScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.PendingChatNavigation
-import com.m57.hermescontrol.PetScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsConnection
 import com.m57.hermescontrol.applock.AlertDialog
@@ -191,9 +190,6 @@ import com.m57.hermescontrol.ui.common.ReadableContentMaxWidth
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
-import com.m57.hermescontrol.ui.pet.ChatPetCompanion
-import com.m57.hermescontrol.ui.pet.PetBubble
-import com.m57.hermescontrol.ui.pet.PetViewModel
 import com.m57.hermescontrol.ui.settings.SettingsViewModel
 import com.m57.hermescontrol.util.ConnectorUrlValidator
 import kotlinx.coroutines.delay
@@ -233,8 +229,6 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     sessionId: String? = null,
     viewModel: ChatViewModel = viewModel(),
-    onOpenPetSettings: (() -> Unit)? = null,
-    onOpenPetCreate: ((initialPrompt: String) -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val profileLocked =
@@ -334,43 +328,6 @@ fun ChatScreen(
     val preparingSpeechId by speechController.preparingId.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val mcpState by viewModel.mcpState.collectAsStateWithLifecycle()
-    val petViewModel: PetViewModel = viewModel(factory = remember(context) { PetViewModel.factory(context) })
-    val petInfo by petViewModel.petInfo.collectAsStateWithLifecycle()
-    val petPendingScale by petViewModel.pendingScale.collectAsStateWithLifecycle()
-    val petShowOnDevice by petViewModel.showOnDevice.collectAsStateWithLifecycle()
-    val petShowBubble by petViewModel.showBubble.collectAsStateWithLifecycle()
-    val petRoamEnabled by petViewModel.roamEnabled.collectAsStateWithLifecycle()
-    val petState by viewModel.petState.collectAsStateWithLifecycle()
-    val petUnread by viewModel.petUnread.collectAsStateWithLifecycle()
-
-    LaunchedEffect(dataScope) {
-        petViewModel.onScopeChanged(dataScope)
-    }
-
-    DisposableEffect(lifecycleOwner, petViewModel, viewModel) {
-        val petLifecycleObserver =
-            LifecycleEventObserver { _, event ->
-                when (event) {
-                    Lifecycle.Event.ON_RESUME -> {
-                        petViewModel.setChatVisible(true)
-                        viewModel.setPetChatVisible(true)
-                    }
-
-                    Lifecycle.Event.ON_PAUSE -> {
-                        petViewModel.setChatVisible(false)
-                        viewModel.setPetChatVisible(false)
-                    }
-
-                    else -> {}
-                }
-            }
-        lifecycleOwner.lifecycle.addObserver(petLifecycleObserver)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(petLifecycleObserver)
-            petViewModel.setChatVisible(false)
-            viewModel.setPetChatVisible(false)
-        }
-    }
     val activeSessionId by ActiveSessionHolder.activeSessionId.collectAsStateWithLifecycle()
     val listState = rememberChatTimelineListState()
     val scrollScope = rememberCoroutineScope()
@@ -425,31 +382,6 @@ fun ChatScreen(
         if (state.openHistoryRequested) {
             NavigationController.navigateTo(HistoryScreen)
             viewModel.consumeOpenHistoryRequest()
-        }
-    }
-
-    // /pet (issue #2005): open Pet settings.
-    LaunchedEffect(state.openPetSettingsRequested) {
-        if (state.openPetSettingsRequested) {
-            if (onOpenPetSettings != null) {
-                onOpenPetSettings()
-            } else {
-                NavigationController.navigateTo(PetScreen)
-            }
-            viewModel.consumeOpenPetSettingsRequest()
-        }
-    }
-
-    // /hatch [prompt] (issue #2005): open Pet creation screen with prefilled prompt.
-    LaunchedEffect(state.openPetCreatePrompt) {
-        val prompt = state.openPetCreatePrompt
-        if (prompt != null) {
-            if (onOpenPetCreate != null) {
-                onOpenPetCreate(prompt)
-            } else {
-                NavigationController.navigateToPetCreate(prompt)
-            }
-            viewModel.consumeOpenPetCreateRequest()
         }
     }
 
@@ -1452,46 +1384,6 @@ fun ChatScreen(
                             )
                         }
                     }
-
-                    // In-chat Petdex companion (issue #2005).
-                    val petOverlayVisible =
-                        petShowOnDevice &&
-                            !timelineState.isHistorical &&
-                            !searchState.isActive &&
-                            viewingImage == null &&
-                            viewingArtifact == null &&
-                            !state.showSessionPicker &&
-                            !state.showModelPicker
-                    ChatPetCompanion(
-                        info = if (petPendingScale != null) petInfo.copy(scale = petPendingScale!!) else petInfo,
-                        state = petState,
-                        preferences = petViewModel.preferences,
-                        unread = petUnread,
-                        visible = petOverlayVisible,
-                        roamEnabled = petRoamEnabled,
-                        onTap = {
-                            if (petUnread) {
-                                viewModel.clearPetUnread()
-                                scrollController.resumeFollowing()
-                            } else {
-                                petViewModel.toggleBubble()
-                            }
-                        },
-                        onLongPress = {
-                            if (onOpenPetSettings != null) {
-                                onOpenPetSettings()
-                            } else {
-                                NavigationController.navigateTo(PetScreen)
-                            }
-                        },
-                        onScaleCommit = petViewModel::onScalePreviewChanged,
-                        bubbleContent =
-                            if (petShowBubble) {
-                                { PetBubble(state = petState) }
-                            } else {
-                                null
-                            },
-                    )
 
                     Column(
                         modifier =

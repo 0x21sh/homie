@@ -191,11 +191,6 @@ class WsProfileParamsTest {
                 WsMethods.SESSION_DELETE,
                 WsMethods.SESSION_STATUS,
                 "verification.status",
-                "pet.info",
-                "pet.info.meta",
-                "pet.cells",
-                "pet.gallery",
-                "pet.select",
             )
         for (method in scopeSelectingMethods) {
             assertTrue(

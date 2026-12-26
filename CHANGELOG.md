@@ -110,6 +110,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Removed
 
+- The pet companion: the pet in the chat, its settings, the gallery and creating new pets. `/pet` and `/hatch` now
+  answer that they are not supported on mobile. Bots that use a pet as their picture keep it; new pictures come from a
+  photo or an icon. Saved pet settings and cached pet images are deleted on the first start.
 - The 2026 year in review, with its settings row and share card.
 - The "Support Homie" row in the settings. The project link stays in the update and "What's new" dialogs.
 - Unreachable code: the old navigation drawer, the former bots, connect and language pages, and the free-tier notices.

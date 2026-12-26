@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Face
-import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,16 +41,15 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
-import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
 import com.m57.hermescontrol.launchExternalActivityWithLease
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedCardDefaults
 import com.m57.hermescontrol.ui.common.GroupedCardLabel
 import com.m57.hermescontrol.ui.common.GroupedRow
+import com.m57.hermescontrol.ui.common.ReferenceImageEncoder
 import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.TonalDefaults
-import com.m57.hermescontrol.ui.pet.create.ReferenceImageEncoder
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
@@ -74,17 +72,12 @@ fun CreateBotDialog(
         imageUrl: String?,
         icon: BotIcon?,
     ) -> Unit,
-    petPickerState: PetAvatarPickerState = PetAvatarPickerState(),
-    onLoadPetOptions: () -> Unit = {},
-    onRequestPetThumb: (slug: String, url: String?) -> Unit = { _, _ -> },
-    onPickPet: (PetGalleryEntry, (String) -> Unit) -> Unit = { _, _ -> },
 ) {
     var name by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var selectedColor by remember { mutableStateOf(DEFAULT_BOT_ACCENT) }
     var selectedImageUrl by remember { mutableStateOf<String?>(null) }
-    var showPetPicker by remember { mutableStateOf(false) }
     var isUploadingImage by remember { mutableStateOf(false) }
     var uploadError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
@@ -122,21 +115,6 @@ fun CreateBotDialog(
                 showIconPicker = false
             },
             onDismiss = { showIconPicker = false },
-        )
-    }
-
-    if (showPetPicker) {
-        BotPetAvatarPickerDialog(
-            state = petPickerState,
-            onLoadPets = onLoadPetOptions,
-            onRequestThumb = onRequestPetThumb,
-            onSelectPet = { pet ->
-                onPickPet(pet) { dataUri ->
-                    selectedImageUrl = dataUri
-                    showPetPicker = false
-                }
-            },
-            onDismiss = { showPetPicker = false },
         )
     }
 
@@ -270,15 +248,6 @@ fun CreateBotDialog(
                                                 CircularProgressIndicator(modifier = Modifier.size(20.dp))
                                             }
                                         },
-                                    )
-                                }
-                            ).takeIf { !iconStep },
-                            (
-                                @Composable {
-                                    GroupedRow(
-                                        title = stringResource(R.string.bots_avatar_pick_pet),
-                                        icon = Icons.Outlined.Pets,
-                                        onClick = if (busy) null else ({ showPetPicker = true }),
                                     )
                                 }
                             ).takeIf { !iconStep },

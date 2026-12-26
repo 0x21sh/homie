@@ -24,9 +24,6 @@ internal fun usesShellPalette(key: Any): Boolean =
         SettingsAbout,
         ConnectionsScreen,
         ClientCertificatesScreen,
-        PetScreen,
-        PetGalleryScreen,
-        PetCreateScreen,
         InboxOverviewScreen,
         InboxMessagesScreen,
         -> true

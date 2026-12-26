@@ -15,14 +15,14 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 ### Agents and conversations
 
 - **Agent home.** The default agent has a fixed portrait above the other agents and, if switched on under Appearance, their recent chat previews. Tap an agent to reopen its most recently used chat or use **+** to create an agent. Three animated dots show which agents are working.
-- **Avatars and identity.** Pick from 18 built-in icons in three sets, upload a photo, or select a Pet avatar. Small home icons occasionally tilt and blink. The default portrait and the round icons in chat headers stay still.
+- **Avatars and identity.** Pick from 18 built-in icons in three sets or upload a photo. Small home icons occasionally tilt and blink. The default portrait and the round icons in chat headers stay still.
 - **Search across chats.** Use the home search field to find message content across accessible agents. It shows up to five results per agent with excerpts and opens the corresponding chat. The search uses the server index.
 - **Bot Settings.** Open a chat’s three-dot menu to revisit up to 25 recent chats or manage that agent’s routines and skills. **Advanced settings** groups in-chat search, the timeline, session integrations, Markdown export, chat management, and screen and background connection controls.
 - **Conversation organization.** Browse session history and projects or use hosted group chats with multiple agents. Android launcher shortcuts can open a new chat, history, or recent conversations on supported launchers.
 
 ### Reading, writing, and voice
 
-- **Streaming chat.** Follow replies as they arrive, attach files or photos, use an in-chat Pet companion, and select the model or reasoning level from the composer where the server supports it. The app keeps local chat history and drafts and supports replies from Android notifications.
+- **Streaming chat.** Follow replies as they arrive, attach files or photos, and select the model or reasoning level from the composer where the server supports it. The app keeps local chat history and drafts and supports replies from Android notifications.
 - **Compact chat activity.** Optionally hide reasoning and routine tool rows while keeping progress dots, questions, and approval requests visible. Open **Settings → Chat → Message Details & Tools** to enable it.
 - **Chat text size.** Adjust the transcript in small increments such as 1.0×, 1.1×, and 1.2× under **Settings → Chat → Reading & Typography**. Pinch-to-zoom is also available.
 - **Live Voice calls.** Start a hands-free call from the chat composer. Your Hermes server brokers the call and issues a single-use grant, so the app stores no vendor key. This needs a Hermes Agent version that serves the `api/audio/voice-live` routes and a configured voice engine on the server. Audio goes to the engine's provider while a call runs. See the [privacy policy](docs/privacy.html).

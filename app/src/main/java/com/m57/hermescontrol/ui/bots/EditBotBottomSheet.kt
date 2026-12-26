@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Face
-import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.ButtonDefaults
@@ -51,7 +50,6 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
-import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
 import com.m57.hermescontrol.launchExternalActivityWithLease
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.GroupedCard
@@ -60,10 +58,10 @@ import com.m57.hermescontrol.ui.common.GroupedCardLabel
 import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.MobileBotIcon
+import com.m57.hermescontrol.ui.common.ReferenceImageEncoder
 import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
-import com.m57.hermescontrol.ui.pet.create.ReferenceImageEncoder
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
@@ -85,10 +83,6 @@ fun EditBotBottomSheet(
     state: BotsUiState,
     onChangeIcon: () -> Unit,
     onEditModel: () -> Unit = {},
-    petPickerState: PetAvatarPickerState = PetAvatarPickerState(),
-    onLoadPetOptions: () -> Unit = {},
-    onRequestPetThumb: (slug: String, url: String?) -> Unit = { _, _ -> },
-    onPickPet: (PetGalleryEntry, (String) -> Unit) -> Unit = { _, _ -> },
 ) {
     val meta = bot.botMeta()
     var title by remember { mutableStateOf(meta?.title ?: bot.effectiveTitle) }
@@ -97,7 +91,6 @@ fun EditBotBottomSheet(
     var selectedImageUrl by remember { mutableStateOf<String?>(null) }
     // #2040: preview the gateway-stored avatar when ui_meta has no image, until the user opts back to a shape.
     var hideServerAvatar by remember { mutableStateOf(false) }
-    var showPetPicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var isUploadingImage by remember { mutableStateOf(false) }
     var uploadError by remember { mutableStateOf<String?>(null) }
@@ -121,21 +114,6 @@ fun EditBotBottomSheet(
                 }
             }
         }
-
-    if (showPetPicker) {
-        BotPetAvatarPickerDialog(
-            state = petPickerState,
-            onLoadPets = onLoadPetOptions,
-            onRequestThumb = onRequestPetThumb,
-            onSelectPet = { pet ->
-                onPickPet(pet) { dataUri ->
-                    selectedImageUrl = dataUri
-                    showPetPicker = false
-                }
-            },
-            onDismiss = { showPetPicker = false },
-        )
-    }
 
     if (showDeleteConfirm) {
         AlertDialog(
@@ -272,13 +250,6 @@ fun EditBotBottomSheet(
                                             CircularProgressIndicator(modifier = Modifier.size(20.dp))
                                         }
                                     },
-                                )
-                            },
-                            {
-                                GroupedRow(
-                                    title = stringResource(R.string.bots_avatar_pick_pet),
-                                    icon = Icons.Outlined.Pets,
-                                    onClick = { showPetPicker = true },
                                 )
                             },
                             (

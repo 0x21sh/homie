@@ -47,7 +47,6 @@ import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.model.prefersIcon
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
-import com.m57.hermescontrol.ui.pet.create.decodeDataUriBitmap
 
 /**
  * Reusable Material3 avatar component for Bot Mode agents.

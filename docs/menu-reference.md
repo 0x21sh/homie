@@ -49,7 +49,7 @@ App stattdessen direkt im Chat.
 | --- | --- | --- | --- |
 | Posteingang (`cron_inbox_title`) | Rundes Ablage-Symbol ganz oben links (`HomeInboxButton`) | Öffnet den Posteingang aller Profile. Ein blauer Punkt ohne Zahl erscheint, sobald irgendein Profil ungelesene Posteingangs-Nachrichten hat. | Ausgeblendet bei aktiver Profilsperre. |
 | Ausgeblendete Bots anzeigen / verbergen (`bots_show_hidden`, `bots_hide_hidden`) | Augen-Symbol oben rechts | Zeigt Bots, die du ausgeblendet hast, wieder in der Liste an oder blendet sie erneut aus. | Erscheint nur, wenn es ausgeblendete Bots gibt. Ausgeblendet bei Profilsperre. |
-| Bot erstellen (`bots_action_create`) | Plus-Symbol oben rechts | Öffnet den Dialog zum Anlegen eines neuen Bots mit Name, Titel, Beschreibung, Farbe, Bild oder Icon. Ein Pet-Avatar lässt sich dort ebenfalls wählen (`CreateBotDialog`). | Ausgeblendet bei Profilsperre. Legt ein neues Profil auf dem Gateway an. |
+| Bot erstellen (`bots_action_create`) | Plus-Symbol oben rechts | Öffnet den Dialog zum Anlegen eines neuen Bots mit Name, Titel, Beschreibung, Farbe, Bild oder Icon. (`CreateBotDialog`) | Ausgeblendet bei Profilsperre. Legt ein neues Profil auf dem Gateway an. |
 | Haupt-Bot | Großes rundes Bild in der Mitte mit dem Namen darunter | Öffnet den Chat des Standardprofils (des Profils mit `is_default`, sonst „default“, sonst des ersten). | Arbeitet der Bot gerade, pulsiert der Name in der Hinweisfarbe. |
 | Bot-Liste | Zeilen unter dem Haupt-Bot | Ein Tipp öffnet den Chat dieses Bots und macht ihn zum aktiven Profil. | Bei Profilsperre erscheinen nur Bots des gesperrten Profils. Ist die Liste leer, steht dort „Keine Bots gefunden“ (`bots_empty_title`). |
 | Arbeitsanzeige „Arbeitet“ (`bots_status_working`) | Punkte bzw. Ring um das Bot-Bild | Zeigt, dass in diesem Bot gerade eine Sitzung läuft. Die App fragt den Status regelmäßig beim Gateway ab (`ui/home/HomeBotWorkStatus.kt`). | Hat Vorrang vor dem Ungelesen-Punkt. |
@@ -218,22 +218,7 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Tastatur nach dem Senden einklappen (`homie_collapse_keyboard_after_send`) | Gruppe „Schrift“, Schalter | Schließt die Tastatur nach dem Absenden, auch bei automatisch gesendeten Sprachaufnahmen. | – |
 | Layout der Startseite (`homie_home_layout`) | Gruppe „Schrift“ | „Normal“ zeigt den Standard-Bot groß in der Mitte und die anderen Bots darunter. „Minimal“ zeigt alle Bots in einer Liste ohne großes Bild, der Standard-Bot steht oben. Die Gruppen stehen in beiden Fällen unter den Bots. | Standard ist „Normal“. Gilt nur für dieses Gerät. |
 | Bot-Einstellungen (`bot_settings_title`) | Gruppe „Bot“ | Öffnet die [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen) des aktiven Bots. | Nur mit aktivem Profil. |
-| Pet (`settings_item_pet`) | Gruppe „Begleiter“ | Öffnet die Pet-Einstellungen, siehe nächste Tabelle. | – |
 | App-Symbol (`settings_launcher_icon_title`) | Eigene Karte am Ende | Wahl des Symbols auf dem Startbildschirm des Handys mit Vorschau: „Bitcoin, grau“, „Bitcoin, hell“ (Standard) oder „Reißverschluss“; „Symbol übernehmen“ und „Standard wiederherstellen“. | Bis der Launcher das neue Symbol zeigt, kann es kurz dauern. |
-
-#### Pet
-
-`PetSettingsScreen` in `ui/pet/PetSettingsScreen.kt`.
-
-| Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
-| --- | --- | --- | --- |
-| Pet aktivieren (`pet_settings_enable_title`) | Gruppe „Gateway“, Schalter | Schaltet den Begleiter für dieses Profil ein, abgeglichen mit Desktop und TUI. | Braucht eine Verbindung zum Gateway. Ohne Verbindung zeigt die App das gespeicherte Pet. |
-| Größe (`pet_settings_scale_title`) | Gruppe „Gateway“, Regler | Größe des Pets von 0,1× bis 3,0×. | – |
-| Auf diesem Gerät anzeigen (`pet_settings_show_device_title`) | Gruppe „Dieses Gerät“ | Blendet den Begleiter auf dem Handy aus, ohne ihn auf dem Desktop abzuschalten. | – |
-| Pet-Statusblase anzeigen (`pet_settings_show_bubble_title`) | Gruppe „Dieses Gerät“ | Zeigt kurze Statuszeilen, während der Agent arbeitet. | – |
-| Pet umherlaufen lassen (`pet_roam_toggle_title`) | Gruppe „Dieses Gerät“ | Das Pet läuft im Leerlauf an der unteren Kante des Chats entlang. | – |
-| Pets durchsuchen (`pet_settings_browse_title`) | Gruppe „Sammlung“ | Öffnet die Galerie mit installierten Pets zum Suchen, Übernehmen und Verwalten. | – |
-| Pet erstellen (`pet_settings_create_title`) | Gruppe „Sammlung“ | Ein eigenes Pet per Prompt oder Foto. | Kann als „Demnächst“ markiert sein (`pet_settings_coming_soon`). |
 
 ### Chat
 
@@ -347,7 +332,7 @@ entdecken“ erreichbar.
 sperren“ mit einer PIN aus 4–8 Ziffern ein. Danach gilt:
 
 - Erreichbar bleiben nur der Chat, der Verlauf und die Projekte, die Einstellungen mit den Seiten
-  Darstellung, Pet, Sprache, Chat, Allgemein & Verhalten, Simple-Mode-Sichtbarkeit,
+  Darstellung, Sprache, Chat, Allgemein & Verhalten, Simple-Mode-Sichtbarkeit,
   Benachrichtigungen, Sicherheit & Datenschutz und Über sowie der Verbindungsbildschirm
   (`allowedWhileLocked`).
 - Es **fehlen**: die Startseite und damit „Profil wählen“, „Bot erstellen“ und das Kontextmenü.
@@ -392,6 +377,6 @@ Dateien, Erfolge, Verbindungen, Einstellungen.
 Benachrichtigungen, Allgemein & Verhalten, Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit &
 Datenschutz, Zugangsdaten-Tresor, Erfolge und Über.
 
-**Unterseiten:** Darstellung (mit Pet), Chat, Benachrichtigungen, Allgemein & Verhalten,
+**Unterseiten:** Darstellung, Chat, Benachrichtigungen, Allgemein & Verhalten,
 Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit & Datenschutz (mit TLS/mTLS), Zugangsdaten-Tresor
 und Über. Die Sprache stellst du unter „Allgemein & Verhalten“ ein.

@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.ui.pet.create
+package com.m57.hermescontrol.ui.common
 
 import android.content.Context
 import android.graphics.Bitmap

@@ -134,10 +134,6 @@ internal data class BotSettingsKey(
 
 @Serializable data object SettingsAppearance : NavKey
 
-@Serializable data object PetScreen : NavKey
-
-@Serializable data object PetGalleryScreen : NavKey
-
 @Serializable data object SettingsChat : NavKey
 
 @Serializable data object SettingsBehavior : NavKey
@@ -153,7 +149,3 @@ internal data class BotSettingsKey(
 @Serializable data object ConnectionsScreen : NavKey
 
 @Serializable data object ClientCertificatesScreen : NavKey
-
-// ── Petdex (issue #2005) ───────────────────────────────────────────────
-
-@Serializable data object PetCreateScreen : NavKey

@@ -6,7 +6,6 @@ import androidx.navigation3.runtime.NavKey
 import com.m57.hermescontrol.ChatScreen
 import com.m57.hermescontrol.HistoryScreen
 import com.m57.hermescontrol.LandingScreen
-import com.m57.hermescontrol.PetScreen
 import com.m57.hermescontrol.ProjectsScreen
 import com.m57.hermescontrol.SettingsAbout
 import com.m57.hermescontrol.SettingsAppearance
@@ -70,7 +69,6 @@ object ProfileLock {
             ProjectsScreen,
             SettingsScreen,
             SettingsAppearance,
-            PetScreen,
             SettingsChat,
             SettingsBehavior,
             SettingsNotifications,

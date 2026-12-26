@@ -142,7 +142,6 @@ fun BotHome(
     val focusManager = LocalFocusManager.current
     val haptic = rememberHapticClick()
     var openingSearchResult by remember { mutableStateOf(false) }
-    val petPickerState by viewModel.petPickerState.collectAsStateWithLifecycle()
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
     var showNewMessage by remember { mutableStateOf(false) }
@@ -215,12 +214,6 @@ fun BotHome(
                 viewModel.createBot(name, title, description, color, imageUrl, icon) {
                     showCreate = false
                 }
-            },
-            petPickerState = petPickerState,
-            onLoadPetOptions = viewModel::loadPetAvatarOptions,
-            onRequestPetThumb = viewModel::loadPetAvatarThumb,
-            onPickPet = { pet, onPicked ->
-                viewModel.pickPetAvatar(pet.slug, pet.spritesheetUrl, onPicked)
             },
         )
     }

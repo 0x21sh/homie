@@ -263,24 +263,6 @@ object WsMethods {
     const val GROUPS_RETRY = "groups.retry"
     const val GROUPS_APPROVE = "groups.approve"
 
-    // ── Petdex companion (issue #2005) ──────────────────────────────────
-    const val PET_INFO = "pet.info"
-    const val PET_INFO_META = "pet.info.meta"
-    const val PET_GALLERY = "pet.gallery"
-    const val PET_SELECT = "pet.select"
-    const val PET_REMOVE = "pet.remove"
-    const val PET_EXPORT = "pet.export"
-    const val PET_RENAME = "pet.rename"
-    const val PET_THUMB = "pet.thumb"
-    const val PET_DISABLE = "pet.disable"
-    const val PET_SCALE = "pet.scale"
-
-    // Non-profile-scoped pet generation/cancel RPCs (gateway scoped=False).
-    const val PET_CANCEL = "pet.cancel"
-    const val PET_GENERATE_STATUS = "pet.generate.status"
-    const val PET_GENERATE = "pet.generate"
-    const val PET_HATCH = "pet.hatch"
-
     // ── Profile-scoped method set ────────────────────────────────────────
     // Methods that the TUI gateway resolves against the per-profile
     // HERMES_HOME / state.db when `params.profile` is present.
@@ -292,8 +274,7 @@ object WsMethods {
     //       the named profile's state.db explicitly.
     //
     // This set is the union of both.  Only methods the mobile app
-    // actually calls are listed (pet.* are included for completeness
-    // since they read per-profile config).  The set is intentionally an
+    // actually calls are listed.  The set is intentionally an
     // explicit allowlist: unknown / new methods default to un-scoped,
     // which is safe — the server ignores an unrecognised `profile` key.
 
@@ -328,7 +309,7 @@ object WsMethods {
             // mobile doesn't call it; documented for completeness.
             // Category (a): @_profile_scoped decorator
             // Evidence: methods_session.py @_profile_scoped at each @method
-            // Binds HERMES_HOME so config/skills/pets resolve to the
+            // Binds HERMES_HOME so config/skills resolve to the
             // focused profile.
             CONFIG_GET, // methods_config.py: @method("config.get") + @_profile_scoped
             CONFIG_SET, // methods_config_set.py: @method("config.set") + @_profile_scoped
@@ -346,17 +327,6 @@ object WsMethods {
             PLUGINS_MANAGE, // methods_tools.py: @_scoped_rpc
             SUBAGENT_ROSTER, // methods_subagents.py: _profile_db(scope) limits rows to the profile's state.db
             MCP_SERVERS_STATUS, // methods_tools.py: @_scoped_rpc("status") — profile-scoped runtime rows (#419)
-            PET_INFO,
-            PET_INFO_META,
-            "pet.cells", // terminal half-block path; listed for completeness
-            PET_GALLERY,
-            PET_SELECT,
-            PET_REMOVE,
-            PET_EXPORT,
-            PET_RENAME,
-            PET_THUMB,
-            PET_DISABLE,
-            PET_SCALE,
             // Methods bound to a session, process or request. The multi-profile gateway
             // (gateway/session_controls.py) routes a call by `params.profile`; without it the
             // session is looked up in the profile of the WS ticket and may not be found.

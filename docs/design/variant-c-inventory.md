@@ -31,7 +31,7 @@ Dialoge und Sheets aus dem Code und hält fest, wo die Spezifikation vom Code ab
 **Screens (NavigationKeys):** Achievements, AddGateway, Analytics, AuthLogin, Billing, BotHome, Bots
 (nicht mehr in Registry), Capabilities, Channels, Chat, ClientCertificates, Config, Connections,
 CronInbox, CronJobs, Files, Gateway, History, Inbox, Kanban (+ KanbanTask), Keys, Landing,
-LocalModels, Logs, Memory, Model, Pairing, PetCreate, PetGallery, Pet, Profiles, Projects,
+LocalModels, Logs, Memory, Model, Pairing, Profiles, Projects,
 Providers, Settings (+ Connection, Appearance, Language, Chat, Behavior, Notifications, Security,
 Vault, About), System, Webhooks; Fork: BotSettings, BotSkills/BotToolsets, GroupList, HostedRooms,
 ToolsetDetail, Sessions.
@@ -42,7 +42,7 @@ ConnectionQuickSwitcher, ChatTimeline, ConnectionSetup, McpQuickToggle, ProjectP
 SubagentInspection, SessionControl, ContextDetail, PendingSendRecovery, McpServers.
 
 **Dialoge (≈70 Dateien):** u. a. common/ConfirmDialog, DetailDialog, WhatsNew, AppUpdate,
-ActionProgress; bots/BotIconPicker, BotPetAvatarPicker, CreateGroupChat, GroupChatSettings,
+ActionProgress; bots/BotIconPicker, CreateGroupChat, GroupChatSettings,
 HostedRoom*; cron/CronJobs + CronInboxContent; kanban/* (CreateTask, Orchestration,
 BoardSettings); model/MoaConfig; skills/* (Detail, Preview, Editor); settings/ProfileEditor,
 VaultEdit, CustomAccentPicker, AndroidCaPicker, ClientCertificates; sessions/*; chat/ChatDialogs,
@@ -53,7 +53,7 @@ system/HookCreate.
 
 **DropdownMenus (22 Dateien):** Config, Kanban (4), Connect, Profiles, AgentSwitcher, CronJobs,
 SessionActionMenu, HostedRoomContext, Bots, ExposedDropdownField, AppLanguageMenu, Achievements,
-AppearanceSection, VaultEdit, HomeBotContextMenu, PetGallery, PetCreate, ComposerToolbar.
+AppearanceSection, VaultEdit, HomeBotContextMenu, ComposerToolbar.
 
 ## Pakete
 

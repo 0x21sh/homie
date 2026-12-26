@@ -22,7 +22,6 @@ import com.m57.hermescontrol.data.model.VoiceLiveStatusResponse
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptUiState
 import com.m57.hermescontrol.ui.common.HermesUpdateController
-import com.m57.hermescontrol.ui.pet.PetState
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 import io.mockk.every
 import io.mockk.mockk
@@ -91,8 +90,6 @@ class ChatScreenTest {
         // A real controller (never started here) stays invisible.
         every { mockViewModel.serverUpdate } returns
             HermesUpdateController(scope = CoroutineScope(Dispatchers.Main))
-        every { mockViewModel.petState } returns MutableStateFlow(PetState.IDLE).asStateFlow()
-        every { mockViewModel.petUnread } returns MutableStateFlow(false).asStateFlow()
         every { mockViewModel.voiceLiveStatus } returns MutableStateFlow<VoiceLiveStatusResponse?>(null).asStateFlow()
         every { mockViewModel.voiceLiveState } returns MutableStateFlow(VoiceLiveUiState()).asStateFlow()
         every { mockViewModel.autoSpeakEvents } returns emptyFlow()
@@ -148,8 +145,6 @@ class ChatScreenTest {
             MutableStateFlow(SessionControlUiState()).asStateFlow()
         every { mockViewModel.serverUpdate } returns
             HermesUpdateController(scope = CoroutineScope(Dispatchers.Main))
-        every { mockViewModel.petState } returns MutableStateFlow(PetState.IDLE).asStateFlow()
-        every { mockViewModel.petUnread } returns MutableStateFlow(false).asStateFlow()
         every { mockViewModel.voiceLiveStatus } returns MutableStateFlow<VoiceLiveStatusResponse?>(null).asStateFlow()
         every { mockViewModel.voiceLiveState } returns MutableStateFlow(VoiceLiveUiState()).asStateFlow()
         every { mockViewModel.autoSpeakEvents } returns emptyFlow()
@@ -244,8 +239,6 @@ class ChatScreenTest {
             MutableStateFlow(SessionControlUiState()).asStateFlow()
         every { mockViewModel.serverUpdate } returns
             HermesUpdateController(scope = CoroutineScope(Dispatchers.Main))
-        every { mockViewModel.petState } returns MutableStateFlow(PetState.IDLE).asStateFlow()
-        every { mockViewModel.petUnread } returns MutableStateFlow(false).asStateFlow()
         every { mockViewModel.voiceLiveStatus } returns MutableStateFlow<VoiceLiveStatusResponse?>(null).asStateFlow()
         every { mockViewModel.voiceLiveState } returns MutableStateFlow(VoiceLiveUiState()).asStateFlow()
         every { mockViewModel.autoSpeakEvents } returns emptyFlow()
