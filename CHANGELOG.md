@@ -6,6 +6,14 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Chat: the session usage request (compression badge) no longer gets lost when it is sent before the server has
+  announced its route; if the server answers that `session.usage` is unknown, the app asks again as `session.stats`
+  (upstream `1dd71afa`).
+
 ## [1.2.1] - 2026-12-27
 
 ### Fixed
