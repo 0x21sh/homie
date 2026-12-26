@@ -910,12 +910,6 @@
     <string name="mcp_servers_oauth_dialog_error">Errore: %1$s</string>
     <string name="mcp_servers_oauth_dialog_desc">Una pagina di autorizzazione è stata aperta nel browser. Completa l\'accesso, poi torna qui.</string>
     <string name="mcp_servers_oauth_dialog_open_browser">Apri browser</string>
-    <string name="pressure_banner_disk_critical">Lo spazio su disco dell\'agente è quasi esaurito — il salvataggio di nuovi messaggi, memorie e impostazioni potrebbe non riuscire</string>
-    <string name="pressure_banner_disk_elevated">Lo spazio su disco dell\'agente si sta esaurendo — considera di eliminare le vecchie sessioni o di espandere lo spazio di archiviazione</string>
-    <string name="pressure_banner_disk_free_suffix"> · %1$d MB liberi</string>
-    <string name="pressure_banner_memory_critical">La memoria dell\'agente è quasi esaurita e potrebbe riavviarsi</string>
-    <string name="pressure_banner_memory_oom">L\'agente si è riavviato inaspettatamente — molto probabilmente ha esaurito la memoria</string>
-    <string name="pressure_banner_memory_elevated">La memoria dell\'agente sta per esaurirsi</string>
     <string name="cron_empty_title">Nessuna operazione cron</string>
     <string name="cron_empty_desc">Le attività pianificate di Hermes appariranno qui.</string>
     <string name="cron_status_scheduled">Pianificato</string>

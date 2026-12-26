@@ -33,6 +33,8 @@ Bei jedem Upstream-Merge: Punkt für Punkt prüfen, dass nichts verloren geht.
   `SupportSection`, `CustomThemeSection` + `CustomThemePickerDialog`, `KanbanSyncCoordinator`, `ToolSchemaRegistry`
 - Free-Tier-Hinweise (`free_tier.status`, `FreeTierNoticeCard`)
 - Jahresrückblick 2026 (`ui/wrapped`, `data/wrapped`)
+- Seiten Abrechnung, Erfolge, Dateien, lokale Modelle, System, Logs (`ui/billing`, `ui/achievements`, `ui/files`,
+  `ui/localmodels`, `ui/system`, `ui/logs`) und die Tresor-Verwaltung; die Tresor-Karten im Chat bleiben
 - 32-Bit- und x86-Bibliotheken: Release nur `arm64-v8a`, Debug zusätzlich `x86_64` für den Emulator
 
 ## Fork-Features (Checkliste)

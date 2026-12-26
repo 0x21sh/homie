@@ -1107,12 +1107,6 @@
 
     <!-- Gateway Screen -->
     <!-- Host pressure banner (issue #903) -->
-    <string name="pressure_banner_disk_critical">Диск агента почти заполнен — новые сообщения, воспоминания и настройки могут не сохраниться</string>
-    <string name="pressure_banner_disk_elevated">Диск агента заполняется — очистите старые сессии или расширьте хранилище</string>
-    <string name="pressure_banner_disk_free_suffix"> · свободно %1$d МБ</string>
-    <string name="pressure_banner_memory_critical">У агента почти закончилась память, он может перезапуститься</string>
-    <string name="pressure_banner_memory_oom">Агент неожиданно перезапустился — скорее всего, не хватило памяти</string>
-    <string name="pressure_banner_memory_elevated">У агента заканчивается память</string>
 
     <!-- CronJobs Screen -->
     <string name="cron_empty_title">Задач cron нет</string>

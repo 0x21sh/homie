@@ -1089,12 +1089,6 @@
 
      <!-- Gateway Screen -->
     <!-- Host pressure banner (issue #903) -->
-    <string name="pressure_banner_disk_critical">Die Festplatte des Agents ist fast voll — neue Nachrichten, Erinnerungen und Einstellungen lassen sich möglicherweise nicht speichern</string>
-    <string name="pressure_banner_disk_elevated">Die Festplatte des Agents füllt sich — erwäge, alte Sessions zu löschen oder den Speicher zu erweitern</string>
-    <string name="pressure_banner_disk_free_suffix"> · %1$d MB frei</string>
-    <string name="pressure_banner_memory_critical">Dem Agent geht fast der Arbeitsspeicher aus, ein Neustart ist möglich</string>
-    <string name="pressure_banner_memory_oom">Der Agent wurde unerwartet neu gestartet — wahrscheinlich war der Arbeitsspeicher erschöpft</string>
-    <string name="pressure_banner_memory_elevated">Dem Agent wird der Arbeitsspeicher knapp</string>
 
     <!-- CronJobs Screen -->
     <string name="cron_tab_inbox">Posteingang</string>

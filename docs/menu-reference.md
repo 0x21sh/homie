@@ -78,7 +78,7 @@ Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Dat
 Das Fenster „Apps entdecken“ (`HomeAppsSheet`, Datei `ui/home/HomeSheets.kt`) öffnest du über das
 Raster-Symbol unten links auf der Startseite. Es enthält alle Apps mit einer
 Gruppe (`AppGroup` in `ScreenRegistry.kt`), dazu „Einstellungen“ und „Profil-Einstellungen“. Als Erstes kommen in fester Reihenfolge
-Posteingang, Modelle, Lokale Modelle, Provider und Einstellungen. Danach folgen die
+Posteingang, Einstellungen, Profil-Einstellungen, Kanban und Modelle. Danach folgen die
 übrigen Apps in der Reihenfolge der Gruppen: Unterhalten, Automatisieren, Server konfigurieren,
 Untersuchen. Die Gruppen sortieren nur, Überschriften gibt es nicht.
 
@@ -94,11 +94,11 @@ Bot-Einstellungen oder andere Wege; wo genau, steht unter
 | Alle Apps anzeigen (Advanced) / Weniger Apps anzeigen (Simple) (`home_apps_show_advanced`, `home_apps_show_simple`) | Auge rechts neben dem Titel. Durchgestrichen bedeutet, dass der einfache Modus an ist. | Schaltet den einfachen Modus dieses Fensters ein oder aus. Im einfachen Modus siehst du nur die ausgewählten Apps (ab Werk Einstellungen, Profil-Einstellungen und Kanban), sonst alle. | Ändert nur dieses Fenster, nicht die globale Ansicht. |
 | App-Kacheln | Raster mit Symbol und Name | Ein Tipp schließt das Fenster und öffnet die App. Alle Apps sind unter [Alle Bildschirme der App](#alle-bildschirme-der-app) erklärt. | – |
 | Profil-Einstellungen (`home_apps_profile_settings`) | Kachel mit Personen-Zahnrad, immer am Ende | Öffnet die Bot-Einstellungen des aktiven Profils, siehe [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen). | Erscheint immer, auch im einfachen Modus. |
-| Technik (`view_mode_technical_apps`) | Eingeklappte Zeile am Ende | Sammelt die technischen Apps: Konfiguration, Kopplung, Schlüssel, Kanäle, System, Logs, Lokale Modelle, Provider, Fähigkeiten, Webhooks, Analytics, Abrechnung und Verbindungen. Ein Tipp klappt sie auf. | Nur, wenn das Auge alle Apps zeigt **und** die globale Ansicht „einfach“ ist. In der erweiterten Ansicht stehen diese Kacheln normal im Raster. |
+| Technik (`view_mode_technical_apps`) | Eingeklappte Zeile am Ende | Sammelt die technischen Apps: Konfiguration, Kopplung, Schlüssel, Kanäle, Provider, Fähigkeiten, Webhooks, Analytics und Verbindungen. Ein Tipp klappt sie auf. | Nur, wenn das Auge alle Apps zeigt **und** die globale Ansicht „einfach“ ist. In der erweiterten Ansicht stehen diese Kacheln normal im Raster. |
 
 ## Alle Bildschirme der App
 
-Hier stehen alle 26 Einträge aus `ScreenRegistry.ALL_SCREENS` in der Reihenfolge des Codes. Die
+Hier stehen alle Einträge aus `ScreenRegistry.ALL_SCREENS` in der Reihenfolge des Codes. Die
 Spalte „Wo/Icon“ nennt das Symbol und den Weg dorthin. Mit **Technik** sind
 Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sind.
 
@@ -118,17 +118,11 @@ Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sin
 | Konfiguration (`screen_config`, `ConfigScreen`, `ui/config/ConfigScreen.kt`) | Code-Symbol. „Apps entdecken“ | Bearbeitet die Hermes-Konfiguration des Gateways. Der Pfad wird angezeigt, du kannst Einstellungen suchen und einzelne Werte ändern, löschen oder auf den Standard zurücksetzen. Alternativ bearbeitest du alles als YAML („YAML speichern“). | **Technik.** |
 | Speicher (`screen_memory`, `MemoryScreen`, `ui/memory/MemoryScreen.kt`) | Gehirn-Symbol. Bot-Einstellungen → Speicher | Zeigt den integrierten Speicher (Größe von MEMORY.md und USER.md) und die Speicher-Provider. Unter „Selbstverbesserung & Lernaktivität“ stehen gelernte Skills, Erinnerungen und Fakten. „MEMORY.md zurücksetzen“, „USER.md zurücksetzen“ und „Alle zurücksetzen“ löschen diese Dateien. | Zurücksetzen lässt sich nicht rückgängig machen. Keinen Eintrag in der Seitenleiste. |
 | Modelle (`screen_models`, `ModelScreen`, `ui/model/ModelScreen.kt`) | Kopf-Symbol. „Apps entdecken“ | Legt das Hauptmodell, die Modelle für Hilfsaufgaben und Mixture of Agents fest; die Änderung „gilt für neue Sitzungen“. Du kannst Modelle suchen, anheften und „Nicht konfigurierte Provider anzeigen“. Mit „Alle auf Auto zurücksetzen“ gehen die Hilfsaufgaben zurück auf Auto. Bei einem teuren Modell fragt die App vorher nach. | Ab Werk im einfachen Modus sichtbar. |
-| Lokale Modelle (`screen_local_models`, `LocalModelsScreen`, `ui/localmodels/LocalModelsScreen.kt`) | Chip-Symbol. „Apps entdecken“ | Zeigt die lokale Engine (llama.cpp) mit Status, Backend und Version, dazu die Hardware (GPU, VRAM, RAM), laufende Downloads, die GGUF-Modelle auf dem Host und die letzten Aufgaben. | **Technik.** Braucht ein Gateway mit der Schnittstelle für lokale Modelle, sonst erscheint „Lokale Modelle nicht verfügbar“. |
 | Kopplung (`screen_pairing`, `PairingScreen`, `ui/pairing/PairingScreen.kt`) | Geräte-Symbol. „Apps entdecken“ | Hier landen Anfragen von Nutzern, die über einen Messaging-Kanal Zugriff wollen. Unter „Ausstehende Freigaben“ gibst du sie frei („Freigeben“) oder leerst die Liste („Alle löschen“). Unter „Freigegebene Nutzer“ kannst du den Zugriff widerrufen. | **Technik.** |
 | Schlüssel (`screen_keys`, `KeysScreen`, `ui/keys/KeysScreen.kt`) | Schlüssel-Symbol. „Apps entdecken“ | Die Umgebungsschlüssel des Gateways, z. B. `OPENAI_API_KEY`. Du kannst sie suchen, hinzufügen, ihren Wert kopieren und sie löschen. Neben jedem Schlüssel steht „Konfiguriert“ oder „Nicht konfiguriert“. | **Technik.** Laut Löschdialog greifen Änderungen erst nach einem Neustart. |
 | Kanäle (`screen_channels`, `ChannelsScreen`, `ui/channels/ChannelsScreen.kt`) | Funk-Symbol. „Apps entdecken“ | Messaging-Plattformen wie Telegram: Du kannst konfigurierte Kanäle durchsuchen, Plattformen aus „Verfügbare Plattformen“ installieren und Einstellungen speichern. Der Bereich „Admin“ zeigt, wohin die Zugangsdaten geschrieben werden. Nach Änderungen bietet die App „Jetzt neu starten“ für das Gateway an. | **Technik.** Läuft das Gateway nicht, zeigt die App den Startbefehl an. |
 | Provider (`screen_providers`, `ProvidersScreen`, `ui/providers/ProvidersScreen.kt`) | Wolke. „Apps entdecken“ | OAuth-Provider wie das Nous Portal. Hier verbindest und trennst du Konten, fügst weitere hinzu und entfernst sie. Je nach Provider läuft die Anmeldung im Browser, über einen Autorisierungscode oder über eine CLI auf dem Host. | **Technik.** |
-| System (`screen_system`, `SystemScreen`, `ui/system/SystemScreen.kt`) | Server-Symbol. „Apps entdecken“ | Reiter „Übersicht“, „Logs“, „Schlüssel“ und „Konfiguration“. Die Übersicht zeigt Systemdiagnose, Gateway, Host, Software-Update und Gateway-Migration. Dazu kommen gepoolte Zugangsdaten (entfernen), Rollback-Checkpoints (bereinigen), Shell-Hooks und eine Backup-Wiederherstellung. | **Technik.** „Vollständiges Hermes-Backup wiederherstellen?“ überschreibt Konfiguration, Skills, Sessions und Daten. |
-| Logs (`screen_logs`, `LogsScreen`, `ui/logs/LogsScreen.kt`) | Schriftrolle. „Apps entdecken“ | Zeigt die Log-Ausgabe von Hermes live. Du kannst nach Quelle (Agent, Fehler, Gateway) und Stufe (Debug, Info, Warnung, Fehler) filtern, nach Tools/CLI/Cron eingrenzen, durchsuchen, pausieren, fortsetzen und teilen. | **Technik.** |
 | Analytics (`screen_analytics`, `AnalyticsScreen`, `ui/analytics/AnalyticsScreen.kt`) | Balkendiagramm. Bot-Einstellungen → Nutzung, App-Verknüpfung | Nutzungsstatistik mit den Reitern Übersicht, Modelle, Skills und Tools. Dazu gibt es eine Tagesaufschlüsselung und die Nutzung durch Hintergrundaufgaben wie Komprimierung oder Titel. | **Technik.** In den Bot-Einstellungen heißt der Eintrag „Nutzung“. |
-| Abrechnung (`screen_billing`, `BillingScreen`, `ui/billing/BillingScreen.kt`) | Geldbörse. „Apps entdecken“ | Zeigt Nutzung, Tarif, verbleibende Credits und das Verlängerungsdatum. „Aufladen“ lädt Guthaben nach. | **Technik.** Nur in Builds außerhalb von Google Play. Braucht eine Anmeldung beim Nous Portal und ein Gateway mit dieser Funktion. |
-| Dateien (`screen_files`, `FilesScreen`, `ui/files/FilesScreen.kt`) | Ordner. „Apps entdecken“ | Durchsucht die verwalteten Dateien auf dem Gateway. Du kannst nach oben wechseln, eine Datei hochladen, einen neuen Ordner anlegen und Einträge löschen. | Löschen lässt sich nicht rückgängig machen. |
-| Erfolge (`screen_achievements`, `AchievementsScreen`, `ui/achievements/AchievementsScreen.kt`) | Pokal. „Apps entdecken“; Einstellungen → App | Abzeichen und Meilensteine, gezählt als Freigeschaltet, Entdeckt, Geheim und Gesamt. Du kannst suchen und siehst die zuletzt freigeschalteten. Im Menü stehen „Alle Sitzungen neu scannen“ und „Alle Erfolgsdaten zurücksetzen“. | – |
 | Verbindungen (`screen_connections`, `ConnectionsScreen`, `ui/settings/ConnectionsPage.kt`) | Server-Symbol. Knopf auf dem Verbindungsbildschirm vor der Anmeldung | Dieselbe Seite wie Einstellungen → [Verbindung](#verbindung), nur ohne Abmelden-Knopf: Serverprofile verwalten, Verbindung testen. | **Technik.** |
 | Einstellungen (`screen_settings`, `SettingsScreen`, `ui/settings/SettingsScreen.kt`) | Zahnrad. „Apps entdecken“ | Die Einstellungen der App, siehe [Einstellungen](#einstellungen). | – |
 
@@ -190,8 +184,6 @@ Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFo
 | Simple-Mode-Sichtbarkeit (`settings_simple_mode_title`) | Gruppe „Darstellung & Bedienung“, Auge | Öffnet [Simple-Mode-Sichtbarkeit](#simple-mode-sichtbarkeit). Darunter steht z. B. „5 von 17 Apps sichtbar“ oder „Aus, alle Apps sichtbar“. | – |
 | Verbindung (`settings_sec_connection`) | Gruppe „Arbeitsbereich & Sicherheit“, Server | Öffnet [Verbindung](#verbindung). Darunter stehen das aktive Serverprofil und die Zahl der Profile. | Technisch. |
 | Sicherheit & Datenschutz (`settings_sec_security`) | Gruppe „Arbeitsbereich & Sicherheit“, Schild | Öffnet [Sicherheit & Datenschutz](#sicherheit--datenschutz). Darunter steht der Stand der App-Sperre. | – |
-| Zugangsdaten-Tresor (`settings_sec_vault`) | Gruppe „Arbeitsbereich & Sicherheit“, Schloss | Öffnet [Zugangsdaten-Tresor](#zugangsdaten-tresor) („Passwortmanager & Zugangsdaten“). | Technisch. |
-| Erfolge (`screen_achievements`) | Gruppe „App“, Pokal | Öffnet [Erfolge](#alle-bildschirme-der-app) („Abzeichen und Meilensteine“). | Technisch. |
 | Über (`settings_sec_about`) | Gruppe „App“, Info | Öffnet [Über](#über). Darunter steht die Versionsnummer. | – |
 
 ## Einstellungen – Unterseiten
@@ -270,7 +262,7 @@ entdecken“ erreichbar.
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
 | Einfacher Modus (`settings_simple_mode_enabled`) | Schalter | Ist er an, zeigt „Apps entdecken“ nur die unten gewählten Apps. Das ist derselbe Wert wie das Auge im App-Fenster. | – |
-| Sichtbare Apps (`settings_simple_mode_group_apps`) | Liste mit Häkchen | Wählt die Apps, die der einfache Modus zeigt. Es stehen 17 Apps zur Wahl (Posteingang, Gruppenchats, Modelle, Lokale Modelle, Provider, Einstellungen, Kanban, Fähigkeiten, Konfiguration, Kopplung, Schlüssel, Kanäle, System, Logs, Abrechnung, Dateien, Erfolge). | Mindestens eine App bleibt sichtbar („Mindestens eine App bleibt sichtbar“). |
+| Sichtbare Apps (`settings_simple_mode_group_apps`) | Liste mit Häkchen | Wählt die Apps, die der einfache Modus zeigt. Zur Wahl stehen die Apps aus „Apps entdecken“. | Mindestens eine App bleibt sichtbar („Mindestens eine App bleibt sichtbar“). |
 | Standard wiederherstellen (`settings_simple_mode_reset`) | Knopf | Setzt die Auswahl zurück auf Posteingang, Gruppenchats, Kanban, Einstellungen und Modelle. | – |
 
 ### Verbindung
@@ -296,15 +288,6 @@ entdecken“ erreichbar.
 | TLS- und mTLS-Konfiguration (`tls_mtls_title`) | Eingeklappte Gruppe „Netzwerk & Zertifikate“ → „Zertifikate & Vertrauen“ | Öffnet die Liste der Zertifikats-Konfigurationen (`ClientCertificatesPage.kt`). Pro Serveradresse und HTTPS-Port legst du entweder eine **TLS**-Einschränkung fest (welche CA den Server bestätigen darf) oder eine **mTLS**-Client-Identität (ein Clientzertifikat aus Android). Konfigurationen lassen sich hinzufügen, bearbeiten und löschen. | Beim Löschen bleibt das Zertifikat in Android erhalten. |
 | Vom Nutzer installierten CAs vertrauen (`trust_user_cas_title`) | Gleiche Gruppe, Schalter | Vertraut auch den Zertifizierungsstellen, die du selbst in Android installiert hast. Zertifikats- und Hostnamenprüfung bleiben an. | Ab Werk aus. Wirkt erst nach einem Neustart der App. |
 
-### Zugangsdaten-Tresor
-
-`SettingsVaultPage`, Baustein `VaultSection.kt`.
-
-| Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
-| --- | --- | --- | --- |
-| Passwortmanager (`vault_sources_title`) | Gruppe oben | Externe Passwortmanager, aus denen der Agent Zugangsdaten zum Ausfüllen bekommt. Angezeigt wird Entsperrt, Gesperrt oder Nicht installiert, mit den Knöpfen „Entsperren“ (Master-Passwort), „Sperren“ und „Alle Manager sperren“. | – |
-| Gespeicherte Einträge (`vault_items_title`) | Gruppe unten | Liste der gespeicherten Einträge. Lokale Einträge kannst du bearbeiten. | Einträge aus dem Passwortmanager sind schreibgeschützt. Ältere Hermes-Versionen erlauben kein Bearbeiten. |
-
 ### Über
 
 `SettingsAboutPage`, Baustein `AboutSection.kt`.
@@ -328,22 +311,24 @@ sind abgeschaltet, solange die App-Sperre aktiv ist.
 **Admin-Token.** Ein eigenes Admin-Token oder eine Rollenprüfung gibt es in der App nicht. Die
 einzige Voraussetzung im Code ist das Anmelde-Token des Gateways (`AuthManager.tokenFlow`). Was ein
 Bildschirm dann darf, entscheidet das Gateway. Fehlt dort eine Funktion, zeigt der Bildschirm einen
-Hinweis, z. B. „Abrechnung ist auf diesem Server nicht verfügbar“ oder „Lokale Modelle nicht
-verfügbar“. Der Bereich „Admin“ unter Kanäle ist nur ein Infokasten mit dem Ablageort der
+Hinweis, statt Daten anzuzeigen. Der Bereich „Admin“ unter Kanäle ist nur ein Infokasten mit dem Ablageort der
 Zugangsdaten, keine Rechtestufe.
 
 ## Vollständigkeitsliste
 
-**`ScreenRegistry.ALL_SCREENS` (27 Einträge, alle beschrieben):** Chat, Verlauf, Posteingang,
+**`ScreenRegistry.ALL_SCREENS` (alle beschrieben):** Chat, Verlauf, Posteingang,
 Posteingang aller Profile, Posteingang eines Profils,
 Projekte, Profile, Cron, Webhooks, Kanban, Fähigkeiten, Konfiguration, Speicher,
-Modelle, Lokale Modelle, Kopplung, Schlüssel, Kanäle, Provider, System, Logs, Analytics, Abrechnung,
-Dateien, Erfolge, Verbindungen, Einstellungen.
+Modelle, Kopplung, Schlüssel, Kanäle, Provider, Analytics, Verbindungen, Einstellungen.
 
-**Einstellungen (10 Zeilen der Übersicht, alle beschrieben):** Darstellung, Chat,
+**Einstellungen (8 Zeilen der Übersicht, alle beschrieben):** Darstellung, Chat,
 Benachrichtigungen, Allgemein & Verhalten, Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit &
-Datenschutz, Zugangsdaten-Tresor, Erfolge und Über.
+Datenschutz und Über.
 
 **Unterseiten:** Darstellung, Chat, Benachrichtigungen, Allgemein & Verhalten,
-Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit & Datenschutz (mit TLS/mTLS), Zugangsdaten-Tresor
+Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit & Datenschutz (mit TLS/mTLS)
 und Über. Die Sprache stellst du unter „Allgemein & Verhalten“ ein.
+
+**Am Telefon nicht mehr vorhanden:** Abrechnung, Erfolge, Verwaltung des Zugangsdaten-Tresors,
+Dateien, lokale Modelle, System und Logs. Dafür die Desktop- oder Web-App nutzen. Fragt ein Bot im
+Chat nach Master-Passwort, neuem Login oder Bestätigungscode, erscheint die Karte weiterhin im Chat.

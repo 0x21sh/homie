@@ -40,7 +40,6 @@ class ReplyErrorCardTest {
                     ReplyErrorCard(
                         failure = ReplyFailure("HTTP 429\nAuthorization: Bearer private-key"),
                         onDismiss = {},
-                        onOpenLogs = {},
                         onCopy = { copied = it },
                         onShare = { shared = true },
                     )
@@ -62,14 +61,12 @@ class ReplyErrorCardTest {
     @Test
     fun sharingRequiresExpandedReviewAndUsesExactSanitizedPayload() {
         var shared = ""
-        var logsOpened = 0
         var dismissed = 0
         compose.setContent {
             HermesControlTheme {
                 ReplyErrorCard(
                     failure = ReplyFailure("Provider failed\nAuthorization: Bearer private-token"),
                     onDismiss = { dismissed++ },
-                    onOpenLogs = { logsOpened++ },
                     onCopy = {},
                     onShare = { shared = it },
                 )
@@ -77,7 +74,6 @@ class ReplyErrorCardTest {
         }
         compose.runOnIdle {
             assertEquals("", shared)
-            assertEquals(0, logsOpened)
             assertEquals(0, dismissed)
         }
         val detailsLabel = compose.activity.getString(R.string.chat_reply_failed_details)
@@ -91,19 +87,18 @@ class ReplyErrorCardTest {
         compose.onNodeWithText(shareLabel).assertIsNotEnabled().performClick()
         compose.runOnIdle { assertEquals("", shared) }
 
+        compose.onNodeWithText(compose.activity.getString(R.string.chat_reply_failed_logs_hint)).assertExists()
         compose.onNodeWithText(detailsLabel).performClick()
         compose
             .onNodeWithText(detailsLabel)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, expandedLabel))
         compose.onNodeWithText(shareLabel).assertIsEnabled().performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.chat_reply_failed_logs)).performClick()
         compose
             .onNodeWithContentDescription(
                 compose.activity.getString(R.string.chat_reply_failed_dismiss),
             ).performClick()
         compose.runOnIdle {
             assertEquals("Provider failed\nAuthorization: [REDACTED]", shared)
-            assertEquals(1, logsOpened)
             assertEquals(1, dismissed)
         }
     }
@@ -116,7 +111,6 @@ class ReplyErrorCardTest {
                 ReplyErrorCard(
                     failure = failure.value,
                     onDismiss = {},
-                    onOpenLogs = {},
                     onCopy = {},
                     onShare = {},
                 )

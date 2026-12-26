@@ -1001,12 +1001,6 @@
 
      <!-- Gateway Screen -->
     <!-- Host pressure banner (issue #903) -->
-    <string name="pressure_banner_disk_critical">El disco del agente está casi lleno: es posible que los nuevos mensajes, recuerdos y configuraciones no se guarden</string>
-    <string name="pressure_banner_disk_elevated">El disco del agente se está llenando: considere borrar sesiones antiguas o expandir el almacenamiento</string>
-    <string name="pressure_banner_disk_free_suffix">·%1$dMB libres</string>
-    <string name="pressure_banner_memory_critical">El agente está casi sin memoria y puede reiniciarse</string>
-    <string name="pressure_banner_memory_oom">El agente se reinició inesperadamente: lo más probable es que se haya quedado sin memoria</string>
-    <string name="pressure_banner_memory_elevated">El agente se está quedando sin memoria</string>
 
     <!-- CronJobs Screen -->
     <string name="cron_empty_title">No hay trabajos cron</string>

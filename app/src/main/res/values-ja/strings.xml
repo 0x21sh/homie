@@ -983,12 +983,6 @@
     <string name="mcp_servers_oauth_dialog_open_browser">ブラウザを開く</string>
     <!-- Gateway Screen -->
     <!-- Host pressure banner (issue #903) -->
-    <string name="pressure_banner_disk_critical">エージェントのディスク残量がほとんどありません。新しいメッセージ・メモリ・設定を保存できなくなる可能性があります。</string>
-    <string name="pressure_banner_disk_elevated">エージェントのディスク残量が少なくなっています。古いセッションの整理や保存容量の拡張を検討してください。</string>
-    <string name="pressure_banner_disk_free_suffix">・空き容量 %1$d MB</string>
-    <string name="pressure_banner_memory_critical">エージェントのメモリ残量がほとんどありません。再起動する可能性があります。</string>
-    <string name="pressure_banner_memory_oom">エージェントが予期せず再起動しました。メモリ不足が原因の可能性があります。</string>
-    <string name="pressure_banner_memory_elevated">エージェントのメモリ残量が少なくなっています。</string>
     <!-- CronJobs Screen -->
     <string name="cron_empty_title">定期実行ジョブがありません</string>
     <string name="cron_empty_desc">Hermesで設定した定期実行ジョブがここに表示されます。</string>

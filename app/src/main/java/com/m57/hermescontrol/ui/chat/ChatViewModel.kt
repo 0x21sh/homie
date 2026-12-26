@@ -1235,7 +1235,7 @@ class ChatViewModel(
      * Progress popup for `/update` from chat (issue #862). The backend `/update`
      * handler is interactive + session-exiting and can never answer the slash
      * worker (45s timeout), so the command is intercepted client-side and
-     * routed through the same REST action + shared popup as the System screen.
+     * routed through the same REST action + shared popup.
      */
     val serverUpdate = HermesUpdateController(scope = viewModelScope)
     private val searchDelegate =

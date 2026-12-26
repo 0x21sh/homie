@@ -1008,12 +1008,6 @@
     <string name="mcp_servers_oauth_dialog_error">Kesalahan : %1$s</string>
     <string name="mcp_servers_oauth_dialog_desc">Halaman otorisasi telah dibuka di browser Anda. Selesaikan login, lalu kembali ke sini.</string>
     <string name="mcp_servers_oauth_dialog_open_browser">Buka peramban</string>
-    <string name="pressure_banner_disk_critical">Disk Agen hampir penuh — pesan, kenangan, dan pengaturan baru mungkin gagal disimpan</string>
-    <string name="pressure_banner_disk_elevated">Disk Agen sedang terisi — pertimbangkan untuk menghapus sesi lama atau memperluas penyimpanan</string>
-    <string name="pressure_banner_disk_free_suffix">· %1$d MB gratis</string>
-    <string name="pressure_banner_memory_critical">Agen  hampir kehabisan memori dan mungkin dimulai ulang</string>
-    <string name="pressure_banner_memory_oom">Agen  dimulai ulang secara tidak terduga — kemungkinan besar kehabisan memori</string>
-    <string name="pressure_banner_memory_elevated">Agen  kehabisan memori</string>
     <string name="cron_empty_title">Tidak ada pekerjaan cron</string>
     <string name="cron_empty_desc">Tugas terjadwal dari Hermes akan muncul di sini.</string>
     <string name="cron_status_scheduled">Dijadwalkan</string>

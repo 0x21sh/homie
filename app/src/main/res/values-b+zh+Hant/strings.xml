@@ -1008,12 +1008,6 @@
     <string name="mcp_servers_oauth_dialog_error">錯誤：%1$s</string>
     <string name="mcp_servers_oauth_dialog_desc">您的瀏覽器中已開啟授權頁面。完成登錄，然後返回此處。</string>
     <string name="mcp_servers_oauth_dialog_open_browser">開啟瀏覽器</string>
-    <string name="pressure_banner_disk_critical">代理程式的磁碟即將滿 — 新訊息、記憶體和設定可能無法儲存</string>
-    <string name="pressure_banner_disk_elevated">代理程式的磁碟已滿 — 考慮清除舊會話或擴充存儲</string>
-    <string name="pressure_banner_disk_free_suffix">· %1$d MB 免費</string>
-    <string name="pressure_banner_memory_critical">代理記憶體即將耗盡，可能會重新啟動</string>
-    <string name="pressure_banner_memory_oom">代理意外重新啟動 — 很可能是記憶體不足</string>
-    <string name="pressure_banner_memory_elevated">代理程式記憶體不足</string>
     <string name="cron_empty_title">沒有 cron 作業</string>
     <string name="cron_empty_desc">來自 Hermes 的排程任務將出現在此。</string>
     <string name="cron_status_scheduled">預定</string>

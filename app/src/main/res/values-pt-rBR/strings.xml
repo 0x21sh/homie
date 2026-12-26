@@ -1019,12 +1019,6 @@
     <string name="mcp_servers_oauth_dialog_error">Erro : %1$s</string>
     <string name="mcp_servers_oauth_dialog_desc">Uma página de autorização foi aberta em seu navegador. Conclua o login e retorne aqui.</string>
     <string name="mcp_servers_oauth_dialog_open_browser">Abrir navegador</string>
-    <string name="pressure_banner_disk_critical">O disco do agente está quase cheio — novas mensagens, memórias e configurações podem não ser salvas</string>
-    <string name="pressure_banner_disk_elevated">O disco do agente está ficando cheio — considere limpar sessões antigas ou expandir o armazenamento</string>
-    <string name="pressure_banner_disk_free_suffix">· %1$d MB grátis</string>
-    <string name="pressure_banner_memory_critical">O agente está quase sem memória e pode reiniciar</string>
-    <string name="pressure_banner_memory_oom">O agente  foi reiniciado inesperadamente — provavelmente ficou sem memória</string>
-    <string name="pressure_banner_memory_elevated">O agente está com pouca memória</string>
     <string name="cron_empty_title">Nenhuma tarefa cron</string>
     <string name="cron_empty_desc">As tarefas agendadas de Hermes aparecerão aqui.</string>
     <string name="cron_status_scheduled">Agendado</string>

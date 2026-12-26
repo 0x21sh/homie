@@ -829,12 +829,6 @@
 <string name="mcp_servers_oauth_dialog_error">خطأ: %1$s</string>
 <string name="mcp_servers_oauth_dialog_desc">تم فتح صفحة المصادقة في متصفحك. أكمل تسجيل الدخول، ثم عُد إلى هنا.</string>
 <string name="mcp_servers_oauth_dialog_open_browser">فتح المتصفح</string>
-<string name="pressure_banner_disk_critical">قرص الوكيل ممتلئ تقريباً — قد يتعذر حفظ الرسائل والذكريات والإعدادات الجديدة</string>
-<string name="pressure_banner_disk_elevated">قرص الوكيل يوشك على الامتلاء — يُرجى مسح الجلسات القديمة أو زيادة سعة التخزين</string>
-<string name="pressure_banner_disk_free_suffix"> · %1$d ميغابايت متوفرة</string>
-<string name="pressure_banner_memory_critical">ذاكرة الوكيل على وشك النفاد وقد تتم إعادة تشغيله</string>
-<string name="pressure_banner_memory_oom">أعاد الوكيل التشغيل بشكل غير متوقع — على الأرجح بسبب نفاد الذاكرة</string>
-<string name="pressure_banner_memory_elevated">ذاكرة الوكيل منخفضة</string>
 <string name="cron_empty_title">لا توجد مهام cron</string>
 <string name="cron_empty_desc">ستظهر المهام المجدولة من Hermes هنا.</string>
 <string name="cron_status_scheduled">مجدول</string>

@@ -1028,12 +1028,6 @@
     <string name="mcp_servers_oauth_dialog_error">Klaida: %1$s</string>
     <string name="mcp_servers_oauth_dialog_desc">Naršyklėje atvertas prieigos suteikimo puslapis. Prisijunkite ir grįžkite čia.</string>
     <string name="mcp_servers_oauth_dialog_open_browser">Atverti naršyklę</string>
-    <string name="pressure_banner_disk_critical">Hermes\'o agento diskas beveik pilnas – naujų žinučių, atminties įrašų ir nustatymų gali nepavykti išsaugoti</string>
-    <string name="pressure_banner_disk_elevated">Hermes\'o agento diske mažėja laisvos vietos – apsvarstykite galimybę išvalyti senus seansus arba padidinti saugyklos talpą</string>
-    <string name="pressure_banner_disk_free_suffix">· %1$d MB laisva</string>
-    <string name="pressure_banner_memory_critical">Agentui beveik nebeliko operatyviosios atminties, todėl jis gali pasileisti iš naujo</string>
-    <string name="pressure_banner_memory_oom">Agentas netikėtai pasileido iš naujo – greičiausiai pritrūko operatyviosios atminties</string>
-    <string name="pressure_banner_memory_elevated">Agentui liko nedaug operatyviosios atminties</string>
     <string name="cron_empty_title">Nėra „cron“ užduočių</string>
     <string name="cron_empty_desc">Čia bus rodomos „Hermes“ suplanuotos užduotys.</string>
     <string name="cron_status_scheduled">Suplanuota</string>

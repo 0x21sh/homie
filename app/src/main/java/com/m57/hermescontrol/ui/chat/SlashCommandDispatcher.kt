@@ -201,7 +201,7 @@ sealed class SlashResult {
 
     /**
      * Trigger the backend update via the REST action API
-     * (`POST /api/hermes/update`, the System screen's flow) and track it in
+     * (`POST /api/hermes/update`) and track it in
      * the shared [com.m57.hermescontrol.ui.common.ActionProgressDialog].
      * NOT sent via slash.exec — the backend `/update` handler is interactive +
      * session-exiting (confirmation modal + relaunch), so it can never produce
