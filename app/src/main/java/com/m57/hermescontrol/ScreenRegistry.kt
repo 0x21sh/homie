@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.History
@@ -31,7 +30,6 @@ import com.m57.hermescontrol.ui.memory.MemoryScreen as MemoryScreenContent
 import com.m57.hermescontrol.ui.model.ModelScreen as ModelScreenContent
 import com.m57.hermescontrol.ui.profiles.ProfilesScreen as ProfilesScreenContent
 import com.m57.hermescontrol.ui.projects.ProjectsScreen as ProjectsScreenContent
-import com.m57.hermescontrol.ui.providers.ProvidersScreen as ProvidersScreenContent
 import com.m57.hermescontrol.ui.sessions.SessionsScreen as HistoryScreenContent
 import com.m57.hermescontrol.ui.settings.SettingsScreen as SettingsScreenContent
 
@@ -121,12 +119,6 @@ object ScreenRegistry {
                 Icons.Filled.Psychology,
                 AppGroup.CONFIGURE,
             ) { _, onBack -> ModelScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                ProvidersScreen,
-                R.string.screen_providers,
-                Icons.Filled.Cloud,
-                AppGroup.CONFIGURE,
-            ) { _, onBack -> ProvidersScreenContent(onBack = onBack) },
             ScreenDefinition(
                 AnalyticsScreen,
                 R.string.screen_analytics,

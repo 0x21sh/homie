@@ -2431,4 +2431,5 @@
     <string name="session_control_contract_stop_when">Stoppen, wenn</string>
     <string name="session_control_busy_clear_hint">Warte, bis die aktuelle Runde fertig ist, bevor du das Ziel löschst.</string>
     <string name="connection_ssh_tunnel_removed">SSH-Tunnel wird nicht mehr unterstützt. Bitte direkte Adresse eintragen.</string>
+    <string name="providers_setup_elsewhere">In Hermes Desktop oder Web einrichten.</string>
 </resources>

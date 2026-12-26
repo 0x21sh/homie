@@ -91,8 +91,6 @@ internal data class BotSettingsKey(
     val taskId: String,
 ) : NavKey
 
-@Serializable data object ProvidersScreen : NavKey
-
 @Serializable data object AnalyticsScreen : NavKey
 
 // ── Settings drill-down sub-pages ──────────────────────────────────────

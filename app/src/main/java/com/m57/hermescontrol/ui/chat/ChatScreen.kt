@@ -1078,10 +1078,6 @@ fun ChatScreen(
                     credentialWarning?.let { warning ->
                         CredentialWarningBanner(
                             warning = warning,
-                            onFix =
-                                {
-                                    NavigationController.navigateTo(com.m57.hermescontrol.ProvidersScreen)
-                                },
                             onDismiss = { HermesWsClient.clearCredentialWarning() },
                         )
                     }

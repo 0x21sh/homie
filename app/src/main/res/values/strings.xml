@@ -2443,4 +2443,5 @@
     <string name="home_bot_menu_unhide">Show bot</string>
     <string name="model_settings_for">Settings for:</string>
     <string name="connection_ssh_tunnel_removed">SSH tunnels are no longer supported. Enter the direct address.</string>
+    <string name="providers_setup_elsewhere">Set up in Hermes Desktop or Web.</string>
 </resources>
