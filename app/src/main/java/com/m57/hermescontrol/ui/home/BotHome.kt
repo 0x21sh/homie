@@ -77,6 +77,7 @@ import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.InboxOverviewScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.ui.cron.rememberInboxAttention
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.HomeChatPreviewDisplay
 import com.m57.hermescontrol.data.local.HomeLayout
@@ -307,7 +308,7 @@ fun BotHome(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 HomeInboxButton(
-                    hasUnread = anyInboxUnread,
+                    hasUnread = anyInboxUnread || !rememberInboxAttention(dataScope)?.items.isNullOrEmpty(),
                     onClick = {
                         haptic()
                         NavigationController.navigateTo(InboxOverviewScreen)

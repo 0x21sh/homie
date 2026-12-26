@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.cron
 
 import com.m57.hermescontrol.data.ws.InboxAttentionSnapshot
 import com.m57.hermescontrol.data.ws.contract.InboxItem
-import com.m57.hermescontrol.ui.inbox.InboxFilter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

@@ -25,7 +25,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object HistoryScreen : NavKey
 
-@Serializable data object InboxScreen : NavKey
 
 @Serializable data object ProjectsScreen : NavKey
 

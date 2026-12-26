@@ -23,6 +23,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.ui.common.CountBadge
+import com.m57.hermescontrol.ui.cron.rememberInboxAttention
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
@@ -77,6 +79,12 @@ fun InboxOverviewContent(viewModel: BotsViewModel = viewModel { BotsViewModel() 
         }
     val inboxProfiles = remember(state.profiles) { state.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) } }
     HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
+    val waiting =
+        rememberInboxAttention(dataScope)
+            ?.items
+            .orEmpty()
+            .groupingBy { it.profile.name }
+            .eachCount()
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
 
     val scope = rememberCoroutineScope()
@@ -126,8 +134,15 @@ fun InboxOverviewContent(viewModel: BotsViewModel = viewModel { BotsViewModel() 
                                                 motion = null,
                                             )
                                         },
-                                        // One dot for any number: which profile has news matters here, not how much.
-                                        trailing = { if (hasUnread) HomeInboxDot() },
+                                        // Open requests are counted; unread results only get a dot.
+                                        trailing = {
+                                            val open = waiting[profile.name] ?: 0
+                                            if (open > 0) {
+                                                CountBadge(open)
+                                            } else if (hasUnread) {
+                                                HomeInboxDot()
+                                            }
+                                        },
                                     )
                                 }
                             },

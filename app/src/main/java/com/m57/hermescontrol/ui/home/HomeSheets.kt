@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.m57.hermescontrol.BotSettingsKey
-import com.m57.hermescontrol.InboxScreen
 import com.m57.hermescontrol.KanbanScreen
 import com.m57.hermescontrol.ModelScreen
 import com.m57.hermescontrol.NavigationController
@@ -230,7 +229,7 @@ private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
 
 /** Fork (homie): the default apps lead in this order; everything else follows in registry order. */
 private val HomeAppsPinned: List<Any> =
-    listOf(InboxScreen, SettingsScreen, "profile_settings", KanbanScreen, ModelScreen)
+    listOf(SettingsScreen, "profile_settings", KanbanScreen, ModelScreen)
 
 @Composable
 private fun HomeAppTileCell(

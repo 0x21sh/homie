@@ -23,7 +23,6 @@ import com.m57.hermescontrol.ui.settings.ConnectionsPage
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen as AnalyticsScreenContent
 import com.m57.hermescontrol.ui.chat.ChatScreen as ChatScreenContent
 import com.m57.hermescontrol.ui.cron.CronJobsScreen as CronJobsScreenContent
-import com.m57.hermescontrol.ui.inbox.InboxScreen as InboxScreenContent
 import com.m57.hermescontrol.ui.kanban.KanbanScreen as KanbanScreenContent
 import com.m57.hermescontrol.ui.memory.MemoryScreen as MemoryScreenContent
 import com.m57.hermescontrol.ui.model.ModelScreen as ModelScreenContent
@@ -64,12 +63,6 @@ object ScreenRegistry {
                 Icons.Filled.History,
                 null,
             ) { _, onBack -> HistoryScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                InboxScreen,
-                R.string.screen_inbox,
-                Icons.Filled.Inbox,
-                AppGroup.CONVERSE,
-            ) { _, onBack -> InboxScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ProjectsScreen,
                 R.string.screen_projects,
