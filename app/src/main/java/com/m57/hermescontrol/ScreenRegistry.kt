@@ -3,31 +3,21 @@ package com.m57.hermescontrol
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inbox
-import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewKanban
-import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
-import com.m57.hermescontrol.ui.common.NeurologyIcon
 import com.m57.hermescontrol.ui.inbox.InboxMessagesContent
 import com.m57.hermescontrol.ui.inbox.InboxOverviewContent
 import com.m57.hermescontrol.ui.settings.ConnectionsPage
-import com.m57.hermescontrol.ui.analytics.AnalyticsScreen as AnalyticsScreenContent
 import com.m57.hermescontrol.ui.chat.ChatScreen as ChatScreenContent
 import com.m57.hermescontrol.ui.cron.CronJobsScreen as CronJobsScreenContent
 import com.m57.hermescontrol.ui.kanban.KanbanScreen as KanbanScreenContent
-import com.m57.hermescontrol.ui.memory.MemoryScreen as MemoryScreenContent
-import com.m57.hermescontrol.ui.model.ModelScreen as ModelScreenContent
-import com.m57.hermescontrol.ui.profiles.ProfilesScreen as ProfilesScreenContent
-import com.m57.hermescontrol.ui.projects.ProjectsScreen as ProjectsScreenContent
 import com.m57.hermescontrol.ui.sessions.SessionsScreen as HistoryScreenContent
 import com.m57.hermescontrol.ui.settings.SettingsScreen as SettingsScreenContent
 
@@ -64,18 +54,6 @@ object ScreenRegistry {
                 null,
             ) { _, onBack -> HistoryScreenContent(onBack = onBack) },
             ScreenDefinition(
-                ProjectsScreen,
-                R.string.screen_projects,
-                Icons.Filled.Workspaces,
-                null,
-            ) { _, onBack -> ProjectsScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                ProfilesScreen,
-                R.string.screen_profiles,
-                Icons.Filled.AccountCircle,
-                null,
-            ) { _, onBack -> ProfilesScreenContent(onBack = onBack) },
-            ScreenDefinition(
                 CronJobsScreen,
                 R.string.screen_cron,
                 Icons.Filled.Schedule,
@@ -99,24 +77,6 @@ object ScreenRegistry {
                 Icons.Filled.ViewKanban,
                 AppGroup.AUTOMATE,
             ) { _, onBack -> KanbanScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                MemoryScreen,
-                R.string.screen_memory,
-                NeurologyIcon,
-                null,
-            ) { _, onBack -> MemoryScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                ModelScreen,
-                R.string.screen_models,
-                Icons.Filled.Psychology,
-                AppGroup.CONFIGURE,
-            ) { _, onBack -> ModelScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                AnalyticsScreen,
-                R.string.screen_analytics,
-                Icons.Filled.BarChart,
-                null,
-            ) { _, onBack -> AnalyticsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ConnectionsScreen,
                 R.string.screen_connections,

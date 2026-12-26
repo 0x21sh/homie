@@ -98,13 +98,6 @@ internal fun openCharacter(profileName: String) {
     }
 }
 
-/** "What it has learned": the links to the active bot's skills and routines. */
-internal fun openLearned() {
-    AuthManager.currentDataScope()?.let {
-        NavigationController.navigateTo(BotSettingsKey(it.inMemoryKey(), BotSettingsPage.LEARNED))
-    }
-}
-
 /** Subtitle of the "Character" row, e.g. "Balanced · Answer length: Medium"; null until it is known. */
 @Composable
 internal fun rememberCharacterSummary(

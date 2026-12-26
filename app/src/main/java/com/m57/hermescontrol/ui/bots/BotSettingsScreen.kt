@@ -1,25 +1,13 @@
 package com.m57.hermescontrol.ui.bots
 
 import android.app.Application
-import android.content.res.Configuration
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -34,16 +22,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,17 +39,13 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
-import com.m57.hermescontrol.data.model.BotAvatarMeta
-import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.isSessionUnread
-import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen
-import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -78,12 +58,11 @@ import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.cron.CronJobsScreen
 import com.m57.hermescontrol.ui.cron.CronJobsViewModel
 import com.m57.hermescontrol.ui.memory.MemoryScreen
+import com.m57.hermescontrol.ui.model.ModelScreen
 import com.m57.hermescontrol.ui.profiles.ProfilesScreen
 import com.m57.hermescontrol.ui.projects.ProjectsScreen
 import com.m57.hermescontrol.ui.sessions.SessionsScreen
 import com.m57.hermescontrol.ui.sessions.activityEpochSeconds
-import com.m57.hermescontrol.ui.settings.SettingsCategoryCard
-import com.m57.hermescontrol.ui.settings.SettingsRow
 import com.m57.hermescontrol.ui.skills.SkillsViewModel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
@@ -234,12 +213,8 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
             GroupListScreen(scope = scope, onBack = onBack, botName = scope.activeProfileId)
         }
 
-        BotSettingsPage.KNOWLEDGE,
-        BotSettingsPage.LEARNED,
-        -> {
-            BotSettingsSection(destination.page, onBack) {
-                NavigationController.navigateTo(destination.copy(page = it))
-            }
+        BotSettingsPage.MODEL -> {
+            ModelScreen(onBack = onBack)
         }
 
         BotSettingsPage.MEMORY -> {
@@ -308,124 +283,6 @@ private fun BotSettingsScaffold(
     }
 }
 
-@Composable
-private fun BotSettingsOverview(
-    name: String,
-    avatar: BotAvatarMeta?,
-    mobileIcon: BotIcon?,
-    onOpenPage: (BotSettingsPage) -> Unit,
-    onEdit: (() -> Unit)? = null,
-) {
-    val spacing = LocalSpacing.current
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(spacing.xl),
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = spacing.lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(spacing.md),
-        ) {
-            BotAvatar(
-                name = name,
-                avatar = avatar?.copy(shape = "circle"),
-                size = 88.dp,
-                showPresence = false,
-                mobileIcon = mobileIcon,
-            )
-            Text(text = name, style = MaterialTheme.typography.headlineSmall)
-            if (onEdit != null) {
-                // The editor is a bottom sheet, which vibrates itself when it opens.
-                TextButton(onClick = onEdit) { Text(stringResource(R.string.bots_edit_title)) }
-            }
-        }
-
-        BotSettingsLinks(
-            links =
-                listOf(
-                    BotSettingsLink(R.string.bot_settings_profile, Icons.Filled.Person, BotSettingsPage.PROFILE),
-                    BotSettingsLink(R.string.bot_settings_chats, Icons.AutoMirrored.Filled.Chat, BotSettingsPage.CHATS),
-                    BotSettingsLink(R.string.group_list_title, Icons.Filled.Group, BotSettingsPage.GROUPS),
-                    BotSettingsLink(R.string.bot_settings_routines, Icons.Filled.Schedule, BotSettingsPage.ROUTINES),
-                    BotSettingsLink(R.string.screen_skills, Icons.AutoMirrored.Filled.MenuBook, BotSettingsPage.SKILLS),
-                    BotSettingsLink(R.string.bot_settings_knowledge, Icons.Filled.Folder, BotSettingsPage.KNOWLEDGE),
-                    BotSettingsLink(R.string.bot_settings_usage, Icons.Filled.BarChart, BotSettingsPage.ANALYTICS),
-                ),
-            onOpenPage = onOpenPage,
-        )
-    }
-}
-
-private data class BotSettingsLink(
-    @param:StringRes val label: Int,
-    val icon: ImageVector,
-    val page: BotSettingsPage,
-)
-
-@Composable
-private fun BotSettingsSection(
-    page: BotSettingsPage,
-    onBack: () -> Unit,
-    onOpenPage: (BotSettingsPage) -> Unit,
-) {
-    val (title, links) =
-        when (page) {
-            BotSettingsPage.LEARNED -> {
-                R.string.profile_page_learned to
-                    listOf(
-                        BotSettingsLink(
-                            R.string.screen_skills,
-                            Icons.AutoMirrored.Filled.MenuBook,
-                            BotSettingsPage.SKILLS,
-                        ),
-                        BotSettingsLink(
-                            R.string.bot_settings_routines,
-                            Icons.Filled.Schedule,
-                            BotSettingsPage.ROUTINES,
-                        ),
-                    )
-            }
-
-            BotSettingsPage.KNOWLEDGE -> {
-                R.string.bot_settings_knowledge to
-                    listOf(
-                        BotSettingsLink(
-                            R.string.screen_memory,
-                            Icons.AutoMirrored.Filled.MenuBook,
-                            BotSettingsPage.MEMORY,
-                        ),
-                        BotSettingsLink(R.string.screen_projects, Icons.Filled.Folder, BotSettingsPage.PROJECTS),
-                    )
-            }
-
-            else -> {
-                return
-            }
-        }
-    BotSettingsScaffold(title, onBack) {
-        Column(modifier = Modifier.padding(LocalSpacing.current.lg)) {
-            BotSettingsLinks(links, onOpenPage)
-        }
-    }
-}
-
-@Composable
-private fun BotSettingsLinks(
-    links: List<BotSettingsLink>,
-    onOpenPage: (BotSettingsPage) -> Unit,
-) {
-    val haptic = rememberHapticClick()
-    SettingsCategoryCard(
-        items =
-            links.map { link ->
-                SettingsRow(icon = link.icon, label = stringResource(link.label)) {
-                    haptic()
-                    onOpenPage(link.page)
-                }
-            },
-    )
-}
 
 @Composable
 private fun BotRecentChats(
@@ -521,25 +378,4 @@ private fun BotRecentChatRow(
             }
         },
     )
-}
-
-@Preview(
-    name = "Bot Settings",
-    widthDp = 360,
-    heightDp = 590,
-    locale = "de",
-    uiMode = Configuration.UI_MODE_NIGHT_YES,
-)
-@Composable
-private fun BotSettingsPreview() {
-    HermesControlTheme {
-        BotSettingsScaffold(R.string.bot_settings_title, onBack = {}) {
-            BotSettingsOverview(
-                name = "Jacky",
-                avatar = BotAvatarMeta(shape = "circle", color = "#285D77", icon = "smart_toy"),
-                mobileIcon = null,
-                onOpenPage = {},
-            )
-        }
-    }
 }

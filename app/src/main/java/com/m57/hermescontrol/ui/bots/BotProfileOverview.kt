@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -133,6 +134,7 @@ internal fun BotProfileOverview(
                 rows =
                     listOf(
                         row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE),
+                        row(R.string.profile_page_model, Icons.Outlined.Tune, BotSettingsPage.MODEL),
                         row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
                         row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
                         row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
