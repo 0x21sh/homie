@@ -6,7 +6,6 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.History
@@ -26,7 +25,6 @@ import com.m57.hermescontrol.ui.inbox.InboxOverviewContent
 import com.m57.hermescontrol.ui.settings.ConnectionsPage
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen as AnalyticsScreenContent
 import com.m57.hermescontrol.ui.chat.ChatScreen as ChatScreenContent
-import com.m57.hermescontrol.ui.config.ConfigScreen as ConfigScreenContent
 import com.m57.hermescontrol.ui.cron.CronJobsScreen as CronJobsScreenContent
 import com.m57.hermescontrol.ui.inbox.InboxScreen as InboxScreenContent
 import com.m57.hermescontrol.ui.kanban.KanbanScreen as KanbanScreenContent
@@ -113,12 +111,6 @@ object ScreenRegistry {
                 Icons.Filled.ViewKanban,
                 AppGroup.AUTOMATE,
             ) { _, onBack -> KanbanScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                ConfigScreen,
-                R.string.screen_config,
-                Icons.Filled.Code,
-                AppGroup.CONFIGURE,
-            ) { _, onBack -> ConfigScreenContent(onBack = onBack) },
             ScreenDefinition(
                 MemoryScreen,
                 R.string.screen_memory,
