@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inbox
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
@@ -28,7 +27,6 @@ import com.m57.hermescontrol.ui.chat.ChatScreen as ChatScreenContent
 import com.m57.hermescontrol.ui.cron.CronJobsScreen as CronJobsScreenContent
 import com.m57.hermescontrol.ui.inbox.InboxScreen as InboxScreenContent
 import com.m57.hermescontrol.ui.kanban.KanbanScreen as KanbanScreenContent
-import com.m57.hermescontrol.ui.keys.KeysScreen as KeysScreenContent
 import com.m57.hermescontrol.ui.memory.MemoryScreen as MemoryScreenContent
 import com.m57.hermescontrol.ui.model.ModelScreen as ModelScreenContent
 import com.m57.hermescontrol.ui.profiles.ProfilesScreen as ProfilesScreenContent
@@ -123,12 +121,6 @@ object ScreenRegistry {
                 Icons.Filled.Psychology,
                 AppGroup.CONFIGURE,
             ) { _, onBack -> ModelScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                KeysScreen,
-                R.string.screen_keys,
-                Icons.Filled.Key,
-                AppGroup.CONFIGURE,
-            ) { _, onBack -> KeysScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ProvidersScreen,
                 R.string.screen_providers,
