@@ -109,7 +109,6 @@
     <string name="screen_channels">チャネル</string>
     <string name="screen_logs">ログ</string>
     <string name="screen_kanban">カンバン</string>
-    <string name="screen_achievements">実績</string>
     <string name="screen_history">履歴</string>
     <string name="screen_projects">プロジェクト</string>
     <string name="projects_action_new">新規プロジェクト</string>
@@ -1182,34 +1181,6 @@
     <string name="cron_delete_title">ジョブを削除しますか？</string>
     <string name="cron_delete_message">「%1$s」を削除しますか？ この操作は元に戻せません。</string>
     <!-- Achievements Screen -->
-    <string name="achievements_empty_title">実績はまだありません</string>
-    <string name="achievements_empty_desc">タスクを完了すると実績が解除されます。</string>
-    <string name="achievements_label_progress">進捗：%1$d / %2$d</string>
-    <string name="achievements_search_hint">実績を検索…</string>
-    <string name="achievements_stat_unlocked">解除済み</string>
-    <string name="achievements_stat_discovered">発見済み</string>
-    <string name="achievements_stat_secret">未公開</string>
-    <string name="achievements_stat_total">合計</string>
-    <string name="achievements_scan_idle">待機中</string>
-    <string name="achievements_scan_running">確認中…</string>
-    <string name="achievements_scan_scanning">再確認中…</string>
-    <string name="achievements_scan_error">エラー</string>
-    <string name="achievements_scan_count">%1$dスキャン</string>
-    <string name="achievements_stale">保存済みの結果</string>
-    <string name="achievements_filter_all">すべて</string>
-    <string name="achievements_state_unlocked">解除済み</string>
-    <string name="achievements_state_discovered">発見済み</string>
-    <string name="achievements_state_secret">未公開</string>
-    <string name="achievements_recent_title">最近解除された実績</string>
-    <string name="achievements_count_label">%2$d件中%1$d件の実績を解除</string>
-    <string name="achievements_criteria_show">達成条件を表示</string>
-    <string name="achievements_criteria_hide">達成条件を隠す</string>
-    <string name="achievements_unlocked_at">%1$sに解除</string>
-    <string name="achievements_menu_desc">実績メニュー</string>
-    <string name="achievements_action_rescan">すべてのセッションを再スキャン</string>
-    <string name="achievements_action_reset">実績の記録をリセット</string>
-    <string name="achievements_reset_title">実績をリセットしますか？</string>
-    <string name="achievements_reset_desc">実績の解除・発見記録をすべて削除します。次回のスキャンで最初から確認し直します。この操作は元に戻せません。</string>
     <!-- Keys Screen -->
     <string name="keys_empty_title">環境変数がありません</string>
     <string name="keys_empty_desc">Hermesの環境変数がここに表示されます。</string>

@@ -99,7 +99,6 @@
     <string name="screen_channels">채널</string>
     <string name="screen_logs">로그</string>
     <string name="screen_kanban">칸반</string>
-    <string name="screen_achievements">업적</string>
     <string name="screen_history">히스토리</string>
     <string name="screen_providers">제공자</string>
     <string name="screen_analytics">분석</string>
@@ -865,34 +864,6 @@
     <string name="cron_delete_message">\"%1$s\" 작업을 삭제하시겠습니까? 되돌릴 수 없습니다.</string>
 
     <!-- Achievements Screen -->
-    <string name="achievements_empty_title">아직 업적이 없습니다</string>
-    <string name="achievements_empty_desc">작업을 완료하여 업적을 해제하세요.</string>
-    <string name="achievements_label_progress">진행: %1$d / %2$d</string>
-    <string name="achievements_search_hint">업적 검색…</string>
-    <string name="achievements_stat_unlocked">해제됨</string>
-    <string name="achievements_stat_discovered">발견됨</string>
-    <string name="achievements_stat_secret">시크릿</string>
-    <string name="achievements_stat_total">전체</string>
-    <string name="achievements_scan_idle">대기</string>
-    <string name="achievements_scan_running">스캔 중…</string>
-    <string name="achievements_scan_scanning">재스캔 중…</string>
-    <string name="achievements_scan_error">오류</string>
-    <string name="achievements_scan_count">%1$d회 스캔</string>
-    <string name="achievements_stale">캐시됨</string>
-    <string name="achievements_filter_all">전체</string>
-    <string name="achievements_state_unlocked">해제됨</string>
-    <string name="achievements_state_discovered">발견됨</string>
-    <string name="achievements_state_secret">시크릿</string>
-    <string name="achievements_recent_title">최근 해제</string>
-    <string name="achievements_count_label">%1$d / %2$d 업적</string>
-    <string name="achievements_criteria_show">조건 보기</string>
-    <string name="achievements_criteria_hide">조건 숨기기</string>
-    <string name="achievements_unlocked_at">%1$s에 해제</string>
-    <string name="achievements_menu_desc">업적 메뉴</string>
-    <string name="achievements_action_rescan">전체 세션 재스캔</string>
-    <string name="achievements_action_reset">모든 업적 데이터 초기화</string>
-    <string name="achievements_reset_title">업적 초기화?</string>
-    <string name="achievements_reset_desc">모든 해제 및 발견 데이터가 지워집니다. 다음 스캔 시 처음부터 다시 스캔됩니다. 되돌릴 수 없습니다.</string>
 
     <!-- Keys Screen -->
     <string name="keys_empty_title">환경 변수 키가 없습니다</string>

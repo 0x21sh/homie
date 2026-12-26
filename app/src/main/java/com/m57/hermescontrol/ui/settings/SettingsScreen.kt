@@ -25,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.m57.hermescontrol.AchievementsScreen
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
@@ -324,13 +323,6 @@ internal fun settingsSections(
 
     val appItems =
         listOfNotNull(
-            SettingsRow(
-                icon = Icons.Outlined.EmojiEvents,
-                label = stringResource(R.string.screen_achievements),
-                summary = stringResource(R.string.settings_summary_achievements),
-                onClick = { NavigationController.navigateTo(AchievementsScreen) },
-                technical = true,
-            ),
             SettingsRow(
                 icon = Icons.Outlined.Info,
                 label = stringResource(R.string.settings_sec_about),

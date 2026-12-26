@@ -147,7 +147,6 @@
     <string name="screen_channels">Kanäle</string>
     <string name="screen_logs">Logs</string>
     <string name="screen_kanban">Kanban</string>
-    <string name="screen_achievements">Erfolge</string>
     <string name="screen_history">Verlauf</string>
     <string name="screen_projects">Projekte</string>
     <string name="projects_action_new">Neues Projekt</string>
@@ -1310,34 +1309,6 @@
     <string name="cron_delete_message">\"%1$s\" löschen? Das kann nicht rückgängig gemacht werden.</string>
 
     <!-- Achievements Screen -->
-    <string name="achievements_empty_title">Noch keine Erfolge</string>
-    <string name="achievements_empty_desc">Erledige Aufgaben, um Erfolge freizuschalten.</string>
-    <string name="achievements_label_progress">Fortschritt: %1$d / %2$d</string>
-    <string name="achievements_search_hint">Erfolge suchen…</string>
-    <string name="achievements_stat_unlocked">Freigeschaltet</string>
-    <string name="achievements_stat_discovered">Entdeckt</string>
-    <string name="achievements_stat_secret">Geheim</string>
-    <string name="achievements_stat_total">Gesamt</string>
-    <string name="achievements_scan_idle">Inaktiv</string>
-    <string name="achievements_scan_running">Wird gescannt…</string>
-    <string name="achievements_scan_scanning">Wird neu gescannt…</string>
-    <string name="achievements_scan_error">Fehler</string>
-    <string name="achievements_scan_count">%1$d Scans</string>
-    <string name="achievements_stale">Zwischengespeichert</string>
-    <string name="achievements_filter_all">Alle</string>
-    <string name="achievements_state_unlocked">Freigeschaltet</string>
-    <string name="achievements_state_discovered">Entdeckt</string>
-    <string name="achievements_state_secret">Geheim</string>
-    <string name="achievements_recent_title">Zuletzt freigeschaltet</string>
-    <string name="achievements_count_label">%1$d von %2$d Erfolgen</string>
-    <string name="achievements_criteria_show">Kriterien anzeigen</string>
-    <string name="achievements_criteria_hide">Kriterien ausblenden</string>
-    <string name="achievements_unlocked_at">Freigeschaltet %1$s</string>
-    <string name="achievements_menu_desc">Erfolge-Menü</string>
-    <string name="achievements_action_rescan">Alle Sitzungen neu scannen</string>
-    <string name="achievements_action_reset">Alle Erfolgsdaten zurücksetzen</string>
-    <string name="achievements_reset_title">Erfolge zurücksetzen?</string>
-    <string name="achievements_reset_desc">Dadurch werden alle Freischalt- und Entdeckungsdaten gelöscht. Die Erfolge werden beim nächsten Scan komplett neu ermittelt. Das kann nicht rückgängig gemacht werden.</string>
 
     <!-- Keys Screen -->
     <string name="keys_empty_title">Keine Umgebungsschlüssel gemeldet</string>
@@ -2410,7 +2381,6 @@
     <string name="action_progress_needs_answer">Braucht deine Antwort</string>
     <string name="action_progress_open_chat">Chat öffnen</string>
     <string name="nav_drawer_manage_profiles">Profile verwalten</string>
-    <string name="settings_summary_achievements">Abzeichen und Meilensteine</string>
     <string name="screen_capabilities">Fähigkeiten</string>
     <string name="screen_inbox">Posteingang</string>
     <string name="projects_field_agents">Mit Agenten geteilt</string>

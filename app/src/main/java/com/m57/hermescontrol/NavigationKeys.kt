@@ -89,8 +89,6 @@ internal data class BotSettingsKey(
     val label: String? = null,
 ) : NavKey
 
-@Serializable data object AchievementsScreen : NavKey
-
 @Serializable data object MemoryScreen : NavKey
 
 @Serializable data object WebhooksScreen : NavKey

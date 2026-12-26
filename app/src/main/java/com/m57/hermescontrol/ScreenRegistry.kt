@@ -9,7 +9,6 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
@@ -31,7 +30,6 @@ import com.m57.hermescontrol.ui.common.NeurologyIcon
 import com.m57.hermescontrol.ui.inbox.InboxMessagesContent
 import com.m57.hermescontrol.ui.inbox.InboxOverviewContent
 import com.m57.hermescontrol.ui.settings.ConnectionsPage
-import com.m57.hermescontrol.ui.achievements.AchievementsScreen as AchievementsScreenContent
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen as AnalyticsScreenContent
 import com.m57.hermescontrol.ui.capabilities.CapabilitiesScreen as CapabilitiesScreenContent
 import com.m57.hermescontrol.ui.channels.ChannelsScreen as ChannelsScreenContent
@@ -213,12 +211,6 @@ object ScreenRegistry {
                 Icons.Filled.Folder,
                 AppGroup.INSPECT,
             ) { _, onBack -> FilesScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                AchievementsScreen,
-                R.string.screen_achievements,
-                Icons.Filled.EmojiEvents,
-                AppGroup.INSPECT,
-            ) { _, onBack -> AchievementsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ConnectionsScreen,
                 R.string.screen_connections,

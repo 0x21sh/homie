@@ -163,7 +163,6 @@
     <string name="local_models_action_pause">Приостановить загрузку</string>
     <string name="local_models_action_resume">Продолжить загрузку</string>
     <string name="screen_kanban">Канбан</string>
-    <string name="screen_achievements">Достижения</string>
     <string name="screen_history">История</string>
     <string name="screen_projects">Проекты</string>
     <string name="projects_action_new">Новый проект</string>
@@ -1341,34 +1340,6 @@
     <string name="cron_delete_message">Удалить «%1$s»? Это действие нельзя отменить.</string>
 
     <!-- Achievements Screen -->
-    <string name="achievements_empty_title">Достижений пока нет</string>
-    <string name="achievements_empty_desc">Выполняйте задачи, чтобы открыть достижения.</string>
-    <string name="achievements_label_progress">Прогресс: %1$d / %2$d</string>
-    <string name="achievements_search_hint">Поиск достижений…</string>
-    <string name="achievements_stat_unlocked">Открыто</string>
-    <string name="achievements_stat_discovered">Обнаружено</string>
-    <string name="achievements_stat_secret">Секретные</string>
-    <string name="achievements_stat_total">Всего</string>
-    <string name="achievements_scan_idle">Ожидание</string>
-    <string name="achievements_scan_running">Сканирование…</string>
-    <string name="achievements_scan_scanning">Повторное сканирование…</string>
-    <string name="achievements_scan_error">Ошибка</string>
-    <string name="achievements_scan_count">Сканирований: %1$d</string>
-    <string name="achievements_stale">Из кэша</string>
-    <string name="achievements_filter_all">Все</string>
-    <string name="achievements_state_unlocked">Открыто</string>
-    <string name="achievements_state_discovered">Обнаружено</string>
-    <string name="achievements_state_secret">Секретное</string>
-    <string name="achievements_recent_title">Недавно открытые</string>
-    <string name="achievements_count_label">Показано %1$d из %2$d</string>
-    <string name="achievements_criteria_show">Показать условия</string>
-    <string name="achievements_criteria_hide">Скрыть условия</string>
-    <string name="achievements_unlocked_at">Открыто %1$s</string>
-    <string name="achievements_menu_desc">Меню достижений</string>
-    <string name="achievements_action_rescan">Пересканировать все сессии</string>
-    <string name="achievements_action_reset">Сбросить все данные достижений</string>
-    <string name="achievements_reset_title">Сбросить достижения?</string>
-    <string name="achievements_reset_desc">Будут удалены все данные об открытых и обнаруженных достижениях. При следующем сканировании достижения будут пересчитаны с нуля. Это действие нельзя отменить.</string>
 
     <!-- Keys Screen -->
     <string name="keys_empty_title">Переменных окружения нет</string>

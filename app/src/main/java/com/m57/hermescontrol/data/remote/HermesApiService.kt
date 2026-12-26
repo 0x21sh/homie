@@ -1,7 +1,6 @@
 package com.m57.hermescontrol.data.remote
 
 import com.m57.hermescontrol.data.local.DataScope
-import com.m57.hermescontrol.data.model.AchievementsResponse
 import com.m57.hermescontrol.data.model.ActionResponse
 import com.m57.hermescontrol.data.model.ActionStatusResponse
 import com.m57.hermescontrol.data.model.ActiveProfileResponse
@@ -123,10 +122,8 @@ import com.m57.hermescontrol.data.model.ProfilesResponse
 import com.m57.hermescontrol.data.model.PruneRequest
 import com.m57.hermescontrol.data.model.PruneResponse
 import com.m57.hermescontrol.data.model.RawConfigResponse
-import com.m57.hermescontrol.data.model.RecentUnlock
 import com.m57.hermescontrol.data.model.RenameProfileRequest
 import com.m57.hermescontrol.data.model.SaveSkillContentRequest
-import com.m57.hermescontrol.data.model.ScanStatus
 import com.m57.hermescontrol.data.model.SessionDetailResponse
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionListResponse
@@ -606,21 +603,6 @@ interface HermesApiService : KanbanApiService {
         @Path("name") name: String,
         @Body body: ToolsetPostSetupRequest,
     ): Response<ToolsetPostSetupResponse>
-
-    @GET("api/plugins/hermes-achievements/achievements")
-    suspend fun getAchievements(): Response<AchievementsResponse>
-
-    @GET("api/plugins/hermes-achievements/scan-status")
-    suspend fun getAchievementScanStatus(): Response<ScanStatus>
-
-    @POST("api/plugins/hermes-achievements/rescan")
-    suspend fun rescanAchievements(): Response<AchievementsResponse>
-
-    @POST("api/plugins/hermes-achievements/reset-state")
-    suspend fun resetAchievementState(): Response<Unit>
-
-    @GET("api/plugins/hermes-achievements/recent-unlocks")
-    suspend fun getRecentUnlocks(): Response<List<RecentUnlock>>
 
     @GET("api/config/raw")
     suspend fun getRawConfig(): Response<RawConfigResponse>

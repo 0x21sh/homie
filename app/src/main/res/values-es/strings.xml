@@ -124,7 +124,6 @@
     <string name="screen_channels">Canales</string>
     <string name="screen_logs">Registros</string>
     <string name="screen_kanban">Kanban</string>
-    <string name="screen_achievements">Logros</string>
     <string name="screen_history">Historial</string>
     <string name="screen_providers">Proveedores</string>
     <string name="screen_analytics">Análisis</string>
@@ -1202,34 +1201,6 @@
     <string name="cron_delete_message">¿Eliminar \"%1$s\"? Esto no se puede deshacer.</string>
 
     <!-- Achievements Screen -->
-    <string name="achievements_empty_title">Aún no hay logros</string>
-    <string name="achievements_empty_desc">Completa tareas para desbloquear logros.</string>
-    <string name="achievements_label_progress">Progreso:%1$d/%2$d</string>
-    <string name="achievements_search_hint">Logros de búsqueda…</string>
-    <string name="achievements_stat_unlocked">Desbloqueado</string>
-    <string name="achievements_stat_discovered">Descubierto</string>
-    <string name="achievements_stat_secret">Secreto</string>
-    <string name="achievements_stat_total">Total</string>
-    <string name="achievements_scan_idle">Inactivo</string>
-    <string name="achievements_scan_running">Escaneando…</string>
-    <string name="achievements_scan_scanning">Reescaneando…</string>
-    <string name="achievements_scan_error">Error</string>
-    <string name="achievements_scan_count">%1$d escaneos</string>
-    <string name="achievements_stale">En caché</string>
-    <string name="achievements_filter_all">Todo</string>
-    <string name="achievements_state_unlocked">Desbloqueado</string>
-    <string name="achievements_state_discovered">Descubierto</string>
-    <string name="achievements_state_secret">Secreto</string>
-    <string name="achievements_recent_title">Desbloqueos recientes</string>
-    <string name="achievements_count_label">%1$d de %2$d logros</string>
-    <string name="achievements_criteria_show">Mostrar criterios</string>
-    <string name="achievements_criteria_hide">Ocultar criterios</string>
-    <string name="achievements_unlocked_at">Desbloqueado %1$s</string>
-    <string name="achievements_menu_desc">Menú de logros</string>
-    <string name="achievements_action_rescan">Volver a escanear todas las sesiones</string>
-    <string name="achievements_action_reset">Restablecer todos los datos de logros</string>
-    <string name="achievements_reset_title">¿Restablecer logros?</string>
-    <string name="achievements_reset_desc">Esto borrará todos los datos de desbloqueo y descubrimiento. Los logros se volverán a escanear desde cero en el siguiente escaneo. Esto no se puede deshacer.</string>
 
     <!-- Keys Screen -->
     <string name="keys_empty_title">No se informaron claves de entorno.</string>
