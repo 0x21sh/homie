@@ -93,6 +93,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
+- Chat: a message another bot sends into a chat shows as its own bubble with sender, avatar and full text, instead of
+  a one-line marker without the text. Scheduled output and system notices stay one-line markers.
 - Voice notes record through a connected Bluetooth headset.
 - Read aloud works with voices that use 22,050 Hz.
 - A reply no longer triggers two notifications when push and the live connection both report it.

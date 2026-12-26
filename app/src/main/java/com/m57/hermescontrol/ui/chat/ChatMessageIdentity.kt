@@ -22,8 +22,11 @@ internal object DisplayKind {
     /** Fork (homie): app-local "voice chat · MM:SS" entry after a finished live call; never on the wire. */
     const val VOICE_CALL = "homie_voice_call"
 
-    /** Kinds that tag real user or local rows rather than timeline markers. */
-    val nonMarkerKinds = setOf(STEER, CLARIFY_RESPONSE, LOCAL_FEEDBACK)
+    /** Fork (homie): app-local tag for a message another bot sent into this chat; never on the wire. */
+    const val BOT_MESSAGE = "homie_bot_message"
+
+    /** Kinds that tag real user, bot or local rows rather than timeline markers. */
+    val nonMarkerKinds = setOf(STEER, CLARIFY_RESPONSE, LOCAL_FEEDBACK, BOT_MESSAGE)
 }
 
 /**

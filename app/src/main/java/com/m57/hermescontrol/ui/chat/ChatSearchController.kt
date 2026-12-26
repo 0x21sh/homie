@@ -29,7 +29,7 @@ internal fun searchTextFor(
     target: SearchTarget,
 ): String =
     when (target) {
-        SearchTarget.CONTENT -> message.content
+        SearchTarget.CONTENT -> message.botMessage?.body ?: message.content
         SearchTarget.REASONING -> message.reasoningText
         SearchTarget.TOOL -> searchableToolText(message)
     }
@@ -91,7 +91,7 @@ class ChatSearchController {
             when (message.role) {
                 MessageRole.USER -> {
                     if (!message.isTimelineMarker() && !message.isSyntheticSystemRow()) {
-                        scan(idx, message.content, SearchTarget.CONTENT)
+                        scan(idx, searchTextFor(message, SearchTarget.CONTENT), SearchTarget.CONTENT)
                     }
                 }
 

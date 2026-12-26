@@ -54,7 +54,11 @@ internal object PeerUserPrompt {
 
         for (i in messages.indices.reversed()) {
             val msg = messages[i]
-            if (msg.role == MessageRole.USER && !msg.isTimelineMarker()) {
+            // Another bot's message is never the prompt the user just sent.
+            if (msg.role == MessageRole.USER &&
+                !msg.isTimelineMarker() &&
+                msg.displayKind != DisplayKind.BOT_MESSAGE
+            ) {
                 val bubbleSubmissionId =
                     msg.submissionId ?: msg.id.takeIf { msg.messageProvenance == MessageProvenance.LOCAL_PENDING }
                 if (normalizedSub != null &&

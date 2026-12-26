@@ -30,14 +30,19 @@ private const val MAX_ITERATIONS_SYSTEM_MARKER =
     "You've reached the maximum number of tool-calling iterations allowed."
 
 /**
- * A genuine user message that establishes a new turn boundary.
+ * A genuine user message, or one from another bot, that establishes a new turn boundary.
  * Timeline markers (`displayKind != null`) and synthetic system rows
  * (such as max-iterations nudges) ride with `role == MessageRole.USER`
  * in storage but belong to the surrounding agent turn.
  */
 internal fun ChatMessage.isUserTurnBoundary(): Boolean =
     role == MessageRole.USER &&
-        (displayKind == null || displayKind == DisplayKind.STEER || displayKind == DisplayKind.CLARIFY_RESPONSE) &&
+        (
+            displayKind == null ||
+                displayKind == DisplayKind.STEER ||
+                displayKind == DisplayKind.CLARIFY_RESPONSE ||
+                displayKind == DisplayKind.BOT_MESSAGE
+        ) &&
         !content.startsWith(MAX_ITERATIONS_SYSTEM_MARKER)
 
 /**

@@ -177,7 +177,9 @@ import com.m57.hermescontrol.ui.chat.components.shouldShowLiveCallButton
 import com.m57.hermescontrol.ui.chat.components.shouldShowProgressChip
 import com.m57.hermescontrol.ui.chat.components.tailContentKey
 import com.m57.hermescontrol.ui.chat.components.withVoiceCallEntries
+import com.m57.hermescontrol.ui.chat.fullbleed.BotSenderLook
 import com.m57.hermescontrol.ui.chat.fullbleed.FullBleedChatList
+import com.m57.hermescontrol.ui.chat.fullbleed.LocalBotSenderLook
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptActions
 import com.m57.hermescontrol.ui.common.ActionProgressDialog
 import com.m57.hermescontrol.ui.common.AutoScrollingTitleText
@@ -919,6 +921,19 @@ fun ChatScreen(
                 launchExternalActivity { context.startActivity(Intent.createChooser(intent, reportChooserTitle)) }
             },
         )
+    // Fork (homie): avatars for messages other bots sent into this chat.
+    val botSenderLook: (String) -> BotSenderLook? =
+        remember(botsState, ownerMatches) {
+            { handle ->
+                botsState.profiles.takeIf { ownerMatches }?.profileForBotHandle(handle)?.let { profile ->
+                    BotSenderLook(
+                        avatar = profile.resolvedBotAvatar(botsState.avatarDataUrls),
+                        icon = botsState.iconFor(profile.name),
+                        defaultLogo = botsState.usesDefaultLogo(profile.name),
+                    )
+                }
+            }
+        }
     HomeBotTheme(
         canvas = HomeChatCanvas,
         userBubbleColor = headerBot?.let { botAccentColor(it.displayAvatarMeta?.color) },
@@ -1359,7 +1374,10 @@ fun ChatScreen(
 
                     // Full-bleed chat renderer (issue #866) — the single chat
                     // surface since the bubble renderer was removed.
-                    CompositionLocalProvider(LocalMessageMenuActions provides messageMenuActions) {
+                    CompositionLocalProvider(
+                        LocalMessageMenuActions provides messageMenuActions,
+                        LocalBotSenderLook provides botSenderLook,
+                    ) {
                         FullBleedChatList(
                             transcript = transcriptForList,
                             actions = transcriptActions,

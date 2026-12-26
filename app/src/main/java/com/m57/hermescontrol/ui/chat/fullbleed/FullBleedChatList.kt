@@ -43,6 +43,7 @@ import com.m57.hermescontrol.ui.chat.PluginCardBubble
 import com.m57.hermescontrol.ui.chat.SearchTarget
 import com.m57.hermescontrol.ui.chat.ToolCallDivider
 import com.m57.hermescontrol.ui.chat.UserBubble
+import com.m57.hermescontrol.ui.chat.botMessage
 import com.m57.hermescontrol.ui.chat.components.ChatHistoryPrefetch
 import com.m57.hermescontrol.ui.chat.components.ChatScrollController
 import com.m57.hermescontrol.ui.chat.components.ClarifyBubble
@@ -394,6 +395,27 @@ fun FullBleedChatList(
                                     key = "user-${userMessage.id}",
                                     contentType = FullBleedContentType.USER,
                                 ) {
+                                    val botMessage = remember(userMessage) { userMessage.botMessage }
+                                    if (botMessage != null) {
+                                        Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                                            BotMessageBubble(
+                                                message = userMessage,
+                                                bot = botMessage,
+                                                searchQuery = if (searchState.isActive) searchState.query else "",
+                                                isCurrentMatch =
+                                                    searchState.currentMatchId != null &&
+                                                        searchState.currentMatchId == userMessage.id,
+                                                onImageClick = actions.onImageClick,
+                                            )
+                                            if (userMessage.reactions.isNotEmpty()) {
+                                                MessageReactionChips(
+                                                    reactions = userMessage.reactions,
+                                                    modifier = Modifier.padding(start = 56.dp),
+                                                )
+                                            }
+                                        }
+                                        return@item
+                                    }
                                     Column(modifier = Modifier.padding(bottom = 12.dp)) {
                                         renderUserBubble(
                                             message = userMessage,
