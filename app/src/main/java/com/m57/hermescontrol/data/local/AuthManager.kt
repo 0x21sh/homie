@@ -29,11 +29,9 @@ import com.m57.hermescontrol.data.tunnel.SshTunnelStore
 import com.m57.hermescontrol.notification.NotificationEnrollmentCleanup
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.AppFontStore
-import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
-import com.m57.hermescontrol.theme.isAccentRgb
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -87,14 +85,8 @@ object AuthManager {
     private val _themePreferenceFlow = MutableStateFlow<ThemePreference>(ThemePreference.SYSTEM)
     val themePreferenceFlow: StateFlow<ThemePreference> = _themePreferenceFlow.asStateFlow()
 
-    private val _useDynamicColorsFlow = MutableStateFlow<Boolean>(false)
-    val useDynamicColorsFlow: StateFlow<Boolean> = _useDynamicColorsFlow.asStateFlow()
-
-    private val _themePresetFlow = MutableStateFlow<ThemePreset>(ThemePreset.DEFAULT)
-    val themePresetFlow: StateFlow<ThemePreset> = _themePresetFlow.asStateFlow()
-
-    private val _customThemeFlow = MutableStateFlow(CustomThemeOptions())
-    val customThemeFlow: StateFlow<CustomThemeOptions> = _customThemeFlow.asStateFlow()
+    private val _chatBubbleStyleFlow = MutableStateFlow(ChatBubbleStyle.SOLID)
+    val chatBubbleStyleFlow: StateFlow<ChatBubbleStyle> = _chatBubbleStyleFlow.asStateFlow()
 
     private val _chatFontScaleFlow = MutableStateFlow<Float>(DEFAULT_CHAT_FONT_SCALE)
     val chatFontScaleFlow: StateFlow<Float> = _chatFontScaleFlow.asStateFlow()
@@ -268,9 +260,8 @@ object AuthManager {
                         CookieManager.initialize(context, prefs, profileId)
                         CookieManager.useStore(profileId)
                         _themePreferenceFlow.value = state.themePreference
-                        _useDynamicColorsFlow.value = state.useDynamicColors
-                        _themePresetFlow.value = state.themePreset
-                        _customThemeFlow.value = state.customTheme
+                        _chatBubbleStyleFlow.value =
+                            state.chatBubbleStyle
                         _chatFontScaleFlow.value = state.chatFontScale
                         AppFontStore.setFont(AppFont.fromId(state.appFontId))
                         _chatPinchZoomEnabledFlow.value = state.chatPinchZoomEnabled
@@ -278,9 +269,8 @@ object AuthManager {
                         scope.launch {
                             store.stateFlow.collect { latest ->
                                 _themePreferenceFlow.value = latest.themePreference
-                                _useDynamicColorsFlow.value = latest.useDynamicColors
-                                _themePresetFlow.value = latest.themePreset
-                                _customThemeFlow.value = latest.customTheme
+                                _chatBubbleStyleFlow.value =
+                                    latest.chatBubbleStyle
                                 _chatFontScaleFlow.value = latest.chatFontScale
                                 AppFontStore.setFont(AppFont.fromId(latest.appFontId))
                                 _chatPinchZoomEnabledFlow.value = latest.chatPinchZoomEnabled
@@ -992,27 +982,8 @@ object AuthManager {
         serverStore.update { it.copy(themePreference = theme) }
     }
 
-    fun isUseDynamicColors(): Boolean = serverStore.getLatestState().useDynamicColors
-
-    fun setUseDynamicColors(value: Boolean) {
-        serverStore.update { it.copy(useDynamicColors = value) }
-    }
-
-    fun getThemePreset(): ThemePreset = serverStore.getLatestState().themePreset
-
-    fun setThemePreset(preset: ThemePreset) {
-        serverStore.update { it.copy(themePreset = preset) }
-    }
-
-    internal fun setCustomTheme(options: CustomThemeOptions) {
-        require(options.accentRgb == null || isAccentRgb(options.accentRgb))
-        serverStore.update {
-            it.copy(
-                customAccentRgb = options.accentRgb,
-                chatBubbleStyle = options.bubbleStyle,
-                customBackgroundRgb = options.backgroundRgb,
-            )
-        }
+    fun setChatBubbleStyle(style: ChatBubbleStyle) {
+        serverStore.update { it.copy(chatBubbleStyle = style) }
     }
 
     /** Canonical build-allowed Retrofit base URL. */

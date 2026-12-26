@@ -416,16 +416,6 @@
     <string name="theme_system">系統</string>
     <string name="theme_light">燈</string>
     <string name="theme_dark">深色</string>
-    <string name="settings_item_use_dynamic_colors">動態色彩</string>
-    <string name="settings_desc_use_dynamic_colors">從桌布匯出方案（Android 12+）</string>
-    <string name="settings_item_theme_preset">預設主題</string>
-    <string name="theme_preset_default">預設</string>
-    <string name="theme_preset_monochrome">單色</string>
-    <string name="theme_preset_gruvbox">格魯夫盒</string>
-    <string name="theme_preset_catppuccin">卡布奇辛</string>
-    <string name="theme_preset_amoled">AMOLED 黑色（僅限深色）</string>
-    <string name="theme_preset_nord">北</string>
-    <string name="theme_preset_garnet">石榴石</string>
     <string name="settings_item_language">語言</string>
     <string name="language_system">系統</string>
     <string name="language_english">英文</string>
@@ -1760,7 +1750,6 @@
     <string name="settings_summary_not_configured">未配置</string>
     <string name="settings_summary_security_app_lock_on">應用程式鎖定</string>
     <string name="settings_summary_security_default">應用程式鎖定、憑證與信任</string>
-    <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
     <string name="settings_summary_notifications_count">%2$d 的  %1$d 啟用</string>
     <string name="settings_summary_notifications_off">全部關閉</string>
     <string name="settings_summary_chat_detail">%1$d%% 文字·%2$s</string>
@@ -1777,7 +1766,6 @@
     <string name="settings_connection_group_profiles">伺服器設定檔</string>
     <string name="settings_connection_group_transport">運輸</string>
     <string name="settings_appearance_group_theme">主題</string>
-    <string name="settings_appearance_group_preset">顏色預設</string>
     <string name="settings_sec_vault">憑證保險庫</string>
     <string name="settings_summary_vault">密碼管理器和憑證</string>
     <string name="vault_sources_title">密碼管理器</string>
@@ -1943,7 +1931,6 @@
     <string name="mcp_tab_catalog">目錄</string>
     <string name="mcp_servers_catalog_empty_title">沒有目錄條目</string>
     <string name="mcp_servers_catalog_installed">已安裝</string>
-    <string name="settings_desc_theme_preset_dynamic">用於狀態顏色，而 Material You 提供應用程式顏色。</string>
     <string name="screen_connections">連接</string>
     <string name="mtls_add">新增配置</string>
     <string name="mtls_edit">編輯配置</string>

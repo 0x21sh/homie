@@ -1,8 +1,5 @@
 package com.m57.hermescontrol.theme
 
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.m57.hermescontrol.ui.common.PillTone
@@ -14,9 +11,7 @@ import org.junit.Test
 class PillContrastTest {
     @Test
     fun everyPillToneIsReadable() {
-        val dark = darkColorScheme(background = Color.Black).homeBot()
-        val light = lightColorScheme(background = Color.White).homeBot()
-        for (scheme in listOf(dark, light)) {
+        for (scheme in listOf(homeColorScheme(true), homeColorScheme(false))) {
             for (tone in PillTone.entries) {
                 val (fill, text) = tone.colors(scheme)
                 val a = fill.compositeOver(scheme.surfaceContainer).luminance() + 0.05f

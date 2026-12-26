@@ -12,7 +12,6 @@ import com.m57.hermescontrol.data.remote.HermesApiService
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -78,8 +77,6 @@ class SettingsViewModelTest {
         every { AuthManager.clearLastOpenedSessionIdsForConnection(any()) } returns Unit
         every { AuthManager.clearLastOpenedSessionId() } returns Unit
         every { AuthManager.getThemePreference() } returns ThemePreference.SYSTEM
-        every { AuthManager.isUseDynamicColors() } returns true
-        every { AuthManager.getThemePreset() } returns ThemePreset.DEFAULT
         every { AuthManager.isTypingEffectEnabled() } returns true
         every { AuthManager.isPromptSuggestionsEnabled() } returns true
         every { AuthManager.getAppFont() } returns AppFont.DEFAULT
@@ -121,8 +118,6 @@ class SettingsViewModelTest {
         every { AuthManager.setToken(any()) } returns Unit
         every { AuthManager.setAutoReconnect(any()) } returns Unit
         every { AuthManager.setThemePreference(any()) } returns Unit
-        every { AuthManager.setUseDynamicColors(any()) } returns Unit
-        every { AuthManager.setThemePreset(any()) } returns Unit
         every { AuthManager.setTypingEffectEnabled(any()) } returns Unit
         every { AuthManager.setTypingEffectDelayMs(any()) } returns Unit
         every { AuthManager.setChatFontScale(any()) } returns Unit

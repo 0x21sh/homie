@@ -29,11 +29,9 @@ import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VaultItem
 import com.m57.hermescontrol.data.model.VaultSource
 import com.m57.hermescontrol.data.update.AppUpdateState
-import com.m57.hermescontrol.theme.CustomThemeOptions
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.settings.components.AboutSection
@@ -288,43 +286,6 @@ private fun SettingsAppearanceSubPagePreview() {
                 AppearanceSection(
                     themePreference = ThemePreference.DARK,
                     onThemeChange = {},
-                    useDynamicColors = false,
-                    onUseDynamicColorsChange = {},
-                    themePreset = ThemePreset.CATPPUCCIN,
-                    onThemePresetChange = {},
-                )
-            }
-        }
-    }
-}
-
-@Preview(name = "Appearance Custom Dark", widthDp = 360, heightDp = 1280, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun SettingsAppearanceCustomSubPagePreview() {
-    HermesControlTheme(
-        themePreference = ThemePreference.DARK,
-        themePreset = ThemePreset.CUSTOM,
-        customTheme = CustomThemeOptions(accentRgb = 0x2868BC),
-    ) {
-        HermesScaffold(
-            title = { Text(stringResource(R.string.settings_sec_appearance)) },
-            navigationIcon = NavIcon.Back {},
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            ) {
-                AppearanceSection(
-                    themePreference = ThemePreference.DARK,
-                    onThemeChange = {},
-                    useDynamicColors = false,
-                    onUseDynamicColorsChange = {},
-                    themePreset = ThemePreset.CUSTOM,
-                    onThemePresetChange = {},
-                    customTheme = CustomThemeOptions(accentRgb = 0x2868BC),
                 )
             }
         }

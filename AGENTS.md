@@ -5,8 +5,8 @@ This complements [README.md](README.md) (for humans) and [DESIGN.md](DESIGN.md)
 (visual and interaction requirements) with agent-focused operational and
 architecture context. Before changing navigation, state ownership, or module
 boundaries, read the relevant implementation and the conventions below. For UI
-changes, also read `DESIGN.md`; for theme implementation, read
-[`THEMES.md`](app/src/main/java/com/m57/hermescontrol/theme/THEMES.md).
+changes, also read `DESIGN.md`; the theme lives in
+[`HomeScheme.kt`](app/src/main/java/com/m57/hermescontrol/theme/HomeScheme.kt).
 Flag conflicts between requirements and implementation instead of silently diverging.
 
 ## Project Overview
@@ -252,19 +252,10 @@ for the current inset implementation.
 
 ### Theme
 
-`Theme.kt` uses a preset-based theme system with 7 built-in presets: Default,
-Monochrome, Gruvbox, Catppuccin, AMOLED, Nord, and Garnet. Each preset provides light
-and dark color schemes plus matching semantic status colors (AMOLED is
-dark-only — light mode falls back to the default theme).
-Every preset is a `ThemePalette` template fill (`PaletteTemplate.kt`): raw
-`PaletteColors` + `HermesStatusColors` mapped into the Material 3
-`ColorScheme` slots, with the error slots derived from the status set.
-
-Dynamic color (Material You on API 31+) is controlled by a `useDynamicColors`
-parameter on `HermesControlTheme`, not a compile-time constant. When dynamic
-colors are active they override the preset's `ColorScheme`, but semantic status
-colors (success/warning/error/info) are ALWAYS resolved from the active preset
-via `LocalHermesStatusColors` — never from `MaterialTheme.colorScheme`.
+There is one theme with a light and a dark mode (`ThemePreference`: System, Light, Dark).
+`HomeScheme.kt` maps the `Home*` / `HomeLight*` tokens of `Color.kt` to the Material 3
+`ColorScheme` and to the semantic status colors. `HermesControlTheme` is the only theme
+wrapper; screens don't wrap themselves in another one.
 
 Access status colors via `LocalHermesStatusColors.current.success`, not
 `MaterialTheme.colorScheme`.
@@ -348,8 +339,7 @@ com.m57.hermescontrol/
 │   ├── update/     AppUpdateChecker, AppUpdateCache, AppUpdateState
 │   └── ws/         HermesWsClient, JSON-RPC models, WsEvent, BillingRepository
 ├── notification/   ChatNotificationService, NotificationReplyReceiver
-├── theme/          Color, Theme, Motion, Spacing, Shapes, Type, HermesStatusColors
-│   └── presets/    Default, Monochrome, Gruvbox, Catppuccin, AMOLED, Nord, Garnet
+├── theme/          Color, HomeScheme, Theme, Motion, Spacing, Shapes, Type, HermesStatusColors
 ├── ui/
 │   ├── common/     HermesScaffold, StateViews, SharedComponents, DetailDialog, DetailRows
 │   └── 32 feature packages (achievements, analytics, authlogin, billing, bots,
@@ -370,7 +360,7 @@ com.m57.hermescontrol/
 
 - [README.md](README.md) — human-facing overview, features, screenshots, tech stack
 - [DESIGN.md](DESIGN.md) — visual and interaction requirements, accessibility, and token source map
-- [THEMES.md](app/src/main/java/com/m57/hermescontrol/theme/THEMES.md) — theme template, dispatcher, and mode fallback implementation
+- [HomeScheme.kt](app/src/main/java/com/m57/hermescontrol/theme/HomeScheme.kt) — the one color scheme (light and dark) and its status colors
 - [Gateway contract test](CONTRIBUTING.md#gateway-contract-snapshot) — backend drift check; refresh with `scripts/sync-gateway-contract.sh`
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contributor workflow, PR checklist, code style
 - [.github/workflows/android.yml](.github/workflows/android.yml) — CI pipeline source of truth

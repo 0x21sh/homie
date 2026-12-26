@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.settings.components
 
-import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,11 +41,9 @@ import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.theme.AppFont
-import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
-import com.m57.hermescontrol.theme.ThemeRegistry
 import com.m57.hermescontrol.ui.chat.label
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
 import com.m57.hermescontrol.ui.common.rememberControlledSliderState
@@ -61,16 +58,11 @@ import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 internal fun AppearanceSection(
     themePreference: ThemePreference,
     onThemeChange: (ThemePreference) -> Unit,
-    useDynamicColors: Boolean,
-    onUseDynamicColorsChange: (Boolean) -> Unit,
-    themePreset: ThemePreset,
-    onThemePresetChange: (ThemePreset) -> Unit,
-    customTheme: CustomThemeOptions = CustomThemeOptions(),
-    onCustomThemeChange: (CustomThemeOptions) -> Unit = {},
+    bubbleStyle: ChatBubbleStyle = ChatBubbleStyle.SOLID,
+    onBubbleStyleChange: (ChatBubbleStyle) -> Unit = {},
     fontFamily: AppFont = AppFont.DEFAULT,
     onFontFamilyChange: (AppFont) -> Unit = {},
 ) {
-    val dynamicAvailable = useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -78,7 +70,7 @@ internal fun AppearanceSection(
         Column(modifier = Modifier.fillMaxWidth()) {
             SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_theme))
             SettingsTonalBlock {
-                SettingsSegmentedCard(index = 0, count = 2) {
+                SettingsSegmentedCard(index = 0, count = 1) {
                     Text(
                         text = stringResource(R.string.settings_item_theme),
                         style = MaterialTheme.typography.bodyLarge,
@@ -96,66 +88,6 @@ internal fun AppearanceSection(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                SettingsSegmentedSwitchItem(
-                    title = stringResource(R.string.settings_item_use_dynamic_colors),
-                    subtitle = stringResource(R.string.settings_desc_use_dynamic_colors),
-                    checked = useDynamicColors,
-                    onCheckedChange = onUseDynamicColorsChange,
-                    index = 1,
-                    count = 2,
-                )
-            }
-        }
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_preset))
-            SettingsSegmentedCard(index = 0, count = 1) {
-                Text(
-                    text = stringResource(R.string.settings_item_theme_preset),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                if (dynamicAvailable) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.settings_desc_theme_preset_dynamic),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                var presetsExpanded by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = { presetsExpanded = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(themePreset.label())
-                    }
-                    DropdownMenu(
-                        expanded = presetsExpanded,
-                        onDismissRequest = { presetsExpanded = false },
-                        modifier = Modifier.fillMaxWidth(0.85f),
-                    ) {
-                        ThemeRegistry.forEach { (preset, _) ->
-                            DropdownMenuItem(
-                                text = { Text(preset.label()) },
-                                onClick = {
-                                    onThemePresetChange(preset)
-                                    presetsExpanded = false
-                                },
-                            )
-                        }
-                    }
-                }
-                AnimatedVisibility(visible = themePreset == ThemePreset.CUSTOM && !dynamicAvailable) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                        CustomThemeInlineEditor(
-                            preset = themePreset,
-                            saved = customTheme,
-                            onThemeChange = onCustomThemeChange,
-                        )
-                    }
-                }
             }
         }
 
@@ -171,8 +103,8 @@ internal fun AppearanceSection(
 
         SettingsSegmentedCard(index = 0, count = 1) {
             BubbleStylePicker(
-                selected = customTheme.bubbleStyle,
-                onSelect = { onCustomThemeChange(customTheme.copy(bubbleStyle = it)) },
+                selected = bubbleStyle,
+                onSelect = onBubbleStyleChange,
             )
         }
 
@@ -184,21 +116,6 @@ internal fun AppearanceSection(
         }
     }
 }
-
-@Composable
-internal fun ThemePreset.label(): String =
-    stringResource(
-        when (this) {
-            ThemePreset.DEFAULT -> R.string.theme_preset_default
-            ThemePreset.MONOCHROME -> R.string.theme_preset_monochrome
-            ThemePreset.GRUVBOX -> R.string.theme_preset_gruvbox
-            ThemePreset.CATPPUCCIN -> R.string.theme_preset_catppuccin
-            ThemePreset.AMOLED -> R.string.theme_preset_amoled
-            ThemePreset.NORD -> R.string.theme_preset_nord
-            ThemePreset.GARNET -> R.string.theme_preset_garnet
-            ThemePreset.CUSTOM -> R.string.theme_preset_custom
-        },
-    )
 
 // Keep 0.85×…1.50×, but offer the half-step (0.05×) between the former 0.10× stops.
 private val chatFontSliderScales = (85..150 step 5).map { it / 100f }

@@ -28,7 +28,7 @@ private fun LauncherIconSectionRtlPreview() {
 
 @Composable
 private fun LauncherIconPreviewContent() {
-    HermesControlTheme(themePreference = ThemePreference.DARK, useDynamicColors = false) {
+    HermesControlTheme(themePreference = ThemePreference.DARK) {
         Surface {
             Box(modifier = Modifier.padding(16.dp)) {
                 LauncherIconPicker(active = LauncherIcon.BitcoinGrey, onApply = { false })

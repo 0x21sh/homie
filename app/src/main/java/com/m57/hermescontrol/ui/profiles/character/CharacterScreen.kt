@@ -75,7 +75,6 @@ import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
-import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
 import com.m57.hermescontrol.ui.common.GroupedCard
@@ -139,28 +138,26 @@ internal fun characterSummary(text: String): String {
 
 @Composable
 internal fun CharacterDestination(key: CharacterKey) {
-    HomeBotTheme {
-        val scope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-        val names by AgentDisplayName.names.collectAsStateWithLifecycle()
-        val current = scope?.takeIf { it.inMemoryKey() == key.scopeKey }
-        if (current == null) {
-            HermesScaffold(
-                title = { Text(stringResource(R.string.character_title)) },
-                navigationIcon = NavIcon.Back { NavigationController.goBack() },
-            ) {
-                ErrorState(message = stringResource(R.string.bot_settings_scope_changed))
-            }
-        } else {
-            val viewModel: CharacterViewModel =
-                viewModel(key = "character:${key.scopeKey}:${key.profileName}") {
-                    CharacterViewModel(key.profileName, ApiClient.hermesApiForScope(current))
-                }
-            CharacterFlow(
-                viewModel = viewModel,
-                botName = AgentDisplayName.resolve(current.connectionProfileId, key.profileName, names),
-                onLeave = { NavigationController.goBack() },
-            )
+    val scope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
+    val names by AgentDisplayName.names.collectAsStateWithLifecycle()
+    val current = scope?.takeIf { it.inMemoryKey() == key.scopeKey }
+    if (current == null) {
+        HermesScaffold(
+            title = { Text(stringResource(R.string.character_title)) },
+            navigationIcon = NavIcon.Back { NavigationController.goBack() },
+        ) {
+            ErrorState(message = stringResource(R.string.bot_settings_scope_changed))
         }
+    } else {
+        val viewModel: CharacterViewModel =
+            viewModel(key = "character:${key.scopeKey}:${key.profileName}") {
+                CharacterViewModel(key.profileName, ApiClient.hermesApiForScope(current))
+            }
+        CharacterFlow(
+            viewModel = viewModel,
+            botName = AgentDisplayName.resolve(current.connectionProfileId, key.profileName, names),
+            onLeave = { NavigationController.goBack() },
+        )
     }
 }
 

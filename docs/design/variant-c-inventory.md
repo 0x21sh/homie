@@ -7,7 +7,7 @@ Dialoge und Sheets aus dem Code und hält fest, wo die Spezifikation vom Code ab
 
 | Baustein (Spec) | Code | Wirkung |
 |---|---|---|
-| Farb-Tokens 2.1 | `theme/Color.kt` (`Home*`, `HomeLight*`), `theme/HomeBotScheme.kt` `homeBot()` | Alle Shell-Screens (via `ShellPalette`) und der Chat bekommen die Werte zentral; `onSurfaceSubtle` als Extension `ColorScheme.onSurfaceSubtle` |
+| Farb-Tokens 2.1 | `theme/Color.kt` (`Home*`, `HomeLight*`), `theme/HomeScheme.kt` `homeColorScheme()` | Die ganze App bekommt die Werte zentral über `HermesControlTheme`; `onSurfaceSubtle` als Extension `ColorScheme.onSurfaceSubtle` |
 | TonalCardGroup / ListRow | `ui/common/GroupedCard.kt` (`GroupedCard`, `GroupedRow`, `GroupedSwitchRow`), `ui/common/TonalComponents.kt` (`TonalCard`, `TonalCardGroup`, `TonalDivider`, `TonalSectionLabel`) | 18 dp, `surfaceContainer`, 1 dp `outlineVariant`, Hairlines zwischen Zeilen |
 | Settings-Gruppen | `SettingsGroup` / `SettingsSegmentedCard` / `SettingsSegmentedSwitchItem` | Eine Gruppe = eine Tonal Card; Zeilen flach mit Hairline (`LocalInTonalGroup`) |
 | Unified TopAppBar | `HermesScaffold` | Titel 20 sp Medium für alle Scaffold-Screens |
@@ -24,7 +24,7 @@ Dialoge und Sheets aus dem Code und hält fest, wo die Spezifikation vom Code ab
 | Segmented „Voice messag" abgeschnitten | Spracheingabe hat drei Modi (`GATEWAY`, `ON_DEVICE`, `VOICE_MESSAGE`) | Labels gekürzt: DE `Gateway / Lokal / Audio`, EN `Gateway / Local / Audio`; Vorlesen ebenso `Lokal` / `Local` |
 | Settings-Untermenüs „flach" | Unterseiten nutzen bereits `SettingsGroup`/`SettingsSegmentedCard` (segmentierte Einzelkarten) | jetzt eine Tonal Card je Gruppe, ohne Screen-Änderung |
 | Pop-ups *Bot-Long-Press*, *Neuer Chat*, *Agent wechseln* | Long-Press = `HomeBotContextMenu.kt` (DropdownMenu), Agent wechseln = `profiles/AgentSwitcherDropdown.kt` (DropdownMenu), Neuer Chat = `HomeNewMessage.kt` (Sheet) | Paket 3: DropdownMenus → Unified Sheet |
-| Dynamic Color / Theme-Presets | Shell nutzt seit Redesign Phase 3 nur `homeBot()`; Presets wirken nicht mehr in der Shell | Tokens nur in `homeBot()` |
+| Dynamic Color / Theme-Presets | Entfernt: es gibt nur noch die eine Palette in `theme/HomeScheme.kt` | – |
 
 ## Inventar
 
@@ -45,7 +45,7 @@ SubagentInspection, SessionControl, ContextDetail, PendingSendRecovery, McpServe
 ActionProgress; bots/BotIconPicker, CreateGroupChat, GroupChatSettings,
 HostedRoom*; cron/CronJobs + CronInboxContent; kanban/* (CreateTask, Orchestration,
 BoardSettings); model/MoaConfig; skills/* (Detail, Preview, Editor); settings/ProfileEditor,
-VaultEdit, CustomAccentPicker, AndroidCaPicker, ClientCertificates; sessions/*; chat/ChatDialogs,
+VaultEdit, AndroidCaPicker, ClientCertificates; sessions/*; chat/ChatDialogs,
 ArtifactPreview, MediaViewer, ImageViewer, SandboxApproval, SystemBubble; mcp/McpDialogs;
 plugins/PluginDetail; profiles/AgentName, ProfileBuilder; projects/RemoteFolderPicker;
 authlogin/CertificatePrompt, DashboardSetupGuide; channels/TelegramOnboarding;

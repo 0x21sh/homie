@@ -108,8 +108,7 @@ import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.launchExternalActivityWithLease
 import com.m57.hermescontrol.share.ShareInbox
-import com.m57.hermescontrol.theme.HomeBotTheme
-import com.m57.hermescontrol.theme.HomeChatCanvas
+import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatFontScale
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.chatFontScaleForIndex
@@ -844,9 +843,8 @@ fun ChatScreen(
                 launchExternalActivity { context.startActivity(Intent.createChooser(intent, reportChooserTitle)) }
             },
         )
-    HomeBotTheme(
-        canvas = HomeChatCanvas,
-        userBubbleColor = headerBot?.let { botAccentColor(it.displayAvatarMeta?.color) },
+    CompositionLocalProvider(
+        LocalBotBubbleColor provides headerBot?.let { botAccentColor(it.displayAvatarMeta?.color) },
     ) {
         HermesScaffold(
             showConnectionBanner = false,

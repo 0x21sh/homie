@@ -4,28 +4,18 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.m57.hermescontrol.theme.HermesStatusColors
-import com.m57.hermescontrol.theme.ThemeRegistry
-import com.m57.hermescontrol.theme.homeBot
+import com.m57.hermescontrol.theme.homeColorScheme
+import com.m57.hermescontrol.theme.homeStatusColors
 import com.m57.hermescontrol.theme.luminanceContrast
-import com.m57.hermescontrol.theme.withShellAccent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Every preset, dark and light, with and without the bot shell: status and small print reach 4.5:1. */
+/** Dark and light: status and small print reach 4.5:1. */
 class StatusComponentsTest {
     private fun themes(): List<Triple<String, ColorScheme, HermesStatusColors>> =
-        ThemeRegistry.flatMap { def ->
-            listOf(true, false).flatMap { dark ->
-                val scheme = def.palette.schemeFor(dark) ?: return@flatMap emptyList()
-                val status = def.palette.statusFor(dark) ?: return@flatMap emptyList()
-                val name = "${def.preset}/${if (dark) "dark" else "light"}"
-                val shell = scheme.homeBot()
-                listOf(
-                    Triple(name, scheme, status),
-                    Triple("$name shell", shell, status.withShellAccent(shell)),
-                )
-            }
+        listOf(true, false).map { dark ->
+            Triple(if (dark) "dark" else "light", homeColorScheme(dark), homeStatusColors(dark))
         }
 
     private fun ratio(

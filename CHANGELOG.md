@@ -110,6 +110,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Removed
 
+- **Color themes. Homie has one theme with System, Light and Dark.** The presets (Monochrome, Gruvbox, Catppuccin,
+  AMOLED, Nord, Garnet, Custom), the own app accent and background and the wallpaper colors ("Dynamic colors") are
+  gone. After the update the app shows the Homie theme; Light/Dark, font, text size, bubble style, app icon and the
+  color of each bot stay as they were.
 - The pet companion: the pet in the chat, its settings, the gallery and creating new pets. `/pet` and `/hatch` now
   answer that they are not supported on mobile. Bots that use a pet as their picture keep it; new pictures come from a
   photo or an icon. Saved pet settings and cached pet images are deleted on the first start.

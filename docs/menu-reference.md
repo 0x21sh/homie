@@ -205,11 +205,8 @@ Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFo
 | --- | --- | --- | --- |
 | Erweiterte Funktionen (`view_mode_advanced_title`) | Gruppe „Ansicht“, Schalter | Schaltet die ganze App zwischen einfacher und erweiterter Ansicht um. Laut App-Text zeigt die einfache Ansicht „nur Chatten mit deinen Bots und Darstellung“, die erweiterte zusätzlich Werkzeugschritte, Token-Statistik, Server, Schlüssel und Logs. | Gilt für alle Bildschirme. Deine Einstellungen bleiben dabei gespeichert. |
 | Design (`settings_item_theme`) | Gruppe „Design“ | Wahl zwischen System, Hell und Dunkel. | – |
-| Dynamische Farben (`settings_item_use_dynamic_colors`) | Gruppe „Design“, Schalter | Leitet das Farbschema aus dem Hintergrundbild ab. | Ab Android 12. |
-| Design-Vorlage (`settings_item_theme_preset`) | Gruppe „Farbschema“ | Wahl zwischen Standard, Monochrom, Gruvbox, Catppuccin, AMOLED-Schwarz (nur Dunkel), Nord, Garnet und Benutzerdefiniert. | Sind dynamische Farben an, nutzt die App die Vorlage nur für Statusfarben. |
-| Benutzerdefiniertes Theme (`settings_custom_theme_title`) | Gruppe „Personalisierung“ | Eigene Akzentfarbe (Vorlagen Violett, Blau, Petrol, Bernstein, Rosé oder ein Farbrad), Hintergrund und „Gesendete Nachrichtenblasen“ (Voll, Weich, Neutral). | Nur mit der Vorlage „Benutzerdefiniert“. |
 | Schriftart (`settings_item_font_family`) | Gruppe „Schrift“ | Schrift der App: Monospace, Sans Serif, Manrope oder Nunito. | – |
-| Gesendete Nachrichtenblasen (`settings_chat_bubble_style`) | Gruppe „Schrift“ | Stil der Blasen deiner eigenen Nachrichten. | – |
+| Gesendete Nachrichtenblasen (`settings_chat_bubble_style`) | Gruppe „Schrift“ | Stil der Blasen deiner eigenen Nachrichten: Voll, Weich oder Neutral. | – |
 | Bubble-Chat (`homie_bot_bubble_chat`) | Gruppe „Schrift“, Schalter | „Antworten aller Agenten in einer eigenen Bubble anzeigen“. | Bei neuen Installationen an. |
 | Tastatur nach dem Senden einklappen (`homie_collapse_keyboard_after_send`) | Gruppe „Schrift“, Schalter | Schließt die Tastatur nach dem Absenden, auch bei automatisch gesendeten Sprachaufnahmen. | – |
 | Layout der Startseite (`homie_home_layout`) | Gruppe „Schrift“ | „Normal“ zeigt den Standard-Bot groß in der Mitte und die anderen Bots darunter. „Minimal“ zeigt alle Bots in einer Liste ohne großes Bild, der Standard-Bot steht oben. Die Gruppen stehen in beiden Fällen unter den Bots. | Standard ist „Normal“. Gilt nur für dieses Gerät. |

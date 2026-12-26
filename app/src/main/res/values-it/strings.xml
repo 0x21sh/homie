@@ -311,16 +311,6 @@
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
-    <string name="settings_item_use_dynamic_colors">Colori dinamici</string>
-    <string name="settings_desc_use_dynamic_colors">Deriva combinazione colori dallo sfondo (Android 12+)</string>
-    <string name="settings_item_theme_preset">Tema preimpostato</string>
-    <string name="theme_preset_default">Predefinito</string>
-    <string name="theme_preset_monochrome">Monocromatico</string>
-    <string name="theme_preset_gruvbox">Gruvbox</string>
-    <string name="theme_preset_catppuccin">Catppuccin</string>
-    <string name="theme_preset_amoled">AMOLED Nero (solo scuro)</string>
-    <string name="theme_preset_nord">Nord</string>
-    <string name="theme_preset_garnet">Granato</string>
     <string name="settings_item_language">Lingua</string>
     <string name="language_system">Sistema</string>
     <string name="language_english">English</string>
@@ -1635,7 +1625,6 @@
     <string name="mcp_tab_catalog">Catalogo</string>
     <string name="mcp_servers_catalog_empty_title">Nessuna voce nel catalogo</string>
     <string name="mcp_servers_catalog_installed">Installato</string>
-    <string name="settings_desc_theme_preset_dynamic">Usato per i colori di stato mentre Material You fornisce i colori dell\'app.</string>
     <string name="screen_connections">Connessioni</string>
     <string name="mtls_add">Aggiungi configurazione</string>
     <string name="mtls_edit">Modifica configurazione</string>
@@ -2038,7 +2027,6 @@
     <string name="settings_summary_not_configured">Non configurato</string>
     <string name="settings_summary_security_app_lock_on">Blocco app attivo</string>
     <string name="settings_summary_security_default">Blocco app, certificati e attendibilità</string>
-    <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
     <string name="settings_summary_notifications_count">%1$d su %2$d attive</string>
     <string name="settings_summary_notifications_off">Tutte disattivate</string>
     <string name="settings_summary_chat_detail">%1$d%% testo · %2$s</string>
@@ -2055,7 +2043,6 @@
     <string name="settings_connection_group_profiles">Profili server</string>
     <string name="settings_connection_group_transport">Trasporto</string>
     <string name="settings_appearance_group_theme">Tema</string>
-    <string name="settings_appearance_group_preset">Preset colore</string>
     <string name="plugins_updates_heading">Aggiornamenti plugin</string>
     <string name="plugins_update_all">Aggiorna tutti</string>
     <string name="plugins_updating_all">Aggiornamento…</string>

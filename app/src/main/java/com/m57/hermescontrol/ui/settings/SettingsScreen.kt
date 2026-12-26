@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.settings
 
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -217,21 +216,12 @@ private fun securitySummary(appLockEnabled: Boolean): String =
     )
 
 @Composable
-private fun appearanceSummary(state: SettingsUiState): String {
-    val mode =
-        when (state.themePreference) {
-            ThemePreference.SYSTEM -> stringResource(R.string.settings_summary_theme_system)
-            ThemePreference.LIGHT -> stringResource(R.string.settings_summary_theme_light)
-            ThemePreference.DARK -> stringResource(R.string.settings_summary_theme_dark)
-        }
-    val style =
-        if (state.useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            stringResource(R.string.settings_item_use_dynamic_colors)
-        } else {
-            state.themePreset.label()
-        }
-    return stringResource(R.string.settings_summary_appearance_detail, mode, style)
-}
+private fun appearanceSummary(state: SettingsUiState): String =
+    when (state.themePreference) {
+        ThemePreference.SYSTEM -> stringResource(R.string.settings_summary_theme_system)
+        ThemePreference.LIGHT -> stringResource(R.string.settings_summary_theme_light)
+        ThemePreference.DARK -> stringResource(R.string.settings_summary_theme_dark)
+    }
 
 @Composable
 private fun chatSummary(state: SettingsUiState): String {

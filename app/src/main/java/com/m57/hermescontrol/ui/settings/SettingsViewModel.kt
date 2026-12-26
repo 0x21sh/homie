@@ -32,7 +32,6 @@ import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -50,8 +49,6 @@ data class SettingsUiState(
     val autoReconnect: Boolean = true,
     val restoreLastSession: Boolean = false,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
-    val useDynamicColors: Boolean = false,
-    val themePreset: ThemePreset = ThemePreset.DEFAULT,
     val appFontFamily: AppFont = AppFont.DEFAULT,
     val isTesting: Boolean = false,
     val testResult: String? = null,
@@ -153,8 +150,6 @@ class SettingsViewModel(
         val autoReconnect = AuthManager.isAutoReconnect()
         val restoreLastSession = AuthManager.isRestoreLastSession()
         val themePreference = AuthManager.getThemePreference()
-        val useDynamicColors = AuthManager.isUseDynamicColors()
-        val themePreset = AuthManager.getThemePreset()
         val appFontFamily = AuthManager.getAppFont()
         val typingEffectEnabled = AuthManager.isTypingEffectEnabled()
         val promptSuggestionsEnabled = AuthManager.isPromptSuggestionsEnabled()
@@ -193,8 +188,6 @@ class SettingsViewModel(
                 autoReconnect = autoReconnect,
                 restoreLastSession = restoreLastSession,
                 themePreference = themePreference,
-                useDynamicColors = useDynamicColors,
-                themePreset = themePreset,
                 appFontFamily = appFontFamily,
                 typingEffectEnabled = typingEffectEnabled,
                 promptSuggestionsEnabled = promptSuggestionsEnabled,
@@ -409,16 +402,6 @@ class SettingsViewModel(
         AuthManager.setThemePreference(theme)
     }
 
-    fun onUseDynamicColorsChange(enabled: Boolean) {
-        _uiState.update { it.copy(useDynamicColors = enabled, isSaved = false) }
-        AuthManager.setUseDynamicColors(enabled)
-    }
-
-    fun onThemePresetChange(preset: ThemePreset) {
-        _uiState.update { it.copy(themePreset = preset, isSaved = false) }
-        AuthManager.setThemePreset(preset)
-    }
-
     fun onAppFontChange(family: AppFont) {
         _uiState.update { it.copy(appFontFamily = family, isSaved = false) }
         AuthManager.setAppFont(family)
@@ -615,8 +598,6 @@ class SettingsViewModel(
         // B6 (Jun 18 2026, kanban t_86e9be9b): persist theme choice so it
         // survives a cold start (was previously dropped on save()).
         AuthManager.setThemePreference(state.themePreference)
-        AuthManager.setUseDynamicColors(state.useDynamicColors)
-        AuthManager.setThemePreset(state.themePreset)
         AuthManager.setTypingEffectEnabled(state.typingEffectEnabled)
         AuthManager.setPromptSuggestionsEnabled(state.promptSuggestionsEnabled)
         AuthManager.setTypingEffectDelayMs(state.typingEffectDelayMs)

@@ -352,16 +352,6 @@
     <string name="theme_system">システム</string>
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
-    <string name="settings_item_use_dynamic_colors">壁紙に合わせた配色</string>
-    <string name="settings_desc_use_dynamic_colors">壁紙に合わせてアプリの配色を変更します（Android 12以降）</string>
-    <string name="settings_item_theme_preset">プリセットテーマ</string>
-    <string name="theme_preset_default">標準</string>
-    <string name="theme_preset_monochrome">モノクロ</string>
-    <string name="theme_preset_gruvbox">Gruvbox</string>
-    <string name="theme_preset_catppuccin">Catppuccin</string>
-    <string name="theme_preset_amoled">AMOLED向け黒（ダークモードのみ）</string>
-    <string name="theme_preset_nord">Nord</string>
-    <string name="theme_preset_garnet">ガーネット</string>
     <!-- Language -->
     <string name="settings_item_language">言語</string>
     <string name="language_system">システムの言語</string>
@@ -1744,7 +1734,6 @@
     <string name="mcp_tab_catalog">カタログ</string>
     <string name="mcp_servers_catalog_empty_title">MCPサーバーが見つかりません</string>
     <string name="mcp_servers_catalog_installed">インストール済み</string>
-    <string name="settings_desc_theme_preset_dynamic">アプリの配色にはMaterial Youを使い、ステータスの色には選択したテーマを使います。</string>
     <string name="screen_connections">接続先</string>
     <string name="mtls_add">証明書の設定を追加</string>
     <string name="mtls_edit">設定を編集</string>

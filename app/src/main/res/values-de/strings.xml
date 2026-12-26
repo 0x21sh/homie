@@ -409,16 +409,6 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
-    <string name="settings_item_use_dynamic_colors">Dynamische Farben</string>
-    <string name="settings_desc_use_dynamic_colors">Farbschema aus dem Hintergrundbild ableiten (Android 12+)</string>
-    <string name="settings_item_theme_preset">Design-Vorlage</string>
-    <string name="theme_preset_default">Standard</string>
-    <string name="theme_preset_monochrome">Monochrom</string>
-    <string name="theme_preset_gruvbox">Gruvbox</string>
-    <string name="theme_preset_catppuccin">Catppuccin</string>
-    <string name="theme_preset_amoled">AMOLED-Schwarz (nur Dunkel)</string>
-    <string name="theme_preset_nord">Nord</string>
-    <string name="theme_preset_garnet">Garnet</string>
 
     <!-- Language -->
     <string name="settings_item_language">Sprache</string>
@@ -1892,7 +1882,6 @@
     <string name="mcp_tab_catalog">Katalog</string>
     <string name="mcp_servers_catalog_empty_title">Keine Katalogeinträge</string>
     <string name="mcp_servers_catalog_installed">Installiert</string>
-    <string name="settings_desc_theme_preset_dynamic">Wird für Statusfarben verwendet, während Material You die App-Farben liefert.</string>
     <string name="screen_connections">Verbindungen</string>
     <string name="mtls_add">Konfiguration hinzufügen</string>
     <string name="mtls_edit">Konfiguration bearbeiten</string>
@@ -2235,7 +2224,6 @@
     <string name="settings_summary_not_configured">Nicht konfiguriert</string>
     <string name="settings_summary_security_app_lock_on">App-Sperre ein</string>
     <string name="settings_summary_security_default">App-Sperre, Zertifikate &amp; Vertrauen</string>
-    <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
     <string name="settings_summary_notifications_count">%1$d von %2$d aktiviert</string>
     <string name="settings_summary_notifications_off">Alle aus</string>
     <string name="settings_summary_chat_detail">%1$d%% Text · %2$s</string>
@@ -2252,7 +2240,6 @@
     <string name="settings_connection_group_profiles">Serverprofile</string>
     <string name="settings_connection_group_transport">Transport</string>
     <string name="settings_appearance_group_theme">Design</string>
-    <string name="settings_appearance_group_preset">Farbschema</string>
     <string name="settings_appearance_group_font">Schrift</string>
     <string name="settings_item_font_family">Schriftart</string>
     <string name="settings_font_family_standard">Standard (Inter)</string>
@@ -2459,7 +2446,6 @@
     <string name="home_bot_menu_unpin">Lösen</string>
     <string name="home_bot_menu_hide">Bot ausblenden</string>
     <string name="home_bot_menu_unhide">Bot einblenden</string>
-    <string name="settings_custom_color_wheel">Farbrad: tippen oder ziehen, um eine Farbe zu wählen</string>
     <string name="model_settings_for">Einstellungen für:</string>
     <string name="action_progress_waiting_for_idle">Warte, bis die laufende Arbeit fertig ist…</string>
     <string name="action_progress_waiting_for_idle_eta">Warte auf laufende Arbeit (noch %1$ds)…</string>
@@ -2509,7 +2495,6 @@
     <string name="tts_error_on_device_unavailable">Sprachausgabe auf dem Gerät ist nicht verfügbar</string>
     <string name="settings_item_prompt_suggestions">Eingabevorschläge</string>
     <string name="settings_desc_prompt_suggestions">Schlägt nach einer Antwort eine Folgenachricht über dem Eingabefeld vor</string>
-    <string name="theme_preset_custom">Benutzerdefiniert</string>
     <string name="system_label_update_channel">Update-Kanal</string>
     <string name="system_update_channel_stable">Stabil</string>
     <string name="system_update_channel_canary">Canary</string>
@@ -2606,32 +2591,10 @@
     <string name="settings_connector_push_unpair">Entkoppeln</string>
     <string name="settings_connector_push_refresh">Aktualisieren</string>
     <string name="settings_connector_push_footnote">Vorschauen bleiben durchgängig Ende-zu-Ende mit AES-256-GCM verschlüsselt. Ein Force-Stop der Android-App stoppt die Hintergrund-Push-Zustellung, bis du die App wieder öffnest.</string>
-    <string name="settings_custom_background_picker">Hintergrundfarbe</string>
-    <string name="settings_custom_background_reset">Hintergrund zurücksetzen</string>
-    <string name="settings_custom_accent_picker">Akzentfarbe</string>
     <string name="settings_chat_bubble_style">Gesendete Nachrichtenblasen</string>
     <string name="settings_chat_bubble_solid">Voll</string>
     <string name="settings_chat_bubble_soft">Weich</string>
     <string name="settings_chat_bubble_neutral">Neutral</string>
-    <string name="settings_chat_bubble_sample">Hallo, Hermes</string>
-    <string name="settings_custom_accent_hex">Hex-Farbe</string>
-    <string name="settings_custom_accent_invalid">Gib sechs Hex-Ziffern ein, z. B. #7851C8.</string>
-    <string name="settings_custom_accent_preview_light">Heller Modus</string>
-    <string name="settings_custom_accent_preview_dark">Dunkler Modus</string>
-    <string name="settings_theme_color_preset">Aus Vorlage</string>
-    <string name="settings_theme_editor_expanded">Ausgeklappt</string>
-    <string name="settings_theme_editor_collapsed">Eingeklappt</string>
-    <string name="settings_theme_preview_title">Vorschau</string>
-    <string name="settings_theme_preview_adjusted_notice">Einige Töne wurden für den Kontrast angepasst. Siehe Vorschau.</string>
-    <string name="settings_theme_preview_accent_adjusted">Akzent angepasst</string>
-    <string name="settings_theme_preview_background_adjusted">Hintergrund angepasst</string>
-    <string name="settings_theme_preview_colors_adjusted">Beide Farben angepasst</string>
-    <string name="settings_custom_accent_reset">Akzent zurücksetzen</string>
-    <string name="settings_custom_accent_violet">Violett</string>
-    <string name="settings_custom_accent_blue">Blau</string>
-    <string name="settings_custom_accent_teal">Petrol</string>
-    <string name="settings_custom_accent_amber">Bernstein</string>
-    <string name="settings_custom_accent_rose">Rosé</string>
     <string name="vault_item_edit">Bearbeiten</string>
     <string name="vault_items_edit_hint">Lokale Einträge kannst du hier bearbeiten. Einträge aus dem Passwortmanager bleiben schreibgeschützt.</string>
     <string name="vault_edit_title">Gespeicherten Eintrag bearbeiten</string>

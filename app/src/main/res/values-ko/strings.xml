@@ -245,14 +245,6 @@
     <string name="theme_system">시스템</string>
     <string name="theme_light">라이트</string>
     <string name="theme_dark">다크</string>
-    <string name="settings_item_use_dynamic_colors">다이나믹 컬러</string>
-    <string name="settings_desc_use_dynamic_colors">배경화면에서 색상 추출 (Android 12+)</string>
-    <string name="settings_item_theme_preset">프리셋 테마</string>
-    <string name="theme_preset_default">기본 (볼티지 퍼플)</string>
-    <string name="theme_preset_monochrome">모노크롬</string>
-    <string name="theme_preset_gruvbox">Gruvbox</string>
-    <string name="theme_preset_catppuccin">Catppuccin</string>
-    <string name="theme_preset_amoled">AMOLED 블랙 (다크 전용)</string>
 
     <!-- Language -->
     <string name="settings_item_language">언어</string>
@@ -1279,9 +1271,6 @@
     <string name="settings_summary_theme_system">시스템 기본값</string>
     <string name="settings_summary_theme_light">라이트</string>
     <string name="settings_summary_theme_dark">다크</string>
-    <string name="theme_preset_nord">Nord</string>
-    <string name="theme_preset_garnet">가넷</string>
-    <string name="settings_desc_theme_preset_dynamic">Material You가 앱 색상을 제공하는 동안 상태 색상으로 사용됩니다.</string>
     <string name="connect_server_url_label">서버 URL</string>
     <string name="connect_placeholder_server_url">https://host:9120/ 또는 http://127.0.0.1:9120/</string>
     <string name="connect_error_url_invalid">올바른 서버 URL을 입력하세요 (https:// 또는 http://)</string>
@@ -2120,7 +2109,6 @@
     <string name="settings_summary_not_configured">구성되지 않음</string>
     <string name="settings_summary_security_app_lock_on">앱 잠금 켜짐</string>
     <string name="settings_summary_security_default">앱 잠금, 인증서 및 신뢰</string>
-    <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
     <string name="settings_summary_notifications_count">%2$d개 중 %1$d개 활성화됨</string>
     <string name="settings_summary_notifications_off">모두 꺼짐</string>
     <string name="settings_summary_chat_detail">텍스트 %1$d%% · %2$s</string>
@@ -2137,7 +2125,6 @@
     <string name="settings_connection_group_profiles">서버 프로필</string>
     <string name="settings_connection_group_transport">전송</string>
     <string name="settings_appearance_group_theme">테마</string>
-    <string name="settings_appearance_group_preset">색상 프리셋</string>
     <string name="plugins_updates_heading">플러그인 업데이트</string>
     <string name="plugins_update_all">모두 업데이트</string>
     <string name="plugins_updating_all">업데이트 중…</string>

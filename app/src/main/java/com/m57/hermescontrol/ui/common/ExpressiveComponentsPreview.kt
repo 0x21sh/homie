@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.HermesControlTheme
-import com.m57.hermescontrol.theme.ThemePreset
 
 /** Uses the same adapters as production, not stand-in drawings of the components. */
 @Preview(name = "Light", widthDp = 360, heightDp = 1100)
@@ -48,7 +47,7 @@ private fun ExpressiveComponentsPreview() {
     val configuration = LocalConfiguration.current
     val rtl = configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
     CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-        HermesControlTheme(themePreset = if (rtl) ThemePreset.MONOCHROME else ThemePreset.GARNET) {
+        HermesControlTheme {
             Surface {
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),

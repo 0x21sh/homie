@@ -164,17 +164,13 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun ThemedContent() {
         val themePreference by AuthManager.themePreferenceFlow.collectAsState()
-        val useDynamicColors by AuthManager.useDynamicColorsFlow.collectAsState()
-        val themePreset by AuthManager.themePresetFlow.collectAsState()
-        val customTheme by AuthManager.customThemeFlow.collectAsState()
+        val chatBubbleStyle by AuthManager.chatBubbleStyleFlow.collectAsState()
         val chatFontScale by AuthManager.chatFontScaleFlow.collectAsState()
         val appFont by AppFontStore.font.collectAsState()
         HermesControlTheme(
             themePreference = themePreference,
-            useDynamicColors = useDynamicColors,
-            themePreset = themePreset,
             chatFontScale = chatFontScale,
-            customTheme = customTheme,
+            chatBubbleStyle = chatBubbleStyle,
             appFont = appFont,
         ) {
             AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {

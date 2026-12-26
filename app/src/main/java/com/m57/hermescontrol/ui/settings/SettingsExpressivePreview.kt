@@ -20,7 +20,6 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.config.ConnectionProfile
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 
@@ -47,7 +46,6 @@ private fun SettingsExpressivePreview() {
                 ),
             selectedProfileId = "home",
             themePreference = ThemePreference.DARK,
-            themePreset = ThemePreset.CATPPUCCIN,
             autoReconnect = true,
             keepConnectedInBackground = true,
             notifySessionCompletions = true,

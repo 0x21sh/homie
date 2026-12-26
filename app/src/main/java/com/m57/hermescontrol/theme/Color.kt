@@ -2,9 +2,7 @@ package com.m57.hermescontrol.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Shared color tokens — only what code OUTSIDE the theme presets consumes.
-// The preset palettes themselves are self-contained template fills in
-// presets/ (see PaletteTemplate.kt); they don't import from here.
+// Color tokens of the app. HomeScheme.kt maps the Home* / HomeLight* tokens to the Material roles.
 
 // Semantic status colors (always brand-defined).
 val StatusGreen = Color(0xFF3DDC84)
@@ -24,7 +22,7 @@ val DarkOnSurface = Color(0xFFE6E6E6)
 val LightOnSurface = Color(0xFF1A1A24)
 
 // Syntax highlighting tokens (code blocks) — VS Code Dark+ palette — good
-// general readability across all presets. Consumed by CodeBlockCard.
+// general readability in both modes. Consumed by CodeBlockCard.
 val CodeKeyword = Color(0xFF569CD6) // blue — for val, fun, class, etc.
 val CodeString = Color(0xFFCE9178) // orange — for "string literals"
 val CodeComment = Color(0xFF6A9955) // green — for // comments
@@ -98,7 +96,7 @@ fun parseProjectColor(raw: String?): Color? {
     return Color.hsl(h % 360f, s, l)
 }
 
-/** Pure white glyph for filled accent controls (composer action button) when it is legible on the preset primary. */
+/** Pure white glyph for filled accent controls (composer action button) when it is legible on the primary. */
 val GlyphWhite = Color(0xFFFFFFFF)
 
 // Central dark canvas: the background upstream gets from dynamicDarkColorScheme() with the stock system
@@ -110,7 +108,7 @@ val DarkCanvasHigh = Color(0xFF282A2F)
 val DarkCanvasHighest = Color(0xFF33353A)
 
 // Fork (homie): design system variant C (Google Tonal Cards) — values from HOMIE_DESIGN_SYSTEM.md 2.1.
-// Bot shell: neutral Slate Dark palette (aligned with DefaultScheme) to avoid harsh pure black/white contrast.
+// Neutral slate dark palette to avoid harsh pure black/white contrast.
 val HomeCanvas = DarkCanvasBase
 val HomeChatCanvas = DarkCanvasBase
 val HomeInk = Color(0xFFE4E5EC)
@@ -141,7 +139,7 @@ val HomeLightError = Color(0xFFC5221F)
 val HomeLightHairline = Color(0x12000000)
 val HomeSecondary = Color(0xFFB2CBD0)
 
-// Light bot shell: the Slate light roles, so Home, chat and bot settings share one light look.
+// Light mode.
 val HomeLightCanvas = Color(0xFFF3F5F8)
 val HomeLightField = Color(0xFFFFFFFF)
 val HomeLightBubble = Color(0xFFEAEEF4)
@@ -154,6 +152,24 @@ val HomeLightOnBubbleUser = Color(0xFF0C2C59)
 val HomeLightSecondary = Color(0xFF4A6367)
 val HomeLightOutline = Color(0xFF6F797B)
 val HomeLightOnAccent = Color(0xFFFFFFFF)
+
+// Tertiary accent (teal) and the text on it.
+val HomeTertiary = Color(0xFF80D5D2)
+val HomeOnTertiary = DarkCanvasLowest
+val HomeLightTertiary = Color(0xFF006A68)
+val HomeLightOnTertiary = Color(0xFFF5FAFC)
+
+// Text on filled error controls.
+val HomeOnError = DarkCanvasLowest
+val HomeLightOnError = Color(0xFFF5FAFC)
+
+// Warnings are the only status with a colour of its own besides errors.
+val HomeWarning = Color(0xFFECC248)
+val HomeWarningContainer = DarkCanvasHigh
+val HomeOnWarning = DarkCanvasLowest
+val HomeLightWarning = Color(0xFF725C00)
+val HomeLightWarningContainer = Color(0xFFE3E8EA)
+val HomeLightOnWarning = Color(0xFFF5FAFC)
 
 // Long-press overlay dim: always black so the focused message pops in light and dark themes.
 val LongPressScrim = Color.Black

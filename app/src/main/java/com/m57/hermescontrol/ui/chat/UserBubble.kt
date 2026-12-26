@@ -59,7 +59,6 @@ import com.m57.hermescontrol.theme.ChatReadingTypography
 import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
-import com.m57.hermescontrol.theme.LocalIsHomeChat
 import com.m57.hermescontrol.theme.UserBubbleColors
 import com.m57.hermescontrol.theme.UserMessageBubbleShape
 import com.m57.hermescontrol.theme.userBubbleColors
@@ -153,7 +152,7 @@ fun UserBubble(
             // Variant C: primaryContainer. Only a non-default light style picked earlier still wins.
             val style = LocalChatBubbleStyle.current
             val bubbleColors =
-                if (LocalIsHomeChat.current || style == ChatBubbleStyle.SOLID) {
+                if (MaterialTheme.colorScheme.background.luminance() < 0.5f || style == ChatBubbleStyle.SOLID) {
                     UserBubbleColors(colors.primaryContainer, colors.onPrimaryContainer)
                 } else {
                     userBubbleColors(colors, style)

@@ -416,16 +416,6 @@
     <string name="theme_system">Sistem</string>
     <string name="theme_light">Lampu</string>
     <string name="theme_dark">Gelap</string>
-    <string name="settings_item_use_dynamic_colors">Warna Dinamis</string>
-    <string name="settings_desc_use_dynamic_colors">Turunkan skema dari wallpaper (Android 12+)</string>
-    <string name="settings_item_theme_preset">Tema Preset</string>
-    <string name="theme_preset_default">Bawaan</string>
-    <string name="theme_preset_monochrome">Monokrom</string>
-    <string name="theme_preset_gruvbox">Kotak Gruv</string>
-    <string name="theme_preset_catppuccin">Catpuccin</string>
-    <string name="theme_preset_amoled">AMOLED Hitam (Hanya Gelap)</string>
-    <string name="theme_preset_nord">Utara</string>
-    <string name="theme_preset_garnet">Garnet</string>
     <string name="settings_item_language">Bahasa</string>
     <string name="language_system">Sistem</string>
     <string name="language_english">English</string>
@@ -1760,7 +1750,6 @@
     <string name="settings_summary_not_configured">Tidak dikonfigurasi</string>
     <string name="settings_summary_security_app_lock_on">Kunci aplikasi aktif</string>
     <string name="settings_summary_security_default">Kunci aplikasi, sertifikat &amp; kepercayaan</string>
-    <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
     <string name="settings_summary_notifications_count">%1$d dari %2$d diaktifkan</string>
     <string name="settings_summary_notifications_off">Semua mati</string>
     <string name="settings_summary_chat_detail">%1$d%% teks · %2$s</string>
@@ -1777,7 +1766,6 @@
     <string name="settings_connection_group_profiles">Profil Server</string>
     <string name="settings_connection_group_transport">Transportasi</string>
     <string name="settings_appearance_group_theme">Tema</string>
-    <string name="settings_appearance_group_preset">Preset Warna</string>
     <string name="settings_sec_vault">Gudang Kredensial</string>
     <string name="settings_summary_vault">Pengelola kata sandi &amp; kredensial</string>
     <string name="vault_sources_title">Manajer Kata Sandi</string>
@@ -1943,7 +1931,6 @@
     <string name="mcp_tab_catalog">Katalog</string>
     <string name="mcp_servers_catalog_empty_title">Tidak ada entri katalog</string>
     <string name="mcp_servers_catalog_installed">Terpasang</string>
-    <string name="settings_desc_theme_preset_dynamic">Digunakan untuk warna status sementara Material You menyediakan warna aplikasi.</string>
     <string name="screen_connections">Koneksi</string>
     <string name="mtls_add">Tambahkan Konfigurasi</string>
     <string name="mtls_edit">Sunting Konfigurasi</string>

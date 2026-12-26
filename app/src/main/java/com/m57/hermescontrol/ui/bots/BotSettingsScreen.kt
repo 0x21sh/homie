@@ -64,7 +64,6 @@ import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.isSessionUnread
 import com.m57.hermescontrol.theme.HermesControlTheme
-import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen
 import com.m57.hermescontrol.ui.common.BotAvatar
@@ -104,7 +103,7 @@ private const val SCOPE_FLOW_TIMEOUT_MS = 2_000L
 @Composable
 internal fun BotSettingsDestination(destination: BotSettingsKey) {
     // Bot settings share the Home/chat shell palette in every preset (redesign phase 1).
-    HomeBotTheme { BotSettingsDestinationContent(destination) }
+    BotSettingsDestinationContent(destination)
 }
 
 @Composable

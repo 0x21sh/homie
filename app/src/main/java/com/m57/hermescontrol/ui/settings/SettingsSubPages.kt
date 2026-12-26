@@ -235,7 +235,7 @@ internal fun SettingsAppearancePage(
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val customTheme by AuthManager.customThemeFlow.collectAsStateWithLifecycle()
+    val chatBubbleStyle by AuthManager.chatBubbleStyleFlow.collectAsStateWithLifecycle()
 
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_appearance)) },
@@ -248,12 +248,8 @@ internal fun SettingsAppearancePage(
             AppearanceSection(
                 themePreference = state.themePreference,
                 onThemeChange = viewModel::onThemeChange,
-                useDynamicColors = state.useDynamicColors,
-                onUseDynamicColorsChange = viewModel::onUseDynamicColorsChange,
-                themePreset = state.themePreset,
-                onThemePresetChange = viewModel::onThemePresetChange,
-                customTheme = customTheme,
-                onCustomThemeChange = AuthManager::setCustomTheme,
+                bubbleStyle = chatBubbleStyle,
+                onBubbleStyleChange = AuthManager::setChatBubbleStyle,
                 fontFamily = state.appFontFamily,
                 onFontFamilyChange = viewModel::onAppFontChange,
             )

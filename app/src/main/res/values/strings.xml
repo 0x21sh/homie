@@ -527,17 +527,6 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="settings_item_use_dynamic_colors">Dynamic Colors</string>
-    <string name="settings_desc_use_dynamic_colors">Derive scheme from wallpaper (Android 12+)</string>
-    <string name="settings_item_theme_preset">Preset Theme</string>
-    <string name="theme_preset_default">Default</string>
-    <string name="theme_preset_monochrome">Monochrome</string>
-    <string name="theme_preset_gruvbox">Gruvbox</string>
-    <string name="theme_preset_catppuccin">Catppuccin</string>
-    <string name="theme_preset_amoled">AMOLED Black (Dark only)</string>
-    <string name="theme_preset_nord">Nord</string>
-    <string name="theme_preset_garnet">Garnet</string>
-    <string name="theme_preset_custom">Custom</string>
 
     <!-- Language -->
     <string name="settings_item_language">Language</string>
@@ -2090,7 +2079,6 @@
     <string name="settings_summary_not_configured">Not configured</string>
     <string name="settings_summary_security_app_lock_on">App lock on</string>
     <string name="settings_summary_security_default">App lock, certificates &amp; trust</string>
-    <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
     <string name="settings_summary_notifications_count">%1$d of %2$d enabled</string>
     <string name="settings_summary_notifications_off">All off</string>
     <string name="settings_summary_chat_detail">%1$d%% text · %2$s</string>
@@ -2125,7 +2113,6 @@
     <string name="settings_connection_group_profiles">Server Profiles</string>
     <string name="settings_connection_group_transport">Transport</string>
     <string name="settings_appearance_group_theme">Theme</string>
-    <string name="settings_appearance_group_preset">Color Preset</string>
     <string name="settings_appearance_group_font">Font</string>
     <string name="settings_item_font_family">Font family</string>
     <string name="settings_font_family_standard">Standard (Inter)</string>
@@ -2135,32 +2122,10 @@
     <string name="settings_font_family_nunito">Nunito</string>
     <string name="settings_font_family_inter">Inter</string>
     <string name="settings_font_family_literata">Literata</string>
-    <string name="settings_custom_background_picker">Background color</string>
-    <string name="settings_custom_background_reset">Reset background</string>
-    <string name="settings_custom_accent_picker">Accent color</string>
     <string name="settings_chat_bubble_style">Sent message bubbles</string>
     <string name="settings_chat_bubble_solid">Solid</string>
     <string name="settings_chat_bubble_soft">Soft</string>
     <string name="settings_chat_bubble_neutral">Neutral</string>
-    <string name="settings_chat_bubble_sample">Hi, Hermes</string>
-    <string name="settings_custom_accent_hex">Hex color</string>
-    <string name="settings_custom_accent_invalid">Enter six hex digits, like #7851C8.</string>
-    <string name="settings_custom_accent_preview_light">Light mode</string>
-    <string name="settings_custom_accent_preview_dark">Dark mode</string>
-    <string name="settings_theme_color_preset">From preset</string>
-    <string name="settings_theme_editor_expanded">Expanded</string>
-    <string name="settings_theme_editor_collapsed">Collapsed</string>
-    <string name="settings_theme_preview_title">Preview</string>
-    <string name="settings_theme_preview_adjusted_notice">Some tones were adjusted for contrast. See previews.</string>
-    <string name="settings_theme_preview_accent_adjusted">Accent adjusted</string>
-    <string name="settings_theme_preview_background_adjusted">Background adjusted</string>
-    <string name="settings_theme_preview_colors_adjusted">Both colors adjusted</string>
-    <string name="settings_custom_accent_reset">Reset accent</string>
-    <string name="settings_custom_accent_violet">Violet</string>
-    <string name="settings_custom_accent_blue">Blue</string>
-    <string name="settings_custom_accent_teal">Teal</string>
-    <string name="settings_custom_accent_amber">Amber</string>
-    <string name="settings_custom_accent_rose">Rose</string>
 
     <!-- Credential Vault (issue #1090) -->
     <string name="settings_sec_vault">Credential Vault</string>
@@ -2383,7 +2348,6 @@
     <string name="mcp_tab_catalog">Catalog</string>
     <string name="mcp_servers_catalog_empty_title">No catalog entries</string>
     <string name="mcp_servers_catalog_installed">Installed</string>
-    <string name="settings_desc_theme_preset_dynamic">Used for status colors while Material You supplies the app colors.</string>
     <string name="screen_connections">Connections</string>
     <string name="mtls_add">Add Configuration</string>
     <string name="mtls_edit">Edit Configuration</string>
@@ -2821,6 +2785,5 @@
     <string name="home_bot_menu_unpin">Unpin</string>
     <string name="home_bot_menu_hide">Hide bot</string>
     <string name="home_bot_menu_unhide">Show bot</string>
-    <string name="settings_custom_color_wheel">Color wheel: tap or drag to pick a color</string>
     <string name="model_settings_for">Settings for:</string>
 </resources>

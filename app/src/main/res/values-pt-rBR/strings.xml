@@ -420,16 +420,6 @@
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Luz</string>
     <string name="theme_dark">Escuro</string>
-    <string name="settings_item_use_dynamic_colors">Cores Dinâmicas</string>
-    <string name="settings_desc_use_dynamic_colors">Derivar esquema do papel de parede (Android 12+)</string>
-    <string name="settings_item_theme_preset">Tema predefinido</string>
-    <string name="theme_preset_default">Padrão</string>
-    <string name="theme_preset_monochrome">Monocromático</string>
-    <string name="theme_preset_gruvbox">Caixa Gruv</string>
-    <string name="theme_preset_catppuccin">Catppuccina</string>
-    <string name="theme_preset_amoled">AMOLED preto (somente escuro)</string>
-    <string name="theme_preset_nord">Norte</string>
-    <string name="theme_preset_garnet">Granada</string>
     <string name="settings_item_language">Idioma</string>
     <string name="language_system">Sistema</string>
     <string name="language_english">English</string>
@@ -1774,7 +1764,6 @@
     <string name="settings_summary_not_configured">Não configurado</string>
     <string name="settings_summary_security_app_lock_on">Bloqueio de aplicativo ativado</string>
     <string name="settings_summary_security_default">Bloqueio de aplicativo, certificados e confiança</string>
-    <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
     <string name="settings_summary_notifications_count">%1$d de %2$d habilitado</string>
     <string name="settings_summary_notifications_off">Tudo desligado</string>
     <string name="settings_summary_chat_detail">Texto  %1$d%% · %2$s</string>
@@ -1791,7 +1780,6 @@
     <string name="settings_connection_group_profiles">Perfis de servidor</string>
     <string name="settings_connection_group_transport">Transporte</string>
     <string name="settings_appearance_group_theme">Tema</string>
-    <string name="settings_appearance_group_preset">Predefinição de cores</string>
     <string name="settings_sec_vault">Cofre de credenciais</string>
     <string name="settings_summary_vault">Gerenciadores de senhas e credenciais</string>
     <string name="vault_sources_title">Gerenciadores de senha</string>
@@ -1957,7 +1945,6 @@
     <string name="mcp_tab_catalog">Catálogo</string>
     <string name="mcp_servers_catalog_empty_title">Nenhuma entrada de catálogo</string>
     <string name="mcp_servers_catalog_installed">instalado</string>
-    <string name="settings_desc_theme_preset_dynamic">Usado para cores de status enquanto o Material You fornece as cores do aplicativo.</string>
     <string name="screen_connections">Conexões</string>
     <string name="mtls_add">Adicionar configuração</string>
     <string name="mtls_edit">Editar configuração</string>

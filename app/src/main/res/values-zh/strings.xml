@@ -243,15 +243,6 @@
     <string name="theme_system">跟随系统</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
-    <string name="settings_item_use_dynamic_colors">动态取色</string>
-    <string name="settings_desc_use_dynamic_colors">从壁纸提取配色（Android 12+）</string>
-    <string name="settings_item_theme_preset">预设主题</string>
-    <string name="theme_preset_default">默认</string>
-    <string name="theme_preset_monochrome">单色</string>
-    <string name="theme_preset_gruvbox">Gruvbox</string>
-    <string name="theme_preset_catppuccin">Catppuccin</string>
-    <string name="theme_preset_amoled">AMOLED 纯黑（仅深色）</string>
-    <string name="theme_preset_nord">Nord</string>
     <string name="settings_item_language">语言</string>
     <string name="language_system">跟随系统</string>
     <string name="language_english">English</string>
@@ -1620,7 +1611,6 @@
     <string name="account_connectors_remove_confirm_message">确定移除 %1$s 吗？可能需要重新授权。</string>
     <string name="settings_notify_session_completions_title">会话完成时通知</string>
     <string name="settings_notify_session_completions_desc">当应用处于后台且任何 Hermes 会话完成时发出提醒。这会保持 Hermes 在后台连接（持续通知、额外耗电），以便在会话完成时提醒你。</string>
-    <string name="theme_preset_garnet">石榴红</string>
     <string name="plugins_settings_loading">正在加载插件设置…</string>
     <string name="plugins_settings_save">保存设置</string>
     <string name="plugins_diagnostics_heading">诊断</string>
@@ -1666,7 +1656,6 @@
     <string name="mcp_tab_catalog">目录</string>
     <string name="mcp_servers_catalog_empty_title">暂无目录条目</string>
     <string name="mcp_servers_catalog_installed">已安装</string>
-    <string name="settings_desc_theme_preset_dynamic">用于状态颜色，应用颜色由 Material You 提供。</string>
     <string name="mtls_prompt_title">服务器要求mTLS客户端证书进行身份认证</string>
     <string name="mtls_prompt_help">连接至服务器（%1$s）失败。此服务器要求使用mTLS客户端证书进行身份认证，请选择正确的证书。</string>
     <string name="mtls_prompt_verifying">正在验证…</string>
@@ -2028,7 +2017,6 @@
     <string name="settings_summary_not_configured">未配置</string>
     <string name="settings_summary_security_app_lock_on">应用锁已开启</string>
     <string name="settings_summary_security_default">应用锁、证书与信任</string>
-    <string name="settings_summary_appearance_detail">%1$s · %2$s</string>
     <string name="settings_summary_notifications_count">已启用 %1$d / %2$d</string>
     <string name="settings_summary_notifications_off">全部关闭</string>
     <string name="settings_summary_chat_detail">%1$d%% 文字 · %2$s</string>
@@ -2045,7 +2033,6 @@
     <string name="settings_connection_group_profiles">服务器配置文件</string>
     <string name="settings_connection_group_transport">传输</string>
     <string name="settings_appearance_group_theme">主题</string>
-    <string name="settings_appearance_group_preset">配色预设</string>
     <string name="plugins_updates_heading">插件更新</string>
     <string name="plugins_update_all">全部更新</string>
     <string name="plugins_updating_all">正在更新…</string>

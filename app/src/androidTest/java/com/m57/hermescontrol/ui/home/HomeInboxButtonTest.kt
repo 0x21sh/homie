@@ -26,7 +26,6 @@ import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.CronInboxProfile
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.theme.HermesControlTheme
-import com.m57.hermescontrol.theme.HomeBotTheme
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
@@ -111,10 +110,8 @@ class HomeInboxButtonTest {
             }
         rule.setContent {
             HermesControlTheme(themePreference = theme) {
-                HomeBotTheme {
-                    primary = MaterialTheme.colorScheme.primary
-                    content(bots)
-                }
+                primary = MaterialTheme.colorScheme.primary
+                content(bots)
             }
         }
         rule.waitForIdle()

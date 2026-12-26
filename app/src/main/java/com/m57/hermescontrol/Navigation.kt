@@ -322,7 +322,7 @@ fun MainNavigation(sessionId: String? = null) {
             transitionSpec = fastNavTransition,
             popTransitionSpec = fastNavTransition,
             entryProvider =
-                withShellPalette(appEntryProvider(sessionId)),
+                appEntryProvider(sessionId),
             modifier =
                 Modifier
                     .padding(paddingValues)
