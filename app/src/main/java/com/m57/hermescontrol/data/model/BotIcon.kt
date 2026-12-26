@@ -55,11 +55,12 @@ internal val ProfileInfo.storedIcon: BotIcon?
     }
 
 /**
- * Fork (homie): earlier versions and upstream give every bot without an icon the next free one. That is the very
- * first write of the icon metadata; a later pick raises the revision or sets [BOT_ICON_PREFER_KEY].
+ * Fork (homie): earlier versions and upstream give every bot without an icon the next free one (`icon_id` +
+ * `icon_claim`, without [BOT_ICON_PREFER_KEY]). Since [iconMetadataFor] always writes [BOT_ICON_PREFER_KEY] (even
+ * when false), any icon metadata missing that key is treated as automatic regardless of [iconRevision].
  */
 private val ProfileInfo.hasAutomaticIcon: Boolean
-    get() = iconRevision == 1 && iconMetadata?.containsKey(BOT_ICON_PREFER_KEY) != true
+    get() = iconMetadata?.containsKey(BOT_ICON_PREFER_KEY) != true
 
 internal val ProfileInfo.iconClaim: String?
     get() = (iconMetadata?.get("icon_claim") as? JsonPrimitive)?.contentOrNull

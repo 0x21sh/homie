@@ -79,6 +79,46 @@ class BotIconRosterTest {
     }
 
     @Test
+    fun automaticallyAssignedIconAtHigherRevisionIsIgnoredUnlessPreferred() {
+        val automatic =
+            ProfileInfo(
+                name = "default",
+                ui_meta =
+                    mapOf(
+                        BOT_ICON_META_KEY to
+                            buildJsonObject {
+                                put("icon_id", JsonPrimitive(BotIcon.PAPER_FOLD.id))
+                                put("icon_claim", JsonPrimitive("8db8ecc4-test-claim"))
+                            },
+                    ),
+                ui_meta_revisions = mapOf(BOT_ICON_META_KEY to 10),
+            )
+        val preferred =
+            automatic.copy(
+                name = "picked",
+                ui_meta =
+                    mapOf(
+                        BOT_ICON_META_KEY to
+                            buildJsonObject {
+                                put("icon_id", JsonPrimitive(BotIcon.PAPER_FOLD.id))
+                                put("icon_claim", JsonPrimitive("8db8ecc4-test-claim"))
+                                put(BOT_ICON_PREFER_KEY, JsonPrimitive(true))
+                            },
+                    ),
+            )
+        val state = BotsUiState(profiles = listOf(automatic, preferred), avatarResolved = setOf("default", "picked"))
+
+        assertNull(automatic.storedIcon)
+        assertNull(state.iconFor("default"))
+        assertTrue(state.usesDefaultLogo("default"))
+
+        assertEquals(BotIcon.PAPER_FOLD, preferred.storedIcon)
+        assertTrue(preferred.prefersIcon)
+        assertEquals(BotIcon.PAPER_FOLD, state.iconFor("picked"))
+        assertFalse(state.usesDefaultLogo("picked"))
+    }
+
+    @Test
     fun iconPickedTogetherWithAPhotoStaysPicked() {
         val bot = ProfileInfo("new")
         val saved =
