@@ -127,7 +127,6 @@
     <string name="screen_history">Historial</string>
     <string name="screen_providers">Proveedores</string>
     <string name="screen_analytics">Análisis</string>
-    <string name="screen_files">Archivos</string>
 
     <!-- Notifications -->
     <string name="notif_title">Hermes</string>
@@ -1232,19 +1231,6 @@
     <string name="keys_filter_all">Todos</string>
 
     <!-- Files Screen -->
-    <string name="files_root_label">Raíz de archivos administrados</string>
-    <string name="files_empty_title">No hay archivos aquí</string>
-    <string name="files_empty_desc">Esta carpeta está vacía. Cree una carpeta o cargue un archivo para comenzar.</string>
-    <string name="files_action_up">Subir</string>
-    <string name="files_action_upload">Subir archivo</string>
-    <string name="files_action_new_folder">Nueva carpeta</string>
-    <string name="files_action_create">Crear</string>
-    <string name="files_action_delete">Eliminar</string>
-    <string name="files_dialog_new_folder_title">Nueva carpeta</string>
-    <string name="files_new_folder_label">Nombre de carpeta</string>
-    <string name="files_new_folder_placeholder">mi-carpeta</string>
-    <string name="files_dialog_delete_title">¿Eliminar?</string>
-    <string name="files_dialog_delete_message">¿Está seguro de que desea eliminar \"%1$s\"? Esto no se puede deshacer.</string>
 
     <!-- Channels Screen -->
     <string name="channels_empty_title">No hay canales configurados</string>

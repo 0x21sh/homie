@@ -150,7 +150,6 @@
     </plurals>
     <string name="screen_providers">プロバイダー</string>
     <string name="screen_analytics">分析</string>
-    <string name="screen_files">ファイル</string>
     <!-- Notifications -->
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">Hermesからの返信を待っています</string>
@@ -1210,19 +1209,6 @@
     <string name="keys_action_open_url">プロバイダのドキュメントを開く</string>
     <string name="keys_filter_all">すべて</string>
     <!-- Files Screen -->
-    <string name="files_root_label">管理対象ファイルのルート</string>
-    <string name="files_empty_title">このフォルダにはファイルがありません</string>
-    <string name="files_empty_desc">フォルダを作成するか、ファイルをアップロードしてください。</string>
-    <string name="files_action_up">親フォルダへ</string>
-    <string name="files_action_upload">ファイルをアップロード</string>
-    <string name="files_action_new_folder">新しいフォルダ</string>
-    <string name="files_action_create">作成</string>
-    <string name="files_action_delete">削除</string>
-    <string name="files_dialog_new_folder_title">新しいフォルダー</string>
-    <string name="files_new_folder_label">フォルダ名</string>
-    <string name="files_new_folder_placeholder">マイフォルダ</string>
-    <string name="files_dialog_delete_title">削除しますか？</string>
-    <string name="files_dialog_delete_message">「%1$s」を削除しますか？ この操作は元に戻せません。</string>
     <!-- Channels Screen -->
     <string name="channels_empty_title">チャンネルが登録されていません</string>
     <string name="channels_empty_desc">Hermesでメッセージングサービスを設定すると、ここに表示されます。</string>

@@ -196,7 +196,6 @@
     </plurals>
     <string name="screen_providers">Provedores</string>
     <string name="screen_analytics">Análise</string>
-    <string name="screen_files">Arquivos</string>
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">Aguardando respostas Hermes</string>
     <string name="notif_connected_in_background">conectado em segundo plano</string>
@@ -1294,19 +1293,6 @@
     <string name="keys_add_value_placeholder">, por exemplo. sk-...</string>
     <string name="keys_action_open_url">Abrir documentação do provedor</string>
     <string name="keys_filter_all">Todos</string>
-    <string name="files_root_label">Raiz de arquivos gerenciados</string>
-    <string name="files_empty_title">Nenhum arquivo aqui</string>
-    <string name="files_empty_desc">Esta pasta está vazia. Crie uma pasta ou carregue um arquivo para começar.</string>
-    <string name="files_action_up">Subir</string>
-    <string name="files_action_upload">Carregar arquivo</string>
-    <string name="files_action_new_folder">Nova pasta</string>
-    <string name="files_action_create">Criar</string>
-    <string name="files_action_delete">Excluir</string>
-    <string name="files_dialog_new_folder_title">Nova Pasta</string>
-    <string name="files_new_folder_label">Nome da pasta</string>
-    <string name="files_new_folder_placeholder">minha pasta</string>
-    <string name="files_dialog_delete_title">Excluir?</string>
-    <string name="files_dialog_delete_message">Tem certeza de que deseja excluir \"%1$s\"? Isto não pode ser desfeito.</string>
     <string name="channels_empty_title">Nenhum canal configurado</string>
     <string name="channels_empty_desc">Adicione plataformas de mensagens em Hermes para vê-las aqui.</string>
     <string name="channels_action_configure">Configurar</string>

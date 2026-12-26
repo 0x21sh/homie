@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material.icons.filled.Inbox
@@ -36,7 +35,6 @@ import com.m57.hermescontrol.ui.channels.ChannelsScreen as ChannelsScreenContent
 import com.m57.hermescontrol.ui.chat.ChatScreen as ChatScreenContent
 import com.m57.hermescontrol.ui.config.ConfigScreen as ConfigScreenContent
 import com.m57.hermescontrol.ui.cron.CronJobsScreen as CronJobsScreenContent
-import com.m57.hermescontrol.ui.files.FilesScreen as FilesScreenContent
 import com.m57.hermescontrol.ui.inbox.InboxScreen as InboxScreenContent
 import com.m57.hermescontrol.ui.kanban.KanbanScreen as KanbanScreenContent
 import com.m57.hermescontrol.ui.keys.KeysScreen as KeysScreenContent
@@ -205,12 +203,6 @@ object ScreenRegistry {
                 Icons.Filled.BarChart,
                 null,
             ) { _, onBack -> AnalyticsScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                FilesScreen,
-                R.string.screen_files,
-                Icons.Filled.Folder,
-                AppGroup.INSPECT,
-            ) { _, onBack -> FilesScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ConnectionsScreen,
                 R.string.screen_connections,

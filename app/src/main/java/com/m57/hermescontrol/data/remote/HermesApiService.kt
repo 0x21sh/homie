@@ -63,10 +63,8 @@ import com.m57.hermescontrol.data.model.LocalModelsStatus
 import com.m57.hermescontrol.data.model.LockSkillRequest
 import com.m57.hermescontrol.data.model.LockSkillResponse
 import com.m57.hermescontrol.data.model.LogResponse
-import com.m57.hermescontrol.data.model.ManagedDirectoryCreate
 import com.m57.hermescontrol.data.model.ManagedFileActionResponse
 import com.m57.hermescontrol.data.model.ManagedFileDelete
-import com.m57.hermescontrol.data.model.ManagedFileRead
 import com.m57.hermescontrol.data.model.ManagedFileUpload
 import com.m57.hermescontrol.data.model.ManagedFilesListResponse
 import com.m57.hermescontrol.data.model.McpCatalogInstallRequest
@@ -1159,11 +1157,6 @@ interface HermesApiService : KanbanApiService {
         @Query("path") path: String? = null,
     ): Response<ManagedFilesListResponse>
 
-    @GET("api/files/read")
-    suspend fun readManagedFile(
-        @Query("path") path: String,
-    ): Response<ManagedFileRead>
-
     @POST("api/files/upload")
     suspend fun uploadManagedFile(
         @Body body: ManagedFileUpload,
@@ -1190,11 +1183,6 @@ interface HermesApiService : KanbanApiService {
         @Query("profile") profile: String?,
         @Body body: okhttp3.RequestBody,
     ): Response<ChatMediaUploadResponse>
-
-    @POST("api/files/mkdir")
-    suspend fun createManagedDirectory(
-        @Body body: ManagedDirectoryCreate,
-    ): Response<ManagedFileActionResponse>
 
     @HTTP(method = "DELETE", path = "api/files", hasBody = true)
     suspend fun deleteManagedFile(

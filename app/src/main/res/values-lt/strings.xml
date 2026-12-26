@@ -202,7 +202,6 @@
     </plurals>
     <string name="screen_providers">Teikėjai</string>
     <string name="screen_analytics">Analitika</string>
-    <string name="screen_files">Failai</string>
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">Laukiama „Hermes“ atsakymų</string>
     <string name="notif_connected_in_background">Prisijungta fone</string>
@@ -1303,19 +1302,6 @@
     <string name="keys_add_value_placeholder">pvz., sk-...</string>
     <string name="keys_action_open_url">Atverti teikėjo dokumentaciją</string>
     <string name="keys_filter_all">Visi</string>
-    <string name="files_root_label">Valdomų failų šakninis aplankas</string>
-    <string name="files_empty_title">Failų nėra</string>
-    <string name="files_empty_desc">Šis aplankas tuščias. Sukurkite aplanką arba įkelkite failą.</string>
-    <string name="files_action_up">Į aukštesnio lygio aplanką</string>
-    <string name="files_action_upload">Įkelti failą</string>
-    <string name="files_action_new_folder">Naujas aplankas</string>
-    <string name="files_action_create">Sukurti</string>
-    <string name="files_action_delete">Ištrinti</string>
-    <string name="files_dialog_new_folder_title">Naujas aplankas</string>
-    <string name="files_new_folder_label">Aplanko pavadinimas</string>
-    <string name="files_new_folder_placeholder">mano-aplankas</string>
-    <string name="files_dialog_delete_title">Ištrinti?</string>
-    <string name="files_dialog_delete_message">Ar tikrai norite ištrinti \"%1$s\"? Šio veiksmo atšaukti negalima.</string>
     <string name="channels_empty_title">Nėra sukonfigūruotų kanalų</string>
     <string name="channels_empty_desc">Pridėkite susirašinėjimo platformų prie „Hermes“, kad jos būtų rodomos čia.</string>
     <string name="channels_action_configure">Konfigūruoti</string>

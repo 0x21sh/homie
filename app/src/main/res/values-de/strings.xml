@@ -188,7 +188,6 @@
     </plurals>
     <string name="screen_providers">Provider</string>
     <string name="screen_analytics">Analytics</string>
-    <string name="screen_files">Dateien</string>
 
     <!-- Notifications -->
     <string name="notif_title">Hermes</string>
@@ -1340,19 +1339,6 @@
     <string name="keys_filter_all">Alle</string>
 
     <!-- Files Screen -->
-    <string name="files_root_label">Wurzelverzeichnis der verwalteten Dateien</string>
-    <string name="files_empty_title">Keine Dateien hier</string>
-    <string name="files_empty_desc">Dieser Ordner ist leer. Erstelle einen Ordner oder lade eine Datei hoch, um loszulegen.</string>
-    <string name="files_action_up">Nach oben</string>
-    <string name="files_action_upload">Datei hochladen</string>
-    <string name="files_action_new_folder">Neuer Ordner</string>
-    <string name="files_action_create">Erstellen</string>
-    <string name="files_action_delete">Löschen</string>
-    <string name="files_dialog_new_folder_title">Neuer Ordner</string>
-    <string name="files_new_folder_label">Ordnername</string>
-    <string name="files_new_folder_placeholder">my-folder</string>
-    <string name="files_dialog_delete_title">Löschen?</string>
-    <string name="files_dialog_delete_message">Möchtest du \"%1$s\" wirklich löschen? Das kann nicht rückgängig gemacht werden.</string>
 
     <!-- Channels Screen -->
     <string name="channels_empty_title">Keine Kanäle konfiguriert</string>

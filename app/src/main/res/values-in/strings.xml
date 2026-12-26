@@ -193,7 +193,6 @@
     </plurals>
     <string name="screen_providers">Penyedia</string>
     <string name="screen_analytics">Analisis</string>
-    <string name="screen_files">File</string>
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">Menunggu balasan Hermes</string>
     <string name="notif_connected_in_background">Terhubung di latar belakang</string>
@@ -1283,19 +1282,6 @@
     <string name="keys_add_value_placeholder">mis. sk-...</string>
     <string name="keys_action_open_url">Buka dokumentasi penyedia</string>
     <string name="keys_filter_all">Semua</string>
-    <string name="files_root_label">File yang dikelola root</string>
-    <string name="files_empty_title">Tidak ada file di sini</string>
-    <string name="files_empty_desc">Folder ini kosong. Buat folder atau unggah file untuk memulai.</string>
-    <string name="files_action_up">Naik</string>
-    <string name="files_action_upload">Unggah berkas</string>
-    <string name="files_action_new_folder">Folder baru</string>
-    <string name="files_action_create">Buat</string>
-    <string name="files_action_delete">Hapus</string>
-    <string name="files_dialog_new_folder_title">Folder Baru</string>
-    <string name="files_new_folder_label">Nama folder</string>
-    <string name="files_new_folder_placeholder">folder saya</string>
-    <string name="files_dialog_delete_title">Hapus?</string>
-    <string name="files_dialog_delete_message">Apakah Anda yakin ingin menghapus \"%1$s\"? Hal ini tidak dapat dibatalkan.</string>
     <string name="channels_empty_title">Tidak ada saluran yang dikonfigurasi</string>
     <string name="channels_empty_desc">Tambahkan platform perpesanan di Hermes untuk melihatnya di sini.</string>
     <string name="channels_action_configure">Konfigurasi</string>

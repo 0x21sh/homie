@@ -122,8 +122,6 @@ internal data class BotSettingsKey(
 
 @Serializable data object AnalyticsScreen : NavKey
 
-@Serializable data object FilesScreen : NavKey
-
 // ── Settings drill-down sub-pages ──────────────────────────────────────
 
 @Serializable data object SettingsConnection : NavKey

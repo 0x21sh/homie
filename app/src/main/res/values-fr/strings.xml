@@ -196,7 +196,6 @@
     </plurals>
     <string name="screen_providers">Fournisseurs</string>
     <string name="screen_analytics">Analyses</string>
-    <string name="screen_files">Fichiers</string>
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">En attente des réponses Hermes</string>
     <string name="notif_connected_in_background">Connecté en arrière-plan</string>
@@ -1294,19 +1293,6 @@
     <string name="keys_add_value_placeholder">par ex. sk-...</string>
     <string name="keys_action_open_url">Ouvrir la documentation du fournisseur</string>
     <string name="keys_filter_all">Tous</string>
-    <string name="files_root_label">Racine des fichiers gérés</string>
-    <string name="files_empty_title">Aucun fichier ici</string>
-    <string name="files_empty_desc">Ce dossier est vide. Créez un dossier ou téléchargez un fichier pour commencer.</string>
-    <string name="files_action_up">Monter</string>
-    <string name="files_action_upload">Télécharger le fichier</string>
-    <string name="files_action_new_folder">Nouveau dossier</string>
-    <string name="files_action_create">Créer</string>
-    <string name="files_action_delete">Supprimer</string>
-    <string name="files_dialog_new_folder_title">Nouveau dossier</string>
-    <string name="files_new_folder_label">Nom du dossier</string>
-    <string name="files_new_folder_placeholder">mon-dossier</string>
-    <string name="files_dialog_delete_title">Supprimer ?</string>
-    <string name="files_dialog_delete_message">Etes-vous sûr de vouloir supprimer « %1$s » ? Cela ne peut pas être annulé.</string>
     <string name="channels_empty_title">Aucun canal configuré</string>
     <string name="channels_empty_desc">Ajoutez des plateformes de messagerie dans Hermes pour les voir ici.</string>
     <string name="channels_action_configure">Configurer</string>

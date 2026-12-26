@@ -114,7 +114,6 @@
     <string name="screen_history">Cronologia</string>
     <string name="screen_providers">Provider</string>
     <string name="screen_analytics">Analitiche</string>
-    <string name="screen_files">File</string>
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">In attesa delle risposte di Hermes</string>
     <string name="notif_connected_in_background">Connesso in background</string>
@@ -1133,19 +1132,6 @@
     <string name="keys_add_value_placeholder">es. sk-...</string>
     <string name="keys_action_open_url">Apri documentazione del provider</string>
     <string name="keys_filter_all">Tutti</string>
-    <string name="files_root_label">Radice file gestiti</string>
-    <string name="files_empty_title">Nessun file presente</string>
-    <string name="files_empty_desc">Questa cartella è vuota. Crea una cartella o carica un file per iniziare.</string>
-    <string name="files_action_up">Sali di livello</string>
-    <string name="files_action_upload">Carica file</string>
-    <string name="files_action_new_folder">Nuova cartella</string>
-    <string name="files_action_create">Crea</string>
-    <string name="files_action_delete">Elimina</string>
-    <string name="files_dialog_new_folder_title">Nuova cartella</string>
-    <string name="files_new_folder_label">Nome cartella</string>
-    <string name="files_new_folder_placeholder">la-mia-cartella</string>
-    <string name="files_dialog_delete_title">Eliminare?</string>
-    <string name="files_dialog_delete_message">Sei sicuro di voler eliminare \"%1$s\"? L\'azione non può essere annullata.</string>
     <string name="channels_empty_title">Nessun canale configurato</string>
     <string name="channels_empty_desc">Aggiungi piattaforme di messaggistica in Hermes per vederle qui.</string>
     <string name="channels_action_configure">Configura</string>

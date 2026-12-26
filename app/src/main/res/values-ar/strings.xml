@@ -109,7 +109,6 @@
 <string name="screen_history">السجل</string>
 <string name="screen_providers">المزوّدون</string>
 <string name="screen_analytics">التحليلات</string>
-<string name="screen_files">الملفات</string>
 <string name="notif_title">Hermes</string>
 <string name="notif_waiting_replies">بانتظار ردود Hermes</string>
 <string name="notif_connected_in_background">متصل في الخلفية</string>
@@ -1050,19 +1049,6 @@
 <string name="keys_add_value_placeholder">مثال: ...-sk</string>
 <string name="keys_action_open_url">فتح وثائق المزوّد</string>
 <string name="keys_filter_all">الكل</string>
-<string name="files_root_label">دليل الملفات المُدارة الرئيسي</string>
-<string name="files_empty_title">لا توجد ملفات هنا</string>
-<string name="files_empty_desc">هذا المجلد فارغ. أنشئ مجلداً أو حمّل ملفاً للبدء.</string>
-<string name="files_action_up">الانتقال للأعلى</string>
-<string name="files_action_upload">تحميل ملف</string>
-<string name="files_action_new_folder">مجلد جديد</string>
-<string name="files_action_create">إنشاء</string>
-<string name="files_action_delete">حذف</string>
-<string name="files_dialog_new_folder_title">مجلد جديد</string>
-<string name="files_new_folder_label">اسم المجلد</string>
-<string name="files_new_folder_placeholder">my-folder</string>
-<string name="files_dialog_delete_title">هل تريد الحذف؟</string>
-<string name="files_dialog_delete_message">هل أنت متأكد من رغبتك في حذف \"%1$s\"؟ لا يمكن التراجع عن هذا الإجراء.</string>
 <string name="channels_empty_title">لا توجد قنوات مهيأة</string>
 <string name="channels_empty_desc">أضف منصات المراسلة في Hermes لعرضها هنا.</string>
 <string name="channels_action_configure">تهيئة</string>

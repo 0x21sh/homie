@@ -104,7 +104,6 @@
     <string name="screen_history">历史</string>
     <string name="screen_providers">提供商</string>
     <string name="screen_analytics">分析</string>
-    <string name="screen_files">文件</string>
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">等待 Hermes 回复</string>
     <string name="notif_connected_in_background">在后台保持连接</string>
@@ -1014,19 +1013,6 @@
     <string name="keys_add_value_placeholder">例如 sk-...</string>
     <string name="keys_action_open_url">打开提供商文档</string>
     <string name="keys_filter_all">全部</string>
-    <string name="files_root_label">托管文件根目录</string>
-    <string name="files_empty_title">这里没有文件</string>
-    <string name="files_empty_desc">此文件夹为空。创建文件夹或上传文件以开始。</string>
-    <string name="files_action_up">上一级</string>
-    <string name="files_action_upload">上传文件</string>
-    <string name="files_action_new_folder">新建文件夹</string>
-    <string name="files_action_create">创建</string>
-    <string name="files_action_delete">删除</string>
-    <string name="files_dialog_new_folder_title">新建文件夹</string>
-    <string name="files_new_folder_label">文件夹名称</string>
-    <string name="files_new_folder_placeholder">my-folder</string>
-    <string name="files_dialog_delete_title">删除？</string>
-    <string name="files_dialog_delete_message">确定要删除\"%1$s\"吗？此操作无法撤销。</string>
     <string name="channels_empty_title">未配置渠道</string>
     <string name="channels_empty_desc">在 Hermes 中添加消息平台后，会显示在这里。</string>
     <string name="channels_action_configure">配置</string>
