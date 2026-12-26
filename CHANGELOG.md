@@ -16,6 +16,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Home: after a fresh install the default bot keeps its own icon instead of showing the automatic pack icon when the
   server has assigned an icon on its own.
 
+## [1.3.0] - 2026-12-27
+
+### Changed
+
+- Homie is leaner: one navigation with fewer pages, one theme instead of presets, plain labels instead of the admin
+  wording. Settings, bots, skills and routines keep only what a normal user needs; the chat stays as it was.
+- Bot messages from another bot arrive as a normal bubble with sender, avatar and full text (also in 1.2.1).
+
+### Removed
+
+- Pet, widgets, profile lock and the SSH tunnel.
+- Billing, achievements, vault, files and local model pages, the capabilities hub with plugins, MCP and toolsets, plus
+  the remaining admin-only screens.
+
 ## [Unreleased]
 
 ### Removed
