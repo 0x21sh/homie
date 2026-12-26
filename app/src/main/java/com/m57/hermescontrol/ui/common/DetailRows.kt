@@ -38,4 +38,3 @@ fun HubSkill.toDetailRows(): List<DetailRow> =
         DetailRow(stringResource(R.string.detail_dialog_tags), tags.orEmpty().joinToString(", ")),
         DetailRow(stringResource(R.string.detail_dialog_trust_level), trustLevel),
     )
-
