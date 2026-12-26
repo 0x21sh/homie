@@ -9,7 +9,6 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
@@ -29,7 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.ClientCertificatesScreen
-import com.m57.hermescontrol.ConnectionsScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsAbout
@@ -250,11 +248,6 @@ internal fun settingsSections(
     // Fork (homie): server plumbing sits together in the last group.
     val advancedItems =
         listOf(
-            SettingsRow(
-                icon = Icons.Outlined.Lan,
-                label = stringResource(R.string.screen_connections),
-                onClick = { NavigationController.navigateTo(ConnectionsScreen) },
-            ),
             SettingsRow(
                 icon = Icons.Outlined.Dns,
                 label = stringResource(R.string.settings_sec_connection),

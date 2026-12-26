@@ -626,7 +626,7 @@
     <string name="memory_reset_confirm_title">Speicher zurücksetzen</string>
     <string name="memory_reset_confirm_desc">Dadurch werden %1$s integrierte Speicherdatei(en) endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</string>
     <string name="memory_empty_title">Keine Speicherdaten</string>
-    <string name="memory_empty_desc">Speicherstatus konnte nicht geladen werden.</string>
+    <string name="memory_empty_desc">Dieser Bot hat noch nichts gespeichert.</string>
     <string name="memory_providers_heading">Provider</string>
     <string name="memory_provider_active">Aktiv</string>
 

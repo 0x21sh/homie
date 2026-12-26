@@ -722,7 +722,7 @@
     <string name="memory_reset_confirm_title">Reset memory</string>
     <string name="memory_reset_confirm_desc">This permanently erases the %1$s built-in memory file(s). This cannot be undone.</string>
     <string name="memory_empty_title">No memory data</string>
-    <string name="memory_empty_desc">Could not load memory status.</string>
+    <string name="memory_empty_desc">This bot has not saved anything yet.</string>
     <string name="memory_providers_heading">Providers</string>
     <string name="memory_provider_active">Active</string>
 
