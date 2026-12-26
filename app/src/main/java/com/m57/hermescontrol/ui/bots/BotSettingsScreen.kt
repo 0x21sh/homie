@@ -86,7 +86,6 @@ import com.m57.hermescontrol.ui.sessions.activityEpochSeconds
 import com.m57.hermescontrol.ui.settings.SettingsCategoryCard
 import com.m57.hermescontrol.ui.settings.SettingsRow
 import com.m57.hermescontrol.ui.skills.SkillsViewModel
-import com.m57.hermescontrol.ui.webhooks.WebhooksScreen
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -236,17 +235,12 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
             GroupListScreen(scope = scope, onBack = onBack, botName = scope.activeProfileId)
         }
 
-        BotSettingsPage.AUTOMATION,
         BotSettingsPage.KNOWLEDGE,
         BotSettingsPage.LEARNED,
         -> {
             BotSettingsSection(destination.page, onBack) {
                 NavigationController.navigateTo(destination.copy(page = it))
             }
-        }
-
-        BotSettingsPage.WEBHOOKS -> {
-            WebhooksScreen(onBack = onBack)
         }
 
         BotSettingsPage.MEMORY -> {
@@ -354,11 +348,7 @@ private fun BotSettingsOverview(
                     BotSettingsLink(R.string.bot_settings_profile, Icons.Filled.Person, BotSettingsPage.PROFILE),
                     BotSettingsLink(R.string.bot_settings_chats, Icons.AutoMirrored.Filled.Chat, BotSettingsPage.CHATS),
                     BotSettingsLink(R.string.group_list_title, Icons.Filled.Group, BotSettingsPage.GROUPS),
-                    BotSettingsLink(
-                        R.string.bot_settings_automation,
-                        Icons.Filled.Schedule,
-                        BotSettingsPage.AUTOMATION,
-                    ),
+                    BotSettingsLink(R.string.bot_settings_routines, Icons.Filled.Schedule, BotSettingsPage.ROUTINES),
                     BotSettingsLink(R.string.screen_skills, Icons.AutoMirrored.Filled.MenuBook, BotSettingsPage.SKILLS),
                     BotSettingsLink(R.string.bot_settings_knowledge, Icons.Filled.Folder, BotSettingsPage.KNOWLEDGE),
                     BotSettingsLink(R.string.bot_settings_usage, Icons.Filled.BarChart, BotSettingsPage.ANALYTICS),
@@ -382,18 +372,6 @@ private fun BotSettingsSection(
 ) {
     val (title, links) =
         when (page) {
-            BotSettingsPage.AUTOMATION -> {
-                R.string.bot_settings_automation to
-                    listOf(
-                        BotSettingsLink(
-                            R.string.bot_settings_routines,
-                            Icons.Filled.Schedule,
-                            BotSettingsPage.ROUTINES,
-                        ),
-                        BotSettingsLink(R.string.screen_webhooks, Icons.Filled.Tune, BotSettingsPage.WEBHOOKS),
-                    )
-            }
-
             BotSettingsPage.LEARNED -> {
                 R.string.profile_page_learned to
                     listOf(

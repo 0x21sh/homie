@@ -38,9 +38,7 @@ internal enum class BotSettingsPage {
     PROFILE,
     HISTORY,
     GROUPS,
-    AUTOMATION,
     ROUTINES,
-    WEBHOOKS,
     SKILLS,
     KNOWLEDGE,
     LEARNED,
@@ -81,8 +79,6 @@ internal data class BotSettingsKey(
 ) : NavKey
 
 @Serializable data object MemoryScreen : NavKey
-
-@Serializable data object WebhooksScreen : NavKey
 
 @Serializable data object ModelScreen : NavKey
 

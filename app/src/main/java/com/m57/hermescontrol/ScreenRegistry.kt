@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewKanban
-import androidx.compose.material.icons.filled.Webhook
 import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -43,7 +42,6 @@ import com.m57.hermescontrol.ui.projects.ProjectsScreen as ProjectsScreenContent
 import com.m57.hermescontrol.ui.providers.ProvidersScreen as ProvidersScreenContent
 import com.m57.hermescontrol.ui.sessions.SessionsScreen as HistoryScreenContent
 import com.m57.hermescontrol.ui.settings.SettingsScreen as SettingsScreenContent
-import com.m57.hermescontrol.ui.webhooks.WebhooksScreen as WebhooksScreenContent
 
 /** Order of the tiles in „Apps entdecken“. */
 enum class AppGroup {
@@ -113,12 +111,6 @@ object ScreenRegistry {
                 Icons.Filled.Inbox,
                 null,
             ) { _, _ -> InboxMessagesContent() },
-            ScreenDefinition(
-                WebhooksScreen,
-                R.string.screen_webhooks,
-                Icons.Filled.Webhook,
-                null,
-            ) { _, onBack -> WebhooksScreenContent(onBack = onBack) },
             ScreenDefinition(
                 KanbanScreen,
                 R.string.screen_kanban,
