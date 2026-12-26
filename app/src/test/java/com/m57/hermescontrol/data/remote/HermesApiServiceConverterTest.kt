@@ -1,9 +1,5 @@
 package com.m57.hermescontrol.data.remote
 
-import com.m57.hermescontrol.data.model.CredentialPoolAddRequest
-import com.m57.hermescontrol.data.model.DebugShareRequest
-import com.m57.hermescontrol.data.model.HookCreateRequest
-import com.m57.hermescontrol.data.model.HookDeleteRequest
 import com.m57.hermescontrol.data.model.McpCatalogInstallRequest
 import com.m57.hermescontrol.data.model.MessagingPlatformUpdate
 import com.m57.hermescontrol.data.model.replaceMcpEnvValue
@@ -111,50 +107,5 @@ class HermesApiServiceConverterTest {
                 request.body.readUtf8(),
             )
             assertEquals(true, response.body()?.hotServed)
-        }
-
-    @Test
-    fun curatorPaused_readsResponse() =
-        runBlocking {
-            ok("""{"ok":true,"paused":true}""")
-            assertTrue(api.setCuratorPaused(mapOf("paused" to true)).isSuccessful)
-            assertEquals("""{"paused":true}""", server.takeRequest().body.readUtf8())
-        }
-
-    @Test
-    fun credentialPool_addSendsApiKeyField_removeReadsResponse() =
-        runBlocking {
-            ok("""{"ok":true,"provider":"openrouter","count":1}""")
-            assertTrue(api.addCredentialPoolEntry(CredentialPoolAddRequest("openrouter", "sk", "lbl")).isSuccessful)
-            assertEquals(
-                """{"provider":"openrouter","api_key":"sk","label":"lbl"}""",
-                server.takeRequest().body.readUtf8(),
-            )
-            ok("""{"ok":true,"provider":"openrouter","count":0,"cleaned":[],"hints":[]}""")
-            assertTrue(api.removeCredentialPoolEntry("openrouter", 1).isSuccessful)
-        }
-
-    @Test
-    fun hooks_createSendsApprove_deleteSendsBody() =
-        runBlocking {
-            ok("""{"ok":true,"event":"e","command":"c","approved":true}""")
-            assertTrue(api.createHook(HookCreateRequest("e", "c", timeout = 5, approve = true)).isSuccessful)
-            assertEquals(
-                """{"event":"e","command":"c","timeout":5,"approve":true}""",
-                server.takeRequest().body.readUtf8(),
-            )
-            ok()
-            assertTrue(api.deleteHook(HookDeleteRequest("e", "c")).isSuccessful)
-            val del = server.takeRequest()
-            assertEquals("DELETE", del.method)
-            assertEquals("""{"event":"e","command":"c"}""", del.body.readUtf8())
-        }
-
-    @Test
-    fun debugShare_sendsRedact() =
-        runBlocking {
-            ok("""{"ok":true,"urls":{"report":"u"}}""")
-            assertTrue(api.runDebugShare(DebugShareRequest(redact = false)).isSuccessful)
-            assertEquals("""{"redact":false}""", server.takeRequest().body.readUtf8())
         }
 }

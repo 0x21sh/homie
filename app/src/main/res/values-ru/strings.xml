@@ -82,7 +82,6 @@
     <string name="screen_chat">Чат</string>
     <string name="screen_skills">Навыки</string>
     <string name="screen_cron">Cron</string>
-    <string name="screen_system">Система</string>
     <string name="screen_settings">Настройки</string>
     <string name="screen_account_connectors">Коннекторы</string>
     <string name="screen_profiles">Профили</string>
@@ -644,79 +643,21 @@
     <string name="logs_filter_cron">Cron</string>
 
     <!-- System Screen -->
-    <string name="system_empty_title">Нет системных данных</string>
-    <string name="system_empty_desc">Нажмите «Обновить», чтобы загрузить диагностику системы.</string>
 
     <!-- Host section -->
-    <string name="system_sec_host">Хост</string>
-    <string name="system_label_os">ОС</string>
-    <string name="system_label_arch">Архитектура</string>
-    <string name="system_label_hostname">Хост</string>
-    <string name="system_label_python">Python</string>
-    <string name="system_label_hermes_version">Hermes</string>
-    <string name="system_label_cpu">CPU</string>
-    <string name="system_label_memory">Память</string>
-    <string name="system_label_disk">Диск</string>
-    <string name="system_label_uptime">Время работы</string>
-    <string name="system_label_load_avg">Средняя нагрузка</string>
-    <string name="system_label_cores">ядр.</string>
-    <string name="system_label_used_total_percent">%1$s / %2$s (%3$s%%)</string>
-    <string name="system_psutil_warning">Установите дополнение psutil для метрик CPU, памяти и диска.</string>
-    <string name="system_version_latest">последняя</string>
-    <string name="system_version_update_available">доступно обновление</string>
-    <string name="system_version_behind">отстаёт на %1$d</string>
-    <string name="system_action_check_updates">Проверить обновления</string>
-    <string name="system_action_update_now">Обновить сейчас</string>
     <string name="system_update_confirm_title">Обновить Hermes?</string>
     <string name="system_update_confirm_desc">Будет выполнена команда hermes update, после чего шлюз перезапустится.</string>
     <string name="system_update_progress_title">Обновление ПО</string>
 
     <!-- Portal section -->
-    <string name="system_sec_portal">Nous Portal</string>
-    <string name="system_status_logged_in">вход выполнен</string>
-    <string name="system_status_not_logged_in">вход не выполнен</string>
-    <string name="system_portal_provider">провайдер инференса: %1$s</string>
-    <string name="system_portal_manage_subscription">Управлять подпиской</string>
-    <string name="system_portal_feature_routing">Маршрутизация через Tool Gateway</string>
-    <string name="system_portal_login_hint">Войдите с помощью hermes portal.</string>
 
     <!-- Curator section -->
-    <string name="system_sec_curator">Куратор навыков</string>
     <!-- Self-Improvement & Learning Activity -->
     <string name="memory_sec_self_improvement">Самосовершенствование и активность обучения</string>
     <string name="memory_self_improvement_desc">Хронологический журнал навыков агента, воспоминаний и обновлений хранилища фактов, накопленных со временем.</string>
     <string name="memory_self_improvement_no_activity">Событий самосовершенствования пока нет.</string>
-    <string name="system_status_active">активен</string>
-    <string name="system_status_paused">на паузе</string>
-    <string name="system_status_disabled">выключен</string>
-    <string name="system_curator_interval">Интервал: %1$d ч</string>
-    <string name="system_curator_last_run">последний запуск: %1$s</string>
-    <string name="system_curator_never_run">ещё не запускался</string>
-    <string name="system_curator_resume">Продолжить</string>
-    <string name="system_curator_pause">Пауза</string>
-    <string name="system_curator_run_now">Запустить сейчас</string>
 
     <!-- Gateway section -->
-    <string name="system_sec_gateway">Шлюз</string>
-    <string name="system_status_running">Работает</string>
-    <string name="system_status_stopped">Остановлен</string>
-    <string name="system_gateway_start">Запустить</string>
-    <string name="system_gateway_restart">Перезапустить</string>
-    <string name="system_gateway_stop">Остановить</string>
-    <string name="system_migration_title">Миграция шлюза</string>
-    <string name="system_migration_description">Проверьте план миграции бэкенда перед переносом шлюзов профилей на один общий мультиплексор.</string>
-    <string name="system_migration_profiles">Профили</string>
-    <string name="system_migration_automatic_eligibility">Право на автоматическую миграцию</string>
-    <string name="system_migration_yes">Да</string>
-    <string name="system_migration_no">Нет</string>
-    <string name="system_migration_already_multiplexed">Уже объединены</string>
-    <string name="system_migration_interrupted">Предыдущая миграция была прервана. Проверьте план перед повтором.</string>
-    <string name="system_migration_blockers">Блокировки</string>
-    <string name="system_migration_notices">Уведомления</string>
-    <string name="system_migration_start">Начать миграцию</string>
-    <string name="system_migration_confirm_title">Начать миграцию шлюза?</string>
-    <string name="system_migration_confirm_description">Отдельные шлюзы профилей будут остановлены, а шлюз по умолчанию перезапущен как общий мультиплексор. Операция выполняется в фоне.</string>
-    <string name="system_migration_progress_title">Миграция шлюза</string>
 
     <!-- Memory section -->
     <string name="memory_active">Активна: %1$s</string>
@@ -733,79 +674,19 @@
     <string name="memory_provider_active">Активен</string>
 
     <!-- Credential pool section -->
-    <string name="system_sec_credentials">Пул учётных данных</string>
-    <string name="system_credentials_provider">Провайдер</string>
-    <string name="system_credentials_api_key">API-ключ</string>
-    <string name="system_credentials_label">Метка</string>
-    <string name="system_credentials_add_key">Добавить ключ</string>
-    <string name="system_credentials_empty">Учётных данных в пуле нет. Добавьте ключ выше, чтобы включить ротацию ключей.</string>
-    <string name="system_credentials_remove_confirm_title">Удалить учётные данные</string>
-    <string name="system_credentials_remove_confirm_desc">Удалить этот API-ключ из пула? Агент больше не будет переключаться на него.</string>
 
     <!-- Operations section -->
-    <string name="system_sec_operations">Операции</string>
-    <string name="system_op_doctor">Запустить диагностику (doctor)</string>
-    <string name="system_op_security_audit">Аудит безопасности</string>
-    <string name="system_op_update_skills">Обновить навыки</string>
-    <string name="system_op_prompt_size">Размер промпта</string>
-    <string name="system_op_dump">Дамп для поддержки</string>
-    <string name="system_op_config_migrate">Миграция конфигурации</string>
-    <string name="system_op_backup_create">Создать резервную копию</string>
-    <string name="system_op_backup_download">Скачать резервную копию</string>
-    <string name="system_sec_backup">Резервное копирование</string>
-    <string name="system_sec_restore">Восстановление из файла</string>
-    <string name="system_op_restore_upload">Восстановить из файла</string>
-    <string name="system_op_restore_pick">Выбрать архив резервной копии</string>
-    <string name="system_op_import_confirm_title">Восстановить полную резервную копию Hermes?</string>
-    <string name="system_op_import_confirm_desc">Текущие настройки, навыки, сессии и данные Hermes будут перезаписаны. Это действие нельзя отменить.</string>
 
     <!-- Debug share section -->
-    <string name="system_sec_debug_share">Отправка отладочных данных</string>
-    <string name="system_debug_share_description">Загружает сведения о системе и логи на публичный сервис вставок и возвращает ссылки для отправки команде Hermes. Вставки автоматически удаляются через 6 часов.</string>
-    <string name="system_debug_share_generate">Создать ссылку для отправки</string>
-    <string name="system_debug_share_uploading">Загрузка…</string>
-    <string name="system_debug_share_redact">Скрывать похожие на учётные данные токены перед загрузкой (рекомендуется)</string>
-    <string name="system_debug_share_uploaded">загружено</string>
-    <string name="system_debug_share_redacted">скрыто</string>
-    <string name="system_debug_share_not_redacted">не скрыто</string>
-    <string name="system_debug_share_auto_delete">автоудаление через %1$dч</string>
-    <string name="system_debug_share_copy_all">Копировать всё</string>
-    <string name="system_debug_share_failed">ошибка загрузки</string>
 
     <!-- Checkpoints section -->
-    <string name="system_sec_checkpoints">Контрольные точки</string>
-    <string name="system_checkpoints_summary">Сессий: %1$d · %2$s</string>
-    <string name="system_checkpoints_prune">Очистить</string>
-    <string name="system_checkpoints_prune_confirm_title">Очистить контрольные точки</string>
-    <string name="system_checkpoints_prune_confirm_desc">Удалить теневое хранилище контрольных точек отката? Существующие точки /rollback будут потеряны.</string>
 
     <!-- Shell hooks section -->
-    <string name="system_sec_hooks">Shell-хуки</string>
-    <string name="system_hooks_new">Новый хук</string>
-    <string name="system_hooks_empty">Shell-хуки не настроены.</string>
-    <string name="system_hooks_matcher">фильтр: %1$s</string>
-    <string name="system_hooks_not_executable">не исполняемый</string>
-    <string name="system_hooks_allowed">разрешён</string>
-    <string name="system_hooks_not_approved">не подтверждён</string>
-    <string name="system_hooks_modal_title">Новый shell-хук</string>
-    <string name="system_hooks_field_event">Событие</string>
-    <string name="system_hooks_field_command">Команда (абсолютный путь)</string>
-    <string name="system_hooks_field_matcher">Фильтр (необязательно)</string>
-    <string name="system_hooks_field_timeout">Тайм-аут (с)</string>
-    <string name="system_hooks_field_approve">Подтвердить сейчас (дать согласие на запуск; иначе хук останется настроенным, но неактивным)</string>
-    <string name="system_hooks_warning">Shell-хуки выполняют произвольные команды на этом хосте. Добавляйте только доверенные скрипты. Изменения применятся при следующем перезапуске шлюза или сессии.</string>
-    <string name="system_hooks_create">Создать хук</string>
 
     <!-- Action log viewer -->
-    <string name="system_action_log_title">Журнал действий</string>
-    <string name="system_action_log_running">выполняется</string>
-    <string name="system_action_log_done">готово</string>
-    <string name="system_action_log_exit">код выхода %1$d</string>
-    <string name="system_action_log_starting">Запускаем…</string>
 
     <!-- Confirmation dialog -->
     <string name="system_confirm_cancel">Отмена</string>
-    <string name="system_confirm_restore">Восстановить</string>
     <string name="system_confirm_update_now">Обновить сейчас</string>
 
     <!-- Model Screen -->
@@ -1607,14 +1488,6 @@
     <string name="subagent_transcript_empty">Вывода расшифровки нет.</string>
     <string name="subagent_transcript_retry">Повторить</string>
     <string name="subagent_transcript_truncated">Скользящий хвост 16 КБ (старый вывод обрезан)</string>
-    <string name="system_auth_required">Нужна авторизация</string>
-    <string name="system_checkpoint_prune">Очистка контрольных точек</string>
-    <string name="system_config_migrate">Миграция конфигурации</string>
-    <string name="system_curator_run">Запуск куратора</string>
-    <string name="system_more_lines">... ещё строк: %1$d</string>
-    <string name="system_prompt_size_check">Проверка размера промпта</string>
-    <string name="system_security_audit">Аудит безопасности</string>
-    <string name="system_skills_update">Обновление навыков</string>
     <string name="tg_onboarding_add_user_id">Добавить ID пользователя</string>
     <string name="tg_onboarding_allowed_users">Разрешённые пользователи:</string>
     <string name="tg_onboarding_connected_as">Подключено как @%1$s</string>
@@ -1650,10 +1523,7 @@
     <string name="webhooks_placeholder">Что делает этот вебхук...</string>
     <string name="webhooks_receiver_url">URL получателя: %1$s</string>
     <string name="webhooks_secret_configured">Секрет настроен</string>
-    <string name="system_dump">Дамп</string>
     <!-- system action toast templates -->
-    <string name="system_action_started">Запущено: %1$s</string>
-    <string name="system_action_failed">%1$s — ошибка: %2$s</string>
     <!-- Group Chat Room -->
     <string name="group_chat_composer_hint">Сообщение для %1$s… (используйте @bot для упоминания)</string>
     <string name="group_chat_empty_title">Сообщений пока нет</string>

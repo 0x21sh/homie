@@ -97,8 +97,6 @@ internal data class BotSettingsKey(
 
 @Serializable data object ChannelsScreen : NavKey
 
-@Serializable data object SystemScreen : NavKey
-
 // Fork (homie): standalone destinations kept after upstream folded them
 // into the System / Models / Channels / Analytics hubs (upstream v5.3.x).
 @Serializable data object ConfigScreen : NavKey

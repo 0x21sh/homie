@@ -105,7 +105,6 @@
     <string name="bot_settings_routines">Routines</string>
     <string name="bot_settings_scope_changed">This bot is no longer active. Go back to its chat and try again.</string>
     <string name="screen_cron">Cron</string>
-    <string name="screen_system">System</string>
     <string name="screen_settings">Settings</string>
     <string name="screen_account_connectors">Connectors</string>
     <string name="screen_profiles">Profiles</string>
@@ -740,35 +739,8 @@
     <string name="logs_filter_cron">Cron</string>
 
     <!-- System Screen -->
-    <string name="system_empty_title">No system data</string>
-    <string name="system_empty_desc">Tap refresh to load system diagnostics.</string>
 
     <!-- Host section -->
-    <string name="system_sec_host">Host</string>
-    <string name="system_label_os">OS</string>
-    <string name="system_label_arch">Arch</string>
-    <string name="system_label_hostname">Host</string>
-    <string name="system_label_python">Python</string>
-    <string name="system_label_hermes_version">Hermes</string>
-    <string name="system_label_cpu">CPU</string>
-    <string name="system_label_memory">Memory</string>
-    <string name="system_label_disk">Disk</string>
-    <string name="system_label_uptime">Uptime</string>
-    <string name="system_label_load_avg">Load avg</string>
-    <string name="system_label_cores">cores</string>
-    <string name="system_label_used_total_percent">%1$s / %2$s (%3$s%%)</string>
-    <string name="system_psutil_warning">Install the psutil extra for CPU / memory / disk metrics.</string>
-    <string name="system_version_latest">latest</string>
-    <string name="system_version_update_available">update available</string>
-    <string name="system_version_behind">%1$d behind</string>
-    <string name="system_action_check_updates">Check for updates</string>
-    <string name="system_label_update_channel">Update channel</string>
-    <string name="system_update_channel_stable">Stable</string>
-    <string name="system_update_channel_canary">Canary</string>
-    <string name="system_update_channel_main">Main</string>
-    <string name="system_action_update_now">Update now</string>
-    <string name="system_version_rollback_available">rollback available</string>
-    <string name="system_version_update_held">staying on this build</string>
     <string name="system_update_checking">Checking the update target…</string>
     <string name="system_update_check_unavailable">Couldn’t verify the update target. Try again later.</string>
     <string name="system_update_already_current">Hermes is already up to date.</string>
@@ -780,51 +752,14 @@
     <string name="system_update_progress_title">Software update</string>
 
     <!-- Portal section -->
-    <string name="system_sec_portal">Nous Portal</string>
-    <string name="system_status_logged_in">logged in</string>
-    <string name="system_status_not_logged_in">not logged in</string>
-    <string name="system_portal_provider">inference provider: %1$s</string>
-    <string name="system_portal_manage_subscription">Manage subscription</string>
-    <string name="system_portal_feature_routing">Tool Gateway routing</string>
-    <string name="system_portal_login_hint">Log in with hermes portal.</string>
 
     <!-- Curator section -->
-    <string name="system_sec_curator">Skill curator</string>
     <!-- Self-Improvement & Learning Activity -->
     <string name="memory_sec_self_improvement">Self-Improvement &amp; Learning Activity</string>
     <string name="memory_self_improvement_desc">Chronological log of agent skills, memories, and fact store updates learned over time.</string>
     <string name="memory_self_improvement_no_activity">No self-improvement events recorded yet.</string>
-    <string name="system_status_active">active</string>
-    <string name="system_status_paused">paused</string>
-    <string name="system_status_disabled">disabled</string>
-    <string name="system_curator_interval">every %1$dh</string>
-    <string name="system_curator_last_run">last run %1$s</string>
-    <string name="system_curator_never_run">never run</string>
-    <string name="system_curator_resume">Resume</string>
-    <string name="system_curator_pause">Pause</string>
-    <string name="system_curator_run_now">Run now</string>
 
     <!-- Gateway section -->
-    <string name="system_sec_gateway">Gateway</string>
-    <string name="system_status_running">Running</string>
-    <string name="system_status_stopped">Stopped</string>
-    <string name="system_gateway_start">Start</string>
-    <string name="system_gateway_restart">Restart</string>
-    <string name="system_gateway_stop">Stop</string>
-    <string name="system_migration_title">Gateway migration</string>
-    <string name="system_migration_description">Review the backend migration plan before moving profile gateways onto one shared multiplexer.</string>
-    <string name="system_migration_profiles">Profiles</string>
-    <string name="system_migration_automatic_eligibility">Automatic eligibility</string>
-    <string name="system_migration_yes">Yes</string>
-    <string name="system_migration_no">No</string>
-    <string name="system_migration_already_multiplexed">Already multiplexed</string>
-    <string name="system_migration_interrupted">An earlier migration was interrupted. Review the plan before retrying.</string>
-    <string name="system_migration_blockers">Blockers</string>
-    <string name="system_migration_notices">Notices</string>
-    <string name="system_migration_start">Start migration</string>
-    <string name="system_migration_confirm_title">Start gateway migration?</string>
-    <string name="system_migration_confirm_description">This stops standalone profile gateways and restarts the default gateway as a shared multiplexer. The operation runs in the background.</string>
-    <string name="system_migration_progress_title">Gateway migration</string>
 
     <!-- Memory section -->
     <string name="memory_active">Active: %1$s</string>
@@ -841,79 +776,19 @@
     <string name="memory_provider_active">Active</string>
 
     <!-- Credential pool section -->
-    <string name="system_sec_credentials">Credential pool</string>
-    <string name="system_credentials_provider">Provider</string>
-    <string name="system_credentials_api_key">API key</string>
-    <string name="system_credentials_label">Label</string>
-    <string name="system_credentials_add_key">Add key</string>
-    <string name="system_credentials_empty">No pooled credentials. Add one above to enable key rotation.</string>
-    <string name="system_credentials_remove_confirm_title">Remove credential</string>
-    <string name="system_credentials_remove_confirm_desc">Remove this pooled API key? The agent will no longer rotate through it.</string>
 
     <!-- Operations section -->
-    <string name="system_sec_operations">Operations</string>
-    <string name="system_op_doctor">Run doctor</string>
-    <string name="system_op_security_audit">Security audit</string>
-    <string name="system_op_update_skills">Update skills</string>
-    <string name="system_op_prompt_size">Prompt size</string>
-    <string name="system_op_dump">Support dump</string>
-    <string name="system_op_config_migrate">Migrate config</string>
-    <string name="system_op_backup_create">Create backup</string>
-    <string name="system_op_backup_download">Download backup</string>
-    <string name="system_sec_backup">Backup</string>
-    <string name="system_sec_restore">Restore from upload</string>
-    <string name="system_op_restore_upload">Restore upload</string>
-    <string name="system_op_restore_pick">Choose backup archive</string>
-    <string name="system_op_import_confirm_title">Restore full Hermes backup?</string>
-    <string name="system_op_import_confirm_desc">This will overwrite your current Hermes configuration, skills, sessions, and data. This cannot be undone.</string>
 
     <!-- Debug share section -->
-    <string name="system_sec_debug_share">Debug share</string>
-    <string name="system_debug_share_description">Uploads system info + logs to a public paste service and returns links to send the Hermes team. Pastes auto-delete after 6 hours.</string>
-    <string name="system_debug_share_generate">Generate share link</string>
-    <string name="system_debug_share_uploading">Uploading…</string>
-    <string name="system_debug_share_redact">Redact credential-shaped tokens before upload (recommended)</string>
-    <string name="system_debug_share_uploaded">uploaded</string>
-    <string name="system_debug_share_redacted">redacted</string>
-    <string name="system_debug_share_not_redacted">not redacted</string>
-    <string name="system_debug_share_auto_delete">auto-deletes in %1$dh</string>
-    <string name="system_debug_share_copy_all">Copy all</string>
-    <string name="system_debug_share_failed">upload failed</string>
 
     <!-- Checkpoints section -->
-    <string name="system_sec_checkpoints">Checkpoints</string>
-    <string name="system_checkpoints_summary">%1$d session(s) · %2$s</string>
-    <string name="system_checkpoints_prune">Prune</string>
-    <string name="system_checkpoints_prune_confirm_title">Prune checkpoints</string>
-    <string name="system_checkpoints_prune_confirm_desc">Delete the rollback checkpoint shadow store? Existing /rollback points will be lost.</string>
 
     <!-- Shell hooks section -->
-    <string name="system_sec_hooks">Shell hooks</string>
-    <string name="system_hooks_new">New hook</string>
-    <string name="system_hooks_empty">No shell hooks configured.</string>
-    <string name="system_hooks_matcher">matcher: %1$s</string>
-    <string name="system_hooks_not_executable">not executable</string>
-    <string name="system_hooks_allowed">allowed</string>
-    <string name="system_hooks_not_approved">not approved</string>
-    <string name="system_hooks_modal_title">New shell hook</string>
-    <string name="system_hooks_field_event">Event</string>
-    <string name="system_hooks_field_command">Command (absolute path)</string>
-    <string name="system_hooks_field_matcher">Matcher (optional)</string>
-    <string name="system_hooks_field_timeout">Timeout (s)</string>
-    <string name="system_hooks_field_approve">Approve now (grant consent so it fires; otherwise it stays configured but inactive)</string>
-    <string name="system_hooks_warning">Shell hooks run arbitrary commands on this host. Only add scripts you trust. Takes effect on the next gateway/session restart.</string>
-    <string name="system_hooks_create">Create hook</string>
 
     <!-- Action log viewer -->
-    <string name="system_action_log_title">Action log</string>
-    <string name="system_action_log_running">running</string>
-    <string name="system_action_log_done">done</string>
-    <string name="system_action_log_exit">exit %1$d</string>
-    <string name="system_action_log_starting">Starting…</string>
 
     <!-- Confirmation dialog -->
     <string name="system_confirm_cancel">Cancel</string>
-    <string name="system_confirm_restore">Restore</string>
     <string name="system_confirm_update_now">Update now</string>
     <string name="system_confirm_update_when_idle">Update when idle</string>
     <string name="system_update_active_work_notice">Active work will finish before the update applies:</string>
@@ -1712,7 +1587,6 @@
     <string name="analytics_tab_models">Models</string>
     <string name="analytics_tab_skills">Skills</string>
     <string name="analytics_tab_tools">Tools</string>
-    <string name="system_tab_overview">Overview</string>
     <string name="analytics_recorded_tokens">Tokens</string>
     <string name="analytics_active_days_label">Active days</string>
     <string name="analytics_usage_counts">%1$d sessions · %2$d API calls</string>
@@ -1912,14 +1786,6 @@
     <string name="subagent_transcript_truncated">Rolling 16KB tail (older output truncated)</string>
     <string name="subagent_thinking_header">Thinking (%1$d)</string>
     <string name="subagent_tools_more">+%1$d more</string>
-    <string name="system_auth_required">Auth required</string>
-    <string name="system_checkpoint_prune">Checkpoint prune</string>
-    <string name="system_config_migrate">Config migrate</string>
-    <string name="system_curator_run">Curator run</string>
-    <string name="system_more_lines">... %1$d more line(s)</string>
-    <string name="system_prompt_size_check">Prompt size check</string>
-    <string name="system_security_audit">Security audit</string>
-    <string name="system_skills_update">Skills update</string>
     <string name="tg_onboarding_add_user_id">Add user ID</string>
     <string name="tg_onboarding_allowed_users">Allowed users:</string>
     <string name="tg_onboarding_connected_as">Connected as @%1$s</string>
@@ -1949,10 +1815,7 @@
     <string name="webhooks_placeholder">What this webhook does...</string>
     <string name="webhooks_receiver_url">Receiver URL: %1$s</string>
     <string name="webhooks_secret_configured">Secret configured</string>
-    <string name="system_dump">Dump</string>
     <!-- system action toast templates -->
-    <string name="system_action_started">%1$s started</string>
-    <string name="system_action_failed">%1$s failed: %2$s</string>
     <!-- Group Chat Room -->
     <string name="group_chat_composer_hint">Message %1$s… (use @bot to mention)</string>
     <string name="group_chat_empty_title">No Messages Yet</string>

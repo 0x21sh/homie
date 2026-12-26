@@ -46,7 +46,6 @@ import com.m57.hermescontrol.ui.projects.ProjectsScreen as ProjectsScreenContent
 import com.m57.hermescontrol.ui.providers.ProvidersScreen as ProvidersScreenContent
 import com.m57.hermescontrol.ui.sessions.SessionsScreen as HistoryScreenContent
 import com.m57.hermescontrol.ui.settings.SettingsScreen as SettingsScreenContent
-import com.m57.hermescontrol.ui.system.SystemScreen as SystemScreenContent
 import com.m57.hermescontrol.ui.webhooks.WebhooksScreen as WebhooksScreenContent
 
 /** Order of the tiles in „Apps entdecken“. */
@@ -177,12 +176,6 @@ object ScreenRegistry {
                 Icons.Filled.Cloud,
                 AppGroup.CONFIGURE,
             ) { _, onBack -> ProvidersScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                SystemScreen,
-                R.string.screen_system,
-                Icons.Filled.Dns,
-                AppGroup.INSPECT,
-            ) { _, onBack -> SystemScreenContent(onBack = onBack) },
             ScreenDefinition(
                 LogsScreen,
                 R.string.screen_logs,

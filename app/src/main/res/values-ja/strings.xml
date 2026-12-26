@@ -63,7 +63,6 @@
     <string name="screen_chat">チャット</string>
     <string name="screen_skills">スキル</string>
     <string name="screen_cron">Cron</string>
-    <string name="screen_system">システム</string>
     <string name="screen_settings">設定</string>
     <string name="screen_account_connectors">コネクタ</string>
     <string name="screen_profiles">プロフィール</string>
@@ -580,75 +579,17 @@
     <string name="logs_filter_cli">CLI</string>
     <string name="logs_filter_cron">Cron</string>
     <!-- System Screen -->
-    <string name="system_empty_title">システム情報を取得できません</string>
-    <string name="system_empty_desc">更新するとシステムの診断情報を読み込みます。</string>
     <!-- Host section -->
-    <string name="system_sec_host">ホスト</string>
-    <string name="system_label_os">OS</string>
-    <string name="system_label_arch">CPUアーキテクチャ</string>
-    <string name="system_label_hostname">ホスト</string>
-    <string name="system_label_python">Python</string>
-    <string name="system_label_hermes_version">Hermes</string>
-    <string name="system_label_cpu">CPU</string>
-    <string name="system_label_memory">メモリ</string>
-    <string name="system_label_disk">ディスク</string>
-    <string name="system_label_uptime">稼働時間</string>
-    <string name="system_label_load_avg">平均負荷</string>
-    <string name="system_label_cores">コア</string>
-    <string name="system_label_used_total_percent">%1$s/%2$s (%3$s%%)</string>
-    <string name="system_psutil_warning">CPU・メモリ・ディスクの使用状況を表示するには、psutilの追加コンポーネントが必要です。</string>
-    <string name="system_version_latest">最新</string>
-    <string name="system_version_update_available">更新可能</string>
-    <string name="system_version_behind">%1$dコミット分の更新あり</string>
-    <string name="system_action_check_updates">更新を確認</string>
-    <string name="system_action_update_now">今すぐ更新</string>
     <string name="system_update_confirm_title">Hermesを更新しますか?</string>
     <string name="system_update_confirm_desc">Hermesを更新し、ゲートウェイを再起動します。</string>
     <string name="system_update_progress_title">ソフトウェア更新</string>
     <!-- Portal section -->
-    <string name="system_sec_portal">Nous Portal</string>
-    <string name="system_status_logged_in">ログイン済み</string>
-    <string name="system_status_not_logged_in">未ログイン</string>
-    <string name="system_portal_provider">推論サービス：%1$s</string>
-    <string name="system_portal_manage_subscription">サブスクリプションの管理</string>
-    <string name="system_portal_feature_routing">ツールゲートウェイの接続先</string>
-    <string name="system_portal_login_hint">Hermes Portalでログインしてください。</string>
     <!-- Curator section -->
-    <string name="system_sec_curator">スキルの自動管理</string>
     <!-- Self-Improvement & Learning Activity -->
     <string name="memory_sec_self_improvement">自己改善と学習活動</string>
     <string name="memory_self_improvement_desc">エージェントが学習・改善したスキル、メモリ、保存情報の更新履歴を時系列で表示します。</string>
     <string name="memory_self_improvement_no_activity">自己改善の履歴はまだありません。</string>
-    <string name="system_status_active">アクティブ</string>
-    <string name="system_status_paused">一時停止</string>
-    <string name="system_status_disabled">無効</string>
-    <string name="system_curator_interval">%1$d時間ごと</string>
-    <string name="system_curator_last_run">最終実行：%1$s</string>
-    <string name="system_curator_never_run">未実行</string>
-    <string name="system_curator_resume">再開</string>
-    <string name="system_curator_pause">一時停止</string>
-    <string name="system_curator_run_now">今すぐ実行</string>
     <!-- Gateway section -->
-    <string name="system_sec_gateway">ゲートウェイ</string>
-    <string name="system_status_running">実行中</string>
-    <string name="system_status_stopped">停止</string>
-    <string name="system_gateway_start">開始</string>
-    <string name="system_gateway_restart">再起動</string>
-    <string name="system_gateway_stop">停止</string>
-    <string name="system_migration_title">ゲートウェイの統合</string>
-    <string name="system_migration_description">個別のプロフィール用ゲートウェイを共通のゲートウェイへ統合する前に、移行計画を確認してください。</string>
-    <string name="system_migration_profiles">プロフィール</string>
-    <string name="system_migration_automatic_eligibility">自動移行の対象</string>
-    <string name="system_migration_yes">はい</string>
-    <string name="system_migration_no">いいえ</string>
-    <string name="system_migration_already_multiplexed">すでに共通ゲートウェイを使用中</string>
-    <string name="system_migration_interrupted">前回の移行が途中で中断されました。再試行する前に計画を確認してください。</string>
-    <string name="system_migration_blockers">統合できない理由</string>
-    <string name="system_migration_notices">注意事項</string>
-    <string name="system_migration_start">統合を開始</string>
-    <string name="system_migration_confirm_title">ゲートウェイを統合しますか？</string>
-    <string name="system_migration_confirm_description">各プロフィール専用のゲートウェイを停止し、標準ゲートウェイを共通接続用に再起動します。処理はバックグラウンドで行われます。</string>
-    <string name="system_migration_progress_title">ゲートウェイを統合中</string>
     <!-- Memory section -->
     <string name="memory_active">アクティブ: %1$s</string>
     <string name="memory_builtin">アプリ内メモリ</string>
@@ -663,73 +604,13 @@
     <string name="memory_providers_heading">プロバイダー</string>
     <string name="memory_provider_active">有効</string>
     <!-- Credential pool section -->
-    <string name="system_sec_credentials">認証情報プール</string>
-    <string name="system_credentials_provider">プロバイダー</string>
-    <string name="system_credentials_api_key">APIキー</string>
-    <string name="system_credentials_label">ラベル</string>
-    <string name="system_credentials_add_key">キーを追加</string>
-    <string name="system_credentials_empty">共有するAPIキーはありません。キーを追加すると自動切替が利用できます。</string>
-    <string name="system_credentials_remove_confirm_title">認証情報を削除</string>
-    <string name="system_credentials_remove_confirm_desc">この共有APIキーを削除しますか？ 削除後はエージェントのキー切替に使用されません。</string>
     <!-- Operations section -->
-    <string name="system_sec_operations">操作・メンテナンス</string>
-    <string name="system_op_doctor">診断を実行</string>
-    <string name="system_op_security_audit">セキュリティ監査</string>
-    <string name="system_op_update_skills">スキルを更新</string>
-    <string name="system_op_prompt_size">プロンプトの容量</string>
-    <string name="system_op_dump">診断用データを保存</string>
-    <string name="system_op_config_migrate">設定を移行する</string>
-    <string name="system_op_backup_create">バックアップを作成</string>
-    <string name="system_op_backup_download">バックアップをダウンロード</string>
-    <string name="system_sec_backup">バックアップ</string>
-    <string name="system_sec_restore">バックアップから復元</string>
-    <string name="system_op_restore_upload">バックアップファイルを復元</string>
-    <string name="system_op_restore_pick">バックアップファイルを選択</string>
-    <string name="system_op_import_confirm_title">Hermesのバックアップをすべて復元しますか？</string>
-    <string name="system_op_import_confirm_desc">現在のHermesの設定・スキル・セッション・データが上書きされます。この操作は元に戻せません。</string>
     <!-- Debug share section -->
-    <string name="system_sec_debug_share">診断情報の共有</string>
-    <string name="system_debug_share_description">システム情報とログを公開のテキスト共有サービスへアップロードし、Hermesチームへ送るためのリンクを作成します。共有した内容は6時間後に自動削除されます。</string>
-    <string name="system_debug_share_generate">共有リンクを生成する</string>
-    <string name="system_debug_share_uploading">アップロード中…</string>
-    <string name="system_debug_share_redact">アップロード前に認証情報に見える文字列を伏せる（推奨）</string>
-    <string name="system_debug_share_uploaded">アップロード済み</string>
-    <string name="system_debug_share_redacted">機密情報を伏せ字にしています</string>
-    <string name="system_debug_share_not_redacted">機密情報が伏せ字になっていません</string>
-    <string name="system_debug_share_auto_delete">%1$d時間後に自動削除</string>
-    <string name="system_debug_share_copy_all">すべてコピー</string>
-    <string name="system_debug_share_failed">アップロード失敗</string>
     <!-- Checkpoints section -->
-    <string name="system_sec_checkpoints">復元ポイント</string>
-    <string name="system_checkpoints_summary">%1$dセッション・%2$s</string>
-    <string name="system_checkpoints_prune">古い復元ポイントを削除</string>
-    <string name="system_checkpoints_prune_confirm_title">復元ポイントを削除しますか？</string>
-    <string name="system_checkpoints_prune_confirm_desc">復元ポイントの保存領域を削除しますか？ 既存の/rollbackによる復元ができなくなります。</string>
     <!-- Shell hooks section -->
-    <string name="system_sec_hooks">シェルフック</string>
-    <string name="system_hooks_new">シェルフックを追加</string>
-    <string name="system_hooks_empty">シェルフックは登録されていません。</string>
-    <string name="system_hooks_matcher">条件：%1$s</string>
-    <string name="system_hooks_not_executable">実行できません</string>
-    <string name="system_hooks_allowed">許可済み</string>
-    <string name="system_hooks_not_approved">未承認</string>
-    <string name="system_hooks_modal_title">新しいシェルフック</string>
-    <string name="system_hooks_field_event">イベント</string>
-    <string name="system_hooks_field_command">コマンド（絶対パス）</string>
-    <string name="system_hooks_field_matcher">実行条件（任意）</string>
-    <string name="system_hooks_field_timeout">タイムアウト（秒）</string>
-    <string name="system_hooks_field_approve">今すぐ許可する（許可すると実行が有効になります。許可しない場合は無効のまま保存されます）</string>
-    <string name="system_hooks_warning">シェルフックはこのホストで任意のコマンドを実行できます。信頼できるスクリプトのみ登録してください。変更はゲートウェイまたはセッションの再起動後に反映されます。</string>
-    <string name="system_hooks_create">フックを作成</string>
     <!-- Action log viewer -->
-    <string name="system_action_log_title">アクションログ</string>
-    <string name="system_action_log_running">実行中</string>
-    <string name="system_action_log_done">完了</string>
-    <string name="system_action_log_exit">終了コード %1$d</string>
-    <string name="system_action_log_starting">開始中…</string>
     <!-- Confirmation dialog -->
     <string name="system_confirm_cancel">キャンセル</string>
-    <string name="system_confirm_restore">復元</string>
     <string name="system_confirm_update_now">今すぐ更新</string>
     <!-- Model Screen -->
     <string name="model_empty_title">モデルプロバイダーが見つかりません</string>
@@ -1457,14 +1338,6 @@
     <string name="subagent_transcript_empty">表示できる実行ログはありません。</string>
     <string name="subagent_transcript_retry">再試行</string>
     <string name="subagent_transcript_truncated">最新の16 KBを表示中（古い内容は省略）</string>
-    <string name="system_auth_required">認証が必要</string>
-    <string name="system_checkpoint_prune">古いチェックポイントを削除</string>
-    <string name="system_config_migrate">設定を移行</string>
-    <string name="system_curator_run">スキル管理を実行</string>
-    <string name="system_more_lines">ほか%1$d行</string>
-    <string name="system_prompt_size_check">プロンプトのサイズを確認</string>
-    <string name="system_security_audit">セキュリティ監査</string>
-    <string name="system_skills_update">スキル更新</string>
     <string name="tg_onboarding_add_user_id">ユーザーIDを追加</string>
     <string name="tg_onboarding_allowed_users">アクセスを許可したユーザー：</string>
     <string name="tg_onboarding_connected_as">@%1$sで接続中</string>
@@ -1494,10 +1367,7 @@
     <string name="webhooks_placeholder">このWebhookの役割を入力…</string>
     <string name="webhooks_receiver_url">受信URL：%1$s</string>
     <string name="webhooks_secret_configured">認証用シークレットが設定されています</string>
-    <string name="system_dump">ダンプ</string>
     <!-- system action toast templates -->
-    <string name="system_action_started">%1$sを開始しました</string>
-    <string name="system_action_failed">%1$sに失敗しました：%2$s</string>
     <!-- Group Chat Room -->
     <string name="group_chat_composer_hint">%1$sにメッセージ…（@botでメンション）</string>
     <string name="group_chat_empty_title">メッセージがありません</string>

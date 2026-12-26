@@ -10,32 +10,24 @@ import com.m57.hermescontrol.data.model.AnalyticsResponse
 import com.m57.hermescontrol.data.model.AudioTranscriptionRequest
 import com.m57.hermescontrol.data.model.AudioTranscriptionResponse
 import com.m57.hermescontrol.data.model.AuxiliaryModelsResponse
-import com.m57.hermescontrol.data.model.BackupTriggerRequest
 import com.m57.hermescontrol.data.model.BulkDeleteRequest
 import com.m57.hermescontrol.data.model.BulkDeleteResponse
 import com.m57.hermescontrol.data.model.CancelHermesUpdateRequest
 import com.m57.hermescontrol.data.model.CancelUpdateResponse
 import com.m57.hermescontrol.data.model.ChatImageUploadResponse
 import com.m57.hermescontrol.data.model.ChatMediaUploadResponse
-import com.m57.hermescontrol.data.model.CheckpointsResponse
 import com.m57.hermescontrol.data.model.ConfigSchemaResponse
 import com.m57.hermescontrol.data.model.ConfigUpdateRequest
 import com.m57.hermescontrol.data.model.CreateCronJobRequest
 import com.m57.hermescontrol.data.model.CreateProfileRequest
 import com.m57.hermescontrol.data.model.CreateTaskBody
 import com.m57.hermescontrol.data.model.CreateWebhookRequest
-import com.m57.hermescontrol.data.model.CredentialPoolAddRequest
-import com.m57.hermescontrol.data.model.CredentialPoolResponse
 import com.m57.hermescontrol.data.model.CronBlueprintListResponse
 import com.m57.hermescontrol.data.model.CronCancelResult
 import com.m57.hermescontrol.data.model.CronJob
 import com.m57.hermescontrol.data.model.CronJobRunsResponse
-import com.m57.hermescontrol.data.model.CuratorResponse
-import com.m57.hermescontrol.data.model.DebugShareRequest
-import com.m57.hermescontrol.data.model.DebugShareResponse
 import com.m57.hermescontrol.data.model.DeleteWebhookResponse
 import com.m57.hermescontrol.data.model.DeliveryTargetsResponse
-import com.m57.hermescontrol.data.model.DoctorResponse
 import com.m57.hermescontrol.data.model.EmptySessionsCountResponse
 import com.m57.hermescontrol.data.model.EmptySessionsDeleteResponse
 import com.m57.hermescontrol.data.model.EnvVarConfig
@@ -43,13 +35,8 @@ import com.m57.hermescontrol.data.model.EnvVarDeleteRequest
 import com.m57.hermescontrol.data.model.EnvVarRevealRequest
 import com.m57.hermescontrol.data.model.EnvVarRevealResponse
 import com.m57.hermescontrol.data.model.EnvVarUpdate
-import com.m57.hermescontrol.data.model.GatewayMigrationPlan
-import com.m57.hermescontrol.data.model.GatewayMigrationStartResponse
 import com.m57.hermescontrol.data.model.GeminiLiveModelsResponse
 import com.m57.hermescontrol.data.model.HealthStatus
-import com.m57.hermescontrol.data.model.HookCreateRequest
-import com.m57.hermescontrol.data.model.HookDeleteRequest
-import com.m57.hermescontrol.data.model.HookResponse
 import com.m57.hermescontrol.data.model.InstantiateBlueprintRequest
 import com.m57.hermescontrol.data.model.KanbanBoardResponse
 import com.m57.hermescontrol.data.model.KanbanBoardsResponse
@@ -106,7 +93,6 @@ import com.m57.hermescontrol.data.model.PairingRevokeRequest
 import com.m57.hermescontrol.data.model.PluginCatalogResponse
 import com.m57.hermescontrol.data.model.PluginProvidersPutRequest
 import com.m57.hermescontrol.data.model.PluginsHubResponse
-import com.m57.hermescontrol.data.model.PortalResponse
 import com.m57.hermescontrol.data.model.ProfileDescribeAutoRequest
 import com.m57.hermescontrol.data.model.ProfileDescribeAutoResponse
 import com.m57.hermescontrol.data.model.ProfileSetupCommandResponse
@@ -137,7 +123,6 @@ import com.m57.hermescontrol.data.model.SkillHubSourcesResponse
 import com.m57.hermescontrol.data.model.SkillHubUninstallRequest
 import com.m57.hermescontrol.data.model.SkillScanResponse
 import com.m57.hermescontrol.data.model.StatusResponse
-import com.m57.hermescontrol.data.model.SystemStatsResponse
 import com.m57.hermescontrol.data.model.TelegramOnboardingApplyRequest
 import com.m57.hermescontrol.data.model.TelegramOnboardingApplyResponse
 import com.m57.hermescontrol.data.model.TelegramOnboardingStartRequest
@@ -156,7 +141,6 @@ import com.m57.hermescontrol.data.model.ToolsetToggleRequest
 import com.m57.hermescontrol.data.model.TtsSpeakRequest
 import com.m57.hermescontrol.data.model.TtsSpeakResponse
 import com.m57.hermescontrol.data.model.UpdateActiveWorkResponse
-import com.m57.hermescontrol.data.model.UpdateChannelRequest
 import com.m57.hermescontrol.data.model.UpdateCheckResponse
 import com.m57.hermescontrol.data.model.UpdateCronJobRequest
 import com.m57.hermescontrol.data.model.UpdateProfileDescriptionRequest
@@ -174,7 +158,6 @@ import com.m57.hermescontrol.data.model.WebhookToggleSubscriptionRequest
 import com.m57.hermescontrol.data.model.WebhooksResponse
 import com.m57.hermescontrol.data.model.WebhooksToggleRequest
 import kotlinx.serialization.json.JsonElement
-import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -187,7 +170,6 @@ import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
-import retrofit2.http.Streaming
 import retrofit2.http.Tag
 
 interface HermesApiService : KanbanApiService {
@@ -361,9 +343,6 @@ interface HermesApiService : KanbanApiService {
         @Query("profile") profile: String? = null,
     ): Response<ModelInfoResponse>
 
-    @GET("api/system/stats")
-    suspend fun getSystemStats(): Response<SystemStatsResponse>
-
     @GET("api/analytics/usage")
     suspend fun getAnalytics(
         @Query("days") days: Int,
@@ -484,20 +463,8 @@ interface HermesApiService : KanbanApiService {
     @GET("api/cron/delivery-targets")
     suspend fun getCronDeliveryTargets(): Response<DeliveryTargetsResponse>
 
-    @POST("api/gateway/start")
-    suspend fun startGateway(): Response<Unit>
-
-    @POST("api/gateway/stop")
-    suspend fun stopGateway(): Response<Unit>
-
     @POST("api/gateway/restart")
     suspend fun restartGateway(): Response<Unit>
-
-    @GET("api/gateway/migrate/plan")
-    suspend fun getGatewayMigrationPlan(): Response<GatewayMigrationPlan>
-
-    @POST("api/gateway/migrate")
-    suspend fun startGatewayMigration(): Response<GatewayMigrationStartResponse>
 
     @GET("api/profiles")
     suspend fun getProfiles(
@@ -908,15 +875,6 @@ interface HermesApiService : KanbanApiService {
         @Body request: EnvVarDeleteRequest,
     ): Response<Unit>
 
-    // Backend requires a JSON body (BackupRequest) — bodyless POST 422s.
-    @POST("api/ops/backup")
-    suspend fun triggerBackup(
-        @Body body: BackupTriggerRequest,
-    ): Response<ActionResponse>
-
-    @POST("api/ops/doctor")
-    suspend fun runDoctor(): Response<DoctorResponse>
-
     @GET("api/plugins/kanban/boards")
     suspend fun getKanbanBoards(): Response<KanbanBoardsResponse>
 
@@ -946,11 +904,6 @@ interface HermesApiService : KanbanApiService {
         @Query("force") force: Boolean = false,
     ): Response<UpdateCheckResponse>
 
-    @POST("api/hermes/update/channel")
-    suspend fun setHermesUpdateChannel(
-        @Body body: UpdateChannelRequest,
-    ): Response<UpdateCheckResponse>
-
     @POST("api/hermes/update")
     suspend fun updateHermes(): Response<ActionResponse>
 
@@ -968,26 +921,11 @@ interface HermesApiService : KanbanApiService {
     @GET("api/hermes/update/receipt")
     suspend fun getUpdateReceipt(): Response<UpdateReceiptResponse>
 
-    // ── Admin: Portal ─────────────────────────────────────────────────
-    @GET("api/portal")
-    suspend fun getPortal(): Response<PortalResponse>
-
     // ── Admin: Curator ────────────────────────────────────────────────
     @GET("api/learning/graph")
     suspend fun getLearningGraph(
         @Query("profile") profile: String? = null,
     ): Response<LearningGraphResponse>
-
-    @GET("api/curator")
-    suspend fun getCurator(): Response<CuratorResponse>
-
-    @PUT("api/curator/paused")
-    suspend fun setCuratorPaused(
-        @Body body: Map<String, Boolean>,
-    ): Response<ActionResponse>
-
-    @POST("api/curator/run")
-    suspend fun runCurator(): Response<ActionResponse>
 
     // ── Admin: Memory ─────────────────────────────────────────────────
     @GET("api/memory")
@@ -1015,34 +953,6 @@ interface HermesApiService : KanbanApiService {
         @Body body: MemoryResetRequest,
     ): Response<MemoryResetResponse>
 
-    // ── Admin: Credential pool ────────────────────────────────────────
-    @GET("api/credentials/pool")
-    suspend fun getCredentialPool(): Response<CredentialPoolResponse>
-
-    @POST("api/credentials/pool")
-    suspend fun addCredentialPoolEntry(
-        @Body body: CredentialPoolAddRequest,
-    ): Response<ActionResponse>
-
-    @DELETE("api/credentials/pool/{provider}/{index}")
-    suspend fun removeCredentialPoolEntry(
-        @Path("provider") provider: String,
-        @Path("index") index: Int,
-    ): Response<ActionResponse>
-
-    // ── Admin: Operations ─────────────────────────────────────────────
-    @POST("api/ops/security-audit")
-    suspend fun runSecurityAudit(): Response<ActionResponse>
-
-    @POST("api/ops/prompt-size")
-    suspend fun runPromptSize(): Response<ActionResponse>
-
-    @POST("api/ops/dump")
-    suspend fun runDump(): Response<ActionResponse>
-
-    @POST("api/ops/config-migrate")
-    suspend fun runConfigMigrate(): Response<ActionResponse>
-
     @POST("api/skills/hub/update")
     suspend fun updateSkillsFromHub(
         @Body body: Map<String, String> = emptyMap(),
@@ -1067,54 +977,6 @@ interface HermesApiService : KanbanApiService {
     suspend fun unpairMobileConnector(
         @Query("profile") profile: String? = null,
     ): Response<com.m57.hermescontrol.notification.push.ConnectorPairStatusResponse>
-
-    // ── Admin: Backup download ────────────────────────────────────────
-    // @Streaming: backups are 300+ MB — Retrofit's default buffering of
-    // ResponseBody OOMs the app (observed crash with a 327MB archive).
-    @Streaming
-    @GET("api/ops/backup/download")
-    suspend fun downloadBackup(
-        @Query("archive") archive: String,
-    ): Response<ResponseBody>
-
-    // ── Admin: Backup import ──────────────────────────────────────────
-    // Multipart upload (issue #786): the path-based POST /api/ops/import
-    // is useless on a phone (server-side path typed into the app); the
-    // desktop's upload contract is the real one — file + force.
-    @Multipart
-    @POST("api/ops/import-upload")
-    suspend fun importUpload(
-        @Part("force") force: okhttp3.RequestBody,
-        @Part file: okhttp3.MultipartBody.Part,
-        @Query("profile") profile: String? = null,
-    ): Response<ActionResponse>
-
-    // ── Admin: Debug share ────────────────────────────────────────────
-    @POST("api/ops/debug-share")
-    suspend fun runDebugShare(
-        @Body body: DebugShareRequest,
-    ): Response<DebugShareResponse>
-
-    // ── Admin: Checkpoints ────────────────────────────────────────────
-    @GET("api/ops/checkpoints")
-    suspend fun getCheckpoints(): Response<CheckpointsResponse>
-
-    @POST("api/ops/checkpoints/prune")
-    suspend fun pruneCheckpoints(): Response<ActionResponse>
-
-    // ── Admin: Shell hooks ────────────────────────────────────────────
-    @GET("api/ops/hooks")
-    suspend fun getHooks(): Response<HookResponse>
-
-    @POST("api/ops/hooks")
-    suspend fun createHook(
-        @Body body: HookCreateRequest,
-    ): Response<ActionResponse>
-
-    @HTTP(method = "DELETE", path = "api/ops/hooks", hasBody = true)
-    suspend fun deleteHook(
-        @Body body: HookDeleteRequest,
-    ): Response<ActionResponse>
 
     // ── Admin: Action status (log viewer) ────────────────────────────
     @GET("api/actions/{name}/status")

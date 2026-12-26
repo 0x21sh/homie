@@ -92,7 +92,6 @@
     <string name="bot_settings_routines">Routinen</string>
     <string name="bot_settings_scope_changed">Dieser Bot ist nicht mehr aktiv. Geh zurück zu seinem Chat und versuche es erneut.</string>
     <string name="screen_cron">Cron</string>
-    <string name="screen_system">System</string>
     <string name="screen_settings">Einstellungen</string>
     <string name="screen_account_connectors">Konnektoren</string>
     <string name="screen_profiles">Profile</string>
@@ -646,79 +645,21 @@
     <string name="logs_filter_cron">Cron</string>
 
     <!-- System Screen -->
-    <string name="system_empty_title">Keine Systemdaten</string>
-    <string name="system_empty_desc">Tippe auf Aktualisieren, um die Systemdiagnose zu laden.</string>
 
     <!-- Host section -->
-    <string name="system_sec_host">Host</string>
-    <string name="system_label_os">OS</string>
-    <string name="system_label_arch">Arch</string>
-    <string name="system_label_hostname">Host</string>
-    <string name="system_label_python">Python</string>
-    <string name="system_label_hermes_version">Hermes</string>
-    <string name="system_label_cpu">CPU</string>
-    <string name="system_label_memory">Speicher</string>
-    <string name="system_label_disk">Festplatte</string>
-    <string name="system_label_uptime">Laufzeit</string>
-    <string name="system_label_load_avg">Ø Last</string>
-    <string name="system_label_cores">Kerne</string>
-    <string name="system_label_used_total_percent">%1$s / %2$s (%3$s%%)</string>
-    <string name="system_psutil_warning">Installiere das psutil-Extra für CPU-, Speicher- und Festplattenmetriken.</string>
-    <string name="system_version_latest">aktuell</string>
-    <string name="system_version_update_available">Update verfügbar</string>
-    <string name="system_version_behind">%1$d zurück</string>
-    <string name="system_action_check_updates">Nach Updates suchen</string>
-    <string name="system_action_update_now">Jetzt aktualisieren</string>
     <string name="system_update_confirm_title">Hermes aktualisieren?</string>
     <string name="system_update_confirm_desc">Dies führt hermes update aus und startet das Gateway neu.</string>
     <string name="system_update_progress_title">Software-Update</string>
 
     <!-- Portal section -->
-    <string name="system_sec_portal">Nous Portal</string>
-    <string name="system_status_logged_in">angemeldet</string>
-    <string name="system_status_not_logged_in">nicht angemeldet</string>
-    <string name="system_portal_provider">Inferenz-Provider: %1$s</string>
-    <string name="system_portal_manage_subscription">Abo verwalten</string>
-    <string name="system_portal_feature_routing">Tool-Gateway-Routing</string>
-    <string name="system_portal_login_hint">Melde dich mit hermes portal an.</string>
 
     <!-- Curator section -->
-    <string name="system_sec_curator">Skill-Kurator</string>
     <!-- Self-Improvement & Learning Activity -->
     <string name="memory_sec_self_improvement">Selbstverbesserung &amp; Lernaktivität</string>
     <string name="memory_self_improvement_desc">Chronologisches Protokoll der Skills, Erinnerungen und Faktenspeicher-Updates, die der Agent im Lauf der Zeit gelernt hat.</string>
     <string name="memory_self_improvement_no_activity">Noch keine Selbstverbesserungs-Ereignisse aufgezeichnet.</string>
-    <string name="system_status_active">aktiv</string>
-    <string name="system_status_paused">pausiert</string>
-    <string name="system_status_disabled">deaktiviert</string>
-    <string name="system_curator_interval">alle %1$d h</string>
-    <string name="system_curator_last_run">zuletzt ausgeführt %1$s</string>
-    <string name="system_curator_never_run">nie ausgeführt</string>
-    <string name="system_curator_resume">Fortsetzen</string>
-    <string name="system_curator_pause">Pausieren</string>
-    <string name="system_curator_run_now">Jetzt ausführen</string>
 
     <!-- Gateway section -->
-    <string name="system_sec_gateway">Gateway</string>
-    <string name="system_status_running">Läuft</string>
-    <string name="system_status_stopped">Gestoppt</string>
-    <string name="system_gateway_start">Starten</string>
-    <string name="system_gateway_restart">Neu starten</string>
-    <string name="system_gateway_stop">Stoppen</string>
-    <string name="system_migration_title">Gateway-Migration</string>
-    <string name="system_migration_description">Prüfe den Backend-Migrationsplan, bevor Profil-Gateways auf einen gemeinsamen Multiplexer umgestellt werden.</string>
-    <string name="system_migration_profiles">Profile</string>
-    <string name="system_migration_automatic_eligibility">Automatisch möglich</string>
-    <string name="system_migration_yes">Ja</string>
-    <string name="system_migration_no">Nein</string>
-    <string name="system_migration_already_multiplexed">Bereits gemultiplext</string>
-    <string name="system_migration_interrupted">Eine frühere Migration wurde unterbrochen. Prüfe den Plan, bevor du es erneut versuchst.</string>
-    <string name="system_migration_blockers">Blocker</string>
-    <string name="system_migration_notices">Hinweise</string>
-    <string name="system_migration_start">Migration starten</string>
-    <string name="system_migration_confirm_title">Gateway-Migration starten?</string>
-    <string name="system_migration_confirm_description">Dadurch werden eigenständige Profil-Gateways gestoppt und das Standard-Gateway als gemeinsamer Multiplexer neu gestartet. Der Vorgang läuft im Hintergrund.</string>
-    <string name="system_migration_progress_title">Gateway-Migration</string>
 
     <!-- Memory section -->
     <string name="memory_active">Aktiv: %1$s</string>
@@ -735,79 +676,19 @@
     <string name="memory_provider_active">Aktiv</string>
 
     <!-- Credential pool section -->
-    <string name="system_sec_credentials">Credential-Pool</string>
-    <string name="system_credentials_provider">Provider</string>
-    <string name="system_credentials_api_key">API-Key</string>
-    <string name="system_credentials_label">Label</string>
-    <string name="system_credentials_add_key">Key hinzufügen</string>
-    <string name="system_credentials_empty">Keine gepoolten Zugangsdaten. Füge oben eine hinzu, um Key-Rotation zu aktivieren.</string>
-    <string name="system_credentials_remove_confirm_title">Zugangsdaten entfernen</string>
-    <string name="system_credentials_remove_confirm_desc">Diesen gepoolten API-Key entfernen? Der Agent rotiert dann nicht mehr durch ihn.</string>
 
     <!-- Operations section -->
-    <string name="system_sec_operations">Vorgänge</string>
-    <string name="system_op_doctor">Doctor ausführen</string>
-    <string name="system_op_security_audit">Sicherheitsprüfung</string>
-    <string name="system_op_update_skills">Skills aktualisieren</string>
-    <string name="system_op_prompt_size">Prompt-Größe</string>
-    <string name="system_op_dump">Support-Dump</string>
-    <string name="system_op_config_migrate">Konfiguration migrieren</string>
-    <string name="system_op_backup_create">Backup erstellen</string>
-    <string name="system_op_backup_download">Backup herunterladen</string>
-    <string name="system_sec_backup">Backup</string>
-    <string name="system_sec_restore">Aus Upload wiederherstellen</string>
-    <string name="system_op_restore_upload">Upload wiederherstellen</string>
-    <string name="system_op_restore_pick">Backup-Archiv auswählen</string>
-    <string name="system_op_import_confirm_title">Vollständiges Hermes-Backup wiederherstellen?</string>
-    <string name="system_op_import_confirm_desc">Dadurch werden deine aktuelle Hermes-Konfiguration, Skills, Sessions und Daten überschrieben. Das kann nicht rückgängig gemacht werden.</string>
 
     <!-- Debug share section -->
-    <string name="system_sec_debug_share">Debug-Freigabe</string>
-    <string name="system_debug_share_description">Lädt Systeminfos und Logs bei einem öffentlichen Paste-Dienst hoch und liefert Links, die du dem Hermes-Team schicken kannst. Pastes werden nach 6 Stunden automatisch gelöscht.</string>
-    <string name="system_debug_share_generate">Freigabelink erstellen</string>
-    <string name="system_debug_share_uploading">Wird hochgeladen…</string>
-    <string name="system_debug_share_redact">Zugangsdaten-ähnliche Tokens vor dem Upload schwärzen (empfohlen)</string>
-    <string name="system_debug_share_uploaded">hochgeladen</string>
-    <string name="system_debug_share_redacted">geschwärzt</string>
-    <string name="system_debug_share_not_redacted">nicht geschwärzt</string>
-    <string name="system_debug_share_auto_delete">wird in %1$d h gelöscht</string>
-    <string name="system_debug_share_copy_all">Alle kopieren</string>
-    <string name="system_debug_share_failed">Upload fehlgeschlagen</string>
 
     <!-- Checkpoints section -->
-    <string name="system_sec_checkpoints">Checkpoints</string>
-    <string name="system_checkpoints_summary">%1$d Session(s) · %2$s</string>
-    <string name="system_checkpoints_prune">Bereinigen</string>
-    <string name="system_checkpoints_prune_confirm_title">Checkpoints bereinigen</string>
-    <string name="system_checkpoints_prune_confirm_desc">Den Shadow-Store der Rollback-Checkpoints löschen? Vorhandene /rollback-Punkte gehen verloren.</string>
 
     <!-- Shell hooks section -->
-    <string name="system_sec_hooks">Shell-Hooks</string>
-    <string name="system_hooks_new">Neuer Hook</string>
-    <string name="system_hooks_empty">Keine Shell-Hooks konfiguriert.</string>
-    <string name="system_hooks_matcher">Matcher: %1$s</string>
-    <string name="system_hooks_not_executable">nicht ausführbar</string>
-    <string name="system_hooks_allowed">erlaubt</string>
-    <string name="system_hooks_not_approved">nicht genehmigt</string>
-    <string name="system_hooks_modal_title">Neuer Shell-Hook</string>
-    <string name="system_hooks_field_event">Event</string>
-    <string name="system_hooks_field_command">Befehl (absoluter Pfad)</string>
-    <string name="system_hooks_field_matcher">Matcher (optional)</string>
-    <string name="system_hooks_field_timeout">Timeout (s)</string>
-    <string name="system_hooks_field_approve">Jetzt genehmigen (Zustimmung erteilen, damit er ausgelöst wird; sonst bleibt er konfiguriert, aber inaktiv)</string>
-    <string name="system_hooks_warning">Shell-Hooks führen beliebige Befehle auf diesem Host aus. Füge nur Skripte hinzu, denen du vertraust. Wirkt ab dem nächsten Neustart von Gateway/Session.</string>
-    <string name="system_hooks_create">Hook erstellen</string>
 
     <!-- Action log viewer -->
-    <string name="system_action_log_title">Aktionsprotokoll</string>
-    <string name="system_action_log_running">läuft</string>
-    <string name="system_action_log_done">fertig</string>
-    <string name="system_action_log_exit">Exit %1$d</string>
-    <string name="system_action_log_starting">Wird gestartet…</string>
 
     <!-- Confirmation dialog -->
     <string name="system_confirm_cancel">Abbrechen</string>
-    <string name="system_confirm_restore">Wiederherstellen</string>
     <string name="system_confirm_update_now">Jetzt aktualisieren</string>
 
     <!-- Model Screen -->
@@ -1601,14 +1482,6 @@
     <string name="subagent_transcript_empty">Keine Transkriptausgabe verfügbar.</string>
     <string name="subagent_transcript_retry">Erneut versuchen</string>
     <string name="subagent_transcript_truncated">Rollierende letzte 16 KB (ältere Ausgabe gekürzt)</string>
-    <string name="system_auth_required">Authentifizierung erforderlich</string>
-    <string name="system_checkpoint_prune">Checkpoint-Bereinigung</string>
-    <string name="system_config_migrate">Konfigurationsmigration</string>
-    <string name="system_curator_run">Curator-Lauf</string>
-    <string name="system_more_lines">… %1$d weitere Zeile(n)</string>
-    <string name="system_prompt_size_check">Prompt-Größenprüfung</string>
-    <string name="system_security_audit">Sicherheitsaudit</string>
-    <string name="system_skills_update">Skills-Update</string>
     <string name="tg_onboarding_add_user_id">Nutzer-ID hinzufügen</string>
     <string name="tg_onboarding_allowed_users">Erlaubte Nutzer:</string>
     <string name="tg_onboarding_connected_as">Verbunden als @%1$s</string>
@@ -1638,10 +1511,7 @@
     <string name="webhooks_placeholder">Was dieser Webhook tut…</string>
     <string name="webhooks_receiver_url">Empfänger-URL: %1$s</string>
     <string name="webhooks_secret_configured">Secret konfiguriert</string>
-    <string name="system_dump">Dump</string>
     <!-- system action toast templates -->
-    <string name="system_action_started">%1$s gestartet</string>
-    <string name="system_action_failed">%1$s fehlgeschlagen: %2$s</string>
     <!-- Group Chat Room -->
     <string name="group_chat_composer_hint">Nachricht an %1$s… (@bot zum Erwähnen)</string>
     <string name="group_chat_empty_title">Noch keine Nachrichten</string>
@@ -2356,12 +2226,6 @@
     <string name="tts_error_on_device_unavailable">Sprachausgabe auf dem Gerät ist nicht verfügbar</string>
     <string name="settings_item_prompt_suggestions">Eingabevorschläge</string>
     <string name="settings_desc_prompt_suggestions">Schlägt nach einer Antwort eine Folgenachricht über dem Eingabefeld vor</string>
-    <string name="system_label_update_channel">Update-Kanal</string>
-    <string name="system_update_channel_stable">Stabil</string>
-    <string name="system_update_channel_canary">Canary</string>
-    <string name="system_update_channel_main">Main</string>
-    <string name="system_version_rollback_available">Zurückrollen verfügbar</string>
-    <string name="system_version_update_held">bleibt auf diesem Build</string>
     <string name="system_update_checking">Update-Ziel wird geprüft…</string>
     <string name="system_update_check_unavailable">Update-Ziel konnte nicht geprüft werden. Versuche es später erneut.</string>
     <string name="system_update_already_current">Hermes ist bereits aktuell.</string>
@@ -2420,7 +2284,6 @@
     <string name="providers_cli_login_hint">Hermes führt die Anmeldung dieses Providers auf dem Gateway-Host aus. Öffne die Anmeldeseite oder füge einen Code ein, falls die CLI einen verlangt.</string>
     <string name="providers_cli_login_waiting">Warte auf Abschluss der Anmeldung auf dem Host…</string>
     <string name="providers_cli_login_failed">Die Anmeldung wurde nicht abgeschlossen. Starte sie erneut.</string>
-    <string name="system_tab_overview">Übersicht</string>
     <string name="analytics_scope_active_profile">Aktives Profil</string>
     <string name="analytics_scope_all_profiles">Alle Profile (%1$d)</string>
     <string name="analytics_scope_all_profiles_desc">Kombinierte Auswertung über %1$d Profile</string>
