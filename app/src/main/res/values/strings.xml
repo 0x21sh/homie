@@ -59,7 +59,7 @@
 
     <!-- Empty-state CTAs (issue #618) -->
     <string name="empty_action_browse_hub">Browse skill hub</string>
-    <string name="empty_action_create_job">Create your first job</string>
+    <string name="empty_action_create_job">Create your first routine</string>
     <string name="empty_action_configure_model">Configure model</string>
     <string name="empty_action_start_chat">Start a new chat</string>
     <string name="common_cancel">Cancel</string>
@@ -990,8 +990,8 @@
     <!-- Host pressure banner (issue #903) -->
 
     <!-- CronJobs Screen -->
-    <string name="cron_empty_title">No cron jobs</string>
-    <string name="cron_empty_desc">Scheduled tasks from Hermes will appear here.</string>
+    <string name="cron_empty_title">No routines</string>
+    <string name="cron_empty_desc">Schedule a task for this bot.</string>
     <string name="cron_status_scheduled">Scheduled</string>
     <string name="cron_status_paused">Paused</string>
     <string name="cron_status_completed">Completed</string>
@@ -999,12 +999,12 @@
     <string name="cron_status_running">Running</string>
     <string name="cron_action_pause">Pause</string>
     <string name="cron_action_resume">Resume</string>
-    <string name="cron_action_run">Run</string>
+    <string name="cron_action_run">Run now</string>
     <string name="cron_action_stop">Stop</string>
     <string name="cron_action_edit">Edit</string>
-    <string name="cron_action_add">Add cron job</string>
-    <string name="cron_edit_title">Edit Cron Job</string>
-    <string name="cron_edit_title_new">New Cron Job</string>
+    <string name="cron_action_add">Add routine</string>
+    <string name="cron_edit_title">Edit routine</string>
+    <string name="cron_edit_title_new">New routine</string>
     <string name="cron_edit_start_from">Start from</string>
     <string name="cron_edit_blank_job">Blank job</string>
     <string name="cron_edit_field_name">Name</string>
@@ -1060,7 +1060,7 @@
     <string name="cron_edit_action_save">Save</string>
     <string name="cron_discard_title">Discard changes?</string>
     <string name="cron_discard_message">You have unsaved changes. Discard them?</string>
-    <string name="cron_delete_title">Delete job?</string>
+    <string name="cron_delete_title">Delete routine?</string>
     <string name="cron_delete_message">Delete \"%1$s\"? This can\'t be undone.</string>
     <string name="cron_tab_jobs">Jobs</string>
     <string name="cron_tab_inbox">Inbox</string>
