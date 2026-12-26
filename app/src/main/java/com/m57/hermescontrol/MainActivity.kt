@@ -154,8 +154,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             // Fork (homie): app-wide simple/advanced view for every screen.
-            com.m57.hermescontrol.ui.viewmode
-                .ProvideAppViewMode { ThemedContent() }
+ ThemedContent()
         }
     }
 

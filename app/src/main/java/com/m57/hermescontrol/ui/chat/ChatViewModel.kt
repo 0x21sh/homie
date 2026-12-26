@@ -7775,18 +7775,6 @@ class ChatViewModel(
     }
 
     fun refreshSettings() {
-        // Fork (homie): the simple view hides stats/provider and folds tool steps; stored prefs stay.
-        val details =
-            com.m57.hermescontrol.ui.viewmode
-                .ChatDetailPrefs(
-                    messageStats = AuthManager.isMessageStatsEnabled(),
-                    showModelProvider = AuthManager.isModelProviderShown(),
-                    groupConsecutiveTools = AuthManager.isGroupConsecutiveTools(),
-                    compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
-                ).effective(
-                    com.m57.hermescontrol.data.local.AppViewModeStore
-                        .isAdvanced(),
-                )
         _uiState.update { state ->
             state.copy(
                 typingEffectEnabled = AuthManager.isTypingEffectEnabled(),
@@ -7798,13 +7786,13 @@ class ChatViewModel(
                 promptSuggestion =
                     if (AuthManager.isPromptSuggestionsEnabled()) state.promptSuggestion else null,
                 typingEffectDelayMs = AuthManager.getTypingEffectDelayMs(),
-                messageStatsEnabled = details.messageStats,
+                messageStatsEnabled = AuthManager.isMessageStatsEnabled(),
                 showUserMessageTokens = AuthManager.isUserMessageTokensEnabled(),
                 showAssistantMessageTokens = AuthManager.isAssistantMessageTokensEnabled(),
                 showTokensPerSecond = AuthManager.isTokensPerSecondEnabled(),
-                showModelProvider = details.showModelProvider,
-                groupConsecutiveTools = details.groupConsecutiveTools,
-                compactChatActivity = details.compactChatActivity,
+                showModelProvider = AuthManager.isModelProviderShown(),
+                groupConsecutiveTools = AuthManager.isGroupConsecutiveTools(),
+                compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
             )
         }
         publishPendingSends()

@@ -9,6 +9,8 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lan
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
@@ -26,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.BuildConfig
+import com.m57.hermescontrol.ClientCertificatesScreen
+import com.m57.hermescontrol.ConnectionsScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsAbout
@@ -49,7 +53,6 @@ import com.m57.hermescontrol.ui.common.languageLabel
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.settings.components.label
-import com.m57.hermescontrol.ui.viewmode.AdvancedEntry
 import kotlin.math.roundToInt
 
 @Composable
@@ -68,15 +71,7 @@ fun SettingsScreen(
             ?.enabled == true
 
     val effectiveState = state.copy(chatFontScale = liveChatFontScale)
-    val advancedView =
-        com.m57.hermescontrol.ui.viewmode
-            .isAdvancedView()
-    val sections =
-        settingsSections(
-            state = effectiveState,
-            appLockEnabled = appLockEnabled,
-            advanced = advancedView,
-        )
+    val sections = settingsSections(state = effectiveState, appLockEnabled = appLockEnabled)
 
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_settings)) },
@@ -99,19 +94,9 @@ internal fun SettingsHubContent(
         verticalArrangement = Arrangement.spacedBy(GroupedCardDefaults.GroupSpacing),
     ) {
         sections.forEach { section ->
-            if (section.collapsed) {
-                // Fork (homie): simple view folds technical rows into one collapsed section.
-                com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-                    title = section.title,
-                    testTag = "settings_more_collapsible",
-                ) {
-                    SettingsCategoryCard(items = section.items)
-                }
-            } else {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    GroupedCardLabel(section.title)
-                    SettingsCategoryCard(items = section.items)
-                }
+            Column(modifier = Modifier.fillMaxWidth()) {
+                GroupedCardLabel(section.title)
+                SettingsCategoryCard(items = section.items)
             }
         }
     }
@@ -120,15 +105,12 @@ internal fun SettingsHubContent(
 internal data class SettingsSection(
     val title: String,
     val items: List<SettingsRow>,
-    val collapsed: Boolean = false,
 )
 
 internal data class SettingsRow(
     val icon: ImageVector,
     val label: String,
     val summary: String? = null,
-    /** Fork (homie): folded into „Weitere Einstellungen“ in the simple view. */
-    val technical: Boolean = false,
     val onClick: () -> Unit,
 )
 
@@ -146,14 +128,12 @@ internal fun SettingsCategoryCard(
         rows =
             items.map { row ->
                 {
-                    AdvancedEntry(marked = row.technical) {
-                        GroupedRow(
-                            title = row.label,
-                            icon = row.icon,
-                            subtitle = row.summary,
-                            onClick = row.onClick,
-                        )
-                    }
+                    GroupedRow(
+                        title = row.label,
+                        icon = row.icon,
+                        subtitle = row.summary,
+                        onClick = row.onClick,
+                    )
                 }
             },
     )
@@ -266,17 +246,31 @@ private fun behaviorSummary(state: SettingsUiState): String {
 internal fun settingsSections(
     state: SettingsUiState,
     appLockEnabled: Boolean = false,
-    advanced: Boolean = true,
 ): List<SettingsSection> {
-    val workspaceItems =
+    // Fork (homie): server plumbing sits together in the last group.
+    val advancedItems =
         listOf(
+            SettingsRow(
+                icon = Icons.Outlined.Lan,
+                label = stringResource(R.string.screen_connections),
+                onClick = { NavigationController.navigateTo(ConnectionsScreen) },
+            ),
             SettingsRow(
                 icon = Icons.Outlined.Dns,
                 label = stringResource(R.string.settings_sec_connection),
                 summary = connectionSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsConnection) },
-                technical = true,
             ),
+            SettingsRow(
+                icon = Icons.Outlined.VerifiedUser,
+                label = stringResource(R.string.tls_mtls_title),
+                summary = stringResource(R.string.settings_security_certs_summary),
+                onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
+            ),
+        )
+
+    val workspaceItems =
+        listOf(
             SettingsRow(
                 icon = Icons.Outlined.Shield,
                 label = stringResource(R.string.settings_sec_security),
@@ -323,7 +317,6 @@ internal fun settingsSections(
             ),
         )
 
-    val moreTitle = stringResource(R.string.settings_menu_advanced)
     return listOf(
         SettingsSection(
             title = stringResource(R.string.settings_menu_customize),
@@ -337,5 +330,9 @@ internal fun settingsSections(
             title = stringResource(R.string.settings_menu_about),
             items = appItems,
         ),
-    ).let { foldTechnicalRows(it, advanced, moreTitle) }
+        SettingsSection(
+            title = stringResource(R.string.settings_menu_advanced),
+            items = advancedItems,
+        ),
+    )
 }

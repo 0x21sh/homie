@@ -550,92 +550,87 @@ internal fun ChatSection(
             }
         }
 
-        // 3. Message Details & Tools — Fork (homie): folded away in the simple view.
-        com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-            title = stringResource(R.string.view_mode_chat_details),
-            testTag = "settings_chat_details_collapsible",
-        ) {
-            SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_details))
-            SettingsTonalBlock {
-                SettingsSegmentedCard(index = 0, count = 5) {
+        // 3. Message Details & Tools
+        SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_details))
+        SettingsTonalBlock {
+            SettingsSegmentedCard(index = 0, count = 5) {
+                Text(
+                    text = stringResource(R.string.settings_item_message_stats),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = stringResource(R.string.settings_item_message_stats),
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = stringResource(R.string.settings_desc_message_stats),
+                        modifier = Modifier.weight(1f).padding(end = 16.dp),
+                        style =
+                            MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_desc_message_stats),
-                            modifier = Modifier.weight(1f).padding(end = 16.dp),
-                            style =
-                                MaterialTheme.typography.bodySmall.copy(
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
-                        )
-                        Switch(
-                            checked = messageStatsEnabled,
-                            onCheckedChange = onMessageStatsEnabledChange,
-                            modifier = Modifier.testTag("settings_message_stats"),
-                        )
-                    }
-                    MessageStatsOption(
-                        label = stringResource(R.string.settings_item_user_message_tokens),
-                        checked = showUserMessageTokens,
-                        enabled = messageStatsEnabled,
-                        onCheckedChange = onUserMessageTokensChange,
-                        testTag = "settings_user_message_tokens",
-                    )
-                    MessageStatsOption(
-                        label = stringResource(R.string.settings_item_assistant_message_tokens),
-                        checked = showAssistantMessageTokens,
-                        enabled = messageStatsEnabled,
-                        onCheckedChange = onAssistantMessageTokensChange,
-                        testTag = "settings_assistant_message_tokens",
-                    )
-                    MessageStatsOption(
-                        label = stringResource(R.string.settings_item_tokens_per_second),
-                        checked = showTokensPerSecond,
-                        enabled = messageStatsEnabled,
-                        onCheckedChange = onTokensPerSecondChange,
-                        testTag = "settings_tps",
+                    Switch(
+                        checked = messageStatsEnabled,
+                        onCheckedChange = onMessageStatsEnabledChange,
+                        modifier = Modifier.testTag("settings_message_stats"),
                     )
                 }
-
-                SettingsSegmentedSwitchItem(
-                    title = stringResource(R.string.settings_item_show_model_provider),
-                    subtitle = stringResource(R.string.settings_desc_show_model_provider),
-                    checked = showModelProvider,
-                    onCheckedChange = onShowModelProviderChange,
-                    index = 1,
-                    count = 5,
-                    modifier = Modifier.testTag("settings_show_model_provider"),
+                MessageStatsOption(
+                    label = stringResource(R.string.settings_item_user_message_tokens),
+                    checked = showUserMessageTokens,
+                    enabled = messageStatsEnabled,
+                    onCheckedChange = onUserMessageTokensChange,
+                    testTag = "settings_user_message_tokens",
                 )
-
-                ContextRowSetting(index = 2, count = 5)
-
-                SettingsSegmentedSwitchItem(
-                    title = stringResource(R.string.settings_item_group_consecutive_tools),
-                    subtitle = stringResource(R.string.settings_desc_group_consecutive_tools),
-                    checked = groupConsecutiveTools,
-                    onCheckedChange = onGroupConsecutiveToolsChange,
-                    index = 3,
-                    count = 5,
-                    modifier = Modifier.testTag("settings_group_consecutive_tools"),
+                MessageStatsOption(
+                    label = stringResource(R.string.settings_item_assistant_message_tokens),
+                    checked = showAssistantMessageTokens,
+                    enabled = messageStatsEnabled,
+                    onCheckedChange = onAssistantMessageTokensChange,
+                    testTag = "settings_assistant_message_tokens",
                 )
-
-                SettingsSegmentedSwitchItem(
-                    title = stringResource(R.string.settings_item_compact_chat_activity),
-                    subtitle = stringResource(R.string.settings_desc_compact_chat_activity),
-                    checked = compactChatActivity,
-                    onCheckedChange = onCompactChatActivityChange,
-                    index = 4,
-                    count = 5,
-                    modifier = Modifier.testTag("settings_compact_chat_activity"),
+                MessageStatsOption(
+                    label = stringResource(R.string.settings_item_tokens_per_second),
+                    checked = showTokensPerSecond,
+                    enabled = messageStatsEnabled,
+                    onCheckedChange = onTokensPerSecondChange,
+                    testTag = "settings_tps",
                 )
             }
+
+            SettingsSegmentedSwitchItem(
+                title = stringResource(R.string.settings_item_show_model_provider),
+                subtitle = stringResource(R.string.settings_desc_show_model_provider),
+                checked = showModelProvider,
+                onCheckedChange = onShowModelProviderChange,
+                index = 1,
+                count = 5,
+                modifier = Modifier.testTag("settings_show_model_provider"),
+            )
+
+            ContextRowSetting(index = 2, count = 5)
+
+            SettingsSegmentedSwitchItem(
+                title = stringResource(R.string.settings_item_group_consecutive_tools),
+                subtitle = stringResource(R.string.settings_desc_group_consecutive_tools),
+                checked = groupConsecutiveTools,
+                onCheckedChange = onGroupConsecutiveToolsChange,
+                index = 3,
+                count = 5,
+                modifier = Modifier.testTag("settings_group_consecutive_tools"),
+            )
+
+            SettingsSegmentedSwitchItem(
+                title = stringResource(R.string.settings_item_compact_chat_activity),
+                subtitle = stringResource(R.string.settings_desc_compact_chat_activity),
+                checked = compactChatActivity,
+                onCheckedChange = onCompactChatActivityChange,
+                index = 4,
+                count = 5,
+                modifier = Modifier.testTag("settings_compact_chat_activity"),
+            )
         }
     }
 }

@@ -183,29 +183,13 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
                 }
             }
 
-            com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-                title = stringResource(R.string.view_mode_network_trust),
-                testTag = "settings_network_collapsible",
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        SettingsCategoryCard(
-                            items =
-                                listOf(
-                                    SettingsRow(
-                                        icon = Icons.Filled.VerifiedUser,
-                                        label = stringResource(R.string.tls_mtls_title),
-                                        summary = stringResource(R.string.settings_security_certs_summary),
-                                        onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
-                                    ),
-                                ),
-                        )
-                        ServerTrustSection()
-                    }
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ServerTrustSection()
                 }
             }
         }
@@ -225,9 +209,6 @@ internal fun SettingsAppearancePage(
         navigationIcon = NavIcon.Back(onBack),
     ) {
         SettingsPageColumn {
-            // Fork (homie): global „Ansicht“ (simple/advanced) heads the look & feel page.
-            com.m57.hermescontrol.ui.settings.components
-                .ViewModeSection()
             AppearanceSection(
                 themePreference = state.themePreference,
                 onThemeChange = viewModel::onThemeChange,
@@ -351,74 +332,69 @@ internal fun SettingsNotificationsPage(
                 )
             }
 
-            com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-                title = stringResource(R.string.view_mode_connector_push),
-                testTag = "settings_connector_push_collapsible",
-            ) {
-                SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_push_connector))
-                ConnectorPushSection(
-                    profileName = profileName,
-                    status = connectorStatus,
-                    relayUrlInput = relayUrlInput,
-                    onRelayUrlInputChange = { relayUrlInput = it },
-                    onPair = {
-                        val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
-                        scope.launch {
-                            connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
-                            HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
-                                connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
-                                return@launch
-                            }
-                            val result = ConnectorPushManager.pair(context, currentOwner, relayUrlInput)
-                            val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
-                            connectorStatus =
-                                result.fold(
-                                    onSuccess = { refreshed },
-                                    onFailure = { err ->
-                                        refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
-                                    },
-                                )
+            SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_push_connector))
+            ConnectorPushSection(
+                profileName = profileName,
+                status = connectorStatus,
+                relayUrlInput = relayUrlInput,
+                onRelayUrlInputChange = { relayUrlInput = it },
+                onPair = {
+                    val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
+                    scope.launch {
+                        connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
+                        HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
+                            connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
+                            return@launch
                         }
-                    },
-                    onUnpair = {
-                        val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
-                        scope.launch {
-                            connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
-                            val result = ConnectorPushManager.unpair(context, currentOwner)
-                            val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
-                            connectorStatus =
-                                result.fold(
-                                    onSuccess = { refreshed },
-                                    onFailure = { err ->
-                                        refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
-                                    },
-                                )
+                        val result = ConnectorPushManager.pair(context, currentOwner, relayUrlInput)
+                        val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
+                        connectorStatus =
+                            result.fold(
+                                onSuccess = { refreshed },
+                                onFailure = { err ->
+                                    refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
+                                },
+                            )
+                    }
+                },
+                onUnpair = {
+                    val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
+                    scope.launch {
+                        connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
+                        val result = ConnectorPushManager.unpair(context, currentOwner)
+                        val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
+                        connectorStatus =
+                            result.fold(
+                                onSuccess = { refreshed },
+                                onFailure = { err ->
+                                    refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
+                                },
+                            )
+                    }
+                },
+                onRefresh = ::refreshConnector,
+                pairAllSummary = pairAllSummary,
+                onPairAll = {
+                    val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
+                    scope.launch {
+                        connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
+                        HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
+                            connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
+                            return@launch
                         }
-                    },
-                    onRefresh = ::refreshConnector,
-                    pairAllSummary = pairAllSummary,
-                    onPairAll = {
-                        val currentOwner = AuthManager.currentDataScope() ?: return@ConnectorPushSection
-                        scope.launch {
-                            connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
-                            HomiePushPairing.relayInputError(context, relayUrlInput)?.let { relayError ->
-                                connectorStatus = connectorStatus.copy(isBusy = false, errorMessage = relayError)
-                                return@launch
-                            }
-                            val result = HomiePushPairing.pairAll(context, currentOwner, relayUrlInput)
-                            val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
-                            connectorStatus =
-                                result.fold(
-                                    onSuccess = { refreshed },
-                                    onFailure = { err ->
-                                        refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
-                                    },
-                                )
-                            result.onSuccess { pairAllSummary = HomiePushPairing.describe(context, it) }
-                        }
-                    },
-                )
-            }
+                        val result = HomiePushPairing.pairAll(context, currentOwner, relayUrlInput)
+                        val refreshed = ConnectorPushManager.inspectStatus(context, currentOwner)
+                        connectorStatus =
+                            result.fold(
+                                onSuccess = { refreshed },
+                                onFailure = { err ->
+                                    refreshed.copy(errorMessage = err.message ?: err.javaClass.simpleName)
+                                },
+                            )
+                        result.onSuccess { pairAllSummary = HomiePushPairing.describe(context, it) }
+                    }
+                },
+            )
         }
     }
 }

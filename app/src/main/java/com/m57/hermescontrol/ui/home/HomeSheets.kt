@@ -17,7 +17,11 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Visibility
@@ -61,7 +65,6 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.TonalDefaults
-import com.m57.hermescontrol.ui.viewmode.advancedEntryStroke
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
@@ -102,21 +105,13 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
         }
     // Default apps first (pinned order), everything else in registry order.
     val tiles = homeAppsOrder(allTiles + listOfNotNull(profileTile), HomeAppsPinned) { it.id }
-    // Fork (homie): the advanced view shows every app flat. The simple view shows the apps chosen
-    // with the pencil and folds the rest into the collapsed group below them.
-    val advancedView =
-        com.m57.hermescontrol.ui.viewmode
-            .isAdvancedView()
+    // Fork (homie): the apps chosen with the pencil; the rest sits in the collapsed group below them.
     val resources = LocalContext.current.resources
     val idOf: (HomeAppTile) -> String = { resources.getResourceEntryName(it.label) }
     val visibleIds by HomeAppsVisibilityStore.visible.collectAsStateWithLifecycle()
     var editing by rememberSaveable { mutableStateOf(false) }
-    val editMode = editing && !advancedView
     val split =
-        if (advancedView || editMode) HomeAppsSplit(tiles, emptyList()) else splitHomeApps(tiles, visibleIds, idOf)
-    // Apps the simple view would fold away: the advanced view marks exactly these.
-    val advancedOnly =
-        if (advancedView) splitHomeApps(tiles, visibleIds, idOf).folded.mapTo(HashSet()) { it.id } else emptySet()
+        if (editing) HomeAppsSplit(tiles, emptyList()) else splitHomeApps(tiles, visibleIds, idOf)
     val columns = homeAppsColumns(split.visible.size)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -131,7 +126,7 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (editMode) {
+            if (editing) {
                 // While editing, the pencil sits in the top left corner and closes the editor.
                 item(span = { GridItemSpan(maxLineSpan) }) { HomeAppsEditHeader(onDone = { editing = false }) }
                 val available = tiles.map(idOf)
@@ -141,15 +136,12 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                 }
             } else {
                 items(split.visible, key = { it.id.toString() }) { tile ->
-                    HomeAppTileCell(tile, marked = tile.id in advancedOnly)
+                    HomeAppTileCell(tile)
                 }
                 if (split.folded.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { HomeTechnicalApps(split.folded, columns) }
+                    item(span = { GridItemSpan(maxLineSpan) }) { HomeMoreApps(split.folded, columns) }
                 }
-                // The pencil exists only in the simple view; bottom left under the apps.
-                if (!advancedView) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { HomeAppsEditButton(onClick = { editing = true }) }
-                }
+                item(span = { GridItemSpan(maxLineSpan) }) { HomeAppsEditButton(onClick = { editing = true }) }
             }
         }
     }
@@ -243,7 +235,6 @@ private val HomeAppsPinned: List<Any> =
 @Composable
 private fun HomeAppTileCell(
     tile: HomeAppTile,
-    marked: Boolean = false,
 ) {
     Column(
         modifier =
@@ -251,7 +242,6 @@ private fun HomeAppTileCell(
                 .fillMaxWidth()
                 .clip(HomeSheetTileShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .then(if (marked) Modifier.border(advancedEntryStroke(), HomeSheetTileShape) else Modifier)
                 .clickable(role = Role.Button, onClick = tile.onClick)
                 .heightIn(min = 88.dp)
                 .padding(8.dp)
@@ -274,17 +264,37 @@ private fun HomeAppTileCell(
     }
 }
 
-/** Fork (homie): technical apps, collapsed in the global simple view. */
+/** Fork (homie): the apps not chosen for the sheet, collapsed until tapped. */
 @Composable
-private fun HomeTechnicalApps(
+private fun HomeMoreApps(
     tiles: List<HomeAppTile>,
     columns: Int,
 ) {
-    Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-            title = stringResource(R.string.view_mode_technical_apps),
-            testTag = "home_apps_technical",
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SettingsSegmentedCard(
+            index = 0,
+            count = 1,
+            onClick = { expanded = !expanded },
+            modifier = Modifier.testTag("home_apps_more"),
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.home_apps_more),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        AnimatedVisibility(visible = expanded) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 tiles.chunked(columns).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

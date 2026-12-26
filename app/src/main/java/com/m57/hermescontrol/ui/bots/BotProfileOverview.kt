@@ -114,57 +114,33 @@ internal fun BotProfileOverview(
             )
         }
 
-        // Fork (homie): the simple view moves toolsets, webhooks and notifications
-        // into one collapsed „Erweiterte Bot-Einstellungen“ card at the end.
-        val advanced =
-            com.m57.hermescontrol.ui.viewmode
-                .isAdvancedView()
-        // Fork (homie): server profile, skills and usage always sit in „Bot konfigurieren“, in both views.
-        val profileRow = row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE)
-        val technicalRows =
-            listOf<@Composable () -> Unit>(
-                // Fork (homie): the notification switch lives in the advanced bot settings.
-                {
-                    GroupedSwitchRow(
-                        title = stringResource(R.string.grouped_notifications),
-                        subtitle = stringResource(R.string.grouped_bot_notifications_help),
-                        icon = Icons.Outlined.Notifications,
-                        checked = notify,
-                        onCheckedChange = {
-                            notify = it
-                            AuthManager.setNotifySessionCompletions(it)
-                        },
-                        modifier = Modifier.testTag("bot_profile_notifications_switch"),
-                    )
+        val notificationRow: @Composable () -> Unit = {
+            GroupedSwitchRow(
+                title = stringResource(R.string.grouped_notifications),
+                subtitle = stringResource(R.string.grouped_bot_notifications_help),
+                icon = Icons.Outlined.Notifications,
+                checked = notify,
+                onCheckedChange = {
+                    notify = it
+                    AuthManager.setNotifySessionCompletions(it)
                 },
-            ).map<@Composable () -> Unit, @Composable () -> Unit> { entry ->
-                {
-                    com.m57.hermescontrol.ui.viewmode
-                        .AdvancedEntry(content = entry)
-                }
-            }
+                modifier = Modifier.testTag("bot_profile_notifications_switch"),
+            )
+        }
 
         GroupedSection(stringResource(R.string.grouped_configure_bot)) {
             GroupedCard(
                 rows =
                     listOf(
-                        profileRow,
+                        row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE),
                         row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
                         row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
                         row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
                         row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
                         row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
-                    ) + (if (advanced) technicalRows else emptyList()),
+                        notificationRow,
+                    ),
             )
-        }
-
-        if (!advanced) {
-            com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
-                title = stringResource(R.string.view_mode_bot_advanced),
-                testTag = "bot_profile_advanced_collapsible",
-            ) {
-                GroupedCard(rows = technicalRows)
-            }
         }
 
         extraContent()
