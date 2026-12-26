@@ -8,15 +8,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Fork (homie): device-wide "chat preview on the home screen" switch (on by default).
+ * Fork (homie): device-wide "chat preview on the home screen" switch (off by default).
  *
  * While on, each bot row on the home screen shows the first line of its latest chat under the
- * bot name; while off, only the name is shown.
+ * bot name; while off, only the name is shown. A stored choice always wins over the default.
  */
 object HomeChatPreviewDisplay {
     private const val FILE_NAME = "homie_home_chat_preview"
     internal const val KEY = "home_chat_preview_visible"
-    internal const val DEFAULT = true
+    internal const val DEFAULT = false
 
     private var prefs: SharedPreferences? = null
     private val _visible = MutableStateFlow(DEFAULT)
