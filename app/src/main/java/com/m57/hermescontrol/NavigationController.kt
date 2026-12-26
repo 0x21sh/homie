@@ -39,7 +39,6 @@ data class PendingNewChatNavigation(
     val project: ProjectInfo? = null,
     val fromTile: Boolean = false,
     val scope: DataScope? = null,
-    internal val canStart: () -> Boolean = { true },
 ) {
     val protectsDraft: Boolean get() = fromTile || scope != null
 }
@@ -267,16 +266,6 @@ object NavigationController {
             )
         navigateTo(ChatScreen)
         chatReturnScreen = returnScreen
-    }
-
-    internal fun openScopedNewChat(
-        scope: DataScope,
-        canStart: () -> Boolean,
-    ) {
-        pendingChatNavigation = null
-        pendingNewChatNavigation =
-            PendingNewChatNavigation(++nextNewChatNavigationRequestId, scope = scope, canStart = canStart)
-        navigateTo(ChatScreen)
     }
 
     /** #1603: park the action through authentication; never navigate around the login gate. */

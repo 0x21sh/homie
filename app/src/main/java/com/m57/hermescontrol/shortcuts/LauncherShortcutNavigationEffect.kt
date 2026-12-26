@@ -7,7 +7,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.m57.hermescontrol.AnalyticsScreen
 import com.m57.hermescontrol.HistoryScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
@@ -38,10 +37,6 @@ internal fun LauncherShortcutNavigationEffect(hasToken: Boolean) {
                 NavigationController.consumePendingChatNavigation()
                 NavigationController.consumePendingNewChatNavigation()
                 NavigationController.navigateTo(HistoryScreen)
-            }
-
-            LauncherShortcuts.ACTION_WIDGET_ANALYTICS -> {
-                NavigationController.navigateTo(AnalyticsScreen)
             }
 
             LauncherShortcuts.ACTION_SESSION -> {

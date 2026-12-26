@@ -13,6 +13,10 @@ internal object RemovedFeatureCleanup {
         listOf(
             // Pet companion
             "hermes_pet_prefs",
+            // Home-screen widgets
+            "widget_ranges",
+            "session_activity_widgets",
+            "new_chat_widgets",
         )
 
     fun run(context: Context) {
