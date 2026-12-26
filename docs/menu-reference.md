@@ -1,17 +1,13 @@
 # Homie – Menüreferenz
 
 Diese Seite erklärt jeden Menüpunkt der Homie-App: wo du ihn findest, was er tut und was dafür
-nötig ist. Grundlage ist der Code auf `main` (Version 1.0.12, Commit `6fab5b78`). Die Bezeichnungen
+nötig ist. Grundlage ist der Code auf `feat/slim-07-pages`. Die Bezeichnungen
 stammen aus den deutschen Texten der App (`app/src/main/res/values-de/`). In Klammern stehen die
 internen Namen (Bildschirm-Schlüssel, Text-ID, Datei), damit du Stellen im Code wiederfindest.
 
-Zwei Schalter verändern, was du siehst. Sie sind unabhängig voneinander:
-
-- **Ansicht** (Einstellungen → Darstellung → „Erweiterte Funktionen“): Die einfache Ansicht klappt
-  technische Menüs ein, die erweiterte zeigt alles. Eine frische Installation startet in der
-  einfachen Ansicht (`AppViewMode.DEFAULT = SIMPLE`).
-- **Einfacher Modus von „Apps entdecken“** (das Auge im App-Fenster der Startseite): Er filtert nur
-  die Kacheln dieses Fensters auf eine Auswahl. Er ist ab Werk an (`SimpleModeConfig.enabled = true`).
+Es gibt nur eine Ansicht. Technische Server-Einstellungen stehen in den Einstellungen in der Gruppe
+**Erweitert**. Allein das Fenster „Apps entdecken“ kannst du mit dem Stift auf eine Auswahl
+beschränken.
 
 Für fast alles brauchst du eine angemeldete Verbindung zu einem Hermes-Gateway. Ohne Anmeldung
 zeigt die App nur den Startbildschirm zum Verbinden.
@@ -36,8 +32,6 @@ zeigt die App nur den Startbildschirm zum Verbinden.
 | Angemeldet | Die App hat ein gültiges Token für das Gateway (`hasToken` in `Navigation.kt`). Ohne Token startet die App auf dem Verbindungsbildschirm (`LandingScreen`). |
 | Profil / Bot | Ein Agentenprofil auf dem Gateway. Auf der Startseite erscheint jedes Profil als Bot. |
 | Aktives Profil | Das Profil, auf das sich Chat, Verlauf, Routinen usw. gerade beziehen. |
-| Einfache / erweiterte Ansicht | Globale Ansicht, siehe Einleitung (`AppViewModeStore`, `ui/viewmode/AppViewMode.kt`). In der einfachen Ansicht stehen technische Teile in eingeklappten Zeilen mit dem Hinweis „In der einfachen Ansicht eingeklappt · tippen zum Anzeigen“ (`view_mode_collapsible_hint`). Gelöscht wird dabei nichts. |
-| Einfacher Modus | Filter für das Fenster „Apps entdecken“ (`SimpleModeStore`, `data/local/SimpleModeStore.kt`). |
 
 ## Startseite
 
@@ -45,7 +39,7 @@ Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Dat
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Posteingang (`cron_inbox_title`) | Rundes Ablage-Symbol ganz oben links (`HomeInboxButton`) | Öffnet den Posteingang aller Profile. Ein blauer Punkt ohne Zahl erscheint, sobald irgendein Profil ungelesene Posteingangs-Nachrichten hat. | – |
+| Posteingang (`cron_inbox_title`) | Rundes Ablage-Symbol ganz oben links (`HomeInboxButton`) | Öffnet den Posteingang aller Profile. Ein blauer Punkt erscheint, sobald ein Profil ungelesene Nachrichten oder offene Anfragen hat. | – |
 | Ausgeblendete Bots anzeigen / verbergen (`bots_show_hidden`, `bots_hide_hidden`) | Augen-Symbol oben rechts | Zeigt Bots, die du ausgeblendet hast, wieder in der Liste an oder blendet sie erneut aus. | Erscheint nur, wenn es ausgeblendete Bots gibt. |
 | Bot erstellen (`bots_action_create`) | Plus-Symbol oben rechts | Öffnet den Dialog zum Anlegen eines neuen Bots mit Name, Titel, Beschreibung, Farbe, Bild oder Icon. (`CreateBotDialog`) | Legt ein neues Profil auf dem Gateway an. |
 | Haupt-Bot | Großes rundes Bild in der Mitte mit dem Namen darunter | Öffnet den Chat des Standardprofils (des Profils mit `is_default`, sonst „default“, sonst des ersten). | Arbeitet der Bot gerade, pulsiert der Name in der Hinweisfarbe. |
@@ -75,48 +69,35 @@ Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Dat
 
 ## Apps entdecken
 
-Das Fenster „Apps entdecken“ (`HomeAppsSheet`, Datei `ui/home/HomeSheets.kt`) öffnest du über das
-Raster-Symbol unten links auf der Startseite. Es enthält alle Apps mit einer
-Gruppe (`AppGroup` in `ScreenRegistry.kt`), dazu „Einstellungen“ und „Profil-Einstellungen“. Als Erstes kommen in fester Reihenfolge
-Posteingang, Einstellungen, Profil-Einstellungen, Kanban und Modelle. Danach folgen die
-übrigen Apps in der Reihenfolge der Gruppen: Unterhalten, Automatisieren, Server konfigurieren,
-Untersuchen. Die Gruppen sortieren nur, Überschriften gibt es nicht.
-
-
-Nicht im Fenster stehen Profile, Cron, Speicher, Analytics, Verbindungen,
-Chat, Verlauf und Projekte. Du erreichst sie über die Startseite, die
-Bot-Einstellungen oder andere Wege; wo genau, steht unter
-[Alle Bildschirme der App](#alle-bildschirme-der-app).
+Das Fenster „Apps entdecken“ (`HomeAppsSheet`, `ui/home/HomeSheets.kt`) öffnest du über das
+Raster-Symbol unten links auf der Startseite. Es enthält Einstellungen, Profil-Einstellungen und
+Kanban.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Apps im einfachen Modus bearbeiten (`home_apps_edit_simple`) | Stift links neben dem Titel | Öffnet Einstellungen → „Simple-Mode-Sichtbarkeit“, wo du festlegst, welche Apps der einfache Modus zeigt. | – |
-| Alle Apps anzeigen (Advanced) / Weniger Apps anzeigen (Simple) (`home_apps_show_advanced`, `home_apps_show_simple`) | Auge rechts neben dem Titel. Durchgestrichen bedeutet, dass der einfache Modus an ist. | Schaltet den einfachen Modus dieses Fensters ein oder aus. Im einfachen Modus siehst du nur die ausgewählten Apps (ab Werk Einstellungen, Profil-Einstellungen und Kanban), sonst alle. | Ändert nur dieses Fenster, nicht die globale Ansicht. |
-| App-Kacheln | Raster mit Symbol und Name | Ein Tipp schließt das Fenster und öffnet die App. Alle Apps sind unter [Alle Bildschirme der App](#alle-bildschirme-der-app) erklärt. | – |
-| Profil-Einstellungen (`home_apps_profile_settings`) | Kachel mit Personen-Zahnrad, immer am Ende | Öffnet die Bot-Einstellungen des aktiven Profils, siehe [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen). | Erscheint immer, auch im einfachen Modus. |
-| Technik (`view_mode_technical_apps`) | Eingeklappte Zeile am Ende | Sammelt die Apps, die die einfache Ansicht nicht direkt zeigt, ab Werk Posteingang und Modelle. Ein Tipp klappt sie auf. | Nur in der einfachen Ansicht. |
+| App-Kacheln | Raster mit Symbol und Name | Ein Tipp schließt das Fenster und öffnet die App. | – |
+| Apps bearbeiten | Stift unter den Kacheln | Wählt, welche Kacheln oben stehen. | – |
+| Weitere Apps (`home_apps_more`) | Eingeklappte Zeile am Ende | Die nicht gewählten Apps. Ein Tipp klappt sie auf. | Nur wenn es nicht gewählte Apps gibt. |
 
 ## Alle Bildschirme der App
 
 Hier stehen alle Einträge aus `ScreenRegistry.ALL_SCREENS` in der Reihenfolge des Codes. Die
-Spalte „Wo/Icon“ nennt das Symbol und den Weg dorthin. Mit **Technik** sind
-Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sind.
+Spalte „Wo/Icon“ nennt das Symbol und den Weg dorthin.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Chat (`screen_chat`, `ChatScreen`, `ui/chat/ChatScreen.kt`) | Sprechblase. Erreichbar über einen Bot auf der Startseite oder „Neue Nachricht“. | Die eigentliche Unterhaltung mit dem Bot: Nachrichten schreiben oder diktieren und Antworten lesen. Über „Chat verwalten“ (`chat_session_actions_open`) kannst du den Chat z. B. in ein Projekt verschieben. Auch einen Modellwechsel nur für diesen Chat (`chat_switch_model_title`) und das Zurückspulen der letzten Züge (`chat_undo_confirm_title`) bietet die App hier an. | In der einfachen Ansicht blendet der Chat Token-Statistik und Providernamen aus und klappt Werkzeugschritte zusammen (`ChatDetailPrefs.effective`). |
+| Chat (`screen_chat`, `ChatScreen`, `ui/chat/ChatScreen.kt`) | Sprechblase. Erreichbar über einen Bot auf der Startseite oder „Neue Nachricht“. | Die eigentliche Unterhaltung mit dem Bot: Nachrichten schreiben oder diktieren und Antworten lesen. Über „Chat verwalten“ (`chat_session_actions_open`) kannst du den Chat z. B. in ein Projekt verschieben. Auch einen Modellwechsel nur für diesen Chat (`chat_switch_model_title`) und das Zurückspulen der letzten Züge (`chat_undo_confirm_title`) bietet die App hier an. | Was der Chat an Details zeigt, legst du unter Einstellungen → Chat fest. |
 | Verlauf (`screen_history`, `HistoryScreen`, `ui/sessions/SessionsScreen.kt`) | Uhr mit Pfeil. Erreichbar über die Bot-Einstellungen → Chats → Verlauf, die Chat-Liste und App-Verknüpfungen. | Liste aller Sitzungen mit den Reitern „Unterhaltungen“, „Automatisierungen“ und „Archiviert“. Du kannst Sessions durchsuchen, „Nach Projekt gruppieren“ und „Ausgeblendete Sessions anzeigen“. Leere Sessions lassen sich gesammelt löschen, und „Alte Sessions bereinigen“ löscht Sessions ab einer bestimmten Zahl von Tagen, auf Wunsch auch archivierte. Ein Tipp öffnet die Sitzung. | Mehrfachlöschen und Bereinigen lassen sich nicht rückgängig machen. |
-| Posteingang (`screen_inbox`, `InboxScreen`, `ui/inbox/InboxScreen.kt`) | Ablage-Symbol. „Apps entdecken“ | Zwei Reiter. **Posteingang** sammelt Freigaben, Eingabeanfragen, erledigte Läufe und Cron-Zustellungen. Du kannst nach „Alle“, „Braucht Aktion“, „Cron“ und „Erledigt“ filtern, einzelne Einträge verwerfen und als gelesen oder ungelesen markieren. **Agenten** zeigt aktive Sitzungen und Hintergrundprozesse. | Zeigt einige Gateways die Prozessliste nicht an, erscheint ein Hinweis. Ab Werk im einfachen Modus sichtbar. |
-| Projekte (`screen_projects`, `ProjectsScreen`, `ui/projects/ProjectsScreen.kt`) | Arbeitsflächen-Symbol. Bot-Einstellungen → Projekte | Gruppiert Chats nach Ordnern auf dem Gateway-Host. „Neues Projekt“ legt ein Projekt mit Name, Ordnerpfad, Beschreibung, Farbe und Freigabe für Agenten an. Pro Projekt kannst du Ordner hinzufügen, einen primären Ordner festlegen, Ordner entfernen, das Projekt archivieren, wiederherstellen oder löschen. Unter „Aus deinen Sitzungen“ schlägt die App Projekte vor. | Beim Löschen bleiben die Chats erhalten. Ohne Ordner kannst du im Projekt keine neuen Chats starten. |
-| Profile (`screen_profiles`, `ProfilesScreen`, `ui/profiles/ProfilesScreen.kt`) | Personen-Symbol. Bot-Einstellungen → Profil | Zeigt das Serverprofil mit Modell, Provider, Skills und Pfad. Du kannst es aktivieren, das Modell festlegen und unter „Verhalten“ den [Charakter](#charakter-eines-bots) einrichten. Unter „Weitere Optionen“ findest du Umbenennen, Automatisch beschreiben, Beschreibung bearbeiten, Klonen, Einrichtungsbefehl, Ausblenden/Einblenden und Löschen. Dazu kommt „Agentenname auf diesem Gerät“. | Keinen eigenen Eintrag in der Seitenleiste. |
+| Projekte (`screen_projects`, `ui/projects/ProjectsScreen.kt`) | Bot-Einstellungen → Projekte | Zeigt die Projekte des Bots. Ein Tipp wählt das aktive Projekt (Häkchen), ein zweiter Tipp hebt die Wahl auf. | Anlegen und Verwalten: Desktop- oder Web-App. |
+| Profil (`bot_settings_profile`, `ui/profiles/ProfilesScreen.kt`) | Bot-Einstellungen → Profil | Das Profil dieses Bots: Pfad, [Charakter](#charakter-eines-bots), Beschreibung, Agentenname, Einrichtungsbefehl, Klonen, Aktivieren, Ausblenden und Löschen. | Neue Bots legst du auf der Startseite an. Das Standardprofil lässt sich nicht umbenennen oder löschen. |
 | Cron (`screen_cron`, `CronJobsScreen`, `ui/cron/CronJobsScreen.kt`) | Uhr. Bot-Einstellungen → Routinen, Kontextmenü → Routinen, Cron-Benachrichtigungen | Geplante Aufgaben des Bots. In den Bot-Einstellungen heißt die Seite „Routinen“. „Cron-Job hinzufügen“ legt einen Job an. Pro Job gibt es Bearbeiten, Ausführen, Pausieren/Fortsetzen, Stoppen und Löschen. Angezeigt wird der Status (Läuft, Geplant, Abgeschlossen, Fehler, Pausiert …), dazu der aktive Lauf und die Zustellung. | |
 | Posteingang aller Profile (`cron_inbox_title`, `InboxOverviewScreen`, `ui/inbox/InboxOverview.kt`) | Ablage-Symbol. Startseite ganz oben links | Listet alle Profile, auch ausgeblendete. Ein blauer Punkt markiert Profile mit ungelesenen Nachrichten. Ein Tipp macht das Profil aktiv und öffnet seine Nachrichten. | – |
 | Posteingang eines Profils (`InboxMessagesScreen`, `ui/inbox/InboxMessages.kt`) | Über „Posteingang aller Profile“ | Alle Nachrichten des Profils, neueste zuerst; wartende Freigaben und Rückfragen stehen oben. Ein Tipp öffnet die Nachricht und markiert sie als gelesen. Langes Drücken bietet „Als gelesen/ungelesen markieren“ und „Aus dem Posteingang löschen“. | Einen laufenden Eintrag kannst du erst löschen, wenn er fertig ist. Fehlt dem Gateway diese Funktion, erscheint „Dieses Gateway unterstützt den Posteingang nicht.“ |
 | Kanban (`screen_kanban`, `KanbanScreen`, `ui/kanban/KanbanScreen.kt`) | Kanban-Symbol. „Apps entdecken“ | Das Kanban-Board des Gateways mit Spalten und Aufgaben. Du kannst Aufgaben filtern und hinzufügen und Spalten auf- oder zuklappen. In der Mehrfachauswahl verschiebst, weist zu, archivierst oder löschst du mehrere Aufgaben auf einmal. Die Board-Optionen umfassen Neues Board, Aktive Worker, Board-Einstellungen, Archivieren, Export, Import und Orchestrierungseinstellungen. | Ab Werk im einfachen Modus sichtbar. Für Hinweise bei fertigen Aufgaben siehe [Benachrichtigungen](#benachrichtigungen). |
-| Speicher (`screen_memory`, `MemoryScreen`, `ui/memory/MemoryScreen.kt`) | Gehirn-Symbol. Bot-Einstellungen → Speicher | Zeigt den integrierten Speicher (Größe von MEMORY.md und USER.md) und die Speicher-Provider. Unter „Selbstverbesserung & Lernaktivität“ stehen gelernte Skills, Erinnerungen und Fakten. „MEMORY.md zurücksetzen“, „USER.md zurücksetzen“ und „Alle zurücksetzen“ löschen diese Dateien. | Zurücksetzen lässt sich nicht rückgängig machen. Keinen Eintrag in der Seitenleiste. |
-| Modelle (`screen_models`, `ModelScreen`, `ui/model/ModelScreen.kt`) | Kopf-Symbol. „Apps entdecken“ | Legt das Hauptmodell, die Modelle für Hilfsaufgaben und Mixture of Agents fest; die Änderung „gilt für neue Sitzungen“. Du kannst Modelle suchen, anheften und „Nicht konfigurierte Provider anzeigen“. Mit „Alle auf Auto zurücksetzen“ gehen die Hilfsaufgaben zurück auf Auto. Bei einem teuren Modell fragt die App vorher nach. | Ab Werk im einfachen Modus sichtbar. |
-| Analytics (`screen_analytics`, `AnalyticsScreen`, `ui/analytics/AnalyticsScreen.kt`) | Balkendiagramm. Bot-Einstellungen → Nutzung, App-Verknüpfung | Nutzungsstatistik mit den Reitern Übersicht, Modelle, Skills und Tools. Dazu gibt es eine Tagesaufschlüsselung und die Nutzung durch Hintergrundaufgaben wie Komprimierung oder Titel. | **Technik.** In den Bot-Einstellungen heißt der Eintrag „Nutzung“. |
-| Verbindungen (`screen_connections`, `ConnectionsScreen`, `ui/settings/ConnectionsPage.kt`) | Server-Symbol. Knopf auf dem Verbindungsbildschirm vor der Anmeldung | Dieselbe Seite wie Einstellungen → [Verbindung](#verbindung), nur ohne Abmelden-Knopf: Serverprofile verwalten, Verbindung testen. | **Technik.** |
+| Speicher (`screen_memory`, `ui/memory/MemoryScreen.kt`) | Bot-Einstellungen → Speicher | Zeigt die gespeicherten Einträge, getrennt nach „Notizen“ und „Über dich“. Das Papierkorb-Symbol löscht einen Eintrag nach Rückfrage. | Löschen lässt sich nicht rückgängig machen. |
+| Modell (`profile_page_model`, `ui/model/ModelScreen.kt`) | Bot-Einstellungen → Modell | Zeigt das Modell des Bots. Ein Tipp öffnet die Auswahl; die Änderung gilt für neue Sitzungen. | Bei einem teuren Modell fragt die App vorher nach. |
+| Nutzung (`bot_settings_usage`, `ui/analytics/AnalyticsScreen.kt`) | Bot-Einstellungen → Nutzung | Eine Seite je Bot: Tokens, Sitzungen, API-Aufrufe, geschätzte Kosten und die fünf meistgenutzten Modelle, wahlweise für 7, 30 oder 90 Tage. | – |
+| Verbindungen (`screen_connections`, `ui/settings/ConnectionsPage.kt`) | Knopf auf dem Verbindungsbildschirm vor der Anmeldung | Serverprofile verwalten und Verbindung testen. | Nach der Anmeldung: Einstellungen → Erweitert → Verbindung. |
 | Einstellungen (`screen_settings`, `SettingsScreen`, `ui/settings/SettingsScreen.kt`) | Zahnrad. „Apps entdecken“ | Die Einstellungen der App, siehe [Einstellungen](#einstellungen). | – |
 
 ### Gruppenchats
@@ -127,15 +108,12 @@ Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sin
 
 ### Charakter eines Bots
 
-Bot-Einstellungen → Profil zeigt zwei Gruppen (`ui/profiles/ProfileDetailGrouped.kt`), der Charakter
+Bot-Einstellungen → Profil zeigt den Charakter (`ui/profiles/ProfileDetailGrouped.kt`), der Charakter
 selbst liegt in `ui/profiles/character/`.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
 | Charakter (`character_title`, `CharacterFlow`) | Gruppe „Verhalten“ | Richtet in zwei Schritten ein, wie der Bot mit dir redet. Schritt 1: eine von sechs Vorlagen oder „Meinen Text behalten“. Schritt 2: Antwortlänge, Ton, Initiative, Widerspruch, Anrede und ein freier Zusatz. „Text bearbeiten“ zeigt den kompletten Text. Nach dem Speichern gibt es „Rückgängig“. | Gilt für neue Chats und für das offene Profil, auch wenn es nicht aktiv ist. Die App verwaltet nur ihren markierten Abschnitt in `SOUL.md`; der übrige Text bleibt unverändert. |
-| Was er über mich weiß (`profile_page_knows_me`) | Gruppe „Verhalten“ | Noch ohne Funktion („Kommt später“). | – |
-| Wie er arbeitet (`profile_page_how_it_works`) | Gruppe „Verhalten“ | Noch ohne Funktion („Kommt später“). | – |
-| Was er gelernt hat (`profile_page_learned`) | Gruppe „Verhalten“ | Führt zu Skills und Routinen des Bots. | Nur beim aktiven Profil. |
 | Beschreibung bearbeiten, Automatisch beschreiben, Umbenennen, Agentenname auf diesem Gerät | Gruppe „Name & Beschreibung“ | Name und Beschreibung des Bots. Der Agentenname gilt nur auf diesem Gerät. | Das Standardprofil lässt sich nicht umbenennen. |
 
 ## Bot-Einstellungen (Profil-Einstellungen)
@@ -152,19 +130,18 @@ Dieselbe Seite öffnet ein Tipp auf den Bot-Namen oben im Chat. Über das Menü 
 | --- | --- | --- | --- |
 | Chats (`bot_settings_chats`) | Gruppe „Chats“ | Die letzten Chats dieses Bots. Von dort geht es zum vollständigen Verlauf. | – |
 | Gruppenchats (`group_list_title`) | Gruppe „Chats“ | Gruppenchats dieses Bots. | – |
-| Profil (`bot_settings_profile`) | Gruppe „Bot konfigurieren“ | Öffnet den Bildschirm [Profile](#alle-bildschirme-der-app) für dieses Serverprofil. | In beiden Ansichten sichtbar. |
+| Profil (`bot_settings_profile`) | Gruppe „Bot konfigurieren“ | Öffnet das Profil dieses Bots. | – |
+| Modell (`profile_page_model`) | Gruppe „Bot konfigurieren“ | Wählt das Modell dieses Bots. | – |
 | Routinen (`bot_settings_routines`) | Gruppe „Bot konfigurieren“ | Öffnet die Cron-Jobs dieses Bots. | – |
 | Speicher (`screen_memory`) | Gruppe „Bot konfigurieren“ | Öffnet den Speicher. | – |
 | Projekte (`screen_projects`) | Gruppe „Bot konfigurieren“ | Öffnet die Projekte. | – |
-| Skills (`screen_skills`) | Bot konfigurieren | Skills dieses Bots als eigene Seite (`BotSkillsPage`). | In beiden Ansichten sichtbar. |
-| Nutzung (`bot_settings_usage`) | Bot konfigurieren | Öffnet Analytics. | In beiden Ansichten sichtbar. |
-| Benachrichtigungen (`grouped_notifications`) | Schalter in den erweiterten Bot-Einstellungen | Gibt Bescheid, wenn eine Antwort fertig ist und die App im Hintergrund läuft. Das ist derselbe Wert wie „Benachrichtigen, wenn eine Sitzung endet“ in den App-Einstellungen. | wie oben |
+| Skills (`screen_skills`) | Bot konfigurieren | Skills dieses Bots als eigene Seite (`BotSkillsPage`). | – |
+| Nutzung (`bot_settings_usage`) | Bot konfigurieren | Öffnet Analytics. | – |
+| Benachrichtigungen (`grouped_notifications`) | Schalter am Ende der Gruppe | Gibt Bescheid, wenn eine Antwort fertig ist und die App im Hintergrund läuft. Das ist derselbe Wert wie „Benachrichtigen, wenn eine Sitzung endet“ in den App-Einstellungen. | wie oben |
 
 ## Einstellungen
 
-Die Einstellungen (`SettingsScreen`, `ui/settings/SettingsScreen.kt`) sind in drei Gruppen
-geordnet. In der einfachen Ansicht wandern die als technisch markierten Zeilen in eine eingeklappte
-Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFold.kt`).
+Die Einstellungen (`SettingsScreen`, `ui/settings/SettingsScreen.kt`) sind in Gruppen geordnet.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
@@ -172,21 +149,20 @@ Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFo
 | Chat (`settings_sec_chat`) | Gruppe „Darstellung & Bedienung“, Sprechblase | Öffnet [Chat](#chat). Darunter stehen Schriftgröße und Sendeverhalten. | – |
 | Benachrichtigungen (`settings_sec_notifications`) | Gruppe „Darstellung & Bedienung“, Glocke | Öffnet [Benachrichtigungen](#benachrichtigungen). Darunter steht, wie viele Hinweise an sind. | – |
 | Allgemein & Verhalten (`settings_sec_general`) | Gruppe „Darstellung & Bedienung“, Regler | Öffnet [Allgemein & Verhalten](#allgemein--verhalten). Darunter stehen die Sprache und die Zahl aktiver Optionen. | – |
-| Simple-Mode-Sichtbarkeit (`settings_simple_mode_title`) | Gruppe „Darstellung & Bedienung“, Auge | Öffnet [Simple-Mode-Sichtbarkeit](#simple-mode-sichtbarkeit). Darunter steht z. B. „5 von 17 Apps sichtbar“ oder „Aus, alle Apps sichtbar“. | – |
-| Verbindung (`settings_sec_connection`) | Gruppe „Arbeitsbereich & Sicherheit“, Server | Öffnet [Verbindung](#verbindung). Darunter stehen das aktive Serverprofil und die Zahl der Profile. | Technisch. |
 | Sicherheit & Datenschutz (`settings_sec_security`) | Gruppe „Arbeitsbereich & Sicherheit“, Schild | Öffnet [Sicherheit & Datenschutz](#sicherheit--datenschutz). Darunter steht der Stand der App-Sperre. | – |
 | Über (`settings_sec_about`) | Gruppe „App“, Info | Öffnet [Über](#über). Darunter steht die Versionsnummer. | – |
+| Verbindung (`settings_sec_connection`) | Gruppe „Erweitert“, Server | Öffnet [Verbindung](#verbindung). Darunter stehen das aktive Serverprofil und die Zahl der Profile. | – |
+| TLS- und mTLS-Konfiguration (`tls_mtls_title`) | Gruppe „Erweitert“, Schild | Zertifikats-Konfigurationen (`ClientCertificatesPage.kt`): pro Serveradresse und HTTPS-Port eine **TLS**-Einschränkung oder eine **mTLS**-Client-Identität. | Beim Löschen bleibt das Zertifikat in Android erhalten. |
 
 ## Einstellungen – Unterseiten
 
 ### Darstellung
 
 `SettingsAppearancePage` in `ui/settings/SettingsSubPages.kt`, Bausteine in
-`ui/settings/components/ViewModeSection.kt`, `AppearanceSection.kt` und `LauncherIconSection.kt`.
+`ui/settings/components/AppearanceSection.kt` und `LauncherIconSection.kt`.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Erweiterte Funktionen (`view_mode_advanced_title`) | Gruppe „Ansicht“, Schalter | Schaltet die ganze App zwischen einfacher und erweiterter Ansicht um. Laut App-Text zeigt die einfache Ansicht „nur Chatten mit deinen Bots und Darstellung“, die erweiterte zusätzlich Werkzeugschritte, Token-Statistik, Server und Schlüssel. | Gilt für alle Bildschirme. Deine Einstellungen bleiben dabei gespeichert. |
 | Design (`settings_item_theme`) | Gruppe „Design“ | Wahl zwischen System, Hell und Dunkel. | – |
 | Schriftart (`settings_item_font_family`) | Gruppe „Schrift“ | Schrift der App: Monospace, Sans Serif, Manrope oder Nunito. | – |
 | Gesendete Nachrichtenblasen (`settings_chat_bubble_style`) | Gruppe „Schrift“ | Stil der Blasen deiner eigenen Nachrichten: Voll, Weich oder Neutral. | – |
@@ -212,11 +188,11 @@ Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFo
 | Diktat automatisch senden (`settings_item_auto_send_dictation`) | Schalter | Schickt den fertigen Text vom Chat-Mikrofon ab, wenn das Nachrichtenfeld vorher leer war. | – |
 | Chat-Schriftgröße (`settings_item_chat_font_size`) | Gruppe „Lesen & Typografie“, Regler mit Vorschau | Größe der Schrift in Chat-Nachrichten. | – |
 | Zum Zoomen zusammenziehen (`settings_item_chat_pinch_zoom`) | Schalter | Mit zwei Fingern im Chat die Schriftgröße ändern. | – |
-| Nachrichtenstatistik (`settings_item_message_stats`) | Gruppe „Nachrichtendetails & Tools“, Schalter | Zeigt Token-Zahlen und Tempo im Chat. Getrennt einstellbar sind „Tokens der Nutzernachricht“, „Tokens der Assistentennachricht“ und „Tokens pro Sekunde (TPS)“. | Die ganze Gruppe ist in der einfachen Ansicht eingeklappt („Nachrichtendetails & Werkzeuge“), und der Chat zeigt diese Werte dort nicht an. |
-| Providernamen anzeigen (`settings_item_show_model_provider`) | Schalter | Zeigt im Eingabefeld den Provider vor dem Modellnamen. | Wirkt nur in der erweiterten Ansicht. |
+| Nachrichtenstatistik (`settings_item_message_stats`) | Gruppe „Nachrichtendetails & Tools“, Schalter | Zeigt Token-Zahlen und Tempo im Chat. Getrennt einstellbar sind „Tokens der Nutzernachricht“, „Tokens der Assistentennachricht“ und „Tokens pro Sekunde (TPS)“. | – |
+| Providernamen anzeigen (`settings_item_show_model_provider`) | Schalter | Zeigt im Eingabefeld den Provider vor dem Modellnamen. | – |
 | Kontextzeile anzeigen (`homie_context_row_visible`) | Schalter | Zeigt die Kontextzeile über dem Chat-Eingabefeld. | Bei neuen Installationen aus. |
-| Aufeinanderfolgende Tool-Aufrufe gruppieren (`settings_item_group_consecutive_tools`) | Schalter | Fasst Tool-Aufrufe, die direkt nacheinander kommen, unter einer aufklappbaren Kopfzeile zusammen. | In der einfachen Ansicht immer an. |
-| Kompakte Chat-Aktivität (`settings_item_compact_chat_activity`) | Schalter | Blendet Denk- und Werkzeugschritte aus. Solange der Agent arbeitet, zeigen drei Punkte seine Aktivität. | In der einfachen Ansicht immer an. |
+| Aufeinanderfolgende Tool-Aufrufe gruppieren (`settings_item_group_consecutive_tools`) | Schalter | Fasst Tool-Aufrufe, die direkt nacheinander kommen, unter einer aufklappbaren Kopfzeile zusammen. | – |
+| Kompakte Chat-Aktivität (`settings_item_compact_chat_activity`) | Schalter | Blendet Denk- und Werkzeugschritte aus. Solange der Agent arbeitet, zeigen drei Punkte seine Aktivität. | – |
 
 ### Benachrichtigungen
 
@@ -230,7 +206,7 @@ Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFo
 | Andere Gateways einbeziehen (`settings_notify_cron_across_connections_title`) | Schalter | Prüft auch die Standard-Agenten auf anderen angemeldeten Gateways. | Nur zusammen mit den Cron-Hinweisen. |
 | Kanban-Benachrichtigungen (`settings_notify_kanban_alerts_title`) | Schalter | Meldet sich, wenn Aufgaben auf aktiven Boards fertig werden oder Aufmerksamkeit brauchen. | Im Hintergrund nur mit „Im Hintergrund verbunden bleiben“ oder einem anderen Hinweis, der die Verbindung offen hält. |
 | Android-Benachrichtigungseinstellungen öffnen (`settings_notification_open_android`) | Knopf | Öffnet die Systemeinstellungen für die Benachrichtigungen von Homie. | Erscheint, wenn Android Benachrichtigungen oder den Kanal blockiert. |
-| Hermes Mobile Connector (`settings_connector_push_title`) | Eingeklappte Gruppe „Connector-Push“ bzw. „Push-Relay-Connector“ | Push über das Connector-Plugin des Gateways und UnifiedPush. Die App zeigt den Status (nicht installiert, verfügbar, gekoppelt) und den gefundenen UnifiedPush-Distributor. Unter „Push-Relay-URL“ trägst du die Relay-Adresse ein. Die Knöpfe heißen „Profil koppeln“ bzw. „Kopplung aktualisieren“, „Alle Agenten koppeln“, „Entkoppeln“ und „Aktualisieren“. | In der einfachen Ansicht eingeklappt. Braucht das Connector-Plugin auf dem Gateway und eine Distributor-App wie ntfy. Die Vorschauen sind Ende-zu-Ende verschlüsselt. |
+| Hermes Mobile Connector (`settings_connector_push_title`) | Eingeklappte Gruppe „Connector-Push“ bzw. „Push-Relay-Connector“ | Push über das Connector-Plugin des Gateways und UnifiedPush. Die App zeigt den Status (nicht installiert, verfügbar, gekoppelt) und den gefundenen UnifiedPush-Distributor. Unter „Push-Relay-URL“ trägst du die Relay-Adresse ein. Die Knöpfe heißen „Profil koppeln“ bzw. „Kopplung aktualisieren“, „Alle Agenten koppeln“, „Entkoppeln“ und „Aktualisieren“. | Braucht das Connector-Plugin auf dem Gateway und eine Distributor-App wie ntfy. Die Vorschauen sind Ende-zu-Ende verschlüsselt. |
 
 ### Allgemein & Verhalten
 
@@ -244,17 +220,6 @@ Gruppe **Weitere Einstellungen** (`view_mode_more_settings`, `SettingsViewModeFo
 | Im Hintergrund verbunden bleiben (`settings_keep_connected_in_background_title`) | Schalter | Bleibt mit Hermes verbunden, während du andere Apps nutzt. | Dauerhafte Benachrichtigung, mehr Akku. Nötig für Hinweise im Hintergrund. |
 | Letzte Sitzung wiederherstellen (`settings_item_restore_session`) | Schalter | Öffnet beim Start den zuletzt benutzten Chat. | – |
 | Haptisches Feedback (`settings_haptic_feedback_title`) | Schalter | Kurzes Vibrieren beim Tipp auf Zurück, auf das Chat-Menü oder auf einen Bot. | – |
-
-### Simple-Mode-Sichtbarkeit
-
-`SettingsSimpleModePage` in `ui/settings/SettingsSimpleModePage.kt`. Auch über den Stift in „Apps
-entdecken“ erreichbar.
-
-| Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
-| --- | --- | --- | --- |
-| Einfacher Modus (`settings_simple_mode_enabled`) | Schalter | Ist er an, zeigt „Apps entdecken“ nur die unten gewählten Apps. Das ist derselbe Wert wie das Auge im App-Fenster. | – |
-| Sichtbare Apps (`settings_simple_mode_group_apps`) | Liste mit Häkchen | Wählt die Apps, die der einfache Modus zeigt. Zur Wahl stehen die Apps aus „Apps entdecken“. | Mindestens eine App bleibt sichtbar („Mindestens eine App bleibt sichtbar“). |
-| Standard wiederherstellen (`settings_simple_mode_reset`) | Knopf | Setzt die Auswahl zurück auf Posteingang, Gruppenchats, Kanban, Einstellungen und Modelle. | – |
 
 ### Verbindung
 
@@ -276,8 +241,7 @@ entdecken“ erreichbar.
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
 | App-Sperre (`app_lock_title`) | Gruppe „Zugriffssperre“ | Verlangt beim Start und nach der Hintergrundwartezeit eine Entsperrung. „Sperren nach Hintergrundwechsel“ bietet Sofort, 30 Sekunden, 1 Minute und 5 Minuten. | Schaltet sich das Display aus, sperrt die App immer. Screenshots und die Vorschau in „Zuletzt verwendet“ sind ausgeblendet. Direktantworten aus Benachrichtigungen gehen nicht. |
-| TLS- und mTLS-Konfiguration (`tls_mtls_title`) | Eingeklappte Gruppe „Netzwerk & Zertifikate“ → „Zertifikate & Vertrauen“ | Öffnet die Liste der Zertifikats-Konfigurationen (`ClientCertificatesPage.kt`). Pro Serveradresse und HTTPS-Port legst du entweder eine **TLS**-Einschränkung fest (welche CA den Server bestätigen darf) oder eine **mTLS**-Client-Identität (ein Clientzertifikat aus Android). Konfigurationen lassen sich hinzufügen, bearbeiten und löschen. | Beim Löschen bleibt das Zertifikat in Android erhalten. |
-| Vom Nutzer installierten CAs vertrauen (`trust_user_cas_title`) | Gleiche Gruppe, Schalter | Vertraut auch den Zertifizierungsstellen, die du selbst in Android installiert hast. Zertifikats- und Hostnamenprüfung bleiben an. | Ab Werk aus. Wirkt erst nach einem Neustart der App. |
+| Vom Nutzer installierten CAs vertrauen (`trust_user_cas_title`) | Gruppe „Netzwerk & Zertifikate“, Schalter | Vertraut auch den Zertifizierungsstellen, die du selbst in Android installiert hast. Zertifikats- und Hostnamenprüfung bleiben an. | Ab Werk aus. Wirkt erst nach einem Neustart der App. |
 
 ### Über
 
@@ -306,18 +270,10 @@ Hinweis, statt Daten anzuzeigen.
 
 ## Vollständigkeitsliste
 
-**`ScreenRegistry.ALL_SCREENS` (alle beschrieben):** Chat, Verlauf, Posteingang,
-Posteingang aller Profile, Posteingang eines Profils,
-Projekte, Profile, Cron, Kanban, Speicher,
-Modelle, Analytics, Verbindungen, Einstellungen.
+**`ScreenRegistry.ALL_SCREENS`:** Chat, Verlauf, Cron, Posteingang aller Profile, Posteingang eines
+Profils, Kanban, Verbindungen, Einstellungen.
 
-**Einstellungen (8 Zeilen der Übersicht, alle beschrieben):** Darstellung, Chat,
-Benachrichtigungen, Allgemein & Verhalten, Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit &
-Datenschutz und Über.
-
-**Unterseiten:** Darstellung, Chat, Benachrichtigungen, Allgemein & Verhalten,
-Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit & Datenschutz (mit TLS/mTLS)
-und Über. Die Sprache stellst du unter „Allgemein & Verhalten“ ein.
+**Nur über die Bot-Einstellungen:** Profil, Modell, Speicher, Projekte, Skills, Routinen, Nutzung.
 
 **Am Telefon nicht mehr vorhanden:** Abrechnung, Erfolge, Verwaltung des Zugangsdaten-Tresors,
 Dateien, lokale Modelle, System und Logs. Dafür die Desktop- oder Web-App nutzen. Fragt ein Bot im

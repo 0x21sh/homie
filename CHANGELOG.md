@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Removed
 
+- One view only: the simple/advanced switch is gone; connection and certificates sit in an “Advanced” settings group. Memory, projects, model and usage pages are reduced to the essentials and reached from the bot settings; the old inbox & agents page is removed.
 - Connections: the built-in SSH tunnel. A saved connection that used it stays in the list but no longer connects
   until you enter a direct address. Stored SSH passwords, keys and host keys are deleted on the first start.
 
