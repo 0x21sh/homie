@@ -41,9 +41,7 @@ internal enum class BotSettingsPage {
     AUTOMATION,
     ROUTINES,
     WEBHOOKS,
-    CAPABILITIES,
     SKILLS,
-    TOOLSETS,
     KNOWLEDGE,
     LEARNED,
     MEMORY,
@@ -75,11 +73,6 @@ internal data class BotSettingsKey(
 
 @Serializable data class GroupChatKey(
     val groupName: String,
-) : NavKey
-
-@Serializable data class ToolsetDetailKey(
-    val name: String,
-    val label: String? = null,
 ) : NavKey
 
 @Serializable data class MemoryProviderDetailKey(

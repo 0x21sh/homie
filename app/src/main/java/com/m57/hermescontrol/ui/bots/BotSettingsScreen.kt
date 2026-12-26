@@ -237,7 +237,6 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
         }
 
         BotSettingsPage.AUTOMATION,
-        BotSettingsPage.CAPABILITIES,
         BotSettingsPage.KNOWLEDGE,
         BotSettingsPage.LEARNED,
         -> {
@@ -248,10 +247,6 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
 
         BotSettingsPage.WEBHOOKS -> {
             WebhooksScreen(onBack = onBack)
-        }
-
-        BotSettingsPage.TOOLSETS -> {
-            BotToolsetsPage(onBack = onBack)
         }
 
         BotSettingsPage.MEMORY -> {
@@ -364,11 +359,7 @@ private fun BotSettingsOverview(
                         Icons.Filled.Schedule,
                         BotSettingsPage.AUTOMATION,
                     ),
-                    BotSettingsLink(
-                        R.string.bot_settings_capabilities,
-                        Icons.AutoMirrored.Filled.MenuBook,
-                        BotSettingsPage.CAPABILITIES,
-                    ),
+                    BotSettingsLink(R.string.screen_skills, Icons.AutoMirrored.Filled.MenuBook, BotSettingsPage.SKILLS),
                     BotSettingsLink(R.string.bot_settings_knowledge, Icons.Filled.Folder, BotSettingsPage.KNOWLEDGE),
                     BotSettingsLink(R.string.bot_settings_usage, Icons.Filled.BarChart, BotSettingsPage.ANALYTICS),
                 ),
@@ -400,18 +391,6 @@ private fun BotSettingsSection(
                             BotSettingsPage.ROUTINES,
                         ),
                         BotSettingsLink(R.string.screen_webhooks, Icons.Filled.Tune, BotSettingsPage.WEBHOOKS),
-                    )
-            }
-
-            BotSettingsPage.CAPABILITIES -> {
-                R.string.bot_settings_capabilities to
-                    listOf(
-                        BotSettingsLink(
-                            R.string.screen_skills,
-                            Icons.AutoMirrored.Filled.MenuBook,
-                            BotSettingsPage.SKILLS,
-                        ),
-                        BotSettingsLink(R.string.screen_toolsets, Icons.Filled.Tune, BotSettingsPage.TOOLSETS),
                     )
             }
 

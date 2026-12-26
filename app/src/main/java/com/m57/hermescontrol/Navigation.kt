@@ -53,7 +53,6 @@ import com.m57.hermescontrol.ui.settings.SettingsConnectionPage
 import com.m57.hermescontrol.ui.settings.SettingsNotificationsPage
 import com.m57.hermescontrol.ui.settings.SettingsSecurityPage
 import com.m57.hermescontrol.ui.settings.SettingsViewModel
-import com.m57.hermescontrol.ui.toolsets.ToolsetDetailScreen
 import kotlinx.coroutines.CancellationException
 import com.m57.hermescontrol.ui.authlogin.AuthLoginScreen as AuthLoginScreenContent
 import com.m57.hermescontrol.ui.landing.LandingScreen as LandingScreenContent
@@ -163,15 +162,6 @@ private fun appEntryProvider(sessionId: String?) =
         }
         entry<SettingsAbout> {
             SettingsAboutPage(
-                onBack = { NavigationController.goBack() },
-            )
-        }
-
-        // ── Toolset detail drill-down (issue #782) ────────────────────────
-        entry<ToolsetDetailKey> { key ->
-            ToolsetDetailScreen(
-                name = key.name,
-                label = key.label,
                 onBack = { NavigationController.goBack() },
             )
         }

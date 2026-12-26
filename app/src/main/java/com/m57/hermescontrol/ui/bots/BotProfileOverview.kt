@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Webhook
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -127,7 +126,6 @@ internal fun BotProfileOverview(
         val profileRow = row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE)
         val technicalRows =
             listOf(
-                row(R.string.screen_toolsets, Icons.Outlined.Tune, BotSettingsPage.TOOLSETS),
                 row(R.string.screen_webhooks, Icons.Outlined.Webhook, BotSettingsPage.WEBHOOKS),
                 // Fork (homie): the notification switch lives in the advanced bot settings.
                 {
