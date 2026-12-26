@@ -59,16 +59,6 @@
 
     <!-- General Errors -->
     <string name="error_unknown">Error desconocido</string>
-    <string name="billing_free_plan">Gratis</string>
-    <string name="billing_usage">Uso</string>
-    <string name="billing_cancel">Cancelar</string>
-    <string name="billing_renews">Renueva:%1$s</string>
-    <string name="billing_feature_unavailable">La facturación no está disponible en este servidor (método no compatible)</string>
-    <string name="billing_no_active_plan">No hay plan activo: estás en el nivel gratuito.</string>
-    <string name="billing_login_required">Inicia sesión en Nous Portal para ver tu plan.</string>
-    <string name="billing_credits_remaining">Créditos restantes:%1$s</string>
-    <string name="billing_plan">Plan</string>
-    <string name="billing_topup">Recarga</string>
 
     <!-- Navigation -->
     <string name="press_back_again_to_exit">Presione hacia atrás nuevamente para salir</string>
@@ -138,7 +128,6 @@
     <string name="screen_history">Historial</string>
     <string name="screen_providers">Proveedores</string>
     <string name="screen_analytics">Análisis</string>
-    <string name="screen_billing">Facturación</string>
     <string name="screen_files">Archivos</string>
 
     <!-- Notifications -->

@@ -61,16 +61,6 @@
 
     <!-- General Errors -->
     <string name="error_unknown">Неизвестная ошибка</string>
-    <string name="billing_free_plan">Бесплатный</string>
-    <string name="billing_usage">Использование</string>
-    <string name="billing_cancel">Отменить</string>
-    <string name="billing_renews">Продление: %1$s</string>
-    <string name="billing_feature_unavailable">Биллинг недоступен на этом сервере (метод не поддерживается)</string>
-    <string name="billing_no_active_plan">Нет активного тарифа — вы на бесплатном уровне.</string>
-    <string name="billing_login_required">Войдите в Nous Portal, чтобы посмотреть тариф.</string>
-    <string name="billing_credits_remaining">Осталось кредитов: %1$s</string>
-    <string name="billing_plan">Тариф</string>
-    <string name="billing_topup">Пополнение</string>
 
     <!-- Navigation -->
     <string name="press_back_again_to_exit">Нажмите «Назад» ещё раз, чтобы выйти</string>
@@ -226,7 +216,6 @@
     </plurals>
     <string name="screen_providers">Провайдеры</string>
     <string name="screen_analytics">Аналитика</string>
-    <string name="screen_billing">Биллинг</string>
     <string name="screen_files">Файлы</string>
 
     <!-- Notifications -->

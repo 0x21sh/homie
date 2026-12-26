@@ -52,16 +52,6 @@
     <string name="common_close">Fermer</string>
     <string name="content_desc_clear_search">Effacer la recherche</string>
     <string name="error_unknown">Erreur inconnue</string>
-    <string name="billing_free_plan">Gratuit</string>
-    <string name="billing_usage">Utilisation du</string>
-    <string name="billing_cancel">Annuler</string>
-    <string name="billing_renews">renouvelle : %1$s</string>
-    <string name="billing_feature_unavailable">La facturation n\'est pas disponible sur ce serveur (méthode non prise en charge)</string>
-    <string name="billing_no_active_plan">Aucun forfait actif : vous bénéficiez du niveau gratuit.</string>
-    <string name="billing_login_required">Connectez-vous au portail Nous pour consulter votre forfait.</string>
-    <string name="billing_credits_remaining">Crédits restants : %1$s</string>
-    <string name="billing_plan">Forfait</string>
-    <string name="billing_topup">Recharge</string>
     <string name="press_back_again_to_exit">Appuyez à nouveau pour quitter</string>
     <string name="nav_drawer_support">Soutenir le projet</string>
     <string name="whats_new_title">Quoi de neuf dans %1$s</string>
@@ -207,7 +197,6 @@
     </plurals>
     <string name="screen_providers">Fournisseurs</string>
     <string name="screen_analytics">Analyses</string>
-    <string name="screen_billing">Facturation</string>
     <string name="screen_files">Fichiers</string>
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">En attente des réponses Hermes</string>

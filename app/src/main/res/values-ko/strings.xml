@@ -37,16 +37,6 @@
 
     <!-- General Errors -->
     <string name="error_unknown">문제가 발생했습니다</string>
-    <string name="billing_free_plan">무료</string>
-    <string name="billing_usage">사용량</string>
-    <string name="billing_cancel">취소</string>
-    <string name="billing_renews">갱신: %1$s</string>
-    <string name="billing_feature_unavailable">이 서버에서는 결제를 사용할 수 없습니다 (지원되지 않는 메서드)</string>
-    <string name="billing_no_active_plan">활성 요금제 없음 — 무료 등급입니다.</string>
-    <string name="billing_login_required">요금제를 보려면 Nous Portal에 로그인하세요.</string>
-    <string name="billing_credits_remaining">남은 크레딧: %1$s</string>
-    <string name="billing_plan">요금제</string>
-    <string name="billing_topup">충전</string>
 
     <!-- Navigation -->
     <string name="press_back_again_to_exit">종료하려면 뒤로가기를 한 번 더 누르세요</string>
@@ -113,7 +103,6 @@
     <string name="screen_history">히스토리</string>
     <string name="screen_providers">제공자</string>
     <string name="screen_analytics">분석</string>
-    <string name="screen_billing">결제</string>
     <string name="screen_files">파일</string>
 
     <!-- Notifications -->

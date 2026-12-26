@@ -50,16 +50,6 @@
     <string name="common_cancel">Annulla</string>
     <string name="content_desc_clear_search">Cancella ricerca</string>
     <string name="error_unknown">Errore sconosciuto</string>
-    <string name="billing_free_plan">Gratuito</string>
-    <string name="billing_usage">Utilizzo</string>
-    <string name="billing_cancel">Annulla</string>
-    <string name="billing_renews">Si rinnova: %1$s</string>
-    <string name="billing_feature_unavailable">La fatturazione non è disponibile su questo server (metodo non supportato)</string>
-    <string name="billing_no_active_plan">Nessun piano attivo — sei sul piano gratuito.</string>
-    <string name="billing_login_required">Accedi a Nous Portal per visualizzare il tuo piano.</string>
-    <string name="billing_credits_remaining">Crediti rimanenti: %1$s</string>
-    <string name="billing_plan">Piano</string>
-    <string name="billing_topup">Ricarica</string>
     <string name="press_back_again_to_exit">Premi di nuovo indietro per uscire</string>
     <string name="nav_drawer_support">Supporta il progetto</string>
     <string name="whats_new_title">Novità in %1$s</string>
@@ -125,7 +115,6 @@
     <string name="screen_history">Cronologia</string>
     <string name="screen_providers">Provider</string>
     <string name="screen_analytics">Analitiche</string>
-    <string name="screen_billing">Fatturazione</string>
     <string name="screen_files">File</string>
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">In attesa delle risposte di Hermes</string>

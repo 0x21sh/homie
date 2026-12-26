@@ -3,7 +3,6 @@ package com.m57.hermescontrol
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Cloud
@@ -34,7 +33,6 @@ import com.m57.hermescontrol.ui.inbox.InboxOverviewContent
 import com.m57.hermescontrol.ui.settings.ConnectionsPage
 import com.m57.hermescontrol.ui.achievements.AchievementsScreen as AchievementsScreenContent
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen as AnalyticsScreenContent
-import com.m57.hermescontrol.ui.billing.BillingScreen as BillingScreenContent
 import com.m57.hermescontrol.ui.capabilities.CapabilitiesScreen as CapabilitiesScreenContent
 import com.m57.hermescontrol.ui.channels.ChannelsScreen as ChannelsScreenContent
 import com.m57.hermescontrol.ui.chat.ChatScreen as ChatScreenContent
@@ -209,16 +207,6 @@ object ScreenRegistry {
                 Icons.Filled.BarChart,
                 null,
             ) { _, onBack -> AnalyticsScreenContent(onBack = onBack) },
-            if (BuildConfig.PLAY_DISTRIBUTION) {
-                null
-            } else {
-                ScreenDefinition(
-                    BillingScreen,
-                    R.string.screen_billing,
-                    Icons.Filled.AccountBalanceWallet,
-                    AppGroup.INSPECT,
-                ) { _, onBack -> BillingScreenContent(onBack = onBack) }
-            },
             ScreenDefinition(
                 FilesScreen,
                 R.string.screen_files,

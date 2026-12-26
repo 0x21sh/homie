@@ -60,16 +60,6 @@
 
     <!-- General Errors -->
     <string name="error_unknown">Unbekannter Fehler</string>
-    <string name="billing_free_plan">Kostenlos</string>
-    <string name="billing_usage">Nutzung</string>
-    <string name="billing_cancel">Abbrechen</string>
-    <string name="billing_renews">Verlängert sich: %1$s</string>
-    <string name="billing_feature_unavailable">Abrechnung ist auf diesem Server nicht verfügbar (Methode nicht unterstützt)</string>
-    <string name="billing_no_active_plan">Kein aktiver Tarif – du nutzt den kostenlosen Tarif.</string>
-    <string name="billing_login_required">Melde dich beim Nous Portal an, um deinen Tarif zu sehen.</string>
-    <string name="billing_credits_remaining">Verbleibende Credits: %1$s</string>
-    <string name="billing_plan">Tarif</string>
-    <string name="billing_topup">Aufladen</string>
 
     <!-- Navigation -->
     <string name="press_back_again_to_exit">Zum Beenden erneut zurück drücken</string>
@@ -199,7 +189,6 @@
     </plurals>
     <string name="screen_providers">Provider</string>
     <string name="screen_analytics">Analytics</string>
-    <string name="screen_billing">Abrechnung</string>
     <string name="screen_files">Dateien</string>
 
     <!-- Notifications -->

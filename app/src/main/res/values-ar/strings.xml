@@ -42,16 +42,6 @@
 <string name="common_cancel">إلغاء</string>
 <string name="content_desc_clear_search">مسح البحث</string>
 <string name="error_unknown">خطأ غير معروف</string>
-<string name="billing_free_plan">مجاني</string>
-<string name="billing_usage">الاستخدام</string>
-<string name="billing_cancel">إلغاء</string>
-<string name="billing_renews">يتجدد في: %1$s</string>
-<string name="billing_feature_unavailable">الفوترة غير متوفرة على هذا الخادم (الطريقة غير مدعومة)</string>
-<string name="billing_no_active_plan">لا توجد خطة نشطة — أنت على الفئة المجانية.</string>
-<string name="billing_login_required">سجّل الدخول إلى Nous Portal لعرض خطتك.</string>
-<string name="billing_credits_remaining">الرصيد المتبقي: %1$s</string>
-<string name="billing_plan">الخطة</string>
-<string name="billing_topup">شحن الرصيد</string>
 <string name="press_back_again_to_exit">اضغط رجوع مرة أخرى للخروج</string>
 <string name="nav_drawer_support">ادعم المشروع</string>
 <string name="whats_new_title">ما الجديد في %1$s</string>
@@ -120,7 +110,6 @@
 <string name="screen_history">السجل</string>
 <string name="screen_providers">المزوّدون</string>
 <string name="screen_analytics">التحليلات</string>
-<string name="screen_billing">الفواتير والاشتراكات</string>
 <string name="screen_files">الملفات</string>
 <string name="notif_title">Hermes</string>
 <string name="notif_waiting_replies">بانتظار ردود Hermes</string>

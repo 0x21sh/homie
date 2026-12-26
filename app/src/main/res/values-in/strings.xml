@@ -52,16 +52,6 @@
     <string name="common_close">Tutup</string>
     <string name="content_desc_clear_search">Hapus pencarian</string>
     <string name="error_unknown">Kesalahan tidak diketahui</string>
-    <string name="billing_free_plan">Gratis</string>
-    <string name="billing_usage">Penggunaan</string>
-    <string name="billing_cancel">Batal</string>
-    <string name="billing_renews">Diperbarui: %1$s</string>
-    <string name="billing_feature_unavailable">Penagihan  tidak tersedia di server ini (metode tidak didukung)</string>
-    <string name="billing_no_active_plan">Tidak ada paket aktif — Anda menggunakan tingkat gratis.</string>
-    <string name="billing_login_required">Masuk ke Portal Nous untuk melihat rencana Anda.</string>
-    <string name="billing_credits_remaining">Sisa kredit: %1$s</string>
-    <string name="billing_plan">Paket</string>
-    <string name="billing_topup">Pengisian</string>
     <string name="press_back_again_to_exit">Tekan kembali untuk keluar</string>
     <string name="nav_drawer_support">Mendukung proyek ini</string>
     <string name="whats_new_title">Apa yang baru di %1$s</string>
@@ -204,7 +194,6 @@
     </plurals>
     <string name="screen_providers">Penyedia</string>
     <string name="screen_analytics">Analisis</string>
-    <string name="screen_billing">Penagihan</string>
     <string name="screen_files">File</string>
     <string name="notif_title">Hermes</string>
     <string name="notif_waiting_replies">Menunggu balasan Hermes</string>

@@ -563,7 +563,7 @@ class HermesWsClientTest {
         val oldSocket = mockk<WebSocket>(relaxed = true)
         every { oldSocket.send(any<String>()) } returns true
         HermesWsClient.webSocketForTest = oldSocket
-        HermesWsClient.send(WsMethods.SUBSCRIPTION_CHANGE, mapOf("cancel" to true))
+        HermesWsClient.send("test.mutation", mapOf("cancel" to true))
         val queue = HermesWsClient.messageQueueForTest
         assertTrue(queue.isEmpty())
 
