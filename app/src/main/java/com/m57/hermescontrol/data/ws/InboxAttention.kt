@@ -32,7 +32,7 @@ internal data class InboxAttentionSnapshot(
 internal suspend fun loadInboxAttention(
     profiles: List<CronInboxProfile>,
     list: suspend (profile: String) -> ActiveSessionsResponse?,
-    firstApproval: suspend (profile: String, runtimeId: String) -> String?,
+    pendingApprovals: suspend (profile: String, runtimeId: String) -> List<String>?,
 ): InboxAttentionSnapshot =
     coroutineScope {
         val requests = Semaphore(3)
@@ -44,33 +44,39 @@ internal suspend fun loadInboxAttention(
                             requests.withPermit { list(profile.name) }
                                 ?: return@async InboxAttentionSnapshot(emptyList(), incomplete = true)
                         val waiting = sessions.sessions.filter { it.status == "waiting" }
+                        var incomplete = false
                         val items =
-                            waiting.mapNotNull { session ->
+                            waiting.flatMap { session ->
                                 val storedId =
                                     session.sessionKey?.trim()?.takeIf(String::isNotEmpty)
-                                        ?: return@mapNotNull null
+                                        ?: return@flatMap emptyList()
                                 val runtimeId =
                                     session.id?.trim()?.takeIf(String::isNotEmpty)
-                                        ?: return@mapNotNull null
-                                val approvalId = requests.withPermit { firstApproval(profile.name, runtimeId) }
-                                // The replay card exposes the head of the queue. With no approval
-                                // id, a waiting row can still open the clarify card restored on resume.
-                                InboxAttentionItem(
-                                    profile,
-                                    storedId,
-                                    session.title,
-                                    session.lastActive ?: 0.0,
-                                    approvalId,
-                                )
+                                        ?: return@flatMap emptyList()
+                                val ids = requests.withPermit { pendingApprovals(profile.name, runtimeId) }
+                                if (ids == null) {
+                                    incomplete = true
+                                    return@flatMap emptyList()
+                                }
+                                // With no approvals, opening the waiting chat can restore its clarification.
+                                ids.ifEmpty { listOf(null) }.map { approvalId ->
+                                    InboxAttentionItem(
+                                        profile,
+                                        storedId,
+                                        session.title,
+                                        session.lastActive ?: 0.0,
+                                        approvalId,
+                                    )
+                                }
                             }
-                        InboxAttentionSnapshot(items)
+                        InboxAttentionSnapshot(items, incomplete)
                     }
                 }.awaitAll()
         InboxAttentionSnapshot(
             items =
                 snapshots
                     .flatMap { it.items }
-                    .distinctBy { it.profile.name to it.sessionId }
+                    .distinctBy { Triple(it.profile.name, it.sessionId, it.approvalId) }
                     .sortedByDescending { it.lastActivity },
             incomplete = snapshots.any { it.incomplete },
         )
@@ -97,9 +103,9 @@ internal suspend fun readInboxAttention(
                 )
             }
         },
-        firstApproval = { profile, runtimeId ->
+        pendingApprovals = { profile, runtimeId ->
             quietAttentionRead {
-                firstApprovalId(
+                pendingApprovalIds(
                     HermesWsClient.callOnSocket(
                         method = RpcMethods.APPROVAL_PENDING,
                         params = ApprovalPendingParams(sessionId = runtimeId, profile = profile),
@@ -113,8 +119,8 @@ internal suspend fun readInboxAttention(
         },
     )
 
-internal fun firstApprovalId(result: JsonElement): String? =
-    ((result as? JsonObject)?.get("approvals") as? JsonArray).orEmpty().firstNotNullOfOrNull { row ->
+internal fun pendingApprovalIds(result: JsonElement): List<String>? =
+    ((result as? JsonObject)?.get("approvals") as? JsonArray)?.mapNotNull { row ->
         ((row as? JsonObject)?.get("request_id") as? JsonPrimitive)
             ?.takeIf { it.isString }
             ?.content
