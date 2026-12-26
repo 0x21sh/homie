@@ -76,7 +76,7 @@ enum class CapabilitiesTab(
  */
 @Composable
 fun CapabilitiesScreen(
-    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     initialTab: CapabilitiesTab = CapabilitiesTab.SKILLS,
     skillsViewModel: SkillsViewModel = viewModel(),
     toolsetsViewModel: ToolsetsViewModel = viewModel { ToolsetsViewModel() },
@@ -203,7 +203,7 @@ fun CapabilitiesScreen(
     CapabilitiesChrome(
         selectedTab = selectedTab,
         onSelectTab = { selectedTab = it },
-        onOpenDrawer = onOpenDrawer,
+        onBack = onBack,
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         actions = {
@@ -273,7 +273,7 @@ fun CapabilitiesScreen(
 internal fun CapabilitiesChrome(
     selectedTab: CapabilitiesTab,
     onSelectTab: (CapabilitiesTab) -> Unit,
-    onOpenDrawer: (() -> Unit)?,
+    onBack: (() -> Unit)?,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     actions: @Composable () -> Unit,
@@ -283,7 +283,7 @@ internal fun CapabilitiesChrome(
     HermesScaffold(
         modifier = modifier,
         title = { Text(stringResource(R.string.screen_capabilities)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         actions = actions,
@@ -326,7 +326,7 @@ private fun CapabilitiesPreviewSample(
             CapabilitiesChrome(
                 selectedTab = selectedTab,
                 onSelectTab = {},
-                onOpenDrawer = {},
+                onBack = {},
                 isRefreshing = false,
                 onRefresh = {},
                 actions = {

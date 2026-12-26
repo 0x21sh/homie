@@ -66,7 +66,6 @@ object WsMethods {
     const val PROJECTS_SET_PRIMARY = "projects.set_primary"
     const val PROJECTS_SET_AGENTS = "projects.set_agents"
     const val PROJECTS_DISCOVER_REPOS = "projects.discover_repos"
-    const val FREE_TIER_STATUS = "free_tier.status"
 
     // ── Interaction ───────────────────────────────────────────────────────
     const val PROMPT_SUBMIT = "prompt.submit"
@@ -344,7 +343,6 @@ object WsMethods {
             PROJECTS_SET_PRIMARY,
             PROJECTS_SET_AGENTS,
             PROJECTS_DISCOVER_REPOS,
-            FREE_TIER_STATUS,
             PLUGINS_MANAGE, // methods_tools.py: @_scoped_rpc
             SUBAGENT_ROSTER, // methods_subagents.py: _profile_db(scope) limits rows to the profile's state.db
             MCP_SERVERS_STATUS, // methods_tools.py: @_scoped_rpc("status") — profile-scoped runtime rows (#419)

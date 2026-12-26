@@ -88,7 +88,6 @@ fun InboxOverviewContent(viewModel: BotsViewModel = viewModel { BotsViewModel() 
     HermesScaffold(
         title = { Text(stringResource(R.string.cron_inbox_title)) },
         navigationIcon = NavIcon.Back { NavigationController.goBack() },
-        drawerGesturesEnabled = false,
     ) {
         val error = state.errorMessage
         when {

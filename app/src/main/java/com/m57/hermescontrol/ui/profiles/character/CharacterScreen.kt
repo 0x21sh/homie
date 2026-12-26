@@ -149,7 +149,6 @@ internal fun CharacterDestination(key: CharacterKey) {
             HermesScaffold(
                 title = { Text(stringResource(R.string.character_title)) },
                 navigationIcon = NavIcon.Back { NavigationController.goBack() },
-                drawerGesturesEnabled = false,
             ) {
                 ErrorState(message = stringResource(R.string.bot_settings_scope_changed))
             }
@@ -213,7 +212,6 @@ internal fun CharacterFlow(
             )
         },
         navigationIcon = NavIcon.Back(back),
-        drawerGesturesEnabled = false,
         pinTopBar = true,
         actions = {
             HermesIconButton(

@@ -1,7 +1,5 @@
 package com.m57.hermescontrol.ui.settings
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,10 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.EmojiEvents
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
@@ -25,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,7 +40,6 @@ import com.m57.hermescontrol.SettingsSecurity
 import com.m57.hermescontrol.SettingsVault
 import com.m57.hermescontrol.applock.LocalAppLockController
 import com.m57.hermescontrol.data.local.AuthManager
-import com.m57.hermescontrol.data.wrapped.Wrapped2026Notice
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.profilelock.ProfileLockCard
 import com.m57.hermescontrol.theme.ThemePreference
@@ -57,7 +51,6 @@ import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.languageLabel
-import com.m57.hermescontrol.ui.settings.components.SUPPORT_URL
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.settings.components.label
@@ -66,7 +59,6 @@ import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
-    onOpenDrawer: (() -> Unit)? = null,
     onNavigateToLogin: () -> Unit = {},
     onLogout: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -83,7 +75,6 @@ fun SettingsScreen(
             ?.session
             ?.policy
             ?.enabled == true
-    val context = LocalContext.current
 
     val effectiveState = state.copy(chatFontScale = liveChatFontScale)
     val advancedView =
@@ -94,12 +85,6 @@ fun SettingsScreen(
             state = effectiveState,
             profileLocked = profileLocked,
             appLockEnabled = appLockEnabled,
-            onSupportClick = {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_URL)))
-                }
-            },
-            onRecapClick = { Wrapped2026Notice.openManually() },
             advanced = advancedView,
         )
 
@@ -305,9 +290,6 @@ internal fun settingsSections(
     state: SettingsUiState,
     profileLocked: Boolean,
     appLockEnabled: Boolean = false,
-    showSupportRow: Boolean = true,
-    onSupportClick: () -> Unit = {},
-    onRecapClick: (() -> Unit)? = null,
     advanced: Boolean = true,
 ): List<SettingsSection> {
     val workspaceItems =
@@ -377,21 +359,6 @@ internal fun settingsSections(
                 summary = "v${BuildConfig.VERSION_NAME}",
                 onClick = { NavigationController.navigateTo(SettingsAbout) },
             ),
-            onRecapClick?.let { click ->
-                SettingsRow(
-                    icon = Icons.Outlined.DateRange,
-                    label = stringResource(R.string.wrapped_2026_settings_title),
-                    summary = stringResource(R.string.wrapped_2026_settings_summary),
-                    onClick = click,
-                    technical = true,
-                )
-            },
-            SettingsRow(
-                icon = Icons.Outlined.FavoriteBorder,
-                label = stringResource(R.string.settings_support_title),
-                summary = stringResource(R.string.settings_summary_support),
-                onClick = onSupportClick,
-            ).takeIf { showSupportRow },
         )
 
     val moreTitle = stringResource(R.string.settings_menu_advanced)
@@ -419,5 +386,4 @@ internal fun settingsRows(
     settingsSections(
         state = state,
         profileLocked = profileLocked,
-        showSupportRow = false,
     ).flatMap { it.items }

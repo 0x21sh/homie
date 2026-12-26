@@ -88,7 +88,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButto
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InboxScreen(
-    onOpenDrawer: () -> Unit,
+    onBack: () -> Unit,
     viewModel: InboxViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -119,7 +119,7 @@ fun InboxScreen(
 
     InboxScreenScaffold(
         state = state,
-        onOpenDrawer = onOpenDrawer,
+        onBack = onBack,
         onRefresh = {
             // No-op unless the connection is really down; otherwise "Retry" could only fail again.
             if (connectionStatus.isOffline()) HermesWsClient.connect()
@@ -151,7 +151,7 @@ fun InboxScreen(
 @Composable
 internal fun InboxScreenScaffold(
     state: InboxUiState,
-    onOpenDrawer: () -> Unit,
+    onBack: () -> Unit,
     onRefresh: () -> Unit,
     onSelectTab: (TriageTab) -> Unit,
     onSelectFilter: (InboxFilter) -> Unit,
@@ -165,7 +165,7 @@ internal fun InboxScreenScaffold(
 ) {
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_inbox)) },
-        navigationIcon = NavIcon.Menu(onOpenDrawer),
+        navigationIcon = NavIcon.Back(onBack),
         isRefreshing = state.isRefreshing,
         onRefresh = onRefresh,
     ) {
@@ -778,7 +778,7 @@ private fun UnifiedInboxLightPreview() {
         Surface {
             InboxScreenScaffold(
                 state = previewInboxState,
-                onOpenDrawer = {},
+                onBack = {},
                 onRefresh = {},
                 onSelectTab = {},
                 onSelectFilter = {},
@@ -799,7 +799,7 @@ private fun UnifiedInboxDarkPreview() {
         Surface {
             InboxScreenScaffold(
                 state = previewInboxState,
-                onOpenDrawer = {},
+                onBack = {},
                 onRefresh = {},
                 onSelectTab = {},
                 onSelectFilter = {},
@@ -820,7 +820,7 @@ private fun AgentsMonitorDarkPreview() {
         Surface {
             InboxScreenScaffold(
                 state = previewInboxState.copy(activeTab = TriageTab.AGENTS),
-                onOpenDrawer = {},
+                onBack = {},
                 onRefresh = {},
                 onSelectTab = {},
                 onSelectFilter = {},
@@ -841,7 +841,7 @@ private fun UnifiedInboxNarrowPreview() {
         Surface {
             InboxScreenScaffold(
                 state = previewInboxState,
-                onOpenDrawer = {},
+                onBack = {},
                 onRefresh = {},
                 onSelectTab = {},
                 onSelectFilter = {},

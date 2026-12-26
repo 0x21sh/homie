@@ -1,7 +1,6 @@
 package com.m57.hermescontrol.profilelock
 
 import com.m57.hermescontrol.AuthLoginScreen
-import com.m57.hermescontrol.BotsScreen
 import com.m57.hermescontrol.CapabilitiesScreen
 import com.m57.hermescontrol.ChatScreen
 import com.m57.hermescontrol.ClientCertificatesScreen
@@ -19,12 +18,10 @@ import com.m57.hermescontrol.SettingsAppearance
 import com.m57.hermescontrol.SettingsBehavior
 import com.m57.hermescontrol.SettingsChat
 import com.m57.hermescontrol.SettingsConnection
-import com.m57.hermescontrol.SettingsLanguage
 import com.m57.hermescontrol.SettingsNotifications
 import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.SettingsSecurity
 import com.m57.hermescontrol.SettingsVault
-import com.m57.hermescontrol.SystemLogsKey
 import com.m57.hermescontrol.SystemScreen
 import com.m57.hermescontrol.ToolsetDetailKey
 import org.junit.After
@@ -83,7 +80,6 @@ class ProfileLockTest {
                 ProjectsScreen,
                 SettingsScreen,
                 SettingsAppearance,
-                SettingsLanguage,
                 SettingsChat,
                 SettingsBehavior,
                 SettingsNotifications,
@@ -95,11 +91,9 @@ class ProfileLockTest {
         val blocked =
             listOf(
                 ProfilesScreen,
-                BotsScreen,
                 CapabilitiesScreen,
                 CronJobsScreen,
                 SystemScreen,
-                SystemLogsKey,
                 ProvidersScreen,
                 SettingsConnection,
                 SettingsVault,
@@ -111,16 +105,16 @@ class ProfileLockTest {
             )
         blocked.forEach { assertFalse("$it should be protected", ProfileLock.allows(it)) }
 
-        val drawer =
+        val apps =
             ScreenRegistry.ALL_SCREENS
                 .filter {
-                    it.lockedDrawerSection != null &&
+                    it.lockedAppGroup != null &&
                         ProfileLock.allows(
                             it.key,
                         )
                 }.map { it.key }
-        // Fork (homie): Settings is the drawer footer entry (redesign phase 1), reachable while locked.
-        assertEquals(listOf(ChatScreen, HistoryScreen, ProjectsScreen), drawer)
+        // Settings has no group but stays reachable while locked.
+        assertEquals(listOf(ChatScreen, HistoryScreen, ProjectsScreen), apps)
         assertTrue(ProfileLock.allows(SettingsScreen))
     }
 

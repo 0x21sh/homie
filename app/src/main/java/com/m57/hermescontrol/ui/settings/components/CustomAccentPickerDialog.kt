@@ -14,12 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -34,7 +32,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +61,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.BidiFormatter
 import androidx.core.text.TextDirectionHeuristicsCompat
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.theme.AccentHsv
 import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.CustomThemeOptions
@@ -84,102 +80,6 @@ import com.m57.hermescontrol.theme.resolveDynamicColorScheme
 import com.m57.hermescontrol.theme.userBubbleColors
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
-
-@Composable
-internal fun CustomThemePickerDialog(
-    preset: ThemePreset,
-    saved: CustomThemeOptions,
-    usesDynamicColors: Boolean,
-    onDismiss: () -> Unit,
-    onApply: (CustomThemeOptions) -> Unit,
-) {
-    val accent = rememberThemeColorDraft(saved.accentRgb, DEFAULT_CUSTOM_ACCENT_RGB)
-    val background = rememberThemeColorDraft(saved.backgroundRgb, DEFAULT_CUSTOM_BACKGROUND_RGB)
-    var bubbleStyle by rememberSaveable(saved.bubbleStyle) { mutableStateOf(saved.bubbleStyle) }
-    var editing by rememberSaveable { mutableStateOf<ThemeColorTarget?>(null) }
-    val draft =
-        CustomThemeOptions(
-            accentRgb = if (usesDynamicColors && accent.hex != null) saved.accentRgb else accent.parsed,
-            bubbleStyle = bubbleStyle,
-            backgroundRgb = if (usesDynamicColors && background.hex != null) saved.backgroundRgb else background.parsed,
-        )
-    val canApply = draft != saved && (usesDynamicColors || (accent.valid && background.valid))
-    val spacing = LocalSpacing.current
-    val layoutDirection = LocalLayoutDirection.current
-
-    val preview = rememberThemePreview(preset, accent.previewRgb, background.previewRgb, usesDynamicColors)
-    val warnsAboutDraft =
-        (accent.valid && draft.accentRgb != saved.accentRgb && preview.adjustsAccent) ||
-            (background.valid && draft.backgroundRgb != saved.backgroundRgb && preview.adjustsBackground)
-
-    fun selectEditor(target: ThemeColorTarget) {
-        when (editing) {
-            ThemeColorTarget.ACCENT -> accent.restoreIfInvalid()
-            ThemeColorTarget.BACKGROUND -> background.restoreIfInvalid()
-            null -> Unit
-        }
-        editing = if (editing == target) null else target
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-                Text(stringResource(R.string.settings_custom_theme_dialog_title), Modifier.fillMaxWidth())
-            }
-        },
-        text = {
-            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-                Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                    if (warnsAboutDraft) ContrastWarning(R.string.settings_theme_preview_adjusted_notice)
-                    Column(
-                        modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(spacing.md),
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                            if (usesDynamicColors) {
-                                Text(
-                                    stringResource(R.string.settings_custom_colors_material_you),
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                            ThemeColorRow(
-                                target = ThemeColorTarget.ACCENT,
-                                color = accent,
-                                expanded = editing == ThemeColorTarget.ACCENT,
-                                paused = usesDynamicColors,
-                                onToggle = { selectEditor(ThemeColorTarget.ACCENT) },
-                            )
-                            ThemeColorRow(
-                                target = ThemeColorTarget.BACKGROUND,
-                                color = background,
-                                expanded = editing == ThemeColorTarget.BACKGROUND,
-                                paused = usesDynamicColors,
-                                onToggle = { selectEditor(ThemeColorTarget.BACKGROUND) },
-                            )
-                        }
-                        BubbleStylePicker(selected = bubbleStyle, onSelect = { bubbleStyle = it })
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                            Text(
-                                stringResource(R.string.settings_theme_preview_title),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            ThemeSamplePair(preview, bubbleStyle)
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onApply(draft) }, enabled = canApply) {
-                Text(stringResource(R.string.settings_custom_theme_apply))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
-    )
-}
 
 @Composable
 internal fun CustomThemeInlineEditor(
@@ -559,15 +459,6 @@ private fun rememberThemePreview(
         }
         ThemePreview(mode(false), mode(true))
     }
-}
-
-@Composable
-internal fun CustomBackgroundSamples(
-    preset: ThemePreset,
-    rgb: Int,
-    bubbleStyle: ChatBubbleStyle,
-) {
-    ThemeSamplePair(rememberThemePreview(preset, null, rgb, usesDynamicColors = false), bubbleStyle)
 }
 
 @Composable

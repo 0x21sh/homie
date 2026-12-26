@@ -5,7 +5,6 @@
     <string name="widget_tokens_in_label">In</string>
     <string name="widget_tokens_out_label">Out</string>
     <string name="widget_tokens_empty_value">--</string>
-    <string name="widget_tokens_no_data">No token data</string>
 
     <string name="widget_activity_title">Daily activity</string>
     <string name="widget_activity_subtitle">%1$dw · API calls</string>

@@ -40,7 +40,6 @@
     <string name="action_progress_failed_exit">失敗（結束碼 %1$d）</string>
     <string name="action_delete">刪除</string>
     <string name="content_desc_back">返回</string>
-    <string name="content_desc_back_to_home">返回首頁</string>
     <string name="content_desc_refresh">重新整理</string>
     <string name="common_save">儲存</string>
     <string name="empty_action_browse_hub">瀏覽技能中心</string>
@@ -48,7 +47,6 @@
     <string name="empty_action_connect_telegram">連結 Telegram 頻道</string>
     <string name="empty_action_configure_model">設定模型</string>
     <string name="empty_action_start_chat">開始新對話</string>
-    <string name="empty_action_explore">探索技能或 Cron 工作</string>
     <string name="empty_action_clear_search">清除搜尋</string>
     <string name="common_cancel">取消</string>
     <string name="common_close">關閉</string>
@@ -65,8 +63,6 @@
     <string name="billing_plan">計劃</string>
     <string name="billing_topup">儲值</string>
     <string name="press_back_again_to_exit">再按一次返回退出</string>
-    <string name="nav_drawer_title">Hermes</string>
-    <string name="nav_drawer_subtitle">人工智慧代理控制</string>
     <string name="nav_drawer_support">支援項目</string>
     <string name="whats_new_title">%1$s 的新增功能</string>
     <string name="whats_new_section_features">新款</string>
@@ -77,10 +73,6 @@
     <plurals name="whats_new_internal_changes">
         <item quantity="other">%d 內部變化</item>
     </plurals>
-    <string name="nav_drawer_section_converse">對話</string>
-    <string name="nav_drawer_section_automate">自動化</string>
-    <string name="nav_drawer_section_configure">設定</string>
-    <string name="nav_drawer_section_inspect">檢視</string>
     <string name="screen_chat">聊天</string>
     <string name="screen_skills">技能</string>
     <string name="screen_cron">Cron 工作</string>
@@ -88,11 +80,7 @@
     <string name="screen_settings">設定</string>
     <string name="screen_account_connectors">連接器</string>
     <string name="screen_profiles">設定檔</string>
-    <string name="screen_bots">機器人</string>
     <string name="bots_empty_title">找不到機器人</string>
-    <string name="bots_empty_description">建立代理設定檔以開始使用機器人模式。</string>
-    <string name="bots_search_placeholder">搜尋機器人...</string>
-    <string name="bots_hidden_badge">隱藏式</string>
     <string name="bots_show_hidden">顯示隱藏的機器人</string>
     <string name="bots_hide_hidden">隱藏隱藏機器人</string>
     <string name="bots_action_create">創建機器人</string>
@@ -111,8 +99,6 @@
     <string name="bots_create_group_name_placeholder">例如研究團隊</string>
     <string name="bots_create_group_select_bots">選擇機器人（至少 2 個）</string>
     <string name="bots_create_group_button">建立群組</string>
-    <string name="bots_tab_all">機器人</string>
-    <string name="bots_tab_groups">團體</string>
     <string name="bots_groups_empty_title">無群聊</string>
     <string name="bots_groups_empty_desc">建立多代理群聊以讓機器人進行協作。</string>
     <string name="bots_group_members_count">%1$d 機器人</string>
@@ -250,15 +236,7 @@
     <string name="notif_cron_delivery_failed">Cron 作業已完成，但交付失敗</string>
     <string name="action_reply">回复</string>
     <string name="chat_action_search">搜索</string>
-    <string name="chat_action_export">匯出聊天記錄</string>
-    <string name="chat_action_archive">存檔聊天記錄</string>
-    <string name="chat_archived">聊天記錄已存檔</string>
-    <string name="chat_archive_failed">無法存檔聊天：%1$s</string>
-    <string name="chat_export_title">匯出聊天記錄</string>
-    <string name="chat_export_failed">無法匯出聊天內容：%1$s</string>
-    <string name="chat_export_share_chooser">分享聊天記錄</string>
     <string name="chat_action_close_search">關閉搜尋</string>
-    <string name="chat_action_timeline">時間線</string>
     <string name="chat_timeline_title">對話時間軸</string>
     <string name="chat_timeline_subtitle">跳到提示而不載入完整的文字記錄。</string>
     <string name="chat_timeline_empty">尚無提示。</string>
@@ -339,11 +317,9 @@
     <string name="chat_attach_remove_desc">刪除附件</string>
     <string name="chat_camera_error">拍照失敗</string>
     <string name="settings_sec_connection">連線</string>
-    <string name="account_connectors_title">帳戶連接器</string>
     <string name="account_connectors_unavailable_title">連接器不可用</string>
     <string name="account_connectors_unavailable_description">此帳戶未啟用連接器。 Nous Portal 必須為您的帳戶啟用託管工具，且網關必須允許連接器。檢查您的入口網站存取或推出狀態；這不是連線錯誤。</string>
     <string name="account_connectors_check_again">再次檢查</string>
-    <string name="account_connectors_summary">無需聊天會話即可管理帳戶授權和工具存取。</string>
     <string name="account_connectors_accounts">授權帳戶</string>
     <string name="account_connectors_connect">連接</string>
     <string name="account_connectors_tools">工具</string>
@@ -362,7 +338,6 @@
     <string name="settings_notify_cron_completions_desc">針對每個作業的最新觀察到的運行的警報。檢查之間的運行可能會被錯過。在背景保持 Hermes 連線。</string>
     <string name="settings_notify_cron_across_connections_title">包括其他網關</string>
     <string name="settings_notify_cron_across_connections_desc">當 Homie 在背景時檢查其他登入閘道器上的預設代理程式。</string>
-    <string name="settings_sec_behavior">行為</string>
     <string name="settings_item_auto_reconnect">自動重新連線</string>
     <string name="settings_desc_auto_reconnect">中斷連線時自動重新連線</string>
     <string name="settings_notification_android_blocked">Android 正在封鎖 Homie 通知。</string>
@@ -398,11 +373,6 @@
     <string name="settings_delay_100ms">100 毫秒</string>
     <string name="settings_item_chat_font_size">聊天字體大小</string>
     <string name="settings_desc_chat_font_size">縮放聊天訊息中的文字大小</string>
-    <string name="settings_font_scale_small">小號（0.85×）</string>
-    <string name="settings_font_scale_default">預設 (1.0×)</string>
-    <string name="settings_font_scale_large">大號（1.15×）</string>
-    <string name="settings_font_scale_xlarge">特大號 (1.3×)</string>
-    <string name="settings_font_scale_huge">巨大 (1.5×)</string>
     <string name="settings_item_chat_pinch_zoom">捏合縮放</string>
     <string name="settings_desc_chat_pinch_zoom">兩指捏合聊天以逐步調整文字大小</string>
     <string name="settings_chat_preview_title">預覽</string>
@@ -410,7 +380,6 @@
     <string name="settings_chat_preview_agent">完成！您可以在此處自訂字體比例。</string>
     <string name="settings_action_test_connection">測試連線</string>
     <string name="settings_sec_about">關於</string>
-    <string name="settings_sec_language">語言</string>
     <string name="settings_privacy_policy">隱私權政策</string>
     <string name="settings_about_app_name">Homie</string>
     <string name="settings_about_version">版</string>
@@ -432,17 +401,11 @@
     <string name="settings_about_rc_updates_title">檢查候選版本更新</string>
     <string name="settings_about_rc_updates_desc">安裝預發布 RC 版本。它們可能不太穩定。</string>
     <string name="settings_summary_profiles">%1$d 已儲存</string>
-    <string name="settings_summary_typing_on">打字效果</string>
-    <string name="settings_summary_typing_off">打字效果關閉</string>
-    <string name="settings_summary_on">開啟</string>
-    <string name="settings_summary_off">關閉</string>
     <string name="settings_summary_theme_system">系統</string>
     <string name="settings_summary_theme_light">燈</string>
     <string name="settings_summary_theme_dark">深色</string>
     <string name="action_save">保存</string>
-    <string name="settings_action_add_profile">新增個人資料</string>
     <string name="settings_action_edit_profile">編輯個人資料</string>
-    <string name="settings_title_add_profile">新增連接設定檔</string>
     <string name="settings_title_edit_profile">編輯連線設定檔</string>
     <string name="settings_field_profile_name">設定檔名稱</string>
     <string name="settings_delete_confirm_title">刪除個人資料？</string>
@@ -474,26 +437,10 @@
     <string name="language_spanish">Español</string>
     <string name="language_german">Deutsch</string>
     <string name="language_russian">Русский</string>
-    <string name="connect_selected_profile">設定檔：%1$s</string>
-    <string name="connect_action_select_profile">選取已儲存的設定檔</string>
-    <string name="connect_health_title">後端健康狀況</string>
-    <string name="connect_health_body">Hermes %1$s · %2$s</string>
-    <string name="connect_health_auth_gated">門控 (OAuth)</string>
-    <string name="connect_health_auth_token">代幣</string>
-    <string name="connect_error_token_required">令牌是必需的</string>
     <string name="connect_error_401">無效令牌（401 未經授權）</string>
     <string name="connect_error_403">訪問被拒絕（403 禁止）</string>
     <string name="connect_error_http_code">伺服器回傳 HTTP %1$d</string>
-    <string name="connect_error_timeout">連線逾時</string>
-    <string name="connect_error_refused">連線被拒絕 – Hermes 是否正在運作？</string>
-    <string name="connect_error_resolve">無法解析主機</string>
     <string name="connect_error_connection_failed">連線失敗：%1$s</string>
-    <string name="connect_save_profile">儲存連線設定檔</string>
-    <string name="connect_profile_name">設定檔名稱</string>
-    <string name="connect_placeholder_profile_name">例如本地隱士，遠端伺服器</string>
-    <string name="connect_action_hide_manual">隱藏手動輸入</string>
-    <string name="connect_action_show_manual">改為手動輸入</string>
-    <string name="connect_placeholder_token">API 令牌</string>
     <string name="connect_server_url_label">伺服器 URL</string>
     <string name="connect_placeholder_server_url">https://host:9120/ 或 http://127.0.0.1:9120/</string>
     <string name="connect_http_confirm_title">使用未加密的 HTTP？</string>
@@ -501,22 +448,15 @@
     <string name="connect_http_confirm_action">允許此網關使用 HTTP</string>
     <string name="connect_error_url_invalid">輸入有效的伺服器 URL（https:// 或 http://）</string>
     <string name="connect_error_lan_permission_denied">本地網路存取被拒絕。在「設定」中授予本機網路權限，或連接到遠端網關 URL。</string>
-    <string name="action_connect">連接</string>
-    <string name="kanban_board_title">Kanban 板</string>
     <string name="kanban_no_boards">找不到闆卡。</string>
     <string name="kanban_no_columns">找不到該板的列。</string>
-    <string name="kanban_add_new_task">新增任務</string>
     <string name="kanban_task_title">任務標題</string>
     <string name="kanban_task_desc">任務說明</string>
-    <string name="kanban_add_task">新增任務</string>
-    <string name="kanban_action_triage">分診</string>
     <string name="kanban_action_ready">就緒</string>
     <string name="kanban_action_block">塊</string>
-    <string name="kanban_action_unblock">解鎖</string>
     <string name="kanban_action_complete">完整</string>
     <string name="kanban_action_archive">存檔</string>
     <string name="kanban_confirm_blocked">將此任務標記為已封鎖？工人的索賠已被釋放。</string>
-    <string name="kanban_confirm_done">完成這個任務嗎？工人的索賠已被釋放。</string>
     <string name="kanban_confirm_archive">存檔此任務嗎？它從預設的看板視圖中消失。</string>
     <string name="kanban_complete_title">完成任務</string>
     <string name="kanban_complete_summary_label">完成總結</string>
@@ -525,7 +465,6 @@
     <string name="kanban_connecting">連接</string>
     <string name="kanban_reconnecting">重連</string>
     <string name="kanban_updates_manual">手動刷新</string>
-    <string name="kanban_no_tasks">沒有任務</string>
     <string name="kanban_priority">優先</string>
     <string name="kanban_priority_normal">0（普通）</string>
     <string name="kanban_priority_med">1（中）</string>
@@ -542,7 +481,6 @@
     <string name="kanban_assignee">受讓人</string>
     <string name="kanban_assignee_default_suffix">%1$s（預設）</string>
     <string name="kanban_assignee_unassigned">預設（未指派）</string>
-    <string name="kanban_assignee_parked">停放（無人）</string>
     <string name="kanban_goal_mode">自主目標模式</string>
     <string name="kanban_goal_mode_desc">Judge 驗證多輪迭代中的任務完成情況</string>
     <string name="kanban_advanced_options">進階選項</string>
@@ -554,7 +492,6 @@
     <string name="kanban_workspace_path">工作空間路徑覆蓋</string>
     <string name="kanban_workspace_path_hint">選用路徑（預設為專案目錄）</string>
     <string name="kanban_skills">技能</string>
-    <string name="kanban_target_column">立柱</string>
     <string name="kanban_model_inherit">繼承設定檔</string>
     <string name="kanban_model_clear">清除模型覆蓋</string>
     <string name="kanban_select_model">選擇型號</string>
@@ -612,11 +549,8 @@
     <string name="kanban_bulk_complete_title">完成%1$d任務</string>
     <string name="kanban_export_board">出口板</string>
     <string name="kanban_import_board">進口板</string>
-    <string name="kanban_runtime_working">工作中</string>
-    <string name="kanban_runtime_elapsed">· %1$s</string>
     <string name="kanban_runtime_stale_badge">· 陳舊</string>
     <string name="kanban_runtime_wont_run_badge">· 不會運行</string>
-    <string name="kanban_task_actions">任務操作</string>
     <string name="kanban_reclaim_task">回收任務</string>
     <string name="kanban_no_comments">還沒有評論。</string>
     <string name="kanban_write_comment">發表評論...</string>
@@ -634,7 +568,6 @@
     <string name="kanban_filter">過濾器</string>
     <string name="kanban_board_options">板選項</string>
     <string name="kanban_new_board">新板</string>
-    <string name="kanban_clear_selection">清除</string>
     <string name="kanban_select_all">全部</string>
     <string name="kanban_move">移動</string>
     <string name="kanban_close_multi_select">關閉多選</string>
@@ -643,7 +576,6 @@
     <string name="kanban_slug">蛞蝓 (id)</string>
     <string name="kanban_display_name">顯示名稱</string>
     <string name="kanban_filters">過濾器</string>
-    <string name="kanban_confirm_action">確認動作</string>
     <string name="kanban_edit_description">編輯說明</string>
     <string name="kanban_task_details">任務詳情</string>
     <string name="kanban_tab_overview">概述</string>
@@ -674,9 +606,6 @@
     <string name="kanban_workspace_worktree">工作樹</string>
     <string name="kanban_workspace_dir">目錄</string>
     <string name="kanban_unassigned_group">未分配</string>
-    <string name="kanban_expand_column">展開 %1$s</string>
-    <string name="kanban_collapse_column">折疊 %1$s</string>
-    <string name="kanban_add_to_column">將任務新增至 %1$s</string>
     <string name="action_add">添加</string>
     <string name="skills_status_all">所有狀態</string>
     <string name="skills_status_enabled">已啟用</string>
@@ -928,8 +857,6 @@
     <string name="sessions_search_played_at">玩過 %1$s</string>
     <string name="sessions_search_match_label">匹配</string>
     <string name="sessions_search_model_label">型號</string>
-    <string name="sessions_stat_total">總計</string>
-    <string name="sessions_stat_messages_loaded">訊息已載入</string>
     <string name="sessions_tab_conversations">對話</string>
     <string name="sessions_tab_automations">自動化</string>
     <string name="sessions_tab_archived">存檔</string>
@@ -969,8 +896,6 @@
     <string name="sessions_action_unarchive">取消存檔</string>
     <string name="sessions_archived_empty_title">無存檔會話</string>
     <string name="sessions_archived_empty_desc">您存檔的會話將顯示在此。</string>
-    <string name="sessions_show_archived">顯示已存檔的會話</string>
-    <string name="sessions_hide_archived">返回活動會話</string>
     <string name="sessions_show_hidden">顯示隱藏的會話</string>
     <string name="sessions_hide_hidden">隱藏隱藏會話</string>
     <string name="sessions_hidden_badge">隱藏式</string>
@@ -1067,7 +992,6 @@
     <string name="profiles_label_path">路徑：%1$s</string>
     <string name="profiles_badge_auto_generated">自動生成</string>
     <string name="profiles_action_activate">激活</string>
-    <string name="profiles_action_edit_soul">編輯靈魂</string>
     <string name="profiles_action_set_model">套裝型號</string>
     <string name="profiles_action_clone">克隆</string>
     <string name="profiles_action_edit_description">編輯說明</string>
@@ -1083,7 +1007,6 @@
     </plurals>
     <string name="profiles_all_hidden_desc">所有設定檔目前均處於隱藏狀態。點擊下方可顯示隱藏的個人資料。</string>
     <string name="profiles_content_desc_active">活動型材</string>
-    <string name="profiles_title_edit_soul">編輯靈魂簡介：%1$s</string>
     <string name="profiles_title_set_model">套裝型號：%1$s</string>
     <string name="profiles_title_clone">克隆設定檔：%1$s</string>
     <string name="profiles_title_edit_description">編輯說明：%1$s</string>
@@ -1507,7 +1430,7 @@
     <string name="auth_login_setup_step_start">請在執行 Hermes 的電腦上執行此指令。首次設定時，請選擇「使用者名稱和密碼」，再設定你的登入資料。</string>
     <string name="auth_login_setup_step_connect_play">盡可能使用 HTTPS 或 SSH 隧道。若要在可信任網路上使用 HTTP，請輸入完整的 http:// 儀表板 URL 並在連線前確認。</string>
     <string name="auth_login_setup_step_connect">回到此 App，在「伺服器 URL」欄位輸入電腦的 IP 位址和連接埠 9120，例如 %1$s。接著輸入步驟 1 設定的使用者名稱和密碼，即可登入。</string>
-    <string name="auth_login_setup_full_guide">完整設定指南</string>
+    <string name="auth_login_setup_help">無法連線？手機和電腦必須在同一個網路中，指令必須仍在執行，且電腦防火牆必須允許連接埠 9120。</string>
     <string name="landing_title">Homie</string>
     <string name="landing_subtitle">Hermes Agent 控制面板</string>
     <string name="landing_action_auth_login">登入驗證</string>
@@ -1544,7 +1467,6 @@
     <string name="analytics_empty_desc">一旦代理處於活動狀態， 使用情況統計資料將顯示在此。</string>
     <string name="analytics_days">%1$d 天</string>
     <string name="analytics_days_short">%1$dd</string>
-    <string name="analytics_estimated_cost">預估成本</string>
     <string name="analytics_sessions">會議</string>
     <string name="analytics_api_calls">API 呼叫</string>
     <string name="analytics_input_tokens">輸入</string>
@@ -1603,8 +1525,6 @@
     <string name="analytics_models_unavailable">無法載入詳細的模型分析。</string>
     <string name="analytics_models_stale">模型分析無法刷新。顯示該範圍的最後一次成功結果。</string>
     <string name="analytics_daily_cost">每日預估費用</string>
-    <string name="analytics_loading_usage">正在載入使用量分析...</string>
-    <string name="analytics_no_cost_data">本期無成本記錄。</string>
     <string name="analytics_skill_uses">%1$d 共使用 \u2022 %2$d%%</string>
     <string name="analytics_tool_uses">%1$d 呼叫總計 \u2022 %2$d%%</string>
     <string name="processes_kill_confirm">殺</string>
@@ -1639,11 +1559,9 @@
     <string name="memory_provider_secret_label">API 金鑰（留空保留）</string>
     <string name="memory_provider_bool_on">開啟</string>
     <string name="memory_provider_bool_off">關閉</string>
-    <string name="analytics_most_used_components">最常用的元件</string>
     <string name="analytics_no_model_data">無可用型號數據</string>
     <string name="analytics_no_skill_data">無可用技能數據</string>
     <string name="analytics_no_tool_data">無可用刀具數據</string>
-    <string name="analytics_overview_desc">最活躍的模型、技能和工具的概述。</string>
     <string name="channels_creds_path_format">憑證寫入 %1$s</string>
     <string name="channels_expiry_format">過期：%1$s</string>
     <string name="channels_search_placeholder">搜尋頻道...</string>
@@ -1678,7 +1596,6 @@
     <string name="context_window">上下文視窗</string>
     <string name="context_window_usage_unavailable">上下文視窗使用不可用</string>
     <string name="gif_play">播放 GIF</string>
-    <string name="kanban_filter_placeholder">過濾器任務...</string>
     <string name="logs_clipboard_label">Hermes 原木</string>
     <string name="logs_search_placeholder">搜尋日誌...</string>
     <string name="mcp_no_match">沒有伺服器匹配“%1$s”</string>
@@ -1921,8 +1838,6 @@
     <string name="session_integrations_err_generic">連接器操作失敗</string>
     <string name="session_integrations_retry">重試</string>
     <string name="session_integrations_close">關閉</string>
-    <string name="content_desc_session_options">會話選項</string>
-    <string name="session_integrations_menu_item">會話集成</string>
     <string name="media_player_play">播放</string>
     <string name="media_player_pause">暫停</string>
     <string name="media_player_replay">回放</string>
@@ -2031,7 +1946,6 @@
     <string name="mcp_servers_catalog_installed">已安裝</string>
     <string name="settings_desc_theme_preset_dynamic">用於狀態顏色，而 Material You 提供應用程式顏色。</string>
     <string name="screen_connections">連接</string>
-    <string name="mtls_title">HTTPS mTLS 用戶端憑證配置</string>
     <string name="mtls_add">新增配置</string>
     <string name="mtls_edit">編輯配置</string>
     <string name="mtls_delete">刪除配置</string>
@@ -2045,7 +1959,6 @@
     <string name="mtls_select">選擇證書</string>
     <string name="mtls_replace">變更證書</string>
     <string name="mtls_choosing">選擇證書...</string>
-    <string name="mtls_delete_help">刪除 %1$s 嗎？此操作無法撤銷。</string>
     <string name="mtls_duplicate">此伺服器位址和連接埠的配置已存在。改為編輯該配置。</string>
     <string name="mtls_invalid_host">輸入有效的主機名稱或 IP 位址。</string>
     <string name="mtls_invalid_port">輸入 1 到 65535 之間的連接埠號碼。</string>
@@ -2192,7 +2105,6 @@
     <string name="hosted_deny">拒絕</string>
     <string name="hosted_send_uncertain">發送未確認。在重試之前重新連接並刷新。</string>
     <string name="hosted_resend_same">重試相同消息</string>
-    <string name="hosted_message">留言</string>
     <string name="hosted_send">發送</string>
     <string name="hosted_stop">停車室</string>
     <string name="hosted_leave_title">離開託管房間嗎？</string>
@@ -2255,7 +2167,6 @@
     <string name="chat_reasoning_section">推理</string>
     <string name="chat_reasoning_always_on">推理常亮</string>
     <string name="chat_reasoning_unsupported">此型號無推理參數</string>
-    <string name="chat_menu_switch_connection_hint">開關連接</string>
     <string name="chat_connection_switcher_title">開關連接</string>
     <string name="chat_connection_switcher_open_settings">連接設定</string>
     <string name="chat_connection_active_desc">主動連接</string>
@@ -2297,7 +2208,6 @@
     <string name="home_search_unavailable">聊天搜尋無法使用</string>
     <string name="home_search_partial">部分代理無法搜尋。重試</string>
     <string name="home_search_untitled">聊天</string>
-    <string name="home_title">首頁</string>
     <string name="home_ask_bot">詢問 %1$s</string>
     <string name="home_play">播放</string>
     <string name="settings_haptic_feedback_title">觸覺回饋</string>
@@ -2315,12 +2225,10 @@
     <string name="cron_inbox_action_undo">復原</string>
     <string name="cron_inbox_deleted">已從收件匣移除</string>
     <string name="cron_inbox_delete_running">仍在執行。執行結束後即可刪除。</string>
-    <string name="content_desc_close_drawer">關閉導覽選單</string>
     <string name="settings_item_auto_send_dictation">自動傳送聽寫內容</string>
     <string name="settings_desc_auto_send_dictation">訊息欄位為空時，傳送聊天麥克風聽寫完成的文字。</string>
     <string name="settings_item_compact_chat_activity">精簡聊天活動</string>
     <string name="settings_desc_compact_chat_activity">隱藏推理與工具詳細資料。代理工作時顯示簡短的活動指示。</string>
-    <string name="chat_menu_advanced_settings">進階設定</string>
     <string name="bots_avatar_upload_photo">上傳照片</string>
     <string name="bots_avatar_upload_failed">無法載入該照片</string>
     <string name="bots_icon_change">變更圖示</string>

@@ -49,7 +49,7 @@ VaultEdit, CustomAccentPicker, AndroidCaPicker, ClientCertificates; sessions/*; 
 ArtifactPreview, MediaViewer, ImageViewer, SandboxApproval, SystemBubble; mcp/McpDialogs;
 plugins/PluginDetail; profiles/AgentName, ProfileBuilder; projects/RemoteFolderPicker;
 authlogin/CertificatePrompt, DashboardSetupGuide; channels/TelegramOnboarding;
-system/HookCreate; wrapped/Wrapped2026Sheet.
+system/HookCreate.
 
 **DropdownMenus (22 Dateien):** Config, Kanban (4), Connect, Profiles, AgentSwitcher, CronJobs,
 SessionActionMenu, HostedRoomContext, Bots, ExposedDropdownField, AppLanguageMenu, Achievements,

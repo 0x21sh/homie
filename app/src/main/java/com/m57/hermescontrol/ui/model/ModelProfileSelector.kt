@@ -43,7 +43,7 @@ import com.m57.hermescontrol.ui.profiles.AgentSwitcherViewModel
 /**
  * Fork (homie): "Einstellungen für: <Bot> ▾" row in the model settings header, so the
  * profile the settings apply to is visible and switchable. Switching is the app-wide
- * profile switch (same flow as the drawer header); the screen reloads on dataScope.
+ * profile switch (via [AgentSwitcherViewModel]); the screen reloads on dataScope.
  */
 @Composable
 internal fun ModelProfileSelector(

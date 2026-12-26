@@ -10,7 +10,6 @@ Ticket t_fe04a7c5. Branch `feat/global-view-mode-1.0.10`, Basis = Stand Release 
 | `AppViewModeStore` | dto. | Prozess-Store, `init` in `HermesControlApp`, `isAdvanced()` für Nicht-Compose-Code (ChatViewModel) |
 | `LocalAppViewMode` / `ProvideAppViewMode` | `ui/viewmode/AppViewMode.kt` | CompositionLocal, einmal in `MainActivity.setContent` bereitgestellt → Umschalten wirkt sofort app-weit |
 | `isAdvancedView()`, `AdvancedCollapsible` | dto. | zentrale Sichtbarkeit; einfache Ansicht = eingeklappte Zeile „… · tippen zum Anzeigen“, nie Sackgasse |
-| `TECHNICAL_DESTINATIONS` | dto. | Liste technischer App-Ziele |
 | `ChatDetailPrefs.effective()` | dto. | was der Chat rendert (Stats/Provider/Tool-Schritte) |
 | `foldTechnicalRows()` | `ui/settings/SettingsViewModeFold.kt` | Settings-Hub: technische Zeilen → eingeklappte Sektion „Weitere Einstellungen“ |
 | `ViewModeSection` | `ui/settings/components/ViewModeSection.kt` | Schalter „Ansicht → Erweiterte Funktionen“ oben in Darstellung |
@@ -35,8 +34,6 @@ Legende Urteil: **S** = bleibt immer sichtbar, **E** = nur erweitert (einfach: e
 | Tresor | `SettingsVault` | Vault-Quellen/-Einträge | technisch | E | in „Weitere Einstellungen“ |
 | Erfolge | `AchievementsScreen` | Upstream-Gamification | Nebenfunktion | E | in „Weitere Einstellungen“ |
 | Über | `SettingsAbout` | Version/Update | Endbenutzer | S | – |
-| Rückblick 2026 | `Wrapped2026Notice` | Upstream-Jahresrückblick | Nebenfunktion | E | in „Weitere Einstellungen“ |
-| Unterstützen | Support-URL | Spende | Endbenutzer | S | – |
 
 ### Unterseiten
 

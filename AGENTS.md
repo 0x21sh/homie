@@ -132,25 +132,8 @@ Uses `androidx.navigation3` (`NavKey`, `NavBackStack`, `NavDisplay`, `entry<T>`)
 deduplication guard. Bypassing it stacks duplicate screen entries that compete for
 touch events and become unresponsive.
 
-**Drawer gesture state is screen-owned (issue #619).** Each screen declares whether
-the modal drawer's swipe gestures should be active while it is visible, via a single
-source of truth — no global gesture set, no defensive `LaunchedEffect(snapTo(Closed))`,
-no `closeDrawer` callback on `NavigationController`.
-
-- `HermesScaffold(drawerGesturesEnabled = true)` — default; primary screens and
-  most list screens. The scaffold reconciles this preference into the
-  `DrawerGestureController` via a `SideEffect`.
-- `HermesScaffold(drawerGesturesEnabled = false)` — drill-down sub-pages (e.g.
-  `SettingsConnectionPage`, `SettingsAppearancePage`, …). The controller closes
-  the drawer itself if it was open when the screen composed, so the scrim can't
-  stick around and intercept the next tap.
-- `DisableDrawerGestures()` — for entry screens that don't use `HermesScaffold`
-  (Landing, AuthLogin, PairingCodeEntry).
-
-`ModalNavigationDrawer` in `Navigation.kt` reads `gestureController.enabled`
-(provided via `LocalDrawerGestureController`) and passes it to Material's
-`gesturesEnabled` parameter. To change a screen's gesture behavior, edit the
-screen — not `Navigation.kt`.
+**There is no navigation drawer.** Home opens apps through `HomeAppsSheet`, sorted by
+`AppGroup` in `ScreenRegistry.kt`. Top-level screens get an `onBack` that leads home.
 
 ### Activity-Scoped ViewModels
 
@@ -199,7 +182,7 @@ typed descriptor: `HermesWsClient.call(RpcMethods.X, params)` (suspending), `req
 
 ### Shared Components
 
-- **`HermesScaffold`** — drawer-aware Scaffold + TopAppBar with refresh slot,
+- **`HermesScaffold`** — shared Scaffold + TopAppBar with refresh slot,
   pull-to-refresh, optional snackbar host. New screens MUST use this instead of raw
   `Scaffold`. API: `title: @Composable () -> Unit` (not `String` — wrap in
   `{ Text("...") }`).
@@ -361,7 +344,7 @@ com.m57.hermescontrol/
 │   ├── model/      40+ data classes for API responses + requests
 │   ├── pet/        PetRepository, PetSheetCache (revision-cached spritesheets)
 │   ├── remote/     ApiClient, Retrofit service, OkHttp provider, cookie management
-│   ├── repository/ KanbanRepository, KanbanSyncCoordinator, VoiceNoteRepository
+│   ├── repository/ KanbanRepository, VoiceNoteRepository
 │   ├── session/    ActiveSessionHolder
 │   ├── update/     AppUpdateChecker, AppUpdateCache, AppUpdateState
 │   └── ws/         HermesWsClient, JSON-RPC models, WsEvent, BillingRepository
@@ -377,7 +360,7 @@ com.m57.hermescontrol/
 │       webhooks)
 ├── util/           CronExpressionFormatter, LocaleContextWrapper
 ├── HermesControlApp.kt     Application class
-├── Navigation.kt           Drawer + NavDisplay + entry wiring
+├── Navigation.kt           NavDisplay + entry wiring
 ├── NavigationController.kt Central navigation guard (dedup)
 ├── NavigationKeys.kt       @Serializable NavKey data objects (30 screens + 4 detail keys + 7 settings sub-pages)
 ├── ScreenRegistry.kt       entry<T> registrations for all NavKeys

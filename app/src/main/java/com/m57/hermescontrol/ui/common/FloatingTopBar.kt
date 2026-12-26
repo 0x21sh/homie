@@ -84,18 +84,6 @@ internal fun FloatingTopBar(
                 )
             }
 
-            is NavIcon.Menu -> {
-                FloatingCircleButton(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    label = stringResource(R.string.content_desc_back_to_home),
-                    onClick = {
-                        haptic()
-                        icon.onOpen()
-                    },
-                    modifier = Modifier.testTag("menu_button"),
-                )
-            }
-
             null -> {}
         }
         if (navigationIcon != null) Spacer(Modifier.size(8.dp))

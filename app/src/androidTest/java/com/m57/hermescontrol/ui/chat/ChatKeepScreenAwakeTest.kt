@@ -6,18 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -28,28 +22,6 @@ import org.junit.runner.RunWith
 class ChatKeepScreenAwakeTest {
     @get:Rule
     val compose = createComposeRule()
-
-    @Test
-    fun menuTogglesOnceAndReflectsExternalChanges() {
-        var enabled by mutableStateOf(false)
-        var calls = 0
-        compose.setContent {
-            ChatKeepScreenAwakeMenuItem(enabled) {
-                calls++
-                enabled = it
-            }
-        }
-        compose.onNodeWithTag("chat_menu_keep_awake").assertIsDisplayed().performClick()
-        compose.onNodeWithTag("chat_menu_keep_awake").assertIsOn()
-        compose.runOnIdle { assertEquals(1, calls) }
-        compose.onNodeWithTag("chat_menu_keep_awake").performClick()
-        compose.onNodeWithTag("chat_menu_keep_awake").assertIsOff()
-        compose.runOnIdle {
-            assertEquals(2, calls)
-            enabled = true
-        }
-        compose.onNodeWithTag("chat_menu_keep_awake").assertIsOn()
-    }
 
     @Test
     fun releasesOnPauseDisableAndLeavingChat() {

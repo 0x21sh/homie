@@ -81,7 +81,7 @@ fun isInboxMethodUnsupported(error: Throwable): Boolean {
 }
 
 /**
- * Scope-fenced snapshot of the Cron Inbox unread badge shared by Home and the navigation drawer.
+ * Scope-fenced snapshot of the Cron Inbox unread badge shown on Home.
  *
  * Pure Kotlin (no Android or [HermesWsClient] static init) so ViewModels and
  * unit tests can update and observe it safely.

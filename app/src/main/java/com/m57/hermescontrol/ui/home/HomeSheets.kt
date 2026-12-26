@@ -78,7 +78,7 @@ private data class HomeAppTile(
 
 /**
  * Fork (homie): "Apps entdecken" behind the home grid button. Offers every destination the old
- * navigation drawer offered (same profile-lock filter) plus the profile settings in one
+ * classic navigation offered (same profile-lock filter) plus the profile settings in one
  * continuous list: up to three entries share a row of three, more go two per row.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -220,7 +220,7 @@ private fun HomeAppEditCell(
     }
 }
 
-/** Fork (homie): every app the old drawer offered (same profile-lock filter), always unfiltered. */
+/** Fork (homie): every app of the registry the profile lock allows, in group order. */
 @Composable
 private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
     val lockState by ProfileLock.state.collectAsStateWithLifecycle()
@@ -233,16 +233,15 @@ private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
         onDismiss()
         NavigationController.navigateTo(key)
     })
-    // Same inventory as the old drawer sections (same profile-lock filter), flattened in section order.
     return buildList {
-        com.m57.hermescontrol.DrawerSection.entries.forEach { section ->
+        com.m57.hermescontrol.AppGroup.entries.forEach { group ->
             ScreenRegistry.ALL_SCREENS
                 .filter {
-                    val entrySection = if (lockState.locked) it.lockedDrawerSection else it.drawerSection
-                    entrySection == section && ProfileLock.allows(it.key)
+                    val entryGroup = if (lockState.locked) it.lockedAppGroup else it.appGroup
+                    entryGroup == group && ProfileLock.allows(it.key)
                 }.mapTo(this) { tile(it.key, it.labelRes, it.icon) }
         }
-        // Settings has no drawer section (it was the drawer footer).
+        // Settings has no group: it always comes last.
         if (ProfileLock.allows(SettingsScreen)) {
             add(tile(SettingsScreen, R.string.screen_settings, Icons.Outlined.Settings))
         }

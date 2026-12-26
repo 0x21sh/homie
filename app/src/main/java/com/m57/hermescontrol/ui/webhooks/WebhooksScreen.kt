@@ -72,7 +72,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @Composable
 fun WebhooksScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
     viewModel: WebhooksViewModel = viewModel { WebhooksViewModel() },
     onBack: (() -> Unit)? = null,
 ) {
@@ -242,8 +241,7 @@ fun WebhooksScreen(
 
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_webhooks)) },
-        navigationIcon = onBack?.let { NavIcon.Back(it) } ?: onOpenDrawer?.let { NavIcon.Menu(it) },
-        drawerGesturesEnabled = onBack == null,
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadWebhooks(forceRefresh = true) },
         actions = {

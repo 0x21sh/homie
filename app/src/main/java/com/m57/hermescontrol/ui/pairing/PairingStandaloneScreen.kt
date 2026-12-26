@@ -14,14 +14,14 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 
 /**
- * Fork (homie): standalone drawer screen kept after upstream folded pairing
+ * Fork (homie): standalone screen kept after upstream folded pairing
  * into the Channels hub (upstream v5.3.x). Wraps upstream's [PairingBody] in
  * the fork's own chrome.
  */
 @Composable
 fun PairingScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     viewModel: PairingViewModel = viewModel { PairingViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -34,7 +34,7 @@ fun PairingScreen(
 
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_pairing)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadPairing(forceRefresh = true) },
         modifier = modifier,

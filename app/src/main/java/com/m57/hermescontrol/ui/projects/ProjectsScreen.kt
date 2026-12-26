@@ -87,7 +87,6 @@ internal val PROJECT_SWATCHES: List<String> = List(12) { "hsl(${it * 30} 68% 58%
 @Composable
 fun ProjectsScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
     viewModel: ProjectsViewModel = viewModel { ProjectsViewModel() },
     onBack: (() -> Unit)? = null,
 ) {
@@ -107,8 +106,7 @@ fun ProjectsScreen(
     HermesScaffold(
         modifier = modifier,
         title = { Text(stringResource(R.string.screen_projects)) },
-        navigationIcon = onBack?.let { NavIcon.Back(it) } ?: onOpenDrawer?.let { NavIcon.Menu(it) },
-        drawerGesturesEnabled = onBack == null,
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading && state.projects.isNotEmpty(),
         onRefresh = viewModel::load,
         actions = {

@@ -139,7 +139,6 @@ fun PetGalleryScreen(
     HermesScaffold(
         title = { Text(stringResource(R.string.pet_gallery_title)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         PetGalleryContent(
             state = state,
@@ -691,7 +690,6 @@ private fun PetGalleryPreviewHarness(remoteOffline: Boolean = false) {
         HermesScaffold(
             title = { Text(stringResource(R.string.pet_gallery_title)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             PetGalleryContent(
                 state =

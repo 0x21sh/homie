@@ -30,7 +30,6 @@
 
     <!-- Content Descriptions -->
     <string name="content_desc_back">뒤로</string>
-    <string name="content_desc_back_to_home">홈으로 돌아가기</string>
     <string name="content_desc_refresh">새로고침</string>
     <string name="common_save">저장</string>
     <string name="common_cancel">취소</string>
@@ -49,10 +48,8 @@
     <string name="billing_plan">요금제</string>
     <string name="billing_topup">충전</string>
 
-    <!-- Navigation & Drawer -->
+    <!-- Navigation -->
     <string name="press_back_again_to_exit">종료하려면 뒤로가기를 한 번 더 누르세요</string>
-    <string name="nav_drawer_title">헤르메스</string>
-    <string name="nav_drawer_subtitle">AI 에이전트 제어</string>
     <string name="nav_drawer_support">프로젝트 후원하기</string>
     <string name="whats_new_title">%1$s의 새로운 기능</string>
     <string name="whats_new_section_features">새 기능</string>
@@ -63,10 +60,6 @@
     <plurals name="whats_new_internal_changes">
         <item quantity="other">내부 변경 %d건</item>
     </plurals>
-    <string name="nav_drawer_section_converse">대화</string>
-    <string name="nav_drawer_section_automate">자동화</string>
-    <string name="nav_drawer_section_configure">설정</string>
-    <string name="nav_drawer_section_inspect">검사</string>
 
     <!-- Screen Names -->
     <string name="screen_chat">채팅</string>
@@ -75,11 +68,7 @@
     <string name="screen_system">시스템</string>
     <string name="screen_settings">설정</string>
     <string name="screen_profiles">프로필</string>
-    <string name="screen_bots">Bots</string>
     <string name="bots_empty_title">봇을 찾을 수 없음</string>
-    <string name="bots_empty_description">봇 모드를 사용하려면 에이전트 프로필을 생성하세요.</string>
-    <string name="bots_search_placeholder">봇 검색…</string>
-    <string name="bots_hidden_badge">숨김</string>
     <string name="bots_show_hidden">숨겨진 봇 표시</string>
     <string name="bots_hide_hidden">숨겨진 봇 숨기기</string>
     <string name="bots_action_create">봇 생성</string>
@@ -98,8 +87,6 @@
     <string name="bots_create_group_name_placeholder">예: 연구 팀</string>
     <string name="bots_create_group_select_bots">봇 선택 (최소 2개)</string>
     <string name="bots_create_group_button">그룹 생성</string>
-    <string name="bots_tab_all">봇</string>
-    <string name="bots_tab_groups">그룹</string>
     <string name="bots_groups_empty_title">그룹 채팅 없음</string>
     <string name="bots_groups_empty_desc">봇 간 협업을 위한 다중 에이전트 그룹 채팅을 만드세요.</string>
     <string name="bots_group_members_count">봇 %1$d개</string>
@@ -194,7 +181,6 @@
     <string name="settings_field_token">인증 토큰</string>
     <string name="settings_keep_connected_in_background_title">백그라운드에서 연결 유지</string>
     <string name="settings_keep_connected_in_background_desc">다른 앱을 사용하는 동안 Hermes 연결을 유지합니다. 상시 알림이 표시되며 배터리를 더 소모할 수 있습니다.</string>
-    <string name="settings_sec_behavior">동작</string>
     <string name="settings_item_auto_reconnect">자동 재연결</string>
     <string name="settings_desc_auto_reconnect">연결 끊김 시 자동 재연결</string>
     <string name="settings_item_restore_session">마지막 세션 복원</string>
@@ -223,11 +209,6 @@
     <string name="settings_delay_100ms">100 ms</string>
     <string name="settings_item_chat_font_size">채팅 글꼴 크기</string>
     <string name="settings_desc_chat_font_size">채팅 메시지의 텍스트 크기를 조절합니다</string>
-    <string name="settings_font_scale_small">작게 (0.85×)</string>
-    <string name="settings_font_scale_default">기본 (1.0×)</string>
-    <string name="settings_font_scale_large">크게 (1.15×)</string>
-    <string name="settings_font_scale_xlarge">아주 크게 (1.3×)</string>
-    <string name="settings_font_scale_huge">최대 (1.5×)</string>
     <string name="settings_chat_preview_title">미리보기</string>
     <string name="settings_chat_preview_user">채팅 텍스트 크기를 조절할 수 있나요?</string>
     <string name="settings_chat_preview_agent">완료되었습니다! 여기에서 글꼴 크기를 조정할 수 있습니다.</string>
@@ -253,9 +234,7 @@
     <string name="settings_about_rc_updates_title">릴리스 후보 업데이트 확인</string>
     <string name="settings_about_rc_updates_desc">사전 출시(RC) 빌드를 설치합니다. 안정성이 낮을 수 있습니다.</string>
     <string name="action_save">저장</string>
-    <string name="settings_action_add_profile">프로필 추가</string>
     <string name="settings_action_edit_profile">프로필 편집</string>
-    <string name="settings_title_add_profile">연결 프로필 추가</string>
     <string name="settings_title_edit_profile">연결 프로필 편집</string>
     <string name="settings_field_profile_name">프로필 이름</string>
     <string name="settings_delete_confirm_title">프로필 삭제?</string>
@@ -288,47 +267,24 @@
     <string name="language_german">Deutsch</string>
 
     <!-- Connect Screen -->
-    <string name="connect_selected_profile">프로필: %1$s</string>
-    <string name="connect_action_select_profile">저장된 프로필 선택</string>
-    <string name="connect_health_title">백엔드 상태</string>
-    <string name="connect_health_body">Hermes %1$s · %2$s</string>
-    <string name="connect_health_auth_gated">게이트(OAuth)</string>
-    <string name="connect_health_auth_token">토큰</string>
 
     <!-- Connect Error Messages -->
-    <string name="connect_error_token_required">토큰이 필요합니다</string>
     <string name="connect_error_401">잘못된 토큰 (401 Unauthorized)</string>
     <string name="connect_error_403">접근 거부 (403 Forbidden)</string>
     <string name="connect_error_http_code">서버가 HTTP %1$d 반환</string>
-    <string name="connect_error_timeout">연결 시간 초과</string>
-    <string name="connect_error_refused">연결 거부됨 – Hermes가 실행 중인가요?</string>
-    <string name="connect_error_resolve">호스트를 찾을 수 없음</string>
     <string name="connect_error_connection_failed">연결 실패: %1$s</string>
 
-    <string name="connect_save_profile">연결 프로필 저장</string>
-    <string name="connect_profile_name">프로필 이름</string>
-    <string name="connect_placeholder_profile_name">예: 집 헤르메스, 사무실 서버</string>
-    <string name="connect_action_hide_manual">수동 입력 숨기기</string>
-    <string name="connect_action_show_manual">수동으로 입력</string>
-    <string name="connect_placeholder_token">API 토큰</string>
-    <string name="action_connect">연결</string>
 
     <!-- Kanban Screen -->
-    <string name="kanban_board_title">칸반 보드</string>
     <string name="kanban_no_boards">보드가 없습니다.</string>
     <string name="kanban_no_columns">이 보드에 컬럼이 없습니다.</string>
-    <string name="kanban_add_new_task">새 작업 추가</string>
     <string name="kanban_task_title">작업 제목</string>
     <string name="kanban_task_desc">작업 설명</string>
-    <string name="kanban_add_task">작업 추가</string>
-    <string name="kanban_action_triage">분류</string>
     <string name="kanban_action_ready">대기</string>
     <string name="kanban_action_block">차단</string>
-    <string name="kanban_action_unblock">차단 해제</string>
     <string name="kanban_action_complete">완료</string>
     <string name="kanban_action_archive">보관</string>
     <string name="kanban_confirm_blocked">이 작업을 차단하시겠습니까? 워커 점유가 해제됩니다.</string>
-    <string name="kanban_confirm_done">이 작업을 완료하시겠습니까? 워커 점유가 해제됩니다.</string>
     <string name="kanban_confirm_archive">이 작업을 보관하시겠습니까? 기본 보드 뷰에서 숨겨집니다.</string>
     <string name="kanban_complete_title">작업 완료</string>
     <string name="kanban_complete_summary_label">완료 요약</string>
@@ -337,7 +293,6 @@
     <string name="kanban_connecting">연결 중</string>
     <string name="kanban_reconnecting">재연결 중</string>
     <string name="kanban_updates_manual">수동 새로고침</string>
-    <string name="kanban_no_tasks">작업 없음</string>
     <string name="kanban_priority">우선순위</string>
     <string name="kanban_priority_normal">0 (일반)</string>
     <string name="kanban_priority_med">1 (중간)</string>
@@ -354,7 +309,6 @@
     <string name="kanban_assignee">담당자</string>
     <string name="kanban_assignee_default_suffix">%1$s (기본값)</string>
     <string name="kanban_assignee_unassigned">기본 (미지정)</string>
-    <string name="kanban_assignee_parked">보류 (워커 없음)</string>
     <string name="kanban_goal_mode">자율 목표 모드</string>
     <string name="kanban_goal_mode_desc">판정자가 다회차 반복 작업을 통해 완료 여부를 검증합니다</string>
     <string name="kanban_advanced_options">고급 옵션</string>
@@ -366,7 +320,6 @@
     <string name="kanban_workspace_path">작업공간 경로 오버라이드</string>
     <string name="kanban_workspace_path_hint">선택적 경로 (기본값: 프로젝트 디렉터리)</string>
     <string name="kanban_skills">스킬</string>
-    <string name="kanban_target_column">컬럼</string>
     <string name="kanban_model_inherit">프로필 기본값 상속</string>
     <string name="kanban_model_clear">모델 오버라이드 초기화</string>
     <string name="kanban_select_model">모델 선택</string>
@@ -423,11 +376,8 @@
     <string name="kanban_bulk_delete_confirm">선택한 %1$d개 작업을 삭제하시겠습니까? 이 동작은 되돌릴 수 없습니다.</string>
     <string name="kanban_export_board">보드 내보내기</string>
     <string name="kanban_import_board">보드 가져오기</string>
-    <string name="kanban_runtime_working">실행 중</string>
-    <string name="kanban_runtime_elapsed">· %1$s</string>
     <string name="kanban_runtime_stale_badge">· 응답 없음</string>
     <string name="kanban_runtime_wont_run_badge">· 실행 안 됨</string>
-    <string name="kanban_task_actions">작업 메뉴</string>
     <string name="kanban_reclaim_task">작업 회수</string>
     <string name="kanban_no_comments">아직 댓글이 없습니다.</string>
     <string name="kanban_write_comment">댓글을 작성하세요...</string>
@@ -443,10 +393,8 @@
     <string name="kanban_skills_placeholder">예: git, coding, tests</string>
     <string name="kanban_profile_description_hint">라우팅에 사용할 프로필 설명</string>
     <string name="kanban_filter">필터</string>
-    <string name="kanban_filter_placeholder">작업 필터…</string>
     <string name="kanban_board_options">보드 옵션</string>
     <string name="kanban_new_board">새 보드</string>
-    <string name="kanban_clear_selection">지우기</string>
     <string name="kanban_select_all">전체</string>
     <string name="kanban_move">이동</string>
     <string name="kanban_close_multi_select">다중 선택 닫기</string>
@@ -455,7 +403,6 @@
     <string name="kanban_slug">슬러그 (ID)</string>
     <string name="kanban_display_name">표시 이름</string>
     <string name="kanban_filters">필터</string>
-    <string name="kanban_confirm_action">작업 확인</string>
     <string name="kanban_edit_description">설명 편집</string>
     <string name="kanban_task_details">작업 세부정보</string>
     <string name="kanban_tab_overview">개요</string>
@@ -486,9 +433,6 @@
     <string name="kanban_workspace_worktree">작업 트리</string>
     <string name="kanban_workspace_dir">디렉터리</string>
     <string name="kanban_unassigned_group">미지정</string>
-    <string name="kanban_expand_column">%1$s 펼치기</string>
-    <string name="kanban_collapse_column">%1$s 접기</string>
-    <string name="kanban_add_to_column">%1$s에 작업 추가</string>
     <string name="action_add">추가</string>
 
     <!-- Skills Screen -->
@@ -652,7 +596,6 @@
 
     <!-- Sessions Stats -->
     <string name="sessions_search_placeholder">세션 검색…</string>
-    <string name="sessions_stat_total">전체</string>
     <string name="sessions_action_prune">정리</string>
     <string name="sessions_prune_title">오래된 세션 정리</string>
     <string name="sessions_prune_desc">지정된 일수보다 오래된 세션을 삭제합니다.</string>
@@ -726,7 +669,6 @@
     <string name="profiles_label_path">경로: %1$s</string>
     <string name="profiles_badge_auto_generated">자동 생성</string>
     <string name="profiles_action_activate">활성화</string>
-    <string name="profiles_action_edit_soul">소울 편집</string>
     <string name="profiles_action_set_model">모델 설정</string>
     <string name="profiles_action_clone">복제</string>
     <string name="profiles_action_edit_description">설명 편집</string>
@@ -743,7 +685,6 @@
     </plurals>
     <string name="profiles_all_hidden_desc">모든 프로필이 현재 숨겨져 있습니다. 아래를 탭하여 숨겨진 프로필을 표시하세요.</string>
     <string name="profiles_content_desc_active">활성 프로필</string>
-    <string name="profiles_title_edit_soul">소울 프로필 편집: %1$s</string>
     <string name="profiles_title_set_model">모델 설정: %1$s</string>
     <string name="profiles_title_clone">프로필 복제: %1$s</string>
     <string name="profiles_title_edit_description">설명 편집: %1$s</string>
@@ -1075,7 +1016,6 @@
     <string name="analytics_empty_title">아직 분석 데이터가 없습니다</string>
     <string name="analytics_empty_desc">에이전트가 활성화되면 사용 통계가 여기에 표시됩니다.</string>
     <string name="analytics_days">%1$d일</string>
-    <string name="analytics_estimated_cost">예상 비용</string>
     <string name="analytics_sessions">세션</string>
     <string name="analytics_api_calls">API 호출</string>
     <string name="analytics_input_tokens">입력</string>
@@ -1086,8 +1026,6 @@
     <string name="reasoning_show_full">전체 보기</string>
     <string name="reasoning_show_less">줄이기</string>
     <string name="analytics_daily_cost">일일 예상 비용</string>
-    <string name="analytics_loading_usage">사용 분석 불러오는 중…</string>
-    <string name="analytics_no_cost_data">이 기간에 기록된 비용이 없습니다.</string>
     <string name="analytics_skill_uses">%1$d회 사용 • 전체의 %2$d%%</string>
     <string name="analytics_tool_uses">%1$d회 호출 • 전체의 %2$d%%</string>
     <string name="processes_kill_confirm">종료</string>
@@ -1184,7 +1122,6 @@
     <string name="session_integrations_err_generic">커넥터 작업에 실패했습니다</string>
     <string name="session_integrations_retry">다시 시도</string>
     <string name="session_integrations_close">닫기</string>
-    <string name="session_integrations_menu_item">세션 연동</string>
 
     <!-- Media Player -->
     <string name="media_player_play">재생</string>
@@ -1294,14 +1231,12 @@
     <string name="empty_action_connect_telegram">Telegram 채널 연결</string>
     <string name="empty_action_configure_model">모델 설정</string>
     <string name="empty_action_start_chat">새 대화 시작</string>
-    <string name="empty_action_explore">스킬 또는 크론 작업 둘러보기</string>
     <string name="empty_action_clear_search">검색 지우기</string>
     <string name="screen_account_connectors">커넥터</string>
     <string name="screen_memory">메모리</string>
     <string name="notif_input_needed">헤르메스에 입력이 필요합니다</string>
     <string name="notif_session_complete">세션 완료: %1$s</string>
     <string name="notif_session_failed">세션 실패: %1$s</string>
-    <string name="chat_action_timeline">타임라인</string>
     <string name="chat_timeline_title">대화 타임라인</string>
     <string name="chat_timeline_subtitle">전체 대화 내용을 불러오지 않고 원하는 프롬프트로 이동합니다.</string>
     <string name="chat_timeline_empty">아직 프롬프트가 없습니다.</string>
@@ -1323,11 +1258,9 @@
     <string name="content_desc_stop_speaking">읽기 중지</string>
     <string name="tts_preparing">음성 생성 중</string>
     <string name="tts_error_synthesis">메시지 오디오를 합성할 수 없습니다</string>
-    <string name="account_connectors_title">계정 커넥터</string>
     <string name="account_connectors_unavailable_title">커넥터를 사용할 수 없음</string>
     <string name="account_connectors_unavailable_description">이 계정에는 커넥터가 활성화되어 있지 않습니다. Nous Portal에서 계정에 관리형 도구를 활성화해야 하며 게이트웨이에서 커넥터를 허용해야 합니다. Portal 접근 권한이나 배포 상태를 확인하세요. 연결 오류가 아닙니다.</string>
     <string name="account_connectors_check_again">다시 확인</string>
-    <string name="account_connectors_summary">채팅 세션 없이 계정 인증 및 도구 접근 권한을 관리합니다.</string>
     <string name="account_connectors_accounts">인증된 계정</string>
     <string name="account_connectors_connect">연결</string>
     <string name="account_connectors_tools">도구</string>
@@ -1342,12 +1275,7 @@
     <string name="account_connectors_policy_locked">읽기 전용 정책 제한</string>
     <string name="settings_notify_session_completions_title">세션 완료 시 알림</string>
     <string name="settings_notify_session_completions_desc">앱이 백그라운드에 있을 때 헤르메스 세션이 완료되면 알림을 받습니다. 완료된 세션 알림을 위해 백그라운드 연결을 유지합니다 (지속적인 알림 표시, 배터리 추가 소모).</string>
-    <string name="settings_sec_language">언어</string>
     <string name="settings_summary_profiles">%1$d개 저장됨</string>
-    <string name="settings_summary_typing_on">타이핑 효과 켜짐</string>
-    <string name="settings_summary_typing_off">타이핑 효과 꺼짐</string>
-    <string name="settings_summary_on">켜짐</string>
-    <string name="settings_summary_off">꺼짐</string>
     <string name="settings_summary_theme_system">시스템 기본값</string>
     <string name="settings_summary_theme_light">라이트</string>
     <string name="settings_summary_theme_dark">다크</string>
@@ -1463,7 +1391,6 @@
     <string name="sessions_search_played_at">%1$s에 재생됨</string>
     <string name="sessions_search_match_label">일치 항목</string>
     <string name="sessions_search_model_label">모델</string>
-    <string name="sessions_stat_messages_loaded">불러온 메시지</string>
     <string name="sessions_tab_conversations">대화</string>
     <string name="sessions_tab_automations">자동화</string>
     <string name="sessions_automations_empty_title">자동화 기록 없음</string>
@@ -1626,11 +1553,9 @@
     <string name="memory_provider_secret_label">API 키 (유지하려면 비워두세요)</string>
     <string name="memory_provider_bool_on">켜짐</string>
     <string name="memory_provider_bool_off">꺼짐</string>
-    <string name="analytics_most_used_components">가장 많이 사용된 구성 요소</string>
     <string name="analytics_no_model_data">사용 가능한 모델 데이터 없음</string>
     <string name="analytics_no_skill_data">사용 가능한 스킬 데이터 없음</string>
     <string name="analytics_no_tool_data">사용 가능한 도구 데이터 없음</string>
-    <string name="analytics_overview_desc">가장 활발한 모델, 스킬 및 도구의 개요입니다.</string>
     <string name="channels_creds_path_format">자격 증명이 %1$s에 기록됩니다</string>
     <string name="channels_expiry_format">만료: %1$s</string>
     <string name="channels_search_placeholder">채널 검색…</string>
@@ -1800,7 +1725,6 @@
     <string name="mcp_servers_catalog_empty_title">카탈로그 항목 없음</string>
     <string name="mcp_servers_catalog_installed">설치됨</string>
     <string name="screen_connections">연결</string>
-    <string name="mtls_title">HTTPS mTLS 클라이언트 인증서 설정</string>
     <string name="mtls_add">설정 추가</string>
     <string name="mtls_edit">설정 수정</string>
     <string name="mtls_delete">설정 삭제</string>
@@ -1814,7 +1738,6 @@
     <string name="mtls_select">인증서 선택</string>
     <string name="mtls_replace">인증서 변경</string>
     <string name="mtls_choosing">인증서 선택 중…</string>
-    <string name="mtls_delete_help">%1$s을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.</string>
     <string name="mtls_duplicate">이 서버 주소 및 포트에 대한 설정이 이미 존재합니다. 대신 해당 설정을 수정하세요.</string>
     <string name="mtls_invalid_host">올바른 호스트 이름 또는 IP 주소를 입력하세요.</string>
     <string name="mtls_invalid_port">1에서 65535 사이의 포트 번호를 입력하세요.</string>
@@ -1844,12 +1767,8 @@
     <string name="auth_login_error_browser_no_browser">로그인 페이지를 열 수 있는 브라우저가 없습니다.</string>
     <string name="auth_login_error_browser_timeout">로그인 시간이 초과되었습니다. 다시 시도하세요.</string>
     <string name="auth_login_error_browser_unsupported">이 대시보드는 너무 구버전이라 브라우저 로그인을 지원하지 않습니다. 서버의 Hermes Agent를 업데이트하세요.</string>
-    <string name="chat_action_export">대화 내보내기</string>
     <string name="chat_attachment_send_original">원본 전송</string>
     <string name="chat_draft_storage_error">저장된 임시 보관함에 접근할 수 없습니다. 작성 중인 메시지의 사본을 보관하세요.</string>
-    <string name="chat_export_failed">대화를 내보낼 수 없습니다: %1$s</string>
-    <string name="chat_export_share_chooser">대화 내용 공유</string>
-    <string name="chat_export_title">대화 내용 내보내기</string>
     <string name="chat_pending_offline_hint">전송하려면 다시 연결하세요</string>
     <string name="chat_pending_sheet_hint">이 기기에서 대기 중입니다. 지금 보내거나 취소하세요.</string>
     <string name="chat_project_default">기본 작업 공간</string>
@@ -1972,7 +1891,6 @@
     <string name="sessions_feedback_unarchived">세션 보관이 취소되었습니다</string>
     <string name="sessions_feedback_unpinned">세션 고정이 해제되었습니다</string>
     <string name="sessions_group_by_project">프로젝트별 그룹화</string>
-    <string name="sessions_hide_archived">활성 세션으로 돌아가기</string>
     <string name="sessions_project_group_collapse">%1$s 접기</string>
     <string name="sessions_project_group_expand">%1$s 펼치기</string>
     <string name="sessions_project_new_chat">%1$s에서 새 대화 시작</string>
@@ -1983,7 +1901,6 @@
     <string name="sessions_prune_preview_loading">일치하는 항목 계산 중…</string>
     <string name="sessions_prune_preview_none">이 필터와 일치하는 세션이 없습니다</string>
     <string name="sessions_prune_progress">%1$d / %2$d 삭제 중…</string>
-    <string name="sessions_show_archived">보관된 세션 표시</string>
     <string name="sessions_tab_archived">보관됨</string>
     <string name="sessions_undo_action">실행 취소</string>
     <string name="sessions_undo_changed">세션이 변경되었습니다. 실행 취소를 더 이상 사용할 수 없습니다.</string>
@@ -2050,7 +1967,6 @@
     <plurals name="sessions_live_work_background_desc">
         <item quantity="other">백그라운드 프로세스 %1$d개 실행 중</item>
     </plurals>
-    <string name="chat_menu_switch_connection_hint">연결 전환</string>
     <string name="chat_connection_switcher_title">연결 전환</string>
     <string name="chat_connection_switcher_open_settings">연결 설정</string>
     <string name="chat_connection_active_desc">활성 연결</string>
@@ -2083,9 +1999,6 @@
     <string name="notif_cron_completed">크론 작업이 완료되었습니다</string>
     <string name="notif_cron_failed">크론 작업이 실패했습니다</string>
     <string name="notif_cron_delivery_failed">크론 작업은 완료되었지만 전달에 실패했습니다</string>
-    <string name="chat_action_archive">대화 보관</string>
-    <string name="chat_archived">대화가 보관되었습니다</string>
-    <string name="chat_archive_failed">대화를 보관할 수 없습니다: %1$s</string>
     <string name="settings_notify_cron_completions_title">크론 작업 완료 시 알림</string>
     <string name="settings_notify_cron_completions_desc">각 작업의 최근 관찰된 실행에 대해 알립니다. 확인 사이의 실행은 누락될 수 있습니다. 백그라운드에서 Hermes 연결을 유지합니다.</string>
     <string name="settings_notify_cron_across_connections_title">다른 게이트웨이 포함</string>
@@ -2159,7 +2072,7 @@
     <string name="auth_login_setup_step_start">Hermes를 실행하는 컴퓨터에서 이 명령을 실행하세요. 처음 실행할 때는 Username &amp; password를 선택한 다음 원하는 값을 입력하세요.</string>
     <string name="auth_login_setup_step_connect_play">가능하면 HTTPS 또는 SSH 터널을 사용하세요. 신뢰할 수 있는 네트워크에서 HTTP를 사용하려면 전체 http:// 대시보드 URL을 입력하고 연결 전에 확인하세요.</string>
     <string name="auth_login_setup_step_connect">이 앱으로 돌아와서 서버 URL 필드에 컴퓨터의 IP 주소와 포트 9120를 입력하세요(예: %1$s). 그런 다음 1단계의 사용자 이름과 비밀번호를 입력해 로그인하세요.</string>
-    <string name="auth_login_setup_full_guide">전체 설정 가이드</string>
+    <string name="auth_login_setup_help">연결되지 않나요? 휴대전화와 컴퓨터가 같은 네트워크에 있고, 명령이 계속 실행 중이며, 컴퓨터 방화벽에서 9120 포트가 허용되어 있어야 합니다.</string>
     <string name="analytics_days_short">%1$d일</string>
     <string name="analytics_daily_details">일별 세부 내역</string>
     <string name="analytics_recorded_dates">기록이 있는 날짜 %1$d일</string>
@@ -2250,7 +2163,6 @@
     <string name="settings_connection_group_transport">전송</string>
     <string name="settings_appearance_group_theme">테마</string>
     <string name="settings_appearance_group_preset">색상 프리셋</string>
-    <string name="content_desc_session_options">세션 옵션</string>
     <string name="plugins_updates_heading">플러그인 업데이트</string>
     <string name="plugins_update_all">모두 업데이트</string>
     <string name="plugins_updating_all">업데이트 중…</string>
@@ -2322,7 +2234,6 @@
     <string name="hosted_deny">거부</string>
     <string name="hosted_send_uncertain">전송이 확인되지 않았습니다. 다시 시도하기 전에 재연결하고 새로 고치세요.</string>
     <string name="hosted_resend_same">같은 메시지 다시 시도</string>
-    <string name="hosted_message">메시지</string>
     <string name="hosted_send">보내기</string>
     <string name="hosted_stop">룸 중지</string>
     <string name="hosted_leave_title">호스팅된 룸에서 나갈까요?</string>
@@ -2406,7 +2317,6 @@
     <string name="home_search_unavailable">채팅 검색을 사용할 수 없음</string>
     <string name="home_search_partial">일부 에이전트를 검색하지 못했습니다. 다시 시도</string>
     <string name="home_search_untitled">채팅</string>
-    <string name="home_title">홈</string>
     <string name="home_ask_bot">%1$s에게 물어보기</string>
     <string name="home_play">재생</string>
     <string name="settings_haptic_feedback_title">햅틱 피드백</string>
@@ -2424,12 +2334,10 @@
     <string name="cron_inbox_action_undo">실행 취소</string>
     <string name="cron_inbox_deleted">받은편지함에서 삭제됨</string>
     <string name="cron_inbox_delete_running">아직 실행 중입니다. 실행이 끝나면 삭제할 수 있습니다.</string>
-    <string name="content_desc_close_drawer">탐색 메뉴 닫기</string>
     <string name="settings_item_auto_send_dictation">받아쓰기 자동 전송</string>
     <string name="settings_desc_auto_send_dictation">메시지 입력란이 비어 있을 때 채팅 마이크로 완성한 텍스트를 보냅니다.</string>
     <string name="settings_item_compact_chat_activity">간결한 채팅 활동</string>
     <string name="settings_desc_compact_chat_activity">추론과 도구 세부 정보를 숨깁니다. 에이전트가 작업하는 동안 짧은 표시기를 보여 줍니다.</string>
-    <string name="chat_menu_advanced_settings">고급 설정</string>
     <string name="bots_avatar_upload_photo">사진 업로드</string>
     <string name="bots_avatar_upload_failed">그 사진을 불러오지 못했습니다</string>
     <string name="bots_icon_change">아이콘 변경</string>

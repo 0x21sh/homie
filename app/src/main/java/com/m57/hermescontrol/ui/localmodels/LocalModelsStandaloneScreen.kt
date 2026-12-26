@@ -14,14 +14,14 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 
 /**
- * Fork (homie): standalone drawer screen kept after upstream folded the local
+ * Fork (homie): standalone screen kept after upstream folded the local
  * models body into the Models hub (upstream v5.3.x). Wraps upstream's
  * [LocalModelsBody] in the fork's own chrome.
  */
 @Composable
 fun LocalModelsScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     viewModel: LocalModelsViewModel = viewModel { LocalModelsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -34,7 +34,7 @@ fun LocalModelsScreen(
 
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_local_models)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.load() },
         modifier = modifier,

@@ -97,7 +97,6 @@ private data class PendingImport(
 @Composable
 fun SystemScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
     onBack: (() -> Unit)? = null,
     initialTab: SystemTab = SystemTab.OVERVIEW,
     viewModel: SystemViewModel? = null,
@@ -139,11 +138,7 @@ fun SystemScreen(
     }
 
     val navIcon =
-        when {
-            onBack != null -> NavIcon.Back(onBack)
-            onOpenDrawer != null -> NavIcon.Menu(onOpenDrawer)
-            else -> null
-        }
+        onBack?.let { NavIcon.Back(it) }
 
     HermesScaffold(
         modifier = modifier,

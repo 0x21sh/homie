@@ -99,7 +99,6 @@ class ChatScreenTest {
 
         composeTestRule.setContent {
             ChatScreen(
-                onOpenDrawer = {},
                 sessionId = null,
                 viewModel = mockViewModel,
             )
@@ -157,7 +156,6 @@ class ChatScreenTest {
 
         composeTestRule.setContent {
             ChatScreen(
-                onOpenDrawer = {},
                 sessionId = null,
                 viewModel = mockViewModel,
             )
@@ -185,7 +183,6 @@ class ChatScreenTest {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) {
                 ChatScreen(
-                    onOpenDrawer = {},
                     sessionId = null,
                     viewModel = mockViewModel,
                 )
@@ -210,7 +207,6 @@ class ChatScreenTest {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) {
                 ChatScreen(
-                    onOpenDrawer = {},
                     sessionId = null,
                     viewModel = mockViewModel,
                 )

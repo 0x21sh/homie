@@ -97,7 +97,6 @@ fun PetSettingsScreen(
     HermesScaffold(
         title = { Text(stringResource(R.string.pet_settings_title)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         PetSettingsContent(
             petInfo = petInfo,
@@ -498,7 +497,6 @@ private fun PetSettingsPreviewHarness(
         HermesScaffold(
             title = { Text(stringResource(R.string.pet_settings_title)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             PetSettingsContent(
                 petInfo = info,

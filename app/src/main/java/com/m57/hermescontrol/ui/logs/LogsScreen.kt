@@ -67,7 +67,7 @@ private data class LogsFilterOption(
 @Composable
 fun LogsScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     viewModel: LogsViewModel = viewModel { LogsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,7 +78,7 @@ fun LogsScreen(
     HermesScaffold(
         modifier = modifier,
         title = { Text(stringResource(R.string.screen_logs)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadLogs(forceRefresh = true) },
         actions = {

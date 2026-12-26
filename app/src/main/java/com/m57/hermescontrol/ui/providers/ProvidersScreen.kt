@@ -25,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -62,7 +61,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @Composable
 fun ProvidersScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     viewModel: ProvidersViewModel = viewModel { ProvidersViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -101,7 +100,7 @@ fun ProvidersScreen(
 
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_providers)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.load(forceRefresh = true) },
     ) { paddingValues ->

@@ -56,7 +56,7 @@ class ModelProfileSelectorTest {
             ModelChrome(
                 selectedTab = ModelTab.entries.first(),
                 onSelectTab = {},
-                onOpenDrawer = {},
+                onBack = {},
                 isRefreshing = false,
                 onRefresh = {},
                 header = { Text("HEADER_SLOT") },

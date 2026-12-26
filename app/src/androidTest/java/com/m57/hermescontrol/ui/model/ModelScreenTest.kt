@@ -56,7 +56,7 @@ class ModelScreenTest {
 
         composeTestRule.setContent {
             ModelScreen(
-                onOpenDrawer = {},
+                onBack = {},
                 viewModel = mockViewModel,
             )
         }
@@ -80,7 +80,7 @@ class ModelScreenTest {
 
         composeTestRule.setContent {
             ModelScreen(
-                onOpenDrawer = {},
+                onBack = {},
                 viewModel = mockViewModel,
             )
         }
@@ -119,7 +119,7 @@ class ModelScreenTest {
 
         composeTestRule.setContent {
             ModelScreen(
-                onOpenDrawer = {},
+                onBack = {},
                 viewModel = mockViewModel,
             )
         }

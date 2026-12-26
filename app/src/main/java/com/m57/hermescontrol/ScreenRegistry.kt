@@ -57,22 +57,22 @@ import com.m57.hermescontrol.ui.settings.SettingsScreen as SettingsScreenContent
 import com.m57.hermescontrol.ui.system.SystemScreen as SystemScreenContent
 import com.m57.hermescontrol.ui.webhooks.WebhooksScreen as WebhooksScreenContent
 
-enum class DrawerSection(
-    @param:StringRes val titleRes: Int,
-) {
-    CONVERSE(R.string.nav_drawer_section_converse),
-    AUTOMATE(R.string.nav_drawer_section_automate),
-    CONFIGURE(R.string.nav_drawer_section_configure),
-    INSPECT(R.string.nav_drawer_section_inspect),
+/** Order of the tiles in „Apps entdecken“. */
+enum class AppGroup {
+    CONVERSE,
+    AUTOMATE,
+    CONFIGURE,
+    INSPECT,
 }
 
 data class ScreenDefinition(
     val key: NavKey,
     @param:StringRes val labelRes: Int,
     val icon: ImageVector,
-    val drawerSection: DrawerSection?,
-    val lockedDrawerSection: DrawerSection? = drawerSection,
-    val content: @Composable (sessionId: String?, openDrawer: () -> Unit) -> Unit,
+    /** Group in „Apps entdecken“; null keeps the screen out of it. */
+    val appGroup: AppGroup?,
+    val lockedAppGroup: AppGroup? = appGroup,
+    val content: @Composable (sessionId: String?, onBack: () -> Unit) -> Unit,
 )
 
 object ScreenRegistry {
@@ -83,46 +83,40 @@ object ScreenRegistry {
                 R.string.screen_chat,
                 Icons.AutoMirrored.Filled.Chat,
                 null,
-                lockedDrawerSection = DrawerSection.CONVERSE,
-            ) { sessionId, openDrawer -> ChatScreenContent(onOpenDrawer = openDrawer, sessionId = sessionId) },
+                lockedAppGroup = AppGroup.CONVERSE,
+            ) { sessionId, _ -> ChatScreenContent(sessionId = sessionId) },
             ScreenDefinition(
                 HistoryScreen,
                 R.string.screen_history,
                 Icons.Filled.History,
                 null,
-                lockedDrawerSection = DrawerSection.CONVERSE,
-            ) { sessionId, openDrawer -> HistoryScreenContent(onOpenDrawer = openDrawer) },
+                lockedAppGroup = AppGroup.CONVERSE,
+            ) { _, onBack -> HistoryScreenContent(onBack = onBack) },
             ScreenDefinition(
                 InboxScreen,
                 R.string.screen_inbox,
                 Icons.Filled.Inbox,
-                DrawerSection.CONVERSE,
-            ) { sessionId, openDrawer -> InboxScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.CONVERSE,
+            ) { _, onBack -> InboxScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ProjectsScreen,
                 R.string.screen_projects,
                 Icons.Filled.Workspaces,
                 null,
-                lockedDrawerSection = DrawerSection.CONVERSE,
-            ) { sessionId, openDrawer -> ProjectsScreenContent(onOpenDrawer = openDrawer) },
+                lockedAppGroup = AppGroup.CONVERSE,
+            ) { _, onBack -> ProjectsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ProfilesScreen,
                 R.string.screen_profiles,
                 Icons.Filled.AccountCircle,
                 null,
-            ) { sessionId, openDrawer -> ProfilesScreenContent(onOpenDrawer = openDrawer) },
+            ) { _, onBack -> ProfilesScreenContent(onBack = onBack) },
             ScreenDefinition(
                 CronJobsScreen,
                 R.string.screen_cron,
                 Icons.Filled.Schedule,
                 null,
-            ) { sessionId, openDrawer -> CronJobsScreenContent(onOpenDrawer = openDrawer) },
-            ScreenDefinition(
-                CronInboxScreen,
-                R.string.cron_inbox_title,
-                Icons.Filled.Inbox,
-                null,
-            ) { _, _ -> InboxMessagesContent() },
+            ) { _, onBack -> CronJobsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 InboxOverviewScreen,
                 R.string.cron_inbox_title,
@@ -140,85 +134,85 @@ object ScreenRegistry {
                 R.string.screen_webhooks,
                 Icons.Filled.Webhook,
                 null,
-            ) { sessionId, openDrawer -> WebhooksScreenContent(onOpenDrawer = openDrawer) },
+            ) { _, onBack -> WebhooksScreenContent(onBack = onBack) },
             ScreenDefinition(
                 KanbanScreen,
                 R.string.screen_kanban,
                 Icons.Filled.ViewKanban,
-                DrawerSection.AUTOMATE,
-            ) { sessionId, openDrawer -> KanbanScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.AUTOMATE,
+            ) { _, onBack -> KanbanScreenContent(onBack = onBack) },
             ScreenDefinition(
                 CapabilitiesScreen,
                 R.string.screen_capabilities,
                 Icons.Filled.Extension,
-                DrawerSection.CONFIGURE,
-            ) { sessionId, openDrawer -> CapabilitiesScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.CONFIGURE,
+            ) { _, onBack -> CapabilitiesScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ConfigScreen,
                 R.string.screen_config,
                 Icons.Filled.Code,
-                DrawerSection.CONFIGURE,
-            ) { sessionId, openDrawer -> ConfigScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.CONFIGURE,
+            ) { _, onBack -> ConfigScreenContent(onBack = onBack) },
             ScreenDefinition(
                 MemoryScreen,
                 R.string.screen_memory,
                 NeurologyIcon,
                 null,
-            ) { sessionId, openDrawer -> MemoryScreenContent(onOpenDrawer = openDrawer) },
+            ) { _, onBack -> MemoryScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ModelScreen,
                 R.string.screen_models,
                 Icons.Filled.Psychology,
-                DrawerSection.CONFIGURE,
-            ) { sessionId, openDrawer -> ModelScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.CONFIGURE,
+            ) { _, onBack -> ModelScreenContent(onBack = onBack) },
             ScreenDefinition(
                 LocalModelsScreen,
                 R.string.screen_local_models,
                 Icons.Filled.Memory,
-                DrawerSection.CONFIGURE,
-            ) { sessionId, openDrawer -> LocalModelsScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.CONFIGURE,
+            ) { _, onBack -> LocalModelsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 PairingScreen,
                 R.string.screen_pairing,
                 Icons.Filled.Devices,
-                DrawerSection.CONFIGURE,
-            ) { sessionId, openDrawer -> PairingScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.CONFIGURE,
+            ) { _, onBack -> PairingScreenContent(onBack = onBack) },
             ScreenDefinition(
                 KeysScreen,
                 R.string.screen_keys,
                 Icons.Filled.Key,
-                DrawerSection.CONFIGURE,
-            ) { sessionId, openDrawer -> KeysScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.CONFIGURE,
+            ) { _, onBack -> KeysScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ChannelsScreen,
                 R.string.screen_channels,
                 Icons.Filled.Sensors,
-                DrawerSection.CONFIGURE,
-            ) { sessionId, openDrawer -> ChannelsScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.CONFIGURE,
+            ) { _, onBack -> ChannelsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ProvidersScreen,
                 R.string.screen_providers,
                 Icons.Filled.Cloud,
-                DrawerSection.CONFIGURE,
-            ) { sessionId, openDrawer -> ProvidersScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.CONFIGURE,
+            ) { _, onBack -> ProvidersScreenContent(onBack = onBack) },
             ScreenDefinition(
                 SystemScreen,
                 R.string.screen_system,
                 Icons.Filled.Dns,
-                DrawerSection.INSPECT,
-            ) { sessionId, openDrawer -> SystemScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.INSPECT,
+            ) { _, onBack -> SystemScreenContent(onBack = onBack) },
             ScreenDefinition(
                 LogsScreen,
                 R.string.screen_logs,
                 Icons.Filled.HistoryEdu,
-                DrawerSection.INSPECT,
-            ) { sessionId, openDrawer -> LogsScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.INSPECT,
+            ) { _, onBack -> LogsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 AnalyticsScreen,
                 R.string.screen_analytics,
                 Icons.Filled.BarChart,
                 null,
-            ) { sessionId, openDrawer -> AnalyticsScreenContent(onOpenDrawer = openDrawer) },
+            ) { _, onBack -> AnalyticsScreenContent(onBack = onBack) },
             if (BuildConfig.PLAY_DISTRIBUTION) {
                 null
             } else {
@@ -226,21 +220,21 @@ object ScreenRegistry {
                     BillingScreen,
                     R.string.screen_billing,
                     Icons.Filled.AccountBalanceWallet,
-                    DrawerSection.INSPECT,
-                ) { sessionId, openDrawer -> BillingScreenContent(onOpenDrawer = openDrawer) }
+                    AppGroup.INSPECT,
+                ) { _, onBack -> BillingScreenContent(onBack = onBack) }
             },
             ScreenDefinition(
                 FilesScreen,
                 R.string.screen_files,
                 Icons.Filled.Folder,
-                DrawerSection.INSPECT,
-            ) { sessionId, openDrawer -> FilesScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.INSPECT,
+            ) { _, onBack -> FilesScreenContent(onBack = onBack) },
             ScreenDefinition(
                 AchievementsScreen,
                 R.string.screen_achievements,
                 Icons.Filled.EmojiEvents,
-                DrawerSection.INSPECT,
-            ) { sessionId, openDrawer -> AchievementsScreenContent(onOpenDrawer = openDrawer) },
+                AppGroup.INSPECT,
+            ) { _, onBack -> AchievementsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 ConnectionsScreen,
                 R.string.screen_connections,
@@ -251,11 +245,10 @@ object ScreenRegistry {
                 SettingsScreen,
                 R.string.screen_settings,
                 Icons.Filled.Settings,
-                // Fork (homie): drawn as the drawer footer entry instead of under "Untersuchen".
+                // Fork (homie): „Apps entdecken“ adds settings itself.
                 null,
-            ) { sessionId, openDrawer ->
+            ) { _, _ ->
                 SettingsScreenContent(
-                    onOpenDrawer = openDrawer,
                     onNavigateToLogin = {
                         NavigationController.navigateTo(AuthLoginScreen)
                     },

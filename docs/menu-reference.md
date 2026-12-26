@@ -21,7 +21,6 @@ zeigt die App nur den Startbildschirm zum Verbinden.
 - [Grundbegriffe und Voraussetzungen](#grundbegriffe-und-voraussetzungen)
 - [Startseite](#startseite)
 - [Apps entdecken](#apps-entdecken)
-- [Seitenleiste](#seitenleiste)
 - [Alle Bildschirme der App](#alle-bildschirme-der-app)
 - [Bot-Einstellungen (Profil-Einstellungen)](#bot-einstellungen-profil-einstellungen)
 - [Einstellungen](#einstellungen)
@@ -43,8 +42,7 @@ zeigt die App nur den Startbildschirm zum Verbinden.
 
 ## Startseite
 
-Die Startseite heißt in der Seitenleiste „Start“ (`home_title`) und ist der normale Einstieg nach
-der Anmeldung (`BotHomeScreen`, Datei `ui/home/BotHome.kt`). Ist die Profilsperre aktiv, startet die
+Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Datei `ui/home/BotHome.kt`). Ist die Profilsperre aktiv, startet die
 App stattdessen direkt im Chat.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
@@ -80,10 +78,18 @@ App stattdessen direkt im Chat.
 ## Apps entdecken
 
 Das Fenster „Apps entdecken“ (`HomeAppsSheet`, Datei `ui/home/HomeSheets.kt`) öffnest du über das
-Raster-Symbol unten links auf der Startseite. Es enthält dieselben Ziele wie die Seitenleiste, dazu
-„Einstellungen“ und „Profil-Einstellungen“. Als Erstes kommen in fester Reihenfolge
+Raster-Symbol unten links auf der Startseite. Es enthält alle Apps mit einer
+Gruppe (`AppGroup` in `ScreenRegistry.kt`), dazu „Einstellungen“ und „Profil-Einstellungen“. Als Erstes kommen in fester Reihenfolge
 Posteingang, Modelle, Lokale Modelle, Provider und Einstellungen. Danach folgen die
-übrigen Apps in der Reihenfolge der Seitenleiste.
+übrigen Apps in der Reihenfolge der Gruppen: Unterhalten, Automatisieren, Server konfigurieren,
+Untersuchen. Die Gruppen sortieren nur, Überschriften gibt es nicht.
+
+Mit Profilsperre bleiben Chat, Verlauf und Projekte (`lockedAppGroup`) und die Einstellungen.
+
+Nicht im Fenster stehen Profile, Cron, Webhooks, Speicher, Analytics und Verbindungen, ohne
+Profilsperre auch Chat, Verlauf und Projekte. Du erreichst sie über die Startseite, die
+Bot-Einstellungen oder andere Wege; wo genau, steht unter
+[Alle Bildschirme der App](#alle-bildschirme-der-app).
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
@@ -91,83 +97,43 @@ Posteingang, Modelle, Lokale Modelle, Provider und Einstellungen. Danach folgen 
 | Alle Apps anzeigen (Advanced) / Weniger Apps anzeigen (Simple) (`home_apps_show_advanced`, `home_apps_show_simple`) | Auge rechts neben dem Titel. Durchgestrichen bedeutet, dass der einfache Modus an ist. | Schaltet den einfachen Modus dieses Fensters ein oder aus. Im einfachen Modus siehst du nur die ausgewählten Apps (ab Werk Einstellungen, Profil-Einstellungen und Kanban), sonst alle. | Ändert nur dieses Fenster, nicht die globale Ansicht. |
 | App-Kacheln | Raster mit Symbol und Name | Ein Tipp schließt das Fenster und öffnet die App. Alle Apps sind unter [Alle Bildschirme der App](#alle-bildschirme-der-app) erklärt. | Bei aktiver Profilsperre erscheinen nur die erlaubten Ziele. |
 | Profil-Einstellungen (`home_apps_profile_settings`) | Kachel mit Personen-Zahnrad, immer am Ende | Öffnet die Bot-Einstellungen des aktiven Profils, siehe [Bot-Einstellungen](#bot-einstellungen-profil-einstellungen). | Erscheint immer, auch im einfachen Modus. Fehlt nur bei aktiver Profilsperre. |
-| Technik (`view_mode_technical_apps`) | Eingeklappte Zeile am Ende | Sammelt die technischen Apps: Konfiguration, Kopplung, Schlüssel, Kanäle, System, Logs, Lokale Modelle, Provider, Fähigkeiten, Webhooks, Analytics, Abrechnung und Verbindungen (`TECHNICAL_DESTINATIONS`). Ein Tipp klappt sie auf. | Nur, wenn das Auge alle Apps zeigt **und** die globale Ansicht „einfach“ ist. In der erweiterten Ansicht stehen diese Kacheln normal im Raster. |
-
-## Seitenleiste
-
-Die Seitenleiste (`NavigationDrawerBody` in `Navigation.kt`) gibt es als ausklappbares Menü auf
-schmalen Displays und als feste Leiste auf breiten. Auf der Startseite ist das Wischen zum Öffnen
-abgeschaltet. Die Sektionen stammen aus `DrawerSection` in `ScreenRegistry.kt`. In der Leiste stehen
-die Überschriften in Großbuchstaben.
-
-### Kopf der Seitenleiste
-
-| Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
-| --- | --- | --- | --- |
-| Agentenname | Bild und Name oben | Ein Tipp öffnet „Agent wechseln“ (`agent_switcher_label`), eine Liste aller Profile zum Umschalten. Langes Drücken öffnet „Agentenname“ (`agent_name_title`), wo du einen Namen nur für dieses Gerät vergibst. | Mit Profilsperre kannst du nicht wechseln (kein Pfeil). Den Namen kannst du trotzdem ändern. |
-| Verbindungspunkt | Farbiger Punkt rechts neben dem Namen | Grün: verbunden. Gelb: verbindet gerade. Rot: getrennt, kein Netz oder Anmeldung abgelaufen. | – |
-| For Hermes Agent (`nav_drawer_subtitle`) | Untertitel | Reiner Text. | – |
-| Start (`home_title`) | Haus-Symbol | Öffnet die Startseite. | Nur angemeldet. Fehlt bei aktiver Profilsperre. |
-
-### Sektionen und Einträge
-
-Ohne Profilsperre:
-
-| Sektion | Einträge |
-| --- | --- |
-| Unterhalten (`nav_drawer_section_converse`) | Posteingang |
-| Automatisieren (`nav_drawer_section_automate`) | Kanban |
-| Server konfigurieren (`nav_drawer_section_configure`) | Fähigkeiten, Konfiguration, Modelle, Lokale Modelle, Kopplung, Schlüssel, Kanäle, Provider |
-| Untersuchen (`nav_drawer_section_inspect`) | System, Logs, Abrechnung, Dateien, Erfolge |
-
-Mit Profilsperre steht nur noch die Sektion **Unterhalten** da, mit Chat, Verlauf und Projekte
-(`lockedDrawerSection`). Alle anderen Sektionen fallen weg, auch der Posteingang.
-
-| Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
-| --- | --- | --- | --- |
-| Einstellungen (`screen_settings`) | Fußeintrag mit Zahnrad (`DrawerSettingsFooter.kt`) | Öffnet die [Einstellungen](#einstellungen). | Auch bei Profilsperre vorhanden. |
-| Projekt unterstützen (`nav_drawer_support`) | Knopf mit Herz ganz unten | Öffnet die Projektseite im Browser. | Nur in Builds außerhalb von Google Play (`PLAY_DISTRIBUTION = false`). |
-
-Einige Bildschirme haben keinen Eintrag in der Seitenleiste: Chat, Verlauf, Projekte, Profile,
-Cron, der Cron-Posteingang, Webhooks, Speicher, Analytics, Verbindungen und Einstellungen. Du
-erreichst sie über die Startseite, die Bot-Einstellungen oder andere Wege. Wo genau, steht in der
-nächsten Tabelle.
+| Technik (`view_mode_technical_apps`) | Eingeklappte Zeile am Ende | Sammelt die technischen Apps: Konfiguration, Kopplung, Schlüssel, Kanäle, System, Logs, Lokale Modelle, Provider, Fähigkeiten, Webhooks, Analytics, Abrechnung und Verbindungen. Ein Tipp klappt sie auf. | Nur, wenn das Auge alle Apps zeigt **und** die globale Ansicht „einfach“ ist. In der erweiterten Ansicht stehen diese Kacheln normal im Raster. |
 
 ## Alle Bildschirme der App
 
 Hier stehen alle 26 Einträge aus `ScreenRegistry.ALL_SCREENS` in der Reihenfolge des Codes. Die
-Spalte „Wo/Icon“ nennt die Sektion in der Seitenleiste oder den Weg dorthin. Mit **Technik** sind
+Spalte „Wo/Icon“ nennt das Symbol und den Weg dorthin. Mit **Technik** sind
 Apps markiert, die in „Apps entdecken“ bei einfacher Ansicht eingeklappt sind.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Chat (`screen_chat`, `ChatScreen`, `ui/chat/ChatScreen.kt`) | Sprechblase. Erreichbar über einen Bot auf der Startseite, „Neue Nachricht“ oder die Seitenleiste bei Profilsperre. | Die eigentliche Unterhaltung mit dem Bot: Nachrichten schreiben oder diktieren und Antworten lesen. Über „Chat verwalten“ (`chat_session_actions_open`) kannst du den Chat z. B. in ein Projekt verschieben. Auch einen Modellwechsel nur für diesen Chat (`chat_switch_model_title`) und das Zurückspulen der letzten Züge (`chat_undo_confirm_title`) bietet die App hier an. | In der einfachen Ansicht blendet der Chat Token-Statistik und Providernamen aus und klappt Werkzeugschritte zusammen (`ChatDetailPrefs.effective`). Mit Profilsperre funktionieren nur bestimmte Slash-Befehle, siehe [unten](#profilsperre-app-sperre-und-rechte). |
-| Verlauf (`screen_history`, `HistoryScreen`, `ui/sessions/SessionsScreen.kt`) | Uhr mit Pfeil. Erreichbar über die Bot-Einstellungen → Chats → Verlauf, die Chat-Liste und App-Verknüpfungen; bei Profilsperre auch über die Seitenleiste. | Liste aller Sitzungen mit den Reitern „Unterhaltungen“, „Automatisierungen“ und „Archiviert“. Du kannst Sessions durchsuchen, „Nach Projekt gruppieren“ und „Ausgeblendete Sessions anzeigen“. Leere Sessions lassen sich gesammelt löschen, und „Alte Sessions bereinigen“ löscht Sessions ab einer bestimmten Zahl von Tagen, auf Wunsch auch archivierte. Ein Tipp öffnet die Sitzung. | Mehrfachlöschen und Bereinigen lassen sich nicht rückgängig machen. |
-| Posteingang (`screen_inbox`, `InboxScreen`, `ui/inbox/InboxScreen.kt`) | Ablage-Symbol. Seitenleiste → Unterhalten, „Apps entdecken“ | Zwei Reiter. **Posteingang** sammelt Freigaben, Eingabeanfragen, erledigte Läufe und Cron-Zustellungen. Du kannst nach „Alle“, „Braucht Aktion“, „Cron“ und „Erledigt“ filtern, einzelne Einträge verwerfen und als gelesen oder ungelesen markieren. **Agenten** zeigt aktive Sitzungen und Hintergrundprozesse. | Zeigt einige Gateways die Prozessliste nicht an, erscheint ein Hinweis. Nicht bei Profilsperre. Ab Werk im einfachen Modus sichtbar. |
-| Projekte (`screen_projects`, `ProjectsScreen`, `ui/projects/ProjectsScreen.kt`) | Arbeitsflächen-Symbol. Bot-Einstellungen → Projekte; bei Profilsperre auch die Seitenleiste | Gruppiert Chats nach Ordnern auf dem Gateway-Host. „Neues Projekt“ legt ein Projekt mit Name, Ordnerpfad, Beschreibung, Farbe und Freigabe für Agenten an. Pro Projekt kannst du Ordner hinzufügen, einen primären Ordner festlegen, Ordner entfernen, das Projekt archivieren, wiederherstellen oder löschen. Unter „Aus deinen Sitzungen“ schlägt die App Projekte vor. | Beim Löschen bleiben die Chats erhalten. Ohne Ordner kannst du im Projekt keine neuen Chats starten. |
+| Chat (`screen_chat`, `ChatScreen`, `ui/chat/ChatScreen.kt`) | Sprechblase. Erreichbar über einen Bot auf der Startseite, „Neue Nachricht“ oder „Apps entdecken“ bei Profilsperre. | Die eigentliche Unterhaltung mit dem Bot: Nachrichten schreiben oder diktieren und Antworten lesen. Über „Chat verwalten“ (`chat_session_actions_open`) kannst du den Chat z. B. in ein Projekt verschieben. Auch einen Modellwechsel nur für diesen Chat (`chat_switch_model_title`) und das Zurückspulen der letzten Züge (`chat_undo_confirm_title`) bietet die App hier an. | In der einfachen Ansicht blendet der Chat Token-Statistik und Providernamen aus und klappt Werkzeugschritte zusammen (`ChatDetailPrefs.effective`). Mit Profilsperre funktionieren nur bestimmte Slash-Befehle, siehe [unten](#profilsperre-app-sperre-und-rechte). |
+| Verlauf (`screen_history`, `HistoryScreen`, `ui/sessions/SessionsScreen.kt`) | Uhr mit Pfeil. Erreichbar über die Bot-Einstellungen → Chats → Verlauf, die Chat-Liste und App-Verknüpfungen; bei Profilsperre auch über „Apps entdecken“. | Liste aller Sitzungen mit den Reitern „Unterhaltungen“, „Automatisierungen“ und „Archiviert“. Du kannst Sessions durchsuchen, „Nach Projekt gruppieren“ und „Ausgeblendete Sessions anzeigen“. Leere Sessions lassen sich gesammelt löschen, und „Alte Sessions bereinigen“ löscht Sessions ab einer bestimmten Zahl von Tagen, auf Wunsch auch archivierte. Ein Tipp öffnet die Sitzung. | Mehrfachlöschen und Bereinigen lassen sich nicht rückgängig machen. |
+| Posteingang (`screen_inbox`, `InboxScreen`, `ui/inbox/InboxScreen.kt`) | Ablage-Symbol. „Apps entdecken“ | Zwei Reiter. **Posteingang** sammelt Freigaben, Eingabeanfragen, erledigte Läufe und Cron-Zustellungen. Du kannst nach „Alle“, „Braucht Aktion“, „Cron“ und „Erledigt“ filtern, einzelne Einträge verwerfen und als gelesen oder ungelesen markieren. **Agenten** zeigt aktive Sitzungen und Hintergrundprozesse. | Zeigt einige Gateways die Prozessliste nicht an, erscheint ein Hinweis. Nicht bei Profilsperre. Ab Werk im einfachen Modus sichtbar. |
+| Projekte (`screen_projects`, `ProjectsScreen`, `ui/projects/ProjectsScreen.kt`) | Arbeitsflächen-Symbol. Bot-Einstellungen → Projekte; bei Profilsperre auch „Apps entdecken“ | Gruppiert Chats nach Ordnern auf dem Gateway-Host. „Neues Projekt“ legt ein Projekt mit Name, Ordnerpfad, Beschreibung, Farbe und Freigabe für Agenten an. Pro Projekt kannst du Ordner hinzufügen, einen primären Ordner festlegen, Ordner entfernen, das Projekt archivieren, wiederherstellen oder löschen. Unter „Aus deinen Sitzungen“ schlägt die App Projekte vor. | Beim Löschen bleiben die Chats erhalten. Ohne Ordner kannst du im Projekt keine neuen Chats starten. |
 | Profile (`screen_profiles`, `ProfilesScreen`, `ui/profiles/ProfilesScreen.kt`) | Personen-Symbol. Bot-Einstellungen → Profil | Zeigt das Serverprofil mit Modell, Provider, Skills und Pfad. Du kannst es aktivieren, das Modell festlegen und unter „Verhalten“ den [Charakter](#charakter-eines-bots) einrichten. Unter „Weitere Optionen“ findest du Umbenennen, Automatisch beschreiben, Beschreibung bearbeiten, Klonen, Einrichtungsbefehl, Ausblenden/Einblenden und Löschen. Dazu kommen „Agentenname auf diesem Gerät“ und „Auf dieses Profil sperren“ für die Profilsperre. | Keinen eigenen Eintrag in der Seitenleiste. Bei Profilsperre gesperrt. |
 | Cron (`screen_cron`, `CronJobsScreen`, `ui/cron/CronJobsScreen.kt`) | Uhr. Bot-Einstellungen → Routinen, Kontextmenü → Routinen, Cron-Benachrichtigungen | Geplante Aufgaben des Bots. In den Bot-Einstellungen heißt die Seite „Routinen“. „Cron-Job hinzufügen“ legt einen Job an. Pro Job gibt es Bearbeiten, Ausführen, Pausieren/Fortsetzen, Stoppen und Löschen. Angezeigt wird der Status (Läuft, Geplant, Abgeschlossen, Fehler, Pausiert …), dazu der aktive Lauf und die Zustellung. | Bei Profilsperre gesperrt. |
 | Posteingang aller Profile (`cron_inbox_title`, `InboxOverviewScreen`, `ui/inbox/InboxOverview.kt`) | Ablage-Symbol. Startseite ganz oben links | Listet alle Profile, auch ausgeblendete. Ein blauer Punkt markiert Profile mit ungelesenen Nachrichten. Ein Tipp macht das Profil aktiv und öffnet seine Nachrichten. | Nicht bei Profilsperre. |
-| Posteingang eines Profils (`InboxMessagesScreen`, `CronInboxScreen`, `ui/inbox/InboxMessages.kt`) | Über „Posteingang aller Profile“ | Alle Nachrichten des Profils, neueste zuerst; wartende Freigaben und Rückfragen stehen oben. Ein Tipp öffnet die Nachricht und markiert sie als gelesen. Langes Drücken bietet „Als gelesen/ungelesen markieren“ und „Aus dem Posteingang löschen“. | Einen laufenden Eintrag kannst du erst löschen, wenn er fertig ist. Fehlt dem Gateway diese Funktion, erscheint „Dieses Gateway unterstützt den Posteingang nicht.“ |
+| Posteingang eines Profils (`InboxMessagesScreen`, `ui/inbox/InboxMessages.kt`) | Über „Posteingang aller Profile“ | Alle Nachrichten des Profils, neueste zuerst; wartende Freigaben und Rückfragen stehen oben. Ein Tipp öffnet die Nachricht und markiert sie als gelesen. Langes Drücken bietet „Als gelesen/ungelesen markieren“ und „Aus dem Posteingang löschen“. | Einen laufenden Eintrag kannst du erst löschen, wenn er fertig ist. Fehlt dem Gateway diese Funktion, erscheint „Dieses Gateway unterstützt den Posteingang nicht.“ |
 | Webhooks (`screen_webhooks`, `WebhooksScreen`, `ui/webhooks/WebhooksScreen.kt`) | Webhook-Symbol. Bot-Einstellungen → Webhooks | Zeigt den globalen Webhook-Status mit der Empfänger-URL und die Abonnements. „Abonnement hinzufügen“ fragt Name, Beschreibung, Events, Zustellziel (z. B. log, telegram) und Secret ab; ein leeres Secret erzeugt die App selbst. Abonnements kannst du durchsuchen und löschen. | **Technik.** In den Bot-Einstellungen nur in der erweiterten Ansicht direkt sichtbar. |
-| Kanban (`screen_kanban`, `KanbanScreen`, `ui/kanban/KanbanScreen.kt`) | Kanban-Symbol. Seitenleiste → Automatisieren, „Apps entdecken“ | Das Kanban-Board des Gateways mit Spalten und Aufgaben. Du kannst Aufgaben filtern und hinzufügen und Spalten auf- oder zuklappen. In der Mehrfachauswahl verschiebst, weist zu, archivierst oder löschst du mehrere Aufgaben auf einmal. Die Board-Optionen umfassen Neues Board, Aktive Worker, Board-Einstellungen, Archivieren, Export, Import und Orchestrierungseinstellungen. | Ab Werk im einfachen Modus sichtbar. Für Hinweise bei fertigen Aufgaben siehe [Benachrichtigungen](#benachrichtigungen). |
-| Fähigkeiten (`screen_capabilities`, `CapabilitiesScreen`, `ui/capabilities/CapabilitiesScreen.kt`) | Puzzle-Symbol. Seitenleiste → Server konfigurieren | Reiter „Skills“, „Toolsets“, „Plugins“ und „Konnektoren“. Bei Skills schaltest du zwischen „Installiert“ und „Hub durchsuchen“ um und kannst Skills aus dem Hub aktualisieren. | **Technik.** |
-| Konfiguration (`screen_config`, `ConfigScreen`, `ui/config/ConfigScreen.kt`) | Code-Symbol. Seitenleiste → Server konfigurieren | Bearbeitet die Hermes-Konfiguration des Gateways. Der Pfad wird angezeigt, du kannst Einstellungen suchen und einzelne Werte ändern, löschen oder auf den Standard zurücksetzen. Alternativ bearbeitest du alles als YAML („YAML speichern“). | **Technik.** Mit Profilsperre werden globale Konfigurationsänderungen abgelehnt. |
+| Kanban (`screen_kanban`, `KanbanScreen`, `ui/kanban/KanbanScreen.kt`) | Kanban-Symbol. „Apps entdecken“ | Das Kanban-Board des Gateways mit Spalten und Aufgaben. Du kannst Aufgaben filtern und hinzufügen und Spalten auf- oder zuklappen. In der Mehrfachauswahl verschiebst, weist zu, archivierst oder löschst du mehrere Aufgaben auf einmal. Die Board-Optionen umfassen Neues Board, Aktive Worker, Board-Einstellungen, Archivieren, Export, Import und Orchestrierungseinstellungen. | Ab Werk im einfachen Modus sichtbar. Für Hinweise bei fertigen Aufgaben siehe [Benachrichtigungen](#benachrichtigungen). |
+| Fähigkeiten (`screen_capabilities`, `CapabilitiesScreen`, `ui/capabilities/CapabilitiesScreen.kt`) | Puzzle-Symbol. „Apps entdecken“ | Reiter „Skills“, „Toolsets“, „Plugins“ und „Konnektoren“. Bei Skills schaltest du zwischen „Installiert“ und „Hub durchsuchen“ um und kannst Skills aus dem Hub aktualisieren. | **Technik.** |
+| Konfiguration (`screen_config`, `ConfigScreen`, `ui/config/ConfigScreen.kt`) | Code-Symbol. „Apps entdecken“ | Bearbeitet die Hermes-Konfiguration des Gateways. Der Pfad wird angezeigt, du kannst Einstellungen suchen und einzelne Werte ändern, löschen oder auf den Standard zurücksetzen. Alternativ bearbeitest du alles als YAML („YAML speichern“). | **Technik.** Mit Profilsperre werden globale Konfigurationsänderungen abgelehnt. |
 | Speicher (`screen_memory`, `MemoryScreen`, `ui/memory/MemoryScreen.kt`) | Gehirn-Symbol. Bot-Einstellungen → Speicher | Zeigt den integrierten Speicher (Größe von MEMORY.md und USER.md) und die Speicher-Provider. Unter „Selbstverbesserung & Lernaktivität“ stehen gelernte Skills, Erinnerungen und Fakten. „MEMORY.md zurücksetzen“, „USER.md zurücksetzen“ und „Alle zurücksetzen“ löschen diese Dateien. | Zurücksetzen lässt sich nicht rückgängig machen. Keinen Eintrag in der Seitenleiste. |
-| Modelle (`screen_models`, `ModelScreen`, `ui/model/ModelScreen.kt`) | Kopf-Symbol. Seitenleiste → Server konfigurieren, „Apps entdecken“ | Legt das Hauptmodell, die Modelle für Hilfsaufgaben und Mixture of Agents fest; die Änderung „gilt für neue Sitzungen“. Du kannst Modelle suchen, anheften und „Nicht konfigurierte Provider anzeigen“. Mit „Alle auf Auto zurücksetzen“ gehen die Hilfsaufgaben zurück auf Auto. Bei einem teuren Modell fragt die App vorher nach. | Ab Werk im einfachen Modus sichtbar. |
-| Lokale Modelle (`screen_local_models`, `LocalModelsScreen`, `ui/localmodels/LocalModelsScreen.kt`) | Chip-Symbol. Seitenleiste → Server konfigurieren | Zeigt die lokale Engine (llama.cpp) mit Status, Backend und Version, dazu die Hardware (GPU, VRAM, RAM), laufende Downloads, die GGUF-Modelle auf dem Host und die letzten Aufgaben. | **Technik.** Braucht ein Gateway mit der Schnittstelle für lokale Modelle, sonst erscheint „Lokale Modelle nicht verfügbar“. |
-| Kopplung (`screen_pairing`, `PairingScreen`, `ui/pairing/PairingScreen.kt`) | Geräte-Symbol. Seitenleiste → Server konfigurieren | Hier landen Anfragen von Nutzern, die über einen Messaging-Kanal Zugriff wollen. Unter „Ausstehende Freigaben“ gibst du sie frei („Freigeben“) oder leerst die Liste („Alle löschen“). Unter „Freigegebene Nutzer“ kannst du den Zugriff widerrufen. | **Technik.** |
-| Schlüssel (`screen_keys`, `KeysScreen`, `ui/keys/KeysScreen.kt`) | Schlüssel-Symbol. Seitenleiste → Server konfigurieren | Die Umgebungsschlüssel des Gateways, z. B. `OPENAI_API_KEY`. Du kannst sie suchen, hinzufügen, ihren Wert kopieren und sie löschen. Neben jedem Schlüssel steht „Konfiguriert“ oder „Nicht konfiguriert“. | **Technik.** Laut Löschdialog greifen Änderungen erst nach einem Neustart. |
-| Kanäle (`screen_channels`, `ChannelsScreen`, `ui/channels/ChannelsScreen.kt`) | Funk-Symbol. Seitenleiste → Server konfigurieren | Messaging-Plattformen wie Telegram: Du kannst konfigurierte Kanäle durchsuchen, Plattformen aus „Verfügbare Plattformen“ installieren und Einstellungen speichern. Der Bereich „Admin“ zeigt, wohin die Zugangsdaten geschrieben werden. Nach Änderungen bietet die App „Jetzt neu starten“ für das Gateway an. | **Technik.** Läuft das Gateway nicht, zeigt die App den Startbefehl an. |
-| Provider (`screen_providers`, `ProvidersScreen`, `ui/providers/ProvidersScreen.kt`) | Wolke. Seitenleiste → Server konfigurieren, „Apps entdecken“ | OAuth-Provider wie das Nous Portal. Hier verbindest und trennst du Konten, fügst weitere hinzu und entfernst sie. Je nach Provider läuft die Anmeldung im Browser, über einen Autorisierungscode oder über eine CLI auf dem Host. | **Technik.** |
-| System (`screen_system`, `SystemScreen`, `ui/system/SystemScreen.kt`) | Server-Symbol. Seitenleiste → Untersuchen | Reiter „Übersicht“, „Logs“, „Schlüssel“ und „Konfiguration“. Die Übersicht zeigt Systemdiagnose, Gateway, Host, Software-Update und Gateway-Migration. Dazu kommen gepoolte Zugangsdaten (entfernen), Rollback-Checkpoints (bereinigen), Shell-Hooks und eine Backup-Wiederherstellung. | **Technik.** „Vollständiges Hermes-Backup wiederherstellen?“ überschreibt Konfiguration, Skills, Sessions und Daten. |
-| Logs (`screen_logs`, `LogsScreen`, `ui/logs/LogsScreen.kt`) | Schriftrolle. Seitenleiste → Untersuchen | Zeigt die Log-Ausgabe von Hermes live. Du kannst nach Quelle (Agent, Fehler, Gateway) und Stufe (Debug, Info, Warnung, Fehler) filtern, nach Tools/CLI/Cron eingrenzen, durchsuchen, pausieren, fortsetzen und teilen. | **Technik.** |
+| Modelle (`screen_models`, `ModelScreen`, `ui/model/ModelScreen.kt`) | Kopf-Symbol. „Apps entdecken“ | Legt das Hauptmodell, die Modelle für Hilfsaufgaben und Mixture of Agents fest; die Änderung „gilt für neue Sitzungen“. Du kannst Modelle suchen, anheften und „Nicht konfigurierte Provider anzeigen“. Mit „Alle auf Auto zurücksetzen“ gehen die Hilfsaufgaben zurück auf Auto. Bei einem teuren Modell fragt die App vorher nach. | Ab Werk im einfachen Modus sichtbar. |
+| Lokale Modelle (`screen_local_models`, `LocalModelsScreen`, `ui/localmodels/LocalModelsScreen.kt`) | Chip-Symbol. „Apps entdecken“ | Zeigt die lokale Engine (llama.cpp) mit Status, Backend und Version, dazu die Hardware (GPU, VRAM, RAM), laufende Downloads, die GGUF-Modelle auf dem Host und die letzten Aufgaben. | **Technik.** Braucht ein Gateway mit der Schnittstelle für lokale Modelle, sonst erscheint „Lokale Modelle nicht verfügbar“. |
+| Kopplung (`screen_pairing`, `PairingScreen`, `ui/pairing/PairingScreen.kt`) | Geräte-Symbol. „Apps entdecken“ | Hier landen Anfragen von Nutzern, die über einen Messaging-Kanal Zugriff wollen. Unter „Ausstehende Freigaben“ gibst du sie frei („Freigeben“) oder leerst die Liste („Alle löschen“). Unter „Freigegebene Nutzer“ kannst du den Zugriff widerrufen. | **Technik.** |
+| Schlüssel (`screen_keys`, `KeysScreen`, `ui/keys/KeysScreen.kt`) | Schlüssel-Symbol. „Apps entdecken“ | Die Umgebungsschlüssel des Gateways, z. B. `OPENAI_API_KEY`. Du kannst sie suchen, hinzufügen, ihren Wert kopieren und sie löschen. Neben jedem Schlüssel steht „Konfiguriert“ oder „Nicht konfiguriert“. | **Technik.** Laut Löschdialog greifen Änderungen erst nach einem Neustart. |
+| Kanäle (`screen_channels`, `ChannelsScreen`, `ui/channels/ChannelsScreen.kt`) | Funk-Symbol. „Apps entdecken“ | Messaging-Plattformen wie Telegram: Du kannst konfigurierte Kanäle durchsuchen, Plattformen aus „Verfügbare Plattformen“ installieren und Einstellungen speichern. Der Bereich „Admin“ zeigt, wohin die Zugangsdaten geschrieben werden. Nach Änderungen bietet die App „Jetzt neu starten“ für das Gateway an. | **Technik.** Läuft das Gateway nicht, zeigt die App den Startbefehl an. |
+| Provider (`screen_providers`, `ProvidersScreen`, `ui/providers/ProvidersScreen.kt`) | Wolke. „Apps entdecken“ | OAuth-Provider wie das Nous Portal. Hier verbindest und trennst du Konten, fügst weitere hinzu und entfernst sie. Je nach Provider läuft die Anmeldung im Browser, über einen Autorisierungscode oder über eine CLI auf dem Host. | **Technik.** |
+| System (`screen_system`, `SystemScreen`, `ui/system/SystemScreen.kt`) | Server-Symbol. „Apps entdecken“ | Reiter „Übersicht“, „Logs“, „Schlüssel“ und „Konfiguration“. Die Übersicht zeigt Systemdiagnose, Gateway, Host, Software-Update und Gateway-Migration. Dazu kommen gepoolte Zugangsdaten (entfernen), Rollback-Checkpoints (bereinigen), Shell-Hooks und eine Backup-Wiederherstellung. | **Technik.** „Vollständiges Hermes-Backup wiederherstellen?“ überschreibt Konfiguration, Skills, Sessions und Daten. |
+| Logs (`screen_logs`, `LogsScreen`, `ui/logs/LogsScreen.kt`) | Schriftrolle. „Apps entdecken“ | Zeigt die Log-Ausgabe von Hermes live. Du kannst nach Quelle (Agent, Fehler, Gateway) und Stufe (Debug, Info, Warnung, Fehler) filtern, nach Tools/CLI/Cron eingrenzen, durchsuchen, pausieren, fortsetzen und teilen. | **Technik.** |
 | Analytics (`screen_analytics`, `AnalyticsScreen`, `ui/analytics/AnalyticsScreen.kt`) | Balkendiagramm. Bot-Einstellungen → Nutzung, App-Verknüpfung | Nutzungsstatistik mit den Reitern Übersicht, Modelle, Skills und Tools. Dazu gibt es eine Tagesaufschlüsselung und die Nutzung durch Hintergrundaufgaben wie Komprimierung oder Titel. | **Technik.** In den Bot-Einstellungen heißt der Eintrag „Nutzung“. |
-| Abrechnung (`screen_billing`, `BillingScreen`, `ui/billing/BillingScreen.kt`) | Geldbörse. Seitenleiste → Untersuchen | Zeigt Nutzung, Tarif, verbleibende Credits und das Verlängerungsdatum. „Aufladen“ lädt Guthaben nach. | **Technik.** Nur in Builds außerhalb von Google Play. Braucht eine Anmeldung beim Nous Portal und ein Gateway mit dieser Funktion. |
-| Dateien (`screen_files`, `FilesScreen`, `ui/files/FilesScreen.kt`) | Ordner. Seitenleiste → Untersuchen | Durchsucht die verwalteten Dateien auf dem Gateway. Du kannst nach oben wechseln, eine Datei hochladen, einen neuen Ordner anlegen und Einträge löschen. | Löschen lässt sich nicht rückgängig machen. |
-| Erfolge (`screen_achievements`, `AchievementsScreen`, `ui/achievements/AchievementsScreen.kt`) | Pokal. Seitenleiste → Untersuchen; Einstellungen → App | Abzeichen und Meilensteine, gezählt als Freigeschaltet, Entdeckt, Geheim und Gesamt. Du kannst suchen und siehst die zuletzt freigeschalteten. Im Menü stehen „Alle Sitzungen neu scannen“ und „Alle Erfolgsdaten zurücksetzen“. | – |
+| Abrechnung (`screen_billing`, `BillingScreen`, `ui/billing/BillingScreen.kt`) | Geldbörse. „Apps entdecken“ | Zeigt Nutzung, Tarif, verbleibende Credits und das Verlängerungsdatum. „Aufladen“ lädt Guthaben nach. | **Technik.** Nur in Builds außerhalb von Google Play. Braucht eine Anmeldung beim Nous Portal und ein Gateway mit dieser Funktion. |
+| Dateien (`screen_files`, `FilesScreen`, `ui/files/FilesScreen.kt`) | Ordner. „Apps entdecken“ | Durchsucht die verwalteten Dateien auf dem Gateway. Du kannst nach oben wechseln, eine Datei hochladen, einen neuen Ordner anlegen und Einträge löschen. | Löschen lässt sich nicht rückgängig machen. |
+| Erfolge (`screen_achievements`, `AchievementsScreen`, `ui/achievements/AchievementsScreen.kt`) | Pokal. „Apps entdecken“; Einstellungen → App | Abzeichen und Meilensteine, gezählt als Freigeschaltet, Entdeckt, Geheim und Gesamt. Du kannst suchen und siehst die zuletzt freigeschalteten. Im Menü stehen „Alle Sitzungen neu scannen“ und „Alle Erfolgsdaten zurücksetzen“. | – |
 | Verbindungen (`screen_connections`, `ConnectionsScreen`, `ui/settings/ConnectionsPage.kt`) | Server-Symbol. Knopf auf dem Verbindungsbildschirm vor der Anmeldung | Dieselbe Seite wie Einstellungen → [Verbindung](#verbindung), nur ohne Abmelden-Knopf: Serverprofile verwalten, Verbindung testen, SSH-Tunnel. | **Technik.** |
-| Einstellungen (`screen_settings`, `SettingsScreen`, `ui/settings/SettingsScreen.kt`) | Zahnrad. Fußeintrag der Seitenleiste, „Apps entdecken“ | Die Einstellungen der App, siehe [Einstellungen](#einstellungen). | Auch bei Profilsperre erreichbar, aber eingeschränkt. |
+| Einstellungen (`screen_settings`, `SettingsScreen`, `ui/settings/SettingsScreen.kt`) | Zahnrad. „Apps entdecken“ | Die Einstellungen der App, siehe [Einstellungen](#einstellungen). | Auch bei Profilsperre erreichbar, aber eingeschränkt. |
 
 ### Gruppenchats
 
@@ -231,8 +197,6 @@ Profilsperre steht ganz oben die Karte der Profilsperre.
 | Zugangsdaten-Tresor (`settings_sec_vault`) | Gruppe „Arbeitsbereich & Sicherheit“, Schloss | Öffnet [Zugangsdaten-Tresor](#zugangsdaten-tresor) („Passwortmanager & Zugangsdaten“). | Technisch, fehlt bei Profilsperre. |
 | Erfolge (`screen_achievements`) | Gruppe „App“, Pokal | Öffnet [Erfolge](#alle-bildschirme-der-app) („Abzeichen und Meilensteine“). | Technisch. |
 | Über (`settings_sec_about`) | Gruppe „App“, Info | Öffnet [Über](#über). Darunter steht die Versionsnummer. | – |
-| Deine 2026-Zusammenfassung (`wrapped_2026_settings_title`) | Gruppe „App“, Kalender | Öffnet den Jahresrückblick: „Letzte 365 Tage mit Tokens, Serien und Share-Karte“ (`Wrapped2026Notice.openManually`). | Technisch. |
-| Homie unterstützen (`settings_support_title`) | Gruppe „App“, Herz | Öffnet die Projektseite auf GitHub im Browser. | – |
 
 ## Einstellungen – Unterseiten
 
@@ -392,8 +356,7 @@ sperren“ mit einer PIN aus 4–8 Ziffern ein. Danach gilt:
   „Untersuchen“ (System, Logs, Abrechnung, Dateien, Erfolge), Profile, Cron, Webhooks, Speicher,
   Analytics, Verbindungen, Gruppenchats und die Profil-Einstellungen. In den Einstellungen fallen
   Verbindung, Zugangsdaten-Tresor sowie Netzwerk & Zertifikate weg.
-- Das Profil und die Gateway-Verbindung lassen sich nicht wechseln, auch nicht über die
-  Seitenleiste.
+- Das Profil und die Gateway-Verbindung lassen sich nicht wechseln.
 - Abgelehnt werden das Ändern von Profilen und Profilbildern und globale Konfigurationsänderungen.
   Änderungen nur für die laufende Sitzung bleiben erlaubt (`allowsRpc`).
 - Im Chat funktionieren nur noch harmlose Slash-Befehle wie `/help`, `/status`, `/new`, `/resume`,
@@ -419,16 +382,16 @@ Zugangsdaten, keine Rechtestufe.
 
 ## Vollständigkeitsliste
 
-**`ScreenRegistry.ALL_SCREENS` (26 Einträge, alle beschrieben):** Chat, Verlauf, Posteingang,
-Projekte, Profile, Cron, Posteingang (Cron), Webhooks, Kanban, Fähigkeiten, Konfiguration, Speicher,
+**`ScreenRegistry.ALL_SCREENS` (27 Einträge, alle beschrieben):** Chat, Verlauf, Posteingang,
+Posteingang aller Profile, Posteingang eines Profils,
+Projekte, Profile, Cron, Webhooks, Kanban, Fähigkeiten, Konfiguration, Speicher,
 Modelle, Lokale Modelle, Kopplung, Schlüssel, Kanäle, Provider, System, Logs, Analytics, Abrechnung,
 Dateien, Erfolge, Verbindungen, Einstellungen.
 
-**Einstellungen (12 Zeilen der Übersicht, alle beschrieben):** Darstellung, Chat,
+**Einstellungen (10 Zeilen der Übersicht, alle beschrieben):** Darstellung, Chat,
 Benachrichtigungen, Allgemein & Verhalten, Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit &
-Datenschutz, Zugangsdaten-Tresor, Erfolge, Über, Deine 2026-Zusammenfassung, Homie unterstützen.
+Datenschutz, Zugangsdaten-Tresor, Erfolge und Über.
 
 **Unterseiten:** Darstellung (mit Pet), Chat, Benachrichtigungen, Allgemein & Verhalten,
 Simple-Mode-Sichtbarkeit, Verbindung, Sicherheit & Datenschutz (mit TLS/mTLS), Zugangsdaten-Tresor
-und Über. Die Seite „Sprache“ (`SettingsLanguage`) ist registriert, aber kein Menüpunkt öffnet sie;
-die Sprache stellst du unter „Allgemein & Verhalten“ ein.
+und Über. Die Sprache stellst du unter „Allgemein & Verhalten“ ein.

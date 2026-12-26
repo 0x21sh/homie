@@ -86,7 +86,7 @@ enum class ModelTab(
 @Composable
 fun ModelScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     initialTab: ModelTab = ModelTab.MODELS,
     viewModel: ModelViewModel = viewModel { ModelViewModel() },
     localModelsViewModel: LocalModelsViewModel = viewModel { LocalModelsViewModel() },
@@ -153,7 +153,7 @@ fun ModelScreen(
     ModelChrome(
         selectedTab = selectedTab,
         onSelectTab = { selectedTab = it },
-        onOpenDrawer = onOpenDrawer,
+        onBack = onBack,
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         modifier = modifier,
@@ -528,7 +528,7 @@ private fun shortModelName(model: String): String {
 internal fun ModelChrome(
     selectedTab: ModelTab,
     onSelectTab: (ModelTab) -> Unit,
-    onOpenDrawer: (() -> Unit)?,
+    onBack: (() -> Unit)?,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
@@ -538,7 +538,7 @@ internal fun ModelChrome(
     HermesScaffold(
         modifier = modifier,
         title = { Text(stringResource(R.string.screen_models)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
     ) {
@@ -580,7 +580,7 @@ private fun ModelHubPreviewSample(
             ModelChrome(
                 selectedTab = selectedTab,
                 onSelectTab = {},
-                onOpenDrawer = {},
+                onBack = {},
                 isRefreshing = false,
                 onRefresh = {},
             ) {

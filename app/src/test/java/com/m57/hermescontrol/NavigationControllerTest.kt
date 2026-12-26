@@ -167,7 +167,7 @@ class NavigationControllerTest {
     @Test
     fun `inbox approval opens the exact scoped card in a writable chat and returns to the inbox`() {
         val scope = DataScope("gateway", "https://gateway.example", "research")
-        NavigationController.backStack = NavBackStack<NavKey>(BotHomeScreen, CronInboxScreen)
+        NavigationController.backStack = NavBackStack<NavKey>(BotHomeScreen, InboxMessagesScreen)
 
         NavigationController.openChatAttention("stored-session", scope, "request-2")
 
@@ -176,7 +176,7 @@ class NavigationControllerTest {
         assertEquals(scope, request?.scope)
         assertEquals("request-2", request?.attention?.approvalId)
         assertFalse(request?.readOnly ?: true)
-        assertEquals(CronInboxScreen, NavigationController.consumeChatReturnScreen())
+        assertEquals(InboxMessagesScreen, NavigationController.consumeChatReturnScreen())
     }
 
     @Test
@@ -235,14 +235,16 @@ class NavigationControllerTest {
     fun `back from a cron inbox message returns through the inbox to home`() {
         val stack = NavBackStack<NavKey>(BotHomeScreen)
         NavigationController.backStack = stack
-        NavigationController.navigateTo(CronInboxScreen)
-        NavigationController.navigateTo(CronInboxScreen)
-        assertEquals(listOf(BotHomeScreen, CronInboxScreen), stack.toList())
+        NavigationController.navigateTo(InboxMessagesScreen)
+        NavigationController.navigateTo(InboxMessagesScreen)
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen, InboxMessagesScreen), stack.toList())
 
         NavigationController.openChatSession("cron-session")
 
-        assertEquals(CronInboxScreen, NavigationController.consumeChatReturnScreen())
-        NavigationController.navigateTo(CronInboxScreen)
+        assertEquals(InboxMessagesScreen, NavigationController.consumeChatReturnScreen())
+        NavigationController.navigateTo(InboxMessagesScreen)
+        NavigationController.goBack()
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen), stack.toList())
         NavigationController.goBack()
         assertEquals(listOf(BotHomeScreen), stack.toList())
     }
@@ -276,12 +278,12 @@ class NavigationControllerTest {
     }
 
     @Test
-    fun `drawer navigation disarms a stale return screen`() {
+    fun `opening another app disarms a stale return screen`() {
         NavigationController.backStack = NavBackStack<NavKey>(HistoryScreen)
         NavigationController.openChatSession("stored-session")
         assertEquals(HistoryScreen, NavigationController.chatReturnScreen)
 
-        // User opens the drawer and picks Capabilities instead of pressing back.
+        // User picks Capabilities from the apps instead of pressing back.
         NavigationController.navigateTo(CapabilitiesScreen)
 
         assertNull("explicit navigation must invalidate the return", NavigationController.consumeChatReturnScreen())

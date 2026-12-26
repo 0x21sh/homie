@@ -73,7 +73,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @Composable
 fun AnalyticsScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
     onBack: (() -> Unit)? = null,
 ) {
     val viewModel: AnalyticsViewModel = viewModel { AnalyticsViewModel() }
@@ -81,8 +80,7 @@ fun AnalyticsScreen(
 
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_analytics)) },
-        navigationIcon = onBack?.let { NavIcon.Back(it) } ?: onOpenDrawer?.let { NavIcon.Menu(it) },
-        drawerGesturesEnabled = onBack == null,
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.loading && state.hasData,
         onRefresh = viewModel::refresh,
         modifier = modifier,

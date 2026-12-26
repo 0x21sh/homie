@@ -101,6 +101,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
   and requests are still recovered after the first task of a call has finished.
 - German voice commands are recognised for stopping the call, status questions and "Ja, mach ich" style promises.
 
+### Removed
+
+- The 2026 year in review, with its settings row and share card.
+- The "Support Homie" row in the settings. The project link stays in the update and "What's new" dialogs.
+- Unreachable code: the old navigation drawer, the former bots, connect and language pages, and the free-tier notices.
+- Release APKs contain only `arm64-v8a` libraries. 32-bit and x86 devices are no longer supported.
+
 ## [1.0.2] – 2026-12-14
 
 - Choose a profile photo when creating a bot.

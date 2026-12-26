@@ -28,21 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.NavKey
-import com.m57.hermescontrol.AnalyticsScreen
-import com.m57.hermescontrol.BillingScreen
-import com.m57.hermescontrol.CapabilitiesScreen
-import com.m57.hermescontrol.ChannelsScreen
-import com.m57.hermescontrol.ConfigScreen
-import com.m57.hermescontrol.ConnectionsScreen
-import com.m57.hermescontrol.KeysScreen
-import com.m57.hermescontrol.LocalModelsScreen
-import com.m57.hermescontrol.LogsScreen
-import com.m57.hermescontrol.PairingScreen
-import com.m57.hermescontrol.ProvidersScreen
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.SystemScreen
-import com.m57.hermescontrol.WebhooksScreen
 import com.m57.hermescontrol.data.local.AppViewMode
 import com.m57.hermescontrol.data.local.AppViewModeStore
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
@@ -62,29 +48,6 @@ fun ProvideAppViewMode(content: @Composable () -> Unit) {
 
 @Composable
 fun isAdvancedView(): Boolean = LocalAppViewMode.current == AppViewMode.ADVANCED
-
-/**
- * Technical/developer destinations of the app inventory (server, keys, logs, providers …).
- * In the simple view they are folded under a collapsed „Technik“ group, never removed.
- */
-internal val TECHNICAL_DESTINATIONS: Set<NavKey> =
-    setOf(
-        ConfigScreen,
-        PairingScreen,
-        KeysScreen,
-        ChannelsScreen,
-        SystemScreen,
-        LogsScreen,
-        LocalModelsScreen,
-        ProvidersScreen,
-        CapabilitiesScreen,
-        WebhooksScreen,
-        AnalyticsScreen,
-        BillingScreen,
-        ConnectionsScreen,
-    )
-
-internal fun isTechnicalDestination(key: NavKey): Boolean = key in TECHNICAL_DESTINATIONS
 
 /**
  * The chat's technical display preferences as stored by the user. [effective] is what the chat

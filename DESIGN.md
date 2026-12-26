@@ -95,8 +95,7 @@ The app supports 7 built-in presets (`Default/Slate`, `Monochrome`, `Gruvbox`, `
    - `surface` and `surfaceContainer*`: Use the existing component's semantic surface tier for bars, panels, cards, and sheets.
    - Pair surfaces with their corresponding foreground tokens; do not assume Default Dark values apply to light or dynamic themes.
 2. **Accents & Tints**:
-   - Primary accent is reserved for interactive controls, user bubbles, selected drawer icons, and active tabs.
-   - Selected navigation drawer items MUST tint icons directly to `primary` to prevent low-contrast grey-on-grey visual loss.
+   - Primary accent is reserved for interactive controls, user bubbles, and active tabs.
 3. **Semantic Status Colors (`HermesStatusColors`)**:
    - Access semantic status colors through `LocalHermesStatusColors.current`, including when dynamic Material colors are active. Do not substitute Material accent colors for success/warning/error/info.
    - Pair status colors with icons or labels; color alone is insufficient. AMOLED and custom accents keep Default's semantic palette.

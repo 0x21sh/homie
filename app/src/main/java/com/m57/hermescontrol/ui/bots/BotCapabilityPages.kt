@@ -30,7 +30,6 @@ internal fun BotSkillsPage(
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_skills)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         isRefreshing = state.isLoading,
         onRefresh = {
             if (state.viewMode == SkillsViewMode.INSTALLED) {
@@ -54,7 +53,6 @@ internal fun BotToolsetsPage(
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_toolsets)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadToolsets(forceRefresh = true) },
     ) {

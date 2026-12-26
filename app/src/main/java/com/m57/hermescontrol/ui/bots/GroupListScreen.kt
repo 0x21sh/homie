@@ -41,7 +41,6 @@ internal fun GroupListDestination(key: GroupListKey) {
         HermesScaffold(
             title = { Text(stringResource(R.string.group_list_title)) },
             navigationIcon = NavIcon.Back(onBack),
-            drawerGesturesEnabled = false,
         ) {
             ErrorState(stringResource(R.string.bot_settings_scope_changed))
         }
@@ -111,7 +110,6 @@ internal fun GroupListScreen(
     HermesScaffold(
         title = { Text(stringResource(R.string.group_list_title)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         isRefreshing = data?.isRefreshing == true,
         onRefresh = { viewModel.loadBots(isRefresh = true) },
         actions = {

@@ -182,7 +182,6 @@ internal fun HostedGroupChatContent(
             }
         },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         floatingTopBar = true,
         floatingTitlePadding = FloatingPillTextPadding,
         actions = {

@@ -128,7 +128,6 @@ fun InboxMessagesContent(viewModel: CronJobsViewModel = viewModel()) {
             )
         },
         navigationIcon = NavIcon.Back { NavigationController.goBack() },
-        drawerGesturesEnabled = false,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         isRefreshing = state.inboxLoading && items.isNotEmpty(),
         onRefresh = refresh,

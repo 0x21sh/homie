@@ -55,7 +55,6 @@
 
     <!-- Content Descriptions -->
     <string name="content_desc_back">Back</string>
-    <string name="content_desc_back_to_home">Back to home</string>
     <string name="content_desc_refresh">Refresh</string>
     <string name="common_save">Save</string>
 
@@ -65,7 +64,6 @@
     <string name="empty_action_connect_telegram">Connect a Telegram channel</string>
     <string name="empty_action_configure_model">Configure model</string>
     <string name="empty_action_start_chat">Start a new chat</string>
-    <string name="empty_action_explore">Explore Skills or Cron jobs</string>
     <string name="empty_action_clear_search">Clear search</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_close">Close</string>
@@ -84,10 +82,8 @@
     <string name="billing_plan">Plan</string>
     <string name="billing_topup">Top-up</string>
 
-    <!-- Navigation & Drawer -->
+    <!-- Navigation -->
     <string name="press_back_again_to_exit">Press back again to exit</string>
-    <string name="nav_drawer_title">Hermes</string>
-    <string name="nav_drawer_subtitle">AI Agent Control</string>
     <string name="nav_drawer_support">Support the project</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
     <string name="whats_new_section_features">New</string>
@@ -99,13 +95,7 @@
         <item quantity="one">%d internal change</item>
         <item quantity="other">%d internal changes</item>
     </plurals>
-    <string name="nav_drawer_section_converse">Converse</string>
-    <string name="nav_drawer_section_automate">Agents &amp; Automation</string>
-    <string name="nav_drawer_section_configure">Configure server</string>
-    <string name="nav_drawer_section_inspect">Inspect</string>
     <string name="nav_drawer_manage_profiles">Manage profiles</string>
-    <string name="nav_drawer_collapse_sidebar">Collapse sidebar</string>
-    <string name="nav_drawer_expand_sidebar">Expand sidebar</string>
     <string name="settings_summary_achievements">Badges and milestones</string>
 
     <!-- Screen Names -->
@@ -130,12 +120,8 @@
     <string name="screen_settings">Settings</string>
     <string name="screen_account_connectors">Connectors</string>
     <string name="screen_profiles">Profiles</string>
-    <string name="screen_bots">Bots</string>
     <string name="bots_open_profile_failed">Could not open this bot. Try again.</string>
     <string name="bots_empty_title">No Bots Found</string>
-    <string name="bots_empty_description">Create an agent profile to start using Bot Mode.</string>
-    <string name="bots_search_placeholder">Search bots…</string>
-    <string name="bots_hidden_badge">Hidden</string>
     <string name="bots_show_hidden">Show hidden bots</string>
     <string name="bots_hide_hidden">Hide hidden bots</string>
     <string name="bots_status_working">Working</string>
@@ -162,12 +148,8 @@
     <string name="bots_create_group_name_placeholder">e.g. Research Team</string>
     <string name="bots_create_group_select_bots">Select Bots (at least 2)</string>
     <string name="bots_create_group_button">Create Group</string>
-    <string name="bots_tab_all">Bots</string>
-    <string name="bots_tab_groups">Groups</string>
     <string name="bots_groups_empty_title">No Group Chats</string>
     <string name="bots_groups_empty_desc">Create a multi-agent group chat to let bots collaborate.</string>
-    <string name="bots_groups_legacy_title">Legacy groups</string>
-    <string name="bots_groups_legacy_hint">Stored on local bot profiles. Create a new group to sync with Desktop.</string>
     <string name="bots_group_members_count">%1$d bots</string>
     <string name="bots_group_disband">Disband Group</string>
     <string name="bots_group_disband_confirm_title">Disband %1$s?</string>
@@ -315,20 +297,12 @@
 
     <!-- Chat Screen & Bubble -->
     <string name="chat_action_search">Search</string>
-    <string name="chat_action_export">Export chat</string>
-    <string name="chat_action_archive">Archive chat</string>
-    <string name="chat_archived">Chat archived</string>
-    <string name="chat_archive_failed">Could not archive chat: %1$s</string>
     <string name="chat_session_actions_open">Manage chat</string>
     <string name="chat_session_actions_loading">Loading chat actions…</string>
     <string name="chat_session_actions_updating">Updating chat…</string>
     <string name="chat_session_actions_unavailable">Couldn’t load chat actions.</string>
     <string name="chat_session_actions_turn_busy">Wait for the current reply before archiving or deleting.</string>
-    <string name="chat_export_title">Export chat transcript</string>
-    <string name="chat_export_failed">Could not export chat: %1$s</string>
-    <string name="chat_export_share_chooser">Share chat transcript</string>
     <string name="chat_action_close_search">Close search</string>
-    <string name="chat_action_timeline">Timeline</string>
     <string name="chat_timeline_title">Conversation timeline</string>
     <string name="chat_timeline_subtitle">Jump to a prompt without loading the full transcript.</string>
     <string name="chat_timeline_empty">No prompts yet.</string>
@@ -355,13 +329,10 @@
     <string name="home_apps_title">Discover apps</string>
     <string name="home_new_group">New group</string>
     <string name="home_new_message">New message</string>
-    <string name="home_profile_open">Open profile and settings</string>
-    <string name="home_profile_connections">Connections</string>
     <string name="home_search_minimum">Enter at least two characters</string>
     <string name="home_search_unavailable">Chat search unavailable</string>
     <string name="home_search_partial">Some agents could not be searched. Retry</string>
     <string name="home_search_untitled">Chat</string>
-    <string name="home_title">Home</string>
     <string name="home_ask_bot">Ask %1$s</string>
     <string name="home_play">Play</string>
     <string name="chat_status_connecting">Connecting to Hermes\u2026</string>
@@ -433,7 +404,6 @@
     <string name="chat_reply_to_assistant">Replying to assistant</string>
     <string name="chat_reply_to_you">Replying to you</string>
     <string name="chat_reply_dismiss">Cancel reply</string>
-    <string name="free_tier_notice_dismiss">Dismiss notice</string>
     <string name="content_desc_copied">Copied</string>
     <string name="content_desc_speak">Read aloud</string>
     <string name="content_desc_stop_speaking">Stop speaking</string>
@@ -452,11 +422,9 @@
 
     <!-- Settings Screen -->
     <string name="settings_sec_connection">Connection</string>
-    <string name="account_connectors_title">Account connectors</string>
     <string name="account_connectors_unavailable_title">Connectors unavailable</string>
     <string name="account_connectors_unavailable_description">Connectors are not enabled for this account. Nous Portal must enable managed tools for your account, and the gateway must allow connectors. Check your Portal access or rollout status; this is not a connection error.</string>
     <string name="account_connectors_check_again">Check again</string>
-    <string name="account_connectors_summary">Manage account authorizations and tool access without a chat session.</string>
     <string name="account_connectors_accounts">Authorized accounts</string>
     <string name="account_connectors_connect">Connect</string>
     <string name="account_connectors_tools">Tools</string>
@@ -475,7 +443,6 @@
     <string name="settings_notify_cron_completions_desc">Alert for the latest observed run of each job. Runs between checks may be missed. Keeps Hermes connected in the background.</string>
     <string name="settings_notify_cron_across_connections_title">Include other gateways</string>
     <string name="settings_notify_cron_across_connections_desc">Check the default agent on other signed-in gateways while Homie is in the background.</string>
-    <string name="settings_sec_behavior">Behavior</string>
     <string name="settings_item_auto_reconnect">Auto-Reconnect</string>
     <string name="settings_desc_auto_reconnect">Automatically reconnect on disconnect</string>
     <string name="settings_notification_android_blocked">Android is blocking Homie notifications.</string>
@@ -515,11 +482,6 @@
     <string name="settings_delay_100ms">100 ms</string>
     <string name="settings_item_chat_font_size">Chat Font Size</string>
     <string name="settings_desc_chat_font_size">Scale text size in chat messages</string>
-    <string name="settings_font_scale_small">Small (0.85×)</string>
-    <string name="settings_font_scale_default">Default (1.0×)</string>
-    <string name="settings_font_scale_large">Large (1.15×)</string>
-    <string name="settings_font_scale_xlarge">Extra Large (1.3×)</string>
-    <string name="settings_font_scale_huge">Huge (1.5×)</string>
     <string name="settings_item_chat_pinch_zoom">Pinch to zoom</string>
     <string name="settings_desc_chat_pinch_zoom">Two-finger pinch the chat to step through text sizes</string>
     <string name="settings_chat_preview_title">Preview</string>
@@ -527,7 +489,6 @@
     <string name="settings_chat_preview_agent">Done! You can customize the font scale right here.</string>
     <string name="settings_action_test_connection">Test Connection</string>
     <string name="settings_sec_about">About</string>
-    <string name="settings_sec_language">Language</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_about_app_name">Homie</string>
     <string name="settings_about_version">Version</string>
@@ -548,23 +509,14 @@
     <string name="settings_about_update_retry">Retry</string>
     <string name="settings_about_rc_updates_title">Check release candidate updates</string>
     <string name="settings_about_rc_updates_desc">Install pre-release RC builds. They may be less stable.</string>
-    <string name="settings_support_title">Support Homie</string>
-    <string name="settings_support_message">If Homie saves you time, star the project or share feedback on GitHub.</string>
-    <string name="settings_support_action">Open on GitHub</string>
 
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">%1$d saved</string>
-    <string name="settings_summary_typing_on">Typing effect on</string>
-    <string name="settings_summary_typing_off">Typing effect off</string>
-    <string name="settings_summary_on">On</string>
-    <string name="settings_summary_off">Off</string>
     <string name="settings_summary_theme_system">System</string>
     <string name="settings_summary_theme_light">Light</string>
     <string name="settings_summary_theme_dark">Dark</string>
     <string name="action_save">Save</string>
-    <string name="settings_action_add_profile">Add Profile</string>
     <string name="settings_action_edit_profile">Edit Profile</string>
-    <string name="settings_title_add_profile">Add Connection Profile</string>
     <string name="settings_title_edit_profile">Edit Connection Profile</string>
     <string name="settings_field_profile_name">Profile Name</string>
     <string name="settings_delete_confirm_title">Delete Profile?</string>
@@ -601,29 +553,13 @@
     <string name="language_russian">Русский</string>
 
     <!-- Connect Screen -->
-    <string name="connect_selected_profile">Profile: %1$s</string>
-    <string name="connect_action_select_profile">Select Saved Profile</string>
-    <string name="connect_health_title">Backend health</string>
-    <string name="connect_health_body">Hermes %1$s · %2$s</string>
-    <string name="connect_health_auth_gated">Gated (OAuth)</string>
-    <string name="connect_health_auth_token">Token</string>
 
     <!-- Connect Error Messages -->
-    <string name="connect_error_token_required">Token is required</string>
     <string name="connect_error_401">Invalid token (401 Unauthorized)</string>
     <string name="connect_error_403">Access denied (403 Forbidden)</string>
     <string name="connect_error_http_code">Server returned HTTP %1$d</string>
-    <string name="connect_error_timeout">Connection timed out</string>
-    <string name="connect_error_refused">Connection refused – is Hermes running?</string>
-    <string name="connect_error_resolve">Could not resolve host</string>
     <string name="connect_error_connection_failed">Connection failed: %1$s</string>
 
-    <string name="connect_save_profile">Save connection profile</string>
-    <string name="connect_profile_name">Profile Name</string>
-    <string name="connect_placeholder_profile_name">e.g. Local Hermit, Remote Server</string>
-    <string name="connect_action_hide_manual">Hide manual entry</string>
-    <string name="connect_action_show_manual">Enter manually instead</string>
-    <string name="connect_placeholder_token">API token</string>
     <string name="connect_server_url_label">Server URL</string>
     <string name="connect_placeholder_server_url">https://host:9120/ or http://127.0.0.1:9120/</string>
     <string name="connect_http_confirm_title">Use unencrypted HTTP?</string>
@@ -631,24 +567,17 @@
     <string name="connect_http_confirm_action">Allow HTTP for this gateway</string>
     <string name="connect_error_url_invalid">Enter a valid server URL (https:// or http://)</string>
     <string name="connect_error_lan_permission_denied">Local network access denied. Grant the Local network permission in Settings, or connect to a remote gateway URL instead.</string>
-    <string name="action_connect">Connect</string>
 
     <!-- Kanban Screen -->
-    <string name="kanban_board_title">Kanban Board</string>
     <string name="kanban_no_boards">No boards found.</string>
     <string name="kanban_no_columns">No columns found for this board.</string>
-    <string name="kanban_add_new_task">Add New Task</string>
     <string name="kanban_task_title">Task Title</string>
     <string name="kanban_task_desc">Task Description</string>
-    <string name="kanban_add_task">Add task</string>
-    <string name="kanban_action_triage">Triage</string>
     <string name="kanban_action_ready">Ready</string>
     <string name="kanban_action_block">Block</string>
-    <string name="kanban_action_unblock">Unblock</string>
     <string name="kanban_action_complete">Complete</string>
     <string name="kanban_action_archive">Archive</string>
     <string name="kanban_confirm_blocked">Mark this task as blocked? The worker\'s claim is released.</string>
-    <string name="kanban_confirm_done">Complete this task? The worker\'s claim is released.</string>
     <string name="kanban_confirm_archive">Archive this task? It disappears from the default board view.</string>
     <string name="kanban_complete_title">Complete task</string>
     <string name="kanban_complete_summary_label">Completion summary</string>
@@ -657,7 +586,6 @@
     <string name="kanban_connecting">Connecting</string>
     <string name="kanban_reconnecting">Reconnecting</string>
     <string name="kanban_updates_manual">Manual refresh</string>
-    <string name="kanban_no_tasks">No tasks</string>
     <string name="kanban_priority">Priority</string>
     <string name="kanban_priority_normal">0 (Normal)</string>
     <string name="kanban_priority_med">1 (Med)</string>
@@ -674,7 +602,6 @@
     <string name="kanban_assignee">Assignee</string>
     <string name="kanban_assignee_default_suffix">%1$s (Default)</string>
     <string name="kanban_assignee_unassigned">Default (Unassigned)</string>
-    <string name="kanban_assignee_parked">Parked (No worker)</string>
     <string name="kanban_goal_mode">Autonomous Goal Mode</string>
     <string name="kanban_goal_mode_desc">Judge validates task completion across multi-turn iterations</string>
     <string name="kanban_advanced_options">Advanced Options</string>
@@ -686,7 +613,6 @@
     <string name="kanban_workspace_path">Workspace Path Override</string>
     <string name="kanban_workspace_path_hint">Optional path (defaults to project dir)</string>
     <string name="kanban_skills">Skills</string>
-    <string name="kanban_target_column">Column</string>
     <string name="kanban_model_inherit">Inherit profile</string>
     <string name="kanban_model_clear">Clear model override</string>
     <string name="kanban_select_model">Select Model</string>
@@ -744,11 +670,8 @@
     <string name="kanban_bulk_complete_title">Complete %1$d tasks</string>
     <string name="kanban_export_board">Export Board</string>
     <string name="kanban_import_board">Import Board</string>
-    <string name="kanban_runtime_working">Working</string>
-    <string name="kanban_runtime_elapsed">· %1$s</string>
     <string name="kanban_runtime_stale_badge">· STALE</string>
     <string name="kanban_runtime_wont_run_badge">· WON\'T RUN</string>
-    <string name="kanban_task_actions">Task actions</string>
     <string name="kanban_reclaim_task">Reclaim task</string>
     <string name="kanban_no_comments">No comments yet.</string>
     <string name="kanban_write_comment">Write a comment...</string>
@@ -766,7 +689,6 @@
     <string name="kanban_filter">Filter</string>
     <string name="kanban_board_options">Board options</string>
     <string name="kanban_new_board">New Board</string>
-    <string name="kanban_clear_selection">Clear</string>
     <string name="kanban_select_all">All</string>
     <string name="kanban_move">Move</string>
     <string name="kanban_close_multi_select">Close multi-select</string>
@@ -775,7 +697,6 @@
     <string name="kanban_slug">Slug (id)</string>
     <string name="kanban_display_name">Display Name</string>
     <string name="kanban_filters">Filters</string>
-    <string name="kanban_confirm_action">Confirm action</string>
     <string name="kanban_edit_description">Edit Description</string>
     <string name="kanban_task_details">Task Details</string>
     <string name="kanban_tab_overview">Overview</string>
@@ -806,9 +727,6 @@
     <string name="kanban_workspace_worktree">Worktree</string>
     <string name="kanban_workspace_dir">Dir</string>
     <string name="kanban_unassigned_group">Unassigned</string>
-    <string name="kanban_expand_column">Expand %1$s</string>
-    <string name="kanban_collapse_column">Collapse %1$s</string>
-    <string name="kanban_add_to_column">Add task to %1$s</string>
     <string name="action_add">Add</string>
     <!-- Skills Screen -->
     <string name="skills_status_all">All Statuses</string>
@@ -1121,8 +1039,6 @@
     <string name="sessions_search_played_at">Played %1$s</string>
     <string name="sessions_search_match_label">Match</string>
     <string name="sessions_search_model_label">Model</string>
-    <string name="sessions_stat_total">Total</string>
-    <string name="sessions_stat_messages_loaded">Messages loaded</string>
     <string name="sessions_tab_conversations">Conversations</string>
     <string name="sessions_tab_automations">Automations</string>
     <string name="sessions_tab_archived">Archived</string>
@@ -1162,8 +1078,6 @@
     <string name="sessions_action_unarchive">Unarchive</string>
     <string name="sessions_archived_empty_title">No archived sessions</string>
     <string name="sessions_archived_empty_desc">Sessions you archive will show up here.</string>
-    <string name="sessions_show_archived">Show archived sessions</string>
-    <string name="sessions_hide_archived">Back to active sessions</string>
     <string name="sessions_show_hidden">Show hidden sessions</string>
     <string name="sessions_hide_hidden">Hide hidden sessions</string>
     <string name="sessions_hidden_badge">Hidden</string>
@@ -1270,7 +1184,6 @@
     <string name="profiles_label_path">Path: %1$s</string>
     <string name="profiles_badge_auto_generated">Auto-generated</string>
     <string name="profiles_action_activate">Activate</string>
-    <string name="profiles_action_edit_soul">Edit Soul</string>
     <string name="profiles_action_set_model">Set Model</string>
     <string name="profiles_action_clone">Clone</string>
     <string name="profiles_action_edit_description">Edit Description</string>
@@ -1287,7 +1200,6 @@
     </plurals>
     <string name="profiles_all_hidden_desc">All profiles are currently hidden. Tap below to show hidden profiles.</string>
     <string name="profiles_content_desc_active">Active Profile</string>
-    <string name="profiles_title_edit_soul">Edit Soul Profile: %1$s</string>
     <string name="profiles_title_set_model">Set Model: %1$s</string>
     <string name="profiles_title_clone">Clone Profile: %1$s</string>
     <string name="profiles_title_edit_description">Edit Description: %1$s</string>
@@ -1583,10 +1495,6 @@
     <string name="cron_inbox_attention_approval_unavailable">This approval could not be opened. It may already be resolved.</string>
     <string name="cron_inbox_attention_waiting">%1$s needs your reply</string>
     <string name="cron_inbox_attention_incomplete">The gateway could not report all open requests.</string>
-    <plurals name="cron_inbox_attention_count">
-        <item quantity="one">%d open request</item>
-        <item quantity="other">%d open requests</item>
-    </plurals>
     <string name="cron_inbox_disconnected">Connect to the gateway to load the inbox.</string>
     <string name="cron_inbox_unavailable">This gateway does not support the inbox.</string>
     <string name="cron_inbox_empty_title">No inbox results yet</string>
@@ -1777,7 +1685,6 @@
     <string name="add_gateway_transport_in_use">These connection options are shared with the active gateway. Change them in Connections.</string>
     <string name="auth_login_desc">Connect to your Hermes dashboard</string>
     <string name="auth_login_base_url_label">Server URL</string>
-    <string name="content_desc_close_drawer">Close navigation menu</string>
     <string name="auth_login_token_label">Session Token</string>
     <string name="auth_login_username_label">Username</string>
     <string name="auth_login_password_label">Password</string>
@@ -1805,7 +1712,7 @@
     <string name="auth_login_setup_step_start">On the computer that runs Hermes, run this command. The first time, choose Username &amp; password, then pick yours.</string>
     <string name="auth_login_setup_step_connect_play">Use HTTPS or an SSH tunnel when possible. To use HTTP on a trusted network, enter the full http:// dashboard URL and confirm before connecting.</string>
     <string name="auth_login_setup_step_connect">Back in this app, type the computer\'s IP address and port 9120 in the Server URL field, for example %1$s. Then enter the username and password from step&#160;1 here to sign in.</string>
-    <string name="auth_login_setup_full_guide">Full setup guide</string>
+    <string name="auth_login_setup_help">No connection? Phone and computer must be on the same network, the command must still be running, and the computer\'s firewall must allow port 9120.</string>
 
     <!-- Landing Screen -->
     <string name="landing_title">Homie</string>
@@ -1861,7 +1768,6 @@
     <string name="analytics_empty_desc">Usage stats will appear here once the agent has been active.</string>
     <string name="analytics_days">%1$d days</string>
     <string name="analytics_days_short">%1$dd</string>
-    <string name="analytics_estimated_cost">Est. cost</string>
     <string name="analytics_sessions">Sessions</string>
     <string name="analytics_api_calls">API calls</string>
     <string name="analytics_input_tokens">Input</string>
@@ -1905,7 +1811,6 @@
     <string name="analytics_tab_models">Models</string>
     <string name="analytics_tab_skills">Skills</string>
     <string name="analytics_tab_tools">Tools</string>
-    <string name="analytics_tab_usage_billing">Usage &amp; Billing</string>
     <string name="system_tab_overview">Overview</string>
     <string name="analytics_recorded_tokens">Tokens</string>
     <string name="analytics_active_days_label">Active days</string>
@@ -1922,14 +1827,12 @@
     <string name="analytics_models_unavailable">Detailed model analytics couldn’t load.</string>
     <string name="analytics_models_stale">Model analytics couldn’t refresh. Showing the last successful result for this range.</string>
     <string name="analytics_daily_cost">Daily estimated cost</string>
-    <string name="analytics_loading_usage">Loading usage analytics…</string>
     <string name="analytics_scope_active_profile">Active profile</string>
     <string name="analytics_scope_all_profiles">All profiles (%1$d)</string>
     <string name="analytics_scope_all_profiles_desc">Combined analytics across %1$d profiles</string>
     <string name="analytics_scope_active_profile_desc">Analytics for profile %1$s</string>
     <string name="analytics_partial_profiles_loaded">Showing %1$d of %2$d profiles. Some profiles failed to load.</string>
     <string name="analytics_partial_profiles_loading">Loading %1$d of %2$d profiles…</string>
-    <string name="analytics_no_cost_data">No cost recorded in this period.</string>
     <string name="analytics_skill_uses">%1$d uses \u2022 %2$d%% of total</string>
     <string name="analytics_tool_uses">%1$d calls \u2022 %2$d%% of total</string>
     <string name="processes_kill_confirm">Kill</string>
@@ -1968,11 +1871,9 @@
     <string name="memory_provider_bool_on">On</string>
     <string name="memory_provider_bool_off">Off</string>
     <!-- hardcoded-UI string migration (en) -->
-    <string name="analytics_most_used_components">Most Used Components</string>
     <string name="analytics_no_model_data">No model data available</string>
     <string name="analytics_no_skill_data">No skill data available</string>
     <string name="analytics_no_tool_data">No tool data available</string>
-    <string name="analytics_overview_desc">Overview of your most active models, skills, and tools.</string>
     <string name="channels_creds_path_format">Credentials are written to %1$s</string>
     <string name="channels_expiry_format">Expires: %1$s</string>
     <string name="channels_search_placeholder">Search channels…</string>
@@ -2007,7 +1908,6 @@
     <string name="context_window">Context window</string>
     <string name="context_window_usage_unavailable">Context window usage unavailable</string>
     <string name="gif_play">Play GIF</string>
-    <string name="kanban_filter_placeholder">Filter tasks…</string>
     <string name="logs_clipboard_label">Hermes Logs</string>
     <string name="logs_search_placeholder">Search logs...</string>
     <string name="mcp_no_match">No servers match &quot;%1$s&quot;</string>
@@ -2195,7 +2095,6 @@
     <string name="settings_summary_notifications_off">All off</string>
     <string name="settings_summary_chat_detail">%1$d%% text · %2$s</string>
     <string name="settings_summary_behavior_active">%1$s · %2$d active</string>
-    <string name="settings_summary_support">Star the project on GitHub</string>
     <string name="settings_chat_group_input">Input &amp; Streaming</string>
     <string name="settings_chat_group_reading">Reading &amp; Typography</string>
     <string name="settings_chat_group_details">Message Details &amp; Tools</string>
@@ -2236,24 +2135,14 @@
     <string name="settings_font_family_nunito">Nunito</string>
     <string name="settings_font_family_inter">Inter</string>
     <string name="settings_font_family_literata">Literata</string>
-    <string name="settings_custom_theme_group">Personalization</string>
-    <string name="settings_custom_theme_title">Custom theme</string>
-    <string name="settings_custom_theme_summary">%1$s · %2$s</string>
-    <string name="settings_custom_accent_preset">Preset colors</string>
-    <string name="settings_custom_colors_material_you">Dynamic Colors sets the accent and background. You can still change your chat bubbles.</string>
-    <string name="settings_custom_theme_background_summary">%1$s · Background %2$s</string>
     <string name="settings_custom_background_picker">Background color</string>
     <string name="settings_custom_background_reset">Reset background</string>
     <string name="settings_custom_accent_picker">Accent color</string>
-    <string name="settings_custom_theme_dialog_title">Customize theme</string>
     <string name="settings_chat_bubble_style">Sent message bubbles</string>
     <string name="settings_chat_bubble_solid">Solid</string>
     <string name="settings_chat_bubble_soft">Soft</string>
     <string name="settings_chat_bubble_neutral">Neutral</string>
     <string name="settings_chat_bubble_sample">Hi, Hermes</string>
-    <string name="settings_custom_accent_hue">Hue</string>
-    <string name="settings_custom_accent_saturation">Saturation</string>
-    <string name="settings_custom_accent_brightness">Brightness</string>
     <string name="settings_custom_accent_hex">Hex color</string>
     <string name="settings_custom_accent_invalid">Enter six hex digits, like #7851C8.</string>
     <string name="settings_custom_accent_preview_light">Light mode</string>
@@ -2266,7 +2155,6 @@
     <string name="settings_theme_preview_accent_adjusted">Accent adjusted</string>
     <string name="settings_theme_preview_background_adjusted">Background adjusted</string>
     <string name="settings_theme_preview_colors_adjusted">Both colors adjusted</string>
-    <string name="settings_custom_theme_apply">Apply</string>
     <string name="settings_custom_accent_reset">Reset accent</string>
     <string name="settings_custom_accent_violet">Violet</string>
     <string name="settings_custom_accent_blue">Blue</string>
@@ -2375,8 +2263,6 @@
     <string name="session_integrations_err_generic">Connector operation failed</string>
     <string name="session_integrations_retry">Retry</string>
     <string name="session_integrations_close">Close</string>
-    <string name="content_desc_session_options">Session options</string>
-    <string name="session_integrations_menu_item">Session Integrations</string>
 
     <!-- Media Player -->
     <string name="media_player_play">Play</string>
@@ -2499,7 +2385,6 @@
     <string name="mcp_servers_catalog_installed">Installed</string>
     <string name="settings_desc_theme_preset_dynamic">Used for status colors while Material You supplies the app colors.</string>
     <string name="screen_connections">Connections</string>
-    <string name="mtls_title">HTTPS mTLS client certificate configuration</string>
     <string name="mtls_add">Add Configuration</string>
     <string name="mtls_edit">Edit Configuration</string>
     <string name="mtls_delete">Delete Configuration</string>
@@ -2513,7 +2398,6 @@
     <string name="mtls_select">Select Certificate</string>
     <string name="mtls_replace">Change Certificate</string>
     <string name="mtls_choosing">Selecting certificate…</string>
-    <string name="mtls_delete_help">Delete %1$s? This cannot be undone.</string>
     <string name="mtls_duplicate">A configuration already exists for this server address and port. Edit that configuration instead.</string>
     <string name="mtls_invalid_host">Enter a valid hostname or IP address.</string>
     <string name="mtls_invalid_port">Enter a port number between 1 and 65535.</string>
@@ -2677,7 +2561,6 @@
     <string name="hosted_deny">Deny</string>
     <string name="hosted_send_uncertain">Send not confirmed. Reconnect and refresh before retrying.</string>
     <string name="hosted_resend_same">Retry same message</string>
-    <string name="hosted_message">Message</string>
     <string name="hosted_send">Send</string>
     <string name="hosted_stop">Stop room</string>
     <string name="hosted_continue_title">Discussion paused at round limit</string>
@@ -2797,8 +2680,6 @@
     <string name="chat_reasoning_section">REASONING</string>
     <string name="chat_reasoning_always_on">reasoning always on</string>
     <string name="chat_reasoning_unsupported">no reasoning parameter for this model</string>
-    <string name="chat_menu_advanced_settings">Advanced settings</string>
-    <string name="chat_menu_switch_connection_hint">Switch connection</string>
     <string name="chat_menu_mcp_toolsets">Tools &amp; MCP</string>
     <string name="chat_mcp_toggle_loading">Loading…</string>
     <string name="chat_mcp_toggle_empty">No toolsets or MCP servers configured.</string>
@@ -2899,7 +2780,6 @@
     <string name="bots_avatar_back_to_shape">Back to shape</string>
     <string name="bots_avatar_pet_picker_title">Pick a pet avatar</string>
     <string name="bots_avatar_pet_search_placeholder">Search pets…</string>
-    <string name="bots_avatar_pet_load_failed">Could not load pet</string>
     <string name="bots_avatar_pet_empty">No pets match</string>
     <string-array name="pet_bubble_run">
         <item>working…</item>
@@ -3019,7 +2899,6 @@
     <string name="bots_default_logo_description">Hermes default hoodie character</string>
     <string name="agent_switcher_label">Switch agent</string>
     <string name="agent_switcher_no_profiles">No agents available</string>
-    <string name="chat_message_copy">Copy message</string>
     <string name="chat_message_select_text">Select text</string>
     <string name="chat_message_copy_short">Copy</string>
     <string name="chat_message_reply">Reply</string>
@@ -3029,12 +2908,6 @@
     <string name="chat_message_report_chooser">Report message</string>
     <string name="chat_message_reactions_more">More reactions</string>
     <string name="chat_message_reactions_less">Fewer reactions</string>
-    <string name="chat_menu_view_profile">View profile</string>
-    <string name="chat_menu_rename">Rename</string>
-    <string name="chat_menu_search_in_chat">Search in chat</string>
-    <string name="chat_menu_library">Library</string>
-    <string name="chat_menu_share_template">Share as template…</string>
-    <string name="chat_menu_delete">Delete</string>
     <string name="voice_live_start_call">Start Live Voice call</string>
     <string name="voice_live_phase_connecting">Connecting…</string>
     <string name="voice_live_phase_listening">Listening</string>
@@ -3091,119 +2964,6 @@
     <string name="session_control_contract_stop_when">Stop when</string>
     <string name="session_control_busy_clear_hint">Wait for the current turn to finish before clearing the goal.</string>
 
-    <!-- 2026 Wrapped year-end recap -->
-    <string name="wrapped_2026_title">Your 2026 with Hermes</string>
-    <string name="wrapped_2026_share_title">Share preview</string>
-    <string name="wrapped_2026_card_eyebrow">YOUR 2026 WITH HERMES</string>
-    <string name="wrapped_2026_range_full">Dec 2025 to Dec 2026</string>
-    <string name="wrapped_2026_range_since">Since %1$s</string>
-    <string name="wrapped_2026_range_dates">%1$s to %2$s</string>
-    <string name="wrapped_2026_recorded_tokens">Recorded tokens</string>
-    <string name="wrapped_2026_tokens_sub">%1$s avg/session · %2$s calls</string>
-    <string name="wrapped_2026_heatmap_title">365-day activity</string>
-    <string name="wrapped_2026_heatmap_cd">%1$d active days out of 365, best streak %2$d days</string>
-    <string name="wrapped_2026_legend_less">Less</string>
-    <string name="wrapped_2026_legend_more">More</string>
-    <string name="wrapped_2026_active_days_label">Active days</string>
-    <string name="wrapped_2026_active_days_value">%1$d / 365</string>
-    <string name="wrapped_2026_best_streak_label">Best streak</string>
-    <string name="wrapped_2026_best_streak_value">%1$dd</string>
-    <string name="wrapped_2026_sessions_label">Sessions</string>
-    <string name="wrapped_2026_peak_day_label">Peak day</string>
-    <string name="wrapped_2026_peak_day_value">%1$s (%2$s)</string>
-    <string name="wrapped_2026_auxiliary_note">Separate from total: %1$s cache read · %2$s reasoning</string>
-    <string name="wrapped_2026_top_model">Top model</string>
-    <string name="wrapped_2026_top_tool">Top tool</string>
-    <string name="wrapped_2026_top_skill">Top skill</string>
-    <string name="wrapped_2026_metric_tokens_pct">%1$s · %2$d%%</string>
-    <string name="wrapped_2026_metric_calls_pct">%1$s · %2$d%%</string>
-    <string name="wrapped_2026_fallback_title">2026 in Hermes Mobile</string>
-    <string name="wrapped_2026_fallback_body">Connect your gateway once you have recorded sessions to see your personal 365-day heatmap and share card.</string>
-    <string name="wrapped_2026_fallback_updates_value">199</string>
-    <string name="wrapped_2026_fallback_updates_label">Updates</string>
-    <string name="wrapped_2026_fallback_langs_value">14</string>
-    <string name="wrapped_2026_fallback_langs_label">Languages</string>
-    <string name="wrapped_2026_fallback_ads_value">0</string>
-    <string name="wrapped_2026_fallback_ads_label">Ads</string>
-    <string name="wrapped_2026_support_note">Built solo since June: 199 updates, 14 languages, no ads. If Hermes Mobile saved you time this year, help keep it going in 2027.</string>
-    <string name="wrapped_2026_tip_action">Tip on Ko-fi</string>
-    <string name="wrapped_2026_tip_caption">Optional personal tip. Nothing is locked behind it.</string>
-    <string name="wrapped_2026_share_card">Share card</string>
-    <string name="wrapped_2026_share_png">Share PNG</string>
-    <string name="wrapped_2026_share_chooser">Share your 2026 recap</string>
-    <string name="wrapped_2026_share_error">Could not export the recap image. Try again.</string>
-    <string name="wrapped_2026_share_footer">Hermes Mobile · 2026</string>
-    <string name="wrapped_2026_back_to_recap">Back to recap</string>
-    <string name="wrapped_2026_maybe_later">Maybe later</string>
-    <string name="wrapped_2026_done">Done</string>
-    <string name="wrapped_2026_hide_names">Hide model, tool, and skill names</string>
-    <string name="wrapped_2026_privacy_caption">Never includes gateway URL, profile name, or cost.</string>
-    <string name="wrapped_2026_settings_title">Your 2026 Recap</string>
-    <string name="wrapped_2026_settings_summary">Last 365 days of tokens, streaks, and share card</string>
-    <string name="wrapped_2026_banner_title">Your 2026 Recap is ready</string>
-    <string name="wrapped_2026_banner_subtitle">See your last 365 days and export a share card</string>
-    <string name="wrapped_2026_banner_action">View</string>
-    <string name="wrapped_2026_story_intro_eyebrow">2026 WRAPPED</string>
-    <string name="wrapped_2026_story_intro_subtitle">A year of prompts, tool runs, and breakthroughs.</string>
-    <string name="wrapped_2026_story_tap_hint">Tap to explore · Hold to pause</string>
-    <string name="wrapped_2026_story_volume_eyebrow">TOTAL VOLUME</string>
-    <string name="wrapped_2026_story_volume_headline">tokens processed together</string>
-    <string name="wrapped_2026_story_calls_label">API calls</string>
-    <string name="wrapped_2026_story_avg_session_label">Avg / session</string>
-    <string name="wrapped_2026_story_cache_chip">%1$s cache read</string>
-    <string name="wrapped_2026_story_reasoning_chip">%1$s reasoning</string>
-    <string name="wrapped_2026_story_rhythm_eyebrow">YOUR RHYTHM</string>
-    <string name="wrapped_2026_story_rhythm_headline">days in motion</string>
-    <string name="wrapped_2026_story_peak_eyebrow">PEAK MOMENT</string>
-    <string name="wrapped_2026_story_peak_headline">Your biggest month</string>
-    <string name="wrapped_2026_story_peak_month_sub">%1$s · %2$s calls</string>
-    <string name="wrapped_2026_story_fav_weekday">Most active on %1$s</string>
-    <string name="wrapped_2026_story_models_eyebrow">TOP MODELS</string>
-    <string name="wrapped_2026_story_models_headline">Your go-to minds</string>
-    <string name="wrapped_2026_story_tools_eyebrow">TOOLS &amp; SKILLS</string>
-    <string name="wrapped_2026_story_tools_headline">How you built</string>
-    <string name="wrapped_2026_story_top_tools">Top tools</string>
-    <string name="wrapped_2026_story_top_skills">Top skills</string>
-    <string name="wrapped_2026_story_share_eyebrow">SHARE YOUR YEAR</string>
-    <string name="wrapped_2026_story_share_headline">Take it with you</string>
-    <string name="wrapped_2026_story_pause">Pause story</string>
-    <string name="wrapped_2026_story_resume">Resume story</string>
-    <string name="wrapped_2026_story_loading">Brewing your 2026 recap…</string>
-    <string name="wrapped_2026_story_input_label">Input %1$s (%2$d%%)</string>
-    <string name="wrapped_2026_story_output_label">Output %1$s (%2$d%%)</string>
-    <string name="wrapped_2026_story_cache_hit_chip">%1$d%% cache hit</string>
-    <string name="wrapped_2026_story_avg_day_label">Avg / active day</string>
-    <string name="wrapped_2026_story_longest_break_label">Longest break</string>
-    <string name="wrapped_2026_story_weekday_title">Weekly rhythm</string>
-    <string name="wrapped_2026_story_tool_calls_chip">%1$s tool calls</string>
-    <string name="wrapped_2026_story_skill_loads_chip">%1$s loads</string>
-    <string name="wrapped_2026_story_skill_edits_chip">%1$s edits</string>
-    <string name="wrapped_2026_story_insights_eyebrow">YOUR RANGE</string>
-    <string name="wrapped_2026_story_insights_headline">Built across the stack</string>
-    <string name="wrapped_2026_story_models_count_label">Models</string>
-    <string name="wrapped_2026_story_tools_count_label">Tools</string>
-    <string name="wrapped_2026_story_skills_count_label">Skills</string>
-    <string name="wrapped_2026_story_avg_calls_label">Calls / session</string>
-    <string name="wrapped_2026_story_top_tasks">Top background tasks</string>
-    <string name="wrapped_2026_story_messages_label">Messages</string>
-    <string name="wrapped_2026_story_avg_messages_chip">%1$d msgs / session</string>
-    <string name="wrapped_2026_story_peak_hour_chip">Peak hour: %1$s</string>
-    <string name="wrapped_2026_story_hours_title">Time of day</string>
-    <string name="wrapped_2026_story_top_providers">Top providers</string>
-    <string name="wrapped_2026_story_top_sources">Where you chatted</string>
-    <string name="wrapped_2026_persona_eyebrow">YOUR VIBE</string>
-    <string name="wrapped_2026_persona_night_owl">Night Owl</string>
-    <string name="wrapped_2026_persona_night_owl_desc">Your sharpest ideas hit after dark.</string>
-    <string name="wrapped_2026_persona_early_bird">Early Bird</string>
-    <string name="wrapped_2026_persona_early_bird_desc">You kick things off before the rest wake up.</string>
-    <string name="wrapped_2026_persona_streak_machine">Streak Machine</string>
-    <string name="wrapped_2026_persona_streak_machine_desc">Relentless consistency, day after day.</string>
-    <string name="wrapped_2026_persona_tool_smith">Tool Smith</string>
-    <string name="wrapped_2026_persona_tool_smith_desc">You turned every chat into real automation.</string>
-    <string name="wrapped_2026_persona_weekend_warrior">Weekend Warrior</string>
-    <string name="wrapped_2026_persona_weekend_warrior_desc">Saturdays and Sundays are your playground.</string>
-    <string name="wrapped_2026_persona_daytime_builder">Daytime Builder</string>
-    <string name="wrapped_2026_persona_daytime_builder_desc">Steady focus when the lights are on.</string>
     <string name="voice_live_pill_label">Voice chat %1$s</string>
     <string name="voice_live_pill_settings">Call settings</string>
     <string name="voice_call_entry">Voice chat · %1$s</string>

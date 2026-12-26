@@ -132,7 +132,7 @@ private const val START_STATUS = "running"
 @Composable
 fun KanbanScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     viewModel: KanbanViewModel = viewModel { KanbanViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -428,9 +428,8 @@ fun KanbanScreen(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         // Horizontal swipes belong to the status pager.
-        drawerGesturesEnabled = false,
         pinTopBar = true,
         actions = {
             val scheme = MaterialTheme.colorScheme

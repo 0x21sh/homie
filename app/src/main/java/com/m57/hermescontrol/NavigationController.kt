@@ -47,8 +47,8 @@ data class PendingNewChatNavigation(
 /**
  * Central navigation controller with deduplication guard.
  *
- * Top-level primary screens (drawer items) clear the back stack and become the new
- * root — this matches navigation drawer patterns where switching top-level sections
+ * Top-level primary screens („Apps entdecken“) clear the back stack and become the new
+ * root — this matches navigation patterns where switching top-level sections
  * resets the stack.
  *
  * B7 (Jun 18 2026): Never call `backStack.add()` directly from UI callbacks.
@@ -86,10 +86,10 @@ object NavigationController {
     private var nextChatNavigationRequestId = 0L
     private var nextNewChatNavigationRequestId = 0L
 
-    private val HOME_INBOX_SCREENS = setOf<NavKey>(CronInboxScreen, InboxOverviewScreen, InboxMessagesScreen)
+    private val HOME_INBOX_SCREENS = setOf<NavKey>(InboxOverviewScreen, InboxMessagesScreen)
 
     /**
-     * Top-level primary screens (all drawer-accessible screens).
+     * Top-level primary screens (everything in [ScreenRegistry]).
      * Navigating to any of these clears the stack to `[ChatScreen, key]` (or `[ChatScreen]` for Chat),
      * ensuring swiping back returns to ChatScreen.
      */

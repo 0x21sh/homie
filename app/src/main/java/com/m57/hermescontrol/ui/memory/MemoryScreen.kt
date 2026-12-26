@@ -72,7 +72,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @Composable
 fun MemoryScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
     viewModel: MemoryViewModel = viewModel { MemoryViewModel() },
     onBack: (() -> Unit)? = null,
 ) {
@@ -111,8 +110,7 @@ fun MemoryScreen(
 
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_memory)) },
-        navigationIcon = onBack?.let { NavIcon.Back(it) } ?: onOpenDrawer?.let { NavIcon.Menu(it) },
-        drawerGesturesEnabled = onBack == null,
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.load(forceRefresh = true) },
         modifier = modifier,

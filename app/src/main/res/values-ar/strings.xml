@@ -31,7 +31,6 @@
 <string name="action_progress_failed_exit">فشل (رمز الخروج %1$d)</string>
 <string name="action_delete">حذف</string>
 <string name="content_desc_back">رجوع</string>
-<string name="content_desc_back_to_home">العودة إلى الشاشة الرئيسية</string>
 <string name="content_desc_refresh">تحديث</string>
 <string name="common_save">حفظ</string>
 <string name="empty_action_browse_hub">تصفح مركز المهارات (Skill Hub)</string>
@@ -39,7 +38,6 @@
 <string name="empty_action_connect_telegram">ربط قناة Telegram</string>
 <string name="empty_action_configure_model">تهيئة النموذج</string>
 <string name="empty_action_start_chat">بدء محادثة جديدة</string>
-<string name="empty_action_explore">استكشاف المهارات أو مهام Cron</string>
 <string name="empty_action_clear_search">مسح البحث</string>
 <string name="common_cancel">إلغاء</string>
 <string name="content_desc_clear_search">مسح البحث</string>
@@ -55,8 +53,6 @@
 <string name="billing_plan">الخطة</string>
 <string name="billing_topup">شحن الرصيد</string>
 <string name="press_back_again_to_exit">اضغط رجوع مرة أخرى للخروج</string>
-<string name="nav_drawer_title">Hermes</string>
-<string name="nav_drawer_subtitle">التحكم في وكيل الذكاء الاصطناعي</string>
 <string name="nav_drawer_support">ادعم المشروع</string>
 <string name="whats_new_title">ما الجديد في %1$s</string>
     <string name="whats_new_section_features">جديد</string>
@@ -72,21 +68,13 @@
         <item quantity="many">%d تغييرًا داخليًا</item>
         <item quantity="other">%d تغيير داخلي</item>
     </plurals>
-<string name="nav_drawer_section_converse">محادثة</string>
-<string name="nav_drawer_section_automate">أتمتة</string>
-<string name="nav_drawer_section_configure">تهيئة</string>
-<string name="nav_drawer_section_inspect">فحص</string>
 <string name="screen_chat">المحادثة</string>
 <string name="screen_skills">المهارات</string>
 <string name="screen_cron">Cron</string>
 <string name="screen_system">النظام</string>
 <string name="screen_settings">الإعدادات</string>
 <string name="screen_profiles">الملفات الشخصية</string>
-<string name="screen_bots">البوتات</string>
 <string name="bots_empty_title">لم يتم العثور على بوتات</string>
-<string name="bots_empty_description">أنشئ ملف وكيل شخصي للبدء في استخدام وضع البوت.</string>
-<string name="bots_search_placeholder">البحث في البوتات…</string>
-<string name="bots_hidden_badge">مخفي</string>
 <string name="bots_show_hidden">إظهار البوتات المخفية</string>
 <string name="bots_hide_hidden">إخفاء البوتات المخفية</string>
 <string name="bots_action_create">إنشاء بوت</string>
@@ -105,8 +93,6 @@
 <string name="bots_create_group_name_placeholder">مثال: فريق البحث</string>
 <string name="bots_create_group_select_bots">تحديد البوتات (2 على الأقل)</string>
 <string name="bots_create_group_button">إنشاء مجموعة</string>
-<string name="bots_tab_all">البوتات</string>
-<string name="bots_tab_groups">المجموعات</string>
 <string name="bots_groups_empty_title">لا توجد مجموعات دردشة</string>
 <string name="bots_groups_empty_desc">أنشئ مجموعة دردشة متعددة الوكلاء لتمكين البوتات من التعاون.</string>
 <string name="bots_group_members_count">%1$d بوت</string>
@@ -196,7 +182,6 @@
 <string name="settings_field_token">رمز المصادقة (Token)</string>
 <string name="settings_keep_connected_in_background_title">البقاء متصلاً في الخلفية</string>
 <string name="settings_keep_connected_in_background_desc">إبقاء Hermes متصلاً أثناء استخدام تطبيقات أخرى. يعرض إشعاراً مستمراً وقد يستهلك المزيد من البطارية.</string>
-<string name="settings_sec_behavior">السلوك</string>
 <string name="settings_item_auto_reconnect">إعادة الاتصال التلقائي</string>
 <string name="settings_desc_auto_reconnect">إعادة الاتصال تلقائيًا عند انقطاعه</string>
 <string name="settings_item_restore_session">استعادة الجلسة الأخيرة</string>
@@ -225,17 +210,11 @@
 <string name="settings_delay_100ms">100 مللي ثانية</string>
 <string name="settings_item_chat_font_size">حجم خط المحادثة</string>
 <string name="settings_desc_chat_font_size">تغيير حجم النص في رسائل المحادثة</string>
-<string name="settings_font_scale_small">صغير (0.85×)</string>
-<string name="settings_font_scale_default">افتراضي (1.0×)</string>
-<string name="settings_font_scale_large">كبير (1.15×)</string>
-<string name="settings_font_scale_xlarge">كبير جدًا (1.3×)</string>
-<string name="settings_font_scale_huge">ضخم (1.5×)</string>
 <string name="settings_chat_preview_title">معاينة</string>
 <string name="settings_chat_preview_user">هل يمكنك ضبط حجم نص المحادثة؟</string>
 <string name="settings_chat_preview_agent">تم! يمكنك تخصيص مقياس الخط من هنا مباشرةً.</string>
 <string name="settings_action_test_connection">اختبار الاتصال</string>
 <string name="settings_sec_about">حول التطبيق</string>
-<string name="settings_sec_language">اللغة</string>
 <string name="settings_about_app_name">Homie</string>
 <string name="settings_about_version">الإصدار</string>
 <string name="settings_about_build">رقم البنية</string>
@@ -256,17 +235,11 @@
     <string name="settings_about_rc_updates_title">التحقق من الإصدارات المرشّحة (RC)</string>
     <string name="settings_about_rc_updates_desc">تثبيت إصدارات ما قبل الإطلاق. قد تكون أقل استقرارًا.</string>
     <string name="settings_summary_profiles">تم حفظ %1$d</string>
-    <string name="settings_summary_typing_on">تأثير الكتابة مفعّل</string>
-    <string name="settings_summary_typing_off">تأثير الكتابة معطّل</string>
-    <string name="settings_summary_on">مفعّل</string>
-    <string name="settings_summary_off">معطّل</string>
     <string name="settings_summary_theme_system">تلقائي (حسب النظام)</string>
     <string name="settings_summary_theme_light">فاتح</string>
     <string name="settings_summary_theme_dark">داكن</string>
     <string name="action_save">حفظ</string>
-    <string name="settings_action_add_profile">إضافة ملف شخصي</string>
     <string name="settings_action_edit_profile">تعديل الملف الشخصي</string>
-    <string name="settings_title_add_profile">إضافة ملف اتصال</string>
     <string name="settings_title_edit_profile">تعديل ملف الاتصال</string>
     <string name="settings_field_profile_name">اسم ملف الاتصال</string>
     <string name="settings_delete_confirm_title">حذف ملف الاتصال؟</string>
@@ -296,46 +269,23 @@
 <string name="language_italian">Italiano</string>
 <string name="language_spanish">Español</string>
 <string name="language_german">Deutsch</string>
-<string name="connect_selected_profile">الملف التعريفي: %1$s</string>
-<string name="connect_action_select_profile">تحديد ملف تعريفي محفوظ</string>
-<string name="connect_health_title">حالة الخادم الخلفي</string>
-<string name="connect_health_body">Hermes %1$s · %2$s</string>
-<string name="connect_health_auth_gated">محمي (OAuth)</string>
-<string name="connect_health_auth_token">Token</string>
-<string name="connect_error_token_required">رمز Token مطلوب</string>
 <string name="connect_error_401">رمز Token غير صالح (401 Unauthorized)</string>
 <string name="connect_error_403">تم رفض الوصول (403 Forbidden)</string>
 <string name="connect_error_http_code">استجاب الخادم برمز HTTP %1$d</string>
-<string name="connect_error_timeout">انتهت مهلة الاتصال</string>
-<string name="connect_error_refused">تم رفض الاتصال – هل خادم Hermes قيد التشغيل؟</string>
-<string name="connect_error_resolve">تعذر حل اسم المضيف</string>
 <string name="connect_error_connection_failed">فشل الاتصال: %1$s</string>
-<string name="connect_save_profile">حفظ الملف التعريفي للاتصال</string>
-<string name="connect_profile_name">اسم الملف التعريفي</string>
-<string name="connect_placeholder_profile_name">مثال: Local Hermit، Remote Server</string>
-<string name="connect_action_hide_manual">إخفاء الإدخال اليدوي</string>
-<string name="connect_action_show_manual">الإدخال يدويًا بدلاً من ذلك</string>
-<string name="connect_placeholder_token">رمز API token</string>
 <string name="connect_server_url_label">عنوان URL للخادم</string>
 <string name="connect_placeholder_server_url">https://host:9120/ أو http://127.0.0.1:9120/</string>
 <string name="connect_error_url_invalid">أدخل عنوان URL صالح للخادم (https:// أو http://)</string>
 <string name="connect_error_lan_permission_denied">تم رفض الوصول إلى الشبكة المحلية. يُرجى منح إذن الشبكة المحلية (LAN) في الإعدادات، أو الاتصال عبر عنوان URL لبوابة بعيدة بدلاً من ذلك.</string>
-<string name="action_connect">اتصال</string>
-<string name="kanban_board_title">لوحة كانبان</string>
 <string name="kanban_no_boards">لم يتم العثور على لوحات.</string>
 <string name="kanban_no_columns">لم يتم العثور على أعمدة لهذه اللوحة.</string>
-<string name="kanban_add_new_task">إضافة مهمة جديدة</string>
 <string name="kanban_task_title">عنوان المهمة</string>
 <string name="kanban_task_desc">وصف المهمة</string>
-<string name="kanban_add_task">إضافة مهمة</string>
-<string name="kanban_action_triage">فرز</string>
 <string name="kanban_action_ready">جاهز</string>
 <string name="kanban_action_block">حظر</string>
-<string name="kanban_action_unblock">إلغاء الحظر</string>
 <string name="kanban_action_complete">إكمال</string>
 <string name="kanban_action_archive">أرشفة</string>
 <string name="kanban_confirm_blocked">هل تريد وضع علامة محظورة على هذه المهمة؟ سيتم تحرير حجز العامل.</string>
-<string name="kanban_confirm_done">هل تريد إكمال هذه المهمة؟ سيتم تحرير حجز العامل.</string>
 <string name="kanban_confirm_archive">هل تريد أرشفة هذه المهمة؟ ستختفي من العرض الافتراضي للوحة.</string>
 <string name="kanban_complete_title">إكمال المهمة</string>
 <string name="kanban_complete_summary_label">ملخص الإكمال</string>
@@ -344,7 +294,6 @@
 <string name="kanban_connecting">جارٍ الاتصال</string>
 <string name="kanban_reconnecting">إعادة الاتصال</string>
 <string name="kanban_updates_manual">تحديث يدوي</string>
-<string name="kanban_no_tasks">لا توجد مهام</string>
     <string name="kanban_priority">الأولوية</string>
     <string name="kanban_priority_normal">0 (عادي)</string>
     <string name="kanban_priority_med">1 (متوسط)</string>
@@ -361,7 +310,6 @@
     <string name="kanban_assignee">المسؤول</string>
     <string name="kanban_assignee_default_suffix">%1$s (الافتراضي)</string>
     <string name="kanban_assignee_unassigned">افتراضي (غير معيَّن)</string>
-    <string name="kanban_assignee_parked">موقوف (بدون عامل)</string>
     <string name="kanban_goal_mode">وضع الهدف الذاتي</string>
     <string name="kanban_goal_mode_desc">يتحقق القاضي من اكتمال المهمة عبر تكرارات متعددة</string>
     <string name="kanban_advanced_options">خيارات متقدمة</string>
@@ -373,7 +321,6 @@
     <string name="kanban_workspace_path">تجاوز مسار مساحة العمل</string>
     <string name="kanban_workspace_path_hint">مسار اختياري (الافتراضي مجلد المشروع)</string>
     <string name="kanban_skills">المهارات</string>
-    <string name="kanban_target_column">العمود</string>
     <string name="kanban_model_inherit">وراثة الملف الشخصي</string>
     <string name="kanban_model_clear">مسح تجاوز النموذج</string>
     <string name="kanban_select_model">اختيار النموذج</string>
@@ -430,11 +377,8 @@
     <string name="kanban_bulk_delete_confirm">هل تريد حذف %1$d مهمة محددة؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="kanban_export_board">تصدير اللوحة</string>
     <string name="kanban_import_board">استيراد لوحة</string>
-    <string name="kanban_runtime_working">قيد التشغيل</string>
-    <string name="kanban_runtime_elapsed">· %1$s</string>
     <string name="kanban_runtime_stale_badge">· غير محدَّث</string>
     <string name="kanban_runtime_wont_run_badge">· لن يُنفَّذ</string>
-    <string name="kanban_task_actions">إجراءات المهمة</string>
     <string name="kanban_reclaim_task">استعادة المهمة</string>
     <string name="kanban_no_comments">لا توجد تعليقات بعد.</string>
     <string name="kanban_write_comment">اكتب تعليقًا...</string>
@@ -452,7 +396,6 @@
     <string name="kanban_filter">تصفية</string>
     <string name="kanban_board_options">خيارات اللوحة</string>
     <string name="kanban_new_board">لوحة جديدة</string>
-    <string name="kanban_clear_selection">مسح</string>
     <string name="kanban_select_all">الكل</string>
     <string name="kanban_move">نقل</string>
     <string name="kanban_close_multi_select">إغلاق التحديد المتعدد</string>
@@ -461,7 +404,6 @@
     <string name="kanban_slug">المعرّف (Slug)</string>
     <string name="kanban_display_name">اسم العرض</string>
     <string name="kanban_filters">عوامل التصفية</string>
-    <string name="kanban_confirm_action">تأكيد الإجراء</string>
     <string name="kanban_edit_description">تعديل الوصف</string>
     <string name="kanban_task_details">تفاصيل المهمة</string>
     <string name="kanban_tab_overview">نظرة عامة</string>
@@ -492,9 +434,6 @@
     <string name="kanban_workspace_worktree">شجرة عمل</string>
     <string name="kanban_workspace_dir">مجلد</string>
     <string name="kanban_unassigned_group">غير معيّن</string>
-    <string name="kanban_expand_column">توسيع %1$s</string>
-    <string name="kanban_collapse_column">طي %1$s</string>
-    <string name="kanban_add_to_column">إضافة مهمة إلى %1$s</string>
     <string name="action_add">إضافة</string>
 <string name="skills_status_all">جميع الحالات</string>
 <string name="skills_status_enabled">مفعَّلة</string>
@@ -766,7 +705,6 @@
 <string name="sessions_search_played_at">تم التشغيل %1$s</string>
 <string name="sessions_search_match_label">تطابق</string>
 <string name="sessions_search_model_label">النموذج</string>
-<string name="sessions_stat_total">الإجمالي</string>
 <string name="sessions_action_prune">تنظيف</string>
 <string name="sessions_prune_title">تنظيف الجلسات القديمة</string>
 <string name="sessions_prune_desc">حذف الجلسات الأقدم من عدد الأيام المحدد.</string>
@@ -873,7 +811,6 @@
 <string name="profiles_label_path">المسار: %1$s</string>
 <string name="profiles_badge_auto_generated">تم إنشاؤه تلقائياً</string>
 <string name="profiles_action_activate">تفعيل</string>
-<string name="profiles_action_edit_soul">تعديل الشخصية (Soul)</string>
 <string name="profiles_action_set_model">تعيين النموذج</string>
 <string name="profiles_action_clone">استنساخ</string>
 <string name="profiles_action_edit_description">تعديل الوصف</string>
@@ -894,7 +831,6 @@
 </plurals>
 <string name="profiles_all_hidden_desc">جميع الملفات الشخصية مخفية حاليًا. انقر أدناه لإظهار الملفات الشخصية المخفية.</string>
 <string name="profiles_content_desc_active">الملف الشخصي النشط</string>
-<string name="profiles_title_edit_soul">تعديل الشخصية (Soul): %1$s</string>
 <string name="profiles_title_set_model">تعيين النموذج: %1$s</string>
 <string name="profiles_title_clone">استنساخ الملف الشخصي: %1$s</string>
 <string name="profiles_title_edit_description">تعديل الوصف: %1$s</string>
@@ -1277,7 +1213,6 @@
 <string name="analytics_empty_desc">ستظهر إحصائيات الاستخدام هنا بمجرد أن يبدأ الوكيل بالعمل.</string>
 <string name="analytics_days">%1$d يومًا</string>
 <string name="analytics_days_short">%1$d ي</string>
-<string name="analytics_estimated_cost">التكلفة التقديرية</string>
 <string name="analytics_sessions">الجلسات</string>
 <string name="analytics_api_calls">نداءات API</string>
 <string name="analytics_input_tokens">المدخلات</string>
@@ -1288,8 +1223,6 @@
 <string name="reasoning_show_full">عرض بالكامل</string>
 <string name="reasoning_show_less">عرض أقل</string>
 <string name="analytics_daily_cost">التكلفة اليومية التقديرية</string>
-<string name="analytics_loading_usage">جارٍ تحميل تحليلات الاستخدام…</string>
-<string name="analytics_no_cost_data">لم يتم تسجيل أي تكلفة في هذه الفترة.</string>
 <string name="analytics_skill_uses">%1$d استخدام \u2022 %2$d%% من الإجمالي</string>
 <string name="analytics_tool_uses">%1$d نداء \u2022 %2$d%% من الإجمالي</string>
 <string name="processes_kill_confirm">إنهاء</string>
@@ -1313,11 +1246,9 @@
 <string name="memory_provider_secret_label">مفتاح API (اتركه فارغاً للإبقاء عليه)</string>
 <string name="memory_provider_bool_on">مفعل</string>
 <string name="memory_provider_bool_off">معطل</string>
-<string name="analytics_most_used_components">المكونات الأكثر استخداماً</string>
 <string name="analytics_no_model_data">لا تتوفر بيانات للنماذج</string>
 <string name="analytics_no_skill_data">لا تتوفر بيانات للمهارات</string>
 <string name="analytics_no_tool_data">لا تتوفر بيانات للأدوات</string>
-<string name="analytics_overview_desc">نظرة عامة على النماذج والمهارات والأدوات الأكثر نشاطاً لديك.</string>
 <string name="channels_creds_path_format">تُكتب بيانات الاعتماد في %1$s</string>
 <string name="channels_expiry_format">ينتهي في: %1$s</string>
 <string name="channels_search_placeholder">البحث في القنوات…</string>
@@ -1351,7 +1282,6 @@
 <string name="context_window">نافذة السياق</string>
 <string name="context_window_usage_unavailable">استخدام نافذة السياق غير متوفر</string>
 <string name="gif_play">تشغيل GIF</string>
-<string name="kanban_filter_placeholder">تصفية المهام…</string>
 <string name="logs_clipboard_label">سجلات Hermes</string>
 <string name="logs_search_placeholder">البحث في السجلات...</string>
 <string name="mcp_no_match">لا توجد خوادم تطابق \"%1$s\"</string>
@@ -1525,7 +1455,6 @@
     <string name="session_integrations_err_generic">فشلت عملية التكامل</string>
     <string name="session_integrations_retry">إعادة المحاولة</string>
     <string name="session_integrations_close">إغلاق</string>
-    <string name="session_integrations_menu_item">تكاملات الجلسة</string>
 
     <!-- Kanban task detail -->
     <string name="kanban_specify_task">تحديد المهمة</string>
@@ -1631,7 +1560,6 @@
     <string name="content_desc_stop_speaking">إيقاف القراءة</string>
     <string name="tts_preparing">جارٍ توليد الصوت</string>
     <string name="tts_error_synthesis">تعذر توليد صوت الرسالة</string>
-    <string name="chat_action_timeline">المخطط الزمني</string>
     <string name="chat_timeline_title">المخطط الزمني للمحادثة</string>
     <string name="chat_timeline_subtitle">الانتقال إلى موجه دون تحميل النص بالكامل.</string>
     <string name="chat_timeline_empty">لا توجد موجهات بعد.</string>
@@ -1649,11 +1577,9 @@
     <string name="chat_pending_discard">تجاهل</string>
     <string name="chat_pending_discard_warning">إزالة هذه الرسالة من قائمة انتظار الجهاز؟ لن يؤدي هذا إلى إلغاء العمل أو حذف الرسائل التي استلمها الخادم بالفعل.</string>
     <string name="screen_account_connectors">الموصلات</string>
-    <string name="account_connectors_title">موصلات الحسابات</string>
     <string name="account_connectors_unavailable_title">الموصلات غير متوفرة</string>
     <string name="account_connectors_unavailable_description">لم يتم تمكين الموصلات لهذا الحساب. يجب أن تُمكّن Nous Portal الأدوات المدارة لحسابك، ويجب أن تسمح البوابة بالموصلات. تحقق من وصولك إلى Portal أو حالة الطرح؛ هذا ليس خطأ في الاتصال.</string>
     <string name="account_connectors_check_again">التحقق مرة أخرى</string>
-    <string name="account_connectors_summary">إدارة تفويضات الحساب والوصول إلى الأدوات دون جلسة محادثة.</string>
     <string name="account_connectors_accounts">الحسابات المصرح بها</string>
     <string name="account_connectors_connect">اتصال</string>
     <string name="account_connectors_tools">الأدوات</string>
@@ -1673,7 +1599,6 @@
     <string name="settings_sec_vault">خزنة بيانات الاعتماد</string>
     <string name="settings_summary_vault">مديرو كلمات المرور وبيانات الاعتماد</string>
     <string name="kanban_bulk_complete_title">إكمال %1$d مهام</string>
-    <string name="sessions_stat_messages_loaded">الرسائل المحملة</string>
     <string name="sessions_tab_conversations">المحادثات</string>
     <string name="sessions_tab_automations">الأتمتة</string>
     <string name="sessions_automations_empty_title">لا يوجد سجل للأتمتة</string>
@@ -1779,7 +1704,6 @@
     <string name="custom_headers_invalid">استخدم أسماء ترويسات HTTP فريدة وقيم ASCII أحادية السطر. يدير التطبيق ترويسات Authorization وCookie وHost والاتصال.</string>
     <string name="custom_headers_save_failed">تعذر حفظ الترويسات المخصصة. حاول مرة أخرى.</string>
     <string name="screen_connections">الاتصالات</string>
-    <string name="mtls_title">تهيئة شهادة العميل HTTPS mTLS</string>
     <string name="mtls_add">إضافة تهيئة</string>
     <string name="mtls_edit">تعديل التهيئة</string>
     <string name="mtls_delete">حذف التهيئة</string>
@@ -1793,7 +1717,6 @@
     <string name="mtls_select">تحديد الشهادة</string>
     <string name="mtls_replace">تغيير الشهادة</string>
     <string name="mtls_choosing">جارٍ اختيار الشهادة…</string>
-    <string name="mtls_delete_help">حذف %1$s؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="mtls_duplicate">توجد تهيئة بالفعل لعنوان الخادم والمنفذ هذا. عدّل تلك التهيئة بدلاً من ذلك.</string>
     <string name="mtls_invalid_host">أدخل اسم مضيف صالحًا أو عنوان IP صالحًا.</string>
     <string name="mtls_invalid_port">أدخل رقم منفذ بين 1 و 65535.</string>
@@ -1834,12 +1757,8 @@
     <string name="auth_login_error_browser_no_browser">لا يتوفر متصفح لفتح صفحة تسجيل الدخول.</string>
     <string name="auth_login_error_browser_timeout">انتهت مهلة تسجيل الدخول. حاول مجددًا.</string>
     <string name="auth_login_error_browser_unsupported">إصدار لوحة التحكم قديم جدًا ولا يدعم تسجيل الدخول عبر المتصفح. حدّث وكيل هيرميس على الخادم.</string>
-    <string name="chat_action_export">تصدير المحادثة</string>
     <string name="chat_attachment_send_original">إرسال الصورة الأصلية</string>
     <string name="chat_draft_storage_error">تعذّر الوصول إلى المسودات المحفوظة. احتفظ بنسخة من رسالتك غير المكتملة.</string>
-    <string name="chat_export_failed">تعذّر تصدير المحادثة: %1$s</string>
-    <string name="chat_export_share_chooser">مشاركة نص المحادثة</string>
-    <string name="chat_export_title">تصدير نص المحادثة</string>
     <string name="chat_pending_offline_hint">أعد الاتصال للإرسال</string>
     <string name="chat_pending_sheet_hint">في انتظار الإرسال على هذا الجهاز. أرسل الآن أو تجاهل.</string>
     <string name="chat_project_default">مساحة العمل الافتراضية</string>
@@ -1966,7 +1885,6 @@
     <string name="sessions_feedback_unarchived">تمت استعادة الجلسة من الأرشيف</string>
     <string name="sessions_feedback_unpinned">تم إلغاء تثبيت الجلسة</string>
     <string name="sessions_group_by_project">تجميع حسب المشروع</string>
-    <string name="sessions_hide_archived">العودة إلى الجلسات النشطة</string>
     <string name="sessions_project_group_collapse">طي %1$s</string>
     <string name="sessions_project_group_expand">توسيع %1$s</string>
     <string name="sessions_project_new_chat">محادثة جديدة في %1$s</string>
@@ -1977,7 +1895,6 @@
     <string name="sessions_prune_preview_loading">جارٍ احتساب المطابقات…</string>
     <string name="sessions_prune_preview_none">لا توجد جلسات تطابق هذه الفلاتر</string>
     <string name="sessions_prune_progress">جارٍ حذف %1$d من %2$d…</string>
-    <string name="sessions_show_archived">إظهار الجلسات المؤرشفة</string>
     <string name="sessions_tab_archived">المؤرشفة</string>
     <string name="sessions_undo_action">تراجع</string>
     <string name="sessions_undo_changed">تغيرت الجلسة. خيار التراجع لم يعد متاحًا.</string>
@@ -2109,7 +2026,6 @@
     <string name="hosted_deny">رفض</string>
     <string name="hosted_send_uncertain">لم يتأكد الإرسال. أعد الاتصال وحدّث قبل إعادة المحاولة.</string>
     <string name="hosted_resend_same">إعادة إرسال نفس الرسالة</string>
-    <string name="hosted_message">رسالة</string>
     <string name="hosted_send">إرسال</string>
     <string name="hosted_stop">إيقاف الغرفة</string>
     <string name="hosted_leave_title">مغادرة الغرف المستضافة؟</string>
@@ -2122,8 +2038,6 @@
     <string name="chat_reasoning_section">الاستدلال</string>
     <string name="chat_reasoning_always_on">الاستدلال مفعّل دائمًا</string>
     <string name="chat_reasoning_unsupported">لا يوجد معامل استدلال لهذا النموذج</string>
-    <string name="content_desc_session_options">خيارات الجلسة</string>
-    <string name="chat_menu_switch_connection_hint">تبديل الاتصال</string>
     <string name="chat_connection_switcher_title">تبديل الاتصال</string>
     <string name="chat_connection_switcher_open_settings">إعدادات الاتصال</string>
     <string name="chat_connection_active_desc">الاتصال النشط</string>
@@ -2156,9 +2070,6 @@
     <string name="notif_cron_completed">اكتملت مهمة Cron</string>
     <string name="notif_cron_failed">فشلت مهمة Cron</string>
     <string name="notif_cron_delivery_failed">اكتملت مهمة Cron، لكن تعذر التسليم</string>
-    <string name="chat_action_archive">أرشفة المحادثة</string>
-    <string name="chat_archived">تمت أرشفة المحادثة</string>
-    <string name="chat_archive_failed">تعذرت أرشفة المحادثة: %1$s</string>
     <string name="settings_notify_cron_completions_title">الإشعار عند اكتمال مهمة cron</string>
     <string name="settings_notify_cron_completions_desc">التنبيه لآخر تشغيل مرصود لكل مهمة. قد تفوت التشغيلات بين الفحوصات. يُبقي Hermes متصلًا في الخلفية.</string>
     <string name="settings_notify_cron_across_connections_title">تضمين البوابات الأخرى</string>
@@ -2212,7 +2123,7 @@
     <string name="auth_login_setup_step_start">على الحاسوب الذي يشغّل Hermes، نفّذ هذا الأمر. في المرة الأولى، اختر اسم المستخدم وكلمة المرور، ثم اختر بياناتك.</string>
     <string name="auth_login_setup_step_connect_play">استخدم HTTPS أو نفق SSH متى أمكن. لاستخدام HTTP على شبكة موثوقة، أدخل عنوان لوحة التحكم الكامل http:// وأكّد قبل الاتصال.</string>
     <string name="auth_login_setup_step_connect">بالعودة إلى هذا التطبيق، اكتب عنوان IP الخاص بالحاسوب والمنفذ 9120 في حقل عنوان الخادم، مثل %1$s. ثم أدخل اسم المستخدم وكلمة المرور من الخطوة 1 هنا لتسجيل الدخول.</string>
-    <string name="auth_login_setup_full_guide">دليل الإعداد الكامل</string>
+    <string name="auth_login_setup_help">لا يوجد اتصال؟ يجب أن يكون الهاتف والحاسوب على الشبكة نفسها، وأن يظل الأمر قيد التشغيل، وأن يسمح جدار حماية الحاسوب بالمنفذ 9120.</string>
     <string name="analytics_daily_details">التفاصيل اليومية</string>
     <string name="analytics_recorded_dates">%1$d تواريخ مسجلة</string>
     <string name="analytics_details_expanded">موسّع</string>
@@ -2540,20 +2451,12 @@
     <string name="pet_manage_remove_title">%1$s %2$s؟</string>
     <string name="pet_manage_delete_body">سيؤدي هذا إلى حذف %1$s نهائيًا من ملف البوابة هذا.</string>
     <string name="pet_manage_uninstall_body">إزالة تثبيت %1$s من هذا الملف؟ يمكنك تبنّيه مجددًا من المعرض في أي وقت.</string>
-    <string name="settings_custom_theme_group">التخصيص</string>
-    <string name="settings_custom_theme_title">مظهر مخصص</string>
-    <string name="settings_custom_theme_summary">%1$s · %2$s</string>
-    <string name="settings_custom_accent_preset">ألوان السمة</string>
     <string name="settings_custom_accent_picker">لون التمييز</string>
-    <string name="settings_custom_theme_dialog_title">تخصيص المظهر</string>
     <string name="settings_chat_bubble_style">فقاعات الرسائل المرسلة</string>
     <string name="settings_chat_bubble_solid">مصمتة</string>
     <string name="settings_chat_bubble_soft">باهتة</string>
     <string name="settings_chat_bubble_neutral">محايدة</string>
     <string name="settings_chat_bubble_sample">مرحبًا يا هيرمس</string>
-    <string name="settings_custom_accent_hue">درجة اللون</string>
-    <string name="settings_custom_accent_saturation">التشبّع</string>
-    <string name="settings_custom_accent_brightness">السطوع</string>
     <string name="settings_custom_accent_hex">رمز اللون السداسي</string>
     <string name="settings_custom_accent_invalid">أدخل ست خانات سداسية عشرية، مثل ‎#7851C8‎.</string>
     <string name="settings_custom_accent_preview_light">الوضع الفاتح</string>
@@ -2566,15 +2469,12 @@
     <string name="settings_theme_preview_accent_adjusted">عُدّل لون التمييز</string>
     <string name="settings_theme_preview_background_adjusted">عُدّلت الخلفية</string>
     <string name="settings_theme_preview_colors_adjusted">عُدّل اللونان</string>
-    <string name="settings_custom_theme_apply">تطبيق</string>
     <string name="settings_custom_accent_reset">إعادة ضبط لون التمييز</string>
     <string name="settings_custom_accent_violet">بنفسجي</string>
     <string name="settings_custom_accent_blue">أزرق</string>
     <string name="settings_custom_accent_teal">أخضر مزرق</string>
     <string name="settings_custom_accent_amber">كهرماني</string>
     <string name="settings_custom_accent_rose">وردي</string>
-    <string name="settings_custom_colors_material_you">تحدد الألوان الديناميكية لون التمييز والخلفية. لا يزال بإمكانك تغيير فقاعات الرسائل.</string>
-    <string name="settings_custom_theme_background_summary">%1$s · الخلفية %2$s</string>
     <string name="settings_custom_background_picker">لون الخلفية</string>
     <string name="settings_custom_background_reset">إعادة ضبط الخلفية</string>
     <string name="bot_settings_profile">الملف الشخصي</string>
@@ -2598,7 +2498,6 @@
     <string name="home_search_unavailable">البحث في المحادثات غير متاح</string>
     <string name="home_search_partial">تعذّر البحث في بعض الوكلاء. أعد المحاولة</string>
     <string name="home_search_untitled">محادثة</string>
-    <string name="home_title">الرئيسية</string>
     <string name="home_ask_bot">اسأل %1$s</string>
     <string name="home_play">تشغيل</string>
     <string name="settings_haptic_feedback_title">الاستجابة اللمسية</string>
@@ -2616,12 +2515,10 @@
     <string name="cron_inbox_action_undo">تراجع</string>
     <string name="cron_inbox_deleted">تمت الإزالة من صندوق الوارد</string>
     <string name="cron_inbox_delete_running">لا يزال قيد التشغيل. يمكن حذفه بعد انتهاء التشغيل.</string>
-    <string name="content_desc_close_drawer">إغلاق قائمة التنقل</string>
     <string name="settings_item_auto_send_dictation">إرسال الإملاء تلقائيًا</string>
     <string name="settings_desc_auto_send_dictation">يرسل النص المكتمل من ميكروفون المحادثة عندما يكون حقل الرسالة فارغًا.</string>
     <string name="settings_item_compact_chat_activity">نشاط المحادثة المضغوط</string>
     <string name="settings_desc_compact_chat_activity">يخفي الاستدلال وتفاصيل الأدوات. يعرض مؤشرًا قصيرًا أثناء عمل الوكيل.</string>
-    <string name="chat_menu_advanced_settings">إعدادات متقدمة</string>
     <string name="bots_avatar_upload_photo">رفع صورة</string>
     <string name="bots_avatar_upload_failed">تعذّر تحميل تلك الصورة</string>
     <string name="bots_icon_change">تغيير الأيقونة</string>

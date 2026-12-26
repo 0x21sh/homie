@@ -16,7 +16,6 @@ internal fun usesShellPalette(key: Any): Boolean =
         SettingsScreen,
         SettingsConnection,
         SettingsAppearance,
-        SettingsLanguage,
         SettingsChat,
         SettingsBehavior,
         SettingsNotifications,
@@ -28,14 +27,13 @@ internal fun usesShellPalette(key: Any): Boolean =
         PetScreen,
         PetGalleryScreen,
         PetCreateScreen,
-        CronInboxScreen,
         InboxOverviewScreen,
         InboxMessagesScreen,
         -> true
 
         is GroupListKey, is HostedRoomsKey, is GroupChatKey -> true
 
-        // Phase 3: landing/login and every drawer destination (Konfigurieren, Untersuchen,
+        // Phase 3: landing/login and every app destination (Konfigurieren, Untersuchen,
         // Automatisieren). The chat themes itself with its own canvas.
         LandingScreen, AuthLoginScreen -> true
 

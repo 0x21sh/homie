@@ -646,7 +646,6 @@ internal fun HostedRoomsContent(
     HermesScaffold(
         title = { Text(state.snapshot?.room?.name ?: stringResource(R.string.hosted_rooms_title)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         onRefresh = onRefresh,
         isRefreshing = state.loading,
         actions = {

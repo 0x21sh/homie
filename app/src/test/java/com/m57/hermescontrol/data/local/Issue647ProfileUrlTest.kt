@@ -119,7 +119,7 @@ class Issue647ProfileUrlTest {
 
     @Test
     fun defaultProfile_afterLogin_reflectsLoginUrl() {
-        // Mirror ConnectViewModel.connect() success path (no saveProfile branch).
+        // Mirrors a successful login without saving a profile.
         val customUrl = "http://192.1.1.190:9119/"
         AuthManager.ensureDefaultProfile()
         AuthManager.setSelectedProfileId(AuthManager.DEFAULT_PROFILE_ID)

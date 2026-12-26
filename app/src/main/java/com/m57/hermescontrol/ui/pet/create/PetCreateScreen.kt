@@ -225,7 +225,6 @@ internal fun PetCreateScreenContent(
     HermesScaffold(
         title = { Text(stringResource(R.string.pet_create_title)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         modifier = modifier,
     ) {
         when (state.availability) {

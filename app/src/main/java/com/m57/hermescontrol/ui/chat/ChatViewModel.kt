@@ -442,8 +442,6 @@ data class ChatUiState(
     /** Tap-to-fill composer prompt suggestion for the latest finished turn. */
     val promptSuggestion: String? = null,
     val replyTarget: com.m57.hermescontrol.data.model.ReplyToTarget? = null,
-    val freeTierLimitCard: com.m57.hermescontrol.data.model.FreeTierNotice? = null,
-    val freeTierTrayNotice: com.m57.hermescontrol.data.model.FreeTierNotice? = null,
 ) {
     /** Convenience — derived from [connectionStatus]. */
     val isConnected: Boolean get() = connectionStatus == ConnectionStatus.CONNECTED
@@ -1386,31 +1384,6 @@ class ChatViewModel(
             },
         )
 
-    private val freeTierNoticesSource =
-        com.m57.hermescontrol.data.ws
-            .FreeTierNoticesSource()
-
-    fun refreshFreeTierNotices() {
-        viewModelScope.launch(ioDispatcher) {
-            freeTierNoticesSource.refresh()
-            publishFreeTierNotices()
-        }
-    }
-
-    fun dismissFreeTierNotice(noticeId: String) {
-        freeTierNoticesSource.dismiss(noticeId)
-        publishFreeTierNotices()
-    }
-
-    private fun publishFreeTierNotices() {
-        _uiState.update {
-            it.copy(
-                freeTierLimitCard = freeTierNoticesSource.activeLimitCard(),
-                freeTierTrayNotice = freeTierNoticesSource.activeTrayNotice(),
-            )
-        }
-    }
-
     val sessionControlState: StateFlow<SessionControlUiState> = sessionControlDelegate.state
 
     private val streamingController =
@@ -1553,8 +1526,6 @@ class ChatViewModel(
                     _uiState.update { it.copy(isLoading = false) }
                     subagentsDelegate.closeSubagentTranscript()
                     sessionControlDelegate.reset()
-                    freeTierNoticesSource.reset()
-                    publishFreeTierNotices()
                     // The runtime session id is only valid while the socket
                     // owns it — a dropped connection may mean the gateway
                     // closed/pruned the session (or restarted, wiping the
@@ -1741,7 +1712,6 @@ class ChatViewModel(
             )
         }
         cancelResumeRetry()
-        refreshFreeTierNotices()
         promptHistoryRepository.resetSupportState()
         loadPromptHistory()
         loadSessions()

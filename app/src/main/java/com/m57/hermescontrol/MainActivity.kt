@@ -49,7 +49,6 @@ import com.m57.hermescontrol.data.remote.requiresLocalNetworkPermission
 import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.update.UpdateNoticeManager
 import com.m57.hermescontrol.data.update.WhatsNewNotice
-import com.m57.hermescontrol.data.wrapped.Wrapped2026Notice
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.notification.NotificationHelper
 import com.m57.hermescontrol.notification.NotificationReplyReceiver
@@ -131,10 +130,6 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState?.getBoolean(STATE_PENDING_TILE) == true) {
             NavigationController.queueNewChatFromTile()
         }
-        val launchAction = intent?.action
-        val launchedWithDirectIntent =
-            launchAction != null && launchAction != Intent.ACTION_MAIN &&
-                (intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
         consumeTileIntent(intent)
         consumeNotificationIntent(intent)
         // A recreated activity (rotation, process restore) still holds the original intent.
@@ -146,16 +141,6 @@ class MainActivity : ComponentActivity() {
                 WhatsNewNotice.checkOnLaunch(this@MainActivity)
             }
         }
-        lifecycleScope.launch {
-            AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
-            Wrapped2026Notice.checkOnLaunch(
-                context = this@MainActivity,
-                launchWasDirectIntent =
-                    launchedWithDirectIntent || savedInstanceState?.getBoolean(STATE_PENDING_TILE) == true,
-                isAppLocked = { appLockController.session.policy.blocked },
-            )
-        }
-
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 AuthManager.initializationState.collectLatest { state ->

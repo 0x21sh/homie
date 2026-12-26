@@ -132,7 +132,6 @@ fun ToolsetDetailScreen(
     HermesScaffold(
         title = { Text(label ?: name) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadConfig() },
     ) { paddingValues ->

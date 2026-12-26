@@ -115,9 +115,12 @@ android {
                 applicationIdSuffix = ".dev"
                 versionNameSuffix = "-dev"
             }
+            // x86_64 only for the emulator; release ships arm64 alone.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         }
 
         release {
+            ndk { abiFilters += "arm64-v8a" }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

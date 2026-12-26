@@ -105,9 +105,10 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @Composable
 fun CronJobsScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
     viewModel: CronJobsViewModel = viewModel(),
     onBack: (() -> Unit)? = null,
+    /** Bot settings show the routines alone, without the inbox tab. */
+    routinesOnly: Boolean = false,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
@@ -143,7 +144,7 @@ fun CronJobsScreen(
 
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
 
-    val hasTabs = onBack == null
+    val hasTabs = !routinesOnly
     val showingInbox = hasTabs && state.inboxSupported && state.activeSection == CronSection.INBOX
     val connectionOwner = dataScope?.connectionOwner()
     var attentionRefresh by remember { mutableIntStateOf(0) }
@@ -159,18 +160,13 @@ fun CronJobsScreen(
     val runningRefusedMessage = stringResource(R.string.cron_inbox_delete_running)
     val title =
         when {
-            onBack != null -> R.string.bot_settings_routines
+            routinesOnly -> R.string.bot_settings_routines
             else -> R.string.screen_cron
         }
 
     HermesScaffold(
         title = { Text(stringResource(title)) },
-        navigationIcon =
-            when {
-                onBack != null -> NavIcon.Back(onBack)
-                else -> onOpenDrawer?.let { NavIcon.Menu(it) }
-            },
-        drawerGesturesEnabled = hasTabs,
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         isRefreshing = if (showingInbox) state.inboxLoading else state.isLoading,
         onRefresh = {

@@ -70,7 +70,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 internal fun SettingsConnectionPage(
     onBack: () -> Unit,
     onLogout: () -> Unit,
-    onOpenDrawer: (() -> Unit)? = null,
     showLogout: Boolean = true,
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
 ) {
@@ -81,10 +80,7 @@ internal fun SettingsConnectionPage(
     }
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_connection)) },
-        // Fork (homie): settings sub-pages always go back, never open the drawer.
         navigationIcon = NavIcon.Back(onBack),
-        // Global Connections enables drawer navigation; settings drill-down disables it (issue #619).
-        drawerGesturesEnabled = onOpenDrawer != null,
     ) {
         SettingsPageColumn {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -199,7 +195,6 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_security)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -255,7 +250,6 @@ internal fun SettingsAppearancePage(
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_appearance)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
             // Fork (homie): global „Ansicht“ (simple/advanced) heads the look & feel page.
@@ -279,27 +273,6 @@ internal fun SettingsAppearancePage(
 }
 
 @Composable
-internal fun SettingsLanguagePage(
-    onBack: () -> Unit,
-    viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    HermesScaffold(
-        title = { Text(stringResource(R.string.settings_sec_language)) },
-        navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
-    ) {
-        SettingsPageColumn {
-            LanguageSection(
-                appLanguage = state.appLanguage,
-                onAppLanguageChange = viewModel::onAppLanguageChange,
-            )
-        }
-    }
-}
-
-@Composable
 internal fun SettingsChatPage(
     onBack: () -> Unit,
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
@@ -313,7 +286,6 @@ internal fun SettingsChatPage(
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_chat)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
             ChatSection(
@@ -393,7 +365,6 @@ internal fun SettingsNotificationsPage(
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_notifications)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -497,7 +468,6 @@ internal fun SettingsBehaviorPage(
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_general)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -531,7 +501,6 @@ internal fun SettingsAboutPage(onBack: () -> Unit) {
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_about)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
             if (BuildConfig.PLAY_DISTRIBUTION) {
@@ -629,7 +598,6 @@ internal fun SettingsVaultPage(
         title = { Text(stringResource(R.string.settings_sec_vault)) },
         navigationIcon = NavIcon.Back(onBack),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
             VaultSourcesSection(

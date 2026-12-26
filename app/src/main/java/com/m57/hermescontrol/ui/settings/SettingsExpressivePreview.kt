@@ -58,7 +58,7 @@ private fun SettingsExpressivePreview() {
         HermesControlTheme {
             HermesScaffold(
                 title = { Text(stringResource(R.string.screen_settings)) },
-                navigationIcon = NavIcon.Menu {},
+                navigationIcon = NavIcon.Back {},
             ) {
                 Column(
                     Modifier

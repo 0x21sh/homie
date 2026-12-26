@@ -1,9 +1,5 @@
 package com.m57.hermescontrol.ui.viewmode
 
-import com.m57.hermescontrol.ChatScreen
-import com.m57.hermescontrol.KeysScreen
-import com.m57.hermescontrol.LogsScreen
-import com.m57.hermescontrol.SettingsScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,13 +26,5 @@ class AppViewModePolicyTest {
     @Test
     fun `advanced view renders exactly the stored preferences`() {
         assertEquals(stored, stored.effective(advanced = true))
-    }
-
-    @Test
-    fun `only technical destinations are folded`() {
-        assertTrue(isTechnicalDestination(KeysScreen))
-        assertTrue(isTechnicalDestination(LogsScreen))
-        assertFalse(isTechnicalDestination(ChatScreen))
-        assertFalse(isTechnicalDestination(SettingsScreen))
     }
 }

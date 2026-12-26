@@ -46,7 +46,6 @@
 
     <!-- Content Descriptions -->
     <string name="content_desc_back">Назад</string>
-    <string name="content_desc_back_to_home">Вернуться на главную</string>
     <string name="content_desc_refresh">Обновить</string>
     <string name="common_save">Сохранить</string>
 
@@ -56,7 +55,6 @@
     <string name="empty_action_connect_telegram">Подключить канал Telegram</string>
     <string name="empty_action_configure_model">Настроить модель</string>
     <string name="empty_action_start_chat">Начать новый чат</string>
-    <string name="empty_action_explore">Открыть навыки или задачи Cron</string>
     <string name="empty_action_clear_search">Очистить поиск</string>
     <string name="common_cancel">Отмена</string>
     <string name="content_desc_clear_search">Очистить поиск</string>
@@ -74,10 +72,8 @@
     <string name="billing_plan">Тариф</string>
     <string name="billing_topup">Пополнение</string>
 
-    <!-- Navigation & Drawer -->
+    <!-- Navigation -->
     <string name="press_back_again_to_exit">Нажмите «Назад» ещё раз, чтобы выйти</string>
-    <string name="nav_drawer_title">Hermes</string>
-    <string name="nav_drawer_subtitle">Управление AI-агентом</string>
     <string name="nav_drawer_support">Поддержать проект</string>
     <string name="whats_new_title">Что нового в %1$s</string>
     <string name="whats_new_section_features">Новое</string>
@@ -91,10 +87,6 @@
         <item quantity="many">%d внутренних изменений</item>
         <item quantity="other">%d внутреннего изменения</item>
     </plurals>
-    <string name="nav_drawer_section_converse">Общение</string>
-    <string name="nav_drawer_section_automate">Автоматизация</string>
-    <string name="nav_drawer_section_configure">Настройка</string>
-    <string name="nav_drawer_section_inspect">Просмотр</string>
 
     <!-- Screen Names -->
     <string name="screen_chat">Чат</string>
@@ -104,11 +96,7 @@
     <string name="screen_settings">Настройки</string>
     <string name="screen_account_connectors">Коннекторы</string>
     <string name="screen_profiles">Профили</string>
-    <string name="screen_bots">Боты</string>
     <string name="bots_empty_title">Ботов не найдено</string>
-    <string name="bots_empty_description">Создайте профиль агента, чтобы начать работать в режиме бота.</string>
-    <string name="bots_search_placeholder">Поиск ботов…</string>
-    <string name="bots_hidden_badge">Скрыт</string>
     <string name="bots_show_hidden">Показать скрытых ботов</string>
     <string name="bots_hide_hidden">Скрыть скрытых ботов</string>
     <string name="bots_action_create">Создать бота</string>
@@ -127,8 +115,6 @@
     <string name="bots_create_group_name_placeholder">например, Исследовательская группа</string>
     <string name="bots_create_group_select_bots">Выберите ботов (минимум 2)</string>
     <string name="bots_create_group_button">Создать группу</string>
-    <string name="bots_tab_all">Боты</string>
-    <string name="bots_tab_groups">Группы</string>
     <string name="bots_groups_empty_title">Групповых чатов нет</string>
     <string name="bots_groups_empty_desc">Создайте групповой чат с несколькими агентами, чтобы боты могли работать вместе.</string>
     <string name="bots_group_members_count">Ботов: %1$d</string>
@@ -272,12 +258,7 @@
     <string name="action_reply">Ответить</string>
     <!-- Chat Screen & Bubble -->
     <string name="chat_action_search">Поиск</string>
-    <string name="chat_action_export">Экспорт чата</string>
-    <string name="chat_export_title">Экспорт расшифровки чата</string>
-    <string name="chat_export_failed">Не удалось экспортировать чат: %1$s</string>
-    <string name="chat_export_share_chooser">Поделиться расшифровкой чата</string>
     <string name="chat_action_close_search">Закрыть поиск</string>
-    <string name="chat_action_timeline">Хронология</string>
     <string name="chat_timeline_title">Хронология беседы</string>
     <string name="chat_timeline_subtitle">Перейдите к запросу, не загружая всю расшифровку.</string>
     <string name="chat_timeline_empty">Запросов пока нет.</string>
@@ -367,11 +348,9 @@
 
     <!-- Settings Screen -->
     <string name="settings_sec_connection">Подключение</string>
-    <string name="account_connectors_title">Коннекторы аккаунта</string>
     <string name="account_connectors_unavailable_title">Коннекторы недоступны</string>
     <string name="account_connectors_unavailable_description">Коннекторы не включены для этого аккаунта. Nous Portal должен включить управляемые инструменты для вашего аккаунта, а шлюз должен разрешать коннекторы. Проверьте доступ к Portal или статус развёртывания; это не ошибка подключения.</string>
     <string name="account_connectors_check_again">Проверить снова</string>
-    <string name="account_connectors_summary">Управляйте авторизациями аккаунта и доступом к инструментам без сессии чата.</string>
     <string name="account_connectors_accounts">Авторизованные аккаунты</string>
     <string name="account_connectors_connect">Подключить</string>
     <string name="account_connectors_tools">Инструменты</string>
@@ -386,7 +365,6 @@
     <string name="settings_keep_connected_in_background_desc">Держать Hermes подключённым во время работы с другими приложениями. Показывает постоянное уведомление и может расходовать больше батареи.</string>
     <string name="settings_notify_session_completions_title">Уведомлять о завершении сессии</string>
     <string name="settings_notify_session_completions_desc">Оповещать, когда любая сессия Hermes завершается, пока приложение в фоне. Для этого Hermes остаётся подключённым в фоне (постоянное уведомление, дополнительный расход батареи), чтобы вы получали оповещения о завершённых сессиях.</string>
-    <string name="settings_sec_behavior">Поведение</string>
     <string name="settings_item_auto_reconnect">Автоматическое переподключение</string>
     <string name="settings_desc_auto_reconnect">Автоматически переподключаться при обрыве связи</string>
     <string name="settings_notify_kanban_alerts_title">Оповещения Канбана</string>
@@ -417,17 +395,11 @@
     <string name="settings_delay_100ms">100 мс</string>
     <string name="settings_item_chat_font_size">Размер шрифта в чате</string>
     <string name="settings_desc_chat_font_size">Масштаб текста в сообщениях чата</string>
-    <string name="settings_font_scale_small">Маленький (0,85×)</string>
-    <string name="settings_font_scale_default">По умолчанию (1,0×)</string>
-    <string name="settings_font_scale_large">Большой (1,15×)</string>
-    <string name="settings_font_scale_xlarge">Очень большой (1,3×)</string>
-    <string name="settings_font_scale_huge">Огромный (1,5×)</string>
     <string name="settings_chat_preview_title">Предпросмотр</string>
     <string name="settings_chat_preview_user">Можно ли изменить размер текста в чате?</string>
     <string name="settings_chat_preview_agent">Готово! Масштаб шрифта можно настроить прямо здесь.</string>
     <string name="settings_action_test_connection">Проверить подключение</string>
     <string name="settings_sec_about">О приложении</string>
-    <string name="settings_sec_language">Язык</string>
     <string name="settings_about_app_name">Homie</string>
     <string name="settings_about_version">Версия</string>
     <string name="settings_about_build">Сборка</string>
@@ -450,17 +422,11 @@
 
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">Сохранено: %1$d</string>
-    <string name="settings_summary_typing_on">Эффект печати включён</string>
-    <string name="settings_summary_typing_off">Эффект печати выключен</string>
-    <string name="settings_summary_on">Вкл.</string>
-    <string name="settings_summary_off">Выкл.</string>
     <string name="settings_summary_theme_system">Системная</string>
     <string name="settings_summary_theme_light">Светлая</string>
     <string name="settings_summary_theme_dark">Тёмная</string>
     <string name="action_save">Сохранить</string>
-    <string name="settings_action_add_profile">Добавить профиль</string>
     <string name="settings_action_edit_profile">Изменить профиль</string>
-    <string name="settings_title_add_profile">Новый профиль подключения</string>
     <string name="settings_title_edit_profile">Изменить профиль подключения</string>
     <string name="settings_field_profile_name">Название профиля</string>
     <string name="settings_delete_confirm_title">Удалить профиль?</string>
@@ -496,51 +462,28 @@
     <string name="language_russian">Русский</string>
 
     <!-- Connect Screen -->
-    <string name="connect_selected_profile">Профиль: %1$s</string>
-    <string name="connect_action_select_profile">Выбрать сохранённый профиль</string>
-    <string name="connect_health_title">Состояние бэкенда</string>
-    <string name="connect_health_body">Hermes %1$s · %2$s</string>
-    <string name="connect_health_auth_gated">Закрыто (OAuth)</string>
-    <string name="connect_health_auth_token">Токен</string>
 
     <!-- Connect Error Messages -->
-    <string name="connect_error_token_required">Укажите токен</string>
     <string name="connect_error_401">Неверный токен (401 Unauthorized)</string>
     <string name="connect_error_403">Доступ запрещён (403 Forbidden)</string>
     <string name="connect_error_http_code">Сервер вернул HTTP %1$d</string>
-    <string name="connect_error_timeout">Превышено время ожидания подключения</string>
-    <string name="connect_error_refused">Подключение отклонено — запущен ли Hermes?</string>
-    <string name="connect_error_resolve">Не удалось определить хост</string>
     <string name="connect_error_connection_failed">Не удалось подключиться: %1$s</string>
 
-    <string name="connect_save_profile">Сохранить профиль подключения</string>
-    <string name="connect_profile_name">Название профиля</string>
-    <string name="connect_placeholder_profile_name">например, Local Hermit, Remote Server</string>
-    <string name="connect_action_hide_manual">Скрыть ручной ввод</string>
-    <string name="connect_action_show_manual">Ввести вручную</string>
-    <string name="connect_placeholder_token">API-токен</string>
     <string name="connect_server_url_label">URL сервера</string>
     <string name="connect_placeholder_server_url">https://host:9120/ или http://127.0.0.1:9120/</string>
     <string name="connect_error_url_invalid">Введите корректный URL сервера (https:// или http://)</string>
     <string name="connect_error_lan_permission_denied">Доступ к локальной сети запрещён. Разрешите доступ к локальной сети в настройках или подключитесь к удалённому шлюзу по URL.</string>
-    <string name="action_connect">Подключиться</string>
 
     <!-- Kanban Screen -->
-    <string name="kanban_board_title">Доска Канбан</string>
     <string name="kanban_no_boards">Доски не найдены.</string>
     <string name="kanban_no_columns">Для этой доски нет колонок.</string>
-    <string name="kanban_add_new_task">Добавить задачу</string>
     <string name="kanban_task_title">Название задачи</string>
     <string name="kanban_task_desc">Описание задачи</string>
-    <string name="kanban_add_task">Добавить задачу</string>
-    <string name="kanban_action_triage">На разбор</string>
     <string name="kanban_action_ready">К выполнению</string>
     <string name="kanban_action_block">Заблокировать</string>
-    <string name="kanban_action_unblock">Разблокировать</string>
     <string name="kanban_action_complete">Завершить</string>
     <string name="kanban_action_archive">В архив</string>
     <string name="kanban_confirm_blocked">Пометить задачу как заблокированную? Захват задачи исполнителем будет снят.</string>
-    <string name="kanban_confirm_done">Завершить задачу? Захват задачи исполнителем будет снят.</string>
     <string name="kanban_confirm_archive">Отправить задачу в архив? Она исчезнет из обычного представления доски.</string>
     <string name="kanban_complete_title">Завершение задачи</string>
     <string name="kanban_complete_summary_label">Итог выполнения</string>
@@ -549,7 +492,6 @@
     <string name="kanban_connecting">Подключение</string>
     <string name="kanban_reconnecting">Переподключение</string>
     <string name="kanban_updates_manual">Обновление вручную</string>
-    <string name="kanban_no_tasks">Задач нет</string>
     <string name="kanban_priority">Приоритет</string>
     <string name="kanban_priority_normal">0 (обычный)</string>
     <string name="kanban_priority_med">1 (средний)</string>
@@ -566,7 +508,6 @@
     <string name="kanban_assignee">Исполнитель</string>
     <string name="kanban_assignee_default_suffix">%1$s (по умолчанию)</string>
     <string name="kanban_assignee_unassigned">По умолчанию (не назначен)</string>
-    <string name="kanban_assignee_parked">Отложено (нет исполнителя)</string>
     <string name="kanban_goal_mode">Автономный режим цели</string>
     <string name="kanban_goal_mode_desc">Судья проверяет выполнение задачи в ходе нескольких итераций</string>
     <string name="kanban_advanced_options">Дополнительные параметры</string>
@@ -578,7 +519,6 @@
     <string name="kanban_workspace_path">Путь рабочей области (переопределение)</string>
     <string name="kanban_workspace_path_hint">Необязательно (по умолчанию — папка проекта)</string>
     <string name="kanban_skills">Навыки</string>
-    <string name="kanban_target_column">Колонка</string>
     <string name="kanban_model_inherit">Как в профиле</string>
     <string name="kanban_model_clear">Сбросить переопределение модели</string>
     <string name="kanban_select_model">Выберите модель</string>
@@ -636,11 +576,8 @@
     <string name="kanban_bulk_complete_title">Завершить задачи: %1$d</string>
     <string name="kanban_export_board">Экспорт доски</string>
     <string name="kanban_import_board">Импорт доски</string>
-    <string name="kanban_runtime_working">В работе</string>
-    <string name="kanban_runtime_elapsed">· %1$s</string>
     <string name="kanban_runtime_stale_badge">· НЕТ ОТКЛИКА</string>
     <string name="kanban_runtime_wont_run_badge">· НЕ ЗАПУСТИТСЯ</string>
-    <string name="kanban_task_actions">Действия с задачей</string>
     <string name="kanban_reclaim_task">Вернуть задачу</string>
     <string name="kanban_no_comments">Комментариев пока нет.</string>
     <string name="kanban_write_comment">Напишите комментарий...</string>
@@ -658,7 +595,6 @@
     <string name="kanban_filter">Фильтр</string>
     <string name="kanban_board_options">Параметры доски</string>
     <string name="kanban_new_board">Новая доска</string>
-    <string name="kanban_clear_selection">Снять выбор</string>
     <string name="kanban_select_all">Выбрать все</string>
     <string name="kanban_move">Переместить</string>
     <string name="kanban_close_multi_select">Выйти из множественного выбора</string>
@@ -667,7 +603,6 @@
     <string name="kanban_slug">Идентификатор (slug)</string>
     <string name="kanban_display_name">Отображаемое имя</string>
     <string name="kanban_filters">Фильтры</string>
-    <string name="kanban_confirm_action">Подтвердить действие</string>
     <string name="kanban_edit_description">Изменить описание</string>
     <string name="kanban_task_details">Детали задачи</string>
     <string name="kanban_tab_overview">Обзор</string>
@@ -698,9 +633,6 @@
     <string name="kanban_workspace_worktree">Рабочее дерево</string>
     <string name="kanban_workspace_dir">Папка</string>
     <string name="kanban_unassigned_group">Без исполнителя</string>
-    <string name="kanban_expand_column">Развернуть «%1$s»</string>
-    <string name="kanban_collapse_column">Свернуть «%1$s»</string>
-    <string name="kanban_add_to_column">Добавить задачу в «%1$s»</string>
     <string name="action_add">Добавить</string>
     <!-- Skills Screen -->
     <string name="skills_status_all">Все статусы</string>
@@ -1003,8 +935,6 @@
     <string name="sessions_search_played_at">Запущено: %1$s</string>
     <string name="sessions_search_match_label">Совпадение</string>
     <string name="sessions_search_model_label">Модель</string>
-    <string name="sessions_stat_total">Всего</string>
-    <string name="sessions_stat_messages_loaded">Загружено сообщений</string>
     <string name="sessions_tab_conversations">Беседы</string>
     <string name="sessions_tab_automations">Автоматизации</string>
     <string name="sessions_tab_archived">Архив</string>
@@ -1044,8 +974,6 @@
     <string name="sessions_action_unarchive">Из архива</string>
     <string name="sessions_archived_empty_title">Архивных сессий нет</string>
     <string name="sessions_archived_empty_desc">Здесь появятся сессии, которые вы архивируете.</string>
-    <string name="sessions_show_archived">Показать архивные сессии</string>
-    <string name="sessions_hide_archived">Вернуться к активным сессиям</string>
     <string name="sessions_show_hidden">Показать скрытые сессии</string>
     <string name="sessions_hide_hidden">Скрыть скрытые сессии</string>
     <string name="sessions_hidden_badge">Скрыта</string>
@@ -1152,7 +1080,6 @@
     <string name="profiles_label_path">Путь: %1$s</string>
     <string name="profiles_badge_auto_generated">Создан автоматически</string>
     <string name="profiles_action_activate">Активировать</string>
-    <string name="profiles_action_edit_soul">Изменить SOUL</string>
     <string name="profiles_action_set_model">Выбрать модель</string>
     <string name="profiles_action_clone">Клонировать</string>
     <string name="profiles_action_edit_description">Изменить описание</string>
@@ -1171,7 +1098,6 @@
     </plurals>
     <string name="profiles_all_hidden_desc">Все профили сейчас скрыты. Нажмите ниже, чтобы показать скрытые профили.</string>
     <string name="profiles_content_desc_active">Активный профиль</string>
-    <string name="profiles_title_edit_soul">Изменить SOUL профиля: %1$s</string>
     <string name="profiles_title_set_model">Выбрать модель: %1$s</string>
     <string name="profiles_title_clone">Клонировать профиль: %1$s</string>
     <string name="profiles_title_edit_description">Изменить описание: %1$s</string>
@@ -1616,7 +1542,6 @@
     <string name="analytics_empty_title">Аналитики пока нет</string>
     <string name="analytics_empty_desc">Статистика использования появится здесь, когда агент начнёт работать.</string>
     <string name="analytics_days">%1$d дн.</string>
-    <string name="analytics_estimated_cost">Оценка стоимости</string>
     <string name="analytics_sessions">Сесс.</string>
     <string name="analytics_api_calls">Вызовы API</string>
     <string name="analytics_input_tokens">Ввод</string>
@@ -1627,8 +1552,6 @@
     <string name="reasoning_show_full">Показать полностью</string>
     <string name="reasoning_show_less">Свернуть</string>
     <string name="analytics_daily_cost">Ежедневная расчётная стоимость</string>
-    <string name="analytics_loading_usage">Загрузка аналитики использования…</string>
-    <string name="analytics_no_cost_data">За этот период стоимость не зафиксирована.</string>
     <string name="analytics_skill_uses">Использований: %1$d • %2$d%% от общего</string>
     <string name="analytics_tool_uses">Вызовов: %1$d • %2$d%% от общего</string>
     <string name="processes_kill_confirm">Завершить</string>
@@ -1655,11 +1578,9 @@
     <string name="memory_provider_bool_on">Вкл.</string>
     <string name="memory_provider_bool_off">Выкл.</string>
     <!-- hardcoded-UI string migration (en) -->
-    <string name="analytics_most_used_components">Чаще всего используемые компоненты</string>
     <string name="analytics_no_model_data">Данных о моделях нет</string>
     <string name="analytics_no_skill_data">Данных о навыках нет</string>
     <string name="analytics_no_tool_data">Данных об инструментах нет</string>
-    <string name="analytics_overview_desc">Обзор самых активных моделей, навыков и инструментов.</string>
     <string name="channels_creds_path_format">Учётные данные записаны в %1$s</string>
     <string name="channels_expiry_format">Истекает: %1$s</string>
     <string name="channels_search_placeholder">Поиск каналов…</string>
@@ -1690,7 +1611,6 @@
     <string name="context_window">Окно контекста</string>
     <string name="context_window_usage_unavailable">Использование окна контекста недоступно</string>
     <string name="gif_play">Воспроизвести GIF</string>
-    <string name="kanban_filter_placeholder">Фильтр задач…</string>
     <string name="logs_clipboard_label">Логи Hermes</string>
     <string name="logs_search_placeholder">Поиск в логах...</string>
     <string name="mcp_no_match">Нет серверов по запросу &quot;%1$s&quot;</string>
@@ -1923,8 +1843,6 @@
     <string name="session_integrations_err_generic">Операция с коннектором не выполнена</string>
     <string name="session_integrations_retry">Повторить</string>
     <string name="session_integrations_close">Закрыть</string>
-    <string name="content_desc_session_options">Параметры сессии</string>
-    <string name="session_integrations_menu_item">Интеграции сессии</string>
 
     <!-- Media Player -->
     <string name="media_player_play">Воспроизвести</string>
@@ -2021,7 +1939,6 @@
     <string name="mcp_servers_catalog_installed">Установлен</string>
     <string name="settings_desc_theme_preset_dynamic">Используется для цветов статусов, пока цвета приложения задаёт Material You.</string>
     <string name="screen_connections">Подключения</string>
-    <string name="mtls_title">Настройка клиентского сертификата mTLS для HTTPS</string>
     <string name="mtls_add">Добавить конфигурацию</string>
     <string name="mtls_edit">Изменить конфигурацию</string>
     <string name="mtls_delete">Удалить конфигурацию</string>
@@ -2035,7 +1952,6 @@
     <string name="mtls_select">Выбрать сертификат</string>
     <string name="mtls_replace">Сменить сертификат</string>
     <string name="mtls_choosing">Выбор сертификата…</string>
-    <string name="mtls_delete_help">Удалить %1$s? Это действие нельзя отменить.</string>
     <string name="mtls_duplicate">Конфигурация для этого адреса сервера и порта уже существует. Измените её.</string>
     <string name="mtls_invalid_host">Введите корректное имя хоста или IP-адрес.</string>
     <string name="mtls_invalid_port">Введите номер порта от 1 до 65535.</string>
@@ -2182,7 +2098,6 @@
     <string name="ssh_tunnel_error_host_key_unconfirmed">SSH-туннель: подтвердите ключ хоста в настройках SSH-туннеля (отпечаток %1$s).</string>
     <string name="ssh_tunnel_error_load">Не удалось загрузить настройки SSH-туннеля. Существующие настройки нельзя перезаписать.</string>
     <string name="ssh_tunnel_loopback_warning">Туннель привязывается к локальному порту на 127.0.0.1; другие приложения на этом устройстве могут подключиться к открытому локальному порту.</string>
-    <string name="chat_menu_switch_connection_hint">Сменить подключение</string>
     <string name="chat_connection_switcher_title">Сменить подключение</string>
     <string name="chat_connection_switcher_open_settings">Настройки подключения</string>
     <string name="chat_connection_active_desc">Активное подключение</string>
@@ -2207,9 +2122,6 @@
     <string name="notif_cron_completed">Задача cron завершена</string>
     <string name="notif_cron_failed">Ошибка задачи cron</string>
     <string name="notif_cron_delivery_failed">Задача cron завершена, но доставка не удалась</string>
-    <string name="chat_action_archive">Архивировать чат</string>
-    <string name="chat_archived">Чат архивирован</string>
-    <string name="chat_archive_failed">Не удалось архивировать чат: %1$s</string>
     <string name="settings_notify_cron_completions_title">Уведомлять о завершении задачи cron</string>
     <string name="settings_notify_cron_completions_desc">Уведомлять о последнем замеченном запуске каждой задачи. Запуски между проверками могут быть пропущены. Держит Hermes подключённым в фоне.</string>
     <string name="settings_notify_cron_across_connections_title">Включать другие шлюзы</string>
@@ -2281,7 +2193,7 @@
     <string name="auth_login_setup_step_start">На компьютере, где запущен Hermes, выполните эту команду. При первом запуске выберите «Username &amp; password» и задайте свои данные.</string>
     <string name="auth_login_setup_step_connect_play">По возможности используйте HTTPS или SSH-туннель. Чтобы использовать HTTP в доверенной сети, введите полный URL панели управления с http:// и подтвердите подключение.</string>
     <string name="auth_login_setup_step_connect">Вернувшись в приложение, введите IP-адрес компьютера и порт 9120 в поле «URL сервера», например %1$s. Затем введите логин и пароль из шага 1 для входа.</string>
-    <string name="auth_login_setup_full_guide">Полное руководство по настройке</string>
+    <string name="auth_login_setup_help">Нет соединения? Телефон и компьютер должны быть в одной сети, команда должна продолжать работать, а брандмауэр компьютера должен разрешать порт 9120.</string>
     <string name="analytics_days_short">%1$dд</string>
     <string name="analytics_daily_details">Разбивка по дням</string>
     <string name="analytics_recorded_dates">Дат с записями: %1$d</string>
@@ -2416,7 +2328,6 @@
     <string name="hosted_deny">Отклонить</string>
     <string name="hosted_send_uncertain">Отправка не подтверждена. Переподключитесь и обновите перед повтором.</string>
     <string name="hosted_resend_same">Повторить то же сообщение</string>
-    <string name="hosted_message">Сообщение</string>
     <string name="hosted_send">Отправить</string>
     <string name="hosted_stop">Остановить комнату</string>
     <string name="hosted_leave_title">Покинуть размещённые комнаты?</string>
@@ -2509,7 +2420,6 @@
     <string name="home_search_unavailable">Поиск по чатам недоступен</string>
     <string name="home_search_partial">Не удалось выполнить поиск у некоторых агентов. Повторить</string>
     <string name="home_search_untitled">Чат</string>
-    <string name="home_title">Главная</string>
     <string name="home_ask_bot">Спросить %1$s</string>
     <string name="home_play">Играть</string>
     <string name="settings_haptic_feedback_title">Тактильный отклик</string>
@@ -2527,12 +2437,10 @@
     <string name="cron_inbox_action_undo">Отменить</string>
     <string name="cron_inbox_deleted">Удалено из входящих</string>
     <string name="cron_inbox_delete_running">Ещё выполняется. Удалить можно после завершения запуска.</string>
-    <string name="content_desc_close_drawer">Закрыть меню навигации</string>
     <string name="settings_item_auto_send_dictation">Отправлять диктовку автоматически</string>
     <string name="settings_desc_auto_send_dictation">Отправляет готовый текст с микрофона чата, когда поле сообщения пусто.</string>
     <string name="settings_item_compact_chat_activity">Компактная активность чата</string>
     <string name="settings_desc_compact_chat_activity">Скрывает рассуждения и детали инструментов. Пока агент работает, показывает короткий индикатор.</string>
-    <string name="chat_menu_advanced_settings">Расширенные настройки</string>
     <string name="bots_avatar_upload_photo">Загрузить фото</string>
     <string name="bots_avatar_upload_failed">Не удалось загрузить это фото</string>
     <string name="bots_icon_change">Сменить значок</string>

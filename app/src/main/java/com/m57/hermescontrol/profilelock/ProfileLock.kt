@@ -12,7 +12,6 @@ import com.m57.hermescontrol.SettingsAbout
 import com.m57.hermescontrol.SettingsAppearance
 import com.m57.hermescontrol.SettingsBehavior
 import com.m57.hermescontrol.SettingsChat
-import com.m57.hermescontrol.SettingsLanguage
 import com.m57.hermescontrol.SettingsNotifications
 import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.SettingsSecurity
@@ -72,7 +71,6 @@ object ProfileLock {
             SettingsScreen,
             SettingsAppearance,
             PetScreen,
-            SettingsLanguage,
             SettingsChat,
             SettingsBehavior,
             SettingsNotifications,

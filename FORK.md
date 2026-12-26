@@ -20,10 +20,20 @@ Bei jedem Upstream-Merge: Punkt für Punkt prüfen, dass nichts verloren geht.
 
 ## Hotspots (Upstream-Dateien mit starken Fork-Änderungen)
 
-`ui/chat/ChatScreen.kt`, `ui/chat/ChatViewModel.kt`, `ui/bots/BotsViewModel.kt`, `ui/bots/BotsScreen.kt`,
+`ui/chat/ChatScreen.kt`, `ui/chat/ChatViewModel.kt`, `ui/bots/BotsViewModel.kt`, `ui/bots/BotGroupCards.kt`,
 `ui/bots/EditBotBottomSheet.kt`, `ui/cron/CronInboxContent.kt`, `ui/cron/CronJobsScreen.kt`,
 `ui/cron/CronJobsViewModel.kt`, `ui/common/BotAvatar.kt`, `ui/common/HermesScaffold.kt`,
 `Navigation.kt`, alle `res/values*/strings.xml`.
+
+## Bewusst entfernt (beim Übernehmen aus Upstream nicht zurückholen)
+
+- Navigations-Seitenleiste mit allen Wischgesten (`AdaptiveNavigationShell`, `NavigationDrawerBody`, `DrawerGestureController`);
+  Ersatz ist „Apps entdecken“, sortiert nach `AppGroup`. `NavIcon` kennt nur noch `Back`.
+- Alte Bot-Übersicht (`BotsScreen`, `BotCard`), `ConnectScreen` + `ConnectViewModel`, `ChatOverflowMenu`, `SessionsDialogs`,
+  `SupportSection`, `CustomThemeSection` + `CustomThemePickerDialog`, `KanbanSyncCoordinator`, `ToolSchemaRegistry`
+- Free-Tier-Hinweise (`free_tier.status`, `FreeTierNoticeCard`)
+- Jahresrückblick 2026 (`ui/wrapped`, `data/wrapped`)
+- 32-Bit- und x86-Bibliotheken: Release nur `arm64-v8a`, Debug zusätzlich `x86_64` für den Emulator
 
 ## Fork-Features (Checkliste)
 

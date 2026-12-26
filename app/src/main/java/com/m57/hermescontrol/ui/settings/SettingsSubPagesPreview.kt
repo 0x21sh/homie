@@ -59,7 +59,6 @@ private fun SettingsConnectionSubPagePreview() {
         HermesScaffold(
             title = { Text(stringResource(R.string.settings_sec_connection)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             Column(
                 modifier =
@@ -134,7 +133,6 @@ private fun SettingsSecuritySubPagePreview() {
         HermesScaffold(
             title = { Text(stringResource(R.string.settings_sec_security)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             Column(
                 modifier =
@@ -214,7 +212,6 @@ private fun SettingsVaultSubPagePreview() {
         HermesScaffold(
             title = { Text(stringResource(R.string.settings_sec_vault)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             Column(
                 modifier =
@@ -280,7 +277,6 @@ private fun SettingsAppearanceSubPagePreview() {
         HermesScaffold(
             title = { Text(stringResource(R.string.settings_sec_appearance)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             Column(
                 modifier =
@@ -313,7 +309,6 @@ private fun SettingsAppearanceCustomSubPagePreview() {
         HermesScaffold(
             title = { Text(stringResource(R.string.settings_sec_appearance)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             Column(
                 modifier =
@@ -343,7 +338,6 @@ private fun SettingsChatSubPagePreview() {
         HermesScaffold(
             title = { Text(stringResource(R.string.settings_sec_chat)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             Column(
                 modifier =
@@ -394,7 +388,6 @@ private fun SettingsNotificationsSubPagePreview() {
         HermesScaffold(
             title = { Text(stringResource(R.string.settings_sec_notifications)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             Column(
                 modifier =
@@ -426,7 +419,6 @@ private fun SettingsGeneralSubPagePreview() {
         HermesScaffold(
             title = { Text(stringResource(R.string.settings_sec_general)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             Column(
                 modifier =
@@ -465,7 +457,6 @@ private fun SettingsAboutSubPagePreview() {
         HermesScaffold(
             title = { Text(stringResource(R.string.settings_sec_about)) },
             navigationIcon = NavIcon.Back {},
-            drawerGesturesEnabled = false,
         ) {
             Column(
                 modifier =

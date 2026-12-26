@@ -18,7 +18,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -36,12 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
@@ -80,7 +74,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -99,7 +92,6 @@ import com.m57.hermescontrol.PendingChatNavigation
 import com.m57.hermescontrol.PetScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsConnection
-import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
@@ -239,7 +231,6 @@ internal fun canStartAttachmentSave(
 @Composable
 fun ChatScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
     sessionId: String? = null,
     viewModel: ChatViewModel = viewModel(),
     onOpenPetSettings: (() -> Unit)? = null,
@@ -1905,38 +1896,6 @@ fun ChatScreen(
             )
         }
     }
-}
-
-@Composable
-internal fun ChatBackgroundConnectionMenuItem(
-    checked: Boolean,
-    onToggle: (Boolean) -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.settings_keep_connected_in_background_title)) },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Filled.CloudSync,
-                contentDescription = null,
-            )
-        },
-        trailingIcon = {
-            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                Box(
-                    modifier = Modifier.size(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Checkbox(
-                        checked = checked,
-                        onCheckedChange = onToggle,
-                        modifier = Modifier.testTag("chat_menu_keep_connected_checkbox"),
-                    )
-                }
-            }
-        },
-        onClick = { onToggle(!checked) },
-        modifier = Modifier.testTag("chat_menu_keep_connected"),
-    )
 }
 
 /** Marks a snackbar as a confirmation, so the host picks the success colours without guessing from its action. */

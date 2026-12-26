@@ -89,7 +89,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @Composable
 fun ProfilesScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
     viewModel: ProfilesViewModel = viewModel { ProfilesViewModel() },
     onBack: (() -> Unit)? = null,
     profileName: String? = null,
@@ -177,9 +176,8 @@ fun ProfilesScreen(
             if (isBuildingProfile) {
                 NavIcon.Back { isBuildingProfile = false }
             } else {
-                onBack?.let { NavIcon.Back(it) } ?: onOpenDrawer?.let { NavIcon.Menu(it) }
+                onBack?.let { NavIcon.Back(it) }
             },
-        drawerGesturesEnabled = onBack == null,
         isRefreshing = if (isBuildingProfile) false else state.isLoading,
         onRefresh =
             if (isBuildingProfile) {

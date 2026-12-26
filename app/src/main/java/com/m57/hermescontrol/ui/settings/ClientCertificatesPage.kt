@@ -89,7 +89,6 @@ internal fun ClientCertificatesPage(onBack: () -> Unit) {
     HermesScaffold(
         title = { Text(stringResource(R.string.tls_mtls_title)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         SettingsPageColumn {
             Text(

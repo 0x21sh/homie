@@ -120,7 +120,7 @@ enum class ChannelsTab(
 @Composable
 fun ChannelsScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     initialTab: ChannelsTab = ChannelsTab.CHANNELS,
     viewModel: ChannelsViewModel = viewModel { ChannelsViewModel() },
     pairingViewModel: PairingViewModel = viewModel { PairingViewModel() },
@@ -192,7 +192,7 @@ fun ChannelsScreen(
     ChannelsChrome(
         selectedTab = selectedTab,
         onSelectTab = { selectedTab = it },
-        onOpenDrawer = onOpenDrawer,
+        onBack = onBack,
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         modifier = modifier,
@@ -317,7 +317,7 @@ fun ChannelsScreen(
 internal fun ChannelsChrome(
     selectedTab: ChannelsTab,
     onSelectTab: (ChannelsTab) -> Unit,
-    onOpenDrawer: (() -> Unit)?,
+    onBack: (() -> Unit)?,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
@@ -326,7 +326,7 @@ internal fun ChannelsChrome(
     HermesScaffold(
         modifier = modifier,
         title = { Text(stringResource(R.string.screen_channels)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
     ) {
@@ -367,7 +367,7 @@ private fun ChannelsPreviewSample(
             ChannelsChrome(
                 selectedTab = selectedTab,
                 onSelectTab = {},
-                onOpenDrawer = {},
+                onBack = {},
                 isRefreshing = false,
                 onRefresh = {},
             ) {

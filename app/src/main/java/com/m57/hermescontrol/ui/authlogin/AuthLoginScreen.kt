@@ -243,7 +243,6 @@ internal fun AddGatewayPage(
     HermesScaffold(
         title = { Text(stringResource(R.string.add_gateway_title)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         showConnectionBanner = false,
         modifier = modifier,
     ) {

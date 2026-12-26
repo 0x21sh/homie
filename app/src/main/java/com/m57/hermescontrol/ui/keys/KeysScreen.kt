@@ -114,7 +114,7 @@ private val keysItemSpacing = Arrangement.spacedBy(12.dp)
 @Composable
 fun KeysScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     viewModel: KeysViewModel = viewModel { KeysViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -122,7 +122,7 @@ fun KeysScreen(
     HermesScaffold(
         modifier = modifier,
         title = { Text(stringResource(R.string.screen_keys)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadKeys(forceRefresh = true) },
         actions = {

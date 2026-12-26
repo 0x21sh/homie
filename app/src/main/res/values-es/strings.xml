@@ -44,7 +44,6 @@
 
     <!-- Content Descriptions -->
     <string name="content_desc_back">Atrás</string>
-    <string name="content_desc_back_to_home">Volver al inicio</string>
     <string name="content_desc_refresh">Actualizar</string>
     <string name="common_save">Guardar</string>
 
@@ -54,7 +53,6 @@
     <string name="empty_action_connect_telegram">Conectar un canal de Telegram</string>
     <string name="empty_action_configure_model">Configurar modelo</string>
     <string name="empty_action_start_chat">Iniciar un nuevo chat</string>
-    <string name="empty_action_explore">Explorar habilidades o trabajos cron</string>
     <string name="empty_action_clear_search">Borrar búsqueda</string>
     <string name="common_cancel">Cancelar</string>
     <string name="content_desc_clear_search">Borrar búsqueda</string>
@@ -72,10 +70,8 @@
     <string name="billing_plan">Plan</string>
     <string name="billing_topup">Recarga</string>
 
-    <!-- Navigation & Drawer -->
+    <!-- Navigation -->
     <string name="press_back_again_to_exit">Presione hacia atrás nuevamente para salir</string>
-    <string name="nav_drawer_title">Hermes</string>
-    <string name="nav_drawer_subtitle">Control de agentes de IA</string>
     <string name="nav_drawer_support">Apoya el proyecto</string>
     <string name="whats_new_title">Novedades de %1$s</string>
     <string name="whats_new_section_features">Novedades</string>
@@ -87,10 +83,6 @@
         <item quantity="one">%d cambio interno</item>
         <item quantity="other">%d cambios internos</item>
     </plurals>
-    <string name="nav_drawer_section_converse">Conversar</string>
-    <string name="nav_drawer_section_automate">Automatizar</string>
-    <string name="nav_drawer_section_configure">Configurar</string>
-    <string name="nav_drawer_section_inspect">Inspeccionar</string>
 
     <!-- Screen Names -->
     <string name="screen_chat">Chat</string>
@@ -100,11 +92,7 @@
     <string name="screen_settings">Configuración</string>
     <string name="screen_account_connectors">Conectores</string>
     <string name="screen_profiles">Perfiles</string>
-    <string name="screen_bots">Bots</string>
     <string name="bots_empty_title">No se encontraron bots</string>
-    <string name="bots_empty_description">Cree un perfil de agente para comenzar a usar el modo Bot.</string>
-    <string name="bots_search_placeholder">Buscar bots…</string>
-    <string name="bots_hidden_badge">Oculto</string>
     <string name="bots_show_hidden">Mostrar bots ocultos</string>
     <string name="bots_hide_hidden">Ocultar bots ocultos</string>
     <string name="bots_action_create">Crear bot</string>
@@ -123,8 +111,6 @@
     <string name="bots_create_group_name_placeholder">p.e. Equipo de investigación</string>
     <string name="bots_create_group_select_bots">Seleccionar Bots (al menos 2)</string>
     <string name="bots_create_group_button">Crear grupo</string>
-    <string name="bots_tab_all">Bots</string>
-    <string name="bots_tab_groups">Grupos</string>
     <string name="bots_groups_empty_title">Sin chats grupales</string>
     <string name="bots_groups_empty_desc">Cree un chat grupal de múltiples agentes para permitir que los bots colaboren.</string>
     <string name="bots_group_members_count">%1$d bots</string>
@@ -178,7 +164,6 @@
     <!-- Chat Screen & Bubble -->
     <string name="chat_action_search">Buscar</string>
     <string name="chat_action_close_search">Cerrar búsqueda</string>
-    <string name="chat_action_timeline">Línea de tiempo</string>
     <string name="chat_timeline_title">Línea de tiempo de la conversación</string>
     <string name="chat_timeline_subtitle">Saltar a un mensaje sin cargar la transcripción completa.</string>
     <string name="chat_timeline_empty">Aún no hay mensajes.</string>
@@ -264,11 +249,9 @@
 
     <!-- Settings Screen -->
     <string name="settings_sec_connection">Conexión</string>
-    <string name="account_connectors_title">Conectores de cuenta</string>
     <string name="account_connectors_unavailable_title">Conectores no disponibles</string>
     <string name="account_connectors_unavailable_description">Los conectores no están habilitados para esta cuenta. Nous Portal debe habilitar herramientas administradas para su cuenta y la gateway debe permitir conectores. Verifique su acceso al Portal o el estado de implementación; Esto no es un error de conexión.</string>
     <string name="account_connectors_check_again">Verifique nuevamente</string>
-    <string name="account_connectors_summary">Administre las autorizaciones de cuentas y el acceso a herramientas sin una sesión de chat.</string>
     <string name="account_connectors_accounts">Cuentas autorizadas</string>
     <string name="account_connectors_connect">Conectar</string>
     <string name="account_connectors_tools">Herramientas</string>
@@ -283,7 +266,6 @@
     <string name="settings_keep_connected_in_background_desc">Mantenga a Hermes conectado mientras usa otras aplicaciones. Muestra una notificación en curso y puede consumir más batería.</string>
     <string name="settings_notify_session_completions_title">Notificar cuando se completa una sesión</string>
     <string name="settings_notify_session_completions_desc">Alertar cuando finaliza cualquier sesión de Hermes mientras la aplicación está en segundo plano. Mantiene a Hermes conectado en segundo plano (notificación continua, uso adicional de batería) para que las sesiones finalizadas puedan avisarle.</string>
-    <string name="settings_sec_behavior">Comportamiento</string>
     <string name="settings_item_auto_reconnect">Reconexión automática</string>
     <string name="settings_desc_auto_reconnect">Reconectar automáticamente al desconectarse</string>
     <string name="settings_item_restore_session">Restaurar la última sesión</string>
@@ -312,17 +294,11 @@
     <string name="settings_delay_100ms">100 ms</string>
     <string name="settings_item_chat_font_size">Tamaño de fuente de chat</string>
     <string name="settings_desc_chat_font_size">Escalar el tamaño del texto en mensajes de chat</string>
-    <string name="settings_font_scale_small">Pequeño (0,85×)</string>
-    <string name="settings_font_scale_default">Predeterminado (1,0×)</string>
-    <string name="settings_font_scale_large">Grande (1,15×)</string>
-    <string name="settings_font_scale_xlarge">Extra grande (1,3×)</string>
-    <string name="settings_font_scale_huge">Enorme (1,5×)</string>
     <string name="settings_chat_preview_title">Avance</string>
     <string name="settings_chat_preview_user">¿Puedes ajustar el tamaño del texto del chat?</string>
     <string name="settings_chat_preview_agent">¡Hecho! Puedes personalizar la escala de fuente aquí mismo.</string>
     <string name="settings_action_test_connection">Conexión de prueba</string>
     <string name="settings_sec_about">Acerca de</string>
-    <string name="settings_sec_language">Idioma</string>
     <string name="settings_about_app_name">Hermes Móvil</string>
     <string name="settings_about_version">Versión</string>
     <string name="settings_about_build">Construir</string>
@@ -345,17 +321,11 @@
 
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">%1$d guardados</string>
-    <string name="settings_summary_typing_on">Efecto de escritura activado</string>
-    <string name="settings_summary_typing_off">Efecto de escritura desactivado</string>
-    <string name="settings_summary_on">Encendido</string>
-    <string name="settings_summary_off">Apagado</string>
     <string name="settings_summary_theme_system">Sistema</string>
     <string name="settings_summary_theme_light">Claro</string>
     <string name="settings_summary_theme_dark">Oscuro</string>
     <string name="action_save">Guardar</string>
-    <string name="settings_action_add_profile">Agregar perfil</string>
     <string name="settings_action_edit_profile">Editar perfil</string>
-    <string name="settings_title_add_profile">Agregar perfil de conexión</string>
     <string name="settings_title_edit_profile">Editar perfil de conexión</string>
     <string name="settings_field_profile_name">Nombre de perfil</string>
     <string name="settings_delete_confirm_title">¿Eliminar perfil?</string>
@@ -390,51 +360,28 @@
     <string name="language_german">Deutsch</string>
 
     <!-- Connect Screen -->
-    <string name="connect_selected_profile">Perfil:%1$s</string>
-    <string name="connect_action_select_profile">Seleccionar perfil guardado</string>
-    <string name="connect_health_title">Estado del backend</string>
-    <string name="connect_health_body">Hermes%1$s·%2$s</string>
-    <string name="connect_health_auth_gated">Cerrado (OAuth)</string>
-    <string name="connect_health_auth_token">Token</string>
 
     <!-- Connect Error Messages -->
-    <string name="connect_error_token_required">Se requiere token</string>
     <string name="connect_error_401">Token no válido (401 no autorizado)</string>
     <string name="connect_error_403">Acceso denegado (403 prohibido)</string>
     <string name="connect_error_http_code">El servidor devolvió HTTP %1$d</string>
-    <string name="connect_error_timeout">Se agotó el tiempo de espera de la conexión</string>
-    <string name="connect_error_refused">Conexión rechazada: ¿se está ejecutando Hermes?</string>
-    <string name="connect_error_resolve">No se pudo resolver el host</string>
     <string name="connect_error_connection_failed">Error de conexión: %1$s</string>
 
-    <string name="connect_save_profile">Guardar perfil de conexión</string>
-    <string name="connect_profile_name">Nombre del perfil</string>
-    <string name="connect_placeholder_profile_name">p. ej., Hermes local, Servidor remoto</string>
-    <string name="connect_action_hide_manual">Ocultar entrada manual</string>
-    <string name="connect_action_show_manual">Ingresar manualmente en su lugar</string>
-    <string name="connect_placeholder_token">Token API</string>
     <string name="connect_server_url_label">URL del servidor</string>
     <string name="connect_placeholder_server_url">https://host:9120/ o http://127.0.0.1:9120/</string>
     <string name="connect_error_url_invalid">Ingrese una URL de servidor válida (https:// o http://)</string>
     <string name="connect_error_lan_permission_denied">Acceso a la red local denegado. Otorgue el permiso de red local en Configuración o conéctese a una URL de gateway remota.</string>
-    <string name="action_connect">Conectar</string>
 
     <!-- Kanban Screen -->
-    <string name="kanban_board_title">Tablero Kanban</string>
     <string name="kanban_no_boards">No se encontraron tableros.</string>
     <string name="kanban_no_columns">No se encontraron columnas para este tablero.</string>
-    <string name="kanban_add_new_task">Agregar nueva tarea</string>
     <string name="kanban_task_title">Título de la tarea</string>
     <string name="kanban_task_desc">Descripción de la tarea</string>
-    <string name="kanban_add_task">Agregar tarea</string>
-    <string name="kanban_action_triage">Triaje</string>
     <string name="kanban_action_ready">Listo</string>
     <string name="kanban_action_block">Bloquear</string>
-    <string name="kanban_action_unblock">Desbloquear</string>
     <string name="kanban_action_complete">Completar</string>
     <string name="kanban_action_archive">Archivar</string>
     <string name="kanban_confirm_blocked">¿Marcar esta tarea como bloqueada? Se libera el reclamo del trabajador.</string>
-    <string name="kanban_confirm_done">¿Completar esta tarea? Se libera el reclamo del trabajador.</string>
     <string name="kanban_confirm_archive">¿Archivar esta tarea? Desaparece de la vista de tablero predeterminada.</string>
     <string name="kanban_complete_title">Tarea completa</string>
     <string name="kanban_complete_summary_label">Resumen de finalización</string>
@@ -443,7 +390,6 @@
     <string name="kanban_connecting">Conectando</string>
     <string name="kanban_reconnecting">Reconectando</string>
     <string name="kanban_updates_manual">Actualización manual</string>
-    <string name="kanban_no_tasks">Sin tareas</string>
     <string name="kanban_priority">Prioridad</string>
     <string name="kanban_priority_normal">0 (Normal)</string>
     <string name="kanban_priority_med">1 (Medio)</string>
@@ -460,7 +406,6 @@
     <string name="kanban_assignee">Asignatario</string>
     <string name="kanban_assignee_default_suffix">%1$s (Predeterminado)</string>
     <string name="kanban_assignee_unassigned">Predeterminado (Sin asignar)</string>
-    <string name="kanban_assignee_parked">Estacionado (Sin trabajador)</string>
     <string name="kanban_goal_mode">Modo de objetivo autónomo</string>
     <string name="kanban_goal_mode_desc">El juez valida la finalización de la tarea en iteraciones de varios turnos</string>
     <string name="kanban_advanced_options">Opciones avanzadas</string>
@@ -472,7 +417,6 @@
     <string name="kanban_workspace_path">Anulación de ruta del espacio de trabajo</string>
     <string name="kanban_workspace_path_hint">Ruta opcional (predeterminada al directorio del proyecto)</string>
     <string name="kanban_skills">Habilidades</string>
-    <string name="kanban_target_column">Columna</string>
     <string name="kanban_model_inherit">Heredar perfil</string>
     <string name="kanban_model_clear">Borrar anulación de modelo</string>
     <string name="kanban_select_model">Seleccionar modelo</string>
@@ -530,11 +474,8 @@
     <string name="kanban_bulk_complete_title">Completar %1$d tareas</string>
     <string name="kanban_export_board">Exportar tablero</string>
     <string name="kanban_import_board">Importar tablero</string>
-    <string name="kanban_runtime_working">Trabajando</string>
-    <string name="kanban_runtime_elapsed">· %1$s</string>
     <string name="kanban_runtime_stale_badge">· STALE</string>
     <string name="kanban_runtime_wont_run_badge">· NO SE EJECUTArá</string>
-    <string name="kanban_task_actions">Acciones de tarea</string>
     <string name="kanban_reclaim_task">Reclamar tarea</string>
     <string name="kanban_no_comments">Aún no hay comentarios.</string>
     <string name="kanban_write_comment">Escribir un comentario...</string>
@@ -552,7 +493,6 @@
     <string name="kanban_filter">Filtro</string>
     <string name="kanban_board_options">Opciones de tablero</string>
     <string name="kanban_new_board">Nuevo tablero</string>
-    <string name="kanban_clear_selection">Borrar</string>
     <string name="kanban_select_all">Todo</string>
     <string name="kanban_move">Mover</string>
     <string name="kanban_close_multi_select">Cerrar selección múltiple</string>
@@ -561,7 +501,6 @@
     <string name="kanban_slug">Slug (id)</string>
     <string name="kanban_display_name">Nombre para mostrar</string>
     <string name="kanban_filters">Filtros</string>
-    <string name="kanban_confirm_action">Confirmar acción</string>
     <string name="kanban_edit_description">Editar descripción</string>
     <string name="kanban_task_details">Detalles de la tarea</string>
     <string name="kanban_tab_overview">Descripción general</string>
@@ -592,9 +531,6 @@
     <string name="kanban_workspace_worktree">Árbol de trabajo</string>
     <string name="kanban_workspace_dir">Dir</string>
     <string name="kanban_unassigned_group">Sin asignar</string>
-    <string name="kanban_expand_column">Expandir %1$s</string>
-    <string name="kanban_collapse_column">Contraer %1$s</string>
-    <string name="kanban_add_to_column">Agregar tarea a %1$s</string>
     <string name="action_add">Agregar</string>
     <!-- Skills Screen -->
     <string name="skills_status_all">Todos los estados</string>
@@ -884,8 +820,6 @@
     <string name="sessions_search_played_at">Reproducido %1$s</string>
     <string name="sessions_search_match_label">Coincidencia</string>
     <string name="sessions_search_model_label">Modelo</string>
-    <string name="sessions_stat_total">Total</string>
-    <string name="sessions_stat_messages_loaded">Mensajes cargados</string>
     <string name="sessions_tab_conversations">Conversaciones</string>
     <string name="sessions_tab_automations">Automatizaciones</string>
     <string name="sessions_automations_empty_title">Sin historial de automatización</string>
@@ -1009,7 +943,6 @@
     <string name="profiles_label_path">Ruta: %1$s</string>
     <string name="profiles_badge_auto_generated">Generado automáticamente</string>
     <string name="profiles_action_activate">Activar</string>
-    <string name="profiles_action_edit_soul">Editar alma</string>
     <string name="profiles_action_set_model">Establecer modelo</string>
     <string name="profiles_action_clone">Clonar</string>
     <string name="profiles_action_edit_description">Editar descripción</string>
@@ -1026,7 +959,6 @@
     </plurals>
     <string name="profiles_all_hidden_desc">Todos los perfiles están actualmente ocultos. Toque a continuación para mostrar perfiles ocultos.</string>
     <string name="profiles_content_desc_active">Perfil activo</string>
-    <string name="profiles_title_edit_soul">Editar alma: %1$s</string>
     <string name="profiles_title_set_model">Establecer modelo: %1$s</string>
     <string name="profiles_title_clone">Clonar perfil: %1$s</string>
     <string name="profiles_title_edit_description">Editar descripción: %1$s</string>
@@ -1463,7 +1395,6 @@
     <string name="analytics_empty_title">Aún no hay análisis.</string>
     <string name="analytics_empty_desc">Las estadísticas de uso aparecerán aquí una vez que el agente haya estado activo.</string>
     <string name="analytics_days">%1$d días</string>
-    <string name="analytics_estimated_cost">Est. costo</string>
     <string name="analytics_sessions">Sesiones</string>
     <string name="analytics_api_calls">Llamadas API</string>
     <string name="analytics_input_tokens">Entrada</string>
@@ -1474,8 +1405,6 @@
     <string name="reasoning_show_full">Mostrar completo</string>
     <string name="reasoning_show_less">Mostrar menos</string>
     <string name="analytics_daily_cost">Costo estimado diario</string>
-    <string name="analytics_loading_usage">Cargando análisis de uso…</string>
-    <string name="analytics_no_cost_data">No se registró ningún costo en este período.</string>
     <string name="analytics_skill_uses">%1$d usos \u2022 %2$d%% del total</string>
     <string name="analytics_tool_uses">%1$d llamadas \u2022 %2$d%% del total</string>
     <string name="processes_kill_confirm">Finalizar</string>
@@ -1502,11 +1431,9 @@
     <string name="memory_provider_bool_on">Activado</string>
     <string name="memory_provider_bool_off">Desactivado</string>
     <!-- hardcoded-UI string migration (en) -->
-    <string name="analytics_most_used_components">Componentes más utilizados</string>
     <string name="analytics_no_model_data">No hay datos de modelo disponibles</string>
     <string name="analytics_no_skill_data">No hay datos de habilidades disponibles</string>
     <string name="analytics_no_tool_data">No hay datos de herramientas disponibles</string>
-    <string name="analytics_overview_desc">Descripción general de sus modelos, habilidades y herramientas más activos.</string>
     <string name="channels_creds_path_format">Las credenciales se escriben en%1$s</string>
     <string name="channels_expiry_format">Caduca:%1$s</string>
     <string name="channels_search_placeholder">Buscar canales…</string>
@@ -1537,7 +1464,6 @@
     <string name="context_window">Ventana de contexto</string>
     <string name="context_window_usage_unavailable">Uso de la ventana de contexto no disponible</string>
     <string name="gif_play">Reproducir GIF</string>
-    <string name="kanban_filter_placeholder">Filtrar tareas…</string>
     <string name="logs_clipboard_label">Registros de Hermes</string>
     <string name="logs_search_placeholder">Registros de búsqueda...</string>
     <string name="mcp_no_match">Ningún servidor coincide con \"%1$s\"</string>
@@ -1749,7 +1675,6 @@
     <string name="session_integrations_err_generic">Error en la operación del conector</string>
     <string name="session_integrations_retry">Reintentar</string>
     <string name="session_integrations_close">Cerrar</string>
-    <string name="session_integrations_menu_item">Integraciones de sesión</string>
 
     <!-- Media Player -->
     <string name="media_player_play">Reproducir</string>
@@ -1846,7 +1771,6 @@
     <string name="mcp_servers_catalog_installed">Instalado</string>
     <string name="settings_desc_theme_preset_dynamic">Se utiliza para los colores de estado mientras Material You proporciona los colores de la aplicación.</string>
     <string name="screen_connections">Conexiones</string>
-    <string name="mtls_title">Configuración del certificado de cliente HTTPS mTLS</string>
     <string name="mtls_add">Agregar configuración</string>
     <string name="mtls_edit">Editar configuración</string>
     <string name="mtls_delete">Eliminar configuración</string>
@@ -1860,7 +1784,6 @@
     <string name="mtls_select">Seleccionar certificado</string>
     <string name="mtls_replace">Cambiar certificado</string>
     <string name="mtls_choosing">Seleccionando certificado…</string>
-    <string name="mtls_delete_help">¿Eliminar%1$s? Esto no se puede deshacer.</string>
     <string name="mtls_duplicate">Ya existe una configuración para esta dirección y puerto de servidor. Edite esa configuración en su lugar.</string>
     <string name="mtls_invalid_host">Introduzca un nombre de host o una dirección IP válidos.</string>
     <string name="mtls_invalid_port">Ingrese un número de puerto entre 1 y 65535.</string>
@@ -1885,12 +1808,8 @@
     <string name="auth_login_error_browser_no_browser">No hay ningún navegador disponible para abrir la página de inicio de sesión.</string>
     <string name="auth_login_error_browser_timeout">Tiempo de espera agotado al iniciar sesión. Inténtalo de nuevo.</string>
     <string name="auth_login_error_browser_unsupported">Este panel es demasiado antiguo para el inicio de sesión mediante navegador. Actualiza Hermes Agent en el servidor.</string>
-    <string name="chat_action_export">Exportar chat</string>
     <string name="chat_attachment_send_original">Enviar original</string>
     <string name="chat_draft_storage_error">No se pudo acceder a los borradores guardados. Conserva una copia de tu mensaje sin terminar.</string>
-    <string name="chat_export_failed">No se pudo exportar el chat: %1$s</string>
-    <string name="chat_export_share_chooser">Compartir transcripción del chat</string>
-    <string name="chat_export_title">Exportar transcripción del chat</string>
     <string name="chat_pending_offline_hint">Vuelve a conectar para enviar</string>
     <string name="chat_pending_sheet_hint">Esperando en este dispositivo. Envía uno ahora o descártalo.</string>
     <string name="chat_project_default">Espacio de trabajo predeterminado</string>
@@ -2013,7 +1932,6 @@
     <string name="sessions_feedback_unarchived">Sesión desarchivada</string>
     <string name="sessions_feedback_unpinned">Sesión desanclada</string>
     <string name="sessions_group_by_project">Agrupar por proyecto</string>
-    <string name="sessions_hide_archived">Volver a sesiones activas</string>
     <string name="sessions_project_group_collapse">Contraer %1$s</string>
     <string name="sessions_project_group_expand">Expandir %1$s</string>
     <string name="sessions_project_new_chat">Nuevo chat en %1$s</string>
@@ -2024,7 +1942,6 @@
     <string name="sessions_prune_preview_loading">Contando coincidencias…</string>
     <string name="sessions_prune_preview_none">Ninguna sesión coincide con estos filtros</string>
     <string name="sessions_prune_progress">Eliminando %1$d de %2$d…</string>
-    <string name="sessions_show_archived">Mostrar sesiones archivadas</string>
     <string name="sessions_tab_archived">Archivado</string>
     <string name="sessions_undo_action">Deshacer</string>
     <string name="sessions_undo_changed">La sesión cambió. Deshacer ya no está disponible.</string>
@@ -2103,7 +2020,6 @@
         <item quantity="many">%1$d procesos en segundo plano en ejecución</item>
         <item quantity="other">%1$d procesos en segundo plano en ejecución</item>
     </plurals>
-    <string name="chat_menu_switch_connection_hint">Cambiar conexión</string>
     <string name="chat_connection_switcher_title">Cambiar conexión</string>
     <string name="chat_connection_switcher_open_settings">Ajustes de conexión</string>
     <string name="chat_connection_active_desc">Conexión activa</string>
@@ -2136,9 +2052,6 @@
     <string name="notif_cron_completed">Tarea cron finalizada</string>
     <string name="notif_cron_failed">Error en la tarea cron</string>
     <string name="notif_cron_delivery_failed">Tarea cron finalizada, pero falló la entrega</string>
-    <string name="chat_action_archive">Archivar chat</string>
-    <string name="chat_archived">Chat archivado</string>
-    <string name="chat_archive_failed">No se pudo archivar el chat: %1$s</string>
     <string name="settings_notify_cron_completions_title">Notificar cuando finalice una tarea cron</string>
     <string name="settings_notify_cron_completions_desc">Avisa sobre la última ejecución observada de cada tarea. Es posible que se pierdan ejecuciones entre comprobaciones. Mantiene a Hermes conectado en segundo plano.</string>
     <string name="settings_notify_cron_across_connections_title">Incluir otros gateways</string>
@@ -2212,7 +2125,7 @@
     <string name="auth_login_setup_step_start">En el ordenador que ejecuta Hermes, ejecuta este comando. La primera vez, elige Usuario y contraseña y luego elige los tuyos.</string>
     <string name="auth_login_setup_step_connect_play">Usa HTTPS o un túnel SSH siempre que sea posible. Para usar HTTP en una red de confianza, introduce la URL completa http:// del panel y confirma antes de conectar.</string>
     <string name="auth_login_setup_step_connect">De vuelta en esta aplicación, escribe la dirección IP del ordenador y el puerto 9120 en el campo URL del servidor, por ejemplo %1$s. Luego introduce aquí el usuario y la contraseña del paso 1 para iniciar sesión.</string>
-    <string name="auth_login_setup_full_guide">Guía completa de configuración</string>
+    <string name="auth_login_setup_help">¿No hay conexión? El teléfono y el ordenador deben estar en la misma red, el comando debe seguir en ejecución y el cortafuegos del ordenador debe permitir el puerto 9120.</string>
     <string name="analytics_days_short">%1$dd</string>
     <string name="analytics_daily_details">Desglose diario</string>
     <string name="analytics_recorded_dates">%1$d fechas con registros</string>
@@ -2303,7 +2216,6 @@
     <string name="settings_connection_group_transport">Transporte</string>
     <string name="settings_appearance_group_theme">Tema</string>
     <string name="settings_appearance_group_preset">Preajuste de color</string>
-    <string name="content_desc_session_options">Opciones de sesión</string>
     <string name="plugins_updates_heading">Actualizaciones de plugins</string>
     <string name="plugins_update_all">Actualizar todo</string>
     <string name="plugins_updating_all">Actualizando…</string>
@@ -2375,7 +2287,6 @@
     <string name="hosted_deny">Denegar</string>
     <string name="hosted_send_uncertain">Envío no confirmado. Reconecta y actualiza antes de reintentar.</string>
     <string name="hosted_resend_same">Reintentar el mismo mensaje</string>
-    <string name="hosted_message">Mensaje</string>
     <string name="hosted_send">Enviar</string>
     <string name="hosted_stop">Detener sala</string>
     <string name="hosted_leave_title">¿Salir de las salas alojadas?</string>
@@ -2462,7 +2373,6 @@
     <string name="home_search_unavailable">La búsqueda de chats no está disponible</string>
     <string name="home_search_partial">No se pudo buscar en algunos agentes. Reintentar</string>
     <string name="home_search_untitled">Chat</string>
-    <string name="home_title">Inicio</string>
     <string name="home_ask_bot">Pregunta a %1$s</string>
     <string name="home_play">Jugar</string>
     <string name="settings_haptic_feedback_title">Respuesta háptica</string>
@@ -2480,12 +2390,10 @@
     <string name="cron_inbox_action_undo">Deshacer</string>
     <string name="cron_inbox_deleted">Eliminado de la bandeja</string>
     <string name="cron_inbox_delete_running">Aún en ejecución. Se podrá eliminar cuando termine.</string>
-    <string name="content_desc_close_drawer">Cerrar el menú de navegación</string>
     <string name="settings_item_auto_send_dictation">Enviar el dictado automáticamente</string>
     <string name="settings_desc_auto_send_dictation">Envía el texto terminado del micrófono del chat cuando el campo de mensaje está vacío.</string>
     <string name="settings_item_compact_chat_activity">Actividad compacta del chat</string>
     <string name="settings_desc_compact_chat_activity">Oculta el razonamiento y los detalles de herramientas. Muestra un indicador breve mientras el agente trabaja.</string>
-    <string name="chat_menu_advanced_settings">Ajustes avanzados</string>
     <string name="bots_avatar_upload_photo">Subir foto</string>
     <string name="bots_avatar_upload_failed">No se pudo cargar esa foto</string>
     <string name="bots_icon_change">Cambiar icono</string>

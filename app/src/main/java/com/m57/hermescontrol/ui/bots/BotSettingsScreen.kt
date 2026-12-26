@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -184,7 +182,6 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
             HermesScaffold(
                 title = {},
                 navigationIcon = NavIcon.Back(onBack),
-                drawerGesturesEnabled = false,
                 actions = {
                     // Keyed, so an open delete confirmation never carries over to another bot.
                     key(bot?.name) {
@@ -284,7 +281,7 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 viewModel(viewModelStoreOwner = rememberBotSettingsOwner(scope)) {
                     CronJobsViewModel(application, ApiClient.hermesApiForScope(scope))
                 }
-            CronJobsScreen(viewModel = routines, onBack = onBack)
+            CronJobsScreen(viewModel = routines, onBack = onBack, routinesOnly = true)
         }
 
         BotSettingsPage.SKILLS -> {
@@ -321,7 +318,6 @@ private fun BotSettingsScaffold(
     HermesScaffold(
         title = { Text(stringResource(title)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
         content()
     }
@@ -490,7 +486,6 @@ private fun BotRecentChats(
     HermesScaffold(
         title = { Text(stringResource(R.string.bot_settings_chats)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         actions = { TextButton(onClick = onOpenHistory) { Text(stringResource(R.string.screen_history)) } },
     ) {
         when (val loaded = result) {
