@@ -51,11 +51,9 @@ class ModelProfileSelectorTest {
     }
 
     @Test
-    fun modelChrome_rendersHeaderAboveTabs() {
+    fun modelChrome_rendersHeader() {
         composeTestRule.setContent {
             ModelChrome(
-                selectedTab = ModelTab.entries.first(),
-                onSelectTab = {},
                 onBack = {},
                 isRefreshing = false,
                 onRefresh = {},
@@ -63,6 +61,5 @@ class ModelProfileSelectorTest {
             ) {}
         }
         composeTestRule.onNodeWithText("HEADER_SLOT").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("model_tabs").assertIsDisplayed()
     }
 }

@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sensors
@@ -38,7 +37,6 @@ import com.m57.hermescontrol.ui.cron.CronJobsScreen as CronJobsScreenContent
 import com.m57.hermescontrol.ui.inbox.InboxScreen as InboxScreenContent
 import com.m57.hermescontrol.ui.kanban.KanbanScreen as KanbanScreenContent
 import com.m57.hermescontrol.ui.keys.KeysScreen as KeysScreenContent
-import com.m57.hermescontrol.ui.localmodels.LocalModelsScreen as LocalModelsScreenContent
 import com.m57.hermescontrol.ui.logs.LogsScreen as LogsScreenContent
 import com.m57.hermescontrol.ui.memory.MemoryScreen as MemoryScreenContent
 import com.m57.hermescontrol.ui.model.ModelScreen as ModelScreenContent
@@ -155,12 +153,6 @@ object ScreenRegistry {
                 Icons.Filled.Psychology,
                 AppGroup.CONFIGURE,
             ) { _, onBack -> ModelScreenContent(onBack = onBack) },
-            ScreenDefinition(
-                LocalModelsScreen,
-                R.string.screen_local_models,
-                Icons.Filled.Memory,
-                AppGroup.CONFIGURE,
-            ) { _, onBack -> LocalModelsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 PairingScreen,
                 R.string.screen_pairing,
