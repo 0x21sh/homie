@@ -42,7 +42,11 @@ internal fun memoryEntries(graph: LearningGraphResponse): List<MemoryEntry> =
     graph.nodes
         .filter { it.kind == "memory" }
         .mapNotNull { node ->
-            val index = node.id.split(':').getOrNull(2)?.toIntOrNull() ?: return@mapNotNull null
+            val index =
+                node.id
+                    .split(':')
+                    .getOrNull(2)
+                    ?.toIntOrNull() ?: return@mapNotNull null
             val card = graph.memory.getOrNull(index) ?: return@mapNotNull null
             index to MemoryEntry(node.id, card.body, aboutUser = card.source == "profile")
         }.sortedBy { it.first }

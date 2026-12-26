@@ -202,7 +202,17 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
         }
 
         BotSettingsPage.PROFILE -> {
-            ProfilesScreen(onBack = onBack, profileName = scope.activeProfileId)
+            ProfilesScreen(
+                onBack = onBack,
+                profileName = scope.activeProfileId,
+                onProfileRenamed = { from, to -> NavigationController.retargetBotSettings(from, to) },
+                onProfileDeleted = {
+                    from,
+                    to,
+                    ->
+                    NavigationController.retargetBotSettings(from, to, closeProfile = true)
+                },
+            )
         }
 
         BotSettingsPage.HISTORY -> {
@@ -282,7 +292,6 @@ private fun BotSettingsScaffold(
         content()
     }
 }
-
 
 @Composable
 private fun BotRecentChats(

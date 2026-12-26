@@ -79,7 +79,10 @@ class MemoryGraphScopeTest {
 
     @Test
     fun `entries carry the card text of their position and skills are left out`() {
-        val entries = loaded().uiState.value.entries.orEmpty()
+        val entries =
+            loaded()
+                .uiState.value.entries
+                .orEmpty()
 
         assertEquals(listOf("Note", "User"), entries.map { it.text })
         assertEquals(listOf(false, true), entries.map { it.aboutUser })
@@ -90,7 +93,10 @@ class MemoryGraphScopeTest {
         coEvery { mockApi.deleteLearningNode(any(), any()) } returns Response.success(LearningNodeResult(ok = true))
         val vm = loaded()
 
-        vm.delete(vm.uiState.value.entries!!.first())
+        vm.delete(
+            vm.uiState.value.entries!!
+                .first(),
+        )
         testDispatcher.scheduler.advanceUntilIdle()
 
         coVerify(exactly = 1) { mockApi.deleteLearningNode(LearningNodeRef("memory:memory:0:aa"), "work") }
@@ -104,7 +110,10 @@ class MemoryGraphScopeTest {
             Response.success(LearningNodeResult(ok = false, message = "stale"))
         val vm = loaded()
 
-        vm.delete(vm.uiState.value.entries!!.first())
+        vm.delete(
+            vm.uiState.value.entries!!
+                .first(),
+        )
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals("stale", vm.uiState.value.toastMessage)

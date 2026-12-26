@@ -154,7 +154,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             // Fork (homie): app-wide simple/advanced view for every screen.
- ThemedContent()
+            ThemedContent()
         }
     }
 

@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,11 +18,9 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
-import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Visibility
@@ -63,6 +62,7 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
@@ -231,9 +231,7 @@ private val HomeAppsPinned: List<Any> =
     listOf(SettingsScreen, "profile_settings", KanbanScreen)
 
 @Composable
-private fun HomeAppTileCell(
-    tile: HomeAppTile,
-) {
+private fun HomeAppTileCell(tile: HomeAppTile) {
     Column(
         modifier =
             Modifier

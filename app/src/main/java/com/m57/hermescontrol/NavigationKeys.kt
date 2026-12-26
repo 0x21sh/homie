@@ -25,9 +25,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object HistoryScreen : NavKey
 
-
-
-
 @Serializable
 internal enum class BotSettingsPage {
     OVERVIEW,
@@ -69,8 +66,6 @@ internal data class BotSettingsKey(
     val groupName: String,
 ) : NavKey
 
-
-
 // Fork (homie): standalone destinations kept after upstream folded them
 // into the System / Models / Channels / Analytics hubs (upstream v5.3.x).
 @Serializable data object KanbanScreen : NavKey
@@ -79,7 +74,6 @@ internal data class BotSettingsKey(
     val boardSlug: String,
     val taskId: String,
 ) : NavKey
-
 
 // ── Settings drill-down sub-pages ──────────────────────────────────────
 

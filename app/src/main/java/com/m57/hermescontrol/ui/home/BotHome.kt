@@ -77,7 +77,6 @@ import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.InboxOverviewScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.ui.cron.rememberInboxAttention
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.HomeChatPreviewDisplay
 import com.m57.hermescontrol.data.local.HomeLayout
@@ -113,6 +112,7 @@ import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
+import com.m57.hermescontrol.ui.cron.rememberInboxAttention
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate

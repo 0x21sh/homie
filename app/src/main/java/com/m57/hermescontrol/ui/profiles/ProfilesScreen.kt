@@ -33,6 +33,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -54,6 +55,8 @@ fun ProfilesScreen(
     viewModel: ProfilesViewModel = viewModel { ProfilesViewModel() },
     onBack: (() -> Unit)? = null,
     profileName: String,
+    onProfileRenamed: (DataScope, DataScope) -> Unit = { _, _ -> },
+    onProfileDeleted: (DataScope, DataScope) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
@@ -99,71 +102,69 @@ fun ProfilesScreen(
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadProfiles(forceRefresh = true) },
     ) { paddingValues ->
-            when {
-                state.isLoading && state.profiles.isEmpty() -> {
-                    SkeletonListState()
-                }
-
-                state.errorMessage != null -> {
-                    ErrorState(
-                        message = state.errorMessage ?: "",
-                        onRetry = { viewModel.loadProfiles() },
-                    )
-                }
-
-                profile == null -> {
-                    EmptyState(
-                        title = stringResource(R.string.profiles_empty_title),
-                        subtitle = stringResource(R.string.profiles_empty_desc),
-                        onAction = { viewModel.loadProfiles() },
-                        actionLabel = stringResource(R.string.content_desc_refresh),
-                    )
-                }
-
-                else -> {
-                    val isActive = profile.name == state.activeProfileName
-                    val isHidden = profile.name in state.hiddenProfiles || profile.botMeta()?.hidden == true
-                    ProfileDetailGrouped(
-                        profile = profile,
-                        isActive = isActive,
-                        isHidden = isHidden,
-                        isShared = profile.name in state.sharedGatewayProfiles,
-                        isAutoDescribing = state.isAutoDescribing,
-                        characterSummary = rememberCharacterSummary(dataScope, profile.name),
-                        actions =
-                            ProfileDetailActions(
-                                onActivate = { viewModel.selectActiveProfile(profile.name) },
-                                onOpenCharacter = { openCharacter(profile.name) },
-                                onEditDescription = {
-                                    descEditProfileName = profile.name
-                                    tempDescription = profile.description ?: ""
-                                },
-                                onAutoDescribe = { viewModel.autoDescribeProfile(profile.name) },
-                                onRename = {
-                                    renameProfileName = profile.name
-                                    newRenameName = profile.name
-                                },
-                                onAgentName = { agentNameProfile = profile.name },
-                                onSetupCommand = { setupCmdProfileName = profile.name },
-                                onClone = {
-                                    cloneProfileName = profile.name
-                                    newCloneName = ""
-                                },
-                                onToggleHidden = {
-                                    if (isHidden) {
-                                        viewModel.unhideProfile(profile.name)
-                                    } else {
-                                        viewModel.hideProfile(profile.name)
-                                    }
-                                },
-                                onDelete = { deleteProfileName = profile.name },
-                            ),
-                    )
-                }
+        when {
+            state.isLoading && state.profiles.isEmpty() -> {
+                SkeletonListState()
             }
 
-    }
+            state.errorMessage != null -> {
+                ErrorState(
+                    message = state.errorMessage ?: "",
+                    onRetry = { viewModel.loadProfiles() },
+                )
+            }
 
+            profile == null -> {
+                EmptyState(
+                    title = stringResource(R.string.profiles_empty_title),
+                    subtitle = stringResource(R.string.profiles_empty_desc),
+                    onAction = { viewModel.loadProfiles() },
+                    actionLabel = stringResource(R.string.content_desc_refresh),
+                )
+            }
+
+            else -> {
+                val isActive = profile.name == state.activeProfileName
+                val isHidden = profile.name in state.hiddenProfiles || profile.botMeta()?.hidden == true
+                ProfileDetailGrouped(
+                    profile = profile,
+                    isActive = isActive,
+                    isHidden = isHidden,
+                    isShared = profile.name in state.sharedGatewayProfiles,
+                    isAutoDescribing = state.isAutoDescribing,
+                    characterSummary = rememberCharacterSummary(dataScope, profile.name),
+                    actions =
+                        ProfileDetailActions(
+                            onActivate = { viewModel.selectActiveProfile(profile.name) },
+                            onOpenCharacter = { openCharacter(profile.name) },
+                            onEditDescription = {
+                                descEditProfileName = profile.name
+                                tempDescription = profile.description ?: ""
+                            },
+                            onAutoDescribe = { viewModel.autoDescribeProfile(profile.name) },
+                            onRename = {
+                                renameProfileName = profile.name
+                                newRenameName = profile.name
+                            },
+                            onAgentName = { agentNameProfile = profile.name },
+                            onSetupCommand = { setupCmdProfileName = profile.name },
+                            onClone = {
+                                cloneProfileName = profile.name
+                                newCloneName = ""
+                            },
+                            onToggleHidden = {
+                                if (isHidden) {
+                                    viewModel.unhideProfile(profile.name)
+                                } else {
+                                    viewModel.hideProfile(profile.name)
+                                }
+                            },
+                            onDelete = { deleteProfileName = profile.name },
+                        ),
+                )
+            }
+        }
+    }
 
     if (cloneProfileName != null) {
         AlertDialog(
@@ -288,7 +289,7 @@ fun ProfilesScreen(
                     onClick = {
                         val oldName = renameProfileName
                         if (oldName != null) {
-                            viewModel.renameProfile(oldName, newRenameName.trim())
+                            viewModel.renameProfile(oldName, newRenameName.trim(), onProfileRenamed)
                         }
                         renameProfileName = null
                     },
@@ -353,7 +354,7 @@ fun ProfilesScreen(
                     onClick = {
                         val name = deleteProfileName
                         if (name != null) {
-                            viewModel.deleteProfile(name)
+                            viewModel.deleteProfile(name, onProfileDeleted)
                         }
                         deleteProfileName = null
                     },
@@ -459,11 +460,6 @@ fun ProfilesScreen(
         )
     }
 }
-
-
-// ---------------------------------------------------------------------
-// Profile Builder Wizard
-// ---------------------------------------------------------------------
 
 private fun validateProfileName(name: String): String? =
     "Only letters, numbers, hyphens, and underscores allowed"

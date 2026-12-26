@@ -156,12 +156,22 @@ object NavigationController {
     internal fun retargetBotSettings(
         from: DataScope,
         to: DataScope,
+        closeProfile: Boolean = false,
     ) {
         val fromKey = from.inMemoryKey()
         val toKey = to.inMemoryKey()
         val stack = backStack
-        val index = stack?.lastIndexOf(BotSettingsKey(fromKey)) ?: -1
-        if (stack != null && index >= 0) stack[index] = BotSettingsKey(toKey)
+        if (stack != null) {
+            for (index in stack.indices.reversed()) {
+                val entry = stack[index] as? BotSettingsKey ?: continue
+                if (entry.scopeKey != fromKey) continue
+                if (closeProfile && entry.page == BotSettingsPage.PROFILE) {
+                    stack.removeAt(index)
+                } else {
+                    stack[index] = entry.copy(scopeKey = toKey)
+                }
+            }
+        }
         (chatReturnScreen as? BotSettingsKey)
             ?.takeIf { it.scopeKey == fromKey }
             ?.let { chatReturnScreen = it.copy(scopeKey = toKey) }

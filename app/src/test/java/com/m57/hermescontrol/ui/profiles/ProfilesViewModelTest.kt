@@ -123,6 +123,36 @@ class ProfilesViewModelTest {
     }
 
     @Test
+    fun `renaming the active profile switches to its new name`() {
+        val scope =
+            com.m57.hermescontrol.data.local
+                .DataScope("gateway", "https://example.test", "work")
+        every { AuthManager.currentDataScope() } returns scope
+        coEvery { mockApi.renameProfile("work", any()) } returns Response.success(Unit)
+        val vm = createViewModel()
+
+        vm.renameProfile("work", "renamed")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        io.mockk.coVerify { ProfileSwitchCoordinator.switchProfile("renamed", scope.copy(activeProfileId = "default")) }
+    }
+
+    @Test
+    fun `deleting the active profile switches to default`() {
+        val scope =
+            com.m57.hermescontrol.data.local
+                .DataScope("gateway", "https://example.test", "work")
+        every { AuthManager.currentDataScope() } returns scope
+        coEvery { mockApi.deleteProfile("work", any()) } returns Response.success(Unit)
+        val vm = createViewModel()
+
+        vm.deleteProfile("work")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        io.mockk.coVerify { ProfileSwitchCoordinator.switchProfile("default", scope.copy(activeProfileId = "default")) }
+    }
+
+    @Test
     fun `renameProfile to same name is a no-op`() {
         // If the VM ever fired the API with an unchanged name, this stub throws
         // and the test fails — no fragile exactly=0 verification needed.
