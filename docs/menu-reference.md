@@ -125,7 +125,8 @@ Die Bot-Einstellungen (`BotSettingsKey`, Dateien `ui/bots/BotSettingsScreen.kt` 
 Farbe. Wischst du das Bild nach links oder rechts oder tippst du auf ein kleines Bot-Bild daneben,
 wechselst du auf derselben Seite zu diesem Bot (`ui/bots/BotProfileCarousel.kt`); er ist danach das
 aktive Profil. Ausgeblendete Bots fehlen dort.
-Dieselbe Seite öffnet ein Tipp auf den Bot-Namen oben im Chat. Über das Menü oben rechts kannst du den Bot löschen („Bot löschen“).
+Dieselbe Seite öffnet ein Tipp auf den Bot-Namen oben im Chat; die runde Sprechblase links neben „+“ führt
+von dort direkt zu „Chats“. Über das Menü oben rechts kannst du den Bot löschen („Bot löschen“).
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |

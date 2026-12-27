@@ -8,6 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Chat header: a round chat button next to "+" opens the bot's chat list directly.
+
 ### Changed
 
 - Apps drawer: the "Models" tile is removed; main and backup models are configured in the bot settings only.
