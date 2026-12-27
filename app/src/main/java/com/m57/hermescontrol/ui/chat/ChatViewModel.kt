@@ -690,7 +690,18 @@ class ChatViewModel(
     private val draftMintWaiters = mutableListOf<CompletableDeferred<Boolean>>()
 
     /** Live-call `prompt.submit` requests the gateway has not answered yet, by request id. */
-    private val voiceLiveAcks = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
+    private val voiceLiveAcks = ConcurrentHashMap<String, CompletableDeferred<VoiceLiveAnswer>>()
+
+    /** The gateway's answer to a live-call prompt; [reason] says why it was not accepted. */
+    private enum class VoiceLiveAnswer(
+        val reason: String?,
+    ) {
+        ACCEPTED(null),
+        REFUSED("gateway_error"),
+
+        /** An error that leaves the prompt possibly queued or running. */
+        UNCERTAIN(VOICE_LIVE_UNCONFIRMED),
+    }
 
     private val _autoSpeakEvents = MutableSharedFlow<AutoSpeakEvent>(extraBufferCapacity = 4)
     val autoSpeakEvents: Flow<AutoSpeakEvent> = _autoSpeakEvents.asSharedFlow()
@@ -755,15 +766,16 @@ class ChatViewModel(
         }
         val failure = sendVoiceLivePrompt(sessionId, userMessage, voiceContext)
         if (failure == null) return VoiceLiveSubmitResult(accepted = true)
-        // Without an answer the gateway may still have the prompt, so only a certain failure removes it.
-        if (failure != VOICE_LIVE_NO_ACK) {
+        val rejected = voiceLiveRejected(failure)
+        // The gateway may still have an unconfirmed prompt, so only a certain failure removes it.
+        if (!rejected.unconfirmed) {
             _uiState.update { state -> state.copy(messages = state.messages.filterNot { it.id == userMessage.id }) }
         }
-        return voiceLiveRejected(failure)
+        return rejected
     }
 
     private fun voiceLiveRejected(reason: String): VoiceLiveSubmitResult {
-        val unconfirmed = reason == VOICE_LIVE_NO_ACK
+        val unconfirmed = reason == VOICE_LIVE_NO_ACK || reason == VOICE_LIVE_UNCONFIRMED
         val notice =
             if (unconfirmed) R.string.voice_live_prompt_unconfirmed else R.string.voice_live_prompt_not_sent
         return VoiceLiveSubmitResult(
@@ -821,7 +833,7 @@ class ChatViewModel(
         message: ChatMessage,
         voiceContext: String?,
     ): String? {
-        val ack = CompletableDeferred<Boolean>()
+        val ack = CompletableDeferred<VoiceLiveAnswer>()
         var requestId: String? = null
         val onSent: (String) -> Unit = { id ->
             requestId = id
@@ -851,13 +863,9 @@ class ChatViewModel(
             )
         }
         val id = requestId ?: return "not_sent"
-        val accepted = withTimeoutOrNull(VOICE_LIVE_ACK_TIMEOUT_MS) { ack.await() }
+        val answer = withTimeoutOrNull(VOICE_LIVE_ACK_TIMEOUT_MS) { ack.await() }
         voiceLiveAcks.remove(id)
-        return when (accepted) {
-            true -> null
-            false -> "gateway_error"
-            null -> VOICE_LIVE_NO_ACK
-        }
+        return if (answer == null) VOICE_LIVE_NO_ACK else answer.reason
     }
 
     @androidx.annotation.VisibleForTesting
@@ -1796,9 +1804,16 @@ class ChatViewModel(
     private fun handleWsEvent(event: WsEvent) {
         if (event is WsEvent.RpcResult) {
             val status = rpcResultMap(event.result)?.get("status")
-            voiceLiveAcks.remove(event.id)?.complete(status != "rejected" && status != "cancelled")
+            val refused = status == "rejected" || status == "cancelled"
+            voiceLiveAcks
+                .remove(event.id)
+                ?.complete(if (refused) VoiceLiveAnswer.REFUSED else VoiceLiveAnswer.ACCEPTED)
         }
-        if (event is WsEvent.RpcError) voiceLiveAcks.remove(event.id)?.complete(false)
+        if (event is WsEvent.RpcError) {
+            voiceLiveAcks
+                .remove(event.id)
+                ?.complete(if (isCertainRefusal(event.error)) VoiceLiveAnswer.REFUSED else VoiceLiveAnswer.UNCERTAIN)
+        }
         // #1779: a re-delivered clarify for a request that already closed must not
         // re-create its card (or stop the typing indicator of the running turn).
         if (event is WsEvent.ClarifyRequest && isClosedClarify(event)) return
@@ -3449,6 +3464,12 @@ class ChatViewModel(
         }
     }
 
+    /** Only a 4xxx refusal is certain: after any other error the request may still run. */
+    private fun isCertainRefusal(error: Any?): Boolean {
+        val rpc = error as? JsonRpcError ?: return false
+        return rpc.code in 4000..4999 && refusalReasonOf(rpc) != SESSION_OWNER_UNCONFIRMED
+    }
+
     private fun handleRpcError(
         id: String,
         error: Any?,
@@ -3543,7 +3564,7 @@ class ChatViewModel(
                 val reason = (error as? JsonRpcError)?.let(::refusalReasonOf)
                 markPendingSend(
                     messageId,
-                    if (code != null && code in 4000..4999 && reason != SESSION_OWNER_UNCONFIRMED) {
+                    if (isCertainRefusal(error)) {
                         PendingSendState.REJECTED
                     } else {
                         PendingSendState.UNKNOWN
@@ -10307,6 +10328,7 @@ class ChatViewModel(
         /** How long a live-call send waits for the draft's session and for the gateway's answer. */
         const val VOICE_LIVE_ACK_TIMEOUT_MS = 30_000L
         private const val VOICE_LIVE_NO_ACK = "no_ack"
+        private const val VOICE_LIVE_UNCONFIRMED = "gateway_unconfirmed"
 
         /** Max auto-retry attempts for a failed session.resume (desktop parity). */
         const val MAX_RESUME_RETRIES = 4

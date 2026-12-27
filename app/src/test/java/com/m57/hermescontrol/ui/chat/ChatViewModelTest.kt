@@ -932,6 +932,34 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun voiceLiveDelegationErrorThatMayStillRunIsUnconfirmed() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, _) = createViewModelWithSession()
+            every { app.getString(com.m57.hermescontrol.R.string.voice_live_prompt_not_sent) } returns "not sent"
+            every { app.getString(com.m57.hermescontrol.R.string.voice_live_prompt_unconfirmed) } returns "unconfirmed"
+            val ownerUnconfirmed = JsonObject(mapOf("reason" to JsonPrimitive("SESSION_OWNER_UNCONFIRMED")))
+
+            listOf(
+                "owner unknown" to JsonRpcError(4090, "may already be queued there", ownerUnconfirmed),
+                "server failed" to JsonRpcError(-32000, "boom"),
+            ).forEach { (prompt, error) ->
+                val result = async { viewModel.submitVoiceLiveDelegationPrompt(prompt, null, 1L) }
+                runCurrent()
+                mockEventsFlow.emit(WsEvent.RpcError(sends.last().third, error))
+                runCurrent()
+
+                assertEquals("gateway_unconfirmed", result.await().reason)
+                assertTrue(result.await().unconfirmed)
+                assertEquals("unconfirmed", result.await().notice)
+                assertTrue(
+                    viewModel.uiState.value.messages
+                        .any { it.content == prompt },
+                )
+            }
+        }
+
+    @Test
     fun voiceLiveFinalTranscriptOfADraftCallCreatesTheSession() =
         runTest {
             val sends = recordVoiceLiveSends()
