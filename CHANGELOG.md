@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-12-27
+
 ### Fixed
 
 - "Collapse keyboard after sending" now also applies to voice messages (and to recorded dictation that sends
