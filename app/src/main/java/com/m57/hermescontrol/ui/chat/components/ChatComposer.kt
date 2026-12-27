@@ -55,6 +55,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -145,6 +146,8 @@ fun ChatInputBar(
     onMicLock: () -> Unit = {},
     isVoiceNoteLocked: Boolean = false,
     isRecordingVoice: Boolean = false,
+    // Fork (homie): counts sends that collapsed the keyboard at the end of a recording.
+    keyboardCollapses: Int = 0,
     isTranscribingVoiceNote: Boolean = false,
     enableVoiceNoteHold: Boolean = true,
     showLiveCallButton: Boolean = false,
@@ -227,14 +230,18 @@ fun ChatInputBar(
         if (!isRecordingVoice) restoreInputFocus = false
         onMicHoldCancel()
     }
+    var collapsesAtRecordingStart by remember { mutableIntStateOf(keyboardCollapses) }
     LaunchedEffect(isRecordingVoice) {
+        if (isRecordingVoice) collapsesAtRecordingStart = keyboardCollapses
+        // A send that just collapsed the keyboard wins over the restore safety net.
         val restore =
-            shouldRestoreKeyboardAfterRecording(
-                keyboardWasUp = restoreInputFocus,
-                collapseEnabled = ComposerKeyboardBehavior.isCollapseAfterSendEnabled(),
-                autoSendArmed = AuthManager.isAutoSendDictationEnabled(),
-                draftAtStart = holdShowSend.value,
-            )
+            keyboardCollapses == collapsesAtRecordingStart &&
+                shouldRestoreKeyboardAfterRecording(
+                    keyboardWasUp = restoreInputFocus,
+                    collapseEnabled = ComposerKeyboardBehavior.isCollapseAfterSendEnabled(),
+                    autoSendArmed = AuthManager.isAutoSendDictationEnabled(),
+                    draftAtStart = holdShowSend.value,
+                )
         if (!isRecordingVoice) restoreInputFocus = false
         if (!isRecordingVoice && restore) {
             inputFocusRequester.requestFocus()

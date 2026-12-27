@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+
+- "Collapse keyboard after sending" now also applies to voice messages (and to recorded dictation that sends
+  itself): the keyboard closes when the clip is sent, instead of staying up.
+
 ## [1.5.3] - 2026-12-27
 
 ### Fixed
