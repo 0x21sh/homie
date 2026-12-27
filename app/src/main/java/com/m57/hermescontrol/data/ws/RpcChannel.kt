@@ -373,7 +373,8 @@ internal class RpcChannel(
      * - `prompt.submit` (#1802): admits only identified input. The id is minted once, so a frame
      *   the offline queue replays after a dropped ack carries the same id and is de-duplicated.
      * - `session.interrupt` / `steer` / `redirect`: fenced by the turn's `execution_generation`.
-     * - `approval.respond`: exactly `{session_id, execution_generation, prompt_id, choice}`.
+     * - `approval.respond`: exactly `{session_id, execution_generation, prompt_id, choice}`, plus
+     *   `include` for a card that lists jobs.
      */
     private fun toAuthorityWire(
         method: String,
@@ -480,12 +481,13 @@ internal class RpcChannel(
                 val fenced = withGeneration(params)
                 val generation = fenced["execution_generation"] ?: return params
                 JsonObject(
-                    mapOf(
-                        "session_id" to (params["session_id"] ?: return params),
-                        "execution_generation" to generation,
-                        "prompt_id" to promptId,
-                        "choice" to choice,
-                    ),
+                    buildMap {
+                        put("session_id", params["session_id"] ?: return params)
+                        put("execution_generation", generation)
+                        put("prompt_id", promptId)
+                        put("choice", choice)
+                        params["include"]?.let { put("include", it) }
+                    },
                 )
             }
 

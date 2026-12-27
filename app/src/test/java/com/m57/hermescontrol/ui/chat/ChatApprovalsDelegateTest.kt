@@ -737,7 +737,7 @@ class ChatApprovalsDelegateTest {
             assertNotNull(subsetArray)
             assertEquals(listOf(2), subsetArray!!.map { it.jsonPrimitive.content.toInt() })
 
-            // 2. Legacy approval.respond with include=null omits include (absent = all)
+            // 2. No selection names every job: the session authority refuses an allow without include
             delegate.handleApprovalRequest(
                 WsEvent.ApprovalRequest(
                     command = null,
@@ -756,7 +756,27 @@ class ChatApprovalsDelegateTest {
             advanceUntilIdle()
             val allIdx = sentMethods.indexOf(WsMethods.APPROVAL_RESPOND)
             assertTrue(allIdx >= 0)
-            assertNull(sentParams[allIdx]["include"])
+            val allArray = sentParams[allIdx]["include"] as JsonArray
+            assertEquals(listOf(1, 2), allArray.map { it.jsonPrimitive.content.toInt() })
+
+            // An empty selection is never sent as "all".
+            delegate.handleApprovalRequest(
+                WsEvent.ApprovalRequest(
+                    command = null,
+                    description = "Create 2 jobs",
+                    patternKeys = null,
+                    sessionId = "rt-sched",
+                    requestId = "sched-empty",
+                    kind = com.m57.hermescontrol.data.ws.ApprovalKind.SCHEDULE,
+                    jobs = jobs,
+                ),
+            )
+            advanceUntilIdle()
+            sentMethods.clear()
+            delegate.respondToApproval("once", "sched-empty", include = emptyList())
+            advanceUntilIdle()
+            assertTrue(WsMethods.APPROVAL_RESPOND !in sentMethods)
+            assertTrue(uiState.value.messages.any { it.approvalInfo?.requestId == "sched-empty" })
 
             // 3. Deny always omits include even when non-null list is passed
             delegate.handleApprovalRequest(

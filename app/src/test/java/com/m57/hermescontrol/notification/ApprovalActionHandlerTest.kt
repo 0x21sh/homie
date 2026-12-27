@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.notification
 
+import com.m57.hermescontrol.data.ws.ApprovalJob
 import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.data.ws.contract.ApprovalRespondParams
 import kotlinx.coroutines.CompletableDeferred
@@ -307,5 +308,24 @@ class ApprovalActionHandlerTest {
     fun legacyWithoutRequestIdHasNoActions() {
         val event = WsEvent.ApprovalRequest("ls", null, null, "rt1", requestId = null)
         assertFalse(requestNoticeFor(event, "default")!!.answerable)
+    }
+
+    @Test
+    fun allowOnAJobCardNamesEveryJobAndDenyNamesNone() {
+        val event =
+            WsEvent.ApprovalRequest(
+                command = null,
+                description = "Create 2 jobs",
+                patternKeys = null,
+                sessionId = "rt1",
+                requestId = "rid-1",
+                jobs = listOf(ApprovalJob(1), ApprovalJob(2)),
+            )
+        for ((choice, expected) in listOf("once" to listOf(1, 2), "deny" to null)) {
+            val (notices, key) = setup(requestNoticeFor(event, "default")!!)
+            val t = FakeTransport()
+            assertEquals(ApprovalActionOutcome.RESOLVED, run(notices, key, choice, t))
+            assertEquals(expected, t.legacy.single().include)
+        }
     }
 }

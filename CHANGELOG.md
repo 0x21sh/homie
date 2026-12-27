@@ -6,6 +6,18 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Approval cards show the change of a file write as a diff (with the full path, and a note when the middle was left
+  out), and say when a suggested job does not need an answer.
+
+### Fixed
+
+- Scheduled-job approvals on a Hermes 1.x gateway: the card now shows the job checkboxes, and "Allow" (in the chat and
+  from the notification) is accepted. Before, it appeared as a plain command card and the server refused the answer.
+
 ## [1.2.1] - 2026-12-27
 
 ### Fixed

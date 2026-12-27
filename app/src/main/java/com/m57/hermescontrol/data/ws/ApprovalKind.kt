@@ -26,6 +26,15 @@ data class ApprovalJob(
     val summary: String = "",
 )
 
+/** The change of a file write awaiting approval (`ApprovalFileDiff`). */
+data class ApprovalFileDiff(
+    val path: String,
+    /** Unified diff, secrets already masked by the gateway. */
+    val diff: String,
+    /** Too long to send whole: its middle is left out. */
+    val partial: Boolean = false,
+)
+
 /** Kind-specific fields of an approval request, already validated. */
 internal data class ApprovalKindFields(
     val kind: ApprovalKind,
@@ -36,7 +45,18 @@ internal data class ApprovalKindFields(
     val label: String?,
     val risk: String?,
     val jobs: List<ApprovalJob>? = null,
+    val fileDiff: ApprovalFileDiff? = null,
+    /** A card for a job Hermes suggested: the user may ignore it, new input dismisses it. */
+    val optional: Boolean = false,
 )
+
+/** Parse `file_diff`; a card without a path or a diff keeps only its description. */
+internal fun parseApprovalFileDiff(raw: Any?): ApprovalFileDiff? {
+    val map = raw as? Map<*, *> ?: return null
+    val path = (map["path"] as? String)?.takeIf { it.isNotBlank() } ?: return null
+    val diff = (map["diff"] as? String)?.takeIf { it.isNotBlank() } ?: return null
+    return ApprovalFileDiff(path = path, diff = diff, partial = map["partial"] == true)
+}
 
 /** Parse `jobs` from a batched `schedule` approval payload; ignores entries without an int `index`. */
 internal fun parseApprovalJobs(raw: Any?): List<ApprovalJob>? {
@@ -69,19 +89,36 @@ internal fun parseApprovalJobs(raw: Any?): List<ApprovalJob>? {
  * host (desktop `eafc0baff0`). Callers then show no card and send no ack.
  */
 internal fun parseApprovalKindFields(map: Map<*, *>): ApprovalKindFields? {
-    // Canonical session authority (`PendingControls.register`) tags approval prompts
-    // with `kind = "approval"` (vs `"clarify"`); treat it as a command/tool approval (#2012).
-    val rawKind = map["kind"]
-    val kind =
-        when (rawKind) {
-            null, "approval" -> ApprovalKind.COMMAND
-            is String -> ApprovalKind.entries.firstOrNull { it.wire == rawKind } ?: return null
-            else -> return null
-        }
-
     fun text(key: String): String? = (map[key] as? String)?.takeIf { it.isNotBlank() }
     val path = text("path")
     val host = text("host")
+
+    // Canonical session authority (`PendingControls.register`) tags approval prompts with
+    // `kind = "approval"` (vs `"clarify"`, #2012) and names the card in `approval_kind`. It sends no
+    // folder or site, and the prompt must stay answerable: such a card falls back to a plain one.
+    val rawKind = map["kind"]
+    val kind =
+        when (rawKind) {
+            null -> {
+                ApprovalKind.COMMAND
+            }
+
+            "approval" -> {
+                ApprovalKind.entries
+                    .firstOrNull { it.wire == map["approval_kind"] }
+                    ?.takeUnless { it == ApprovalKind.ACCESS && path == null }
+                    ?.takeUnless { it == ApprovalKind.NETWORK && host == null }
+                    ?: ApprovalKind.COMMAND
+            }
+
+            is String -> {
+                ApprovalKind.entries.firstOrNull { it.wire == rawKind } ?: return null
+            }
+
+            else -> {
+                return null
+            }
+        }
     if (kind == ApprovalKind.ACCESS && path == null) return null
     if (kind == ApprovalKind.NETWORK && host == null) return null
     return ApprovalKindFields(
@@ -92,6 +129,8 @@ internal fun parseApprovalKindFields(map: Map<*, *>): ApprovalKindFields? {
         label = text("label"),
         risk = text("risk"),
         jobs = parseApprovalJobs(map["jobs"]),
+        fileDiff = parseApprovalFileDiff(map["file_diff"]),
+        optional = map["optional"] == true,
     )
 }
 
