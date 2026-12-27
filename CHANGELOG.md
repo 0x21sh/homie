@@ -48,6 +48,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
+- Approval cards show the change of a file write as a diff (with the full path, and a note when the middle was left
+  out), and say when a suggested job does not need an answer.
 - Chat: the context window details show how often the prompt cache was missed or rebuilt in this chat, and which
   reason the last one had.
 - Approvals: scheduled jobs that a bot wants to create or change get their own approval card (Hermes server 1.1.0). A card
@@ -133,6 +135,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
+- Scheduled-job approvals on a Hermes 1.x gateway: the card now shows the job checkboxes, and "Allow" (in the chat and
+  from the notification) is accepted. Before, it appeared as a plain command card and the server refused the answer.
 - Chat: after a reconnect the missed part of an answer is now replayed instead of reloading the whole history every
   time. On a server that supports it, a large backlog arrives in small pieces, the chat on screen first.
 - Chat: when a fallback model answered, the model picker still marks the model you chose.

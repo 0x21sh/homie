@@ -4,6 +4,7 @@ import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.MessageReaction
 import com.m57.hermescontrol.data.ws.ApprovalBoundary
 import com.m57.hermescontrol.data.ws.ApprovalEffect
+import com.m57.hermescontrol.data.ws.ApprovalFileDiff
 import com.m57.hermescontrol.data.ws.ApprovalJob
 import com.m57.hermescontrol.data.ws.ApprovalKind
 import com.m57.hermescontrol.data.ws.RuleProposal
@@ -38,6 +39,10 @@ data class ApprovalInfo(
     val risk: String? = null,
     /** Jobs of a batched `schedule` approval card (1-based `index`). */
     val jobs: List<ApprovalJob>? = null,
+    /** Change of a file write awaiting approval. */
+    val fileDiff: ApprovalFileDiff? = null,
+    /** A suggested job card: answering it is optional. */
+    val optional: Boolean = false,
     /** Timing metadata from `CanonicalPendingPrompt` (v1.0.8). */
     val createdAt: Double? = null,
     val deadlineAt: Double? = null,

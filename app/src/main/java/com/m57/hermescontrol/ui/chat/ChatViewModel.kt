@@ -2261,6 +2261,8 @@ class ChatViewModel(
                         label = kindFields.label,
                         risk = kindFields.risk,
                         jobs = kindFields.jobs,
+                        fileDiff = kindFields.fileDiff,
+                        optional = kindFields.optional,
                     ),
                 )
             }

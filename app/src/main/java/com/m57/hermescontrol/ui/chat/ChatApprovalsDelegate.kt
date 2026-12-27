@@ -78,6 +78,8 @@ class ChatApprovalsDelegate(
                                                 label = event.label ?: approval.label,
                                                 risk = event.risk ?: approval.risk,
                                                 jobs = event.jobs ?: approval.jobs,
+                                                fileDiff = event.fileDiff ?: approval.fileDiff,
+                                                optional = event.optional || approval.optional,
                                                 runsOn = event.runsOn ?: approval.runsOn,
                                                 boundary = event.boundary ?: approval.boundary,
                                                 why = event.why ?: approval.why,
@@ -117,6 +119,8 @@ class ChatApprovalsDelegate(
                         label = event.label,
                         risk = event.risk,
                         jobs = event.jobs,
+                        fileDiff = event.fileDiff,
+                        optional = event.optional,
                         createdAt = event.createdAt,
                         deadlineAt = event.deadlineAt,
                         remainingSeconds = event.remainingSeconds,
@@ -239,16 +243,21 @@ class ChatApprovalsDelegate(
             reason
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() && choice == "deny" && approvalMsg.approvalInfo?.kind?.isSandbox == true }
-        // Omit `include` when denying, empty, or keeping all jobs (backend: absent = all).
-        val jobs = approvalMsg.approvalInfo?.jobs
+        // An allow of a card that lists jobs always names the kept ones (null = all of them): the
+        // session authority refuses one without `include`.
+        val jobIndices =
+            approvalMsg.approvalInfo
+                ?.jobs
+                ?.map { it.index }
+                .orEmpty()
         val selectedInclude =
-            if (choice == "deny" || include.isNullOrEmpty() || jobs.isNullOrEmpty()) {
+            if (choice == "deny" || jobIndices.isEmpty()) {
                 null
             } else {
-                val validIndices = jobs.map { it.index }.toSet()
-                val filtered = include.filter { it in validIndices }.distinct().sorted()
-                filtered.takeIf { it.isNotEmpty() && it.size < validIndices.size }
+                (include ?: jobIndices).filter { it in jobIndices }.distinct().sorted()
             }
+        // Nothing left to keep: never turn an empty selection into "all".
+        if (selectedInclude?.isEmpty() == true) return
 
         // Clear buttons immediately
         uiState.update { s ->
@@ -411,6 +420,8 @@ internal fun parseApprovalMap(
         label = kindFields.label,
         risk = kindFields.risk,
         jobs = kindFields.jobs,
+        fileDiff = kindFields.fileDiff,
+        optional = kindFields.optional,
         createdAt = (map["created_at"] as? Number)?.toDouble(),
         deadlineAt = (map["deadline_at"] as? Number)?.toDouble(),
         remainingSeconds = (map["remaining_s"] as? Number)?.toDouble(),

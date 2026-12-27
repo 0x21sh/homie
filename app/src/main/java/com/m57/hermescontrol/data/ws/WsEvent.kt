@@ -407,6 +407,10 @@ sealed class WsEvent {
         val risk: String? = null,
         /** Jobs of a batched `schedule` approval card (1-based `index`). */
         val jobs: List<ApprovalJob>? = null,
+        /** Change of a file write awaiting approval. */
+        val fileDiff: ApprovalFileDiff? = null,
+        /** A suggested job card: answering it is optional. */
+        val optional: Boolean = false,
         /** Timing metadata from `CanonicalPendingPrompt` (v1.0.8). */
         val createdAt: Double? = null,
         val deadlineAt: Double? = null,

@@ -176,6 +176,7 @@ internal fun SystemBubble(
         // smart-denied → once/deny only, allowPermanent=false hides Always).
         if (approvalInfo != null) {
             ApprovalMetadataLines(approvalInfo)
+            ApprovalChangeDetails(approvalInfo)
             if (scheduleJobs.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Column(
@@ -353,9 +354,18 @@ internal fun SystemBubble(
                                     Spacer(Modifier.width(4.dp))
                                     Text(
                                         when {
-                                            choice == "approve" -> "Approve"
-                                            isScheduleKind -> stringResource(R.string.notif_action_allow)
-                                            else -> "Run"
+                                            choice == "approve" -> {
+                                                "Approve"
+                                            }
+
+                                            // A job or a file change is allowed, not "run".
+                                            isScheduleKind || approvalInfo.fileDiff != null -> {
+                                                stringResource(R.string.notif_action_allow)
+                                            }
+
+                                            else -> {
+                                                "Run"
+                                            }
                                         },
                                     )
                                 }

@@ -885,6 +885,14 @@ class RpcChannelTest {
             assertEquals(setOf("session_id", "execution_generation", "prompt_id", "choice"), approval.keys)
             assertEquals("p-1", approval["prompt_id"]?.jsonPrimitive?.content)
             assertEquals(4, approval["execution_generation"]?.jsonPrimitive?.int)
+            // A job card's selection survives the rewrite; the authority refuses the allow without it.
+            val jobs =
+                gateway.channel.encodeParams(
+                    RpcMethods.APPROVAL_RESPOND,
+                    ApprovalRespondParams(sessionId = "s1", choice = "once", requestId = "p-1", include = listOf(2)),
+                )
+            assertEquals(setOf("session_id", "execution_generation", "prompt_id", "choice", "include"), jobs.keys)
+            assertEquals("[2]", jobs["include"].toString())
 
             // Another session's generation is not borrowed.
             val other = gateway.channel.encodeParams(RpcMethods.SESSION_INTERRUPT, SessionInterruptParams("s2"))

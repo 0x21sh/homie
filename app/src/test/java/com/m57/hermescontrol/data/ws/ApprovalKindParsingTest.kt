@@ -174,4 +174,47 @@ class ApprovalKindParsingTest {
         assertEquals(ApprovalKind.SCHEDULE, noticeSchedule!!.approvalKind)
         assertEquals(ApprovalKind.SCHEDULE_EDIT, noticeEdit!!.approvalKind)
     }
+
+    @Test
+    fun canonicalPromptNamesItsCardInApprovalKind() {
+        // gateway/session_pending_controls.py: kind stays "approval", the card is in approval_kind.
+        val event =
+            live(
+                mapOf(
+                    "kind" to "approval",
+                    "approval_kind" to "schedule",
+                    "prompt_id" to "p-1",
+                    "optional" to true,
+                    "jobs" to listOf(mapOf("index" to 1.0, "name" to "Backup", "summary" to "daily 02:00")),
+                ),
+            ) as WsEvent.ApprovalRequest
+        assertEquals(ApprovalKind.SCHEDULE, event.kind)
+        assertEquals(listOf(ApprovalJob(1, "Backup", "daily 02:00")), event.jobs)
+        assertTrue(event.optional)
+        val notice = requestNoticeFor(event, "default")!!
+        assertEquals(ApprovalKind.SCHEDULE, notice.approvalKind)
+        assertEquals(listOf(1), notice.jobIndices)
+    }
+
+    @Test
+    fun canonicalPromptStaysAnswerableForUnknownOrTargetlessKinds() {
+        // A newer card kind, or a folder/site card without its target, must not hide the prompt.
+        for (approvalKind in listOf("teleport", "access", "network", 7)) {
+            val event =
+                live(mapOf("kind" to "approval", "approval_kind" to approvalKind, "prompt_id" to "p-1"))
+            assertEquals(ApprovalKind.COMMAND, (event as WsEvent.ApprovalRequest).kind)
+        }
+    }
+
+    @Test
+    fun fileDiffNeedsPathAndDiff() {
+        val diff = mapOf("path" to "/etc/hosts", "diff" to "@@ -1 +1 @@\n-a\n+b", "partial" to true)
+        val event = live(mapOf("kind" to "approval", "file_diff" to diff)) as WsEvent.ApprovalRequest
+        assertEquals(ApprovalFileDiff("/etc/hosts", "@@ -1 +1 @@\n-a\n+b", partial = true), event.fileDiff)
+
+        for (broken in listOf(mapOf("path" to "/etc/hosts"), mapOf("diff" to "+b"), "diff", null)) {
+            val without = live(mapOf("command" to "write", "file_diff" to broken)) as WsEvent.ApprovalRequest
+            assertNull(without.fileDiff)
+        }
+    }
 }
