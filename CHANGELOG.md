@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-27
+
 ### Added
 
 - Chat header: a round chat button next to "+" opens the bot's chat list directly.
