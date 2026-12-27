@@ -1,22 +1,23 @@
 # FORK.md — Homie
 
 Bewusste Abweichungen dieses Forks vom Upstream (`Hy4ri/hermes-mobile`).
-Bei jedem Upstream-Merge: Punkt für Punkt prüfen, dass nichts verloren geht.
+Bei jeder Übernahme aus dem Upstream prüfen, dass davon nichts verloren geht.
 
 ## Remotes & Sync-Stand
 
-- Upstream = https://github.com/Hy4ri/hermes-mobile (kein Git-Remote eingerichtet; Sync per `git fetch <URL> main`), `origin` = 0x21sh/homie
-- Letzter Sync-Stand: Upstream v5.2.1 (Branch `chore/merge-upstream-5.2.1`); davor Tag `fork-sync-v5.0.1` (nach jedem Merge neuen Tag `fork-sync-vX.Y.Z` setzen)
-- `git rerere` ist aktiviert (gelöste Konflikte werden wiederverwendet)
+- Upstream = https://github.com/Hy4ri/hermes-mobile, `origin` = 0x21sh/homie
+- Letzter Voll-Merge: Upstream v5.2.1. **Seit 26.12.2026 gibt es keine Voll-Merges mehr.**
+- Der automatische Bericht beginnt nach Upstream `d211df86` (v5.5.0). Die 21 Commits davor behandelt ein eigenes Ticket.
 
-## Merge-Regeln
+## Übernahme-Regeln
 
-1. Immer mergen (kein Rebase), Branch `chore/merge-upstream-X.Y.Z`, PR gegen `main`.
-2. Konflikte: Fork-Layout und Fork-Features behalten, neue Upstream-Logik/Bugfixes einbauen.
-3. Vorab: `git diff --stat fork-sync-vOLD..upstream/main` und Überschneidungen mit
-   `comm -12 <(git diff --name-only fork-sync-vOLD upstream/main | sort) <(git diff --name-only fork-sync-vOLD HEAD | sort)`.
-4. Nach dem Merge: `git diff fork-sync-vOLD HEAD -- <Hotspot-Dateien>` auf stille Verluste prüfen.
-5. Neue Fork-Features in eigene Dateien; in Upstream-Dateien nur kleine Einhängepunkte.
+1. **Nie den ganzen Upstream mergen.** Übernommen wird nur einzeln und nur nach Freigabe von Thomas.
+2. Je Übernahme ein Commit, per `git cherry-pick -x <hash>` oder als Nachbau. Der Upstream-Hash steht immer in der
+   Commit-Nachricht, beim Nachbau als Zeile `Upstream: Hy4ri/hermes-mobile@<hash>`.
+3. Bei Konflikten bleiben Homie-Layout und Homie-Funktionen; übernommen wird nur die Logik des Fixes.
+4. Gestrichene Bereiche (Admin-Seiten, Pet, Widgets, SSH-Tunnel usw.) kommen nicht über einen Cherry-Pick zurück.
+5. Änderungen an Server und Upstream meldet der tägliche Sync-Bericht, siehe `docs/sync-report.md`.
+   Er übernimmt nie Code. Seine Tickets starten blockiert.
 
 ## Hotspots (Upstream-Dateien mit starken Fork-Änderungen)
 
