@@ -6,7 +6,7 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
-## [1.3.2] - 2026-12-27
+## [1.4.0] - 2026-12-27
 
 ### Added
 

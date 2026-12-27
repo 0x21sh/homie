@@ -80,6 +80,21 @@ class BackupModelsViewModelTest {
     }
 
     @Test
+    fun `a backup that becomes the main model leaves the list`() {
+        server =
+            config(
+                """{"fallback_providers":[{"provider":"p","model":"a"},{"provider":"p","model":"b"},
+                {"provider":"p","model":"a","base_url":"http://x"}]}""",
+            )
+        val vm = viewModel()
+        vm.dropMain("P", "A")
+        assertEquals(listOf("b", "a"), vm.names())
+        assertEquals("A", vm.uiState.value.messageArg)
+        vm.dropMain("p", "elsewhere")
+        assertEquals(1, writes.size)
+    }
+
+    @Test
     fun `keeps unknown fields, folds in the legacy key and empties it`() {
         server =
             config(
