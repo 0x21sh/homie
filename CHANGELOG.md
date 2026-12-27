@@ -6,6 +6,29 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- Approval cards show the change of a file write as a diff (with the full path, and a note when the middle was left
+  out), and say when a suggested job does not need an answer.
+- Chat: the context window details show how often the prompt cache was missed or rebuilt in this chat, and which
+  reason the last one had.
+
+### Fixed
+
+- Chat: the session usage request (compression badge) no longer gets lost when it is sent before the server has
+  announced its route; if the server answers that `session.usage` is unknown, the app asks again as `session.stats`
+  (upstream `1dd71afa`).
+- Scheduled-job approvals on a Hermes 1.x gateway: the card now shows the job checkboxes, and "Allow" (in the chat and
+  from the notification) is accepted. Before, it appeared as a plain command card and the server refused the answer.
+- Chat: after a reconnect the missed part of an answer is now replayed instead of reloading the whole history every
+  time. On a server that supports it, a large backlog arrives in small pieces, the chat on screen first.
+- Chat: when a fallback model answered, the model picker still marks the model you chose.
+- Chat: a correction sent while the bot is working is matched with its stored copy by the server's id, so it no longer
+  depends on the text being identical.
+- Model picker: usage warnings that the server is still loading appear once they are ready.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
@@ -48,10 +71,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
-- Approval cards show the change of a file write as a diff (with the full path, and a note when the middle was left
-  out), and say when a suggested job does not need an answer.
-- Chat: the context window details show how often the prompt cache was missed or rebuilt in this chat, and which
-  reason the last one had.
 - Approvals: scheduled jobs that a bot wants to create or change get their own approval card (Hermes server 1.1.0). A card
   for several jobs lets you pick which ones to allow.
 - Chat: messages sent from another device appear while the bot answers, not only after a reload. Finished background
@@ -135,17 +154,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
-- Chat: the session usage request (compression badge) no longer gets lost when it is sent before the server has
-  announced its route; if the server answers that `session.usage` is unknown, the app asks again as `session.stats`
-  (upstream `1dd71afa`).
-- Scheduled-job approvals on a Hermes 1.x gateway: the card now shows the job checkboxes, and "Allow" (in the chat and
-  from the notification) is accepted. Before, it appeared as a plain command card and the server refused the answer.
-- Chat: after a reconnect the missed part of an answer is now replayed instead of reloading the whole history every
-  time. On a server that supports it, a large backlog arrives in small pieces, the chat on screen first.
-- Chat: when a fallback model answered, the model picker still marks the model you chose.
-- Chat: a correction sent while the bot is working is matched with its stored copy by the server's id, so it no longer
-  depends on the text being identical.
-- Model picker: usage warnings that the server is still loading appear once they are ready.
 - Chat: a message another bot sends into a chat shows as its own bubble with sender, avatar and full text, instead of
   a one-line marker without the text. Scheduled output and system notices stay one-line markers.
 - Voice notes record through a connected Bluetooth headset.
