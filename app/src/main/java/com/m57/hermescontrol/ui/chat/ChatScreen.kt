@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +84,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.BotSettingsKey
+import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.ExternalActivityLifecycleGuard
 import com.m57.hermescontrol.HistoryScreen
@@ -795,12 +797,12 @@ fun ChatScreen(
         }
     val agentName by AgentDisplayName.current.collectAsStateWithLifecycle()
     val haptic = rememberHapticClick()
-    // Shared by the bot name in the header and the overflow menu, so both open the same Bot Settings.
-    val openBotSettings: (() -> Unit)? =
+    // Shared by the bot name and the chats button in the header, so both guard the scope the same way.
+    val openBotSettings: ((BotSettingsPage) -> Unit)? =
         dataScope?.let { scope ->
-            {
+            { page ->
                 if (AuthManager.currentDataScope() == scope) {
-                    NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey()))
+                    NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey(), page))
                 }
             }
         }
@@ -891,7 +893,7 @@ fun ChatScreen(
                                     openBotSettings?.let { open ->
                                         {
                                             haptic()
-                                            open()
+                                            open(BotSettingsPage.OVERVIEW)
                                         }
                                     },
                                 onLongClickLabel = stringResource(R.string.chat_session_actions_open),
@@ -967,7 +969,18 @@ fun ChatScreen(
                 }
             },
             actions = {
-                // Fork (homie): the "…" overflow menu is gone; a single round "+" always starts a new chat.
+                // Fork (homie): the "…" overflow menu is gone; round buttons for the bot's chats and a new chat.
+                openBotSettings?.let { open ->
+                    FloatingCircleButton(
+                        imageVector = Icons.AutoMirrored.Outlined.Chat,
+                        label = stringResource(R.string.bot_settings_chats),
+                        onClick = {
+                            haptic()
+                            open(BotSettingsPage.CHATS)
+                        },
+                        modifier = Modifier.testTag("chat_open_chats_button"),
+                    )
+                }
                 FloatingCircleButton(
                     imageVector = Icons.Filled.Add,
                     label = stringResource(R.string.content_desc_new_chat),

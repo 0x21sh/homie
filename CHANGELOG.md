@@ -6,6 +6,12 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Chat header: a round chat button next to "+" opens the bot's chat list directly.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
