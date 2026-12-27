@@ -4540,6 +4540,31 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun steerAckSubmissionIdIsBoundToBubbleAndReceipt() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            mockEventsFlow.emit(WsEvent.MessageStart(sessionId))
+            advanceUntilIdle()
+
+            viewModel.sendMessage("Keep the tests", BusySendMode.GUIDE)
+            advanceUntilIdle()
+            val id = sentRequestMethods.last { it.first == WsMethods.SESSION_STEER }.second
+            mockEventsFlow.emit(WsEvent.RpcResult(id, mapOf("status" to "queued", "submission_id" to "srv-1")))
+            advanceUntilIdle()
+
+            val bubble =
+                viewModel.uiState.value.messages
+                    .single { it.content == "Keep the tests" }
+            assertEquals("srv-1", bubble.submissionId)
+            assertEquals(
+                "srv-1",
+                viewModel.uiState.value.pendingSends
+                    .single()
+                    .serverSubmissionId,
+            )
+        }
+
+    @Test
     fun busyGuideUsesSteerAndUnsupportedFallsBackToQueueWithoutInterrupt() =
         runTest {
             val (viewModel, sessionId) = createViewModelWithSession()

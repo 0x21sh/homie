@@ -155,6 +155,7 @@ class ModelViewModel(
                         // picker_usage read; merge it in without blocking the catalog.
                         if (result is NetworkResult.Success) {
                             viewModelScope.launch { catalogStore.refreshPickerUsage() }
+                            viewModelScope.launch { catalogStore.catchUpPendingUsage() }
                         }
                     }
                 }

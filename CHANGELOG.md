@@ -48,6 +48,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
+- Chat: the context window details show how often the prompt cache was missed or rebuilt in this chat, and which
+  reason the last one had.
 - Approvals: scheduled jobs that a bot wants to create or change get their own approval card (Hermes server 1.1.0). A card
   for several jobs lets you pick which ones to allow.
 - Chat: messages sent from another device appear while the bot answers, not only after a reload. Finished background
@@ -131,6 +133,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
+- Chat: a correction sent while the bot is working is matched with its stored copy by the server's id, so it no longer
+  depends on the text being identical.
+- Model picker: usage warnings that the server is still loading appear once they are ready.
 - Chat: a message another bot sends into a chat shows as its own bubble with sender, avatar and full text, instead of
   a one-line marker without the text. Scheduled output and system notices stay one-line markers.
 - Voice notes record through a connected Bluetooth headset.

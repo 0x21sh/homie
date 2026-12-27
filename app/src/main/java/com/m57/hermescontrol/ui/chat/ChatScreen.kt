@@ -1633,6 +1633,7 @@ fun ChatScreen(
                     errorMessage = state.contextDetailError,
                     usedTokens = state.usedContextTokens,
                     fullTokens = state.fullContextTokens,
+                    promptCacheMiss = state.sessionUsage?.promptCacheMiss,
                     onRetry = viewModel::fetchSessionDetailBreakdown,
                     onDismiss = { showContextSheet = false },
                 )

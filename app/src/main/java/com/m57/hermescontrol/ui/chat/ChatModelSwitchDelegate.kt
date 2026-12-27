@@ -17,6 +17,7 @@ import com.m57.hermescontrol.data.ws.contract.ConfigGetParams
 import com.m57.hermescontrol.data.ws.contract.ConfigSetParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.toAny
+import com.m57.hermescontrol.data.ws.withSettledUsage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -97,6 +98,8 @@ class ChatModelSwitchDelegate(
         refresh: Boolean,
     ) -> NetworkResult<com.m57.hermescontrol.data.model.ModelOptionsResponse> =
         { refresh -> ModelCatalogStore.shared.ensureLoaded(forceRefresh = refresh) },
+    private val catchUpUsageCall: suspend () -> List<ModelProvider>? =
+        { ModelCatalogStore.shared.catchUpPendingUsage() },
     private val getPinnedModels: () -> List<PinnedModel> = { AuthManager.getPinnedModels() },
     private val savePinnedModels: (List<PinnedModel>) -> Unit = { AuthManager.savePinnedModels(it) },
     private val wsRequest: (suspend (params: ConfigSetParams) -> JsonElement)? = null,
@@ -269,6 +272,7 @@ class ChatModelSwitchDelegate(
                         }
                         syncCurrentModelCapabilities()
                         syncDaybreak()
+                        catchUpPendingUsage(requestScope)
                     }
 
                     is NetworkResult.Failure -> {
@@ -286,6 +290,16 @@ class ChatModelSwitchDelegate(
                     }
                 }
             }
+    }
+
+    private fun catchUpPendingUsage(requestScope: DataScope?) {
+        if (cachedModelOptions.none { it.usage_pending == true }) return
+        scope.launch {
+            val fresh = withContext(ioDispatcher) { catchUpUsageCall() }?.associateBy { it.slug } ?: return@launch
+            if (dataScopeFlow.value != requestScope) return@launch
+            cachedModelOptions = cachedModelOptions.withSettledUsage(fresh)
+            uiState.update { it.copy(modelPickerProviders = cachedModelOptions) }
+        }
     }
 
     fun closeModelPicker() {

@@ -276,4 +276,27 @@ class UsageSnapshotResponseTest {
         assertEquals(1000L, stats?.contextMax)
         assertEquals(12.5, stats?.avgTps)
     }
+
+    @Test
+    fun `reads the cache miss ledger in both spellings and drops it with the next complete tick`() {
+        val ledger =
+            mapOf(
+                "scope" to "main",
+                "observed" to "miss",
+                "requests" to 4.0,
+                "expected" to 1.0,
+                "surprises" to 2.0,
+                "recached_tokens" to 900.0,
+                "last" to null,
+            )
+        val nested = parseUsageSnapshot(mapOf("usage" to mapOf("calls" to 4.0, "cache_miss" to ledger)))
+        val topLevel = parseUsageSnapshot(mapOf("api_calls" to 4.0, "prompt_cache_miss" to ledger))
+        assertEquals(2L, nested?.promptCacheMiss?.surprises)
+        assertEquals(nested?.promptCacheMiss, topLevel?.promptCacheMiss)
+
+        val partial = parseUsageSnapshot(mapOf("input" to 1.0))!!.mergeWith(nested)
+        assertEquals(2L, partial.promptCacheMiss?.surprises)
+        val complete = parseUsageSnapshot(mapOf("calls" to 5.0))!!.mergeWith(nested)
+        assertNull(complete.promptCacheMiss)
+    }
 }
