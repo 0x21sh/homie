@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +46,7 @@ class ModelCatalogStore(
     val state: StateFlow<ModelCatalogState> = _state.asStateFlow()
 
     private val mutex = Mutex()
+    private val usageCatchUp = Mutex()
     private var lastLoadedTime: Long = 0L
     private var activeResult: CompletableDeferred<NetworkResult<ModelOptionsResponse>>? = null
     private val inFlightFetches = mutableListOf<Job>()
@@ -297,7 +299,39 @@ class ModelCatalogStore(
         }
     }
 
+    /**
+     * `model.options` answers from the gateway's cache and reads logins in the background
+     * (`usage_pending`). Re-reads on the desktop picker's bounded schedule and merges the usage
+     * into the pending rows. Returns the providers afterwards, or null after a scope switch.
+     */
+    suspend fun catchUpPendingUsage(): List<ModelProvider>? =
+        usageCatchUp.withLock {
+            val requestScope = getCurrentScope()
+            for (delayMs in USAGE_CATCH_UP_DELAYS_MS) {
+                val current = _state.value
+                if (current.scope != requestScope || current.providers.none { it.usage_pending == true }) break
+                delay(delayMs)
+                val result =
+                    try {
+                        repository.load(includeUnconfigured = activeIncludeUnconfigured)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Throwable) {
+                        continue
+                    }
+                if (result !is NetworkResult.Success) continue
+                val bySlug = result.data.providers.associateBy { it.slug }
+                mutex.withLock {
+                    if (_state.value.scope != requestScope) return@withLock
+                    _state.update { it.copy(providers = it.providers.withSettledUsage(bySlug)) }
+                }
+            }
+            _state.value.takeIf { it.scope == requestScope }?.providers
+        }
+
     companion object {
+        private val USAGE_CATCH_UP_DELAYS_MS = listOf(2_000L, 3_000L, 5_000L, 8_000L, 13_000L)
+
         val shared by lazy {
             val store = ModelCatalogStore()
             val sharedScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -314,3 +348,14 @@ class ModelCatalogStore(
         }
     }
 }
+
+/** Takes the usage reading for rows that were still waiting for one; other rows stay untouched. */
+internal fun List<ModelProvider>.withSettledUsage(fresh: Map<String, ModelProvider>): List<ModelProvider> =
+    map { provider ->
+        val update = fresh[provider.slug]
+        if (provider.usage_pending != true || update == null) {
+            provider
+        } else {
+            provider.copy(usage = update.usage, usage_pending = update.usage_pending)
+        }
+    }

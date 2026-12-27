@@ -6,6 +6,19 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Chat: the context window details show how often the prompt cache was missed or rebuilt in this chat, and why the
+  last time.
+
+### Fixed
+
+- Chat: a correction sent while the bot is working is matched with its stored copy by the server's id, so it no longer
+  depends on the text being identical.
+- Model picker: usage warnings that the server is still loading appear once they are ready.
+
 ## [1.2.1] - 2026-12-27
 
 ### Fixed

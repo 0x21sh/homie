@@ -20,6 +20,8 @@ data class ModelProvider(
     val warning: String? = null,
     val capabilities: Map<String, ModelCapabilities>? = null,
     val usage: ProviderUsage? = null,
+    /** The gateway is still reading this login's usage in the background. */
+    val usage_pending: Boolean? = null,
     val limit: ProviderLimit? = null,
 )
 

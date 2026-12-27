@@ -3,6 +3,7 @@ package com.m57.hermescontrol.data.model
 import com.m57.hermescontrol.data.ws.toAny
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -28,6 +29,7 @@ data class UsageSnapshotResponse(
     val contextSource: String? = null,
     val contextEstimated: Boolean? = null,
     val cacheHitPercent: Int? = null,
+    val promptCacheMiss: PromptCacheMiss? = null,
     val avgLatencySeconds: Double? = null,
     val avgTps: Double? = null,
     val activeSubagents: Int? = null,
@@ -62,6 +64,8 @@ fun UsageSnapshotResponse.mergeWith(previous: UsageSnapshotResponse?): UsageSnap
             contextSource = contextSource ?: previous.contextSource,
             contextEstimated = contextEstimated ?: previous.contextEstimated,
             cacheHitPercent = cacheHitPercent ?: previous.cacheHitPercent,
+            // A complete tick (it carries calls) replaces the miss ledger even with null.
+            promptCacheMiss = if (apiCalls != null) promptCacheMiss else promptCacheMiss ?: previous.promptCacheMiss,
             avgLatencySeconds = avgLatencySeconds ?: previous.avgLatencySeconds,
             avgTps = avgTps ?: previous.avgTps,
             activeSubagents = activeSubagents ?: previous.activeSubagents,
@@ -221,6 +225,12 @@ fun parseUsageSnapshot(result: Any?): UsageSnapshotResponse? {
             else -> null
         }
 
+    // The nested `usage` object says `cache_miss`, the top-level payload `prompt_cache_miss`.
+    val cacheMiss =
+        listOf(usageMap, rawMap)
+            .flatMap { listOf(it["cache_miss"], it["prompt_cache_miss"]) }
+            .firstOrNull { it != null && it !is JsonNull }
+
     return UsageSnapshotResponse(
         model = string("model"),
         provider = string("provider") ?: string("billing_provider"),
@@ -240,6 +250,7 @@ fun parseUsageSnapshot(result: Any?): UsageSnapshotResponse? {
         contextSource = string("context_source"),
         contextEstimated = bool("context_estimated"),
         cacheHitPercent = intNum("cache_hit_pct"),
+        promptCacheMiss = parsePromptCacheMiss(cacheMiss),
         avgLatencySeconds = doubleNum("avg_latency_s"),
         avgTps = doubleNum("avg_tps"),
         activeSubagents = intNum("active_subagents"),

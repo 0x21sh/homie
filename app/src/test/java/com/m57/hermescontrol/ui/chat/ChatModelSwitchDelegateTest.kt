@@ -6,6 +6,7 @@ import com.m57.hermescontrol.data.model.ModelInfoResponse
 import com.m57.hermescontrol.data.model.ModelOptionsResponse
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
+import com.m57.hermescontrol.data.model.ProviderUsage
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.ws.contract.ConfigGetParams
@@ -92,6 +93,44 @@ class ChatModelSwitchDelegateTest {
             getPinnedModels = { pinnedList },
             savePinnedModels = { pinnedList = it.toMutableList() },
         )
+
+    @Test
+    fun openPicker_replacesPendingUsageOnceTheGatewayHasReadIt() =
+        testScope.runTest {
+            val pending = ModelProvider(slug = "openrouter", name = "OpenRouter", usage_pending = true)
+            val settled = pending.copy(usage_pending = null, usage = ProviderUsage(summary_label = "low"))
+            val gate = CompletableDeferred<Unit>()
+            val pickerDelegate =
+                ChatModelSwitchDelegate(
+                    scope = testScope,
+                    ioDispatcher = testDispatcher,
+                    uiState = uiState,
+                    runtimeSessionId = { runtimeId },
+                    wsSend = { _, _ -> },
+                    trackRequest = { _, _ -> },
+                    addAssistantMessage = {},
+                    fetchContextUsage = {},
+                    dataScopeFlow = dataScope,
+                    getModelOptionsCall = { NetworkResult.Success(ModelOptionsResponse(listOf(pending))) },
+                    catchUpUsageCall = {
+                        gate.await()
+                        listOf(settled)
+                    },
+                    getPinnedModels = { emptyList() },
+                )
+
+            pickerDelegate.openModelPicker()
+            advanceUntilIdle()
+            assertNull(
+                uiState.value.modelPickerProviders
+                    .single()
+                    .usage,
+            )
+
+            gate.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(listOf(settled), uiState.value.modelPickerProviders)
+        }
 
     @Test
     fun openModelPicker_duringPreload_reusesRequestAndPublishesResult() =

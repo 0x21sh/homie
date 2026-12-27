@@ -338,4 +338,52 @@ class ModelCatalogStoreTest {
                     ?.used_percent,
             )
         }
+
+    @Test
+    fun `catchUpPendingUsage re-reads until the pending login has its usage`() =
+        testScope.runTest {
+            val pending = ModelProvider(slug = "openrouter", name = "OpenRouter", usage_pending = true)
+            val other = ModelProvider(slug = "anthropic", name = "Anthropic", usage = ProviderUsage(on_demand = true))
+            val settled = pending.copy(usage_pending = null, usage = ProviderUsage(summary_label = "low"))
+            var loads = 0
+            val repo =
+                ModelOptionsRepository(
+                    connected = { false },
+                    rest = { _, _, _ ->
+                        loads++
+                        val row = if (loads < 3) pending else settled
+                        NetworkResult.Success(ModelOptionsResponse(listOf(row, other.copy(usage = null))))
+                    },
+                )
+            val store = ModelCatalogStore(repository = repo, getCurrentScope = { sampleScope }, scope = testScope)
+            store.ensureLoaded()
+            // A usage row merged by another read (picker_usage) must survive the catch-up.
+            loads = 0
+            val rows = store.catchUpPendingUsage()
+
+            assertEquals(3, loads)
+            assertEquals("low", rows?.first()?.usage?.summary_label)
+            assertEquals(rows, store.state.value.providers)
+        }
+
+    @Test
+    fun `catchUpPendingUsage gives up after the bounded schedule`() =
+        testScope.runTest {
+            var loads = 0
+            val repo =
+                ModelOptionsRepository(
+                    connected = { false },
+                    rest = { _, _, _ ->
+                        loads++
+                        NetworkResult.Success(
+                            ModelOptionsResponse(listOf(ModelProvider(slug = "x", name = "X", usage_pending = true))),
+                        )
+                    },
+                )
+            val store = ModelCatalogStore(repository = repo, getCurrentScope = { sampleScope }, scope = testScope)
+            store.ensureLoaded()
+            store.catchUpPendingUsage()
+
+            assertEquals(1 + 5, loads)
+        }
 }

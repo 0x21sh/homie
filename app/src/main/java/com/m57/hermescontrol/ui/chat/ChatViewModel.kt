@@ -2744,6 +2744,7 @@ class ChatViewModel(
             }
             return
         }
+        bindCorrectionSubmission(messageId, resultMap)
         sendStore.update(messageId) {
             it.copy(
                 state = PendingSendState.ACCEPTED,
@@ -2795,6 +2796,7 @@ class ChatViewModel(
                         )
                     }
                 }
+                bindCorrectionSubmission(messageId, resultMap)
                 markPendingSend(messageId, PendingSendState.ACCEPTED)
                 if (method == WsMethods.PROMPT_SUBMIT) setQueueHeld(false)
                 if (sendStore.all().any { it.id == messageId && lastMainCompletionAt >= it.createdAt }) {
@@ -2818,6 +2820,30 @@ class ChatViewModel(
                 markPendingSend(messageId, PendingSendState.UNKNOWN)
                 removeUnconfirmedBubble(messageId)
             }
+        }
+    }
+
+    /**
+     * An accepted correction is stored under an id the gateway picked, not under the local one.
+     * Bubble and receipt keep it, so the history row is matched by that id instead of by its text.
+     */
+    private fun bindCorrectionSubmission(
+        messageId: String,
+        resultMap: Map<*, *>?,
+    ) {
+        val submissionId = (resultMap?.get("submission_id") as? String)?.takeIf(String::isNotBlank) ?: return
+        sendStore.update(messageId) { it.copy(serverSubmissionId = submissionId) }
+        _uiState.update { state ->
+            state.copy(
+                messages =
+                    state.messages.map {
+                        if (it.id == messageId && it.canonicalRestId == null) {
+                            it.copy(submissionId = submissionId)
+                        } else {
+                            it
+                        }
+                    },
+            )
         }
     }
 
