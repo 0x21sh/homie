@@ -124,6 +124,7 @@ import com.m57.hermescontrol.voice.audio.CallAudioRoute
 import com.m57.hermescontrol.voice.audio.CallAudioRouter
 import com.m57.hermescontrol.voice.live.AndroidVoiceLiveCallServiceController
 import com.m57.hermescontrol.voice.live.DefaultVoiceLiveTransportFactory
+import com.m57.hermescontrol.voice.live.VoiceLiveLog
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -699,6 +700,11 @@ class ChatViewModel(
         ACCEPTED(null),
         REFUSED("gateway_error"),
 
+        /** Refused because this socket has not resumed the session; nothing was admitted. */
+        NOT_RESUMED("gateway_error"),
+        NOT_SENT("not_sent"),
+        NO_ACK(VOICE_LIVE_NO_ACK),
+
         /** An error that leaves the prompt possibly queued or running. */
         UNCERTAIN(VOICE_LIVE_UNCONFIRMED),
     }
@@ -758,6 +764,11 @@ class ChatViewModel(
         prompt: String,
         voiceContext: String?,
         @Suppress("UNUSED_PARAMETER") generation: Long,
+    ): VoiceLiveSubmitResult = holdingVoiceLiveConnection { submitToVoiceLiveSession(prompt, voiceContext) }
+
+    private suspend fun submitToVoiceLiveSession(
+        prompt: String,
+        voiceContext: String?,
     ): VoiceLiveSubmitResult {
         val sessionId = awaitVoiceLiveSessionId() ?: return voiceLiveRejected("no_session")
         val userMessage = voiceLiveUserMessage(prompt)
@@ -827,12 +838,67 @@ class ChatViewModel(
         waiters.forEach { it.complete(minted) }
     }
 
-    /** Sends a live-call prompt and waits for the gateway's answer. Null when accepted, else why not. */
+    /**
+     * A live call runs with the app in the background, where the socket closes as soon as nothing is
+     * pending. Held so a send, its resume and its retry share one socket.
+     */
+    private suspend fun <T> holdingVoiceLiveConnection(block: suspend () -> T): T {
+        wsClient.acquireLiveCallConnectionLease()
+        return try {
+            block()
+        } finally {
+            wsClient.releaseLiveCallConnectionLease()
+        }
+    }
+
+    /**
+     * Sends a live-call prompt and waits for the gateway's answer. Null when accepted, else why not.
+     * A reconnect flushes the queued prompt before the chat is resumed on the new socket, so that
+     * refusal resumes the session and sends the same prompt once more.
+     */
     private suspend fun sendVoiceLivePrompt(
         sessionId: String,
         message: ChatMessage,
         voiceContext: String?,
     ): String? {
+        var answer = sendVoiceLivePromptOnce(sessionId, message, voiceContext)
+        if (answer == VoiceLiveAnswer.NOT_RESUMED) {
+            val resumedId = resumeForVoiceLive(sessionId)
+            VoiceLiveLog.info("submit refused reason=resume_required resumed=${resumedId != null}")
+            if (resumedId != null) answer = sendVoiceLivePromptOnce(resumedId, message, voiceContext)
+        }
+        return answer.reason
+    }
+
+    /** The session id to send to after `session.resume`; null when it failed. */
+    private suspend fun resumeForVoiceLive(sessionId: String): String? =
+        try {
+            val resumed =
+                wsClient.call(
+                    RpcMethods.SESSION_RESUME,
+                    SessionResumeParams(
+                        sessionId = sessionId,
+                        source = DESKTOP_SESSION_SOURCE,
+                        omitMessages = true,
+                        profile = AuthManager.activeProfileId.value?.takeIf { it.isNotBlank() },
+                    ),
+                    timeoutMs = VOICE_LIVE_ACK_TIMEOUT_MS,
+                    suppressErrorEvent = true,
+                )
+            // A compressed chat answers with its current segment, which is what accepts the prompt.
+            resumed.sessionId?.takeIf { it.isNotBlank() } ?: sessionId
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "live-call session.resume failed: ${e.javaClass.simpleName}")
+            null
+        }
+
+    private suspend fun sendVoiceLivePromptOnce(
+        sessionId: String,
+        message: ChatMessage,
+        voiceContext: String?,
+    ): VoiceLiveAnswer {
         val ack = CompletableDeferred<VoiceLiveAnswer>()
         var requestId: String? = null
         val onSent: (String) -> Unit = { id ->
@@ -862,10 +928,10 @@ class ChatViewModel(
                 voiceTurn = true,
             )
         }
-        val id = requestId ?: return "not_sent"
+        val id = requestId ?: return VoiceLiveAnswer.NOT_SENT
         val answer = withTimeoutOrNull(VOICE_LIVE_ACK_TIMEOUT_MS) { ack.await() }
         voiceLiveAcks.remove(id)
-        return if (answer == null) VOICE_LIVE_NO_ACK else answer.reason
+        return answer ?: VoiceLiveAnswer.NO_ACK
     }
 
     @androidx.annotation.VisibleForTesting
@@ -891,7 +957,7 @@ class ChatViewModel(
         if (sameChat) {
             _uiState.update { state -> state.copy(messages = state.messages + userMessage) }
         }
-        sendVoiceLivePrompt(sessionId, userMessage, voiceContext = null)
+        holdingVoiceLiveConnection { sendVoiceLivePrompt(sessionId, userMessage, voiceContext = null) }
     }
 
     private val connectionBrowserReturnTracker = BrowserReturnTracker()
@@ -1812,7 +1878,7 @@ class ChatViewModel(
         if (event is WsEvent.RpcError) {
             voiceLiveAcks
                 .remove(event.id)
-                ?.complete(if (isCertainRefusal(event.error)) VoiceLiveAnswer.REFUSED else VoiceLiveAnswer.UNCERTAIN)
+                ?.complete(voiceLiveAnswerFor(event.error))
         }
         // #1779: a re-delivered clarify for a request that already closed must not
         // re-create its card (or stop the typing indicator of the running turn).
@@ -3462,6 +3528,16 @@ class ChatViewModel(
                 addAssistantMessage(output)
             }
         }
+    }
+
+    private fun voiceLiveAnswerFor(error: JsonRpcError): VoiceLiveAnswer {
+        if (!isCertainRefusal(error)) return VoiceLiveAnswer.UNCERTAIN
+        val data = error.data as? JsonObject
+        val needsResume =
+            refusalReasonOf(error) == "permission_denied" &&
+                (data?.get("field") as? JsonPrimitive)?.content == "subscription" &&
+                (data["detail"] as? JsonPrimitive)?.content == "resume required"
+        return if (needsResume) VoiceLiveAnswer.NOT_RESUMED else VoiceLiveAnswer.REFUSED
     }
 
     /** Only a 4xxx refusal is certain: after any other error the request may still run. */

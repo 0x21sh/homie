@@ -29,6 +29,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -1071,6 +1072,43 @@ class HermesWsClientTest {
         }
         assertFalse(HermesWsClient.pendingReply)
         assertFalse(HermesWsClient.isConnected)
+    }
+
+    /** A live call resumes and resends after a refused prompt, so the refusal must not close the socket. */
+    @Test
+    fun testLiveCallLeaseKeepsBackgroundSocketOpenPastARefusedPrompt() {
+        lateinit var serverSocket: WebSocket
+        val connectedLatch = CountDownLatch(1)
+        mockWebServer.enqueue(
+            MockResponse().withClosingWebSocketUpgrade(
+                object : WebSocketListener() {
+                    override fun onOpen(
+                        webSocket: WebSocket,
+                        response: Response,
+                    ) {
+                        serverSocket = webSocket
+                        connectedLatch.countDown()
+                    }
+                },
+            ),
+        )
+        HermesWsClient.connect()
+        assertTrue(connectedLatch.await(5, TimeUnit.SECONDS))
+        HermesWsClient.acquireLiveCallConnectionLease()
+        HermesWsClient.acquireLiveCallConnectionLease()
+        val requestId = HermesWsClient.sendMessage("session-1", "hello")
+        HermesWsClient.setAppForeground(false)
+
+        serverSocket.send(
+            """{"jsonrpc":"2.0","id":"$requestId","error":{"code":4001,"message":"permission_denied"}}""",
+        )
+        runBlocking { withTimeout(5000) { while (HermesWsClient.pendingReply) delay(10) } }
+
+        HermesWsClient.releaseLiveCallConnectionLease()
+        assertTrue(HermesWsClient.isConnected)
+        HermesWsClient.releaseLiveCallConnectionLease()
+        assertFalse(HermesWsClient.isConnected)
+        HermesWsClient.setAppForeground(true)
     }
 
     @Test

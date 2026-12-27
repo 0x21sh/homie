@@ -42,6 +42,8 @@ import com.m57.hermescontrol.data.ws.contract.PromptImageRef
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.SessionIdParams
 import com.m57.hermescontrol.data.ws.contract.SessionInterruptParams
+import com.m57.hermescontrol.data.ws.contract.SessionResumeParams
+import com.m57.hermescontrol.data.ws.contract.SessionResumeResult
 import com.m57.hermescontrol.data.ws.contract.SubagentInterruptParams
 import com.m57.hermescontrol.data.ws.contract.SubagentInterruptResult
 import com.m57.hermescontrol.data.ws.contract.SubagentSteerParams
@@ -957,6 +959,87 @@ class ChatViewModelTest {
                         .any { it.content == prompt },
                 )
             }
+        }
+
+    private val resumeRequired =
+        JsonRpcError(
+            4001,
+            "permission_denied",
+            JsonObject(
+                mapOf(
+                    "reason" to JsonPrimitive("permission_denied"),
+                    "field" to JsonPrimitive("subscription"),
+                    "detail" to JsonPrimitive("resume required"),
+                ),
+            ),
+        )
+
+    @Test
+    fun voiceLiveDelegationRefusedUntilResumedResumesAndSendsOnceMore() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, sessionId) = createViewModelWithSession()
+            val resumed = mutableListOf<String>()
+            coEvery { HermesWsClient.call(RpcMethods.SESSION_RESUME, any(), any(), any()) } answers {
+                resumed += secondArg<SessionResumeParams>().sessionId
+                SessionResumeResult(sessionId = "compression-tip")
+            }
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcError(sends.single().third, resumeRequired))
+            runCurrent()
+            assertEquals(listOf(sessionId), resumed)
+            assertEquals(
+                listOf(sessionId to "check the weather", "compression-tip" to "check the weather"),
+                sends.map { it.first to it.second },
+            )
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.last().third, mapOf("status" to "streaming")))
+            runCurrent()
+
+            assertTrue(result.await().accepted)
+            assertEquals(
+                1,
+                viewModel.uiState.value.messages
+                    .count { it.content == "check the weather" },
+            )
+        }
+
+    @Test
+    fun voiceLiveDelegationIsRetriedOnlyOnceAfterResume() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, sessionId) = createViewModelWithSession()
+            coEvery { HermesWsClient.call(RpcMethods.SESSION_RESUME, any(), any(), any()) } returns
+                SessionResumeResult(sessionId = sessionId)
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            repeat(2) {
+                mockEventsFlow.emit(WsEvent.RpcError(sends.last().third, resumeRequired))
+                runCurrent()
+            }
+
+            assertEquals("gateway_error", result.await().reason)
+            assertEquals(2, sends.size)
+        }
+
+    @Test
+    fun voiceLiveDelegationIsNotResentWhenResumeFails() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, _) = createViewModelWithSession()
+            coEvery { HermesWsClient.call(RpcMethods.SESSION_RESUME, any(), any(), any()) } throws
+                HermesWsClient.HermesRpcException("session not found", 4007)
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcError(sends.single().third, resumeRequired))
+            runCurrent()
+
+            assertEquals("gateway_error", result.await().reason)
+            assertFalse(result.await().unconfirmed)
+            assertEquals(1, sends.size)
         }
 
     @Test

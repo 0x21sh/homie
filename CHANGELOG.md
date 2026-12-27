@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+
+- Live call: a request sent right after the connection was re-opened in the background is no longer reported as
+  failed. The app resumes the chat and sends it once more.
+
 ## [1.5.2] - 2026-12-27
 
 ### Fixed

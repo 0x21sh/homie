@@ -430,6 +430,10 @@ object HermesWsClient {
 
     fun releaseBackgroundConnectionLease() = transport.releaseBackgroundConnectionLease()
 
+    fun acquireLiveCallConnectionLease() = transport.acquireLiveCallConnectionLease()
+
+    fun releaseLiveCallConnectionLease() = transport.releaseLiveCallConnectionLease()
+
     @VisibleForTesting
     internal fun hasBackgroundConnectionLease(): Boolean = transport.hasBackgroundConnectionLease()
 

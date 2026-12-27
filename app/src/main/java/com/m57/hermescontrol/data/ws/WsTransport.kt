@@ -80,6 +80,7 @@ internal class WsTransport(
     private val appInForeground = AtomicBoolean(true)
     private val externalActivityConnectionLease = AtomicBoolean(false)
     private val backgroundConnectionLease = AtomicBoolean(false)
+    private val liveCallConnectionLeases = AtomicInteger(0)
     private val messageQueue = ConcurrentLinkedQueue<String>()
     private val queuedMessagesById = ConcurrentHashMap<String, String>()
 
@@ -148,6 +149,16 @@ internal class WsTransport(
         disconnectIfIdleInBackground()
     }
 
+    /** Counted, so overlapping live-call sends do not release each other's lease. */
+    fun acquireLiveCallConnectionLease() {
+        liveCallConnectionLeases.incrementAndGet()
+    }
+
+    fun releaseLiveCallConnectionLease() {
+        liveCallConnectionLeases.decrementAndGet()
+        disconnectIfIdleInBackground()
+    }
+
     internal fun hasBackgroundConnectionLease(): Boolean = backgroundConnectionLease.get()
 
     fun disconnectIfIdleInBackground() {
@@ -155,6 +166,7 @@ internal class WsTransport(
             if (!appInForeground.get() &&
                 !externalActivityConnectionLease.get() &&
                 !backgroundConnectionLease.get() &&
+                liveCallConnectionLeases.get() == 0 &&
                 !pendingReply &&
                 !rpcChannel.hasPendingCalls() &&
                 messageQueue.isEmpty()
