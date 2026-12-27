@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.bots
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -31,6 +33,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +49,7 @@ import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.TonalDefaults
+import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 import kotlin.math.sign
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
@@ -109,10 +114,11 @@ internal fun BotsUiState.carouselProfiles(activeName: String): List<ProfileInfo>
 /**
  * Fork (homie): head of the bot profile. The active avatar sits large in the middle, its neighbours
  * stand close beside it. The pages stay wide, so one swipe moves one bot; only the drawing is pulled
- * together ([carouselOffset]). Settling on another page calls [onSelect]; while [switching] the pager is
- * frozen. When a switch ends without [activeName] following, the pager slides back by itself.
- * [finishedSwitches] counts ended switches: one refused at once flips [switching] on and off within a
- * single frame, which composition never sees.
+ * together ([carouselOffset]). Tapping a neighbour scrolls to it, so tap and swipe share one path:
+ * settling on another page calls [onSelect]; while [switching] the pager is frozen. When a switch ends
+ * without [activeName] following, the pager slides back by itself. [finishedSwitches] counts ended
+ * switches: one refused at once flips [switching] on and off within a single frame, which composition
+ * never sees.
  */
 @Composable
 internal fun BotProfileCarousel(
@@ -130,6 +136,7 @@ internal fun BotProfileCarousel(
     val select by rememberUpdatedState(onSelect)
     val active by rememberUpdatedState(activeName)
     val frozen by rememberUpdatedState(switching)
+    val tapScope = rememberCoroutineScope()
 
     LaunchedEffect(pager) {
         snapshotFlow { pager.isScrollInProgress to pager.settledPage }.collect { (scrolling, page) ->
@@ -163,21 +170,36 @@ internal fun BotProfileCarousel(
                 key = { names[it] },
             ) { page ->
                 val item = items[page]
+                // Only neighbours react; the tap target follows the drawn avatar, not the wide page.
+                val tappable = page != pager.currentPage
+                val tap =
+                    if (tappable) {
+                        Modifier
+                            .clip(CircleShape)
+                            .clickable(enabled = !switching, role = Role.Button) {
+                                tapScope.launch { pager.animateScrollToPage(page) }
+                            }.semantics { contentDescription = item.title }
+                    } else {
+                        Modifier
+                    }
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     BotAvatar(
                         name = item.title,
                         avatar = item.avatar?.copy(shape = "circle"),
                         modifier =
-                            Modifier.graphicsLayer {
-                                // Negative before the middle, positive after it.
-                                val distance = pager.getOffsetDistanceInPages(page)
-                                val scale = carouselScale(distance)
-                                scaleX = scale
-                                scaleY = scale
-                                alpha = lerp(1f, NEIGHBOUR_ALPHA, distance.absoluteValue.coerceAtMost(1f))
-                                translationX =
-                                    (carouselOffset(distance).dp.toPx() - pageWidth.toPx() * distance) * direction
-                            },
+                            Modifier
+                                .graphicsLayer {
+                                    // Negative before the middle, positive after it.
+                                    val distance = pager.getOffsetDistanceInPages(page)
+                                    val scale = carouselScale(distance)
+                                    scaleX = scale
+                                    scaleY = scale
+                                    alpha = lerp(1f, NEIGHBOUR_ALPHA, distance.absoluteValue.coerceAtMost(1f))
+                                    translationX =
+                                        (carouselOffset(distance).dp.toPx() - pageWidth.toPx() * distance) * direction
+                                }.then(tap),
+                        // The tappable wrapper names the bot itself, for pack icons too.
+                        contentDescription = if (tappable) null else item.title,
                         size = AvatarSize,
                         showPresence = false,
                         mobileIcon = item.icon,

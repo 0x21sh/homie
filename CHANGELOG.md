@@ -6,6 +6,12 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Bot profile: tapping a bot icon next to the large one selects that bot, like swiping to it.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
