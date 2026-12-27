@@ -6,4 +6,11 @@
     <string name="memory_group_notes">Notizen</string>
     <string name="memory_group_user">Über dich</string>
     <string name="analytics_estimated_cost">Geschätzte Kosten</string>
+    <string name="view_mode_section_title">Ansicht</string>
+    <string name="view_mode_advanced_title">Erweiterte Funktionen</string>
+    <string name="view_mode_advanced_desc_off">Einfache Ansicht: nur Chatten mit deinen Bots und Darstellung. Einschalten, um technische Details wie Werkzeugschritte, Token-Statistik, Server und Zertifikate zu zeigen.</string>
+    <string name="view_mode_advanced_desc_on">Erweiterte Ansicht: alle technischen Menüs und Details sind sichtbar. Ausschalten für die einfache Ansicht.</string>
+    <string name="view_mode_collapsible_hint">In der einfachen Ansicht eingeklappt · tippen zum Anzeigen</string>
+    <string name="view_mode_collapsible_hidden">eingeklappt</string>
+    <string name="view_mode_collapsible_shown">ausgeklappt</string>
 </resources>

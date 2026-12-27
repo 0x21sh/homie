@@ -92,9 +92,19 @@ internal fun SettingsHubContent(
         verticalArrangement = Arrangement.spacedBy(GroupedCardDefaults.GroupSpacing),
     ) {
         sections.forEach { section ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                GroupedCardLabel(section.title)
-                SettingsCategoryCard(items = section.items)
+            if (section.collapsed) {
+                // Fork (homie): simple view folds technical rows into one collapsed section.
+                com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
+                    title = section.title,
+                    testTag = "settings_more_collapsible",
+                ) {
+                    SettingsCategoryCard(items = section.items)
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    GroupedCardLabel(section.title)
+                    SettingsCategoryCard(items = section.items)
+                }
             }
         }
     }
@@ -103,6 +113,7 @@ internal fun SettingsHubContent(
 internal data class SettingsSection(
     val title: String,
     val items: List<SettingsRow>,
+    val collapsed: Boolean = false,
 )
 
 internal data class SettingsRow(
@@ -110,6 +121,7 @@ internal data class SettingsRow(
     val label: String,
     val summary: String? = null,
     val onClick: () -> Unit,
+    val technical: Boolean = false,
 )
 
 /**
@@ -131,6 +143,7 @@ internal fun SettingsCategoryCard(
                         icon = row.icon,
                         subtitle = row.summary,
                         onClick = row.onClick,
+                        marked = row.technical,
                     )
                 }
             },
@@ -253,12 +266,14 @@ internal fun settingsSections(
                 label = stringResource(R.string.settings_sec_connection),
                 summary = connectionSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsConnection) },
+                technical = true,
             ),
             SettingsRow(
                 icon = Icons.Outlined.VerifiedUser,
                 label = stringResource(R.string.tls_mtls_title),
                 summary = stringResource(R.string.settings_security_certs_summary),
                 onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
+                technical = true,
             ),
         )
 
@@ -326,6 +341,7 @@ internal fun settingsSections(
         SettingsSection(
             title = stringResource(R.string.settings_menu_advanced),
             items = advancedItems,
+            collapsed = true,
         ),
     )
 }

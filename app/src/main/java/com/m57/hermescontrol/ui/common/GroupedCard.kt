@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.theme.onSurfaceSubtle
+import com.m57.hermescontrol.ui.viewmode.advancedEntryOutline
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 
 /**
@@ -165,14 +166,15 @@ fun GroupedRow(
     showChevron: Boolean = true,
     trailing: @Composable () -> Unit = {},
     enabled: Boolean = true,
+    marked: Boolean = false,
 ) {
     GroupedRowLayout(
         modifier =
-            if (onClick != null) {
+            (if (onClick != null) {
                 modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             } else {
                 modifier
-            },
+            }).then(if (marked) Modifier.advancedEntryOutline(marked) else Modifier),
         icon = icon,
         title = title,
         subtitle = subtitle,

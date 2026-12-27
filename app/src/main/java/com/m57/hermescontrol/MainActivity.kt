@@ -170,6 +170,7 @@ class MainActivity : ComponentActivity() {
             chatBubbleStyle = chatBubbleStyle,
             appFont = appFont,
         ) {
+            com.m57.hermescontrol.ui.viewmode.ProvideAppViewMode {
             AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -212,6 +213,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
             }
         }
     }

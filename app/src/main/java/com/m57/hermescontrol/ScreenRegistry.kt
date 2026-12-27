@@ -45,25 +45,25 @@ object ScreenRegistry {
                 ChatScreen,
                 R.string.screen_chat,
                 Icons.AutoMirrored.Filled.Chat,
-                null,
+                AppGroup.CONVERSE,
             ) { sessionId, _ -> ChatScreenContent(sessionId = sessionId) },
             ScreenDefinition(
                 HistoryScreen,
                 R.string.screen_history,
                 Icons.Filled.History,
-                null,
+                AppGroup.CONVERSE,
             ) { _, onBack -> HistoryScreenContent(onBack = onBack) },
             ScreenDefinition(
                 CronJobsScreen,
                 R.string.screen_cron,
                 Icons.Filled.Schedule,
-                null,
+                AppGroup.AUTOMATE,
             ) { _, onBack -> CronJobsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 InboxOverviewScreen,
                 R.string.cron_inbox_title,
                 Icons.Filled.Inbox,
-                null,
+                AppGroup.CONVERSE,
             ) { _, _ -> InboxOverviewContent() },
             ScreenDefinition(
                 InboxMessagesScreen,
@@ -81,7 +81,7 @@ object ScreenRegistry {
                 ConnectionsScreen,
                 R.string.screen_connections,
                 Icons.Filled.Dns,
-                null,
+                AppGroup.CONFIGURE,
             ) { _, _ -> ConnectionsPage() },
             ScreenDefinition(
                 SettingsScreen,

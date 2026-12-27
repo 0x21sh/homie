@@ -209,6 +209,8 @@ internal fun SettingsAppearancePage(
         navigationIcon = NavIcon.Back(onBack),
     ) {
         SettingsPageColumn {
+            // Fork (homie): global „Ansicht“ (einfach/erweitert) heads the look & feel page.
+            com.m57.hermescontrol.ui.settings.components.ViewModeSection()
             AppearanceSection(
                 themePreference = state.themePreference,
                 onThemeChange = viewModel::onThemeChange,

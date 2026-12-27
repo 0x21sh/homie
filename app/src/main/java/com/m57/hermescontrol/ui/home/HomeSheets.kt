@@ -25,6 +25,10 @@ import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Workspaces
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +37,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.m57.hermescontrol.BotSettingsKey
+import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.KanbanScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
@@ -101,8 +107,33 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                 testTag = "home_apps_profile_settings",
             )
         }
+    // Fork (homie): the remaining per-profile pages stay reachable from the drawer too.
+    val profilePages =
+        remember(dataScope) {
+            dataScope?.let { scope ->
+                val key = scope.inMemoryKey()
+                fun page(id: String, label: Int, icon: ImageVector, page: BotSettingsPage) =
+                    HomeAppTile(
+                        id = id,
+                        label = label,
+                        icon = icon,
+                        onClick = {
+                            onDismiss()
+                            NavigationController.navigateTo(BotSettingsKey(key, page))
+                        },
+                        testTag = "home_apps_$id",
+                    )
+                listOf(
+                    page("bot_model", R.string.screen_models, Icons.Outlined.Psychology, BotSettingsPage.MODEL),
+                    page("bot_memory", R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
+                    page("bot_projects", R.string.screen_projects, Icons.Outlined.Workspaces, BotSettingsPage.PROJECTS),
+                    page("bot_skills", R.string.screen_skills, Icons.Outlined.AutoAwesome, BotSettingsPage.SKILLS),
+                    page("bot_analytics", R.string.screen_analytics, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
+                )
+            }.orEmpty()
+        }
     // Default apps first (pinned order), everything else in registry order.
-    val tiles = homeAppsOrder(allTiles + listOfNotNull(profileTile), HomeAppsPinned) { it.id }
+    val tiles = homeAppsOrder(allTiles + listOfNotNull(profileTile) + profilePages, HomeAppsPinned) { it.id }
     // Fork (homie): the apps chosen with the pencil; the rest sits in the collapsed group below them.
     val resources = LocalContext.current.resources
     val idOf: (HomeAppTile) -> String = { resources.getResourceEntryName(it.label) }
