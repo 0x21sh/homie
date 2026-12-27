@@ -894,6 +894,8 @@ class ChatViewModelTest {
         runTest {
             val sends = recordVoiceLiveSends()
             val (viewModel, sessionId) = createViewModelWithSession()
+            every { app.getString(com.m57.hermescontrol.R.string.voice_live_prompt_not_sent) } returns "not sent"
+            every { app.getString(com.m57.hermescontrol.R.string.voice_live_prompt_unconfirmed) } returns "unconfirmed"
 
             val refused = async { viewModel.submitVoiceLiveDelegationPrompt("refused prompt", null, 1L) }
             runCurrent()
@@ -915,6 +917,12 @@ class ChatViewModelTest {
             advanceTimeBy(ChatViewModel.VOICE_LIVE_ACK_TIMEOUT_MS + 1)
             runCurrent()
             assertEquals("no_ack", silent.await().reason)
+            // It may still run: its own notice, without asking for a repeat.
+            assertTrue(silent.await().unconfirmed)
+            assertFalse(refused.await().unconfirmed)
+            assertFalse(rejected.await().unconfirmed)
+            assertEquals("unconfirmed", silent.await().notice)
+            assertEquals("not sent", refused.await().notice)
             // The gateway may still have it, so the bubble stays.
             assertTrue(
                 viewModel.uiState.value.messages

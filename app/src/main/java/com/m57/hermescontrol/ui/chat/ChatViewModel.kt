@@ -762,12 +762,17 @@ class ChatViewModel(
         return voiceLiveRejected(failure)
     }
 
-    private fun voiceLiveRejected(reason: String) =
-        VoiceLiveSubmitResult(
+    private fun voiceLiveRejected(reason: String): VoiceLiveSubmitResult {
+        val unconfirmed = reason == VOICE_LIVE_NO_ACK
+        val notice =
+            if (unconfirmed) R.string.voice_live_prompt_unconfirmed else R.string.voice_live_prompt_not_sent
+        return VoiceLiveSubmitResult(
             accepted = false,
             reason = reason,
-            notice = getApplication<Application>().getString(R.string.voice_live_prompt_not_sent),
+            notice = getApplication<Application>().getString(notice),
+            unconfirmed = unconfirmed,
         )
+    }
 
     private fun voiceLiveUserMessage(prompt: String) =
         ChatMessage(

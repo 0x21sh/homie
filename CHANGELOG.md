@@ -10,7 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
-- Live voice call in a new, empty chat: a request that needs Hermes now creates the chat and is sent, instead of being dropped silently. If a request cannot be handed over, the voice and a notice say so.
+- Live voice call in a new, empty chat: a request that needs Hermes now creates the chat and is sent, instead of being dropped silently. If a request cannot be handed over, the voice and a notice say so; if Hermes does not confirm it, they say it may still run.
 
 ## [1.5.1] - 2026-12-27
 

@@ -782,6 +782,44 @@ class ChatVoiceLiveDelegateTest {
             delegate.endCall()
         }
 
+    @Test
+    fun `an unconfirmed delegation never asks the user to repeat it`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { _, _, _ ->
+                        VoiceLiveSubmitResult(
+                            accepted = false,
+                            reason = "no_ack",
+                            notice = "unconfirmed",
+                            unconfirmed = true,
+                        )
+                    },
+                )
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                "item_1",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "please send the mail to Alex", 0L, 1_000L)),
+                null,
+            )
+            advanceUntilIdle()
+
+            val instruction = transport.instructions.single()
+            assertTrue(instruction.contains("may still run"))
+            assertTrue(instruction.contains("do not ask the user to repeat it"))
+            assertFalse(instruction.contains("try again"))
+            assertEquals("unconfirmed", delegate.uiState.value.errorMessage)
+            delegate.endCall()
+        }
+
     private fun buildDelegate(
         testScope: TestScope,
         fetchStatus: suspend (DataScope) -> NetworkResult<VoiceLiveStatusResponse>,

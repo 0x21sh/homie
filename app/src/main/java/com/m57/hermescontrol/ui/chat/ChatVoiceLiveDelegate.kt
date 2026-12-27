@@ -49,6 +49,8 @@ data class VoiceLiveSubmitResult(
     val reason: String? = null,
     /** What the user reads when the prompt was not accepted. */
     val notice: String? = null,
+    /** The prompt was handed off but never answered, so it may still run. */
+    val unconfirmed: Boolean = false,
 )
 
 /**
@@ -504,7 +506,13 @@ class ChatVoiceLiveDelegate(
                 } else if (!submitResult.accepted) {
                     // The voice already said it would do the work: never fall silent.
                     activeDelegationId = null
-                    transport.instruct(DELEGATION_NOT_SENT_INSTRUCTION)
+                    transport.instruct(
+                        if (submitResult.unconfirmed) {
+                            DELEGATION_UNCONFIRMED_INSTRUCTION
+                        } else {
+                            DELEGATION_NOT_SENT_INSTRUCTION
+                        },
+                    )
                     transport.delegationFinished(delegationId)
                     _uiState.update {
                         if (it.isActive) {
@@ -737,9 +745,16 @@ class ChatVoiceLiveDelegate(
                 "you did not understand it and ask them to say it once more."
 
         const val DELEGATION_NOT_SENT_INSTRUCTION =
-            "Handing the user's request to the agent failed or was not confirmed. Do not say you are doing it " +
-                "and do not promise anything. Say honestly, in the user's own language, that the request did " +
-                "not reach the agent and ask them to try again."
+            "Handing the user's request to the agent failed. Do not say you are doing it and do not promise " +
+                "anything. Say honestly, in the user's own language, that the request did not reach the agent " +
+                "and ask them to try again."
+
+        /** Sent but unanswered: the request may still run, so a repeat could run it twice. */
+        const val DELEGATION_UNCONFIRMED_INSTRUCTION =
+            "The agent has not confirmed the user's request. It may still run. Do not say it failed or did not " +
+                "arrive, do not promise a result, and do not ask the user to repeat it. Say honestly, in the " +
+                "user's own language, that it is not confirmed yet and that they should check the chat before " +
+                "saying it again."
 
         const val DELEGATION_NOT_HEARD_MESSAGE = "Voice request did not reach Hermes — say it once more."
     }
