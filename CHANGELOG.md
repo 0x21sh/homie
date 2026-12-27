@@ -10,7 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
-- Apps-Drawer: Eintrag „Modell“ entfernt; Modell und Backup-Modelle stehen in der Bot-Konfiguration.
+- Apps drawer: the "Models" tile is removed; main and backup models are configured in the bot settings only.
+- Bot profile: tapping a bot icon next to the large one selects that bot, like swiping to it.
 
 ## [1.5.0] - 2026-12-27
 
