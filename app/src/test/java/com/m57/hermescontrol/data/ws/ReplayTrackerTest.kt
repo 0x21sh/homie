@@ -752,4 +752,149 @@ class ReplayTrackerTest {
             assertFalse(tracker.isArmedForHello())
             assertEquals(mapOf("s1" to 5), tracker.getSeqWatermarks())
         }
+
+    private fun token(seq: Int): JsonObject =
+        jsonElement("""{"type":"message.token","session_id":"s1","seq":$seq,"payload":{"text":"r$seq"}}""")
+
+    private fun tokens(emitted: List<WsEvent>): List<String> =
+        emitted.filterIsInstance<WsEvent.MessageToken>().map { it.token }
+
+    @Test
+    fun `cut hello window is paged and live frames wait for the last page`() =
+        runTest {
+            val emitted = mutableListOf<WsEvent>()
+            val requests = mutableListOf<SessionEventsSinceParams>()
+            val tracker =
+                ReplayTracker(
+                    scope = this,
+                    fetchEventsSince = {
+                        requests += it
+                        val next = it.lastSeen!! + 1
+                        SessionEventsSinceResult(
+                            events = listOf(token(next)),
+                            latestSeq = 8,
+                            epoch = "s-ep",
+                            replayEpoch = "s-ep",
+                            more = next < 8,
+                        )
+                    },
+                    emitEvent = { emitted.add(it) },
+                )
+            tracker.setReplayEpochForTest("process-ep")
+            tracker.setSeqWatermark("s1", 5)
+            tracker.armForHello()
+            val plan = tracker.prepareHelloPlan("process-ep")!!
+            tracker.acceptLiveEvent("s1", 9, "s-ep") { WsEvent.MessageToken(token = "live", sessionId = "s1") }
+
+            tracker.completeHelloReplay(
+                plan.generation,
+                plan.sessions,
+                listOf(
+                    SessionReplaySnapshot(
+                        sessionId = "s1",
+                        events = listOf(token(6)),
+                        epoch = "s-ep",
+                        replayEpoch = "s-ep",
+                        more = true,
+                    ),
+                ),
+            )
+            assertTrue(tracker.isReplayInFlight())
+            assertEquals(listOf("r6"), tokens(emitted))
+            advanceUntilIdle()
+
+            assertEquals(listOf("r6", "r7", "r8", "live"), tokens(emitted))
+            assertEquals(listOf(6, 7), requests.map { it.lastSeen })
+            assertTrue(requests.all { it.replayEpoch == "s-ep" })
+            assertTrue(requests.all { it.maxBytes == ReplayTracker.REPLAY_NEXT_PAGE_BYTES })
+            assertFalse(tracker.isReplayInFlight())
+        }
+
+    @Test
+    fun `a page that does not advance ends in a transcript resync`() =
+        runTest {
+            val emitted = mutableListOf<WsEvent>()
+            var calls = 0
+            val tracker =
+                ReplayTracker(
+                    scope = this,
+                    fetchEventsSince = {
+                        calls++
+                        SessionEventsSinceResult(events = emptyList(), more = true)
+                    },
+                    emitEvent = { emitted.add(it) },
+                )
+            tracker.setSeqWatermark("s1", 5)
+
+            tracker.triggerReplay()
+            advanceUntilIdle()
+
+            assertEquals(1, calls)
+            assertEquals(listOf(WsEvent.TranscriptResyncRequired("s1")), emitted)
+            assertFalse(tracker.isReplayInFlight())
+        }
+
+    @Test
+    fun `a session epoch that differs from the process epoch is replayed without resync`() =
+        runTest {
+            val emitted = mutableListOf<WsEvent>()
+            var requested: SessionEventsSinceParams? = null
+            val tracker =
+                ReplayTracker(
+                    scope = this,
+                    fetchEventsSince = {
+                        requested = it
+                        SessionEventsSinceResult(events = listOf(token(6)), epoch = "s-ep", replayEpoch = "s-ep")
+                    },
+                    emitEvent = { emitted.add(it) },
+                )
+            tracker.setReplayEpochForTest("process-ep")
+            tracker.acceptLiveEvent("s1", 5, "s-ep") { WsEvent.MessageToken(token = "live", sessionId = "s1") }
+            emitted.clear()
+
+            tracker.triggerReplay()
+            advanceUntilIdle()
+
+            assertEquals("s-ep", requested!!.replayEpoch)
+            assertNull(requested!!.maxBytes)
+            assertEquals(listOf("r6"), tokens(emitted))
+            assertEquals(mapOf("s1" to 6), tracker.getSeqWatermarks())
+        }
+
+    @Test
+    fun `a reopened session numbers from one again and is not dropped as duplicate`() =
+        runTest {
+            val emitted = mutableListOf<WsEvent>()
+            val tracker =
+                ReplayTracker(
+                    scope = this,
+                    fetchEventsSince = { SessionEventsSinceResult() },
+                    emitEvent = { emitted.add(it) },
+                )
+            tracker.acceptLiveEvent("s1", 40, "old") { WsEvent.MessageToken(token = "a", sessionId = "s1") }
+
+            tracker.acceptLiveEvent("s1", 1, "new") { WsEvent.MessageToken(token = "b", sessionId = "s1") }
+
+            assertEquals(listOf("a", "b"), tokens(emitted))
+            assertEquals(mapOf("s1" to 1), tracker.getSeqWatermarks())
+        }
+
+    @Test
+    fun `the chat on screen is named first in the hello`() =
+        runTest {
+            val tracker =
+                ReplayTracker(
+                    scope = this,
+                    fetchEventsSince = { SessionEventsSinceResult() },
+                    emitEvent = {},
+                    foregroundSessionProvider = { "s7" },
+                )
+            (1..9).forEach { tracker.setSeqWatermark("s$it", it) }
+            tracker.armForHello()
+
+            val plan = tracker.prepareHelloPlan(null)!!
+
+            assertEquals("s7", plan.watermarks.keys.first())
+            tracker.cancelInFlightReplay()
+        }
 }

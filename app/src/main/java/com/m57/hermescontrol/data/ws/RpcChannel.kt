@@ -710,7 +710,8 @@ internal class RpcChannel(
                     val seq = ((rpc.params?.get("seq") as? JsonPrimitive)?.toAny() as? Number)?.toInt()
 
                     if (!sid.isNullOrBlank() && seq != null) {
-                        replayTracker.acceptLiveEvent(sid, seq) {
+                        val epoch = (rpc.params["replay_epoch"] as? JsonPrimitive)?.contentOrNull
+                        replayTracker.acceptLiveEvent(sid, seq, epoch) {
                             EventParser.parse(rpc, text)
                         }
                         return

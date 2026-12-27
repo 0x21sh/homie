@@ -335,6 +335,7 @@ data class ChatUiState(
     val modelPickerProviders: List<ModelProvider> = emptyList(),
     val modelPickerPinned: List<PinnedModel> = emptyList(),
     val modelPickerLoading: Boolean = false,
+    val modelPickerFallback: PickerFallback? = null,
     val modelSwitchConfirmMessage: String? = null,
     // #1588: multi-turn /undo N waits here for confirmation before command.dispatch.
     val undoConfirmCount: Int? = null,

@@ -133,6 +133,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
+- Chat: after a reconnect the missed part of an answer is now replayed instead of reloading the whole history every
+  time. On a server that supports it, a large backlog arrives in small pieces, the chat on screen first.
+- Chat: when a fallback model answered, the model picker still marks the model you chose.
 - Chat: a correction sent while the bot is working is matched with its stored copy by the server's id, so it no longer
   depends on the text being identical.
 - Model picker: usage warnings that the server is still loading appear once they are ready.

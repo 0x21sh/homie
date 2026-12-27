@@ -106,7 +106,7 @@ fun ModelPickerDialog(
     onDismiss: () -> Unit,
 ) {
     var pickerQuery by remember { mutableStateOf("") }
-    var expandedProviderSlug by remember(providers.isEmpty()) {
+    var expandedProviderSlug by remember(providers.isEmpty(), currentModel) {
         mutableStateOf(currentProviderSlug(currentModel, providers))
     }
     val animationsEnabled = rememberAnimationsEnabled()
