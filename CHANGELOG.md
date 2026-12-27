@@ -135,6 +135,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 
+- Chat: the session usage request (compression badge) no longer gets lost when it is sent before the server has
+  announced its route; if the server answers that `session.usage` is unknown, the app asks again as `session.stats`
+  (upstream `1dd71afa`).
 - Scheduled-job approvals on a Hermes 1.x gateway: the card now shows the job checkboxes, and "Allow" (in the chat and
   from the notification) is accepted. Before, it appeared as a plain command card and the server refused the answer.
 - Chat: after a reconnect the missed part of an answer is now replayed instead of reloading the whole history every
