@@ -6,6 +6,12 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Apps-Drawer: Eintrag „Modell“ entfernt; Modell und Backup-Modelle stehen in der Bot-Konfiguration.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

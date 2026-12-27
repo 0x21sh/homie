@@ -124,7 +124,6 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                         testTag = "home_apps_$id",
                     )
                 listOf(
-                    page("bot_model", R.string.screen_models, Icons.Outlined.Psychology, BotSettingsPage.MODEL),
                     page("bot_memory", R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
                     page("bot_projects", R.string.screen_projects, Icons.Outlined.Workspaces, BotSettingsPage.PROJECTS),
                     page("bot_skills", R.string.screen_skills, Icons.Outlined.AutoAwesome, BotSettingsPage.SKILLS),
