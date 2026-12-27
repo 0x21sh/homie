@@ -4825,19 +4825,18 @@ class ChatViewModel(
      * transcription runs at a time — [voiceNoteTranscriptionInFlight] keeps
      * every branch below single-flight (review, PR #1250).
      */
-    fun sendVoiceNote(file: File) {
+    fun sendVoiceNote(file: File): Boolean {
         if (voiceNoteTranscriptionInFlight) {
             file.delete()
-            return
+            return false
         }
         if (!canSubmitMessage()) {
             file.delete()
             _uiState.update { it.copy(errorMessage = VOICE_NOTE_OFFLINE_MESSAGE) }
-            return
+            return false
         }
         if (_uiState.value.voiceInputMode == VoiceInputMode.VOICE_MESSAGE) {
-            sendVoiceMessage(file)
-            return
+            return sendVoiceMessage(file)
         }
         val recordedSessionId = _uiState.value.currentSessionId
         val recordedRuntimeSessionId = runtimeSessionId
@@ -4887,6 +4886,7 @@ class ChatViewModel(
                 _uiState.update { it.copy(isTranscribingVoiceNote = false) }
             }
         }
+        return true
     }
 
     /**
@@ -4927,17 +4927,19 @@ class ChatViewModel(
     }
 
     /** Fork (homie): sends the recording as an audio attachment right away (voice message mode). */
-    private fun sendVoiceMessage(file: File) {
+    private fun sendVoiceMessage(file: File): Boolean {
         val attachment = runCatching { HomieVoiceMessage.stage(getApplication(), file) }.getOrNull()
         if (attachment == null) {
             file.delete()
             _uiState.update { it.copy(errorMessage = VOICE_NOTE_FAILED_MESSAGE) }
-            return
+            return false
         }
         addAttachments(listOf(attachment))
-        if (!sendMessage(HomieVoiceMessage.PROMPT)) {
+        val sent = sendMessage(HomieVoiceMessage.PROMPT)
+        if (!sent) {
             _uiState.update { it.copy(errorMessage = VOICE_NOTE_UNSENT_MESSAGE) }
         }
+        return sent
     }
 
     /** `message.complete` `paused`: hold sends in the local queue until the continuation completes (or the cap passes). */

@@ -11356,7 +11356,7 @@ class ChatViewModelTest {
                 java.io.File(attachmentCacheDir, "voice_offline.m4a").apply {
                     writeBytes(byteArrayOf(1))
                 }
-            viewModel.sendVoiceNote(voiceFile)
+            assertFalse(viewModel.sendVoiceNote(voiceFile))
             advanceUntilIdle()
 
             assertFalse(voiceFile.exists())
@@ -11458,10 +11458,10 @@ class ChatViewModelTest {
                 java.io.File(attachmentCacheDir, "voice_first.m4a").apply { writeBytes(byteArrayOf(1)) }
             val secondFile =
                 java.io.File(attachmentCacheDir, "voice_second.m4a").apply { writeBytes(byteArrayOf(2)) }
-            viewModel.sendVoiceNote(firstFile)
+            assertTrue(viewModel.sendVoiceNote(firstFile))
             advanceUntilIdle()
 
-            viewModel.sendVoiceNote(secondFile)
+            assertFalse(viewModel.sendVoiceNote(secondFile))
             advanceUntilIdle()
 
             // Single-flight: the second clip is dropped without a second upload.

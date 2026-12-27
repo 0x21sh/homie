@@ -52,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -98,6 +99,7 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.ComposerKeyboardBehavior
 import com.m57.hermescontrol.data.local.ContextRowDisplay
 import com.m57.hermescontrol.data.local.shouldCollapseKeyboardAfterSend
+import com.m57.hermescontrol.data.local.shouldCollapseKeyboardAfterVoiceNoteSend
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.AttachmentSource
 import com.m57.hermescontrol.data.model.reasoningSupport
@@ -655,6 +657,8 @@ fun ChatScreen(
         }
     }
 
+    // Fork (homie): tells the composer not to bring the keyboard back after a recording that was sent.
+    var voiceNoteKeyboardCollapses by remember { mutableIntStateOf(0) }
     val dictationTarget = state.dictationTargetKey()
     val mediaLaunchers =
         rememberChatMediaLaunchers(
@@ -678,7 +682,17 @@ fun ChatScreen(
                 viewModel.addAttachments(attachments)
             },
             onVoiceNoteRecorded = { file ->
-                viewModel.sendVoiceNote(file)
+                val collapse =
+                    shouldCollapseKeyboardAfterVoiceNoteSend(
+                        collapseEnabled = ComposerKeyboardBehavior.isCollapseAfterSendEnabled(),
+                        voiceInputMode = viewModel.uiState.value.voiceInputMode,
+                        autoSendDictation = AuthManager.isAutoSendDictationEnabled(),
+                    )
+                if (viewModel.sendVoiceNote(file) && collapse) {
+                    voiceNoteKeyboardCollapses++
+                    focusManager.clearFocus(force = true)
+                    softwareKeyboard?.hide()
+                }
             },
             onShowMessage = { msg ->
                 scrollScope.launch {
@@ -1005,6 +1019,7 @@ fun ChatScreen(
                     onMicHoldCancel = mediaLaunchers.onMicHoldCancel,
                     onMicLock = mediaLaunchers.onMicLock,
                     isRecordingVoice = mediaLaunchers.isRecordingVoice,
+                    keyboardCollapses = voiceNoteKeyboardCollapses,
                     isVoiceNoteLocked = mediaLaunchers.isVoiceNoteLocked,
                     isTranscribingVoiceNote = state.isTranscribingVoiceNote,
                     showLiveCallButton =

@@ -3,6 +3,7 @@ package com.m57.hermescontrol.data.local
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import com.m57.hermescontrol.data.model.VoiceInputMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,6 +47,18 @@ object ComposerKeyboardBehavior {
 
 /** Whether a successful send should hide the keyboard and drop the composer focus. */
 internal fun shouldCollapseKeyboardAfterSend(collapseEnabled: Boolean): Boolean = collapseEnabled
+
+/**
+ * Same question for a recorded clip. It goes out by itself as a voice message or as dictation with
+ * auto-send; otherwise the transcript lands in the composer for review and the keyboard stays.
+ */
+internal fun shouldCollapseKeyboardAfterVoiceNoteSend(
+    collapseEnabled: Boolean,
+    voiceInputMode: VoiceInputMode,
+    autoSendDictation: Boolean,
+): Boolean =
+    shouldCollapseKeyboardAfterSend(collapseEnabled) &&
+        (voiceInputMode == VoiceInputMode.VOICE_MESSAGE || autoSendDictation)
 
 /**
  * Whether the composer should bring the keyboard back once a recording ends.
