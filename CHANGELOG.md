@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+
+- Home bot menu (long press): the "Routines" entry is removed (routines stay in the bot settings), and "Link to
+  profile" is now called "Profile".
+
 ## [1.5.1] - 2026-12-27
 
 ### Added
