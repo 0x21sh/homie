@@ -9,7 +9,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -33,7 +32,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** Entries of the long-press menu on a home bot row. */
-internal enum class HomeBotMenuAction { NEW_SESSION, SESSIONS, MARK_ALL_READ, ROUTINES, PROFILE, PIN, HIDE }
+internal enum class HomeBotMenuAction { NEW_SESSION, SESSIONS, MARK_ALL_READ, PROFILE, PIN, HIDE }
 
 /** Fork (homie): the long-press sheet of [profile] with its actions, shared by the big default bot and the rows. */
 @Composable
@@ -124,7 +123,6 @@ internal fun HomeBotContextMenu(
             Icons.Filled.MarkChatRead,
             enabled = hasUnread,
         )
-        item(HomeBotMenuAction.ROUTINES, R.string.home_bot_menu_routines, Icons.Outlined.Schedule)
         item(HomeBotMenuAction.PROFILE, R.string.home_bot_menu_profile, Icons.Outlined.AccountCircle)
         TonalDivider()
         item(
@@ -161,10 +159,6 @@ internal fun openBotTarget(
 
             HomeBotMenuAction.SESSIONS -> {
                 NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.CHATS))
-            }
-
-            HomeBotMenuAction.ROUTINES -> {
-                NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.ROUTINES))
             }
 
             HomeBotMenuAction.PROFILE -> {
