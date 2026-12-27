@@ -45,6 +45,10 @@ import java.util.concurrent.atomic.AtomicLong
 data class VoiceLiveSubmitResult(
     val accepted: Boolean,
     val voiceStopped: Boolean = false,
+    /** Why the prompt was not accepted, for the log. */
+    val reason: String? = null,
+    /** What the user reads when the prompt was not accepted. */
+    val notice: String? = null,
 )
 
 /**
@@ -488,7 +492,8 @@ class ChatVoiceLiveDelegate(
                     )
                     return
                 }
-                val outcome = if (submitResult.accepted) "sent" else "rejected"
+                val outcome =
+                    if (submitResult.accepted) "sent" else "rejected reason=${submitResult.reason ?: "unknown"}"
                 VoiceLiveLog.info(
                     "delegate id=$delegationId source=$source outcome=$outcome " +
                         "promptChars=${prompt.length} settled=$settled generation=$generation " +
@@ -497,10 +502,16 @@ class ChatVoiceLiveDelegate(
                 if (submitResult.voiceStopped) {
                     endCall("voice_stopped")
                 } else if (!submitResult.accepted) {
+                    // The voice already said it would do the work: never fall silent.
                     activeDelegationId = null
+                    transport.instruct(DELEGATION_NOT_SENT_INSTRUCTION)
                     transport.delegationFinished(delegationId)
                     _uiState.update {
-                        if (it.isActive) it.copy(phase = VoiceLivePhase.LISTENING) else it
+                        if (it.isActive) {
+                            it.copy(phase = VoiceLivePhase.LISTENING, errorMessage = submitResult.notice)
+                        } else {
+                            it
+                        }
                     }
                 }
             }
@@ -724,6 +735,11 @@ class ChatVoiceLiveDelegate(
             "The user's request did not reach the agent, so you have no prompt for it. Do not say you are " +
                 "doing anything and do not promise anything. Say honestly, in the user's own language, that " +
                 "you did not understand it and ask them to say it once more."
+
+        const val DELEGATION_NOT_SENT_INSTRUCTION =
+            "Handing the user's request to the agent failed or was not confirmed. Do not say you are doing it " +
+                "and do not promise anything. Say honestly, in the user's own language, that the request did " +
+                "not reach the agent and ask them to try again."
 
         const val DELEGATION_NOT_HEARD_MESSAGE = "Voice request did not reach Hermes — say it once more."
     }

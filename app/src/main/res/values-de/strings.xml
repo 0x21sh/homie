@@ -2030,6 +2030,7 @@
     <string name="voice_live_phase_listening">Hört zu</string>
     <string name="voice_live_phase_thinking">Hermes arbeitet…</string>
     <string name="voice_live_phase_speaking">Spricht</string>
+    <string name="voice_live_prompt_not_sent">Deine Anfrage kam nicht bei Hermes an. Bitte versuch es noch einmal.</string>
     <string name="voice_live_phase_error">Anruf mit Fehler beendet</string>
     <string name="voice_live_collapse">Zum Chat minimieren</string>
     <string name="voice_live_audio_route">Audioausgabe: %1$s</string>

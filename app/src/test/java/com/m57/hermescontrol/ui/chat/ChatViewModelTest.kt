@@ -64,12 +64,14 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -818,6 +820,125 @@ class ChatViewModelTest {
                     .isEmpty(),
             )
             assertNull(viewModel.uiState.value.pendingSharedText)
+        }
+
+    // ── Live call: handing a prompt to the gateway ────────────────────────────
+
+    /** Records live-call `prompt.submit` sends as (session id, text) and returns their request ids. */
+    private fun recordVoiceLiveSends(): MutableList<Triple<String, String, String>> {
+        val sends = mutableListOf<Triple<String, String, String>>()
+        every {
+            HermesWsClient.sendMessage(any(), any(), any(), any(), "voice-live", any(), true, any(), any())
+        } answers {
+            val id = "req-voice-${++reqCount}"
+            sends += Triple(arg<String>(0), arg<String>(1), id)
+            arg<((String) -> Unit)?>(2)?.invoke(id)
+            id
+        }
+        return sends
+    }
+
+    private suspend fun TestScope.openDraft(): ChatViewModel {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        mockConnectionStatus.value = ConnectionStatus.CONNECTED
+        mockEventsFlow.emit(WsEvent.GatewayReady(null))
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isDraftSession)
+        return viewModel
+    }
+
+    private fun createRequestId() = sentRequestMethods.last { it.first == WsMethods.SESSION_CREATE }.second
+
+    @Test
+    fun voiceLiveDelegationInDraftCreatesTheSessionThenSendsThePrompt() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val viewModel = openDraft()
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            assertTrue(sends.isEmpty())
+            mockEventsFlow.emit(WsEvent.RpcResult(createRequestId(), mapOf("session_id" to "session-voice")))
+            runCurrent()
+            assertEquals(listOf("session-voice" to "check the weather"), sends.map { it.first to it.second })
+            assertFalse(result.isCompleted)
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.single().third, mapOf("status" to "streaming")))
+            runCurrent()
+
+            assertTrue(result.await().accepted)
+            assertTrue(
+                viewModel.uiState.value.messages
+                    .any { it.content == "check the weather" },
+            )
+        }
+
+    @Test
+    fun voiceLiveDelegationInDraftReportsNoSessionWhenCreateFails() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val viewModel = openDraft()
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcError(createRequestId(), JsonRpcError(-32000, "boom")))
+            runCurrent()
+
+            assertEquals("no_session", result.await().reason)
+            assertFalse(result.await().accepted)
+            assertTrue(sends.isEmpty())
+        }
+
+    @Test
+    fun voiceLiveDelegationIsNotAcceptedWithoutTheGatewaysAnswer() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, sessionId) = createViewModelWithSession()
+
+            val refused = async { viewModel.submitVoiceLiveDelegationPrompt("refused prompt", null, 1L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcError(sends.last().third, JsonRpcError(4001, "session not found")))
+            runCurrent()
+            assertEquals("gateway_error", refused.await().reason)
+            assertFalse(
+                viewModel.uiState.value.messages
+                    .any { it.content == "refused prompt" },
+            )
+
+            val rejected = async { viewModel.submitVoiceLiveDelegationPrompt("rejected prompt", null, 2L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.last().third, mapOf("status" to "rejected")))
+            runCurrent()
+            assertEquals("gateway_error", rejected.await().reason)
+
+            val silent = async { viewModel.submitVoiceLiveDelegationPrompt("silent prompt", null, 3L) }
+            advanceTimeBy(ChatViewModel.VOICE_LIVE_ACK_TIMEOUT_MS + 1)
+            runCurrent()
+            assertEquals("no_ack", silent.await().reason)
+            // The gateway may still have it, so the bubble stays.
+            assertTrue(
+                viewModel.uiState.value.messages
+                    .any { it.content == "silent prompt" },
+            )
+            assertEquals(List(3) { sessionId }, sends.map { it.first })
+        }
+
+    @Test
+    fun voiceLiveFinalTranscriptOfADraftCallCreatesTheSession() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val viewModel = openDraft()
+            viewModel.startLiveCall()
+
+            val done = async { viewModel.persistVoiceLiveFinalTranscript("remember the milk") }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(createRequestId(), mapOf("session_id" to "session-voice")))
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.single().third, mapOf("status" to "streaming")))
+            runCurrent()
+
+            done.await()
+            assertEquals("session-voice" to "remember the milk", sends.single().let { it.first to it.second })
         }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

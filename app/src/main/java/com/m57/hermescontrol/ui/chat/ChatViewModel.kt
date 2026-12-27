@@ -126,6 +126,7 @@ import com.m57.hermescontrol.voice.live.AndroidVoiceLiveCallServiceController
 import com.m57.hermescontrol.voice.live.DefaultVoiceLiveTransportFactory
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -153,6 +154,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -684,6 +686,12 @@ class ChatViewModel(
     @Volatile
     private var liveCallTargetStorageId: String? = null
 
+    /** Live-call sends waiting for a draft's `session.create`; see [settleDraftMintWaiters]. */
+    private val draftMintWaiters = mutableListOf<CompletableDeferred<Boolean>>()
+
+    /** Live-call `prompt.submit` requests the gateway has not answered yet, by request id. */
+    private val voiceLiveAcks = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
+
     private val _autoSpeakEvents = MutableSharedFlow<AutoSpeakEvent>(extraBufferCapacity = 4)
     val autoSpeakEvents: Flow<AutoSpeakEvent> = _autoSpeakEvents.asSharedFlow()
 
@@ -734,30 +742,94 @@ class ChatViewModel(
         return out.toList()
     }
 
-    private suspend fun submitVoiceLiveDelegationPrompt(
+    @androidx.annotation.VisibleForTesting
+    internal suspend fun submitVoiceLiveDelegationPrompt(
         prompt: String,
         voiceContext: String?,
         @Suppress("UNUSED_PARAMETER") generation: Long,
     ): VoiceLiveSubmitResult {
-        val sessionId = runtimeSessionId ?: _uiState.value.currentSessionId ?: return VoiceLiveSubmitResult(false)
-        val userMessage =
-            ChatMessage(
-                role = MessageRole.USER,
-                content = prompt,
-                tokenCount = TokenEstimator.estimate(prompt).takeIf { it > 0 },
-                messageProvenance = MessageProvenance.LOCAL_PENDING,
-            )
+        val sessionId = awaitVoiceLiveSessionId() ?: return voiceLiveRejected("no_session")
+        val userMessage = voiceLiveUserMessage(prompt)
         _uiState.update { state ->
             state.copy(messages = state.messages + userMessage)
         }
+        val failure = sendVoiceLivePrompt(sessionId, userMessage, voiceContext)
+        if (failure == null) return VoiceLiveSubmitResult(accepted = true)
+        // Without an answer the gateway may still have the prompt, so only a certain failure removes it.
+        if (failure != VOICE_LIVE_NO_ACK) {
+            _uiState.update { state -> state.copy(messages = state.messages.filterNot { it.id == userMessage.id }) }
+        }
+        return voiceLiveRejected(failure)
+    }
+
+    private fun voiceLiveRejected(reason: String) =
+        VoiceLiveSubmitResult(
+            accepted = false,
+            reason = reason,
+            notice = getApplication<Application>().getString(R.string.voice_live_prompt_not_sent),
+        )
+
+    private fun voiceLiveUserMessage(prompt: String) =
+        ChatMessage(
+            role = MessageRole.USER,
+            content = prompt,
+            tokenCount = TokenEstimator.estimate(prompt).takeIf { it > 0 },
+            messageProvenance = MessageProvenance.LOCAL_PENDING,
+        )
+
+    /**
+     * The session a live-call prompt goes to. A draft creates its session first and the call keeps
+     * it as its target. Null when there is no session and none could be created.
+     */
+    private suspend fun awaitVoiceLiveSessionId(): String? {
+        val fromDraft = draftSession || conversation is ActiveConversation.Minting
+        if (fromDraft && !awaitDraftMint()) return null
+        val sessionId = runtimeSessionId ?: _uiState.value.currentSessionId ?: return null
+        if (fromDraft) {
+            val storageId = _uiState.value.currentSessionId
+            storageId?.let(AuthManager::setLastOpenedSessionId)
+            if (liveCallTargetSessionId == null) {
+                liveCallTargetSessionId = sessionId
+                liveCallTargetStorageId = storageId
+            }
+        }
+        return sessionId
+    }
+
+    /** False when `session.create` failed, the chat was left, or no reply came in time. */
+    private suspend fun awaitDraftMint(): Boolean {
+        val waiter = CompletableDeferred<Boolean>()
+        draftMintWaiters += waiter
+        mintDraftSession()
+        return withTimeoutOrNull(VOICE_LIVE_ACK_TIMEOUT_MS) { waiter.await() } == true
+    }
+
+    private fun settleDraftMintWaiters(minted: Boolean) {
+        val waiters = draftMintWaiters.toList()
+        draftMintWaiters.clear()
+        waiters.forEach { it.complete(minted) }
+    }
+
+    /** Sends a live-call prompt and waits for the gateway's answer. Null when accepted, else why not. */
+    private suspend fun sendVoiceLivePrompt(
+        sessionId: String,
+        message: ChatMessage,
+        voiceContext: String?,
+    ): String? {
+        val ack = CompletableDeferred<Boolean>()
+        var requestId: String? = null
+        val onSent: (String) -> Unit = { id ->
+            requestId = id
+            voiceLiveAcks[id] = ack
+        }
         val queued = mainTurnBusy
         if (wsClient.sessionAuthority) {
             wsClient.sendMessage(
                 sessionId = sessionId,
-                text = prompt,
-                onSent = null,
+                text = message.content,
+                onSent = onSent,
                 queued = queued,
-                submissionId = userMessage.id,
+                submissionId = message.id,
                 surface = VOICE_LIVE_SURFACE,
                 voiceContext = voiceContext,
                 voiceTurn = true,
@@ -765,57 +837,48 @@ class ChatViewModel(
         } else {
             wsClient.sendMessage(
                 sessionId = sessionId,
-                text = prompt,
-                onSent = null,
+                text = message.content,
+                onSent = onSent,
                 queued = queued,
                 surface = VOICE_LIVE_SURFACE,
                 voiceContext = voiceContext,
                 voiceTurn = true,
             )
         }
-        return VoiceLiveSubmitResult(accepted = true)
+        val id = requestId ?: return "not_sent"
+        val accepted = withTimeoutOrNull(VOICE_LIVE_ACK_TIMEOUT_MS) { ack.await() }
+        voiceLiveAcks.remove(id)
+        return when (accepted) {
+            true -> null
+            false -> "gateway_error"
+            null -> VOICE_LIVE_NO_ACK
+        }
     }
 
-    private suspend fun persistVoiceLiveFinalTranscript(text: String) {
+    @androidx.annotation.VisibleForTesting
+    internal suspend fun persistVoiceLiveFinalTranscript(text: String) {
         val prompt = text.trim()
         if (prompt.isEmpty()) return
         val targetSessionId = liveCallTargetSessionId
-        val targetStorageId = liveCallTargetStorageId
+        var targetStorageId = liveCallTargetStorageId
+        var sessionId = targetSessionId
+        if (sessionId == null) {
+            // The call began on a draft and handed nothing off: the words open that chat.
+            sessionId = awaitVoiceLiveSessionId()
+            targetStorageId = liveCallTargetStorageId
+        }
         liveCallTargetSessionId = null
         liveCallTargetStorageId = null
-        val sessionId = targetSessionId ?: _uiState.value.currentSessionId ?: return
+        if (sessionId == null) {
+            _uiState.update { it.copy(composerTextToRestore = prompt) }
+            return
+        }
         val sameChat = targetStorageId == null || _uiState.value.currentSessionId == targetStorageId
-        val userMessage =
-            ChatMessage(
-                role = MessageRole.USER,
-                content = prompt,
-                tokenCount = TokenEstimator.estimate(prompt).takeIf { it > 0 },
-                messageProvenance = MessageProvenance.LOCAL_PENDING,
-            )
+        val userMessage = voiceLiveUserMessage(prompt)
         if (sameChat) {
             _uiState.update { state -> state.copy(messages = state.messages + userMessage) }
         }
-        val queued = mainTurnBusy
-        if (wsClient.sessionAuthority) {
-            wsClient.sendMessage(
-                sessionId = sessionId,
-                text = prompt,
-                onSent = null,
-                queued = queued,
-                submissionId = userMessage.id,
-                surface = VOICE_LIVE_SURFACE,
-                voiceTurn = true,
-            )
-        } else {
-            wsClient.sendMessage(
-                sessionId = sessionId,
-                text = prompt,
-                onSent = null,
-                queued = queued,
-                surface = VOICE_LIVE_SURFACE,
-                voiceTurn = true,
-            )
-        }
+        sendVoiceLivePrompt(sessionId, userMessage, voiceContext = null)
     }
 
     private val connectionBrowserReturnTracker = BrowserReturnTracker()
@@ -1726,6 +1789,11 @@ class ChatViewModel(
     }
 
     private fun handleWsEvent(event: WsEvent) {
+        if (event is WsEvent.RpcResult) {
+            val status = rpcResultMap(event.result)?.get("status")
+            voiceLiveAcks.remove(event.id)?.complete(status != "rejected" && status != "cancelled")
+        }
+        if (event is WsEvent.RpcError) voiceLiveAcks.remove(event.id)?.complete(false)
         // #1779: a re-delivered clarify for a request that already closed must not
         // re-create its card (or stop the typing indicator of the running turn).
         if (event is WsEvent.ClarifyRequest && isClosedClarify(event)) return
@@ -2899,6 +2967,7 @@ class ChatViewModel(
                     _uiState.update {
                         it.copy(isLoading = false, resumeError = "Invalid session creation response")
                     }
+                    settleDraftMintWaiters(minted = false)
                     return
                 }
                 val storageId = resultMap["stored_session_id"] as? String ?: runtimeId
@@ -2993,6 +3062,7 @@ class ChatViewModel(
                 val deferred = afterDraftMintActions.toList()
                 afterDraftMintActions.clear()
                 deferred.forEach { it() }
+                settleDraftMintWaiters(minted = true)
             }
 
             WsMethods.SESSION_BRANCH,
@@ -3516,6 +3586,7 @@ class ChatViewModel(
             pendingNewConversationSend = null
             restorePendingInitialPrompt("Failed to create session: $errorMsg")
             reopenDraftAfterFailedCreate()
+            settleDraftMintWaiters(minted = false)
         }
 
         if (method == WsMethods.SESSION_BRANCH_WHOLE) {
@@ -8914,6 +8985,7 @@ class ChatViewModel(
         // A reset always ends the previous conversation; callers immediately bind Draft/Minting/Bound as needed.
         conversation = ActiveConversation.Unbound(generation = generation)
         afterDraftMintActions.clear()
+        settleDraftMintWaiters(minted = false)
         ActiveSessionHolder.clear()
         cacheJob?.cancel()
         hydrationJob?.cancel()
@@ -10226,6 +10298,10 @@ class ChatViewModel(
     companion object {
         /** A paused reply that never starts or completes its continuation reads as stopped after this long. */
         const val REPLY_PAUSE_CAP_MS = 120_000L
+
+        /** How long a live-call send waits for the draft's session and for the gateway's answer. */
+        const val VOICE_LIVE_ACK_TIMEOUT_MS = 30_000L
+        private const val VOICE_LIVE_NO_ACK = "no_ack"
 
         /** Max auto-retry attempts for a failed session.resume (desktop parity). */
         const val MAX_RESUME_RETRIES = 4

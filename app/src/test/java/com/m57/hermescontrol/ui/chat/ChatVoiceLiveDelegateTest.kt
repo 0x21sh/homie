@@ -750,6 +750,38 @@ class ChatVoiceLiveDelegateTest {
                 ),
         )
 
+    @Test
+    fun `a rejected delegation is said out loud and shown, not dropped silently`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { _, _, _ ->
+                        VoiceLiveSubmitResult(accepted = false, reason = "no_session", notice = "not sent")
+                    },
+                )
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                "item_1",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "please check the weather for tomorrow", 0L, 1_000L)),
+                null,
+            )
+            advanceUntilIdle()
+
+            assertEquals(1, transport.instructions.size)
+            assertEquals(listOf("item_1"), transport.finished)
+            assertEquals("not sent", delegate.uiState.value.errorMessage)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            delegate.endCall()
+        }
+
     private fun buildDelegate(
         testScope: TestScope,
         fetchStatus: suspend (DataScope) -> NetworkResult<VoiceLiveStatusResponse>,

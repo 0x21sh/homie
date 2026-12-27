@@ -2022,6 +2022,7 @@
     <string name="voice_live_phase_listening">Listening</string>
     <string name="voice_live_phase_thinking">Hermes is working…</string>
     <string name="voice_live_phase_speaking">Speaking</string>
+    <string name="voice_live_prompt_not_sent">Your request did not reach Hermes. Please try again.</string>
     <string name="voice_live_phase_error">Call ended with an error</string>
     <string name="voice_live_collapse">Collapse to chat</string>
     <string name="voice_live_audio_route">Audio output: %1$s</string>
