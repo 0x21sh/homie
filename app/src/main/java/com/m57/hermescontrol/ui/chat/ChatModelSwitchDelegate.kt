@@ -4,6 +4,7 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelInfoResponse
+import com.m57.hermescontrol.data.model.ModelOptionsResponse
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.mergedWithCanonical
@@ -97,6 +98,8 @@ class ChatModelSwitchDelegate(
         refresh: Boolean,
     ) -> NetworkResult<com.m57.hermescontrol.data.model.ModelOptionsResponse> =
         { refresh -> ModelCatalogStore.shared.ensureLoaded(forceRefresh = refresh) },
+    private val getSessionModelOptionsCall: suspend (sessionId: String) -> ModelOptionsResponse? =
+        ::readSessionModelOptions,
     private val getPinnedModels: () -> List<PinnedModel> = { AuthManager.getPinnedModels() },
     private val savePinnedModels: (List<PinnedModel>) -> Unit = { AuthManager.savePinnedModels(it) },
     private val wsRequest: (suspend (params: ConfigSetParams) -> JsonElement)? = null,
@@ -208,8 +211,10 @@ class ChatModelSwitchDelegate(
                 modelPickerPinned = getPinnedModels(),
                 modelPickerCanUseDefault = canResetModel(),
                 modelPickerLoading = !hasCached,
+                modelPickerFallback = null,
             )
         }
+        loadServingFallback()
         if (!hasCached) {
             loadModelOptions(refresh = false)
         } else {
@@ -286,6 +291,18 @@ class ChatModelSwitchDelegate(
                     }
                 }
             }
+    }
+
+    /** The catalog is profile-wide; whether a fallback answered is only known for the live session. */
+    private fun loadServingFallback() {
+        val sessionId = runtimeSessionId() ?: return
+        val requestScope = dataScopeFlow.value
+        scope.launch {
+            val options = getSessionModelOptionsCall(sessionId)
+            if (dataScopeFlow.value != requestScope || runtimeSessionId() != sessionId) return@launch
+            val fallback = options?.pickerFallback() ?: return@launch
+            uiState.update { it.copy(modelPickerFallback = fallback) }
+        }
     }
 
     fun closeModelPicker() {

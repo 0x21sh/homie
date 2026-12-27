@@ -143,6 +143,7 @@ object HermesWsClient {
             emitEvent = ::emitParsed,
             resolveStoredSessionId = { ActiveSessionHolder.resolveStoredSessionId(it) },
             onReplayFailure = { _, e -> Log.w(TAG, "Replay failed: ${e.javaClass.simpleName}") },
+            foregroundSessionProvider = { ActiveSessionHolder.activeSessionId.value },
             activeProfileProvider = { AuthManager.activeProfileId.value },
         )
 
@@ -284,6 +285,10 @@ object HermesWsClient {
                 watermarks = replayPlan?.watermarks.orEmpty(),
                 sessionEpochs = replayPlan?.sessionEpochs.orEmpty(),
                 sessionProfiles = replayPlan?.sessionProfiles.orEmpty(),
+                replayBudgetBytes =
+                    ReplayTracker.REPLAY_PAGE_BYTES.takeIf {
+                        replayPlan != null && event.data?.get("replay_paging") == true
+                    },
             )
 
         // Send client.hello synchronously FIRST so it precedes the separate client identity call.

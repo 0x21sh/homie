@@ -198,7 +198,7 @@ class HermesWsClientHelloHandshakeTest {
                             response: Response,
                         ) {
                             webSocket.send(
-                                """{"jsonrpc":"2.0","method":"event","params":{"type":"gateway.ready","payload":{"resumed_handshake":true,"replay_epoch":"ep-1","session_authority":true}}}""",
+                                """{"jsonrpc":"2.0","method":"event","params":{"type":"gateway.ready","payload":{"resumed_handshake":true,"replay_epoch":"ep-1","session_authority":true,"replay_paging":true}}}""",
                             )
                         }
 
@@ -253,6 +253,10 @@ class HermesWsClientHelloHandshakeTest {
             assertEquals("approval", openRequest.method)
             assertTrue(openRequest.replayed)
             assertEquals(11, HermesWsClient.getSeqWatermarks()["sess-1"])
+            assertEquals(
+                ReplayTracker.REPLAY_PAGE_BYTES,
+                reconnectHelloParams!!["replay_budget_bytes"]?.jsonPrimitive?.content?.toInt(),
+            )
             assertFalse(
                 "session.events.since must not be sent when client.hello succeeds",
                 WsMethods.SESSION_EVENTS_SINCE in reconnectMethods,
