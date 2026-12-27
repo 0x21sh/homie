@@ -6,10 +6,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Fork (homie): which apps of the home apps sheet stay visible in the simple view; everything else
- * folds into the collapsed group below them. Ids are the resource entry names of the tile labels
- * (stable across builds, `screen_inbox`, `screen_settings` …). The advanced view ignores this
- * selection and shows every app.
+ * Fork (homie): which apps of the home apps sheet stay visible, in the simple and the advanced view
+ * alike; everything else folds into the collapsed group below them. Ids are the resource entry names
+ * of the tile labels (stable across builds, `screen_kanban`, `screen_settings` …).
  */
 internal val HOME_APPS_DEFAULT_VISIBLE: List<String> =
     listOf(
