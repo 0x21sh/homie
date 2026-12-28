@@ -184,6 +184,12 @@ class ChatVoiceLiveDelegate(
         refreshStatus(newScope)
     }
 
+    /** The profile's voice-live provider changed: drop old-engine grants and refetch the engine. */
+    fun onVoiceConfigChanged(scope: DataScope? = scopeProvider()) {
+        grantCache.clear()
+        refreshStatus(scope)
+    }
+
     /** Start a full-duplex Live Voice call with the resolved (or overridden) live engine. */
     fun startCall(engineOverride: VoiceLiveMode? = null) {
         if (_uiState.value.isActive) return

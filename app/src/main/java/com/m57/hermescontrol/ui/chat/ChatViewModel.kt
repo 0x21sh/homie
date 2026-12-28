@@ -46,6 +46,7 @@ import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.remote.safeApiRead
 import com.m57.hermescontrol.data.repository.VoiceLiveGrantCache
 import com.m57.hermescontrol.data.repository.VoiceLiveRepository
+import com.m57.hermescontrol.data.repository.VoiceLiveStatusInvalidation
 import com.m57.hermescontrol.data.repository.VoiceNoteRepository
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
 import com.m57.hermescontrol.data.session.DeletedSessionEvents
@@ -1612,6 +1613,10 @@ class ChatViewModel(
             RequestNoticeCoordinator.answeredServerRequests.collect { id ->
                 approvalsDelegate.cancelServerRequest(id)
             }
+        }
+        // Fork (homie): a provider change in the speech settings refreshes the live engine status.
+        viewModelScope.launch {
+            VoiceLiveStatusInvalidation.events.collect { voiceLiveDelegate.onVoiceConfigChanged() }
         }
         // B7 (Jun 30 2026, kanban t_connection_loading): clear loading state on connection failure or status change
         viewModelScope.launch {

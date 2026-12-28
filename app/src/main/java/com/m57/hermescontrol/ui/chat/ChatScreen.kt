@@ -288,6 +288,9 @@ fun ChatScreen(
 
                     Lifecycle.Event.ON_RESUME -> {
                         viewModel.refreshSettings()
+                        // Fork (homie): returning to the chat refetches the live engine in case
+                        // the speech-provider screen changed it while this screen was in the back stack.
+                        viewModel.refreshVoiceLiveStatus()
                         connectorsViewModel.onResume()
                         val legacyBrowserReturned = connectorsViewModel.browserReturned()
                         val operationId = viewModel.connectionBrowserReturned()

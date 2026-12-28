@@ -11,6 +11,7 @@ import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.remote.safeApiRead
+import com.m57.hermescontrol.data.repository.VoiceLiveStatusInvalidation
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -45,6 +46,9 @@ class SpeechProvidersViewModel(
     },
     private val writeConfig: suspend (ConfigUpdateRequest) -> NetworkResult<Unit> = { body ->
         safeApiCall { ApiClient.hermesApi.updateConfig(body) }
+    },
+    private val onVoiceLiveConfigChanged: () -> Unit = {
+        VoiceLiveStatusInvalidation.notifyChanged()
     },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SpeechProvidersUiState())
@@ -135,6 +139,9 @@ class SpeechProvidersViewModel(
                 } else {
                     it.copy(busy = false, message = R.string.homie_speech_save_failed)
                 }
+            }
+            if (written is NetworkResult.Success && setting == SpeechProviderSetting.VOICE_LIVE) {
+                onVoiceLiveConfigChanged()
             }
         }
     }
