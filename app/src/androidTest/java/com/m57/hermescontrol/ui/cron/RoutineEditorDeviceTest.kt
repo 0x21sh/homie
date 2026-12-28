@@ -1,6 +1,8 @@
 package com.m57.hermescontrol.ui.cron
 
 import android.graphics.Bitmap
+import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.SideEffect
@@ -13,7 +15,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
@@ -28,7 +30,7 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
 class RoutineEditorDeviceTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test fun light() = render(ThemePreference.LIGHT)
 
@@ -38,6 +40,8 @@ class RoutineEditorDeviceTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val imeShown = AtomicBoolean(false)
+        // #81: match MainActivity so the decor does not consume IME insets on API 34.
+        compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
         compose.setContent {
             HermesControlTheme(themePreference = theme) {
                 val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
