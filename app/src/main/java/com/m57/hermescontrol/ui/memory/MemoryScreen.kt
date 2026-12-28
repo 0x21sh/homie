@@ -78,16 +78,20 @@ fun MemoryScreen(
         onRefresh = viewModel::load,
     ) {
         val entries = state.entries
+        val pending = state.pending.orEmpty()
+        // A review message alone must not replace the load error and its retry button.
+        val hasReview =
+            pending.isNotEmpty() || (entries != null && (state.pendingError != null || state.pendingGone > 0))
         when {
-            entries == null && state.errorMessage != null -> {
+            entries == null && !hasReview && state.errorMessage != null -> {
                 ErrorState(message = state.errorMessage.orEmpty(), onRetry = viewModel::load)
             }
 
-            entries == null -> {
+            entries == null && !hasReview -> {
                 SkeletonListState()
             }
 
-            entries.isEmpty() -> {
+            entries?.isEmpty() == true && !hasReview -> {
                 EmptyState(
                     title = stringResource(R.string.memory_empty_title),
                     subtitle = stringResource(R.string.memory_empty_desc),
@@ -96,7 +100,21 @@ fun MemoryScreen(
 
             else -> {
                 SettingsPageColumn {
-                    entries.groupBy { it.aboutUser }.forEach { (aboutUser, group) ->
+                    MemoryPendingSection(
+                        items = pending,
+                        error = state.pendingError,
+                        goneCount = state.pendingGone,
+                        reviewCount = state.reviewCount,
+                        enabled = !state.reviewing,
+                        onReview = viewModel::review,
+                        onReviewAll = viewModel::reviewAll,
+                    )
+                    if (entries == null) {
+                        state.errorMessage?.let {
+                            Text(it, color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    entries.orEmpty().groupBy { it.aboutUser }.forEach { (aboutUser, group) ->
                         SettingsGroup(
                             title =
                                 stringResource(

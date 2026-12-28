@@ -1237,6 +1237,24 @@
       "source": "hermes_cli/web_routers/ops.py"
     },
     {
+      "method": "GET",
+      "path": "/api/memory/pending",
+      "normalized_path": "/api/memory/pending",
+      "source": "hermes_cli/web_routers/memory_pending.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/memory/pending/{pending_id}/approve",
+      "normalized_path": "/api/memory/pending/{}/approve",
+      "source": "hermes_cli/web_routers/memory_pending.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/memory/pending/{pending_id}/discard",
+      "normalized_path": "/api/memory/pending/{}/discard",
+      "source": "hermes_cli/web_routers/memory_pending.py"
+    },
+    {
       "method": "PUT",
       "path": "/api/memory/provider",
       "normalized_path": "/api/memory/provider",
