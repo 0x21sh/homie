@@ -8,12 +8,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-28
+
 ### Added
 
+- Bot settings: a new "Speech providers" page under "Model" picks the speech output (TTS) provider and the
+  live voice provider for each bot profile. Unset fields show "Default" and leave the server setting untouched.
+- New group: a bot from another saved machine can join while the group is created. The app checks that the
+  other machine is reachable first and names the reason when it is not.
 - Memory: writes the gateway holds back for review are listed under "Pending changes", with the text before
   and after and a mark for outdated ones. Approve or discard them one by one or all shown ones at once.
 - Group chats show when a member on another computer cannot answer: offline, connecting or needs attention, with
   the number of waiting turns. Also shown under that member in "Manage members".
+
+### Fixed
+
+- The profile model picker offers the canonical reasoning levels for models whose provider declares reasoning support
+  without an explicit effort list, instead of skipping the reasoning dialog.
 
 ## [1.6.0] - 2026-12-28
 
