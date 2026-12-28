@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.profiles
 
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.ActiveProfileResponse
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.ProfileDescribeAutoResponse
@@ -99,7 +100,8 @@ class ProfilesViewModelTest {
         every { HermesWsClient.connect() } returns Unit
 
         mockkObject(ProfileSwitchCoordinator)
-        coEvery { ProfileSwitchCoordinator.switchProfile(any()) } returns NetworkResult.Success(Unit)
+        // #82: match the connection guard too, or the real reconnect can outlive resetMain().
+        coEvery { ProfileSwitchCoordinator.switchProfile(any(), any()) } returns NetworkResult.Success(Unit)
 
         mockkObject(ApiClient)
         mockApi = mockk(relaxed = true)
@@ -124,30 +126,32 @@ class ProfilesViewModelTest {
 
     @Test
     fun `renaming the active profile switches to its new name`() {
-        val scope =
-            com.m57.hermescontrol.data.local
-                .DataScope("gateway", "https://example.test", "work")
+        val scope = DataScope("gateway", "https://example.test", "work")
         every { AuthManager.currentDataScope() } returns scope
         coEvery { mockApi.renameProfile("work", any()) } returns Response.success(Unit)
         val vm = createViewModel()
 
-        vm.renameProfile("work", "renamed")
+        val switches = mutableListOf<Pair<DataScope, DataScope>>()
+        vm.renameProfile("work", "renamed") { origin, target -> switches += origin to target }
         testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(listOf(scope to scope.copy(activeProfileId = "renamed")), switches)
 
         io.mockk.coVerify { ProfileSwitchCoordinator.switchProfile("renamed", scope.copy(activeProfileId = "default")) }
     }
 
     @Test
     fun `deleting the active profile switches to default`() {
-        val scope =
-            com.m57.hermescontrol.data.local
-                .DataScope("gateway", "https://example.test", "work")
+        val scope = DataScope("gateway", "https://example.test", "work")
         every { AuthManager.currentDataScope() } returns scope
         coEvery { mockApi.deleteProfile("work", any()) } returns Response.success(Unit)
         val vm = createViewModel()
 
-        vm.deleteProfile("work")
+        val switches = mutableListOf<Pair<DataScope, DataScope>>()
+        vm.deleteProfile("work") { origin, target -> switches += origin to target }
         testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(listOf(scope to scope.copy(activeProfileId = "default")), switches)
 
         io.mockk.coVerify { ProfileSwitchCoordinator.switchProfile("default", scope.copy(activeProfileId = "default")) }
     }
