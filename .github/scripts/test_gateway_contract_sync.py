@@ -153,6 +153,31 @@ class GatewayContractSyncTest(unittest.TestCase):
         self.assertIn("sha: abcdef", (self.repo / DEST / "SOURCE").read_text())
         self.assertEqual(len(self.git("status", "--porcelain", "--", DEST).splitlines()), 2)
 
+    def test_extracts_routes_registered_with_add_api_route(self):
+        """#78: routes added by call, not by decorator, must stay in the snapshot."""
+        spec = importlib.util.spec_from_file_location("extract", ROOT / "scripts/extract-gateway-contract-surfaces.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        source = self.repo / "routes.py"
+        source.write_text(textwrap.dedent('''\
+            router = APIRouter(prefix="/api/chat")
+            async def upload(): pass
+            router.add_api_route("/image-upload", upload, methods=["POST"], route_class_override=wrap(upload))
+            router.add_api_route(path="/both/{name:path}", endpoint=upload, methods=("GET", "put"))
+            router.add_api_route("/default", upload)
+            router.add_api_route(DYNAMIC, upload)
+        '''))
+        routes = module.extract_routes_from_file(source, self.repo)
+        self.assertEqual(
+            [(r["method"], r["normalized_path"]) for r in routes],
+            [
+                ("POST", "/api/chat/image-upload"),
+                ("GET", "/api/chat/both/{}"),
+                ("PUT", "/api/chat/both/{}"),
+                ("GET", "/api/chat/default"),
+            ],
+        )
+
     def test_upstream_error_fails_the_refresh(self):
         result = self.refresh('{"methods":[{"name":"new"}]}', fail=True)
         self.assertNotEqual(result.returncode, 0)
