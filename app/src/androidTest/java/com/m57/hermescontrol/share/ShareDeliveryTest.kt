@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -91,11 +90,13 @@ class ShareDeliveryTest {
                 compose.waitUntil(
                     20_000,
                 ) { compose.onAllNodes(hasText("Share Test Bot")).fetchSemanticsNodes().isNotEmpty() }
-                val orbitTag = "home_bot_work_orbit_default"
+                val working =
+                    hasTestTag("home_hero_status") and
+                        hasText(context.getString(R.string.home_status_working), substring = true)
                 compose.waitUntil(12_000) {
-                    compose.onAllNodes(hasTestTag(orbitTag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                    compose.onAllNodes(working, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
                 }
-                compose.onNodeWithTag(orbitTag, useUnmergedTree = true).assertIsDisplayed()
+                compose.onNode(working, useUnmergedTree = true).assertIsDisplayed()
                 context.startActivity(
                     Intent(context, ShareTargetActivity::class.java).apply {
                         action = Intent.ACTION_SEND

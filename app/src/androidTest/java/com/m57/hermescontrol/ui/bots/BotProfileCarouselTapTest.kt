@@ -101,7 +101,7 @@ class BotProfileCarouselTapTest {
 
         compose.onNodeWithTag("bot_profile_carousel").performTouchInput {
             val start = center.copy(x = center.x + carouselOffset(2f) * density)
-            swipe(start, start.copy(x = start.x - 180 * density), durationMillis = 300)
+            swipe(start, start.copy(x = start.x - 140 * density), durationMillis = 300)
         }
         compose.waitForIdle()
 
