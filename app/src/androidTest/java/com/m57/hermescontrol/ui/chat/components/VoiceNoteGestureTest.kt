@@ -178,9 +178,9 @@ class VoiceNoteGestureTest {
             assertEquals(0, holdEnds)
         }
         composeTestRule.onNodeWithTag("voice_note_recording_panel").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("voice_note_send_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag("voice_note_send_button").performClick()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.runOnIdle {
             assertEquals("the send action must finish the tapped voice note", 2, micTaps)
@@ -204,11 +204,11 @@ class VoiceNoteGestureTest {
             assertEquals(0, holdEnds)
         }
         composeTestRule.onNodeWithTag("voice_note_recording_panel").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("voice_note_send_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mic_stop_button").assertDoesNotExist()
         composeTestRule.onNodeWithTag("mic_button").assertDoesNotExist()
 
-        composeTestRule.onNodeWithTag("voice_note_send_button").performClick()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.runOnIdle {
             assertEquals("the send action must finish the tapped voice note", 2, micTaps)
@@ -254,8 +254,8 @@ class VoiceNoteGestureTest {
             assertEquals("a locked hold must not dispatch a tap action", 0, micTaps)
         }
 
-        composeTestRule.onNodeWithTag("voice_note_send_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("voice_note_send_button").performClick()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").performClick()
         composeTestRule.runOnIdle {
             assertEquals("the locked send button must dispatch the mic action", 1, micTaps)
             assertEquals("sending must not re-lock", 1, locks)
@@ -344,7 +344,7 @@ class VoiceNoteGestureTest {
         composeTestRule.onRoot().performTouchInput { up() }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("voice_note_send_button").performClick()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").performClick()
         composeTestRule.runOnIdle {
             assertEquals("the tap must finish the voice note", 1, micTaps)
             assertEquals("the draft text must not be sent", 0, sendCount)

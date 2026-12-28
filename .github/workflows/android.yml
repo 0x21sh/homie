@@ -405,18 +405,21 @@ jobs:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-api34-atd-x86_64
+          key: avd-api34-default-x86_64
 
       - name: Run connectedDebugAndroidTest
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: aosp_atd
+          # The ATD image ships without an IME. Exercise real keyboard insets in the routine editor (#81).
+          target: default
           arch: x86_64
           disable-animations: true
           force-avd-creation: false
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -memory 2048
-          script: ./gradlew connectedDebugAndroidTest --no-daemon
+          script: |
+            adb shell settings put secure show_ime_with_hard_keyboard 1
+            ./gradlew connectedDebugAndroidTest --no-daemon
 
       - name: Upload instrumented test reports
         if: always()

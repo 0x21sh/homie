@@ -170,11 +170,13 @@ fun GroupedRow(
 ) {
     GroupedRowLayout(
         modifier =
-            (if (onClick != null) {
-                modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            } else {
-                modifier
-            }).then(if (marked) Modifier.advancedEntryOutline(marked) else Modifier),
+            (
+                if (onClick != null) {
+                    modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                } else {
+                    modifier
+                }
+            ).then(if (marked) Modifier.advancedEntryOutline(marked) else Modifier),
         icon = icon,
         title = title,
         subtitle = subtitle,
