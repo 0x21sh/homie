@@ -245,6 +245,20 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
             AnalyticsScreen(onBack = onBack)
         }
 
+        BotSettingsPage.PROVIDER_MENU -> {
+            BotProfileProviderMenu(
+                onOpenPage = { page -> NavigationController.navigateTo(destination.copy(page = page)) },
+                onBack = onBack,
+            )
+        }
+
+        BotSettingsPage.PROFILE_MENU -> {
+            BotProfileProfileMenu(
+                onOpenPage = { page -> NavigationController.navigateTo(destination.copy(page = page)) },
+                onBack = onBack,
+            )
+        }
+
         BotSettingsPage.CHATS -> {
             BotRecentChats(scope = scope, onBack = onBack, onOpenHistory = {
                 NavigationController.navigateTo(destination.copy(page = BotSettingsPage.HISTORY))
@@ -293,7 +307,7 @@ private fun rememberBotSettingsOwner(scope: DataScope): ViewModelStoreOwner {
 }
 
 @Composable
-private fun BotSettingsScaffold(
+internal fun BotSettingsScaffold(
     @StringRes title: Int,
     onBack: () -> Unit,
     content: @Composable () -> Unit,

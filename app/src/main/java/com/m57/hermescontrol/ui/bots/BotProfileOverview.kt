@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.bots
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Schedule
@@ -29,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -42,6 +45,7 @@ import com.m57.hermescontrol.ui.common.GroupedCardLabel
 import com.m57.hermescontrol.ui.common.GroupedCircleButton
 import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.GroupedSwitchRow
+import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /** Fork (homie): trailing action of the bot profile — a direct, confirmed delete button. */
@@ -78,9 +82,9 @@ internal fun BotProfileActions(
 }
 
 /**
- * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]) and calm grouped
- * cards (Chats, Provider, Profil) plus the single rows Projekte and Benachrichtigungen.
- * Same destinations as before, regrouped.
+ * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]), the card „Chats“ and
+ * one entry each for the Provider and Profil sub-menus, plus the single rows Projekte and
+ * Benachrichtigungen. Same destinations as before, regrouped.
  */
 @Composable
 internal fun BotProfileOverview(
@@ -102,9 +106,9 @@ internal fun BotProfileOverview(
     ) {
         header()
 
-        val row: (Int, androidx.compose.ui.graphics.vector.ImageVector, BotSettingsPage) -> @Composable () -> Unit =
+        val row: (Int, ImageVector, BotSettingsPage) -> @Composable () -> Unit =
             { label, icon, page ->
-                { GroupedRow(title = stringResource(label), icon = icon, onClick = { onOpenPage(page) }) }
+                botMenuRow(label, icon, page, onOpenPage)
             }
 
         GroupedSection(stringResource(R.string.bot_settings_chats)) {
@@ -116,6 +120,18 @@ internal fun BotProfileOverview(
                     ),
             )
         }
+
+        GroupedCard(
+            rows = listOf(row(R.string.grouped_provider, Icons.Outlined.Tune, BotSettingsPage.PROVIDER_MENU)),
+        )
+
+        GroupedCard(
+            rows = listOf(row(R.string.grouped_profile, Icons.Outlined.Person, BotSettingsPage.PROFILE_MENU)),
+        )
+
+        GroupedCard(
+            rows = listOf(row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS)),
+        )
 
         val notificationRow: @Composable () -> Unit = {
             GroupedSwitchRow(
@@ -131,46 +147,92 @@ internal fun BotProfileOverview(
             )
         }
 
-        GroupedSection(stringResource(R.string.grouped_provider)) {
-            GroupedCard(
-                rows =
-                    listOf(
-                        row(R.string.profile_page_model, Icons.Outlined.Tune, BotSettingsPage.MODEL),
-                        row(
-                            R.string.homie_speech_providers_title,
-                            Icons.Outlined.RecordVoiceOver,
-                            BotSettingsPage.SPEECH,
-                        ),
-                        row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
-                    ),
-            )
-        }
-
-        GroupedSection(stringResource(R.string.grouped_profile)) {
-            GroupedCard(
-                rows =
-                    listOf(
-                        row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
-                        row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
-                        row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
-                        row(
-                            R.string.bot_settings_personality,
-                            Icons.Outlined.Memory,
-                            BotSettingsPage.PROFILE,
-                        ),
-                    ),
-            )
-        }
-
-        GroupedCard(
-            rows = listOf(row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS)),
-        )
-
         GroupedCard(rows = listOf(notificationRow))
 
         extraContent()
     }
 }
+
+/** Fork (homie): the „Provider“ sub-menu of the bot profile (Modell, Sprach-Provider, Nutzung). */
+@Composable
+internal fun BotProfileProviderMenu(
+    onOpenPage: (BotSettingsPage) -> Unit,
+    onBack: () -> Unit,
+) {
+    BotSettingsScaffold(title = R.string.grouped_provider, onBack = onBack) {
+        SettingsPageColumn {
+            GroupedCard(
+                rows =
+                    listOf(
+                        botMenuRow(R.string.profile_page_model, Icons.Outlined.Tune, BotSettingsPage.MODEL, onOpenPage),
+                        botMenuRow(
+                            R.string.homie_speech_providers_title,
+                            Icons.Outlined.RecordVoiceOver,
+                            BotSettingsPage.SPEECH,
+                            onOpenPage,
+                        ),
+                        botMenuRow(
+                            R.string.bot_settings_usage,
+                            Icons.Outlined.BarChart,
+                            BotSettingsPage.ANALYTICS,
+                            onOpenPage,
+                        ),
+                    ),
+            )
+        }
+    }
+}
+
+/** Fork (homie): the „Profil“ sub-menu of the bot profile (Routinen, Skills, Speicher, Persönlichkeit). */
+@Composable
+internal fun BotProfileProfileMenu(
+    onOpenPage: (BotSettingsPage) -> Unit,
+    onBack: () -> Unit,
+) {
+    BotSettingsScaffold(title = R.string.grouped_profile, onBack = onBack) {
+        SettingsPageColumn {
+            GroupedCard(
+                rows =
+                    listOf(
+                        botMenuRow(
+                            R.string.bot_settings_routines,
+                            Icons.Outlined.Schedule,
+                            BotSettingsPage.ROUTINES,
+                            onOpenPage,
+                        ),
+                        botMenuRow(
+                            R.string.screen_skills,
+                            Icons.AutoMirrored.Outlined.MenuBook,
+                            BotSettingsPage.SKILLS,
+                            onOpenPage,
+                        ),
+                        botMenuRow(
+                            R.string.screen_memory,
+                            Icons.Outlined.Psychology,
+                            BotSettingsPage.MEMORY,
+                            onOpenPage,
+                        ),
+                        botMenuRow(
+                            R.string.bot_settings_personality,
+                            Icons.Outlined.Memory,
+                            BotSettingsPage.PROFILE,
+                            onOpenPage,
+                        ),
+                    ),
+            )
+        }
+    }
+}
+
+private fun botMenuRow(
+    @StringRes label: Int,
+    icon: ImageVector,
+    page: BotSettingsPage,
+    onOpenPage: (BotSettingsPage) -> Unit,
+): @Composable () -> Unit =
+    {
+        GroupedRow(title = stringResource(label), icon = icon, onClick = { onOpenPage(page) })
+    }
 
 @Composable
 private fun GroupedSection(
