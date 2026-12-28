@@ -88,7 +88,6 @@ class BotProfileOverviewGroupingTest {
 
         val order =
             listOf(
-                hasText(s(R.string.bot_settings_chats)) and hasClickAction().not(),
                 hasText(s(R.string.bot_settings_chats)) and hasClickAction(),
                 hasText(s(R.string.group_list_title)),
                 hasText(s(R.string.grouped_provider)),
@@ -99,6 +98,8 @@ class BotProfileOverviewGroupingTest {
         val tops = order.map(::topOf)
         assertEquals("main page order", tops.sorted(), tops)
         rule.onNodeWithTag("bot_profile_notifications_switch").assertIsDisplayed()
+        // No section heading above the Chats card: only the clickable row carries the label.
+        rule.onNode(hasText(s(R.string.bot_settings_chats)) and hasClickAction().not()).assertDoesNotExist()
 
         val absent =
             listOf(
