@@ -8,6 +8,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+
+- The "Set Main Model" sheet offers the reasoning levels inline in the provider/model picker. The levels are
+  the ones the server reports for the model, in its order; None is always offered when reasoning can be
+  disabled. The chosen level is stored per bot and model, survives a restart, falls back visibly to a valid
+  level when the picked model does not offer it, and is sent as the session's reasoning effort.
+
 ## [1.6.1] - 2026-12-28
 
 ### Added

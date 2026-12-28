@@ -1139,6 +1139,8 @@
     <string name="model_search_placeholder">Modelle suchen…</string>
     <string name="model_set_aux">Hilfsmodell festlegen: %1$s</string>
     <string name="model_set_main">Hauptmodell festlegen</string>
+    <string name="model_reasoning_unavailable">Für dieses Modell nicht verfügbar</string>
+    <string name="model_reasoning_fallback_note">%1$s wird hier nicht angeboten – %2$s gewählt</string>
     <string name="model_settings">Modelleinstellungen</string>
     <string name="profile_builder_placeholder">Beschreibe den Zweck dieses Profils</string>
     <string name="profile_command">Befehl: %1$s</string>

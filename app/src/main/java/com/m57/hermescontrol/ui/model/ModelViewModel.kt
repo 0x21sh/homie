@@ -9,9 +9,13 @@ import com.m57.hermescontrol.data.model.MoaConfigResponse
 import com.m57.hermescontrol.data.model.ModelAssignmentRequest
 import com.m57.hermescontrol.data.model.ModelInfoResponse
 import com.m57.hermescontrol.data.model.ModelProvider
+import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.model.UpdateProfileModelRequest
+import com.m57.hermescontrol.data.model.profileReasoningChoicesFor
+import com.m57.hermescontrol.data.model.profileReasoningStored
+import com.m57.hermescontrol.data.model.resolveProfileReasoning
 import com.m57.hermescontrol.data.model.withModelInfoCapabilities
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
@@ -352,10 +356,52 @@ class ModelViewModel(
         _uiState.update { it.copy(showMainModelPicker = false) }
     }
 
+    /** Fork (homie): the level saved for the current main model, even when it is no longer valid. */
+    fun storedMainModelReasoning(): String? {
+        val scope = getCurrentScope() ?: return null
+        val state = _uiState.value
+        if (state.mainModelProvider.isBlank() || state.mainModelModel.isBlank()) return null
+        return AuthManager
+            .getProfileModelReasoning(scope)
+            .profileReasoningStored(ModelRoute(state.mainModelModel, state.mainModelProvider))
+    }
+
+    /** Fork (homie): remember the chosen level for this profile and model; returns the saved level. */
+    private fun saveMainModelReasoning(
+        provider: String,
+        model: String,
+        effort: String?,
+    ): String? {
+        val scope = getCurrentScope() ?: return effort
+        val capabilities =
+            _uiState.value.providers
+                .firstOrNull { it.slug == provider }
+                ?.capabilities
+                ?.get(model)
+        val resolved =
+            resolveProfileReasoning(effort, profileReasoningChoicesFor(capabilities)).effort ?: return null
+        AuthManager.saveProfileModelReasoning(scope, ModelRoute(model, provider), resolved)
+        return resolved
+    }
+
+    private fun mainModelToast(
+        provider: String,
+        model: String,
+        reasoning: String?,
+        fellBackFrom: String?,
+    ): String {
+        val base = "Main model set to $provider / $model"
+        if (reasoning == null) return base
+        val fallback = fellBackFrom?.let { " ('$it' unavailable)" }.orEmpty()
+        return "$base · reasoning $reasoning$fallback"
+    }
+
     /** Set the main model via /api/model/set. */
     fun setMainModel(
         provider: String,
         model: String,
+        reasoning: String? = null,
+        reasoningFallbackFrom: String? = null,
         // Fork (homie): the backup list drops the model that just became the main one.
         onSaved: (String, String) -> Unit = { _, _ -> },
     ) {
@@ -383,7 +429,13 @@ class ModelViewModel(
                                     data.confirm_message ?: "This model is expensive. Continue?",
                                 pendingModelPickerResolve = { confirmed ->
                                     if (confirmed) {
-                                        setMainModelWithConfirm(provider, model, onSaved)
+                                        setMainModelWithConfirm(
+                                            provider,
+                                            model,
+                                            reasoning,
+                                            reasoningFallbackFrom,
+                                            onSaved,
+                                        )
                                     }
                                     _uiState.update {
                                         it.copy(
@@ -395,9 +447,11 @@ class ModelViewModel(
                             )
                         }
                     } else {
+                        val savedEffort = saveMainModelReasoning(provider, model, reasoning)
                         _uiState.update {
                             it.copy(
-                                toastMessage = "Main model set to $provider / $model",
+                                toastMessage =
+                                    mainModelToast(provider, model, savedEffort, reasoningFallbackFrom),
                                 showMainModelPicker = false,
                                 modelPickerBusy = false,
                             )
@@ -422,6 +476,8 @@ class ModelViewModel(
     private fun setMainModelWithConfirm(
         provider: String,
         model: String,
+        reasoning: String?,
+        reasoningFallbackFrom: String?,
         onSaved: (String, String) -> Unit,
     ) {
         viewModelScope.launch {
@@ -440,9 +496,11 @@ class ModelViewModel(
                 }
             when (result) {
                 is NetworkResult.Success -> {
+                    val savedEffort = saveMainModelReasoning(provider, model, reasoning)
                     _uiState.update {
                         it.copy(
-                            toastMessage = "Main model set to $provider / $model",
+                            toastMessage =
+                                mainModelToast(provider, model, savedEffort, reasoningFallbackFrom),
                             showMainModelPicker = false,
                             modelPickerBusy = false,
                         )
