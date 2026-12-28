@@ -2,6 +2,8 @@ package com.m57.hermescontrol.ui.model
 
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.ConfigUpdateRequest
+import com.m57.hermescontrol.data.model.ModelCapabilities
+import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.remote.NetworkResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,6 +15,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -21,6 +24,7 @@ class BackupModelsViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private var server: Map<String, JsonElement> = emptyMap()
     private val writes = mutableListOf<ConfigUpdateRequest>()
+    private val storedReasoning = mutableMapOf<ModelRoute, String>()
     private var scope = DataScope("c", "http://h", "work")
 
     @Before
@@ -40,6 +44,9 @@ class BackupModelsViewModelTest {
                 writes += it
                 server = server + it.config
                 NetworkResult.Success(Unit)
+            },
+            saveReasoning = { _, route, effort ->
+                if (effort == null) storedReasoning.remove(route) else storedReasoning[route] = effort
             },
         ).apply { load() }
 
@@ -124,5 +131,52 @@ class BackupModelsViewModelTest {
         scope = scope.copy(activeProfileId = "other")
         vm.add("p", "a")
         assertEquals(0, writes.size)
+    }
+
+    @Test
+    fun `chosen reasoning is stored per route, changed on re-pick and cleared on remove`() {
+        val vm = viewModel()
+        vm.openPicker()
+        vm.choose("p", "a", "main", "big", reasoning = "high")
+        assertEquals(mapOf(ModelRoute("a", "p") to "high"), storedReasoning)
+
+        vm.openPicker(vm.uiState.value.models!![0])
+        vm.choose("p", "a", "main", "big", reasoning = "low")
+        assertEquals("low", storedReasoning[ModelRoute("a", "p")])
+
+        // A pick without a level stores nothing for the new entry.
+        vm.openPicker()
+        vm.choose("q", "c", "main", "big")
+        assertNull(storedReasoning[ModelRoute("c", "q")])
+
+        // A model that cannot reason resolves to no level and stores nothing.
+        vm.openPicker()
+        vm.choose(
+            "q",
+            "d",
+            "main",
+            "big",
+            reasoning = "high",
+            capabilities = ModelCapabilities(reasoning = false),
+        )
+        assertNull(storedReasoning[ModelRoute("d", "q")])
+
+        vm.remove(vm.uiState.value.models!![0], "main", "big")
+        assertNull(storedReasoning[ModelRoute("a", "p")])
+    }
+
+    @Test
+    fun `a backup route shares the stored level with the main model`() {
+        val vm = viewModel()
+        vm.add("p", "a")
+        vm.openPicker(vm.uiState.value.models!![0])
+        vm.choose("p", "a", "main", "big", reasoning = "high")
+
+        // Same key the main model reads: ModelRoute(model, provider), independent of the role.
+        assertEquals("high", storedReasoning[ModelRoute("a", "p")])
+
+        // While the route is the main model, removing the backup entry keeps its level.
+        vm.remove(vm.uiState.value.models!![0], "p", "a")
+        assertEquals("high", storedReasoning[ModelRoute("a", "p")])
     }
 }

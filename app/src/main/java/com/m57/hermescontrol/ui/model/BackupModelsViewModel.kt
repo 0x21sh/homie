@@ -7,6 +7,10 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.ConfigUpdateRequest
+import com.m57.hermescontrol.data.model.ModelCapabilities
+import com.m57.hermescontrol.data.model.ModelRoute
+import com.m57.hermescontrol.data.model.profileReasoningChoicesFor
+import com.m57.hermescontrol.data.model.resolveProfileReasoning
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
@@ -45,6 +49,9 @@ class BackupModelsViewModel(
     },
     private val writeConfig: suspend (ConfigUpdateRequest) -> NetworkResult<Unit> = { body ->
         safeApiCall { ApiClient.hermesApi.updateConfig(body) }
+    },
+    private val saveReasoning: (DataScope, ModelRoute, String?) -> Unit = { owner, route, effort ->
+        AuthManager.saveProfileModelReasoning(owner, route, effort)
     },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(BackupModelsUiState())
@@ -89,53 +96,88 @@ class BackupModelsViewModel(
         model: String,
         mainProvider: String,
         mainModel: String,
+        reasoning: String? = null,
+        capabilities: ModelCapabilities? = null,
     ) {
         val pick = _uiState.value.pick ?: return
         closePicker()
         val replacing = pick.replacing
+        // Fork (homie): the chosen level lives locally on the route, not in `fallback_providers`.
+        val effort =
+            reasoning?.let { resolveProfileReasoning(it, profileReasoningChoicesFor(capabilities)).effort }
         // Picking what is already there is not a change and keeps its extra fields.
-        if (replacing?.sameRoute(provider, model) == true) return
-        save { chain ->
-            val rejection = backupRejection(chain, provider, model, mainProvider, mainModel, replacing)
-            if (rejection != null) {
-                _uiState.update { it.copy(message = rejection.message()) }
-                null
-            } else {
-                val entry = BackupModel(provider.trim(), model.trim())
-                if (replacing == null) {
-                    chain + entry
-                } else {
-                    chain.map { if (it.sameEntry(replacing)) entry else it }
-                }
-            }
+        if (replacing?.sameRoute(provider, model) == true) {
+            if (effort != null) storeReasoning(provider, model, effort)
+            return
         }
+        save(
+            change = { chain ->
+                val rejection = backupRejection(chain, provider, model, mainProvider, mainModel, replacing)
+                if (rejection != null) {
+                    _uiState.update { it.copy(message = rejection.message()) }
+                    null
+                } else {
+                    val entry = BackupModel(provider.trim(), model.trim())
+                    if (replacing == null) {
+                        chain + entry
+                    } else {
+                        chain.map { if (it.sameEntry(replacing)) entry else it }
+                    }
+                }
+            },
+            onSaved = { if (effort != null) storeReasoning(provider, model, effort) },
+        )
     }
 
     fun move(
         target: BackupModel,
         delta: Int,
-    ) = save { moveBackup(it, target, delta) }
+    ) = save(change = { moveBackup(it, target, delta) })
 
-    fun remove(target: BackupModel) = save { chain -> chain.filterNot { it.sameEntry(target) } }
+    fun remove(
+        target: BackupModel,
+        mainProvider: String = "",
+        mainModel: String = "",
+    ) = save(
+        change = { chain -> chain.filterNot { it.sameEntry(target) } },
+        onSaved = {
+            // A route that is still the main model keeps its level.
+            if (!target.sameRoute(mainProvider, mainModel)) storeReasoning(target.provider, target.model, null)
+        },
+    )
+
+    /** Remembers [effort] for the profile and route; null clears it. */
+    private fun storeReasoning(
+        provider: String,
+        model: String,
+        effort: String?,
+    ) {
+        val requested = scope ?: return
+        if (currentScope() != requested) return
+        saveReasoning(requested, ModelRoute(model.trim(), provider.trim()), effort)
+    }
 
     /** The main model changed to [provider]/[model]: it must not stay its own backup. */
     fun dropMain(
         provider: String,
         model: String,
-    ) = save { chain ->
+    ) = save(change = { chain ->
         // An entry with its own endpoint is a different route and stays.
         val kept = chain.filterNot { it.sameRoute(provider, model) && it.raw["base_url"] == null }
         if (kept.size != chain.size) {
             _uiState.update { it.copy(message = R.string.model_backup_dropped_main, messageArg = model) }
         }
         kept
-    }
+    })
 
     /**
      * Applies [change] to a fresh read of the chain and writes the result, so an edit made elsewhere
      * meanwhile is not overwritten with the list on screen.
      */
-    private fun save(change: (List<BackupModel>) -> List<BackupModel>?) {
+    private fun save(
+        change: (List<BackupModel>) -> List<BackupModel>?,
+        onSaved: () -> Unit = {},
+    ) {
         val requested = scope ?: return
         if (_uiState.value.busy || currentScope() != requested) return
         job?.cancel()
@@ -165,6 +207,7 @@ class BackupModelsViewModel(
                     }
                 if (currentScope() != requested) return@launch
                 if (written is NetworkResult.Success) {
+                    onSaved()
                     finishSave(after, null)
                 } else {
                     finishSave(before, R.string.model_backup_save_failed)

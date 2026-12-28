@@ -1,7 +1,10 @@
 package com.m57.hermescontrol.ui.model
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +32,7 @@ import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
 import com.m57.hermescontrol.ui.model.components.reasoningEffortLabel
+import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -74,37 +78,46 @@ fun ModelScreen(
 
             else -> {
                 SettingsPageColumn {
-                    GroupedCard(
-                        rows =
-                            listOf(
-                                {
-                                    GroupedRow(
-                                        title =
-                                            state.mainModelModel.ifEmpty {
-                                                stringResource(R.string.profile_page_none)
-                                            },
-                                        subtitle =
-                                            mainModelSubtitle(
-                                                provider = state.mainModelProvider,
-                                                model = state.mainModelModel,
-                                                providers = state.providers,
-                                                dataScope = dataScope,
-                                            ),
-                                        icon = Icons.Outlined.Memory,
-                                        onClick = { viewModel.openMainModelPicker() },
-                                        modifier = Modifier.testTag("model_row"),
-                                    )
-                                },
-                            ),
-                    )
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                    ) {
+                        SettingsGroupHeader(title = stringResource(R.string.model_main_label))
+                        GroupedCard(
+                            rows =
+                                listOf(
+                                    {
+                                        GroupedRow(
+                                            title =
+                                                state.mainModelModel.ifEmpty {
+                                                    stringResource(R.string.profile_page_none)
+                                                },
+                                            subtitle =
+                                                mainModelSubtitle(
+                                                    provider = state.mainModelProvider,
+                                                    model = state.mainModelModel,
+                                                    providers = state.providers,
+                                                    dataScope = dataScope,
+                                                ),
+                                            icon = Icons.Outlined.Memory,
+                                            onClick = { viewModel.openMainModelPicker() },
+                                            modifier = Modifier.testTag("model_row"),
+                                        )
+                                    },
+                                ),
+                        )
+                    }
                     BackupModelsSection(
                         state = backups,
                         mainProvider = state.mainModelProvider,
                         mainModel = state.mainModelModel,
+                        providers = state.providers,
+                        dataScope = dataScope,
                         onAdd = { backupViewModel.openPicker() },
                         onChange = { backupViewModel.openPicker(it) },
                         onMove = backupViewModel::move,
-                        onRemove = backupViewModel::remove,
+                        onRemove = {
+                            backupViewModel.remove(it, state.mainModelProvider, state.mainModelModel)
+                        },
                         onRetry = backupViewModel::load,
                     )
                 }
@@ -162,12 +175,32 @@ fun ModelScreen(
     }
 
     if (backups.pick != null) {
+        val replacing = backups.pick?.replacing
+        val replacingRoute = replacing?.let { ModelRoute(it.model, it.provider) }
         ModelPickerDialog(
             providers = state.providers,
             title = stringResource(R.string.model_backup_add),
             isLoading = (state.isLoading || state.catalogLoading) && state.providers.isEmpty(),
             pinnedModels = state.pinnedModels,
             onPinToggle = { provider, model -> viewModel.togglePinModel(provider, model) },
+            currentModel = replacingRoute?.let { "${it.provider}/${it.model}" },
+            showReasoningSelector = true,
+            initialReasoning = replacingRoute?.let { backupStoredReasoning(it, dataScope) },
+            onSelectWithReasoning = { provider, model, reasoning, _ ->
+                val capabilities =
+                    state.providers
+                        .firstOrNull { it.slug == provider }
+                        ?.capabilities
+                        ?.get(model)
+                backupViewModel.choose(
+                    provider = provider,
+                    model = model,
+                    mainProvider = state.mainModelProvider,
+                    mainModel = state.mainModelModel,
+                    reasoning = reasoning,
+                    capabilities = capabilities,
+                )
+            },
             onSelect = { provider, model ->
                 backupViewModel.choose(provider, model, state.mainModelProvider, state.mainModelModel)
             },
@@ -175,6 +208,14 @@ fun ModelScreen(
         )
     }
 }
+
+/** Fork (homie): the saved reasoning level of a backup route, even when it is no longer valid. */
+private fun backupStoredReasoning(
+    route: ModelRoute,
+    dataScope: DataScope?,
+): String? =
+    dataScope
+        ?.let { AuthManager.getProfileModelReasoning(it).profileReasoningStored(route) }
 
 /** Fork (homie): shows the saved reasoning level of the main model beside its provider. */
 @Composable

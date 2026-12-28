@@ -23,7 +23,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
+import com.m57.hermescontrol.data.model.ModelProvider
+import com.m57.hermescontrol.data.model.ModelRoute
+import com.m57.hermescontrol.data.model.profileReasoningChoicesFor
+import com.m57.hermescontrol.data.model.profileReasoningStored
+import com.m57.hermescontrol.data.model.resolveProfileReasoning
 import com.m57.hermescontrol.ui.common.HermesTooltip
+import com.m57.hermescontrol.ui.model.components.reasoningEffortLabel
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -34,6 +42,8 @@ internal fun BackupModelsSection(
     state: BackupModelsUiState,
     mainProvider: String,
     mainModel: String,
+    providers: List<ModelProvider>,
+    dataScope: DataScope?,
     onAdd: () -> Unit,
     onChange: (BackupModel) -> Unit,
     onMove: (BackupModel, Int) -> Unit,
@@ -83,7 +93,12 @@ internal fun BackupModelsSection(
                                 if (isMain) {
                                     stringResource(R.string.model_backup_is_main, entry.provider)
                                 } else {
-                                    entry.provider
+                                    backupModelSubtitle(
+                                        provider = entry.provider,
+                                        model = entry.model,
+                                        providers = providers,
+                                        dataScope = dataScope,
+                                    )
                                 },
                             style = MaterialTheme.typography.bodySmall,
                             color =
@@ -130,6 +145,23 @@ internal fun BackupModelsSection(
             }
         }
     }
+}
+
+/** Fork (homie): shows the saved reasoning level of a backup route beside its provider. */
+@Composable
+private fun backupModelSubtitle(
+    provider: String,
+    model: String,
+    providers: List<ModelProvider>,
+    dataScope: DataScope?,
+): String {
+    val stored =
+        dataScope
+            ?.let { AuthManager.getProfileModelReasoning(it).profileReasoningStored(ModelRoute(model, provider)) }
+            ?: return provider
+    val capabilities = providers.firstOrNull { it.slug == provider }?.capabilities?.get(model)
+    val resolved = resolveProfileReasoning(stored, profileReasoningChoicesFor(capabilities)).effort ?: return provider
+    return "$provider · ${reasoningEffortLabel(resolved)}"
 }
 
 @Composable
