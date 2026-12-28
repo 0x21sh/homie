@@ -200,7 +200,7 @@ class ComposerInteractionTest {
             assertEquals("action button must not send without input", 0, sends)
         }
         composeTestRule.onNodeWithTag("voice_note_recording_panel").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("voice_note_send_button").performClick()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").performClick()
         composeTestRule.runOnIdle {
             assertEquals("start + send must both reach onMicTap", 2, micTaps)
             assertEquals("finishing the voice note must not send text", 0, sends)
@@ -225,7 +225,7 @@ class ComposerInteractionTest {
             assertEquals("mic next to send must start a voice note", 1, micTaps)
             assertEquals("mic must not send", 1, sends)
         }
-        composeTestRule.onNodeWithTag("voice_note_send_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").assertIsDisplayed()
     }
 
     @Test
@@ -239,7 +239,7 @@ class ComposerInteractionTest {
         composeTestRule.onNodeWithTag("send_button").assertDoesNotExist()
         composeTestRule.onNodeWithTag("mic_stop_button").assertDoesNotExist()
         composeTestRule.onNodeWithTag("mic_button").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("voice_note_send_button").performClick()
+        composeTestRule.onNodeWithTag("voice_note_panel_send").performClick()
 
         composeTestRule.runOnIdle {
             assertEquals("start + finish must both reach onMicTap", 2, micTaps)

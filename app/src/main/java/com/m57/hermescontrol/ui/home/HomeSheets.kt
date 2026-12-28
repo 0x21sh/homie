@@ -18,16 +18,16 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Workspaces
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -110,10 +110,16 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     // Fork (homie): the remaining per-profile pages stay reachable from the drawer too.
     val profilePages =
         remember(dataScope) {
-            dataScope?.let { scope ->
-                val key = scope.inMemoryKey()
-                fun page(id: String, label: Int, icon: ImageVector, page: BotSettingsPage) =
-                    HomeAppTile(
+            dataScope
+                ?.let { scope ->
+                    val key = scope.inMemoryKey()
+
+                    fun page(
+                        id: String,
+                        label: Int,
+                        icon: ImageVector,
+                        page: BotSettingsPage,
+                    ) = HomeAppTile(
                         id = id,
                         label = label,
                         icon = icon,
@@ -123,13 +129,23 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
                         },
                         testTag = "home_apps_$id",
                     )
-                listOf(
-                    page("bot_memory", R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
-                    page("bot_projects", R.string.screen_projects, Icons.Outlined.Workspaces, BotSettingsPage.PROJECTS),
-                    page("bot_skills", R.string.screen_skills, Icons.Outlined.AutoAwesome, BotSettingsPage.SKILLS),
-                    page("bot_analytics", R.string.screen_analytics, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
-                )
-            }.orEmpty()
+                    listOf(
+                        page("bot_memory", R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
+                        page(
+                            "bot_projects",
+                            R.string.screen_projects,
+                            Icons.Outlined.Workspaces,
+                            BotSettingsPage.PROJECTS,
+                        ),
+                        page("bot_skills", R.string.screen_skills, Icons.Outlined.AutoAwesome, BotSettingsPage.SKILLS),
+                        page(
+                            "bot_analytics",
+                            R.string.screen_analytics,
+                            Icons.Outlined.BarChart,
+                            BotSettingsPage.ANALYTICS,
+                        ),
+                    )
+                }.orEmpty()
         }
     // Default apps first (pinned order), everything else in registry order.
     val tiles = homeAppsOrder(allTiles + listOfNotNull(profileTile) + profilePages, HomeAppsPinned) { it.id }
