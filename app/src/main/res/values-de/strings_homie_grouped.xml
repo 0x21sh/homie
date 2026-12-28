@@ -10,6 +10,9 @@
     <string name="grouped_delete">Löschen</string>
     <string name="grouped_edit">Bearbeiten</string>
     <string name="grouped_configure_bot">Bot konfigurieren</string>
+    <string name="grouped_provider">Provider</string>
+    <string name="grouped_profile">Profil</string>
+    <string name="bot_settings_personality">Persönlichkeit</string>
     <string name="grouped_bot_notifications_help">Benachrichtigen, wenn eine Antwort fertig ist und die App im Hintergrund läuft.</string>
     <string name="grouped_profile_picture">Profilbild</string>
 </resources>

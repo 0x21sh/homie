@@ -131,15 +131,15 @@ von dort direkt zu „Chats“. Über das Menü oben rechts kannst du den Bot l�
 | --- | --- | --- | --- |
 | Chats (`bot_settings_chats`) | Gruppe „Chats“ | Die letzten Chats dieses Bots. Von dort geht es zum vollständigen Verlauf. | – |
 | Gruppenchats (`group_list_title`) | Gruppe „Chats“ | Gruppenchats dieses Bots. | – |
-| Profil (`bot_settings_profile`) | Gruppe „Bot konfigurieren“ | Öffnet das Profil dieses Bots. | – |
-| Modell (`profile_page_model`) | Gruppe „Bot konfigurieren“ | Wählt das Modell dieses Bots. | – |
-| Sprach-Provider (`homie_speech_providers_title`) | Gruppe „Bot konfigurieren“, direkt unter „Modell“ | Unterseite mit zwei Auswahlfeldern pro Profil: **TTS-Provider** (`tts.provider`, Sprachausgabe) und **Voice-Live-Provider** (`voice.voice_chat_mode`, Live-Voice-Chat). Die Listen kommen aus dem Schema des Gateways (`/api/config/schema`), gespeichert wird im Profil. Ohne Auswahl gilt weiter die Voreinstellung („Standard“). | – |
-| Routinen (`bot_settings_routines`) | Gruppe „Bot konfigurieren“ | Öffnet die Cron-Jobs dieses Bots. | – |
-| Speicher (`screen_memory`) | Gruppe „Bot konfigurieren“ | Öffnet den Speicher. | – |
-| Projekte (`screen_projects`) | Gruppe „Bot konfigurieren“ | Öffnet die Projekte. | – |
-| Skills (`screen_skills`) | Bot konfigurieren | Skills dieses Bots suchen, lesen und ein- oder ausschalten. „Neuen Skill wünschen“ öffnet einen Chatentwurf, ohne ihn zu senden. | – |
-| Nutzung (`bot_settings_usage`) | Bot konfigurieren | Öffnet Analytics. | – |
-| Benachrichtigungen (`grouped_notifications`) | Schalter am Ende der Gruppe | Gibt Bescheid, wenn eine Antwort fertig ist und die App im Hintergrund läuft. Das ist derselbe Wert wie „Benachrichtigen, wenn eine Sitzung endet“ in den App-Einstellungen. | wie oben |
+| Modell (`profile_page_model`) | Gruppe „Provider“ | Wählt das Modell dieses Bots. | – |
+| Sprach-Provider (`homie_speech_providers_title`) | Gruppe „Provider“, direkt unter „Modell“ | Unterseite mit zwei Auswahlfeldern pro Profil: **TTS-Provider** (`tts.provider`, Sprachausgabe) und **Voice-Live-Provider** (`voice.voice_chat_mode`, Live-Voice-Chat). Die Listen kommen aus dem Schema des Gateways (`/api/config/schema`), gespeichert wird im Profil. Ohne Auswahl gilt weiter die Voreinstellung („Standard“). | – |
+| Nutzung (`bot_settings_usage`) | Gruppe „Provider“ | Öffnet Analytics. | – |
+| Routinen (`bot_settings_routines`) | Gruppe „Profil“ | Öffnet die Cron-Jobs dieses Bots. | – |
+| Skills (`screen_skills`) | Gruppe „Profil“ | Skills dieses Bots suchen, lesen und ein- oder ausschalten. „Neuen Skill wünschen“ öffnet einen Chatentwurf, ohne ihn zu senden. | – |
+| Speicher (`screen_memory`) | Gruppe „Profil“ | Öffnet den Speicher. | – |
+| Persönlichkeit (`bot_settings_personality`, vormals „Profil“) | Gruppe „Profil“ | Öffnet das Profil dieses Bots (`BotSettingsPage.PROFILE`). | – |
+| Projekte (`screen_projects`) | Einzelne Karte unter „Profil“ | Öffnet die Projekte. | – |
+| Benachrichtigungen (`grouped_notifications`) | Einzelne Karte, Schalter | Gibt Bescheid, wenn eine Antwort fertig ist und die App im Hintergrund läuft. Das ist derselbe Wert wie „Benachrichtigen, wenn eine Sitzung endet“ in den App-Einstellungen. | wie oben |
 
 ## Einstellungen
 

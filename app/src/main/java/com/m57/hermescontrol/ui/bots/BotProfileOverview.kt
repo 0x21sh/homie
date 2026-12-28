@@ -79,7 +79,8 @@ internal fun BotProfileActions(
 
 /**
  * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]) and calm grouped
- * cards (Bibliothek, Computer, Bot konfigurieren). Same destinations as before, regrouped.
+ * cards (Chats, Provider, Profil) plus the single rows Projekte and Benachrichtigungen.
+ * Same destinations as before, regrouped.
  */
 @Composable
 internal fun BotProfileOverview(
@@ -130,26 +131,42 @@ internal fun BotProfileOverview(
             )
         }
 
-        GroupedSection(stringResource(R.string.grouped_configure_bot)) {
+        GroupedSection(stringResource(R.string.grouped_provider)) {
             GroupedCard(
                 rows =
                     listOf(
-                        row(R.string.bot_settings_profile, Icons.Outlined.Memory, BotSettingsPage.PROFILE),
                         row(R.string.profile_page_model, Icons.Outlined.Tune, BotSettingsPage.MODEL),
                         row(
                             R.string.homie_speech_providers_title,
                             Icons.Outlined.RecordVoiceOver,
                             BotSettingsPage.SPEECH,
                         ),
-                        row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
-                        row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
-                        row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS),
-                        row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
                         row(R.string.bot_settings_usage, Icons.Outlined.BarChart, BotSettingsPage.ANALYTICS),
-                        notificationRow,
                     ),
             )
         }
+
+        GroupedSection(stringResource(R.string.grouped_profile)) {
+            GroupedCard(
+                rows =
+                    listOf(
+                        row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
+                        row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
+                        row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
+                        row(
+                            R.string.bot_settings_personality,
+                            Icons.Outlined.Memory,
+                            BotSettingsPage.PROFILE,
+                        ),
+                    ),
+            )
+        }
+
+        GroupedCard(
+            rows = listOf(row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS)),
+        )
+
+        GroupedCard(rows = listOf(notificationRow))
 
         extraContent()
     }
