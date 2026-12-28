@@ -17,6 +17,7 @@ import com.m57.hermescontrol.data.model.DelegationOutcome
 import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelInfoResponse
 import com.m57.hermescontrol.data.model.ModelProvider
+import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.ProcessInfo
 import com.m57.hermescontrol.data.model.ProjectInfo
@@ -34,6 +35,7 @@ import com.m57.hermescontrol.data.model.launchCwd
 import com.m57.hermescontrol.data.model.parseContextBreakdown
 import com.m57.hermescontrol.data.model.parseSlashUsageAccountUsage
 import com.m57.hermescontrol.data.model.parseUsageSnapshot
+import com.m57.hermescontrol.data.model.profileReasoningFor
 import com.m57.hermescontrol.data.model.reasoningSupport
 import com.m57.hermescontrol.data.model.startable
 import com.m57.hermescontrol.data.remote.ApiClient
@@ -7873,16 +7875,47 @@ class ChatViewModel(
         reasoning: String? = null,
         fast: Boolean? = null,
     ) {
+        val owner = AuthManager.currentDataScope()
         viewModelScope.launch(ioDispatcher) {
+            if (sessionGeneration != generation || AuthManager.currentDataScope() != owner) return@launch
+            val preferences =
+                if (reasoning == null && owner != null) AuthManager.getProfileModelReasoning(owner) else emptyMap()
+            val pickedRoute = modelPick?.let { ModelRoute(it.model, it.provider) }
+            val modelInfo =
+                if (owner != null && preferences.isNotEmpty() && pickedRoute == null) {
+                    withTimeoutOrNull(4_000L) {
+                        when (val result = safeApiRead { ApiClient.hermesApi.getModelInfo(owner.activeProfileId) }) {
+                            is NetworkResult.Success -> result.data
+                            is NetworkResult.Failure -> null
+                        }
+                    }
+                } else {
+                    null
+                }
+            val defaultRoute = modelInfo?.model?.let { model -> modelInfo.provider?.let { ModelRoute(model, it) } }
+            val route = pickedRoute ?: defaultRoute
+            val capability =
+                if (pickedRoute != null) {
+                    _uiState.value.modelPickerProviders
+                        .firstOrNull { it.slug == pickedRoute.provider }
+                        ?.capabilities
+                        ?.get(pickedRoute.model)
+                } else {
+                    modelInfo?.capabilities
+                }
+            val savedEffort = route?.let { preferences.profileReasoningFor(it, capability) }
+            // Bind an inherited effort to the same route even if the gateway default changed during lookup.
+            val sessionRoute = pickedRoute ?: defaultRoute.takeIf { savedEffort != null }
+            if (sessionGeneration != generation || AuthManager.currentDataScope() != owner) return@launch
             wsClient.send(
                 RpcMethods.SESSION_CREATE,
                 SessionCreateParams(
                     source = DESKTOP_SESSION_SOURCE,
                     cwd = cwd,
                     cwdExplicit = if (cwd != null) true else null,
-                    model = modelPick?.model,
-                    provider = modelPick?.provider,
-                    reasoningEffort = reasoning,
+                    model = sessionRoute?.model,
+                    provider = sessionRoute?.provider,
+                    reasoningEffort = reasoning ?: savedEffort,
                     fast = fast,
                 ),
                 onSent = { id -> trackSessionRequest(id, WsMethods.SESSION_CREATE, generation) },

@@ -19,9 +19,11 @@ import com.m57.hermescontrol.data.config.resolvedHost
 import com.m57.hermescontrol.data.config.resolvedPort
 import com.m57.hermescontrol.data.config.selectedSshTunnelRemoved
 import com.m57.hermescontrol.data.model.BusySendMode
+import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
+import com.m57.hermescontrol.data.model.reasoningPreferenceKey
 import com.m57.hermescontrol.data.remote.CleartextPolicy
 import com.m57.hermescontrol.data.remote.CookieManager
 import com.m57.hermescontrol.data.remote.NativeSessionStore
@@ -487,6 +489,35 @@ object AuthManager {
 
     fun savePinnedModels(pinned: List<PinnedModel>) {
         serverStore.update { it.copy(pinnedModels = pinned) }
+    }
+
+    internal fun getProfileModelReasoning(owner: DataScope): Map<String, String> =
+        _serverStore
+            ?.getLatestState()
+            ?.profileModelReasoning
+            ?.get(owner.persistentKey())
+            .orEmpty()
+
+    internal fun saveProfileModelReasoning(
+        owner: DataScope,
+        route: ModelRoute,
+        effort: String?,
+    ) {
+        serverStore.update { state ->
+            val key = owner.persistentKey()
+            val choices = state.profileModelReasoning[key].orEmpty()
+            val routeKey = route.reasoningPreferenceKey()
+            val updated = if (effort == null) choices - routeKey else choices + (routeKey to effort)
+            state.copy(
+                profileModelReasoning =
+                    if (updated.isEmpty()) {
+                        state.profileModelReasoning - key
+                    } else {
+                        state.profileModelReasoning +
+                            (key to updated)
+                    },
+            )
+        }
     }
 
     fun getShowUnconfiguredProviders(): Boolean = serverStore.getLatestState().showUnconfiguredProviders

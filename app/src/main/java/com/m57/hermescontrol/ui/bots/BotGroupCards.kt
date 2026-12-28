@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -23,6 +25,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,11 +48,14 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.model.BotAvatarMeta
+import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.data.model.profileReasoningChoices
 import com.m57.hermescontrol.data.ws.HostedRoom
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.HermesIconButton
+import com.m57.hermescontrol.ui.common.SheetRow
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
@@ -65,7 +71,9 @@ internal fun BotEditorDialogs(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val bot = findIconProfile(original, state.profiles) ?: original
     var showIconPicker by remember(original.name) { mutableStateOf(false) }
-    var modelEditingBot by remember(original.name) { mutableStateOf<ProfileInfo?>(null) }
+    val owner = state.connectionOwner
+    var showModelPicker by remember(owner, original.name) { mutableStateOf(false) }
+    var reasoningRoute by remember(owner, original.name) { mutableStateOf<ModelRoute?>(null) }
 
     EditBotBottomSheet(
         bot = bot,
@@ -87,7 +95,7 @@ internal fun BotEditorDialogs(
         },
         onEditModel = {
             viewModel.loadModelOptions()
-            modelEditingBot = bot
+            showModelPicker = true
         },
     )
 
@@ -103,21 +111,106 @@ internal fun BotEditorDialogs(
         )
     }
 
-    modelEditingBot?.let { target ->
+    if (showModelPicker && owner != null) {
+        val route = reasoningRoute
+        val choices =
+            state.modelProviders
+                .firstOrNull { it.slug == route?.provider }
+                ?.capabilities
+                ?.get(route?.model)
+                ?.profileReasoningChoices()
+                .orEmpty()
+
+        fun saveModel(
+            selection: ModelRoute,
+            effort: String?,
+            saveEffort: Boolean = true,
+        ) {
+            viewModel.updateBotModel(owner, bot.name, selection, effort, saveEffort) {
+                reasoningRoute = null
+                showModelPicker = false
+            }
+        }
+
         ModelPickerDialog(
             providers = state.modelProviders,
             title = stringResource(R.string.bots_model_label),
             isLoading = state.isLoadingModelOptions && state.modelProviders.isEmpty(),
             pinnedModels = state.modelPickerPinned,
             onPinToggle = viewModel::togglePinModel,
+            currentModel = bot.model?.let { model -> bot.provider?.let { "$it/$model" } ?: model },
             onSelect = { provider, model ->
-                viewModel.updateBotModel(target.name, provider, model) {
-                    modelEditingBot = null
+                if (!state.isSavingBotModel) {
+                    val selection = ModelRoute(model, provider)
+                    val capabilities =
+                        state.modelProviders.firstOrNull { it.slug == provider }?.capabilities?.get(
+                            model,
+                        )
+                    if (capabilities?.profileReasoningChoices().isNullOrEmpty()) {
+                        saveModel(selection, null, saveEffort = false)
+                    } else {
+                        reasoningRoute = selection
+                    }
                 }
             },
-            onDismiss = { modelEditingBot = null },
+            onDismiss = { if (!state.isSavingBotModel) showModelPicker = false },
         )
+        if (route != null && choices.isNotEmpty()) {
+            ProfileReasoningDialog(
+                model = route.model,
+                choices = choices,
+                saved = viewModel.savedModelReasoning(owner, bot.name, route)?.takeIf { it in choices },
+                saving = state.isSavingBotModel,
+                onSelect = { saveModel(route, it) },
+                onDismiss = { if (!state.isSavingBotModel) reasoningRoute = null },
+            )
+        }
     }
+}
+
+@Composable
+private fun ProfileReasoningDialog(
+    model: String,
+    choices: List<String>,
+    saved: String?,
+    saving: Boolean,
+    onSelect: (String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.kanban_reasoning_effort)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(model)
+                (listOf(null) + choices).forEach { effort ->
+                    SheetRow(
+                        label =
+                            stringResource(
+                                when (effort) {
+                                    "none" -> R.string.chat_reasoning_none_label
+                                    "minimal" -> R.string.kanban_effort_minimal
+                                    "low" -> R.string.kanban_effort_low
+                                    "medium" -> R.string.kanban_effort_medium
+                                    "high" -> R.string.kanban_effort_high
+                                    "xhigh" -> R.string.kanban_effort_xhigh
+                                    "max" -> R.string.kanban_effort_max
+                                    "ultra" -> R.string.kanban_effort_ultra
+                                    else -> R.string.chat_reasoning_default
+                                },
+                            ),
+                        selected = effort == saved,
+                        leading = { RadioButton(selected = effort == saved, onClick = null, enabled = !saving) },
+                        enabled = !saving,
+                        onClick = { onSelect(effort) },
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
 }
 
 @Composable

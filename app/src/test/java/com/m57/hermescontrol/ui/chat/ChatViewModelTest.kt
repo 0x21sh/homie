@@ -12,6 +12,9 @@ import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.AttachmentSource
 import com.m57.hermescontrol.data.model.AudioTranscriptionResponse
 import com.m57.hermescontrol.data.model.BusySendMode
+import com.m57.hermescontrol.data.model.ModelCapabilities
+import com.m57.hermescontrol.data.model.ModelInfoResponse
+import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.model.PaginationInfo
 import com.m57.hermescontrol.data.model.SessionMessage
 import com.m57.hermescontrol.data.model.SessionMessagesAroundPagination
@@ -20,6 +23,7 @@ import com.m57.hermescontrol.data.model.SessionMessagesResponse
 import com.m57.hermescontrol.data.model.SessionTimelineEntry
 import com.m57.hermescontrol.data.model.SessionTimelinePagination
 import com.m57.hermescontrol.data.model.SessionTimelineResponse
+import com.m57.hermescontrol.data.model.reasoningPreferenceKey
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.GatewayFile
 import com.m57.hermescontrol.data.remote.GatewayFileClient
@@ -40,6 +44,7 @@ import com.m57.hermescontrol.data.ws.contract.ProcessStopParams
 import com.m57.hermescontrol.data.ws.contract.ProcessStopResult
 import com.m57.hermescontrol.data.ws.contract.PromptImageRef
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
+import com.m57.hermescontrol.data.ws.contract.SessionCreateParams
 import com.m57.hermescontrol.data.ws.contract.SessionIdParams
 import com.m57.hermescontrol.data.ws.contract.SessionInterruptParams
 import com.m57.hermescontrol.data.ws.contract.SessionResumeParams
@@ -10274,6 +10279,39 @@ class ChatViewModelTest {
                 vm.uiState.value.messages
                     .any { it.content == "/help" },
             )
+        }
+
+    @Test
+    fun `new chat uses the saved effort for the configured model and provider issue 85`() =
+        runTest {
+            val owner = DataScope("local", "https://example.test", "work")
+            every { AuthManager.currentDataScope() } returns owner
+            every { AuthManager.getProfileModelReasoning(owner) } returns
+                mapOf(
+                    ModelRoute("shared", "primary").reasoningPreferenceKey() to "high",
+                    ModelRoute("shared", "other").reasoningPreferenceKey() to "low",
+                )
+            coEvery { ApiClient.hermesApi.getModelInfo("work") } returns
+                Response.success(
+                    ModelInfoResponse(
+                        model = "shared",
+                        provider = "primary",
+                        capabilities = ModelCapabilities(reasoning_efforts = listOf("low", "high")),
+                    ),
+                )
+            val created = mutableListOf<SessionCreateParams>()
+            every { HermesWsClient.send(RpcMethods.SESSION_CREATE, capture(created), any()) } returns "create"
+
+            val vm = createViewModel()
+            advanceUntilIdle()
+            vm.createNewSession()
+            vm.mintDraftSession()
+            advanceUntilIdle()
+
+            val params = created.single()
+            assertEquals("shared", params.model)
+            assertEquals("primary", params.provider)
+            assertEquals("high", params.reasoningEffort)
         }
 
     /**
