@@ -171,49 +171,49 @@ class MainActivity : ComponentActivity() {
             appFont = appFont,
         ) {
             com.m57.hermescontrol.ui.viewmode.ProvideAppViewMode {
-            AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    val initState by AuthManager.initializationState.collectAsStateWithLifecycle()
-                    when (initState) {
-                        AuthManager.InitializationState.Loading -> {
-                            LoadingState()
-                        }
-
-                        AuthManager.InitializationState.Ready -> {
-                            val savedLanguage = AuthManager.getAppLanguage()
-                            if (savedLanguage != baseContextLanguageCode) {
-                                // The next activity attaches with loaded preferences. Keep navigation
-                                // gated across recompositions until that recreation completes (#1171).
-                                LaunchedEffect(savedLanguage) {
-                                    recreate()
-                                }
+                AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background,
+                    ) {
+                        val initState by AuthManager.initializationState.collectAsStateWithLifecycle()
+                        when (initState) {
+                            AuthManager.InitializationState.Loading -> {
                                 LoadingState()
-                            } else {
-                                // Capture the selected, resolved endpoint only at startup. A
-                                // subsequent new login is handled by AuthLoginScreen.
-                                val savedToken = remember { AuthManager.getToken() }
-                                val savedGatedMode = remember { AuthManager.isGatedMode() }
-                                val savedUrl = remember { AuthManager.getBaseUrl() }
-                                DatabaseGate {
-                                    SavedSessionLanGate(savedToken, savedGatedMode, savedUrl)
+                            }
+
+                            AuthManager.InitializationState.Ready -> {
+                                val savedLanguage = AuthManager.getAppLanguage()
+                                if (savedLanguage != baseContextLanguageCode) {
+                                    // The next activity attaches with loaded preferences. Keep navigation
+                                    // gated across recompositions until that recreation completes (#1171).
+                                    LaunchedEffect(savedLanguage) {
+                                        recreate()
+                                    }
+                                    LoadingState()
+                                } else {
+                                    // Capture the selected, resolved endpoint only at startup. A
+                                    // subsequent new login is handled by AuthLoginScreen.
+                                    val savedToken = remember { AuthManager.getToken() }
+                                    val savedGatedMode = remember { AuthManager.isGatedMode() }
+                                    val savedUrl = remember { AuthManager.getBaseUrl() }
+                                    DatabaseGate {
+                                        SavedSessionLanGate(savedToken, savedGatedMode, savedUrl)
+                                    }
                                 }
                             }
-                        }
 
-                        AuthManager.InitializationState.Failed -> {
-                            ErrorState(
-                                message = stringResource(R.string.auth_init_failed),
-                                onRetry = {
-                                    AuthManager.init(applicationContext)
-                                },
-                            )
+                            AuthManager.InitializationState.Failed -> {
+                                ErrorState(
+                                    message = stringResource(R.string.auth_init_failed),
+                                    onRetry = {
+                                        AuthManager.init(applicationContext)
+                                    },
+                                )
+                            }
                         }
                     }
                 }
-            }
             }
         }
     }
