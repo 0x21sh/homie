@@ -8,6 +8,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-12-28
+
+### Changed
+
+- Bot settings: the model page now heads the main model row with a "Main model" label, and each backup model
+  picks its reasoning level in the same picker as the main model. A backup entry shows its saved level next
+  to the provider, and the main model's own reasoning setting is shared with a backup entry on the same route.
+- Bot profile: the section heading above the chat card is gone; the card with "Chats" and "Group chats"
+  starts the page directly.
+
+### Fixed
+
+- Chat: switching the voice-live provider in the bot settings is picked up right away - the call sheet shows
+  the new engine, and the call starts with it instead of the previous one.
+
 ## [1.6.2] - 2026-12-28
 
 ### Changed
