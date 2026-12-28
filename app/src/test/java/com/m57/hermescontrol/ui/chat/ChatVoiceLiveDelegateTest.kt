@@ -98,6 +98,57 @@ class ChatVoiceLiveDelegateTest {
         }
 
     @Test
+    fun `a voice config change refetches the active engine and drops prewarmed grants`() =
+        runTest {
+            val minted = mutableListOf<VoiceLiveMode>()
+            val grantCache =
+                VoiceLiveGrantCache(
+                    mint = { engine, _, _ ->
+                        minted += engine
+                        NetworkResult.Success(VoiceLiveSessionResponse(ok = true, engine = engine.wire, token = "tok"))
+                    },
+                )
+            var currentStatus =
+                VoiceLiveStatusResponse(
+                    ok = true,
+                    mode = "gemini-live",
+                    selected = "gemini-live",
+                    available = true,
+                    engines =
+                        mapOf(
+                            "gemini-live" to LiveEngineStatus(available = true),
+                            "gpt-live" to LiveEngineStatus(available = true),
+                        ),
+                )
+            var statusFetches = 0
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = {
+                        statusFetches++
+                        NetworkResult.Success(currentStatus)
+                    },
+                    grantCache = grantCache,
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            grantCache.take(scopeA, VoiceLiveMode.GEMINI_LIVE)
+            assertEquals(1, minted.count { it == VoiceLiveMode.GEMINI_LIVE })
+
+            // The profile's voice.voice_chat_mode flipped to gpt-live on the server.
+            currentStatus = currentStatus.copy(mode = "gpt-live", selected = "gpt-live")
+            delegate.onVoiceConfigChanged(scopeA)
+            advanceUntilIdle()
+
+            assertEquals(2, statusFetches)
+            assertEquals(VoiceLiveMode.GPT_LIVE, delegate.status.value?.activeLiveEngine)
+            // The stale gemini grant is gone: the next take mints again.
+            grantCache.take(scopeA, VoiceLiveMode.GEMINI_LIVE)
+            assertEquals(2, minted.count { it == VoiceLiveMode.GEMINI_LIVE })
+        }
+
+    @Test
     fun `startCall transitions Idle to Listening, seeds history, and starts foreground service`() =
         runTest {
             val transport = FakeVoiceLiveTransport()

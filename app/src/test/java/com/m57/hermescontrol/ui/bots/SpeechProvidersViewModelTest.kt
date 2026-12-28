@@ -29,6 +29,7 @@ class SpeechProvidersViewModelTest {
     private var schema: Map<String, JsonElement> = emptyMap()
     private var failWrite = false
     private val writes = mutableListOf<ConfigUpdateRequest>()
+    private var voiceLiveInvalidations = 0
     private val scope = DataScope("c", "http://h", "work")
 
     @Before
@@ -53,6 +54,7 @@ class SpeechProvidersViewModelTest {
                     NetworkResult.Success(Unit)
                 }
             },
+            onVoiceLiveConfigChanged = { voiceLiveInvalidations++ },
         ).apply { load() }
 
     @Test
@@ -115,7 +117,31 @@ class SpeechProvidersViewModelTest {
         val state = vm.uiState.value
         assertEquals("gemini", state.providers.ttsProvider)
         assertEquals("gpt-live", state.providers.voiceLiveMode)
-        assertNull(state.picker)
+        assertNull(vm.uiState.value.picker)
+    }
+
+    @Test
+    fun `only a successful voice-live write invalidates the cached voice live status`() {
+        server = json("""{"tts":{"provider":"edge"},"voice":{"voice_chat_mode":"auto"}}""")
+        schema =
+            json(
+                """{"fields":{"tts.provider":{"options":["edge","gemini"]},
+                "voice.voice_chat_mode":{"options":["auto","gpt-live"]}}}""",
+            )
+        val vm = viewModel()
+        vm.openPicker(SpeechProviderSetting.TTS)
+        vm.choose("gemini")
+        assertEquals(0, voiceLiveInvalidations)
+
+        vm.openPicker(SpeechProviderSetting.VOICE_LIVE)
+        vm.choose("gpt-live")
+        assertEquals(1, voiceLiveInvalidations)
+
+        failWrite = true
+        vm.openPicker(SpeechProviderSetting.VOICE_LIVE)
+        vm.choose("auto")
+        assertEquals(1, voiceLiveInvalidations)
+        assertEquals(R.string.homie_speech_save_failed, vm.uiState.value.message)
     }
 
     @Test
