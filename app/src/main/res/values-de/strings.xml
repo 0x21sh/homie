@@ -1835,6 +1835,7 @@
         <item quantity="one">%d Agent</item>
         <item quantity="other">%d Agenten</item>
     </plurals>
+    <string name="chat_session_go_home">Zur Startseite</string>
     <string name="chat_session_actions_open">Chat verwalten</string>
     <string name="chat_session_actions_loading">Chat-Aktionen werden geladen…</string>
     <string name="chat_session_actions_updating">Chat wird aktualisiert…</string>

@@ -54,6 +54,7 @@ internal fun SessionActionItems(
     historyActionsEnabled: Boolean = true,
     canCloseSession: Boolean = true,
     canCloseSessionHint: String? = null,
+    leadingActions: @Composable () -> Unit = {},
 ) {
     val spacing = LocalSpacing.current
     val canDelete = !isDeleting && canCloseSession
@@ -65,6 +66,7 @@ internal fun SessionActionItems(
         }
 
     SheetHeader(title = title.ifBlank { stringResource(R.string.history_untitled) }, onClose = onDismiss)
+    leadingActions()
     SheetRow(
         label = stringResource(R.string.sessions_action_rename),
         icon = Icons.Filled.Edit,
