@@ -145,7 +145,8 @@ class ChatViewModelTest {
         // deferred freezes the VM's event collector at the SESSION_CREATE
         // session.usage await and lets its late completion race per-test
         // capture stubs (slash-focus flake, CI 31137581335 on 4645a2b).
-        every { HermesWsClient.request(any(), any(), any()) } answers {
+        // #76: match both suppressErrorEvent values so no real timeout can fire after resetMain().
+        every { HermesWsClient.request(any(), any(), any(), any()) } answers {
             HermesWsClient.send(arg(0), arg(1)) {}
             CompletableDeferred<Any?>(Unit)
         }
