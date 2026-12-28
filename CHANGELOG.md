@@ -8,6 +8,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-28
+
+### Changed
+
+- Bot settings: the bot profile page is reduced to chats, group chats, projects and the notification switch.
+  "Provider" and "Profile" are now single rows that open their own sub-pages - Model, Speech providers and
+  Usage on one, Routines, Skills, Memory and Personality on the other.
+
 ### Fixed
 
 - The "Set Main Model" sheet offers the reasoning levels inline in the provider/model picker. The levels are
