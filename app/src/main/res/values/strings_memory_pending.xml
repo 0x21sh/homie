@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_pending_title">Pending changes</string>
+    <string name="memory_pending_approve">Approve</string>
+    <string name="memory_pending_discard">Discard</string>
+    <string name="memory_pending_approve_all">Approve all</string>
+    <string name="memory_pending_discard_all">Discard all</string>
+    <string name="memory_pending_discard_all_title">Discard all shown changes?</string>
+    <string name="memory_pending_stale">Outdated</string>
+    <string name="memory_pending_stale_hint">The entry has changed since. Approving will be refused.</string>
+    <string name="memory_pending_unpinned">Not verifiable</string>
+    <string name="memory_pending_unpinned_hint">This change can no longer be checked. Please discard it.</string>
+    <string name="memory_pending_before">Before</string>
+    <string name="memory_pending_after">New</string>
+    <string name="memory_pending_removes">Will be removed</string>
+    <plurals name="memory_pending_gone">
+        <item quantity="one">%1$d change no longer existed.</item>
+        <item quantity="other">%1$d changes no longer existed.</item>
+    </plurals>
+</resources>

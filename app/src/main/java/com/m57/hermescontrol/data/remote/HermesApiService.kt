@@ -46,6 +46,9 @@ import com.m57.hermescontrol.data.model.ModelAssignmentResponse
 import com.m57.hermescontrol.data.model.ModelInfoResponse
 import com.m57.hermescontrol.data.model.ModelOptionsResponse
 import com.m57.hermescontrol.data.model.ModelsAnalyticsResponse
+import com.m57.hermescontrol.data.model.PendingMemoryResponse
+import com.m57.hermescontrol.data.model.PendingMemoryReviewBody
+import com.m57.hermescontrol.data.model.PendingMemoryReviewResult
 import com.m57.hermescontrol.data.model.ProfileDescribeAutoRequest
 import com.m57.hermescontrol.data.model.ProfileDescribeAutoResponse
 import com.m57.hermescontrol.data.model.ProfileSetupCommandResponse
@@ -569,6 +572,26 @@ interface HermesApiService : KanbanApiService {
         @Body body: LearningNodeRef,
         @Query("profile") profile: String? = null,
     ): Response<LearningNodeResult>
+
+    @GET("api/memory/pending")
+    suspend fun getPendingMemory(
+        @Query("profile") profile: String? = null,
+    ): Response<PendingMemoryResponse>
+
+    /** [pendingId] is one record id, or `all` together with the reviewed ids in [body]. */
+    @POST("api/memory/pending/{pending_id}/approve")
+    suspend fun approvePendingMemory(
+        @Path("pending_id") pendingId: String,
+        @Body body: PendingMemoryReviewBody,
+        @Query("profile") profile: String? = null,
+    ): Response<PendingMemoryReviewResult>
+
+    @POST("api/memory/pending/{pending_id}/discard")
+    suspend fun discardPendingMemory(
+        @Path("pending_id") pendingId: String,
+        @Body body: PendingMemoryReviewBody,
+        @Query("profile") profile: String? = null,
+    ): Response<PendingMemoryReviewResult>
 
     @POST("api/skills/hub/update")
     suspend fun updateSkillsFromHub(

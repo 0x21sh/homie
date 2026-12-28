@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Memory: writes the gateway holds back for review are listed under "Pending changes", with the text before
+  and after and a mark for outdated ones. Approve or discard them one by one or all shown ones at once.
+
 ## [1.5.4] - 2026-12-27
 
 ### Fixed

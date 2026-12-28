@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_pending_title">Ausstehende Änderungen</string>
+    <string name="memory_pending_approve">Freigeben</string>
+    <string name="memory_pending_discard">Verwerfen</string>
+    <string name="memory_pending_approve_all">Alle freigeben</string>
+    <string name="memory_pending_discard_all">Alle verwerfen</string>
+    <string name="memory_pending_discard_all_title">Alle angezeigten Änderungen verwerfen?</string>
+    <string name="memory_pending_stale">Veraltet</string>
+    <string name="memory_pending_stale_hint">Der Eintrag wurde inzwischen geändert. Freigeben wird abgelehnt.</string>
+    <string name="memory_pending_unpinned">Nicht prüfbar</string>
+    <string name="memory_pending_unpinned_hint">Diese Änderung lässt sich nicht mehr prüfen. Bitte verwerfen.</string>
+    <string name="memory_pending_before">Bisher</string>
+    <string name="memory_pending_after">Neu</string>
+    <string name="memory_pending_removes">Wird entfernt</string>
+    <plurals name="memory_pending_gone">
+        <item quantity="one">%1$d Änderung war nicht mehr vorhanden.</item>
+        <item quantity="other">%1$d Änderungen waren nicht mehr vorhanden.</item>
+    </plurals>
+</resources>
