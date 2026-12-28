@@ -416,7 +416,9 @@ jobs:
           disable-animations: true
           force-avd-creation: false
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -memory 2048
-          script: ./gradlew connectedDebugAndroidTest --no-daemon
+          script: |
+            adb shell settings put secure show_ime_with_hard_keyboard 1
+            ./gradlew connectedDebugAndroidTest --no-daemon
 
       - name: Upload instrumented test reports
         if: always()
