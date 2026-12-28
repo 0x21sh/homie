@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Group chats show when a member on another computer cannot answer: offline, connecting or needs attention, with
+  the number of waiting turns. Also shown under that member in "Manage members".
+
 ## [1.5.4] - 2026-12-27
 
 ### Fixed

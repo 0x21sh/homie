@@ -129,6 +129,8 @@ internal fun HostedGroupChatContent(
     val driver = state.snapshot?.driverStatus
     val pendingActions = driver?.pendingActions.orEmpty()
     val speaker = state.activeSpeaker()
+    val peerStatuses = hostedPeerStatuses(members, driver?.peerRoutes)
+    val thinking = state.thinkingSpeaker(peerStatuses)
     val listState = rememberLazyListState()
     val scrollController = rememberChatScrollController(listState, rememberCoroutineScope())
     var input by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
@@ -225,7 +227,7 @@ internal fun HostedGroupChatContent(
                     SkeletonListState(modifier = area)
                 }
 
-                events.isEmpty() && pendingActions.isEmpty() && speaker == null -> {
+                events.isEmpty() && pendingActions.isEmpty() && thinking == null -> {
                     EmptyState(
                         title = stringResource(R.string.group_chat_empty_title),
                         subtitle = stringResource(R.string.group_chat_empty_subtitle),
@@ -258,8 +260,8 @@ internal fun HostedGroupChatContent(
                                         onApprove = { choice -> confirmation = task to choice },
                                     )
                                 }
-                                if (speaker != null && pendingActions.isEmpty()) {
-                                    item(key = "active_speaker") { HostedChatThinking(speaker) }
+                                if (thinking != null && pendingActions.isEmpty()) {
+                                    item(key = "active_speaker") { HostedChatThinking(thinking) }
                                 }
                             }
                         }
@@ -302,6 +304,7 @@ internal fun HostedGroupChatContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                HostedPeerStatusList(peerStatuses)
             }
 
             GroupChatComposer(

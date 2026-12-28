@@ -352,8 +352,10 @@ class HostedRoomsController(
                     val clearedSnapshot =
                         it.snapshot?.let { snapshot ->
                             val driverStatus = snapshot.driverStatus
-                            if (driverStatus?.memberActivity != null) {
-                                snapshot.copy(driverStatus = driverStatus.copy(memberActivity = null))
+                            if (driverStatus != null) {
+                                snapshot.copy(
+                                    driverStatus = driverStatus.copy(memberActivity = null, peerRoutes = null),
+                                )
                             } else {
                                 snapshot
                             }

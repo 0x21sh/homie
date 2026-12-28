@@ -33,6 +33,7 @@ import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.HostedRoom
 import com.m57.hermescontrol.data.ws.HostedRoomMember
+import com.m57.hermescontrol.data.ws.PeerRouteStatus
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalSpacing
@@ -42,8 +43,11 @@ import com.m57.hermescontrol.ui.bots.group.HOSTED_ROOM_MIN_MEMBERS
 import com.m57.hermescontrol.ui.bots.group.HostedMemberCandidate
 import com.m57.hermescontrol.ui.bots.group.HostedMembersError
 import com.m57.hermescontrol.ui.bots.group.HostedMembersErrorKind
+import com.m57.hermescontrol.ui.bots.group.HostedPeerStatus
+import com.m57.hermescontrol.ui.bots.group.HostedPeerStatusText
 import com.m57.hermescontrol.ui.bots.group.buildHostedMemberCandidates
 import com.m57.hermescontrol.ui.bots.group.canonicalKey
+import com.m57.hermescontrol.ui.bots.group.hostedPeerStatuses
 import com.m57.hermescontrol.ui.bots.group.validateHostedMembersDraft
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -67,6 +71,7 @@ internal fun HostedRoomMembersDialog(
     onDismiss: () -> Unit,
     onReload: () -> Unit,
     onSave: (expectedRevision: Int, members: List<HostedRoomMemberInput>, retry: Boolean) -> Unit,
+    peerRoutes: List<PeerRouteStatus>? = null,
 ) {
     val spacing = LocalSpacing.current
     var query by remember { mutableStateOf("") }
@@ -123,6 +128,9 @@ internal fun HostedRoomMembersDialog(
         } else {
             emptyList()
         }
+
+    val peerStatuses =
+        hostedPeerStatuses(room?.members.orEmpty(), peerRoutes).associateBy { it.member.canonicalKey() }
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -225,6 +233,7 @@ internal fun HostedRoomMembersDialog(
                                         entry = entry,
                                         checked = checked,
                                         enabled = toggleable,
+                                        peerStatus = peerStatuses[entry.key].takeIf { entry.isPeer },
                                         onToggle = {
                                             if (checked) {
                                                 selectedKeys = selectedKeys - entry.key
@@ -346,6 +355,7 @@ private fun MemberCandidateRow(
     entry: HostedMemberCandidate,
     checked: Boolean,
     enabled: Boolean,
+    peerStatus: HostedPeerStatus?,
     onToggle: () -> Unit,
 ) {
     val spacing = LocalSpacing.current
@@ -394,6 +404,7 @@ private fun MemberCandidateRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            peerStatus?.let { HostedPeerStatusText(it) }
             if (entry.isUnavailable) {
                 Text(
                     stringResource(R.string.hosted_members_unavailable),
