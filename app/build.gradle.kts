@@ -159,6 +159,13 @@ android {
             pickFirsts += "META-INF/NOTICE.md"
         }
     }
+
+    testOptions {
+        unitTests {
+            // Compose UI tests run on Robolectric in local JVM tests (no device needed).
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 androidComponents {
@@ -273,6 +280,11 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation("org.robolectric:robolectric:4.18")
 
     // Instrumented tests: jUnit rules and runners
     androidTestImplementation(libs.androidx.test.core)
