@@ -16,11 +16,14 @@ import com.m57.hermescontrol.data.model.GroupChatRoomMeta
 import com.m57.hermescontrol.data.model.GroupChatSyncLogEntry
 import com.m57.hermescontrol.data.model.GroupChatSyncSnapshot
 import com.m57.hermescontrol.data.model.ModelProvider
+import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.model.UpdateProfileModelRequest
 import com.m57.hermescontrol.data.model.iconMetadataWithoutPreference
 import com.m57.hermescontrol.data.model.prefersIcon
+import com.m57.hermescontrol.data.model.profileReasoningChoices
+import com.m57.hermescontrol.data.model.profileReasoningFor
 import com.m57.hermescontrol.data.model.storedIcon
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
@@ -191,6 +194,7 @@ data class BotsUiState(
     val avatarDataUrls: Map<String, String> = emptyMap(),
     /** Bots whose photo lookup has finished, so the home screen shows no stock icon while it is pending. */
     val avatarResolved: Set<String> = emptySet(),
+    val isSavingBotModel: Boolean = false,
     val modelProviders: List<ModelProvider> = emptyList(),
     val isLoadingModelOptions: Boolean = false,
     val modelPickerPinned: List<PinnedModel> = emptyList(),
@@ -469,6 +473,8 @@ class BotsViewModel(
                                 avatarResolved = AvatarUrlCache.resolved(connection, null),
                                 activeProfileName = null,
                                 iconRosterReady = false,
+                                modelProviders = emptyList(),
+                                isLoadingModelOptions = false,
                                 createdBotName = null,
                                 createError = null,
                                 createIconError = null,
@@ -1065,9 +1071,12 @@ class BotsViewModel(
     /** Loads the global model catalog for the per-bot model picker (spec point 10). */
     fun loadModelOptions() {
         if (_uiState.value.modelProviders.isNotEmpty() || _uiState.value.isLoadingModelOptions) return
+        val owner = AuthManager.currentDataScope()?.connectionOwner() ?: return
+        val api = ApiClient.hermesApi
         _uiState.update { it.copy(isLoadingModelOptions = true) }
-        viewModelScope.launch(ioDispatcher) {
-            val result = safeApiRead { ApiClient.hermesApi.getModelOptions() }
+        viewModelScope.launch {
+            val result = withContext(ioDispatcher) { safeApiRead { api.getModelOptions() } }
+            if (AuthManager.currentDataScope()?.connectionOwner() != owner) return@launch
             when (result) {
                 is NetworkResult.Success -> {
                     _uiState.update {
@@ -1102,24 +1111,57 @@ class BotsViewModel(
         _uiState.update { it.copy(modelPickerPinned = current) }
     }
 
-    /** Persists the bot's default model (name/memory/history untouched, spec point 10). */
-    fun updateBotModel(
+    fun savedModelReasoning(
+        owner: DataScope,
         name: String,
-        provider: String,
-        model: String,
+        route: ModelRoute,
+    ): String? = AuthManager.getProfileModelReasoning(owner.copy(activeProfileId = name)).profileReasoningFor(route)
+
+    fun updateBotModel(
+        owner: DataScope,
+        name: String,
+        route: ModelRoute,
+        effort: String?,
+        saveEffort: Boolean,
         onSuccess: () -> Unit,
     ) {
-        viewModelScope.launch(ioDispatcher) {
-            val result =
-                safeApiCall {
-                    ApiClient.hermesApi.updateProfileModel(name, UpdateProfileModelRequest(provider, model))
+        if (_uiState.value.isSavingBotModel || AuthManager.currentDataScope()?.connectionOwner() != owner) return
+        val capabilities =
+            _uiState.value.modelProviders
+                .firstOrNull { it.slug == route.provider }
+                ?.capabilities
+                ?.get(route.model)
+        if (effort != null && effort !in capabilities?.profileReasoningChoices().orEmpty()) return
+        val api = ApiClient.hermesApi
+        _uiState.update { it.copy(isSavingBotModel = true) }
+        viewModelScope.launch {
+            try {
+                val result =
+                    withContext(ioDispatcher) {
+                        if (AuthManager.currentDataScope()?.connectionOwner() != owner) return@withContext null
+                        safeApiCall {
+                            api.updateProfileModel(name, UpdateProfileModelRequest(route.provider, route.model))
+                        }
+                    } ?: return@launch
+                when (result) {
+                    is NetworkResult.Success -> {
+                        if (saveEffort) {
+                            AuthManager.saveProfileModelReasoning(owner.copy(activeProfileId = name), route, effort)
+                        }
+                        if (AuthManager.currentDataScope()?.connectionOwner() == owner) {
+                            loadBots()
+                            onSuccess()
+                        }
+                    }
+
+                    is NetworkResult.Failure -> {
+                        if (AuthManager.currentDataScope()?.connectionOwner() == owner) {
+                            _uiState.update { it.copy(toastMessage = result.error.message) }
+                        }
+                    }
                 }
-            if (result is NetworkResult.Success) {
-                loadBots()
-                onSuccess()
-            } else {
-                val err = (result as? NetworkResult.Failure)?.error?.message ?: "Failed to update model"
-                _uiState.update { it.copy(toastMessage = err) }
+            } finally {
+                _uiState.update { it.copy(isSavingBotModel = false) }
             }
         }
     }

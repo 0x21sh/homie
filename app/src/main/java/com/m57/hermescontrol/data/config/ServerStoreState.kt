@@ -24,6 +24,7 @@ data class ServerStoreState(
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val connectionProfiles: List<ConnectionProfile> = emptyList(),
     val selectedProfileId: String? = null,
+    val profileModelReasoning: Map<String, Map<String, String>> = emptyMap(),
     val pinnedModels: List<PinnedModel> = emptyList(),
     // Show providers without configured credentials in the model catalog (model.options).
     val showUnconfiguredProviders: Boolean = false,
