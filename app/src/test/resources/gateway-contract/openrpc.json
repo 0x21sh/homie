@@ -10819,7 +10819,8 @@
                 "items": {
                   "enum": [
                     "steer",
-                    "replace"
+                    "replace",
+                    "send_next"
                   ],
                   "type": "string"
                 },
