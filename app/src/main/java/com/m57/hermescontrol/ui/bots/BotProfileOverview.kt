@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,7 +40,6 @@ import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedCardDefaults
-import com.m57.hermescontrol.ui.common.GroupedCardLabel
 import com.m57.hermescontrol.ui.common.GroupedCircleButton
 import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.GroupedSwitchRow
@@ -111,15 +109,13 @@ internal fun BotProfileOverview(
                 botMenuRow(label, icon, page, onOpenPage)
             }
 
-        GroupedSection(stringResource(R.string.bot_settings_chats)) {
-            GroupedCard(
-                rows =
-                    listOf(
-                        row(R.string.bot_settings_chats, Icons.AutoMirrored.Outlined.Chat, BotSettingsPage.CHATS),
-                        row(R.string.group_list_title, Icons.Outlined.Group, BotSettingsPage.GROUPS),
-                    ),
-            )
-        }
+        GroupedCard(
+            rows =
+                listOf(
+                    row(R.string.bot_settings_chats, Icons.AutoMirrored.Outlined.Chat, BotSettingsPage.CHATS),
+                    row(R.string.group_list_title, Icons.Outlined.Group, BotSettingsPage.GROUPS),
+                ),
+        )
 
         GroupedCard(
             rows = listOf(row(R.string.grouped_provider, Icons.Outlined.Tune, BotSettingsPage.PROVIDER_MENU)),
@@ -233,14 +229,3 @@ private fun botMenuRow(
     {
         GroupedRow(title = stringResource(label), icon = icon, onClick = { onOpenPage(page) })
     }
-
-@Composable
-private fun GroupedSection(
-    label: String,
-    content: @Composable () -> Unit,
-) {
-    Column(Modifier.fillMaxWidth()) {
-        GroupedCardLabel(label)
-        content()
-    }
-}
