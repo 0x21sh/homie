@@ -484,6 +484,12 @@ interface HermesApiService : KanbanApiService {
         @Query("include_defaults") includeDefaults: Boolean = false,
     ): Response<Map<String, JsonElement>>
 
+    // Fork (homie): select options (e.g. tts.provider, voice.voice_chat_mode) of this profile.
+    @GET("api/config/schema")
+    suspend fun getConfigSchema(
+        @Query("profile") profile: String? = null,
+    ): Response<Map<String, JsonElement>>
+
     @PUT("api/config")
     suspend fun updateConfig(
         @Body body: ConfigUpdateRequest,

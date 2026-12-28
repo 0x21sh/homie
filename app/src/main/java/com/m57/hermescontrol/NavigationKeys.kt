@@ -35,6 +35,7 @@ internal enum class BotSettingsPage {
     ROUTINES,
     SKILLS,
     MODEL,
+    SPEECH,
     MEMORY,
     PROJECTS,
     ANALYTICS,

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): per-profile TTS and voice-live provider settings. -->
+<resources>
+    <string name="homie_speech_providers_title">Speech providers</string>
+    <string name="homie_tts_provider_title">TTS provider</string>
+    <string name="homie_voice_live_provider_title">Voice-live provider</string>
+    <string name="homie_speech_provider_default">Default</string>
+    <string name="homie_tts_provider_choose">Select TTS provider</string>
+    <string name="homie_voice_live_provider_choose">Select voice-live provider</string>
+    <string name="homie_speech_providers_load_failed">Could not load the provider list.</string>
+    <string name="homie_speech_save_failed">Could not save the provider.</string>
+</resources>
