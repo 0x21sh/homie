@@ -279,6 +279,85 @@ class HostedRoomsSourceTest {
         }
 
     @Test
+    fun `capabilities offers saved-machine seating only with both peer methods`() =
+        runTest {
+            suspend fun flag(vararg extra: String): Boolean =
+                HermesHostedRoomsSource(
+                    hostedCaller { _, _ -> fullCapabilitiesWireMap(methods = requiredMethodsLiteral + extra) },
+                ).capabilities("default").peerSeatSupported
+
+            assertFalse(flag())
+            assertFalse(flag("groups.peer.reachable"))
+            assertFalse(flag("groups.peer.seat"))
+            assertTrue(flag("groups.peer.reachable", "groups.peer.seat"))
+        }
+
+    @Test
+    fun `peerReachable sends the asked machines and keeps each refusal reason`() =
+        runTest {
+            var sent: Pair<String, Map<String, Any>>? = null
+            val source =
+                HermesHostedRoomsSource(
+                    hostedCaller { method, params ->
+                        sent = method to params
+                        mapOf(
+                            "dev" to
+                                mapOf(
+                                    "ready" to true,
+                                    "reason" to null,
+                                    "installation_id" to "install:dev",
+                                    "catalogs" to
+                                        mapOf("cody" to mapOf("catalog_digest" to "abc", "text" to true)),
+                                ),
+                            "0x21" to
+                                mapOf(
+                                    "ready" to false,
+                                    "reason" to "ssh_auth_failed",
+                                    "catalogs" to emptyMap<String, Any>(),
+                                ),
+                        )
+                    },
+                )
+
+            val machines = source.peerReachable("default", listOf("dev", "0x21"), mapOf("dev" to listOf("cody")))
+
+            assertEquals("groups.peer.reachable", sent?.first)
+            assertEquals(listOf("dev", "0x21"), sent?.second?.get("connection_ids"))
+            assertEquals(mapOf("dev" to listOf("cody")), sent?.second?.get("profiles"))
+            assertTrue(machines.getValue("dev").ready)
+            assertEquals(
+                "abc",
+                machines
+                    .getValue("dev")
+                    .catalogs
+                    .getValue("cody")
+                    .catalogDigest,
+            )
+            assertFalse(machines.getValue("0x21").ready)
+            assertEquals("ssh_auth_failed", machines.getValue("0x21").reason)
+        }
+
+    @Test
+    fun `peerSeat sends exactly the fields the gateway accepts`() =
+        runTest {
+            var sent: Pair<String, Map<String, Any>>? = null
+            val source =
+                HermesHostedRoomsSource(
+                    hostedCaller { method, params ->
+                        sent = method to params
+                        mapOf("registered" to true, "target_install_id" to "install:dev", "target_profile" to "cody")
+                    },
+                )
+
+            val receipt = source.peerSeat("default", "room-1", "cody", "dev")
+
+            assertEquals("groups.peer.seat", sent?.first)
+            assertEquals(setOf("profile", "room_id", "member_id", "connection_id"), sent?.second?.keys)
+            assertTrue(receipt.registered)
+            assertEquals("install:dev", receipt.targetInstallId)
+        }
+
+    @Test
     fun `capabilities minus 32601 yields unsupported without legacy calls`() =
         runTest {
             val source =

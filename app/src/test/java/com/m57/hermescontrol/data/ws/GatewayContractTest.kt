@@ -84,9 +84,12 @@ class GatewayContractTest {
         assertEquals("RpcMethods.all names must be unique", names.distinct(), names)
 
         val problems =
-            methods.flatMap { method ->
-                GatewayContract.paramsDescriptorProblems(method.name, method.params.descriptor)
-            }
+            methods
+                // Not in the vendored contract: nothing to compare with until the snapshot lists them.
+                .filter { it.name !in GatewayContractAllowlist.entries }
+                .flatMap { method ->
+                    GatewayContract.paramsDescriptorProblems(method.name, method.params.descriptor)
+                }
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 

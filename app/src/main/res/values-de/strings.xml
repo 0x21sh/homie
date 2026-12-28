@@ -2139,4 +2139,32 @@
     <string name="skill_request_draft">Ich wünsche mir einen neuen Skill, der mir hierbei hilft: </string>
     <string name="skill_search">Skills suchen</string>
     <string name="skill_no_results">Keine passenden Skills</string>
+
+    <!-- Fork (homie): Bots of another saved machine in a new group -->
+    <string name="remote_bot_option">Bot von anderer Maschine</string>
+    <string name="remote_bot_tap_to_check">Antippen zum Prüfen</string>
+    <string name="remote_bot_checking">Wird geprüft…</string>
+    <string name="remote_bot_not_created">Gruppe nicht erstellt</string>
+    <string name="remote_bot_not_joined">Gruppe erstellt, aber nicht alle sind beigetreten</string>
+    <string name="remote_bot_open_group">Gruppe öffnen</string>
+    <string name="remote_bot_failure_line">%1$s: %2$s</string>
+    <string name="remote_bot_reason_unreachable">Die Maschine ist nicht erreichbar.</string>
+    <string name="remote_bot_reason_asleep">Die Maschine schläft.</string>
+    <string name="remote_bot_reason_sign_in">Das Gateway ist bei dieser Maschine nicht angemeldet.</string>
+    <string name="remote_bot_reason_update">Hermes auf dieser Maschine braucht ein Update.</string>
+    <string name="remote_bot_reason_removed">Das Gateway hat diese Maschine nicht mehr gespeichert.</string>
+    <string name="remote_bot_reason_room_key">Diese Maschine hat keinen Raumschlüssel.</string>
+    <string name="remote_bot_reason_run_storage">Diese Maschine braucht einen dauerhaften Laufspeicher.</string>
+    <string name="remote_bot_reason_approvals">Die Freigabe-Einstellungen dieser Maschine erlauben keine Gruppen-Bots.</string>
+    <string name="remote_bot_reason_api_server">Der API-Server ist auf dieser Maschine aus.</string>
+    <string name="remote_bot_reason_background">Hermes muss dort im Hintergrund weiterlaufen.</string>
+    <string name="remote_bot_reason_address">Diese Maschine nennt keine Adresse, unter der sie erreichbar ist.</string>
+    <string name="remote_bot_reason_changed">Die Maschine hat sich geändert. Bitte erneut prüfen.</string>
+    <string name="remote_bot_reason_access">Die Maschine hat den Zugriff abgelehnt.</string>
+    <string name="remote_bot_reason_profile_gone">Diesen Bot gibt es dort nicht mehr.</string>
+    <string name="remote_bot_reason_same_gateway">Das ist dein Gateway selbst. Wähle seine Bots oben.</string>
+    <string name="remote_bot_reason_no_bots">Dort gibt es keinen Bot zum Hinzufügen.</string>
+    <string name="remote_bot_reason_unreadable">Die Bot-Liste lässt sich nicht lesen.</string>
+    <string name="remote_bot_reason_unconfirmed">Der Beitritt wurde nicht bestätigt.</string>
+    <string name="remote_bot_reason_other">Der Bot kann gerade nicht beitreten.</string>
 </resources>

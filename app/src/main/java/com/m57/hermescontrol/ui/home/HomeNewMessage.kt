@@ -49,6 +49,10 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.ui.bots.group.RemoteBot
+import com.m57.hermescontrol.ui.bots.group.RemoteBotSource
+import com.m57.hermescontrol.ui.bots.group.components.RemoteBotsSection
+import com.m57.hermescontrol.ui.bots.group.components.rememberRemoteBotPicker
 import com.m57.hermescontrol.ui.bots.groupDraft
 import com.m57.hermescontrol.ui.common.ExpressiveButton
 import com.m57.hermescontrol.ui.common.HermesTooltip
@@ -107,7 +111,8 @@ internal fun HomeNewMessageSheet(
     onDismiss: () -> Unit,
     existingGroupNames: List<String> = emptyList(),
     creatingGroup: Boolean = false,
-    onCreateGroup: (name: String, botNames: List<String>) -> Unit = { _, _ -> },
+    remoteBotSource: RemoteBotSource? = null,
+    onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit = { _, _, _ -> },
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
@@ -119,6 +124,7 @@ internal fun HomeNewMessageSheet(
             onDismiss,
             existingGroupNames,
             creatingGroup,
+            remoteBotSource,
             onCreateGroup,
         )
     }
@@ -133,20 +139,24 @@ private fun ColumnScope.HomeNewMessageContent(
     onDismiss: () -> Unit,
     existingGroupNames: List<String>,
     creatingGroup: Boolean,
-    onCreateGroup: (name: String, botNames: List<String>) -> Unit,
+    remoteBotSource: RemoteBotSource?,
+    onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit,
 ) {
     var groupMode by remember { mutableStateOf(false) }
     var selectedBots by remember { mutableStateOf(emptySet<String>()) }
     var groupName by remember { mutableStateOf("") }
     val scheme = MaterialTheme.colorScheme
     val haptic = rememberHapticClick()
+    // With a single bot of its own, another machine's is what makes a group possible.
+    val picker = rememberRemoteBotPicker(remoteBotSource, load = groupMode || profiles.size < 2)
+    val canGroup = profiles.size >= 2 || picker?.machines?.isNotEmpty() == true
 
     SheetHeader(
         title = stringResource(if (groupMode) R.string.home_new_group else R.string.home_new_message),
         onClose = onDismiss,
         // A group needs two bots, so with a single one there is nothing to switch to.
         actions = {
-            if (profiles.size >= 2) {
+            if (canGroup) {
                 HomeGroupModeButton(active = groupMode, enabled = !creatingGroup) {
                     haptic()
                     groupMode = !groupMode
@@ -194,6 +204,9 @@ private fun ColumnScope.HomeNewMessageContent(
                 },
             )
         }
+        if (groupMode && picker != null && picker.machines.isNotEmpty()) {
+            item(key = "remote_bots") { RemoteBotsSection(picker, enabled = !creatingGroup) }
+        }
     }
     if (groupMode) {
         // Hidden or removed bots must not stay members just because they were tapped earlier.
@@ -202,6 +215,7 @@ private fun ColumnScope.HomeNewMessageContent(
             name = groupName,
             onNameChange = { groupName = it },
             members = members,
+            remoteBots = picker?.selected.orEmpty(),
             existingGroupNames = existingGroupNames,
             creating = creatingGroup,
             onCreate = onCreateGroup,
@@ -240,11 +254,12 @@ private fun HomeGroupForm(
     name: String,
     onNameChange: (String) -> Unit,
     members: Set<String>,
+    remoteBots: List<RemoteBot>,
     existingGroupNames: List<String>,
     creating: Boolean,
-    onCreate: (name: String, botNames: List<String>) -> Unit,
+    onCreate: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit,
 ) {
-    val draft = groupDraft(name, members, existingGroupNames)
+    val draft = groupDraft(name, members + remoteBots.map { it.label }, existingGroupNames)
     val focusManager = LocalFocusManager.current
     TonalDivider()
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)) {
@@ -271,7 +286,7 @@ private fun HomeGroupForm(
             shape = TonalDefaults.FieldShape,
         )
         ExpressiveButton(
-            onClick = { onCreate(draft.name, members.toList()) },
+            onClick = { onCreate(draft.name, members.toList(), remoteBots) },
             enabled = draft.isValid && !creating,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("home_group_create"),
         ) {

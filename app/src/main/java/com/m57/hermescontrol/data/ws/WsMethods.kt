@@ -225,6 +225,8 @@ object WsMethods {
     const val GROUPS_STOP = "groups.stop"
     const val GROUPS_RETRY = "groups.retry"
     const val GROUPS_APPROVE = "groups.approve"
+    const val GROUPS_PEER_REACHABLE = "groups.peer.reachable"
+    const val GROUPS_PEER_SEAT = "groups.peer.seat"
 
     // ── Profile-scoped method set ────────────────────────────────────────
     // Methods that the TUI gateway resolves against the per-profile

@@ -2151,4 +2151,32 @@
     <string name="skill_request_draft">I would like a new skill that helps me with: </string>
     <string name="skill_search">Search skills</string>
     <string name="skill_no_results">No matching skills</string>
+
+    <!-- Fork (homie): Bots of another saved machine in a new group -->
+    <string name="remote_bot_option">Bot from another machine</string>
+    <string name="remote_bot_tap_to_check">Tap to check</string>
+    <string name="remote_bot_checking">Checking…</string>
+    <string name="remote_bot_not_created">Group not created</string>
+    <string name="remote_bot_not_joined">Group created, but not everyone joined</string>
+    <string name="remote_bot_open_group">Open group</string>
+    <string name="remote_bot_failure_line">%1$s: %2$s</string>
+    <string name="remote_bot_reason_unreachable">The machine is not reachable.</string>
+    <string name="remote_bot_reason_asleep">The machine is asleep.</string>
+    <string name="remote_bot_reason_sign_in">The gateway is not signed in to this machine.</string>
+    <string name="remote_bot_reason_update">Hermes on this machine needs an update.</string>
+    <string name="remote_bot_reason_removed">The gateway no longer has this machine saved.</string>
+    <string name="remote_bot_reason_room_key">This machine has no room key.</string>
+    <string name="remote_bot_reason_run_storage">This machine needs durable run storage.</string>
+    <string name="remote_bot_reason_approvals">This machine\'s approval settings do not allow group Bots.</string>
+    <string name="remote_bot_reason_api_server">The API server is off on this machine.</string>
+    <string name="remote_bot_reason_background">Hermes has to keep running in the background there.</string>
+    <string name="remote_bot_reason_address">This machine names no address it can be reached at.</string>
+    <string name="remote_bot_reason_changed">The machine changed. Check it again.</string>
+    <string name="remote_bot_reason_access">The machine refused access.</string>
+    <string name="remote_bot_reason_profile_gone">This Bot no longer exists there.</string>
+    <string name="remote_bot_reason_same_gateway">This is your gateway itself. Pick its Bots above.</string>
+    <string name="remote_bot_reason_no_bots">No Bot to add there.</string>
+    <string name="remote_bot_reason_unreadable">Its list of Bots cannot be read.</string>
+    <string name="remote_bot_reason_unconfirmed">Joining was not confirmed.</string>
+    <string name="remote_bot_reason_other">It cannot join right now.</string>
 </resources>

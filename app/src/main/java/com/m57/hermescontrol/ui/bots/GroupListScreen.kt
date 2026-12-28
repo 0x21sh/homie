@@ -23,6 +23,7 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.HostedRoom
+import com.m57.hermescontrol.ui.bots.group.components.PeerJoinNoticeDialog
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -68,18 +69,25 @@ internal fun GroupListScreen(
     ToastEffect(toastMessage = data?.toastMessage, onClearToast = viewModel::clearToast)
 
     if (creating && data != null) {
+        var submitting by remember { mutableStateOf(false) }
         CreateGroupChatDialog(
             availableBots = data.profiles,
             onDismiss = { creating = false },
-            onCreateGroup = { name, members ->
-                if (AuthManager.currentDataScope() == scope) {
-                    viewModel.createGroupChat(name, members) { creating = false }
+            onCreateGroup = { name, members, remoteBots ->
+                // Seating a Bot of another machine takes a while; a second tap must not create twice.
+                if (!submitting && AuthManager.currentDataScope() == scope) {
+                    submitting = true
+                    viewModel.createGroupChat(name, members, remoteBots, { submitting = false }) { creating = false }
                 }
             },
+            creating = submitting,
+            remoteBotSource = remember(data.hostedCapabilities) { viewModel.remoteBotSource() },
             initialBot = botName,
             existingGroupNames = groups.map { it.name },
         )
     }
+
+    data?.peerJoinFailure?.let { PeerJoinNoticeDialog(it, onDismiss = viewModel::dismissPeerJoinFailure) }
 
     disbanding?.let { group ->
         DisbandGroupDialog(

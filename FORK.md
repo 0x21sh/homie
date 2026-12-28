@@ -50,6 +50,8 @@ Bei jeder Übernahme aus dem Upstream prüfen, dass davon nichts verloren geht.
 - [ ] Bot-Icons: animierte/persistente exklusive Icon-Packs, größere Augen, Foto-Upload im Avatar-Editor
 - [ ] Bot-Settings: Profil- und Gruppennavigation konsolidiert, im Chat-Menü erreichbar
 - [ ] Share-Intent: Bot auswählen beim Teilen nach Hermes
+- [ ] Neue Gruppe mit Bots anderer gespeicherter Maschinen (`ui/bots/group/RemoteBots.kt`, `RemoteBotsSection.kt`;
+  `groups.peer.reachable`/`seat`, Maschinenliste nur auf der Web-Oberfläche)
 - [ ] Launcher-Icon (Hoodie-Character)
 
 ### Cron Inbox

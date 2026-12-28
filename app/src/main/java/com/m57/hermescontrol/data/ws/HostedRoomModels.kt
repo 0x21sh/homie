@@ -37,6 +37,10 @@ data class HostedCapabilities(
     val listAllSupported: Boolean = false,
     val seatableProfiles: List<String>? = null,
     val idempotentSendSupported: Boolean = false,
+    /** The gateway seats members of other machines over its own saved list. */
+    val peerSeatSupported: Boolean = false,
+    /** The gateway's own installation. */
+    val authorityGatewayId: String? = null,
 )
 
 /** Domain list returned by `groups.list` or `groups.list_all`. */
@@ -91,6 +95,30 @@ data class HostedRoomMember(
 @Serializable
 data class HostedMembersUpdateReceipt(
     @SerialName("room") val room: HostedRoom,
+)
+
+/** One saved machine in a `groups.peer.reachable` answer: `ready`, else the first [reason] why not. */
+@Serializable
+data class HostedPeerMachine(
+    @SerialName("ready") val ready: Boolean = false,
+    @SerialName("reason") val reason: String? = null,
+    @SerialName("installation_id") val installationId: String? = null,
+    /** Room-link catalog per asked profile. */
+    @SerialName("catalogs") val catalogs: Map<String, HostedPeerCatalog> = emptyMap(),
+)
+
+/** The part of a room-link catalog a roster row pins the member to. */
+@Serializable
+data class HostedPeerCatalog(
+    @SerialName("catalog_digest") val catalogDigest: String? = null,
+)
+
+/** Receipt of `groups.peer.seat`. */
+@Serializable
+data class HostedPeerSeatReceipt(
+    @SerialName("registered") val registered: Boolean = false,
+    @SerialName("target_install_id") val targetInstallId: String? = null,
+    @SerialName("target_profile") val targetProfile: String? = null,
 )
 
 /** Receipt for one idempotent `groups.create` call. */

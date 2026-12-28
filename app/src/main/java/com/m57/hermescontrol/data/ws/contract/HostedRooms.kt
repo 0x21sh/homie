@@ -162,3 +162,21 @@ data class HostedAttachmentDownloadParams(
     @SerialName("event_id") val eventId: String,
     @SerialName("attachment_id") val attachmentId: String,
 )
+
+/** Params for `groups.peer.reachable`. Asks which of the home's saved machines can seat a Bot now. */
+@Serializable
+data class HostedPeerReachableParams(
+    @SerialName("profile") val profile: String,
+    @SerialName("connection_ids") val connectionIds: List<String>,
+    /** Wanted Bot profiles per connection id; the gateway asks `default` where absent. */
+    @SerialName("profiles") val profiles: Map<String, List<String>>? = null,
+)
+
+/** Params for `groups.peer.seat`. The member must already be a `peer` seat of the room. */
+@Serializable
+data class HostedPeerSeatParams(
+    @SerialName("profile") val profile: String,
+    @SerialName("room_id") val roomId: String,
+    @SerialName("member_id") val memberId: String,
+    @SerialName("connection_id") val connectionId: String,
+)
