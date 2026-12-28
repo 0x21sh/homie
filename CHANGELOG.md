@@ -8,6 +8,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-28
+
+### Added
+
+- The chat title menu includes a direct route to the bot overview.
+- The profile model picker remembers a separate reasoning level for each provider and model on the device.
+  New chats use the saved level.
+
+### Fixed
+
+- Push message reconciliation uses the current authentication in gated mode.
+- Gateway contract checks include pending admission controls and REST routes registered through `add_api_route`.
+
 ## [1.5.4] - 2026-12-27
 
 ### Fixed
