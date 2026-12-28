@@ -39,7 +39,11 @@ import kotlinx.serialization.json.put
  */
 object HostedRoomsRpcCaller : TypedRpcCaller {
     /** The home may first wake a sleeping machine; its own limits are just under this. */
-    private val SLOW_METHOD_TIMEOUTS_MS = mapOf(RpcMethods.GROUPS_PEER_SEAT.name to 250_000L)
+    private val SLOW_METHOD_TIMEOUTS_MS =
+        mapOf(
+            RpcMethods.GROUPS_PEER_REACHABLE.name to 100_000L,
+            RpcMethods.GROUPS_PEER_SEAT.name to 250_000L,
+        )
 
     override suspend fun <P, R> call(
         method: RpcMethod<P, R>,
@@ -227,6 +231,7 @@ class HermesHostedRoomsSource(
                 peerSeatSupported =
                     RpcMethods.GROUPS_PEER_REACHABLE.name in wire.methods &&
                         RpcMethods.GROUPS_PEER_SEAT.name in wire.methods,
+                authorityGatewayId = wire.authorityGatewayId,
             )
         } catch (e: CancellationException) {
             throw e

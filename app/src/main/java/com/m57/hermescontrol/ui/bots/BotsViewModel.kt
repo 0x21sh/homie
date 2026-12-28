@@ -42,7 +42,16 @@ import com.m57.hermescontrol.data.ws.contract.ProfilesSetAssetParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.TypedRpcCaller
 import com.m57.hermescontrol.data.ws.toJsonElement
+import com.m57.hermescontrol.ui.bots.group.HermesRemoteBotSource
+import com.m57.hermescontrol.ui.bots.group.PeerJoinFailure
+import com.m57.hermescontrol.ui.bots.group.PeerJoinNotice
+import com.m57.hermescontrol.ui.bots.group.RemoteBot
+import com.m57.hermescontrol.ui.bots.group.RemoteBotSource
+import com.m57.hermescontrol.ui.bots.group.RemoteBotsCheck
 import com.m57.hermescontrol.ui.bots.group.canonicalLocalHostedMember
+import com.m57.hermescontrol.ui.bots.group.checkRemoteBots
+import com.m57.hermescontrol.ui.bots.group.peerRosterMembers
+import com.m57.hermescontrol.ui.bots.group.seatRemoteBots
 import com.m57.hermescontrol.ui.common.ToastHost
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -187,6 +196,8 @@ data class BotsUiState(
     val hostedRoomsError: String? = null,
     val errorMessage: String? = null,
     val toastMessage: String? = null,
+    /** Fork (homie): a created group whose Bots of other machines did not all join. */
+    val peerJoinFailure: PeerJoinNotice? = null,
     /** Server avatar data URLs, keyed by profile name. Filled from `profiles.get_asset` and bot meta. */
     val avatarDataUrls: Map<String, String> = emptyMap(),
     /** Bots whose photo lookup has finished, so the home screen shows no stock icon while it is pending. */
@@ -1149,9 +1160,22 @@ class BotsViewModel(
         }
     }
 
+    /** Fork (homie): the picker's way to other machines; null hides it. */
+    internal fun remoteBotSource(): RemoteBotSource? {
+        val caps = _uiState.value.hostedCapabilities ?: return null
+        if (!caps.supported || !caps.createSupported || !caps.peerSeatSupported) return null
+        val scope = AuthManager.currentDataScope() ?: return null
+        return HermesRemoteBotSource(scope, currentHostedProfile(), hostedRoomsSource, caps.authorityGatewayId)
+    }
+
+    fun dismissPeerJoinFailure() {
+        _uiState.update { it.copy(peerJoinFailure = null) }
+    }
+
     fun createGroupChat(
         groupName: String,
         botNames: List<String>,
+        remoteBots: List<RemoteBot> = emptyList(),
         onFailure: () -> Unit = {},
         onSuccess: (createdHostedRoomId: String?) -> Unit,
     ) {
@@ -1176,22 +1200,41 @@ class BotsViewModel(
                 try {
                     // The gateway roster check requires member_id, profile and handle for every row;
                     // build them the same way the member editor does.
-                    val members =
+                    val localMembers =
                         botNames.map { botName ->
                             val bot = currentProfiles.find { it.name == botName }
                             canonicalLocalHostedMember(
                                 profileName = bot?.name ?: botName,
                                 displayName = bot?.effectiveTitle?.takeIf { it.isNotBlank() },
-                            ).toInput()
+                            )
+                        }
+                    // Fork (homie): ask the machines again, so nothing is created around a Bot that left.
+                    val peers =
+                        when (val check = hostedRoomsSource.checkRemoteBots(profile, remoteBots)) {
+                            is RemoteBotsCheck.Ready -> {
+                                peerRosterMembers(localMembers, check.bots)
+                            }
+
+                            is RemoteBotsCheck.Refused -> {
+                                val notice =
+                                    PeerJoinNotice(null, listOf(PeerJoinFailure(check.bot.label, check.reason)))
+                                _uiState.update { it.copy(peerJoinFailure = notice) }
+                                withContext(Dispatchers.Main) { onFailure() }
+                                return@launch
+                            }
                         }
                     val receipt =
                         hostedRoomsSource.create(
                             profile = profile,
                             roomId = hostedRoomIdFactory(),
                             name = trimmedName,
-                            members = members,
+                            members = (localMembers + peers.map { it.second }).map { it.toInput() },
                         )
                     val created = receipt.room
+                    val unjoined = hostedRoomsSource.seatRemoteBots(profile, created.roomId, peers)
+                    if (unjoined.isNotEmpty()) {
+                        _uiState.update { it.copy(peerJoinFailure = PeerJoinNotice(created.roomId, unjoined)) }
+                    }
                     _uiState.update { state ->
                         val updated =
                             listOf(created) + state.hostedRooms.filterNot { it.roomId == created.roomId }
@@ -1208,6 +1251,12 @@ class BotsViewModel(
                     _uiState.update { it.copy(errorMessage = msg, toastMessage = msg) }
                     withContext(Dispatchers.Main) { onFailure() }
                 }
+                return@launch
+            }
+
+            // Fork (homie): only hosted rooms can hold a Bot of another machine.
+            if (remoteBots.isNotEmpty()) {
+                withContext(Dispatchers.Main) { onFailure() }
                 return@launch
             }
 

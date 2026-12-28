@@ -39,6 +39,8 @@ data class HostedCapabilities(
     val idempotentSendSupported: Boolean = false,
     /** The gateway seats members of other machines over its own saved list. */
     val peerSeatSupported: Boolean = false,
+    /** The gateway's own installation. */
+    val authorityGatewayId: String? = null,
 )
 
 /** Domain list returned by `groups.list` or `groups.list_all`. */

@@ -97,6 +97,7 @@ import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
+import com.m57.hermescontrol.ui.bots.group.components.PeerJoinNoticeDialog
 import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.ComposerFocusRequest
@@ -228,20 +229,32 @@ fun BotHome(
             onDismiss = { showNewMessage = false },
             existingGroupNames = remember(state.profiles) { state.allGroups.map { it.name } },
             creatingGroup = creatingGroup,
-            onCreateGroup = { name, members ->
+            remoteBotSource = remember(state.hostedCapabilities) { viewModel.remoteBotSource() },
+            onCreateGroup = { name, members, remoteBots ->
                 if (!creatingGroup && state.connectionOwner == connectionOwner) {
                     haptic()
                     creatingGroup = true
-                    viewModel.createGroupChat(name, members, onFailure = { creatingGroup = false }) { roomId ->
+                    viewModel.createGroupChat(name, members, remoteBots, { creatingGroup = false }) { roomId ->
                         creatingGroup = false
                         groupsExpanded = true
                         // Closed in the meantime: the user moved on, so do not pull them into the room.
-                        if (showNewMessage && roomId != null) {
+                        // A Bot that did not join is told first; the notice opens the room.
+                        if (showNewMessage && roomId != null && viewModel.uiState.value.peerJoinFailure == null) {
                             NavigationController.navigateTo(HostedRoomsKey(roomId = roomId))
                         }
                         showNewMessage = false
                     }
                 }
+            },
+        )
+    }
+    state.peerJoinFailure?.let { notice ->
+        PeerJoinNoticeDialog(
+            notice = notice,
+            onDismiss = viewModel::dismissPeerJoinFailure,
+            onOpenGroup = { roomId ->
+                viewModel.dismissPeerJoinFailure()
+                NavigationController.navigateTo(HostedRoomsKey(roomId = roomId))
             },
         )
     }

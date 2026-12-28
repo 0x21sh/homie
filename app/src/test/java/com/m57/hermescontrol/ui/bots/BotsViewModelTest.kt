@@ -21,6 +21,9 @@ import com.m57.hermescontrol.data.ws.HostedContextReceipt
 import com.m57.hermescontrol.data.ws.HostedCreateReceipt
 import com.m57.hermescontrol.data.ws.HostedDisbandReceipt
 import com.m57.hermescontrol.data.ws.HostedLogPage
+import com.m57.hermescontrol.data.ws.HostedPeerCatalog
+import com.m57.hermescontrol.data.ws.HostedPeerMachine
+import com.m57.hermescontrol.data.ws.HostedPeerSeatReceipt
 import com.m57.hermescontrol.data.ws.HostedRoom
 import com.m57.hermescontrol.data.ws.HostedRoomList
 import com.m57.hermescontrol.data.ws.HostedRoomMember
@@ -37,6 +40,7 @@ import com.m57.hermescontrol.data.ws.contract.ProfilesSetAssetParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethod
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.TypedRpcCaller
+import com.m57.hermescontrol.ui.bots.group.RemoteBot
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -60,6 +64,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -589,6 +594,35 @@ class BotsViewModelTest {
             choice: String,
         ) = error("unused")
 
+        var peerReason: String? = null
+        var seatError: Exception? = null
+        val seated = mutableListOf<Triple<String, String, String>>()
+
+        override suspend fun peerReachable(
+            profile: String,
+            connectionIds: List<String>,
+            profiles: Map<String, List<String>>?,
+        ): Map<String, HostedPeerMachine> =
+            connectionIds.associateWith { id ->
+                HostedPeerMachine(
+                    ready = peerReason == null,
+                    reason = peerReason,
+                    installationId = "install-$id",
+                    catalogs = profiles?.get(id).orEmpty().associateWith { HostedPeerCatalog("fresh-$it") },
+                )
+            }
+
+        override suspend fun peerSeat(
+            profile: String,
+            roomId: String,
+            memberId: String,
+            connectionId: String,
+        ): HostedPeerSeatReceipt {
+            seatError?.let { throw it }
+            seated += Triple(roomId, memberId, connectionId)
+            return HostedPeerSeatReceipt(registered = true)
+        }
+
         override suspend fun create(
             profile: String,
             roomId: String,
@@ -674,6 +708,92 @@ class BotsViewModelTest {
                     .map { it.roomId },
             )
             assertTrue(rpc.calls.isEmpty())
+        }
+
+    private val studioBot =
+        RemoteBot(
+            connectionId = "studio",
+            machineLabel = "Studio",
+            profile = "coder",
+            title = "Coder",
+            installationId = "install-studio",
+            catalogDigest = "stale",
+        )
+
+    private fun peerViewModel(hosted: FakeHostedRoomsSource) =
+        BotsViewModel(
+            ioDispatcher = testDispatcher,
+            autoLoad = false,
+            rpcCaller = FakeRpcCaller { method, _ -> error("legacy RPC should not be called: $method") },
+            hostedRoomsSource = hosted,
+            hostedRoomIdFactory = { "room-peer" },
+        )
+
+    @Test
+    fun createGroupChatPinsAndSeatsABotOfAnotherMachine() =
+        runTest(testDispatcher) {
+            val hosted = FakeHostedRoomsSource()
+            val vm = peerViewModel(hosted)
+
+            var createdRoomId: String? = null
+            vm.createGroupChat("Peers", listOf("default"), listOf(studioBot)) { createdRoomId = it }
+            advanceUntilIdle()
+
+            assertEquals("room-peer", createdRoomId)
+            val members = hosted.createdCalls.single().third
+            assertEquals(listOf("hermes", "coder"), members.map { it.handle })
+            assertEquals(
+                listOf("local", "peer"),
+                members.map { (it.target?.get("kind") as? JsonPrimitive)?.contentOrNull },
+            )
+            // The digest is the one the machine names now, not the one from the earlier check.
+            val digest = members.last().target?.get("capability_digest") as? JsonPrimitive
+            assertEquals("fresh-coder", digest?.contentOrNull)
+            assertEquals(listOf(Triple("room-peer", "coder", "studio")), hosted.seated)
+            assertNull(vm.uiState.value.peerJoinFailure)
+        }
+
+    @Test
+    fun createGroupChatCreatesNothingWhenTheMachineIsGone() =
+        runTest(testDispatcher) {
+            val hosted = FakeHostedRoomsSource()
+            hosted.peerReason = "unreachable"
+            val vm = peerViewModel(hosted)
+
+            var failed = false
+            vm.createGroupChat("Peers", listOf("default"), listOf(studioBot), onFailure = { failed = true }) {
+                error("no room was created")
+            }
+            advanceUntilIdle()
+
+            assertTrue(failed)
+            assertTrue(hosted.createdCalls.isEmpty())
+            val notice = vm.uiState.value.peerJoinFailure
+            assertNull(notice?.roomId)
+            assertEquals(listOf("Coder · Studio" to "unreachable"), notice?.failures?.map { it.label to it.reason })
+        }
+
+    @Test
+    fun createGroupChatSaysWhoDidNotJoin() =
+        runTest(testDispatcher) {
+            val hosted = FakeHostedRoomsSource()
+            hosted.seatError =
+                HermesWsClient.HermesRpcException(
+                    "the member could not be seated: asleep",
+                    data = buildJsonObject { put("reason", "asleep") },
+                )
+            val vm = peerViewModel(hosted)
+
+            var createdRoomId: String? = null
+            vm.createGroupChat("Peers", listOf("default"), listOf(studioBot)) { createdRoomId = it }
+            advanceUntilIdle()
+
+            assertEquals("room-peer", createdRoomId)
+            val notice = vm.uiState.value.peerJoinFailure
+            assertEquals("room-peer", notice?.roomId)
+            assertEquals(listOf("asleep"), notice?.failures?.map { it.reason })
+            vm.dismissPeerJoinFailure()
+            assertNull(vm.uiState.value.peerJoinFailure)
         }
 
     @Test

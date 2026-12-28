@@ -244,7 +244,11 @@ class GatewayRestContractTest {
          * Open, issue-tracked Retrofit route gaps. Any entry that stops failing breaks CI
          * so it must be removed as soon as the issue is fixed.
          */
-        val TRACKED_RETROFIT_GAPS: Map<String, String> = emptyMap()
+        val TRACKED_RETROFIT_GAPS: Map<String, String> =
+            mapOf(
+                // The catch-all `/api/relay/{connection_id}/{path}` of the web surface is not in the snapshot.
+                "GET /api/relay/{}/api/profiles" to "served by hermes_cli/web_routers/webapp_relay_proxy.py",
+            )
 
         /**
          * Open, issue-tracked raw HTTP path gaps. Any entry that stops failing breaks CI

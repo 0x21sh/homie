@@ -28,6 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.ui.bots.group.RemoteBot
+import com.m57.hermescontrol.ui.bots.group.RemoteBotSource
+import com.m57.hermescontrol.ui.bots.group.components.RemoteBotsSection
+import com.m57.hermescontrol.ui.bots.group.components.rememberRemoteBotPicker
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -54,21 +58,27 @@ internal fun groupDraft(
 fun CreateGroupChatDialog(
     availableBots: List<ProfileInfo>,
     onDismiss: () -> Unit,
-    onCreateGroup: (groupName: String, selectedBotNames: List<String>) -> Unit,
+    onCreateGroup: (groupName: String, selectedBotNames: List<String>, remoteBots: List<RemoteBot>) -> Unit,
     initialBot: String? = null,
     existingGroupNames: List<String> = emptyList(),
+    remoteBotSource: RemoteBotSource? = null,
+    creating: Boolean = false,
 ) {
     var groupName by remember { mutableStateOf("") }
     var selectedBots by remember(initialBot) { mutableStateOf(setOfNotNull(initialBot)) }
 
+    val picker = rememberRemoteBotPicker(remoteBotSource, load = true)
+    val remoteBots = picker?.selected.orEmpty()
+    val memberNames = selectedBots + remoteBots.map { it.label }
+
     val defaultPlaceholder =
-        if (selectedBots.isNotEmpty()) {
-            selectedBots.joinToString(", ")
+        if (memberNames.isNotEmpty()) {
+            memberNames.joinToString(", ")
         } else {
             stringResource(R.string.bots_create_group_name_placeholder)
         }
 
-    val draft = groupDraft(groupName, selectedBots, existingGroupNames)
+    val draft = groupDraft(groupName, memberNames, existingGroupNames)
     val duplicateName = draft.duplicateName
     val isValid = draft.isValid
 
@@ -113,7 +123,7 @@ fun CreateGroupChatDialog(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 240.dp),
+                            .heightIn(max = if (picker?.expanded == true) 420.dp else 240.dp),
                 ) {
                     items(availableBots, key = { it.name }) { bot ->
                         val isChecked = selectedBots.contains(bot.name)
@@ -165,6 +175,9 @@ fun CreateGroupChatDialog(
                             }
                         }
                     }
+                    if (picker != null && picker.machines.isNotEmpty()) {
+                        item(key = "remote_bots") { RemoteBotsSection(picker) }
+                    }
                 }
             }
         },
@@ -172,10 +185,10 @@ fun CreateGroupChatDialog(
             Button(
                 onClick = {
                     if (isValid) {
-                        onCreateGroup(draft.name, selectedBots.toList())
+                        onCreateGroup(draft.name, selectedBots.toList(), remoteBots)
                     }
                 },
-                enabled = isValid,
+                enabled = isValid && !creating,
             ) {
                 Text(stringResource(R.string.bots_create_group_button))
             }

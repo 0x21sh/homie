@@ -25,6 +25,7 @@ import com.m57.hermescontrol.data.model.CronJobRunsResponse
 import com.m57.hermescontrol.data.model.DeliveryTargetsResponse
 import com.m57.hermescontrol.data.model.EmptySessionsCountResponse
 import com.m57.hermescontrol.data.model.EmptySessionsDeleteResponse
+import com.m57.hermescontrol.data.model.GatewayConnectionsResponse
 import com.m57.hermescontrol.data.model.GeminiLiveModelsResponse
 import com.m57.hermescontrol.data.model.HealthStatus
 import com.m57.hermescontrol.data.model.InstantiateBlueprintRequest
@@ -395,6 +396,15 @@ interface HermesApiService : KanbanApiService {
 
     @GET("api/cron/delivery-targets")
     suspend fun getCronDeliveryTargets(): Response<DeliveryTargetsResponse>
+
+    // Fork (homie): saved machines of the gateway and their Bots, served by the web surface only.
+    @GET("api/gateway-connections")
+    suspend fun getGatewayConnections(): Response<GatewayConnectionsResponse>
+
+    @GET("api/relay/{connectionId}/api/profiles")
+    suspend fun getRelayProfiles(
+        @Path("connectionId") connectionId: String,
+    ): Response<ProfilesResponse>
 
     @GET("api/profiles")
     suspend fun getProfiles(
