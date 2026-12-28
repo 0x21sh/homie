@@ -6,3 +6,4 @@ path: apps/shared/src/gateway-contract.openrpc.json
 command_parity_path: apps/docs/content/en/developer-guide/gateway-command-parity.md
 rest_routes: rest-routes.json (still v1.1.0 064c0c9d)
 authority_ws_methods: authority-ws-methods.json
+partial: CanonicalPendingAdmission.controls enum from ca12a946cf784f1aa6e30bca9a2546e395e6724a (#73)
