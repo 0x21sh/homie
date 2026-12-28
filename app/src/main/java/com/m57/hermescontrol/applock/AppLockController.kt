@@ -61,6 +61,8 @@ internal class AppLockController(
     }
 
     fun resume() {
+        // Re-read on every resume: enrolment can change in Android settings while Hermes is backgrounded.
+        session.updateFingerprintAvailability(fingerprintAvailability())
         session.resume(SystemClock.elapsedRealtime(), keyguard.isDeviceSecure)
         updateSecureWindow()
     }
@@ -90,23 +92,12 @@ internal class AppLockController(
             return
         }
         val request = session.beginAuthentication(action, keyguard.isDeviceSecure) ?: return
+        session.updateFingerprintAvailability(fingerprintAvailability())
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                authenticateModern(request)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && session.usesFingerprint) {
+                authenticateFingerprint(request)
             } else {
-                // API 26–28: framework device-credential confirmation needs no FragmentActivity/library.
-                @Suppress("DEPRECATION")
-                val intent =
-                    keyguard.createConfirmDeviceCredentialIntent(
-                        activity.getString(R.string.app_lock_title),
-                        activity.getString(R.string.app_lock_prompt),
-                    )
-                if (intent == null) {
-                    complete(request, false)
-                } else {
-                    session.credentialRequest = request
-                    credentialLauncher.launch(intent)
-                }
+                authenticateDeviceCredential(request)
             }
         } catch (_: Exception) {
             session.credentialRequest = null
@@ -114,21 +105,76 @@ internal class AppLockController(
         }
     }
 
-    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
     @Suppress("DEPRECATION")
-    private fun authenticateModern(request: AppLockAuthRequest) {
+    private fun fingerprintAvailability(): FingerprintAvailability {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return FingerprintAvailability.UNSUPPORTED
+        val manager =
+            activity.getSystemService(BiometricManager::class.java) ?: return FingerprintAvailability.UNSUPPORTED
+        val result =
+            runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                } else {
+                    manager.canAuthenticate()
+                }
+            }.getOrDefault(BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE)
+        return when (result) {
+            BiometricManager.BIOMETRIC_SUCCESS -> FingerprintAvailability.AVAILABLE
+            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> FingerprintAvailability.NOT_ENROLLED
+            else -> FingerprintAvailability.UNSUPPORTED
+        }
+    }
+
+    /** PIN/pattern/password only; also the fallback after any fingerprint error, cancel or lockout. */
+    private fun authenticateDeviceCredential(request: AppLockAuthRequest) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val builder =
+                BiometricPrompt
+                    .Builder(activity)
+                    .setTitle(activity.getString(R.string.app_lock_title))
+                    .setSubtitle(activity.getString(R.string.app_lock_prompt))
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            runPrompt(builder, request, fallbackOnError = false)
+        } else {
+            // API 26–29: framework device-credential confirmation needs no FragmentActivity/library.
+            @Suppress("DEPRECATION")
+            val intent =
+                keyguard.createConfirmDeviceCredentialIntent(
+                    activity.getString(R.string.app_lock_title),
+                    activity.getString(R.string.app_lock_prompt),
+                )
+            if (intent == null) {
+                complete(request, false)
+            } else {
+                session.credentialRequest = request
+                credentialLauncher.launch(intent)
+            }
+        }
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
+    private fun authenticateFingerprint(request: AppLockAuthRequest) {
         val builder =
             BiometricPrompt
                 .Builder(activity)
                 .setTitle(activity.getString(R.string.app_lock_title))
                 .setSubtitle(activity.getString(R.string.app_lock_prompt))
+                .setNegativeButton(
+                    activity.getString(R.string.app_lock_use_device_credential),
+                    activity.mainExecutor,
+                ) { _, _ -> fallBackToDeviceCredential(request) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            builder.setAllowedAuthenticators(
-                BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL,
-            )
-        } else {
-            builder.setDeviceCredentialAllowed(true)
+            builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         }
+        runPrompt(builder, request, fallbackOnError = true)
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
+    private fun runPrompt(
+        builder: BiometricPrompt.Builder,
+        request: AppLockAuthRequest,
+        fallbackOnError: Boolean,
+    ) {
         val cancellation = CancellationSignal()
         biometricCancellation = cancellation
         biometricRequest = request
@@ -144,10 +190,34 @@ internal class AppLockController(
                     errorCode: Int,
                     errString: CharSequence,
                 ) {
-                    complete(request, false)
+                    if (fallbackOnError) fallBackToDeviceCredential(request) else complete(request, false)
                 }
             },
         )
+    }
+
+    /**
+     * Wrong finger, cancel, lockout or "use PIN": continue the same request with the device credential,
+     * so nobody is locked out. A request already revoked (screen off, destroy) just finishes.
+     */
+    private fun fallBackToDeviceCredential(request: AppLockAuthRequest) {
+        if (biometricRequest != request) return
+        biometricRequest = null
+        biometricCancellation = null
+        if (session.pendingAuth != request || activity.isFinishing || activity.isDestroyed) {
+            complete(request, false)
+            return
+        }
+        // Let the dismissed fingerprint sheet finish before the next system prompt opens.
+        activity.window.decorView.post {
+            if (session.pendingAuth != request) return@post
+            try {
+                authenticateDeviceCredential(request)
+            } catch (_: Exception) {
+                session.credentialRequest = null
+                complete(request, false)
+            }
+        }
     }
 
     private fun complete(

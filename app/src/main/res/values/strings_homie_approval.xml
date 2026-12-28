@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="homie_approval_optional_hint">Suggestion: you don\'t have to answer it.</string>
+    <string name="homie_approval_diff_partial">This change is too long to show in full: the middle is left out.</string>
+</resources>

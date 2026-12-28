@@ -27,12 +27,14 @@ import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.remote.safeApiRead
 import com.m57.hermescontrol.data.session.DeletedSessionEvents
+import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.session.SessionMutationFence
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.fenceSessionPatch
 import com.m57.hermescontrol.data.session.fetchSessionMutationFence
+import com.m57.hermescontrol.data.session.isInternalRun
 import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
 import com.m57.hermescontrol.data.session.sharedStatusOf
 import com.m57.hermescontrol.data.ws.ChangeEventHub
@@ -176,15 +178,14 @@ data class SessionsUiState(
     fun statusFor(
         sessionId: String,
         nowSeconds: Double = System.currentTimeMillis() / 1000.0,
-    ): SessionLiveStatus? =
-        liveStatuses[sessionId] ?: attention[sessionId]
-            ?: sessions.firstOrNull { it.id == sessionId }?.let {
-                sharedStatusOf(
-                    it,
-                    localReads[sessionId],
-                    nowSeconds,
-                )
-            }
+    ): SessionLiveStatus? {
+        val row = sessions.firstOrNull { it.id == sessionId }
+        val status =
+            liveStatuses[sessionId] ?: attention[sessionId]
+                ?: row?.let { sharedStatusOf(it, localReads[sessionId], nowSeconds) }
+        // DONE is drawn as unread, which an internal run never is.
+        return status.takeUnless { it == SessionLiveStatus.DONE && row?.isInternalRun == true }
+    }
 
     val archivedQuery: String? get() = if (showArchived) "only" else null
 
@@ -512,7 +513,7 @@ class SessionsViewModel(
         get() = if (this == HistorySection.AUTOMATIONS) "cron" else null
 
     private val HistorySection.excludeSources: String?
-        get() = if (this == HistorySection.CONVERSATIONS) "cron" else null
+        get() = if (this == HistorySection.CONVERSATIONS) INTERNAL_RUN_SOURCES_QUERY else null
 
     private fun com.m57.hermescontrol.data.model.SessionListResponse.nextOffset(requestOffset: Int): Int =
         if (limit > 0) offset + limit else requestOffset + PAGE_SIZE

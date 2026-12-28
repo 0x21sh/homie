@@ -25,11 +25,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.ModalBottomSheet
+import com.m57.hermescontrol.data.model.PromptCacheMiss
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.chat.ContextBreakdown
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.LoadingState
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import kotlin.math.min
 
 /**
@@ -48,6 +51,7 @@ fun ContextDetailSheet(
     usedTokens: Long?,
     fullTokens: Long?,
     onDismiss: () -> Unit,
+    promptCacheMiss: PromptCacheMiss? = null,
     isLoading: Boolean = false,
     errorMessage: String? = null,
     onRetry: (() -> Unit)? = null,
@@ -82,10 +86,10 @@ fun ContextDetailSheet(
                     .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.context_window),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+            SheetHeader(
+                title = stringResource(R.string.context_window),
+                onClose = onDismiss,
+                contentPadding = TonalDefaults.InsetSheetHeader,
             )
 
             // Big used / full header
@@ -101,7 +105,7 @@ fun ContextDetailSheet(
                     color = barColor,
                 )
                 Text(
-                    text = "of ${full?.let { formatTokens(it) } ?: "—"}",
+                    text = stringResource(R.string.homie_context_of_total, full?.let { formatTokens(it) } ?: "—"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -169,8 +173,16 @@ fun ContextDetailSheet(
                     )
                     ContextRow(label = stringResource(R.string.context_cache_read), value = breakdown.cacheReadTokens)
                     ContextRow(label = stringResource(R.string.context_cache_write), value = breakdown.cacheWriteTokens)
-                    ContextRow(label = "Reasoning", value = breakdown.reasoningTokens)
-                    ContextRow(label = "Messages", value = breakdown.messageCount.toLong(), isCount = true)
+                    PromptCacheMissRows(promptCacheMiss)
+                    ContextRow(
+                        label = stringResource(R.string.homie_context_reasoning),
+                        value = breakdown.reasoningTokens,
+                    )
+                    ContextRow(
+                        label = stringResource(R.string.homie_context_messages),
+                        value = breakdown.messageCount.toLong(),
+                        isCount = true,
+                    )
 
                     Text(
                         text = stringResource(R.string.context_tokens_note),
@@ -195,10 +207,18 @@ fun ContextDetailSheet(
 }
 
 @Composable
-private fun ContextRow(
+internal fun ContextRow(
     label: String,
     value: Long,
     isCount: Boolean = false,
+) {
+    ContextRow(label = label, value = if (isCount) value.toString() else formatTokens(value))
+}
+
+@Composable
+internal fun ContextRow(
+    label: String,
+    value: String,
 ) {
     Row(
         modifier =
@@ -213,7 +233,7 @@ private fun ContextRow(
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = if (isCount) value.toString() else formatTokens(value),
+            text = value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

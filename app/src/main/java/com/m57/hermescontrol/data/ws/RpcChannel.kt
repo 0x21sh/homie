@@ -87,6 +87,9 @@ internal class RpcChannel(
     /** In-flight `session.create` requests sent with `"desktop"`, by id, with their host. */
     private val desktopCreates = ConcurrentHashMap<String, Pair<String, JsonRpcRequest>>()
 
+    /** #2155: in-flight `session.usage` requests eligible for one `-32601` retry as `session.stats`. */
+    private val usageStatsRetries = ConcurrentHashMap<String, JsonRpcRequest>()
+
     fun nextId(): String = requestId.incrementAndGet().toString()
 
     fun hasPendingCalls(): Boolean = pendingCalls.isNotEmpty()
@@ -196,6 +199,7 @@ internal class RpcChannel(
             }
         }
         if (wire == WsMethods.SESSION_MUTATE) mutations.track(id, JsonObject(request.params))
+        if (wire == WsMethods.SESSION_USAGE) usageStatsRetries[id] = request
         if (method != WsMethods.SESSION_CREATE || request.source() != DESKTOP_SESSION_SOURCE) return request
         val host = createSourceHost()
         if (host in guiCreateHosts) return request.withGuiSource()
@@ -240,6 +244,17 @@ internal class RpcChannel(
         if (error.code != 4001) return false
         val fields = (error.data as? JsonObject)?.get("fields") as? JsonArray ?: return false
         return fields.any { (it as? JsonPrimitive)?.contentOrNull == "source" }
+    }
+
+    /**
+     * #2155: if `session.usage` raced `gateway.ready` before `sessionAuthority` flipped true,
+     * the session-authority route answers `-32601` because it only registers `session.stats`.
+     * Resend the same request id once as `session.stats` so callers see one result and no error.
+     */
+    private fun retryUsageAsStats(event: WsEvent.RpcError): Boolean {
+        val sent = usageStatsRetries.remove(event.id) ?: return false
+        if (event.error.code != JSON_RPC_METHOD_NOT_FOUND) return false
+        return sendFrame(encodeRequest(sent.copy(method = WsMethods.SESSION_STATS)))
     }
 
     fun encodeRequest(request: JsonRpcRequest): String = json.encodeToString(request)
@@ -302,6 +317,7 @@ internal class RpcChannel(
                 }
             deferred.invokeOnCompletion { cause ->
                 if (cause is CancellationException) {
+                    usageStatsRetries.remove(id)
                     removePendingCall(id, expectLateReply = true)?.let { call ->
                         call.timeoutJob?.cancel()
                         removeQueuedMessage(id)
@@ -373,7 +389,8 @@ internal class RpcChannel(
      * - `prompt.submit` (#1802): admits only identified input. The id is minted once, so a frame
      *   the offline queue replays after a dropped ack carries the same id and is de-duplicated.
      * - `session.interrupt` / `steer` / `redirect`: fenced by the turn's `execution_generation`.
-     * - `approval.respond`: exactly `{session_id, execution_generation, prompt_id, choice}`.
+     * - `approval.respond`: exactly `{session_id, execution_generation, prompt_id, choice}`, plus
+     *   `include` for a card that lists jobs.
      */
     private fun toAuthorityWire(
         method: String,
@@ -409,6 +426,21 @@ internal class RpcChannel(
                     withoutUnusedAttachments + ("submission_id" to JsonPrimitive(UUID.randomUUID().toString())),
                 )
             }
+        }
+        if (method == WsMethods.PROMPT_BTW ||
+            method == WsMethods.SLASH_EXEC ||
+            method == WsMethods.SESSION_STEER ||
+            method == WsMethods.SESSION_REDIRECT
+        ) {
+            val cleaned =
+                if ("attachments" in params && (params["attachments"] as? JsonArray).isNullOrEmpty()) {
+                    JsonObject(params - "attachments")
+                } else {
+                    params
+                }
+            if (!sessionAuthority) return cleaned
+            val wire = authorityWire(method, cleaned)
+            return if (extras.isEmpty()) wire else JsonObject(wire + extras)
         }
         if (!sessionAuthority) return params
         val wire = authorityWire(method, params)
@@ -465,12 +497,13 @@ internal class RpcChannel(
                 val fenced = withGeneration(params)
                 val generation = fenced["execution_generation"] ?: return params
                 JsonObject(
-                    mapOf(
-                        "session_id" to (params["session_id"] ?: return params),
-                        "execution_generation" to generation,
-                        "prompt_id" to promptId,
-                        "choice" to choice,
-                    ),
+                    buildMap {
+                        put("session_id", params["session_id"] ?: return params)
+                        put("execution_generation", generation)
+                        put("prompt_id", promptId)
+                        put("choice", choice)
+                        params["include"]?.let { put("include", it) }
+                    },
                 )
             }
 
@@ -540,6 +573,7 @@ internal class RpcChannel(
         error: JsonRpcError?,
         expectLateReply: Boolean = false,
     ) {
+        usageStatsRetries.remove(id)
         mutations.settle(id, result as? JsonElement, error?.data)
         val call = removePendingCall(id, expectLateReply) ?: return
         removeQueuedMessage(id)
@@ -573,6 +607,7 @@ internal class RpcChannel(
                 list
             }
         for ((id, call) in snapshot) {
+            usageStatsRetries.remove(id)
             removeQueuedMessage(id)
             logRejected(call.method, id)
             call.timeoutJob?.cancel()
@@ -695,7 +730,8 @@ internal class RpcChannel(
                     val seq = ((rpc.params?.get("seq") as? JsonPrimitive)?.toAny() as? Number)?.toInt()
 
                     if (!sid.isNullOrBlank() && seq != null) {
-                        replayTracker.acceptLiveEvent(sid, seq) {
+                        val epoch = (rpc.params["replay_epoch"] as? JsonPrimitive)?.contentOrNull
+                        replayTracker.acceptLiveEvent(sid, seq, epoch) {
                             EventParser.parse(rpc, text)
                         }
                         return
@@ -724,6 +760,7 @@ internal class RpcChannel(
 
             is WsEvent.RpcResult -> {
                 desktopCreates.remove(event.id)
+                usageStatsRetries.remove(event.id)
                 onResult(event.id)
                 removeQueuedMessage(event.id)
                 val suppress = suppressResultEvent || pendingCalls[event.id]?.suppressResultEvent == true
@@ -733,7 +770,7 @@ internal class RpcChannel(
 
             is WsEvent.RpcError -> {
                 detachedAdmissions?.forgetRequest(event.id)
-                if (retryCreateWithGuiSource(event)) return
+                if (retryCreateWithGuiSource(event) || retryUsageAsStats(event)) return
                 onError(event.id)
                 val suppress =
                     synchronized(outboundLock) {
@@ -760,6 +797,8 @@ internal class RpcChannel(
 }
 
 private const val MAX_ABANDONED_QUIET_CALLS = 256
+
+private const val JSON_RPC_METHOD_NOT_FOUND = -32601
 
 /** Legacy methods the session authority serves as `session.mutate`. */
 private fun isMutationMethod(method: String) =

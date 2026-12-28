@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.home
 
-import android.provider.Settings
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.StartOffset
@@ -10,13 +9,14 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -26,26 +26,21 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.hasBlinkingEyes
 import kotlin.random.Random
 
 private const val IDLE_CYCLE_MS = 10_000
-internal val HomeBotRowAvatarSize = 52.dp
-internal val HomeBotRowAvatarSlot = 88.dp
+internal val HomeBotRowAvatarSize = 40.dp
+
+/** Avatar plus the 2dp work ring and its 2dp gap. */
+internal val HomeBotRowAvatarSlot = 48.dp
 
 @Composable
 internal fun rememberHomeBotAvatarMotion(): InfiniteTransition? {
-    val context = LocalContext.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val animationsEnabled =
-        remember(context, lifecycleState) {
-            Settings.Global.getFloat(
-                context.contentResolver,
-                Settings.Global.ANIMATOR_DURATION_SCALE,
-                1f,
-            ) > 0f
-        }
+    val animationsEnabled = rememberAnimationsEnabled()
     return if (animationsEnabled &&
         lifecycleState == Lifecycle.State.RESUMED &&
         LocalWindowInfo.current.isWindowFocused
@@ -115,14 +110,20 @@ internal fun HomeBotAvatar(
             name = profile.effectiveTitle,
             // The home list always shows round avatars, whatever shape the bot editor stored.
             avatar = avatar?.copy(shape = "circle"),
-            modifier = if (tilt == null) Modifier else Modifier.graphicsLayer { rotationZ = tilt.value },
+            // Pack icons draw larger than the slot because of their transparent edge.
+            modifier =
+                (if (tilt == null) Modifier else Modifier.graphicsLayer { rotationZ = tilt.value })
+                    .wrapContentSize(unbounded = true),
             // Pack icons have transparent padding. Photos and placeholders fill their entire bounds.
             size = HomeBotRowAvatarSize,
             showPresence = false,
             mobileIcon = mobileIcon,
             eyeClosure = blink?.let { { it.value } },
             animateImage = !isDefaultBot,
-            packIconSize = HomeBotRowAvatarSlot,
+            packIconSize = homePackIconSize(HomeBotRowAvatarSize),
+            // The home avatar sits directly on the screen background, never on the profile's bubble colour.
+            backgroundColor = MaterialTheme.colorScheme.background,
+            defaultLogo = true,
         )
     }
 }

@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.chat.fullbleed
 
 import androidx.compose.runtime.Immutable
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.data.model.DelegationOutcome
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ChatTimelineState
 import com.m57.hermescontrol.ui.chat.ChatUiState
@@ -55,6 +56,7 @@ data class TranscriptUiState(
     val speakingMessageId: String?,
     val preparingSpeechId: String? = null,
     val pendingSendStates: Map<String, PendingSendState> = emptyMap(),
+    val delegationOutcomes: List<DelegationOutcome> = emptyList(),
 ) {
     companion object {
         /** Resolve historical versus live mode at the state boundary, not in the screen call. */
@@ -105,6 +107,7 @@ data class TranscriptUiState(
                 speakingMessageId = speakingMessageId,
                 pendingSendStates =
                     if (historical) emptyMap() else chat.pendingSends.associate { it.id to it.state },
+                delegationOutcomes = if (historical) emptyList() else chat.delegationOutcomes,
             )
         }
     }
@@ -117,7 +120,7 @@ class TranscriptActions(
     val onSaveAttachment: (Attachment) -> Unit,
     val onImageClick: (ImageViewerModel) -> Unit,
     val onArtifactClick: ((ArtifactModel) -> Unit)? = null,
-    val onRespondApproval: (action: String, requestId: String?, reason: String?) -> Unit,
+    val onRespondApproval: (action: String, requestId: String?, reason: String?, include: List<Int>?) -> Unit,
     val onRespondClarify: (String) -> Unit,
     val onRespondClarifyBatch: (Map<String, String>) -> Unit,
     val onDismissClarify: () -> Unit,
@@ -129,4 +132,5 @@ class TranscriptActions(
     val onRespondVaultCode: (String) -> Unit,
     val onDismissVaultCode: () -> Unit,
     val onToggleSpeak: (ChatMessage) -> Unit,
+    val onReplyToMessage: ((ChatMessage) -> Unit)? = null,
 )

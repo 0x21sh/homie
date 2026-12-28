@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_apps_edit_visible">Sichtbare Apps wählen</string>
+    <string name="home_apps_edit_done">Fertig</string>
+    <string name="home_apps_edit_hint">Tippe eine App an, um sie ein- oder auszublenden. Ausgeblendete Apps wandern in die Gruppe darunter.</string>
+    <string name="home_apps_state_visible">Sichtbar</string>
+    <string name="home_apps_state_folded">Ausgeblendet</string>
+</resources>

@@ -59,7 +59,7 @@ Rollen:
 1. Der Nutzer installiert die ntfy-App (F-Droid/Play). Optional trägt er dort den eigenen ntfy-Server ein.
 2. In Homie: Einstellungen → Benachrichtigungen → Hermes Mobile Connector. Die App prüft
    `GET /api/plugins/hermes-mobile-app-connector/setup`.
-3. Der Nutzer gibt die Relay-URL ein (Vorbelegung siehe A-6) und tippt „Profil koppeln“.
+3. Der Nutzer gibt die Relay-URL ein (Feld ist anfangs leer, siehe A-6) und tippt „Profil koppeln“.
 4. Die App ruft `POST …/pair` mit der `relay_url` auf. Das Gateway liefert `install_key`, `install_id` und `preview_key`.
    Die Schlüssel werden verschlüsselt auf dem Gerät gespeichert.
 5. Die App meldet sich bei ntfy an (UnifiedPush) und erhält eine Endpoint-URL.
@@ -130,7 +130,7 @@ Die App deckt das schon ab. Hier ist nur ein Test nötig.
 | A-3 | Eigene Android-Benachrichtigungskanäle pro Art, damit der Nutzer sie im System einzeln stummschalten kann. | Soll |
 | A-4 | Statuskarte mit Angaben zu Gerät gekoppelt, Plugin-Version, Relay erreichbar (`/health`) und Distributor. | Soll |
 | A-5 | Fehlt ein Distributor: Hinweis mit Link zur ntfy-App (F-Droid/Play). | Soll |
-| A-6 | Die Relay-URL ist mit der eigenen Adresse vorbelegt (Build-Konfiguration oder `strings.xml` im Fork), damit nichts getippt werden muss. | Soll |
+| A-6 | Die App liefert keine Relay-URL als Voreinstellung aus. Ohne Kopplung ist das Feld leer und zeigt nur den Beispieltext `https://push.example.com`, der nie als Wert übernommen wird; Koppeln ist dann gesperrt. Mit Kopplung zeigt das Feld die gespeicherte URL. | Muss |
 | A-7 | Schaltfläche „Test senden“, die über das Gateway eine echte Testbenachrichtigung über den Relay auslöst. Erst prüfen, ob das Plugin einen Test-Endpunkt anbietet; sonst testet der Relay direkt (`POST /test`, nur für registrierte Geräte). | Soll |
 | A-8 | Neue Fork-Teile kommen in eigene Dateien (z. B. `notification/push/fork/…`), alle Texte in `strings.xml` mit deutscher Übersetzung. | Muss |
 | A-9 | Hinweis zum Akku-Sparen: ntfy und Homie von der Akku-Optimierung ausnehmen (Link in die Systemeinstellungen). | Kann |

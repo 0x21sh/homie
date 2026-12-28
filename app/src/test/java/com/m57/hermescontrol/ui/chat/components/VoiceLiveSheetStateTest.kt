@@ -3,8 +3,6 @@ package com.m57.hermescontrol.ui.chat.components
 import com.m57.hermescontrol.data.model.LiveEngineStatus
 import com.m57.hermescontrol.data.model.VoiceLiveStatusResponse
 import com.m57.hermescontrol.voice.audio.CallAudioRoute
-import com.m57.hermescontrol.voice.live.LiveSpeaker
-import com.m57.hermescontrol.voice.live.VoiceLiveCaption
 import com.m57.hermescontrol.voice.live.VoiceLivePhase
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 import org.junit.Assert.assertEquals
@@ -80,30 +78,6 @@ class VoiceLiveSheetStateTest {
                 isTranscribingVoiceNote = false,
             ),
         )
-    }
-
-    @Test
-    fun `caption window appends provisional liveHearingText without duplicating settled text`() {
-        val settled =
-            listOf(
-                VoiceLiveCaption(id = "c1", speaker = LiveSpeaker.USER, text = "Check Lisbon weather"),
-                VoiceLiveCaption(id = "c2", speaker = LiveSpeaker.ASSISTANT, text = "It is sunny.", itemId = "item-1"),
-            )
-
-        val withProvisional = buildVisibleLiveCaptions(settled, liveHearingText = "And Rome")
-        assertEquals(3, withProvisional.size)
-        assertTrue(withProvisional.last().isProvisional)
-        assertEquals(LiveSpeaker.USER, withProvisional.last().speaker)
-        assertEquals("And Rome", withProvisional.last().text)
-
-        // When liveHearingText matches the already-settled last user caption, no duplicate is added.
-        val settledUser = listOf(VoiceLiveCaption(id = "c3", speaker = LiveSpeaker.USER, text = "And Rome"))
-        val deduped = buildVisibleLiveCaptions(settledUser, liveHearingText = "And Rome")
-        assertEquals(1, deduped.size)
-        assertFalse(deduped.first().isProvisional)
-
-        // Blank hearing text leaves captions unchanged.
-        assertEquals(settled, buildVisibleLiveCaptions(settled, liveHearingText = "   "))
     }
 
     @Test

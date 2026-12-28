@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): mobile Kanban board. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="kanban_screen_title">Kanban</string>
+    <string name="kanban_column_archived">Archive</string>
+    <string name="kanban_search">Search</string>
+    <string name="kanban_search_tasks">Search tasks</string>
+    <string name="kanban_new_task">New task</string>
+    <string name="kanban_choose_board">Board: %1$s. Switch board</string>
+    <string name="kanban_refresh">Refresh</string>
+    <string name="kanban_select_multiple">Select multiple</string>
+    <string name="kanban_reset_filters">Filters active – reset</string>
+    <string name="kanban_empty_column">Nothing here</string>
+    <string name="kanban_empty_search">No matches in this column</string>
+    <string name="kanban_quick_accept">Accept</string>
+    <string name="kanban_quick_discard">Discard</string>
+    <string name="kanban_quick_release">Release</string>
+    <string name="kanban_quick_unblock">Unblock</string>
+    <string name="kanban_running_since">for %1$s</string>
+    <string name="kanban_running_progress">Task is running</string>
+    <string name="kanban_blocked_reason">Reason for block: %1$s</string>
+    <string name="kanban_not_assigned">Not assigned</string>
+    <string name="kanban_assign_nobody">Nobody</string>
+    <string name="kanban_assign_running_hint">A worker is on this task. Change the status first to reassign it.</string>
+    <string name="kanban_prio_low">Low</string>
+    <string name="kanban_prio_normal">Normal</string>
+    <string name="kanban_prio_medium">Medium</string>
+    <string name="kanban_prio_high">High</string>
+    <string name="kanban_prio_urgent">Urgent</string>
+    <string name="kanban_prio_description">Priority: %1$s</string>
+    <string name="kanban_subtasks_done">%1$d of %2$d subtasks done</string>
+    <string name="kanban_open_task">Open task</string>
+    <string name="kanban_select_task">Select task</string>
+    <string name="kanban_sheet_status">Change status</string>
+    <string name="kanban_sheet_assignee">Assigned to</string>
+    <string name="kanban_sheet_history">History</string>
+    <string name="kanban_sheet_history_failed">History could not be loaded: %1$s</string>
+    <string name="kanban_sheet_details">All details</string>
+    <string name="kanban_starts_in">Starts in</string>
+    <string name="kanban_block_title">Mark as blocked?</string>
+    <string name="kanban_block_reason_label">Reason (optional)</string>
+    <string name="kanban_archive_title">Archive?</string>
+    <string name="kanban_undo">Undo</string>
+    <string name="kanban_notice_created">Task added</string>
+    <string name="kanban_more_actions">More actions</string>
+    <plurals name="kanban_chip_description">
+        <item quantity="one">%1$s, %2$d task</item>
+        <item quantity="other">%1$s, %2$d tasks</item>
+    </plurals>
+    <plurals name="kanban_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="kanban_comment_count">
+        <item quantity="one">%1$d comment</item>
+        <item quantity="other">%1$d comments</item>
+    </plurals>
+    <plurals name="kanban_link_count">
+        <item quantity="one">%1$d linked task</item>
+        <item quantity="other">%1$d linked tasks</item>
+    </plurals>
+    <plurals name="kanban_warning_count">
+        <item quantity="one">%1$d warning</item>
+        <item quantity="other">%1$d warnings</item>
+    </plurals>
+    <plurals name="kanban_bulk_archive_message">
+        <item quantity="one">%1$d task disappears from the default board view.</item>
+        <item quantity="other">%1$d tasks disappear from the default board view.</item>
+    </plurals>
+    <plurals name="kanban_notice_moved" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Moved to “%2$s”</item>
+        <item quantity="other">%1$d tasks moved to “%2$s”</item>
+    </plurals>
+    <plurals name="kanban_notice_archived" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Archived</item>
+        <item quantity="other">%1$d tasks archived</item>
+    </plurals>
+    <plurals name="kanban_notice_reverted" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Undone, now in “%2$s”</item>
+        <item quantity="other">%1$d tasks restored</item>
+    </plurals>
+</resources>

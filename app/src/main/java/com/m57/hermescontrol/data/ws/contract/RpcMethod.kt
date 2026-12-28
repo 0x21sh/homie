@@ -282,97 +282,33 @@ object RpcMethods {
             JsonElement.serializer(),
         )
 
+    val APPROVAL_SAVE_RULE: RpcMethod<ApprovalSaveRuleParams, ApprovalSaveRuleResult> =
+        RpcMethod(
+            WsMethods.APPROVAL_SAVE_RULE,
+            ApprovalSaveRuleParams.serializer(),
+            ApprovalSaveRuleResult.serializer(),
+        )
+
+    val PROVIDER_AUTH_STATUS: RpcMethod<ProviderAuthStatusParams, ProviderAuthStatusResult> =
+        RpcMethod(
+            WsMethods.PROVIDER_AUTH_STATUS,
+            ProviderAuthStatusParams.serializer(),
+            ProviderAuthStatusResult.serializer(),
+        )
+
+    val PROVIDER_AUTH_REFRESH: RpcMethod<ProviderAuthRefreshParams, ProviderAuthRefreshResult> =
+        RpcMethod(
+            WsMethods.PROVIDER_AUTH_REFRESH,
+            ProviderAuthRefreshParams.serializer(),
+            ProviderAuthRefreshResult.serializer(),
+        )
+
     // Passthrough JsonElement results: callers keep their existing legacy parsers.
     val SESSION_ACTIVE_LIST: RpcMethod<SessionActiveListParams, JsonElement> =
         RpcMethod(
             WsMethods.SESSION_ACTIVE_LIST,
             SessionActiveListParams.serializer(),
             JsonElement.serializer(),
-        )
-
-    // Passthrough JsonElement results: callers keep their existing legacy parsers.
-    val SUBSCRIPTION_STATE: RpcMethod<EmptyParams, JsonElement> =
-        RpcMethod(
-            WsMethods.SUBSCRIPTION_STATE,
-            EmptyParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val SUBSCRIPTION_PREVIEW: RpcMethod<SubscriptionPreviewParams, JsonElement> =
-        RpcMethod(
-            WsMethods.SUBSCRIPTION_PREVIEW,
-            SubscriptionPreviewParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val SUBSCRIPTION_CHANGE: RpcMethod<SubscriptionChangeParams, JsonElement> =
-        RpcMethod(
-            WsMethods.SUBSCRIPTION_CHANGE,
-            SubscriptionChangeParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val SUBSCRIPTION_UPGRADE: RpcMethod<SubscriptionUpgradeParams, JsonElement> =
-        RpcMethod(
-            WsMethods.SUBSCRIPTION_UPGRADE,
-            SubscriptionUpgradeParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val SUBSCRIPTION_RESUME: RpcMethod<EmptyParams, JsonElement> =
-        RpcMethod(
-            WsMethods.SUBSCRIPTION_RESUME,
-            EmptyParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val USAGE_BARS: RpcMethod<EmptyParams, JsonElement> =
-        RpcMethod(
-            WsMethods.USAGE_BARS,
-            EmptyParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_LIST: RpcMethod<EmptyParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_LIST,
-            EmptyParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_SOURCES: RpcMethod<EmptyParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_SOURCES,
-            EmptyParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_SOURCE_SET: RpcMethod<VaultSourceSetParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_SOURCE_SET,
-            VaultSourceSetParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_UNLOCK: RpcMethod<VaultUnlockParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_UNLOCK,
-            VaultUnlockParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_LOCK: RpcMethod<VaultLockParams, JsonElement> =
-        RpcMethod(
-            WsMethods.VAULT_LOCK,
-            VaultLockParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val VAULT_UPDATE: RpcMethod<VaultUpdateParams, VaultUpdateResult> =
-        RpcMethod(
-            WsMethods.VAULT_UPDATE,
-            VaultUpdateParams.serializer(),
-            VaultUpdateResult.serializer(),
         )
 
     // Passthrough JsonElement results: callers keep their existing legacy parsers.
@@ -548,59 +484,10 @@ object RpcMethods {
             JsonElement.serializer(),
         )
 
-    val PROJECTS_CREATE: RpcMethod<ProjectsCreateParams, JsonElement> =
+    val PROJECTS_SET_ACTIVE: RpcMethod<ProjectsSetActiveParams, JsonElement> =
         RpcMethod(
-            WsMethods.PROJECTS_CREATE,
-            ProjectsCreateParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_UPDATE: RpcMethod<ProjectsUpdateParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_UPDATE,
-            ProjectsUpdateParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_DELETE: RpcMethod<ProjectIdParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_DELETE,
-            ProjectIdParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_ARCHIVE: RpcMethod<ProjectsArchiveParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_ARCHIVE,
-            ProjectsArchiveParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_ADD_FOLDER: RpcMethod<ProjectsAddFolderParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_ADD_FOLDER,
-            ProjectsAddFolderParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_REMOVE_FOLDER: RpcMethod<ProjectFolderParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_REMOVE_FOLDER,
-            ProjectFolderParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_SET_PRIMARY: RpcMethod<ProjectFolderParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_SET_PRIMARY,
-            ProjectFolderParams.serializer(),
-            JsonElement.serializer(),
-        )
-
-    val PROJECTS_DISCOVER_REPOS: RpcMethod<ProjectsDiscoverReposParams, JsonElement> =
-        RpcMethod(
-            WsMethods.PROJECTS_DISCOVER_REPOS,
-            ProjectsDiscoverReposParams.serializer(),
+            WsMethods.PROJECTS_SET_ACTIVE,
+            ProjectsSetActiveParams.serializer(),
             JsonElement.serializer(),
         )
 
@@ -932,105 +819,6 @@ object RpcMethods {
             InboxReadResult.serializer(),
         )
 
-    // ── Petdex companion (issue #2005) ──────────────────────────────────
-    val PET_INFO: RpcMethod<PetInfoParams, PetInfoResult> =
-        RpcMethod(
-            WsMethods.PET_INFO,
-            PetWireSerializer(PetInfoParams.serializer()),
-            PetWireSerializer(PetInfoResult.serializer()),
-        )
-
-    val PET_INFO_META: RpcMethod<EmptyParams, PetInfoMetaResult> =
-        RpcMethod(
-            WsMethods.PET_INFO_META,
-            EmptyParams.serializer(),
-            PetWireSerializer(PetInfoMetaResult.serializer()),
-        )
-
-    val PET_GALLERY: RpcMethod<PetGalleryParams, PetGalleryResult> =
-        RpcMethod(
-            WsMethods.PET_GALLERY,
-            PetWireSerializer(PetGalleryParams.serializer()),
-            PetWireSerializer(PetGalleryResult.serializer()),
-        )
-
-    val PET_SELECT: RpcMethod<PetSlugParams, PetSlugResult> =
-        RpcMethod(
-            WsMethods.PET_SELECT,
-            PetWireSerializer(PetSlugParams.serializer()),
-            PetWireSerializer(PetSlugResult.serializer()),
-        )
-
-    val PET_REMOVE: RpcMethod<PetSlugParams, PetSlugResult> =
-        RpcMethod(
-            WsMethods.PET_REMOVE,
-            PetWireSerializer(PetSlugParams.serializer()),
-            PetWireSerializer(PetSlugResult.serializer()),
-        )
-
-    val PET_RENAME: RpcMethod<PetRenameParams, PetSlugResult> =
-        RpcMethod(
-            WsMethods.PET_RENAME,
-            PetWireSerializer(PetRenameParams.serializer()),
-            PetWireSerializer(PetSlugResult.serializer()),
-        )
-
-    val PET_EXPORT: RpcMethod<PetSlugParams, PetExportResult> =
-        RpcMethod(
-            WsMethods.PET_EXPORT,
-            PetWireSerializer(PetSlugParams.serializer()),
-            PetWireSerializer(PetExportResult.serializer()),
-        )
-
-    val PET_THUMB: RpcMethod<PetThumbParams, PetThumbResult> =
-        RpcMethod(
-            WsMethods.PET_THUMB,
-            PetWireSerializer(PetThumbParams.serializer()),
-            PetWireSerializer(PetThumbResult.serializer()),
-        )
-
-    val PET_DISABLE: RpcMethod<EmptyParams, PetOkResult> =
-        RpcMethod(
-            WsMethods.PET_DISABLE,
-            EmptyParams.serializer(),
-            PetWireSerializer(PetOkResult.serializer()),
-        )
-
-    val PET_SCALE: RpcMethod<PetScaleParams, PetScaleResult> =
-        RpcMethod(
-            WsMethods.PET_SCALE,
-            PetWireSerializer(PetScaleParams.serializer()),
-            PetWireSerializer(PetScaleResult.serializer()),
-        )
-
-    val PET_CANCEL: RpcMethod<PetCancelParams, PetOkResult> =
-        RpcMethod(
-            WsMethods.PET_CANCEL,
-            PetWireSerializer(PetCancelParams.serializer()),
-            PetWireSerializer(PetOkResult.serializer()),
-        )
-
-    val PET_GENERATE_STATUS: RpcMethod<EmptyParams, PetGenerateStatusResult> =
-        RpcMethod(
-            WsMethods.PET_GENERATE_STATUS,
-            EmptyParams.serializer(),
-            PetWireSerializer(PetGenerateStatusResult.serializer()),
-        )
-
-    val PET_GENERATE: RpcMethod<PetGenerateParams, PetGenerateResult> =
-        RpcMethod(
-            WsMethods.PET_GENERATE,
-            PetWireSerializer(PetGenerateParams.serializer()),
-            PetWireSerializer(PetGenerateResult.serializer()),
-        )
-
-    val PET_HATCH: RpcMethod<PetHatchParams, PetHatchResult> =
-        RpcMethod(
-            WsMethods.PET_HATCH,
-            PetWireSerializer(PetHatchParams.serializer()),
-            PetWireSerializer(PetHatchResult.serializer()),
-        )
-
     // Passthrough JsonElement results: callers keep their existing legacy decoders.
     val IMAGE_ATTACH: RpcMethod<ImageAttachParams, JsonElement> =
         RpcMethod(
@@ -1077,19 +865,10 @@ object RpcMethods {
             APPROVAL_PENDING,
             APPROVAL_RECEIVED,
             APPROVAL_RESPOND,
+            APPROVAL_SAVE_RULE,
+            PROVIDER_AUTH_STATUS,
+            PROVIDER_AUTH_REFRESH,
             SESSION_ACTIVE_LIST,
-            SUBSCRIPTION_STATE,
-            SUBSCRIPTION_PREVIEW,
-            SUBSCRIPTION_CHANGE,
-            SUBSCRIPTION_UPGRADE,
-            SUBSCRIPTION_RESUME,
-            USAGE_BARS,
-            VAULT_LIST,
-            VAULT_SOURCES,
-            VAULT_SOURCE_SET,
-            VAULT_UNLOCK,
-            VAULT_LOCK,
-            VAULT_UPDATE,
             CONNECTORS_LIST,
             CONNECTORS_CONNECT,
             CONNECTORS_OPERATION_STATUS,
@@ -1112,14 +891,7 @@ object RpcMethods {
             PROCESS_STOP,
             PLUGINS_MANAGE,
             PROJECTS_LIST,
-            PROJECTS_CREATE,
-            PROJECTS_UPDATE,
-            PROJECTS_DELETE,
-            PROJECTS_ARCHIVE,
-            PROJECTS_ADD_FOLDER,
-            PROJECTS_REMOVE_FOLDER,
-            PROJECTS_SET_PRIMARY,
-            PROJECTS_DISCOVER_REPOS,
+            PROJECTS_SET_ACTIVE,
             PROFILES_LIST,
             PROFILES_CONFIGURE,
             PROFILES_SET_ASSET,
@@ -1164,20 +936,6 @@ object RpcMethods {
             GROUPS_APPROVE,
             INBOX_LIST,
             INBOX_READ,
-            PET_INFO,
-            PET_INFO_META,
-            PET_GALLERY,
-            PET_SELECT,
-            PET_REMOVE,
-            PET_RENAME,
-            PET_EXPORT,
-            PET_THUMB,
-            PET_DISABLE,
-            PET_SCALE,
-            PET_CANCEL,
-            PET_GENERATE_STATUS,
-            PET_GENERATE,
-            PET_HATCH,
             IMAGE_ATTACH,
             MEDIA_ATTACH,
         )

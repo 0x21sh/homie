@@ -5,11 +5,13 @@ import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.theme.ChatBubbleStyle
-import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ServerStoreState(
     /** Legacy host and port retained for one-time migration. */
@@ -20,8 +22,6 @@ data class ServerStoreState(
     val restoreLastSession: Boolean = false,
     val lastOpenedSessionIds: Map<String, String> = emptyMap(),
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
-    val useDynamicColors: Boolean = true,
-    val themePreset: ThemePreset = ThemePreset.DEFAULT,
     val connectionProfiles: List<ConnectionProfile> = emptyList(),
     val selectedProfileId: String? = null,
     val pinnedModels: List<PinnedModel> = emptyList(),
@@ -29,13 +29,17 @@ data class ServerStoreState(
     val showUnconfiguredProviders: Boolean = false,
     val wsAuthParam: String = "token",
     val typingEffectEnabled: Boolean = true,
+    val promptSuggestionsEnabled: Boolean = true,
     val busySendMode: BusySendMode = BusySendMode.CORRECT,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,
     val typingEffectDelayMs: Int = 30,
-    // Comfort defaults: larger chat text, grouped tool calls, compact activity, dynamic colors.
-    val chatFontScale: Float = 1.2f,
+    // Comfort defaults: larger chat text, grouped tool calls, compact activity.
+    // Always written, so a later change of the default cannot alter a stored choice.
+    @EncodeDefault val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
+    // App-wide font family id (see theme/AppFont); unknown ids fall back to AppFont.DEFAULT.
+    val appFontId: String = "sans-serif",
     // Two-finger pinch on the transcript steps through the same text-size
     // presets as Settings → Chat. Opt-in: off by default.
     val chatPinchZoomEnabled: Boolean = false,
@@ -69,6 +73,8 @@ data class ServerStoreState(
     val appLanguage: String = "system",
     // Local on-device hidden profile names (filtered out from list views unless revealed).
     val hiddenProfiles: List<String> = emptyList(),
+    // Fork (homie): bots pinned to the top of the home list via the long-press menu.
+    val pinnedProfiles: List<String> = emptyList(),
     // App version the silent update check (issue #867) last completed for.
     // Null / mismatched with BuildConfig.VERSION_NAME → the About tab runs
     // its one-time check again (re-check on app version bump).
@@ -83,14 +89,5 @@ data class ServerStoreState(
     val dismissedUpdateTag: String? = null,
     // App version whose post-update "What's new" dialog was already handled.
     val lastSeenVersion: String? = null,
-    val customAccentRgb: Int? = null,
     val chatBubbleStyle: ChatBubbleStyle = ChatBubbleStyle.SOLID,
-    val customBackgroundRgb: Int? = null,
-) {
-    val customTheme: CustomThemeOptions get() =
-        CustomThemeOptions(
-            customAccentRgb,
-            chatBubbleStyle,
-            customBackgroundRgb,
-        )
-}
+)

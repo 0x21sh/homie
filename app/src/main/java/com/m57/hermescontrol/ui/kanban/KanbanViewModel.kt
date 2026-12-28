@@ -20,6 +20,7 @@ import com.m57.hermescontrol.data.model.KanbanColumn
 import com.m57.hermescontrol.data.model.KanbanProfile
 import com.m57.hermescontrol.data.model.KanbanProject
 import com.m57.hermescontrol.data.model.KanbanTask
+import com.m57.hermescontrol.data.model.KanbanTaskDetailResponse
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.OrchestrationSettings
 import com.m57.hermescontrol.data.model.OrchestrationSettingsUpdate
@@ -65,14 +66,58 @@ data class KanbanUiState(
     val streamState: KanbanStreamState = KanbanStreamState.CONNECTING,
     val includeArchived: Boolean = false,
     val groupRunning: Boolean = false,
-    val columnCollapseOverrides: Map<String, Boolean> = emptyMap(),
     val errorMessage: String? = null,
     val toastMessage: String? = null,
     val selectedWorkflowTemplateId: String? = null,
     val selectedCurrentStepKey: String? = null,
     val activeWorkers: List<KanbanActiveWorker> = emptyList(),
     val isLoadingWorkers: Boolean = false,
+    val taskSheet: KanbanTaskSheetState? = null,
+    val notice: KanbanNotice? = null,
 )
+
+/** Events and full text behind the task bottom sheet; loaded separately from the board. */
+data class KanbanTaskSheetState(
+    val taskId: String,
+    val detail: KanbanTaskDetailResponse? = null,
+    val isLoading: Boolean = true,
+    val errorMessage: String? = null,
+)
+
+enum class KanbanNoticeKind { MOVED, REVERTED, CREATED }
+
+data class KanbanUndoStep(
+    val taskId: String,
+    val status: String,
+)
+
+/** A confirmed change the board reports in a snackbar. [undo] is empty when the server cannot restore it. */
+data class KanbanNotice(
+    val id: Long,
+    val kind: KanbanNoticeKind,
+    val boardId: String,
+    val count: Int,
+    val status: String,
+    val undo: List<KanbanUndoStep> = emptyList(),
+)
+
+/**
+ * Statuses a finished move can be reverted to. The rest cannot be restored faithfully: `running`,
+ * `review` and `scheduled` are system-owned, `done` needs a summary, and blocking a task a second
+ * time counts as a block loop on the server, which sends it to triage.
+ */
+private val UNDOABLE_STATUSES = setOf("triage", "todo", "ready")
+
+internal fun kanbanUndoSteps(
+    originals: Map<String, String>,
+    landedStatus: String,
+): List<KanbanUndoStep> {
+    val steps =
+        originals
+            .map { (id, status) -> KanbanUndoStep(id, status.lowercase()) }
+            .filterNot { it.status == landedStatus.lowercase() }
+    return if (steps.all { it.status in UNDOABLE_STATUSES }) steps else emptyList()
+}
 
 fun filterKanbanTasks(
     tasks: List<KanbanTask>,
@@ -96,6 +141,7 @@ enum class KanbanTaskAction(
     val needsSummary: Boolean = false,
 ) {
     TRIAGE(targetStatus = "triage"),
+    TODO(targetStatus = "todo"),
     READY(targetStatus = "ready"),
     UNBLOCK(targetStatus = "ready"),
     BLOCK(targetStatus = "blocked", needsConfirm = true),
@@ -107,7 +153,7 @@ enum class KanbanTaskAction(
 fun kanbanActionsForStatus(status: String): List<KanbanTaskAction> =
     when (status) {
         "triage" -> {
-            listOf(KanbanTaskAction.READY, KanbanTaskAction.ARCHIVE)
+            listOf(KanbanTaskAction.TODO, KanbanTaskAction.READY, KanbanTaskAction.ARCHIVE)
         }
 
         "todo" -> {
@@ -115,12 +161,18 @@ fun kanbanActionsForStatus(status: String): List<KanbanTaskAction> =
         }
 
         "scheduled" -> {
-            listOf(KanbanTaskAction.TRIAGE, KanbanTaskAction.READY, KanbanTaskAction.ARCHIVE)
+            listOf(
+                KanbanTaskAction.TRIAGE,
+                KanbanTaskAction.TODO,
+                KanbanTaskAction.READY,
+                KanbanTaskAction.ARCHIVE,
+            )
         }
 
         "ready" -> {
             listOf(
                 KanbanTaskAction.TRIAGE,
+                KanbanTaskAction.TODO,
                 KanbanTaskAction.BLOCK,
                 KanbanTaskAction.COMPLETE,
                 KanbanTaskAction.ARCHIVE,
@@ -130,6 +182,7 @@ fun kanbanActionsForStatus(status: String): List<KanbanTaskAction> =
         "running" -> {
             listOf(
                 KanbanTaskAction.TRIAGE,
+                KanbanTaskAction.TODO,
                 KanbanTaskAction.READY,
                 KanbanTaskAction.BLOCK,
                 KanbanTaskAction.COMPLETE,
@@ -140,6 +193,7 @@ fun kanbanActionsForStatus(status: String): List<KanbanTaskAction> =
         "blocked" -> {
             listOf(
                 KanbanTaskAction.TRIAGE,
+                KanbanTaskAction.TODO,
                 KanbanTaskAction.UNBLOCK,
                 KanbanTaskAction.COMPLETE,
                 KanbanTaskAction.ARCHIVE,
@@ -151,11 +205,16 @@ fun kanbanActionsForStatus(status: String): List<KanbanTaskAction> =
         }
 
         "done" -> {
-            listOf(KanbanTaskAction.TRIAGE, KanbanTaskAction.READY, KanbanTaskAction.ARCHIVE)
+            listOf(
+                KanbanTaskAction.TRIAGE,
+                KanbanTaskAction.TODO,
+                KanbanTaskAction.READY,
+                KanbanTaskAction.ARCHIVE,
+            )
         }
 
         "archived" -> {
-            listOf(KanbanTaskAction.TRIAGE, KanbanTaskAction.READY)
+            listOf(KanbanTaskAction.TRIAGE, KanbanTaskAction.TODO, KanbanTaskAction.READY)
         }
 
         else -> {
@@ -300,8 +359,12 @@ class KanbanViewModel(
         val gen = ++currentLoadGen
         val owner = BoardLoadOwner(endpoint = endpoint, scope = scope, loadGen = gen)
         _uiState.update {
+            val sameBoard = it.selectedBoard?.id == board.id
             it.copy(
                 selectedBoard = board,
+                columns = if (sameBoard) it.columns else emptyList(),
+                tasks = if (sameBoard) it.tasks else emptyList(),
+                taskSheet = if (sameBoard) it.taskSheet else null,
                 isLoading = true,
                 errorMessage = null,
                 activeWorkers = emptyList(),
@@ -376,25 +439,6 @@ class KanbanViewModel(
                     }
                 }
             }
-        }
-    }
-
-    fun toggleColumnCollapse(
-        columnName: String,
-        boardHasWork: Boolean,
-        currentCount: Int,
-    ) {
-        _uiState.update { state ->
-            val currentlyCollapsed =
-                KanbanColumnCollapseHelper.isColumnCollapsed(
-                    columnName = columnName,
-                    columnTaskCount = currentCount,
-                    boardHasWork = boardHasWork,
-                    overrides = state.columnCollapseOverrides,
-                )
-            state.copy(
-                columnCollapseOverrides = state.columnCollapseOverrides + (columnName to !currentlyCollapsed),
-            )
         }
     }
 
@@ -556,13 +600,16 @@ class KanbanViewModel(
                         )
                     }
                     val warning = result.data.warning
-                    val msg =
+                    _uiState.update {
                         if (!warning.isNullOrBlank()) {
-                            "Task created: $warning"
+                            it.copy(isCreatingTask = false, toastMessage = "Task created: $warning")
                         } else {
-                            "Task created successfully"
+                            it.copy(
+                                isCreatingTask = false,
+                                notice = newNotice(KanbanNoticeKind.CREATED, board.id, 1, targetStatus),
+                            )
                         }
-                    _uiState.update { it.copy(isCreatingTask = false, toastMessage = msg) }
+                    }
                     reloadBoardSilently()
                 }
 
@@ -729,6 +776,7 @@ class KanbanViewModel(
         onComplete: ((failedIds: Set<String>) -> Unit)? = null,
     ) {
         val board = _uiState.value.selectedBoard ?: return
+        val originals = originalStatuses(taskIds)
         val completionSummary = summary?.trim()?.takeIf { it.isNotEmpty() }
         if (targetStatus.equals("done", ignoreCase = true) && completionSummary == null) {
             _uiState.update { it.copy(toastMessage = "Completion summary is required") }
@@ -752,11 +800,20 @@ class KanbanViewModel(
                     val firstError = results.firstOrNull { !it.ok }?.error
                     val msg =
                         when {
-                            failed.isEmpty() -> "Moved ${succeeded.size} tasks to $targetStatus"
                             succeeded.isEmpty() -> "Failed to move tasks: ${firstError ?: "unknown error"}"
                             else -> "Moved ${succeeded.size} tasks, ${failed.size} failed: ${firstError ?: ""}"
                         }
-                    _uiState.update { it.copy(toastMessage = msg) }
+                    _uiState.update {
+                        if (failed.isEmpty()) {
+                            val undo = kanbanUndoSteps(originals, targetStatus)
+                            it.copy(
+                                notice =
+                                    newNotice(KanbanNoticeKind.MOVED, board.id, succeeded.size, targetStatus, undo),
+                            )
+                        } else {
+                            it.copy(toastMessage = msg)
+                        }
+                    }
                     reloadBoardSilently()
                     onComplete?.invoke(failed)
                 }
@@ -779,6 +836,7 @@ class KanbanViewModel(
         onComplete: ((failedIds: Set<String>) -> Unit)? = null,
     ) {
         val board = _uiState.value.selectedBoard ?: return
+        val originals = originalStatuses(taskIds)
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             when (val res = repository.bulkTasks(board.id, BulkTasksBody(ids = taskIds, archive = true))) {
@@ -789,11 +847,20 @@ class KanbanViewModel(
                     val firstError = results.firstOrNull { !it.ok }?.error
                     val msg =
                         when {
-                            failed.isEmpty() -> "Archived ${succeeded.size} tasks"
                             succeeded.isEmpty() -> "Failed to archive tasks: ${firstError ?: "unknown error"}"
                             else -> "Archived ${succeeded.size} tasks, ${failed.size} failed: ${firstError ?: ""}"
                         }
-                    _uiState.update { it.copy(toastMessage = msg) }
+                    _uiState.update {
+                        if (failed.isEmpty()) {
+                            val undo = kanbanUndoSteps(originals, "archived")
+                            it.copy(
+                                notice =
+                                    newNotice(KanbanNoticeKind.MOVED, board.id, succeeded.size, "archived", undo),
+                            )
+                        } else {
+                            it.copy(toastMessage = msg)
+                        }
+                    }
                     reloadBoardSilently()
                     onComplete?.invoke(failed)
                 }
@@ -902,6 +969,7 @@ class KanbanViewModel(
         task: KanbanTask,
         action: KanbanTaskAction,
         summary: String? = null,
+        blockReason: String? = null,
     ) {
         val board = _uiState.value.selectedBoard ?: return
         if (task.id in _uiState.value.operatingTaskIds) return
@@ -938,6 +1006,7 @@ class KanbanViewModel(
                     status = action.targetStatus,
                     summary = if (action.needsSummary && !summary.isNullOrBlank()) summary else null,
                     result = if (action.needsSummary && !summary.isNullOrBlank()) summary else null,
+                    blockReason = blockReason?.trim()?.takeIf { action == KanbanTaskAction.BLOCK && it.isNotEmpty() },
                 )
             val result = repository.updateTask(task.id, board = board.id, body = body)
             when (result) {
@@ -965,6 +1034,14 @@ class KanbanViewModel(
                             tasks = updatedTasks,
                             columns = updatedColumns,
                             operatingTaskIds = state.operatingTaskIds - task.id,
+                            notice =
+                                newNotice(
+                                    kind = KanbanNoticeKind.MOVED,
+                                    boardId = board.id,
+                                    count = 1,
+                                    status = finalStatus,
+                                    undo = kanbanUndoSteps(mapOf(task.id to originalStatus), finalStatus),
+                                ),
                         )
                     }
                     reloadBoardSilently()
@@ -985,6 +1062,136 @@ class KanbanViewModel(
                     revertTaskMove(task.id, originalStatus, message)
                 }
             }
+        }
+    }
+
+    private var noticeCounter = 0L
+
+    private fun newNotice(
+        kind: KanbanNoticeKind,
+        boardId: String,
+        count: Int,
+        status: String,
+        undo: List<KanbanUndoStep> = emptyList(),
+    ) = KanbanNotice(++noticeCounter, kind, boardId, count, status, undo)
+
+    private fun originalStatuses(taskIds: List<String>): Map<String, String> {
+        val ids = taskIds.toSet()
+        return _uiState.value.tasks
+            .filter { it.id in ids }
+            .associate { it.id to it.status }
+    }
+
+    fun clearNotice(id: Long) {
+        _uiState.update { if (it.notice?.id == id) it.copy(notice = null) else it }
+    }
+
+    /** Puts every task of [notice] back, then reports where the server actually placed them. */
+    fun undoMove(notice: KanbanNotice) {
+        if (notice.undo.isEmpty()) return
+        viewModelScope.launch {
+            var landed: String? = null
+            var restored = 0
+            var firstError: String? = null
+            notice.undo.forEach { step ->
+                val result =
+                    repository.updateTask(
+                        taskId = step.taskId,
+                        board = notice.boardId,
+                        body = UpdateTaskBody(status = step.status),
+                    )
+                when (result) {
+                    is NetworkResult.Success -> {
+                        restored++
+                        landed = result.data.task?.status ?: step.status
+                    }
+
+                    is NetworkResult.Failure -> {
+                        firstError = firstError ?: result.error.message
+                    }
+                }
+            }
+            _uiState.update {
+                val error = firstError
+                if (error != null) {
+                    it.copy(toastMessage = "Undo failed: $error")
+                } else {
+                    it.copy(
+                        notice =
+                            newNotice(KanbanNoticeKind.REVERTED, notice.boardId, restored, landed.orEmpty()),
+                    )
+                }
+            }
+            reloadBoardSilently()
+        }
+    }
+
+    /** Loads the full text and event history for the bottom sheet; a refresh keeps the shown data. */
+    fun loadTaskSheet(taskId: String) {
+        val board = _uiState.value.selectedBoard ?: return
+        _uiState.update {
+            val current = it.taskSheet?.takeIf { sheet -> sheet.taskId == taskId }
+            it.copy(taskSheet = current?.copy(isLoading = true) ?: KanbanTaskSheetState(taskId))
+        }
+        viewModelScope.launch {
+            val result = repository.getTask(taskId = taskId, board = board.id)
+            _uiState.update {
+                val sheet = it.taskSheet
+                if (sheet?.taskId != taskId || it.selectedBoard?.id != board.id) return@update it
+                it.copy(
+                    taskSheet =
+                        when (result) {
+                            is NetworkResult.Success -> {
+                                sheet.copy(detail = result.data, isLoading = false, errorMessage = null)
+                            }
+
+                            is NetworkResult.Failure -> {
+                                sheet.copy(isLoading = false, errorMessage = result.error.message)
+                            }
+                        },
+                )
+            }
+        }
+    }
+
+    fun closeTaskSheet() {
+        _uiState.update { it.copy(taskSheet = null) }
+    }
+
+    /** Reassigns without reclaiming: the server refuses while a worker holds the task. */
+    fun assignTask(
+        taskId: String,
+        assignee: String?,
+    ) {
+        val board = _uiState.value.selectedBoard ?: return
+        if (taskId in _uiState.value.operatingTaskIds) return
+        _uiState.update { it.copy(operatingTaskIds = it.operatingTaskIds + taskId) }
+        viewModelScope.launch {
+            val result =
+                repository.updateTask(
+                    taskId = taskId,
+                    board = board.id,
+                    body = UpdateTaskBody(assignee = assignee.orEmpty()),
+                )
+            _uiState.update { state ->
+                val released = state.copy(operatingTaskIds = state.operatingTaskIds - taskId)
+                when (result) {
+                    is NetworkResult.Success -> {
+                        val assign: (KanbanTask) -> KanbanTask = {
+                            if (it.id == taskId) it.copy(assignee = assignee) else it
+                        }
+                        released.copy(
+                            tasks = state.tasks.map(assign),
+                            columns = state.columns.map { col -> col.copy(tasks = col.tasks.map(assign)) },
+                        )
+                    }
+
+                    is NetworkResult.Failure -> {
+                        released.copy(toastMessage = "Assign failed: ${result.error.message}")
+                    }
+                }
+            }
+            if (result is NetworkResult.Success) reloadBoardSilently()
         }
     }
 

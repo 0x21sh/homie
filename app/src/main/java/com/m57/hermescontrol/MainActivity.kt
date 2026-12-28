@@ -46,7 +46,6 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DatabaseUnavailableException
 import com.m57.hermescontrol.data.local.HermesDatabase
 import com.m57.hermescontrol.data.remote.requiresLocalNetworkPermission
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.update.UpdateNoticeManager
 import com.m57.hermescontrol.data.update.WhatsNewNotice
 import com.m57.hermescontrol.data.ws.HermesWsClient
@@ -57,6 +56,7 @@ import com.m57.hermescontrol.notification.replyNotificationScopeId
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.shortcuts.LauncherShortcuts
 import com.m57.hermescontrol.shortcuts.ShortcutRefreshEvents
+import com.m57.hermescontrol.theme.AppFontStore
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.authlogin.AuthLoginScreen
 import com.m57.hermescontrol.ui.common.ErrorState
@@ -76,8 +76,7 @@ internal fun needsSavedSessionLanGate(
     token: String?,
     gatedMode: Boolean,
     url: String,
-    tunnelSshHost: String? = null,
-): Boolean = (gatedMode || !token.isNullOrBlank()) && requiresLocalNetworkPermission(sdkInt, url, tunnelSshHost)
+): Boolean = (gatedMode || !token.isNullOrBlank()) && requiresLocalNetworkPermission(sdkInt, url)
 
 class MainActivity : ComponentActivity() {
     companion object {
@@ -97,8 +96,6 @@ class MainActivity : ComponentActivity() {
             "com.m57.hermescontrol.ACTION_OPEN_KANBAN_TASK_FROM_NOTIFICATION"
         const val ACTION_OPEN_CRON_FROM_NOTIFICATION =
             "com.m57.hermescontrol.ACTION_OPEN_CRON_FROM_NOTIFICATION"
-        const val ACTION_OPEN_PET_CREATE_FROM_NOTIFICATION =
-            "com.m57.hermescontrol.ACTION_OPEN_PET_CREATE_FROM_NOTIFICATION"
         const val EXTRA_KANBAN_BOARD = "com.m57.hermescontrol.EXTRA_KANBAN_BOARD"
         const val EXTRA_KANBAN_TASK = "com.m57.hermescontrol.EXTRA_KANBAN_TASK"
         const val ACTION_NEW_CHAT_FROM_TILE = "com.m57.hermescontrol.ACTION_NEW_CHAT_FROM_TILE"
@@ -140,7 +137,6 @@ class MainActivity : ComponentActivity() {
                 WhatsNewNotice.checkOnLaunch(this@MainActivity)
             }
         }
-
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 AuthManager.initializationState.collectLatest { state ->
@@ -157,6 +153,7 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         setContent {
+            // Fork (homie): app-wide simple/advanced view for every screen.
             ThemedContent()
         }
     }
@@ -164,56 +161,56 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun ThemedContent() {
         val themePreference by AuthManager.themePreferenceFlow.collectAsState()
-        val useDynamicColors by AuthManager.useDynamicColorsFlow.collectAsState()
-        val themePreset by AuthManager.themePresetFlow.collectAsState()
-        val customTheme by AuthManager.customThemeFlow.collectAsState()
+        val chatBubbleStyle by AuthManager.chatBubbleStyleFlow.collectAsState()
         val chatFontScale by AuthManager.chatFontScaleFlow.collectAsState()
+        val appFont by AppFontStore.font.collectAsState()
         HermesControlTheme(
             themePreference = themePreference,
-            useDynamicColors = useDynamicColors,
-            themePreset = themePreset,
             chatFontScale = chatFontScale,
-            customTheme = customTheme,
+            chatBubbleStyle = chatBubbleStyle,
+            appFont = appFont,
         ) {
-            AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    val initState by AuthManager.initializationState.collectAsStateWithLifecycle()
-                    when (initState) {
-                        AuthManager.InitializationState.Loading -> {
-                            LoadingState()
-                        }
-
-                        AuthManager.InitializationState.Ready -> {
-                            val savedLanguage = AuthManager.getAppLanguage()
-                            if (savedLanguage != baseContextLanguageCode) {
-                                // The next activity attaches with loaded preferences. Keep navigation
-                                // gated across recompositions until that recreation completes (#1171).
-                                LaunchedEffect(savedLanguage) {
-                                    recreate()
-                                }
+            com.m57.hermescontrol.ui.viewmode.ProvideAppViewMode {
+                AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background,
+                    ) {
+                        val initState by AuthManager.initializationState.collectAsStateWithLifecycle()
+                        when (initState) {
+                            AuthManager.InitializationState.Loading -> {
                                 LoadingState()
-                            } else {
-                                // Capture the selected, resolved endpoint only at startup. A
-                                // subsequent new login is handled by AuthLoginScreen.
-                                val savedToken = remember { AuthManager.getToken() }
-                                val savedGatedMode = remember { AuthManager.isGatedMode() }
-                                val savedUrl = remember { AuthManager.getBaseUrl() }
-                                DatabaseGate {
-                                    SavedSessionLanGate(savedToken, savedGatedMode, savedUrl)
+                            }
+
+                            AuthManager.InitializationState.Ready -> {
+                                val savedLanguage = AuthManager.getAppLanguage()
+                                if (savedLanguage != baseContextLanguageCode) {
+                                    // The next activity attaches with loaded preferences. Keep navigation
+                                    // gated across recompositions until that recreation completes (#1171).
+                                    LaunchedEffect(savedLanguage) {
+                                        recreate()
+                                    }
+                                    LoadingState()
+                                } else {
+                                    // Capture the selected, resolved endpoint only at startup. A
+                                    // subsequent new login is handled by AuthLoginScreen.
+                                    val savedToken = remember { AuthManager.getToken() }
+                                    val savedGatedMode = remember { AuthManager.isGatedMode() }
+                                    val savedUrl = remember { AuthManager.getBaseUrl() }
+                                    DatabaseGate {
+                                        SavedSessionLanGate(savedToken, savedGatedMode, savedUrl)
+                                    }
                                 }
                             }
-                        }
 
-                        AuthManager.InitializationState.Failed -> {
-                            ErrorState(
-                                message = stringResource(R.string.auth_init_failed),
-                                onRetry = {
-                                    AuthManager.init(applicationContext)
-                                },
-                            )
+                            AuthManager.InitializationState.Failed -> {
+                                ErrorState(
+                                    message = stringResource(R.string.auth_init_failed),
+                                    onRetry = {
+                                        AuthManager.init(applicationContext)
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -307,16 +304,14 @@ class MainActivity : ComponentActivity() {
                 startupLanState = startupLanState.next(StartupLanEvent.PermissionResult(granted))
             }
         LaunchedEffect(token, gatedMode, url) {
+            // A former SSH tunnel address is never dialed on its own: ask for the direct one.
+            if (AuthManager.isSshTunnelRemoved()) {
+                startupLanState = startupLanState.next(StartupLanEvent.DirectAddressRequired)
+                return@LaunchedEffect
+            }
             val required =
                 withContext(Dispatchers.IO) {
-                    // A tunneled connection dials the SSH server, so it decides the LAN gate.
-                    needsSavedSessionLanGate(
-                        Build.VERSION.SDK_INT,
-                        token,
-                        gatedMode,
-                        url,
-                        SshTunnelController.configFor(url)?.host,
-                    )
+                    needsSavedSessionLanGate(Build.VERSION.SDK_INT, token, gatedMode, url)
                 }
             val grantedOrNotRequired =
                 !required || ContextCompat.checkSelfPermission(
@@ -343,18 +338,17 @@ class MainActivity : ComponentActivity() {
                 launcher.launch(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
             }
         }
-        LaunchedEffect(startupLanState, url) {
-            if (startupLanState == StartupLanState.Ready) {
-                withContext(Dispatchers.IO) {
-                    SshTunnelController.applyForBaseUrl(url)
-                }
-            }
-        }
         when (startupLanState) {
             StartupLanState.ChooseConnection -> {
                 AuthLoginScreen(
                     onConnected = { startupLanState = startupLanState.next(StartupLanEvent.Connected) },
-                    onBack = { startupLanState = startupLanState.next(StartupLanEvent.Back) },
+                    onBack = {
+                        if (AuthManager.isSshTunnelRemoved()) {
+                            finish()
+                        } else {
+                            startupLanState = startupLanState.next(StartupLanEvent.Back)
+                        }
+                    },
                 )
             }
 
@@ -505,11 +499,6 @@ class MainActivity : ComponentActivity() {
                 NavigationController.openCronJobsFromNotification()
             }
 
-            ACTION_OPEN_PET_CREATE_FROM_NOTIFICATION -> {
-                intent.action = Intent.ACTION_MAIN
-                NavigationController.openPetCreateFromNotification()
-            }
-
             ACTION_OPEN_KANBAN_TASK_FROM_NOTIFICATION -> {
                 val board = intent.getStringExtra(EXTRA_KANBAN_BOARD)
                 val taskId = intent.getStringExtra(EXTRA_KANBAN_TASK)
@@ -521,10 +510,7 @@ class MainActivity : ComponentActivity() {
                 if (!scope.isNullOrBlank() && !board.isNullOrBlank() && !taskId.isNullOrBlank()) {
                     lifecycleScope.launch {
                         AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
-                        if (scope == replyNotificationScopeId() &&
-                            com.m57.hermescontrol.profilelock.ProfileLock
-                                .allows(KanbanScreen)
-                        ) {
+                        if (scope == replyNotificationScopeId()) {
                             NavigationController.openKanbanTaskFromNotification(board, taskId)
                         }
                     }

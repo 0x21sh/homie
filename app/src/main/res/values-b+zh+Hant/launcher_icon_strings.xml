@@ -1,10 +1,9 @@
 <resources>
     <string name="settings_launcher_icon_title">應用程式圖示</string>
     <string name="settings_launcher_icon_description">預覽圖示後，再套用到啟動器。啟動器可能需要一點時間更新。</string>
-    <string name="settings_launcher_icon_default">預設</string>
-    <string name="settings_launcher_icon_glacier">冰川</string>
-    <string name="settings_launcher_icon_dusk">暮色</string>
-    <string name="settings_launcher_icon_ember">餘燼</string>
+    <string name="settings_launcher_icon_bitcoin_grey">比特幣（灰色）</string>
+    <string name="settings_launcher_icon_bitcoin_light">比特幣（淺色）</string>
+    <string name="settings_launcher_icon_zipper">拉鍊</string>
     <string name="settings_launcher_icon_active">目前的圖示</string>
     <string name="settings_launcher_icon_apply">套用圖示</string>
     <string name="settings_launcher_icon_reset">還原預設</string>

@@ -4,7 +4,6 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.CheckCircle
@@ -13,24 +12,22 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.ui.common.ActionSheet
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.SheetRow
+import com.m57.hermescontrol.ui.common.TonalDivider
 
 @Composable
 internal fun SessionActionMenu(
@@ -38,14 +35,8 @@ internal fun SessionActionMenu(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-        modifier = Modifier.widthIn(min = 200.dp, max = 280.dp).testTag("session_action_menu"),
-        shape = MaterialTheme.shapes.medium,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        content = content,
-    )
+    if (!expanded) return
+    ActionSheet(onDismiss = onDismiss, modifier = Modifier.testTag("session_action_menu"), content = content)
 }
 
 @Composable
@@ -66,95 +57,61 @@ internal fun SessionActionItems(
 ) {
     val spacing = LocalSpacing.current
     val canDelete = !isDeleting && canCloseSession
-    val deleteTint = MaterialTheme.colorScheme.error
 
-    Text(
-        text = title.ifBlank { stringResource(R.string.history_untitled) },
-        modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.sm),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-    )
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.sessions_action_rename)) },
-        leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-        enabled = !isDeleting,
-        onClick = {
+    fun closing(action: () -> Unit): () -> Unit =
+        {
             onDismiss()
-            onRename()
-        },
+            action()
+        }
+
+    SheetHeader(title = title.ifBlank { stringResource(R.string.history_untitled) }, onClose = onDismiss)
+    SheetRow(
+        label = stringResource(R.string.sessions_action_rename),
+        icon = Icons.Filled.Edit,
+        enabled = !isDeleting,
+        onClick = closing(onRename),
         modifier = Modifier.testTag("session_action_rename"),
     )
     if (onTogglePin != null) {
-        DropdownMenuItem(
-            text = {
-                Text(
-                    stringResource(if (isPinned) R.string.sessions_action_unpin else R.string.sessions_action_pin),
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    if (isPinned) Icons.Outlined.PushPin else Icons.Filled.PushPin,
-                    contentDescription = null,
-                )
-            },
+        SheetRow(
+            label = stringResource(if (isPinned) R.string.sessions_action_unpin else R.string.sessions_action_pin),
+            icon = if (isPinned) Icons.Outlined.PushPin else Icons.Filled.PushPin,
             enabled = historyActionsEnabled && !isDeleting,
-            onClick = {
-                onDismiss()
-                onTogglePin()
-            },
+            onClick = closing(onTogglePin),
         )
     }
     if (onToggleArchive != null) {
-        DropdownMenuItem(
-            text = {
-                Text(
-                    stringResource(
-                        if (isArchived) R.string.sessions_action_unarchive else R.string.sessions_action_archive,
-                    ),
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    if (isArchived) Icons.Filled.Unarchive else Icons.Filled.Archive,
-                    contentDescription = null,
-                )
-            },
+        SheetRow(
+            label =
+                stringResource(
+                    if (isArchived) R.string.sessions_action_unarchive else R.string.sessions_action_archive,
+                ),
+            icon = if (isArchived) Icons.Filled.Unarchive else Icons.Filled.Archive,
             enabled = historyActionsEnabled && !isDeleting && (isArchived || canCloseSession),
-            onClick = {
-                onDismiss()
-                onToggleArchive()
-            },
+            onClick = closing(onToggleArchive),
         )
     }
     if (onSelect != null) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.sessions_action_select)) },
-            leadingIcon = { Icon(Icons.Filled.CheckCircle, contentDescription = null) },
+        SheetRow(
+            label = stringResource(R.string.sessions_action_select),
+            icon = Icons.Filled.CheckCircle,
             enabled = !isDeleting,
-            onClick = {
-                onDismiss()
-                onSelect()
-            },
+            onClick = closing(onSelect),
         )
     }
-    HorizontalDivider(modifier = Modifier.padding(vertical = spacing.xs))
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.action_delete)) },
-        leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+    TonalDivider()
+    SheetRow(
+        label = stringResource(R.string.action_delete),
+        icon = Icons.Filled.Delete,
+        destructive = true,
         enabled = canDelete,
-        colors = MenuDefaults.itemColors(textColor = deleteTint, leadingIconColor = deleteTint),
-        onClick = {
-            onDismiss()
-            onDelete()
-        },
+        onClick = closing(onDelete),
         modifier = Modifier.testTag("session_action_delete"),
     )
     if (!canCloseSession && canCloseSessionHint != null) {
         Text(
             text = canCloseSessionHint,
-            modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.sm),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = spacing.sm),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

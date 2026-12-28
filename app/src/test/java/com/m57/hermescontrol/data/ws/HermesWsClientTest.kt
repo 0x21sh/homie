@@ -14,10 +14,6 @@ import com.m57.hermescontrol.data.session.ActiveSessionHolder
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.SubagentInterruptParams
 import com.m57.hermescontrol.data.ws.contract.SubagentSteerParams
-import com.m57.hermescontrol.profilelock.FakeSharedPreferences
-import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.profilelock.ProfileLockStore
-import com.m57.hermescontrol.profilelock.ProfileLockTarget
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -33,6 +29,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -52,7 +49,6 @@ import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -568,7 +564,7 @@ class HermesWsClientTest {
         val oldSocket = mockk<WebSocket>(relaxed = true)
         every { oldSocket.send(any<String>()) } returns true
         HermesWsClient.webSocketForTest = oldSocket
-        HermesWsClient.send(WsMethods.SUBSCRIPTION_CHANGE, mapOf("cancel" to true))
+        HermesWsClient.send("test.mutation", mapOf("cancel" to true))
         val queue = HermesWsClient.messageQueueForTest
         assertTrue(queue.isEmpty())
 
@@ -1076,6 +1072,43 @@ class HermesWsClientTest {
         }
         assertFalse(HermesWsClient.pendingReply)
         assertFalse(HermesWsClient.isConnected)
+    }
+
+    /** A live call resumes and resends after a refused prompt, so the refusal must not close the socket. */
+    @Test
+    fun testLiveCallLeaseKeepsBackgroundSocketOpenPastARefusedPrompt() {
+        lateinit var serverSocket: WebSocket
+        val connectedLatch = CountDownLatch(1)
+        mockWebServer.enqueue(
+            MockResponse().withClosingWebSocketUpgrade(
+                object : WebSocketListener() {
+                    override fun onOpen(
+                        webSocket: WebSocket,
+                        response: Response,
+                    ) {
+                        serverSocket = webSocket
+                        connectedLatch.countDown()
+                    }
+                },
+            ),
+        )
+        HermesWsClient.connect()
+        assertTrue(connectedLatch.await(5, TimeUnit.SECONDS))
+        HermesWsClient.acquireLiveCallConnectionLease()
+        HermesWsClient.acquireLiveCallConnectionLease()
+        val requestId = HermesWsClient.sendMessage("session-1", "hello")
+        HermesWsClient.setAppForeground(false)
+
+        serverSocket.send(
+            """{"jsonrpc":"2.0","id":"$requestId","error":{"code":4001,"message":"permission_denied"}}""",
+        )
+        runBlocking { withTimeout(5000) { while (HermesWsClient.pendingReply) delay(10) } }
+
+        HermesWsClient.releaseLiveCallConnectionLease()
+        assertTrue(HermesWsClient.isConnected)
+        HermesWsClient.releaseLiveCallConnectionLease()
+        assertFalse(HermesWsClient.isConnected)
+        HermesWsClient.setAppForeground(true)
     }
 
     @Test
@@ -2126,59 +2159,5 @@ class HermesWsClientTest {
 
         Thread.sleep(500)
         assertFalse("Expected socket to remain connected when ping succeeds", failureInvoked)
-    }
-
-    @Test
-    fun `profile lock fails global config writes locally and keeps session writes`() {
-        ProfileLock.setStoreForTest(ProfileLockStore(FakeSharedPreferences()))
-        try {
-            ProfileLock.enable(ProfileLockTarget(null, "kids"), "4826")
-
-            val global =
-                HermesWsClient.request(
-                    WsMethods.CONFIG_SET,
-                    mapOf(
-                        "key" to "reasoning",
-                        "value" to "high",
-                        "scope" to "global",
-                    ),
-                )
-            assertTrue(global.isCompleted)
-            val error = runCatching { kotlinx.coroutines.runBlocking { global.await() } }.exceptionOrNull()
-            assertEquals(HermesWsClient.PROFILE_LOCKED_MESSAGE, error?.message)
-
-            val sendId =
-                HermesWsClient.send(
-                    WsMethods.CONFIG_SET,
-                    mapOf(
-                        "key" to "model",
-                        "value" to "x",
-                        "scope" to "global",
-                    ),
-                )
-            assertTrue(sendId.startsWith("profile-locked-"))
-
-            val session =
-                HermesWsClient.request(
-                    WsMethods.CONFIG_SET,
-                    mapOf(
-                        "key" to "reasoning",
-                        "value" to "high",
-                        "session_id" to "s1",
-                    ),
-                )
-            // Session writes reach the normal RPC path (queued or failed for the closed test socket), never the lock.
-            val sessionError =
-                if (session.isCompleted) {
-                    runCatching { kotlinx.coroutines.runBlocking { session.await() } }
-                        .exceptionOrNull()
-                } else {
-                    null
-                }
-            assertNotEquals(HermesWsClient.PROFILE_LOCKED_MESSAGE, sessionError?.message)
-            session.cancel()
-        } finally {
-            ProfileLock.setStoreForTest(null)
-        }
     }
 }

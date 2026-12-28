@@ -1,13 +1,5 @@
 package com.m57.hermescontrol.ui.bots.group
 
-import android.content.ClipData
-import android.text.format.DateFormat
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,43 +9,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.FastForward
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -67,52 +32,39 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.applock.AlertDialog
+import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.session.GroupReadMarker
+import com.m57.hermescontrol.data.session.groupReadKey
+import com.m57.hermescontrol.data.session.profileGroupReadKey
 import com.m57.hermescontrol.theme.LocalChatFontScale
 import com.m57.hermescontrol.ui.bots.group.components.GroupChatComposer
 import com.m57.hermescontrol.ui.bots.group.components.GroupChatSettingsDialog
 import com.m57.hermescontrol.ui.bots.group.components.GroupMessageCard
-import com.m57.hermescontrol.ui.chat.ChatInputPolicy
-import com.m57.hermescontrol.ui.chat.MarkdownText
 import com.m57.hermescontrol.ui.chat.components.ChatScrollToBottomFab
+import com.m57.hermescontrol.ui.chat.components.TypingIndicator
 import com.m57.hermescontrol.ui.chat.components.rememberChatScrollController
 import com.m57.hermescontrol.ui.chat.components.tailContentKey
-import com.m57.hermescontrol.ui.chat.formatTimestamp
-import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
+import com.m57.hermescontrol.ui.common.FloatingPillTextPadding
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.util.BidiUtils
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
-import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
-import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 @Composable
 fun GroupChatScreen(
@@ -142,6 +94,15 @@ fun GroupChatScreen(
 
     LaunchedEffect(groupName) {
         viewModel.setGroup(groupName)
+    }
+
+    // Fork (homie): what this screen shows is read; home drops the unread badge of the group at once.
+    val readContext = LocalContext.current
+    val shownUpTo = state.messages.filter { !it.isSystem && !it.isStreaming }.maxOfOrNull { it.timestamp } ?: 0L
+    LaunchedEffect(groupName, shownUpTo) {
+        AuthManager.currentDataScope()?.let {
+            GroupReadMarker.shared(readContext).markRead(it.groupReadKey(profileGroupReadKey(groupName)), shownUpTo)
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -177,11 +138,14 @@ fun GroupChatScreen(
         title = {
             Column(
                 modifier = Modifier.clickable(onClickLabel = groupSettingsLabel) { showSettingsDialog = true },
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = state.groupName.ifBlank { groupName },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (state.members.isNotEmpty()) {
                     Text(
@@ -193,7 +157,9 @@ fun GroupChatScreen(
             }
         },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
+        // Fork (homie): same floating header as the 1:1 chat.
+        floatingTopBar = true,
+        floatingTitlePadding = FloatingPillTextPadding,
         actions = {
             if (state.activeSpeaker != null) {
                 HermesIconButton(
@@ -212,12 +178,12 @@ fun GroupChatScreen(
             )
         },
         modifier = modifier,
-    ) {
+    ) { inner ->
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(bottom = 8.dp)
+                    .padding(top = inner.calculateTopPadding(), bottom = 8.dp)
                     .imePadding(),
         ) {
             when {
@@ -291,10 +257,7 @@ fun GroupChatScreen(
                                             modifier = Modifier.padding(start = 8.dp, top = 4.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(14.dp),
-                                                strokeWidth = 2.dp,
-                                            )
+                                            TypingIndicator()
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text(
                                                 text = thinkingText,

@@ -1,28 +1,26 @@
 package com.m57.hermescontrol.ui.chat.components
 
 import android.content.ClipData
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.MarkChatUnread
 import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -40,7 +38,6 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -51,15 +48,13 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.Dialog
-import com.m57.hermescontrol.applock.Popup
-import com.m57.hermescontrol.ui.common.rememberHapticClick
+import com.m57.hermescontrol.data.model.MessageReaction
+import com.m57.hermescontrol.ui.chat.ChatMessage
+import com.m57.hermescontrol.ui.chat.MessageRole
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
-
-private val MessageMenuCorner = 16.dp
 
 /**
  * The part of the window the message menu may use, in window pixels. The chat list sets it to the visible
@@ -98,111 +93,129 @@ internal class MessageMenuPositionProvider(
 }
 
 /**
- * Long-pressing a message opens a small menu: copy the whole message at once, or open it in a
- * selection view to copy single passages. [content] is the raw message text for copying;
- * [selectionContent] optionally renders formatted content inside the selection dialog instead of
- * raw Markdown.
+ * Long-pressing a message opens the GrokBot-style overlay ([MessageLongPressOverlay]): a reaction pill
+ * above the message and an action card below (reply, mark unread, copy, select text, copy request ID,
+ * report). [content] is the raw message text for copying; [selectionContent] optionally renders
+ * formatted content inside the selection dialog instead of raw Markdown. [message] enables the
+ * message-specific actions; without it only copy and select text are offered.
  */
 @Composable
 fun MessageTapMenu(
     content: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    message: ChatMessage? = null,
+    showLocalReaction: Boolean = true,
     selectionContent: (@Composable () -> Unit)? = null,
     block: @Composable () -> Unit,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val haptic = rememberHapticClick()
-    val area = LocalMessageMenuArea.current?.value
-    val density = LocalDensity.current
-    val copyLabel = stringResource(R.string.chat_message_copy)
+    val haptic = rememberLongPressHaptic()
+    val actions = LocalMessageMenuActions.current
+    val copyLabel = stringResource(R.string.chat_message_copy_short)
     val selectTextLabel = stringResource(R.string.chat_message_select_text)
+    val replyLabel = stringResource(R.string.chat_message_reply)
+    val unreadLabel = stringResource(R.string.chat_message_mark_unread)
+    val requestIdLabel = stringResource(R.string.chat_message_copy_request_id)
+    val reportLabel = stringResource(R.string.chat_message_report)
     var menuOpen by remember { mutableStateOf(false) }
     var selecting by remember { mutableStateOf(false) }
-    var tap by remember { mutableStateOf(IntOffset.Zero) }
+    var bounds by remember { mutableStateOf<Rect?>(null) }
+    val reactionKey = message?.id
+    val localReaction = rememberLocalReaction(reactionKey)
+    val alignEnd = message?.role == MessageRole.USER
 
-    val copyMessage: () -> Unit = {
-        scope.launch {
-            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, content)))
+    val copy: (String) -> Unit = { text ->
+        scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, text))) }
+    }
+    val requestId = message?.let { it.restId ?: it.id }
+    val onReply = actions.onReply?.takeIf { message != null }
+    val entries =
+        buildList {
+            if (onReply != null && message != null) {
+                add(
+                    MessageMenuEntry(replyLabel, Icons.AutoMirrored.Filled.Reply, 0, "message_menu_reply") {
+                        onReply(message)
+                    },
+                )
+            }
+            actions.onMarkUnread?.let {
+                add(MessageMenuEntry(unreadLabel, Icons.Filled.MarkChatUnread, 0, "message_menu_unread", onClick = it))
+            }
+            add(MessageMenuEntry(copyLabel, Icons.Filled.ContentCopy, 1, "message_menu_copy") { copy(content) })
+            add(
+                MessageMenuEntry(selectTextLabel, Icons.Filled.SelectAll, 1, "message_menu_select") {
+                    selecting = true
+                },
+            )
+            if (requestId != null) {
+                add(
+                    MessageMenuEntry(requestIdLabel, Icons.Filled.Tag, 1, "message_menu_request_id") {
+                        copy(requestId)
+                    },
+                )
+            }
+            actions.onReport?.let { report ->
+                add(
+                    MessageMenuEntry(reportLabel, Icons.Filled.Flag, 2, "message_menu_report", destructive = true) {
+                        report(content)
+                    },
+                )
+            }
+        }
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
+    ) {
+        Box(
+            modifier =
+                if (enabled && content.isNotBlank()) {
+                    // Use long-press so scrolling and link taps never trigger the menu accidentally,
+                    // and expose the same actions via semantics for TalkBack and keyboard users.
+                    Modifier
+                        .onGloballyPositioned { bounds = it.boundsInWindow() }
+                        .semantics {
+                            customActions =
+                                entries.map { entry ->
+                                    CustomAccessibilityAction(entry.label) {
+                                        entry.onClick()
+                                        true
+                                    }
+                                }
+                        }.pointerInput(Unit) {
+                            detectTapGestures(
+                                onLongPress = {
+                                    haptic()
+                                    menuOpen = true
+                                },
+                            )
+                        }
+                } else {
+                    Modifier
+                },
+        ) {
+            block()
+        }
+        if (showLocalReaction && localReaction != null) {
+            MessageReactionChips(
+                reactions = listOf(MessageReaction(localReaction, LOCAL_REACTION_AUTHOR)),
+                modifier = Modifier.padding(top = 2.dp),
+            )
         }
     }
 
-    Box(
-        modifier =
-            if (enabled && content.isNotBlank()) {
-                // Use long-press so scrolling and link taps never trigger the menu accidentally,
-                // and expose the same actions via semantics for TalkBack and keyboard users.
-                modifier
-                    .semantics {
-                        customActions =
-                            listOf(
-                                CustomAccessibilityAction(copyLabel) {
-                                    copyMessage()
-                                    true
-                                },
-                                CustomAccessibilityAction(selectTextLabel) {
-                                    selecting = true
-                                    true
-                                },
-                            )
-                    }.pointerInput(Unit) {
-                        detectTapGestures(
-                            onLongPress = {
-                                tap = IntOffset(it.x.toInt(), it.y.toInt())
-                                haptic()
-                                menuOpen = true
-                            },
-                        )
-                    }
-            } else {
-                modifier
-            },
-    ) {
-        block()
-        if (menuOpen) {
-            val provider =
-                remember(tap, area, density) {
-                    MessageMenuPositionProvider(
-                        tap = tap,
-                        area = area,
-                        margin = with(density) { 12.dp.roundToPx() },
-                        gap = with(density) { 8.dp.roundToPx() },
-                    )
-                }
-            Popup(
-                popupPositionProvider = provider,
-                onDismissRequest = { menuOpen = false },
-                properties = PopupProperties(focusable = true),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(MessageMenuCorner),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                    tonalElevation = 3.dp,
-                    shadowElevation = 6.dp,
-                ) {
-                    Column(modifier = Modifier.width(IntrinsicSize.Max).padding(vertical = 6.dp)) {
-                        DropdownMenuItem(
-                            text = { Text(copyLabel) },
-                            leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
-                            onClick = {
-                                menuOpen = false
-                                copyMessage()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(selectTextLabel) },
-                            leadingIcon = { Icon(Icons.Filled.SelectAll, contentDescription = null) },
-                            onClick = {
-                                menuOpen = false
-                                selecting = true
-                            },
-                        )
-                    }
-                }
-            }
-        }
+    if (menuOpen) {
+        MessageLongPressOverlay(
+            anchor = bounds,
+            alignEnd = alignEnd,
+            selectedReaction = localReaction,
+            onReact = reactionKey?.let { key -> { emoji -> ChatLocalReactions.toggle(key, emoji) } },
+            entries = entries,
+            onDismiss = { menuOpen = false },
+            preview = { block() },
+        )
     }
 
     if (selecting) {

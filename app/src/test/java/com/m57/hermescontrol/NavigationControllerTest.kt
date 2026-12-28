@@ -156,18 +156,18 @@ class NavigationControllerTest {
     }
 
     @Test
-    fun `openChatSession from Bots arms Bots`() {
-        NavigationController.backStack = NavBackStack<NavKey>(BotsScreen)
+    fun `openChatSession from Kanban arms Kanban`() {
+        NavigationController.backStack = NavBackStack<NavKey>(KanbanScreen)
 
         NavigationController.openChatSession("bot-session")
 
-        assertEquals(BotsScreen, NavigationController.consumeChatReturnScreen())
+        assertEquals(KanbanScreen, NavigationController.consumeChatReturnScreen())
     }
 
     @Test
     fun `inbox approval opens the exact scoped card in a writable chat and returns to the inbox`() {
         val scope = DataScope("gateway", "https://gateway.example", "research")
-        NavigationController.backStack = NavBackStack<NavKey>(BotHomeScreen, CronInboxScreen)
+        NavigationController.backStack = NavBackStack<NavKey>(BotHomeScreen, InboxMessagesScreen)
 
         NavigationController.openChatAttention("stored-session", scope, "request-2")
 
@@ -176,7 +176,7 @@ class NavigationControllerTest {
         assertEquals(scope, request?.scope)
         assertEquals("request-2", request?.attention?.approvalId)
         assertFalse(request?.readOnly ?: true)
-        assertEquals(CronInboxScreen, NavigationController.consumeChatReturnScreen())
+        assertEquals(InboxMessagesScreen, NavigationController.consumeChatReturnScreen())
     }
 
     @Test
@@ -202,17 +202,96 @@ class NavigationControllerTest {
     }
 
     @Test
+    fun `swiping to another bot replaces the settings route in place`() {
+        val a = DataScope("gateway", "https://gateway.example", "a")
+        val b = a.copy(activeProfileId = "b")
+        val stack = NavBackStack<NavKey>(ChatScreen, BotSettingsKey(a.inMemoryKey()))
+        NavigationController.backStack = stack
+
+        NavigationController.retargetBotSettings(a, b)
+        assertEquals(listOf(ChatScreen, BotSettingsKey(b.inMemoryKey())), stack.toList())
+
+        // Left the page before the switch finished: nothing to move, nothing added.
+        NavigationController.goBack()
+        NavigationController.retargetBotSettings(b, a)
+        assertEquals(listOf<NavKey>(ChatScreen), stack.toList())
+    }
+
+    @Test
+    fun `renaming keeps the profile editor and back leads to renamed bot settings`() {
+        val old = DataScope("gateway", "https://gateway.example", "work")
+        val renamed = old.copy(activeProfileId = "renamed")
+        val settings = BotSettingsKey(old.inMemoryKey())
+        val profile = settings.copy(page = BotSettingsPage.PROFILE)
+        val stack = NavBackStack<NavKey>(ChatScreen, settings, profile)
+        NavigationController.backStack = stack
+
+        NavigationController.retargetBotSettings(old, renamed)
+
+        assertEquals(profile.copy(scopeKey = renamed.inMemoryKey()), stack.last())
+        NavigationController.goBack()
+        assertEquals(listOf(ChatScreen, BotSettingsKey(renamed.inMemoryKey())), stack.toList())
+    }
+
+    @Test
+    fun `deleting closes the profile editor and shows default bot settings`() {
+        val old = DataScope("gateway", "https://gateway.example", "work")
+        val default = old.copy(activeProfileId = "default")
+        val settings = BotSettingsKey(old.inMemoryKey())
+        val stack = NavBackStack<NavKey>(ChatScreen, settings, settings.copy(page = BotSettingsPage.PROFILE))
+        NavigationController.backStack = stack
+
+        NavigationController.retargetBotSettings(old, default, closeProfile = true)
+
+        assertEquals(listOf(ChatScreen, BotSettingsKey(default.inMemoryKey())), stack.toList())
+    }
+
+    @Test
+    fun `an armed chat return target follows the swiped bot`() {
+        val a = DataScope("gateway", "https://gateway.example", "a")
+        val b = a.copy(activeProfileId = "b")
+        val chats = BotSettingsKey(a.inMemoryKey(), BotSettingsPage.CHATS)
+        NavigationController.backStack = NavBackStack<NavKey>(ChatScreen, BotSettingsKey(a.inMemoryKey()), chats)
+        NavigationController.openChatSession("session", scope = a)
+        NavigationController.navigateTo(BotSettingsKey(a.inMemoryKey()))
+
+        NavigationController.retargetBotSettings(a, b)
+
+        assertEquals(chats.copy(scopeKey = b.inMemoryKey()), NavigationController.consumeChatReturnScreen())
+    }
+
+    @Test
     fun `back from a cron inbox message returns through the inbox to home`() {
         val stack = NavBackStack<NavKey>(BotHomeScreen)
         NavigationController.backStack = stack
-        NavigationController.navigateTo(CronInboxScreen)
-        NavigationController.navigateTo(CronInboxScreen)
-        assertEquals(listOf(BotHomeScreen, CronInboxScreen), stack.toList())
+        NavigationController.navigateTo(InboxMessagesScreen)
+        NavigationController.navigateTo(InboxMessagesScreen)
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen, InboxMessagesScreen), stack.toList())
 
         NavigationController.openChatSession("cron-session")
 
-        assertEquals(CronInboxScreen, NavigationController.consumeChatReturnScreen())
-        NavigationController.navigateTo(CronInboxScreen)
+        assertEquals(InboxMessagesScreen, NavigationController.consumeChatReturnScreen())
+        NavigationController.navigateTo(InboxMessagesScreen)
+        NavigationController.goBack()
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen), stack.toList())
+        NavigationController.goBack()
+        assertEquals(listOf(BotHomeScreen), stack.toList())
+    }
+
+    @Test
+    fun `back from a message opened through the overview returns through messages and overview`() {
+        val stack = NavBackStack<NavKey>(BotHomeScreen)
+        NavigationController.backStack = stack
+        NavigationController.navigateTo(InboxOverviewScreen)
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen), stack.toList())
+        NavigationController.navigateTo(InboxMessagesScreen)
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen, InboxMessagesScreen), stack.toList())
+
+        NavigationController.openChatSession("cron-session")
+        NavigationController.navigateTo(NavigationController.consumeChatReturnScreen()!!)
+
+        assertEquals(listOf(BotHomeScreen, InboxOverviewScreen, InboxMessagesScreen), stack.toList())
+        NavigationController.goBack()
         NavigationController.goBack()
         assertEquals(listOf(BotHomeScreen), stack.toList())
     }
@@ -225,18 +304,6 @@ class NavigationControllerTest {
 
         assertEquals(ChatScreen, NavigationController.backStack?.lastOrNull())
         assertNull(NavigationController.consumeChatReturnScreen())
-    }
-
-    @Test
-    fun `drawer navigation disarms a stale return screen`() {
-        NavigationController.backStack = NavBackStack<NavKey>(HistoryScreen)
-        NavigationController.openChatSession("stored-session")
-        assertEquals(HistoryScreen, NavigationController.chatReturnScreen)
-
-        // User opens the drawer and picks Capabilities instead of pressing back.
-        NavigationController.navigateTo(CapabilitiesScreen)
-
-        assertNull("explicit navigation must invalidate the return", NavigationController.consumeChatReturnScreen())
     }
 
     @Test

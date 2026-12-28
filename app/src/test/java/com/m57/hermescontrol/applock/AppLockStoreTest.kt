@@ -45,6 +45,7 @@ class AppLockStoreTest {
         verifySequence {
             prefs.getBoolean("enabled", false)
             prefs.getLong("background_timeout_ms", 30_000L)
+            prefs.contains("fingerprint_unlock")
             prefs.edit()
             editor.putBoolean("enabled", false)
             editor.putLong("background_timeout_ms", 30_000L)
@@ -64,5 +65,21 @@ class AppLockStoreTest {
         every { editor.putLong("background_timeout_ms", 30_000L) } returns editor
         every { editor.commit() } returns false
         assertFalse(AppLockStore(prefs).save(AppLockSettings(true)))
+    }
+
+    @Test
+    fun `fingerprint choice round-trips and stays unset until chosen`() {
+        val editor = mockk<SharedPreferences.Editor>(relaxed = true)
+        every { prefs.getBoolean("enabled", false) } returns true
+        every { prefs.getLong("background_timeout_ms", 30_000L) } returns 60_000L
+        every { prefs.contains("fingerprint_unlock") } returns true
+        every { prefs.getBoolean("fingerprint_unlock", true) } returns false
+        every { prefs.edit() } returns editor
+        every { editor.putBoolean(any(), any()) } returns editor
+        every { editor.putLong(any(), any()) } returns editor
+        every { editor.commit() } returns true
+        assertEquals(AppLockSettings(true, 60_000L, false), AppLockStore(prefs).read())
+        assertTrue(AppLockStore(prefs).save(AppLockSettings(true, 60_000L, true)))
+        io.mockk.verify { editor.putBoolean("fingerprint_unlock", true) }
     }
 }

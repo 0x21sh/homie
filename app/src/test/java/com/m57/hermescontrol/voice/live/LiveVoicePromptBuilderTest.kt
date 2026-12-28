@@ -210,6 +210,42 @@ class LiveVoicePromptBuilderTest {
         assertNull(LiveVoicePromptBuilder.requestKey(null))
     }
 
+    @Test
+    fun `german promises are recognised`() {
+        assertTrue(LiveVoicePromptBuilder.promisesWork("Ja, mach ich, ich sag Bescheid."))
+        assertTrue(LiveVoicePromptBuilder.promisesWork("Ich schaue mal nach."))
+        assertTrue(LiveVoicePromptBuilder.promisesWork("Das prüfe ich gleich."))
+        assertTrue(LiveVoicePromptBuilder.promisesWork("Klar, kümmere ich mich drum."))
+        assertTrue(LiveVoicePromptBuilder.promisesWork("Moment, ich hole das."))
+        assertTrue(LiveVoicePromptBuilder.promisesWork("Wird gemacht."))
+        assertTrue(LiveVoicePromptBuilder.promisesWork("Einen Moment bitte."))
+    }
+
+    @Test
+    fun `german answers and questions are not promises`() {
+        assertFalse(LiveVoicePromptBuilder.promisesWork("In Tokio ist es kurz nach Mitternacht."))
+        assertFalse(LiveVoicePromptBuilder.promisesWork("Was möchtest du bestellen?"))
+        assertFalse(LiveVoicePromptBuilder.promisesWork("Ich schaue gern fern."))
+        assertFalse(LiveVoicePromptBuilder.promisesWork("Der Zug fährt um acht Uhr."))
+    }
+
+    @Test
+    fun `german stop, cancel and status phrases are recognised`() {
+        assertTrue(LiveVoicePromptBuilder.isStopPhrase("Hör bitte auf"))
+        assertTrue(LiveVoicePromptBuilder.isStopPhrase("Auflegen"))
+        assertTrue(LiveVoicePromptBuilder.isStopPhrase("Das war's"))
+        assertFalse(LiveVoicePromptBuilder.isStopPhrase("Stopp den Docker-Container"))
+
+        assertTrue(LiveVoicePromptBuilder.isTaskCancel("Brich das ab"))
+        assertTrue(LiveVoicePromptBuilder.isTaskCancel("Vergiss es"))
+        assertFalse(LiveVoicePromptBuilder.isTaskCancel("Brich das Brot"))
+
+        assertTrue(LiveVoicePromptBuilder.isStatusQuestion("Wie weit bist du?"))
+        assertTrue(LiveVoicePromptBuilder.isStatusQuestion("Bist du schon fertig"))
+        assertTrue(LiveVoicePromptBuilder.isStatusQuestion("Gibt es schon Neuigkeiten?"))
+        assertFalse(LiveVoicePromptBuilder.isStatusQuestion("Wie weit ist es bis Rom"))
+    }
+
     private fun user(
         text: String,
         startMs: Long,

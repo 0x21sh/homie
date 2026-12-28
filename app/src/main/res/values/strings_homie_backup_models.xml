@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="model_backup_title">Backup models</string>
+    <string name="model_backup_caption">Used in this order when the main model fails. Applies to new sessions.</string>
+    <string name="model_backup_empty">No backup model set. If the main model fails, the bot has nothing to switch to.</string>
+    <string name="model_backup_add">Add backup model</string>
+    <string name="model_backup_move_up">Move %1$s up</string>
+    <string name="model_backup_move_down">Move %1$s down</string>
+    <string name="model_backup_remove">Remove %1$s</string>
+    <string name="model_backup_is_main">%1$s · same as the main model</string>
+    <string name="model_backup_duplicate">This model is already a backup.</string>
+    <string name="model_backup_same_as_main">This is the main model already.</string>
+    <string name="model_backup_dropped_main">%1$s is now the main model and was removed from the backups.</string>
+    <string name="model_backup_incomplete">Provider and model are required.</string>
+    <string name="model_backup_load_failed">Backup models could not be loaded. Tap to retry.</string>
+    <string name="model_backup_save_failed">Backup models could not be saved.</string>
+</resources>

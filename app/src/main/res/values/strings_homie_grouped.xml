@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): GrokBot-style grouped settings cards. -->
+<resources>
+    <string name="grouped_close">Close</string>
+    <string name="grouped_general">General</string>
+    <string name="grouped_notifications">Notifications</string>
+    <string name="grouped_appearance">Appearance</string>
+    <string name="grouped_delete_bot">Delete bot</string>
+    <string name="grouped_delete_bot_confirm">Delete %1$s? This cannot be undone.</string>
+    <string name="grouped_delete">Delete</string>
+    <string name="grouped_edit">Edit</string>
+    <string name="grouped_configure_bot">Configure bot</string>
+    <string name="grouped_bot_notifications_help">Notify me when a reply is finished while the app is in the background.</string>
+    <string name="grouped_profile_picture">Profile picture</string>
+</resources>

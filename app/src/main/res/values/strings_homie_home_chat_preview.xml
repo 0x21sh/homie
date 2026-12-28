@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fork (homie): appearance switch for the chat preview line on the home screen -->
+    <string name="homie_home_chat_preview">Chat preview on home screen</string>
+    <string name="homie_home_chat_preview_desc">Shows the first line of the latest chat under each bot name</string>
+</resources>

@@ -104,6 +104,7 @@ class ChatViewModelContextRefreshTest {
         every { AuthManager.currentDataScope() } returns null
         every { AuthManager.dataScopeFlow } returns mockDataScopeFlow
         every { AuthManager.isTypingEffectEnabled() } returns true
+        every { AuthManager.isPromptSuggestionsEnabled() } returns true
         every { AuthManager.getBusySendMode() } returns com.m57.hermescontrol.data.model.BusySendMode.CORRECT
         every { AuthManager.getVoiceInputMode() } returns com.m57.hermescontrol.data.model.VoiceInputMode.GATEWAY
         every { AuthManager.getTtsMode() } returns com.m57.hermescontrol.data.model.TtsMode.GATEWAY
@@ -689,5 +690,28 @@ class ChatViewModelContextRefreshTest {
             advanceUntilIdle()
 
             assertTrue(sentRequests.none { it.first == WsMethods.PROCESS_LIST || it.first == WsMethods.SUBAGENT_LIST })
+        }
+
+    @Test
+    fun fetchContextUsage_suppressesErrorEventsOnBestEffortLiveRpcs() =
+        runTest {
+            val (vm, _) = createViewModelWithActiveSession(runtimeId = "rt-silent-2155", storageId = "hist-2155")
+
+            every {
+                HermesWsClient.request(WsMethods.SESSION_CONTEXT_BREAKDOWN, any(), any(), any())
+            } answers { CompletableDeferred<Any?>().apply { complete(null) } }
+            every {
+                HermesWsClient.request(WsMethods.SESSION_USAGE, any(), any(), any())
+            } answers { CompletableDeferred<Any?>().apply { complete(null) } }
+
+            vm.fetchContextUsage()
+            advanceUntilIdle()
+
+            verify {
+                HermesWsClient.request(WsMethods.SESSION_CONTEXT_BREAKDOWN, any(), any(), true)
+            }
+            verify {
+                HermesWsClient.request(WsMethods.SESSION_USAGE, any(), any(), true)
+            }
         }
 }

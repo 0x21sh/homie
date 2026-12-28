@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -44,9 +45,19 @@ class ServerStore private constructor(
             }
         }
     }
+
+    /** [update] that waits for the write; false when it did not reach disk. */
+    suspend fun updateAndPersist(transform: (ServerStoreState) -> ServerStoreState): Boolean {
+        val updated = transform(getLatestState()).selfHealed()
+        _stateFlow.value = updated
+        return runCatching { dataStore.updateData { updated } }.isSuccess
+    }
 }
 
 object ServerStoreSerializer : Serializer<ServerStoreState> {
+    // Stores written while 1.2 was the default left the value out, even when the user had picked it.
+    private const val OMITTED_CHAT_FONT_SCALE = 1.2f
+
     private val json =
         Json {
             ignoreUnknownKeys = true
@@ -58,10 +69,9 @@ object ServerStoreSerializer : Serializer<ServerStoreState> {
 
     override suspend fun readFrom(input: InputStream): ServerStoreState =
         try {
-            json.decodeFromString(
-                ServerStoreState.serializer(),
-                input.readBytes().decodeToString(),
-            )
+            val stored = json.parseToJsonElement(input.readBytes().decodeToString()).jsonObject
+            val state = json.decodeFromJsonElement(ServerStoreState.serializer(), stored)
+            if ("chatFontScale" in stored) state else state.copy(chatFontScale = OMITTED_CHAT_FONT_SCALE)
         } catch (e: Exception) {
             defaultValue
         }

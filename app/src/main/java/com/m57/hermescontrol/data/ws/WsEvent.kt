@@ -26,6 +26,24 @@ sealed class WsEvent {
         val sessionId: String?,
         /** Prompt-turn identity (backend v0.22.6+); null on older backends. */
         val turnId: String? = null,
+        /** Peer human prompt text carried on visible human admissions. */
+        val userText: String? = null,
+        /** Gateway attachment refs (`@image:/...`, `@file:/...`) carried alongside [userText]. */
+        val userAttachmentRefs: List<String> = emptyList(),
+        /** Client submission id for the peer/queued prompt, if present. */
+        val userSubmissionId: String? = null,
+        /** True when the prompt body was omitted (oversized or compiled batch) and must be hydrated. */
+        val userPromptDeferred: Boolean = false,
+        /** True when [userPromptDeferred] covers a combined multi-send queue batch. */
+        val userPromptBatch: Boolean = false,
+        /** Automation admission display kind (`process_complete`, `async_delegation_complete`, etc.). */
+        val displayKind: String? = null,
+        /** Concise human-readable display text carried on automation admissions. */
+        val displayText: String? = null,
+        val notificationCategory: String? = null,
+        /** Raw prompt/card text carried on automation admissions. */
+        val text: String? = null,
+        val admissionId: String? = null,
     ) : WsEvent()
 
     data class MessageToken(
@@ -387,6 +405,23 @@ sealed class WsEvent {
         val label: String? = null,
         /** One-line risk note shown under the card. */
         val risk: String? = null,
+        /** Jobs of a batched `schedule` approval card (1-based `index`). */
+        val jobs: List<ApprovalJob>? = null,
+        /** Change of a file write awaiting approval. */
+        val fileDiff: ApprovalFileDiff? = null,
+        /** A suggested job card: answering it is optional. */
+        val optional: Boolean = false,
+        /** Timing metadata from `CanonicalPendingPrompt` (v1.0.8). */
+        val createdAt: Double? = null,
+        val deadlineAt: Double? = null,
+        val remainingSeconds: Double? = null,
+        val restored: Boolean = false,
+        /** Optional execution-boundary, explanation, connector effect, and rule proposal metadata. */
+        val runsOn: String? = null,
+        val boundary: ApprovalBoundary? = null,
+        val why: String? = null,
+        val ruleProposal: RuleProposal? = null,
+        val effect: ApprovalEffect? = null,
     ) : WsEvent()
 
     // ── Sudo / secret requests ─────────────────────────────────────────
@@ -604,28 +639,10 @@ sealed class WsEvent {
         val owner: DataScope? = null,
     ) : WsEvent()
 
-    // ── Pet creation progress (issue #2005) ──────────────────────────────
+    // ── Provider OAuth health ────────────────────────────────────────────
 
-    /**
-     * `pet.generate.progress`: init frame with `token` and `count` (so Stop can
-     * cancel before any draft arrives), followed by one frame per draft.
-     */
-    data class PetGenerateProgress(
-        val token: String,
-        val count: Int,
-        val index: Int? = null,
-        val dataUri: String? = null,
-    ) : WsEvent()
-
-    /**
-     * `pet.hatch.progress`: streaming row/phase progress while hatching a pet spritesheet.
-     */
-    data class PetHatchProgress(
-        val event: String,
-        val detail: String? = null,
-        val state: String? = null,
-        val done: Int? = null,
-        val total: Int? = null,
+    data class ProviderAuthChanged(
+        val health: com.m57.hermescontrol.data.ws.contract.ProviderAuthHealth,
     ) : WsEvent()
 
     // ── Fallback ─────────────────────────────────────────────────────────

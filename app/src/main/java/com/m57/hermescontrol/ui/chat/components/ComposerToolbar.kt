@@ -2,12 +2,12 @@ package com.m57.hermescontrol.ui.chat.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -29,15 +29,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -59,8 +58,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -69,15 +74,18 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.text.BidiFormatter
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.model.normalizeAdvertisedReasoningEfforts
+import com.m57.hermescontrol.theme.FadeMaskOpaque
 import kotlinx.coroutines.withTimeoutOrNull
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
@@ -254,9 +262,13 @@ fun ComposerToolbar(
                             .weight(1f)
                             .fillMaxHeight()
                             .clipToBounds()
+                            .fadeHiddenEnd(modelScrollState)
                             .horizontalScroll(modelScrollState)
-                            .clickable(onClick = onModelTap)
-                            .testTag("model_chip"),
+                            .clickable(
+                                onClickLabel = stringResource(R.string.chat_switch_model_title),
+                                role = Role.Button,
+                                onClick = onModelTap,
+                            ).testTag("model_chip"),
                 ) {
                     Text(
                         text = modelLabel,
@@ -573,7 +585,7 @@ fun ComposerToolbar(
                                     .testTag("stop_button"),
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Stop,
+                                imageVector = Icons.Rounded.Stop,
                                 contentDescription = stringResource(R.string.chat_voice_stop_generating),
                             )
                         }
@@ -652,22 +664,21 @@ fun ComposerToolbar(
                     } else {
                         isConnected
                     }
-                // Keep the gesture-owning Box composed as the action changes. Only its
-                // outline animates; replacing it with an IconButton would steal mic releases.
-                val actionCorner by animateDpAsState(
-                    targetValue =
-                        when {
-                            actionStops -> 12.dp
-                            showSend || isVoiceNoteLocked -> 16.dp
-                            else -> 24.dp
-                        },
-                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                    label = "composer_action_corner",
-                )
+                // Keep the gesture-owning Box composed as the action changes; replacing it
+                // with an IconButton would steal mic releases.
+                val stopLook = actionStops && !isVoiceNoteLocked
                 val actionContainer =
-                    if (actionTranscribing) palette.control else palette.action
+                    when {
+                        actionTranscribing -> palette.control
+                        stopLook -> palette.stop
+                        else -> palette.action
+                    }
                 val actionContent =
-                    if (actionTranscribing) palette.onControl else palette.onAction
+                    when {
+                        actionTranscribing -> palette.onControl
+                        stopLook -> palette.onStop
+                        else -> palette.onAction
+                    }
                 val actionColors =
                     IconButtonDefaults.filledIconButtonColors(
                         containerColor = actionContainer,
@@ -678,7 +689,7 @@ fun ComposerToolbar(
                     modifier =
                         Modifier
                             .size(ControlSize)
-                            .clip(RoundedCornerShape(actionCorner))
+                            .clip(CircleShape)
                             .background(
                                 if (actionEnabled) actionColors.containerColor else actionColors.disabledContainerColor,
                             ).combinedClickable(
@@ -744,7 +755,7 @@ fun ComposerToolbar(
 
                             ActionGlyph.STOP -> {
                                 Icon(
-                                    imageVector = Icons.Default.Stop,
+                                    imageVector = Icons.Rounded.Stop,
                                     contentDescription =
                                         if (canInterrupt) {
                                             stringResource(R.string.chat_voice_stop_generating)
@@ -1035,3 +1046,23 @@ internal fun checkedReasoningEffort(
     }
     return requestedLevel
 }
+
+/** Fades the last 20dp while more text is hidden to the right, so a long label never looks cut off. */
+private fun Modifier.fadeHiddenEnd(state: ScrollState): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            if (state.canScrollForward) {
+                val fade = 20.dp.toPx()
+                val rtl = layoutDirection == LayoutDirection.Rtl
+                drawRect(
+                    brush =
+                        Brush.horizontalGradient(
+                            colors = listOf(FadeMaskOpaque, Color.Transparent),
+                            startX = if (rtl) fade else size.width - fade,
+                            endX = if (rtl) 0f else size.width,
+                        ),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }

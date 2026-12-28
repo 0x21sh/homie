@@ -45,13 +45,13 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,15 +93,19 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.m57.hermescontrol.HostedRoomsKey
+import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.session.GroupReadMarker
+import com.m57.hermescontrol.data.session.groupReadKey
+import com.m57.hermescontrol.data.session.hostedRoomGroupKey
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HostedAttachmentManifestEntry
 import com.m57.hermescontrol.data.ws.HostedEvent
 import com.m57.hermescontrol.data.ws.HostedRoom
-import com.m57.hermescontrol.data.ws.HostedRoomMember
 import com.m57.hermescontrol.data.ws.HostedRoomSnapshot
 import com.m57.hermescontrol.data.ws.HostedTask
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
@@ -112,6 +116,7 @@ import com.m57.hermescontrol.ui.bots.group.components.contextLabel
 import com.m57.hermescontrol.ui.chat.MarkdownText
 import com.m57.hermescontrol.ui.chat.components.ChatScrollToBottomFab
 import com.m57.hermescontrol.ui.chat.components.rememberChatScrollController
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
@@ -119,6 +124,7 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.extractInitials
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -142,6 +148,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 fun HostedRoomsScreen(
     onBack: () -> Unit,
     initialRoomId: String? = null,
+    asChat: Boolean = false,
     viewModel: HostedRoomsViewModel = viewModel { HostedRoomsViewModel() },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -195,6 +202,14 @@ fun HostedRoomsScreen(
         if (initialRoomId != null && !appliedInitialRoom && state.rooms.any { it.roomId == initialRoomId }) {
             appliedInitialRoom = true
             viewModel.select(initialRoomId)
+        }
+    }
+    // Fork (homie): what this screen has loaded is read; home drops the unread badge of the room at once.
+    LaunchedEffect(state.owner?.scopeKey, state.selectedRoomId, state.cursor) {
+        val roomId = state.selectedRoomId
+        val dataScope = AuthManager.currentDataScope()
+        if (roomId != null && dataScope != null && dataScope.inMemoryKey() == state.owner?.scopeKey) {
+            GroupReadMarker.shared(context).markRead(dataScope.groupReadKey(hostedRoomGroupKey(roomId)), state.cursor)
         }
     }
     LaunchedEffect(lifecycle, viewModel) {
@@ -256,6 +271,80 @@ fun HostedRoomsScreen(
             },
         )
     }
+    val downloadAttachment: (String, HostedAttachmentManifestEntry) -> Unit = { eventId, entry ->
+        scope.launch {
+            viewModel.downloadAttachment(eventId, entry.attachmentId).fold(
+                onSuccess = { downloaded ->
+                    val openResult =
+                        withContext(Dispatchers.IO) {
+                            runCatching {
+                                val dir = File(context.cacheDir, "hosted-attachments").apply { mkdirs() }
+                                val safeName =
+                                    downloaded.name
+                                        .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                                        .ifBlank { downloaded.attachmentId }
+                                val file = File(dir, "${downloaded.attachmentId}_$safeName")
+                                file.writeBytes(Base64.getDecoder().decode(downloaded.dataBase64))
+                                FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    file,
+                                )
+                            }
+                        }
+                    openResult.fold(
+                        onSuccess = { contentUri ->
+                            val intent =
+                                Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(contentUri, downloaded.mime)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                            runCatching { context.startActivity(intent) }.onFailure {
+                                Toast
+                                    .makeText(
+                                        context,
+                                        resources.getString(R.string.hosted_attachment_no_viewer, downloaded.name),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                            }
+                        },
+                        onFailure = { err ->
+                            Toast
+                                .makeText(
+                                    context,
+                                    err.message ?: "Could not open attachment",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                        },
+                    )
+                },
+                onFailure = { err ->
+                    Toast.makeText(context, err.message ?: "Attachment download failed", Toast.LENGTH_SHORT).show()
+                },
+            )
+        }
+    }
+    if (asChat && initialRoomId != null) {
+        val profiles by viewModel.profiles.collectAsStateWithLifecycle()
+        LaunchedEffect(state.owner) { viewModel.loadProfiles() }
+        HostedGroupChatContent(
+            state = state,
+            roomId = initialRoomId,
+            profiles = profiles,
+            onBack = requestBack,
+            onOpenRoom = { NavigationController.navigateTo(HostedRoomsKey(roomId = initialRoomId)) },
+            onRefresh = { scope.launch { viewModel.refresh() } },
+            onSend = viewModel::send,
+            onRetrySend = viewModel::retrySend,
+            onDiscardSend = viewModel::cancelPendingSend,
+            onStop = viewModel::stop,
+            onContinueDiscussion = viewModel::continueDiscussion,
+            onRetry = viewModel::retry,
+            onApprove = viewModel::approve,
+            onDownloadAttachment = downloadAttachment,
+        )
+        return
+    }
     HostedRoomsContent(
         state = state,
         onBack = requestBack,
@@ -269,59 +358,7 @@ fun HostedRoomsScreen(
         onRenameRoom = viewModel::renameRoom,
         onPickAttachment = { pickAttachmentLauncher.launch(arrayOf("*/*")) },
         onRemoveStagedAttachment = viewModel::removeStagedAttachment,
-        onDownloadAttachment = { eventId, entry ->
-            scope.launch {
-                viewModel.downloadAttachment(eventId, entry.attachmentId).fold(
-                    onSuccess = { downloaded ->
-                        val openResult =
-                            withContext(Dispatchers.IO) {
-                                runCatching {
-                                    val dir = File(context.cacheDir, "hosted-attachments").apply { mkdirs() }
-                                    val safeName =
-                                        downloaded.name
-                                            .replace(Regex("[^A-Za-z0-9._-]"), "_")
-                                            .ifBlank { downloaded.attachmentId }
-                                    val file = File(dir, "${downloaded.attachmentId}_$safeName")
-                                    file.writeBytes(Base64.getDecoder().decode(downloaded.dataBase64))
-                                    FileProvider.getUriForFile(
-                                        context,
-                                        "${context.packageName}.fileprovider",
-                                        file,
-                                    )
-                                }
-                            }
-                        openResult.fold(
-                            onSuccess = { contentUri ->
-                                val intent =
-                                    Intent(Intent.ACTION_VIEW).apply {
-                                        setDataAndType(contentUri, downloaded.mime)
-                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    }
-                                runCatching { context.startActivity(intent) }.onFailure {
-                                    Toast
-                                        .makeText(
-                                            context,
-                                            resources.getString(R.string.hosted_attachment_no_viewer, downloaded.name),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                }
-                            },
-                            onFailure = { err ->
-                                Toast
-                                    .makeText(
-                                        context,
-                                        err.message ?: "Could not open attachment",
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                            },
-                        )
-                    },
-                    onFailure = { err ->
-                        Toast.makeText(context, err.message ?: "Attachment download failed", Toast.LENGTH_SHORT).show()
-                    },
-                )
-            }
-        },
+        onDownloadAttachment = downloadAttachment,
         onRetry = viewModel::retry,
         onApprove = viewModel::approve,
         onLoadContext = viewModel::loadContext,
@@ -508,50 +545,19 @@ internal fun HostedRoomsContent(
     var confirmStop by remember(state.owner, state.selectedRoomId) { mutableStateOf(false) }
     var confirmDiscard by remember(state.owner, state.selectedRoomId) { mutableStateOf(false) }
     confirmation?.let { (task, choice) ->
-        AlertDialog(
-            onDismissRequest = { confirmation = null },
-            title = {
-                Text(
-                    stringResource(
-                        if (choice ==
-                            null
-                        ) {
-                            R.string.hosted_retry_title
-                        } else {
-                            R.string.hosted_approval_title
-                        },
-                    ),
-                )
-            },
-            text = {
-                Text(
-                    if (choice == null) {
-                        stringResource(R.string.hosted_retry_warning)
-                    } else {
-                        listOf(task.memberId, task.approval?.command.orEmpty(), task.approval?.reason.orEmpty())
-                            .filter(String::isNotBlank)
-                            .joinToString("\n")
-                    },
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmation = null
-                        if (choice == null) onRetry(task) else onApprove(task, choice)
-                    },
-                    enabled =
-                        state.writable && task in
-                            state.snapshot
-                                ?.driverStatus
-                                ?.pendingActions
-                                .orEmpty(),
-                ) {
-                    Text(stringResource(R.string.action_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmation = null }) { Text(stringResource(R.string.action_cancel)) }
+        HostedActionDialog(
+            task = task,
+            choice = choice,
+            enabled =
+                state.writable && task in
+                    state.snapshot
+                        ?.driverStatus
+                        ?.pendingActions
+                        .orEmpty(),
+            onDismiss = { confirmation = null },
+            onConfirm = {
+                confirmation = null
+                if (choice == null) onRetry(task) else onApprove(task, choice)
             },
         )
     }
@@ -577,22 +583,11 @@ internal fun HostedRoomsContent(
         )
     }
     if (confirmDiscard && state.pendingSend != null) {
-        AlertDialog(
-            onDismissRequest = { confirmDiscard = false },
-            title = { Text(stringResource(R.string.hosted_discard_title)) },
-            text = { Text(stringResource(R.string.hosted_discard_warning)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmDiscard = false
-                        onDiscardSend()
-                    },
-                ) {
-                    Text(stringResource(R.string.hosted_discard_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.action_cancel)) }
+        HostedDiscardDialog(
+            onDismiss = { confirmDiscard = false },
+            onConfirm = {
+                confirmDiscard = false
+                onDiscardSend()
             },
         )
     }
@@ -651,7 +646,6 @@ internal fun HostedRoomsContent(
     HermesScaffold(
         title = { Text(state.snapshot?.room?.name ?: stringResource(R.string.hosted_rooms_title)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
         onRefresh = onRefresh,
         isRefreshing = state.loading,
         actions = {
@@ -937,6 +931,60 @@ internal fun HostedRoomsContent(
     }
 }
 
+/** Confirms a retry ([choice] is null) or an approval answer. */
+@Composable
+internal fun HostedActionDialog(
+    task: HostedTask,
+    choice: String?,
+    enabled: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                stringResource(if (choice == null) R.string.hosted_retry_title else R.string.hosted_approval_title),
+            )
+        },
+        text = {
+            Text(
+                if (choice == null) {
+                    stringResource(R.string.hosted_retry_warning)
+                } else {
+                    listOf(task.memberId, task.approval?.command.orEmpty(), task.approval?.reason.orEmpty())
+                        .filter(String::isNotBlank)
+                        .joinToString("\n")
+                },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = enabled) { Text(stringResource(R.string.action_confirm)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
+@Composable
+internal fun HostedDiscardDialog(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.hosted_discard_title)) },
+        text = { Text(stringResource(R.string.hosted_discard_warning)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.hosted_discard_confirm)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
 /** One line for what the room is doing or waiting on, beside the live roster. */
 @Composable
 private fun HostedRoomTargetLine(
@@ -1000,7 +1048,7 @@ private fun hostedActorKind(event: HostedEvent): String =
 private fun hostedActorId(event: HostedEvent): String = (event.actor["id"] as? JsonPrimitive)?.contentOrNull.orEmpty()
 
 @Composable
-private fun hostedActorLabel(event: HostedEvent): String {
+internal fun hostedActorLabel(event: HostedEvent): String {
     val kind = hostedActorKind(event)
     return when (kind) {
         "user" -> {
@@ -1028,7 +1076,7 @@ private fun hostedActorLabel(event: HostedEvent): String {
 }
 
 @Composable
-private fun hostedEventSummary(event: HostedEvent): String {
+internal fun hostedEventSummary(event: HostedEvent): String {
     val actor = hostedActorLabel(event)
     return when (event.kind) {
         "room.created" -> {
@@ -1186,14 +1234,10 @@ private fun HostedRoomListRow(
 ) {
     val spacing = LocalSpacing.current
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onClick),
     ) {
         Row(
@@ -1342,7 +1386,7 @@ private fun HostedMessageBubble(
 }
 
 @Composable
-private fun HostedAttachmentChips(
+internal fun HostedAttachmentChips(
     eventId: String,
     attachments: List<HostedAttachmentManifestEntry>,
     downloadingAttachmentIds: Set<String>,
@@ -1428,7 +1472,7 @@ private fun HostedMembersChangedNote(summary: HostedMembersChangedSummary) {
 }
 
 @Composable
-private fun HostedPendingActionCard(
+internal fun HostedPendingActionCard(
     task: HostedTask,
     writable: Boolean,
     onRetry: () -> Unit,
@@ -1437,7 +1481,6 @@ private fun HostedPendingActionCard(
     val spacing = LocalSpacing.current
     val approval = task.kind == "approval"
     Card(
-        shape = RoundedCornerShape(16.dp),
         colors =
             CardDefaults.cardColors(
                 containerColor =
@@ -1528,7 +1571,7 @@ private fun HostedPendingActionCard(
 }
 
 @Composable
-private fun HostedPendingSendCard(
+internal fun HostedPendingSendCard(
     text: String,
     attachmentCount: Int,
     writable: Boolean,
@@ -1537,7 +1580,6 @@ private fun HostedPendingSendCard(
 ) {
     val spacing = LocalSpacing.current
     Card(
-        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -1582,13 +1624,12 @@ private fun HostedPendingSendCard(
 }
 
 @Composable
-private fun HostedContinueCard(
+internal fun HostedContinueCard(
     enabled: Boolean,
     onContinue: () -> Unit,
 ) {
     val spacing = LocalSpacing.current
     Card(
-        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -1666,7 +1707,7 @@ private fun HostedComposer(
         }
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surfaceContainer,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
@@ -1692,7 +1733,12 @@ private fun HostedComposer(
                     modifier = Modifier.weight(1f),
                     enabled = writable && !pendingSend,
                     maxLines = 5,
-                    shape = RoundedCornerShape(20.dp),
+                    colors =
+                        OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent,
+                            disabledBorderColor = Color.Transparent,
+                        ),
                 )
                 HermesTooltip(stringResource(R.string.hosted_send)) {
                     FilledIconButton(

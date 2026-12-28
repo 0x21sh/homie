@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,7 +20,11 @@ import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
+import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
 import com.m57.hermescontrol.data.session.SessionReadMarker
+import com.m57.hermescontrol.data.session.UnreadTrackingBaseline
+import com.m57.hermescontrol.data.session.isInternalRun
+import com.m57.hermescontrol.data.session.isUntrackedSessionUnread
 import com.m57.hermescontrol.data.session.sharedStatusOf
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.ChangeEvents
@@ -29,7 +34,6 @@ import com.m57.hermescontrol.data.ws.SessionLiveStatusDecoder
 import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.SessionActiveListParams
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -51,8 +55,11 @@ private const val BOT_STATUS_SESSION_LIMIT = 20
 
 internal data class HomeBotStatus(
     val working: Set<String> = emptySet(),
-    val unread: Set<String> = emptySet(),
-)
+    /** Unread chats per profile; profiles without any are absent. */
+    val unreadChats: Map<String, Int> = emptyMap(),
+) {
+    val unread: Set<String> get() = unreadChats.keys
+}
 
 @Composable
 internal fun rememberHomeBotStatuses(
@@ -62,6 +69,8 @@ internal fun rememberHomeBotStatuses(
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connection by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val appContext = LocalContext.current.applicationContext
+    val untrackedSince = remember(appContext) { UnreadTrackingBaseline.since(appContext) }
     var status by remember(dataScope, connection, rosterOwner, profiles) { mutableStateOf(HomeBotStatus()) }
 
     LaunchedEffect(dataScope, connection, rosterOwner, profiles, lifecycle) {
@@ -106,29 +115,28 @@ internal fun rememberHomeBotStatuses(
                 val legacy = if (haveSocket && !scopedSocket) quietSnapshot { fetch(null) } else null
                 val legacyWorking = workingHomeBotsFromUnscopedSnapshot(profiles, legacy)
                 val readsSnapshot = SessionReadMarker.shared.localReads.value
+                val byName = profiles.associateBy { it.name }
                 val fetched =
                     fetchHomeBotStatuses(profiles.map { it.name }) { profile ->
-                        if (!ProfileLock.allowsActiveProfile(profile)) return@fetchHomeBotStatuses (false to false)
                         val snapshot = if (scopedSocket) quietSnapshot { fetch(profile) } else legacy
-                        val sharedSessions = readSharedBotSessions(scope, profile)
+                        val sharedSessions = readSharedBotSessions(scope, profile).orEmpty()
                         val socketWorking =
                             if (scopedSocket) {
-                                snapshot?.statusByStoredId?.containsValue(SessionLiveStatus.WORKING) == true
+                                profileOwnsWorkingSession(byName[profile], sharedSessions, snapshot)
                             } else {
                                 profile in legacyWorking
                             }
                         val isWorking = socketWorking || hasSharedBotWork(sharedSessions, snapshot)
-                        val isUnread = hasSharedUnread(sharedSessions, readsSnapshot)
-                        isWorking to isUnread
+                        val chats =
+                            withoutInternalRuns(sharedSessions, BOT_STATUS_SESSION_LIMIT) {
+                                readSharedBotSessions(scope, profile, INTERNAL_RUN_SOURCES_QUERY)
+                            }
+                        isWorking to countSharedUnread(chats, readsSnapshot, untrackedSince = untrackedSince)
                     }
                 if (AuthManager.currentDataScope() == scope &&
                     (!haveSocket || HermesWsClient.connectionGeneration == generation)
                 ) {
-                    status =
-                        HomeBotStatus(
-                            working = fetched.working.filterTo(mutableSetOf(), ProfileLock::allowsActiveProfile),
-                            unread = fetched.unread.filterTo(mutableSetOf(), ProfileLock::allowsActiveProfile),
-                        )
+                    status = fetched
                 }
             }
         }
@@ -136,26 +144,27 @@ internal fun rememberHomeBotStatuses(
     return status
 }
 
-/** One active turn or unread session is enough to flag its owning profile on Home. */
+/** Resolves each profile to "is working" and its number of unread chats. */
 internal suspend fun fetchHomeBotStatuses(
     profiles: List<String>,
-    resolve: suspend (profile: String) -> Pair<Boolean, Boolean>,
+    resolve: suspend (profile: String) -> Pair<Boolean, Int>,
 ): HomeBotStatus =
     coroutineScope {
         val requests = Semaphore(4)
         val working = mutableSetOf<String>()
-        val unread = mutableSetOf<String>()
+        val unreadChats = mutableMapOf<String, Int>()
         profiles
             .map { profile ->
                 async {
                     requests.withPermit { profile to resolve(profile) }
                 }
             }.awaitAll()
-            .forEach { (profile, flags) ->
-                if (flags.first) working.add(profile)
-                if (flags.second) unread.add(profile)
+            .forEach { (profile, result) ->
+                val (isWorking, unread) = result
+                if (isWorking) working.add(profile)
+                if (unread > 0) unreadChats[profile] = unread
             }
-        HomeBotStatus(working = working, unread = unread)
+        HomeBotStatus(working = working, unreadChats = unreadChats)
     }
 
 /** One live turn is enough to mark its owning profile as working, even in an older chat. */
@@ -180,14 +189,33 @@ internal suspend fun fetchWorkingHomeBots(
 private suspend fun readSharedBotSessions(
     scope: DataScope,
     profile: String,
-): List<SessionInfo> {
+    excludeSources: String? = null,
+): List<SessionInfo>? {
     val result =
         withTimeoutOrNull(BOT_STATUS_TIMEOUT_MS) {
             safeApiRead(retries = 0) {
-                ApiClient.hermesApi.getSessions(limit = BOT_STATUS_SESSION_LIMIT, scope = scope, profile = profile)
+                ApiClient.hermesApi.getSessions(
+                    limit = BOT_STATUS_SESSION_LIMIT,
+                    excludeSources = excludeSources,
+                    scope = scope,
+                    profile = profile,
+                )
             }
         }
-    return (result as? NetworkResult.Success)?.data?.sessions.orEmpty()
+    return (result as? NetworkResult.Success)?.data?.sessions
+}
+
+/**
+ * The chats among the [newest] sessions. Internal runs can fill a whole page and push unread chats off it;
+ * only then [reload] asks for a page without them. The unfiltered page stays the source for work in progress.
+ */
+internal suspend fun withoutInternalRuns(
+    newest: List<SessionInfo>,
+    limit: Int,
+    reload: suspend () -> List<SessionInfo>?,
+): List<SessionInfo> {
+    val chats = newest.filterNot { it.isInternalRun }
+    return if (newest.size < limit || chats.size == newest.size) chats else reload() ?: chats
 }
 
 /** Includes work visible to the shared session database, such as a turn on another surface. */
@@ -203,21 +231,59 @@ internal fun hasSharedBotWork(
 
 /**
  * True when any shared session for this profile is finished and unread on this phone. Only chats the
- * user can open count: hidden, archived and cron sessions never show in the bot's chat list, so an
- * unread flag on one of them would leave a dot with nothing to read behind it.
+ * user can read count: an unread flag on a hidden or archived session or on an internal run
+ * ([isInternalRun]) would leave a dot with nothing to read behind it. Cron runs filed into the
+ * inbox show as the dot on the inbox button ([homeInboxUnread]).
  */
 internal fun hasSharedUnread(
     sessions: List<SessionInfo>,
     localReads: Map<String, Double>,
     nowSeconds: Double = System.currentTimeMillis() / 1_000.0,
+    untrackedSince: Double? = null,
 ): Boolean =
     sessions.any { session ->
         session.hidden != true &&
             session.archived != true &&
-            session.source != "cron" &&
-            sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
-            SessionLiveStatus.DONE
+            (
+                sharedStatusOf(session, localReadAt = localReads[session.id], nowSeconds = nowSeconds) ==
+                    SessionLiveStatus.DONE ||
+                    (
+                        sharedStatusOf(session, localReadAt = null, nowSeconds = nowSeconds) == null &&
+                            isUntrackedSessionUnread(session, localReads[session.id], untrackedSince)
+                    )
+            )
     }
+
+/** How many chats of this profile are finished and unread, by the rule of [hasSharedUnread]. */
+internal fun countSharedUnread(
+    sessions: List<SessionInfo>,
+    localReads: Map<String, Double>,
+    nowSeconds: Double = System.currentTimeMillis() / 1_000.0,
+    untrackedSince: Double? = null,
+): Int = sessions.count { hasSharedUnread(listOf(it), localReads, nowSeconds, untrackedSince) }
+
+/**
+ * A gateway may answer a profile-scoped request with the whole process' active sessions. Only a
+ * WORKING id that belongs to this profile (its shared sessions or its roster session ids) counts,
+ * so another profile's turn never lights up this one.
+ */
+internal fun profileOwnsWorkingSession(
+    profile: ProfileInfo?,
+    sessions: List<SessionInfo>,
+    snapshot: LiveSessionSnapshot?,
+): Boolean {
+    val working = snapshot?.statusByStoredId.orEmpty().filterValues { it == SessionLiveStatus.WORKING }
+    if (working.isEmpty()) return false
+    val owned =
+        sessions.mapTo(mutableSetOf()) { it.id } +
+            listOfNotNull(
+                profile?.canonical_session?.id,
+                profile?.canonical_session?.resolved_id,
+                profile?.last_session?.id,
+                profile?.worker_session?.id,
+            )
+    return owned.any(working::containsKey)
+}
 
 /** Legacy gateways may return a process-wide list. Match stored IDs before attributing work. */
 internal fun workingHomeBotsFromUnscopedSnapshot(

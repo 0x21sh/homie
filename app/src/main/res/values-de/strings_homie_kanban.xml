@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): mobile Kanban board. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="kanban_screen_title">Kanban</string>
+    <string name="kanban_column_archived">Archiv</string>
+    <string name="kanban_search">Suchen</string>
+    <string name="kanban_search_tasks">Aufgaben durchsuchen</string>
+    <string name="kanban_new_task">Neue Aufgabe</string>
+    <string name="kanban_choose_board">Board: %1$s. Board wechseln</string>
+    <string name="kanban_refresh">Aktualisieren</string>
+    <string name="kanban_select_multiple">Mehrere auswählen</string>
+    <string name="kanban_reset_filters">Filter aktiv – zurücksetzen</string>
+    <string name="kanban_empty_column">Hier ist nichts</string>
+    <string name="kanban_empty_search">Keine Treffer in dieser Spalte</string>
+    <string name="kanban_quick_accept">Annehmen</string>
+    <string name="kanban_quick_discard">Verwerfen</string>
+    <string name="kanban_quick_release">Freigeben</string>
+    <string name="kanban_quick_unblock">Entsperren</string>
+    <string name="kanban_running_since">seit %1$s</string>
+    <string name="kanban_running_progress">Aufgabe läuft</string>
+    <string name="kanban_blocked_reason">Grund der Blockade: %1$s</string>
+    <string name="kanban_not_assigned">Nicht zugewiesen</string>
+    <string name="kanban_assign_nobody">Niemand</string>
+    <string name="kanban_assign_running_hint">Ein Worker bearbeitet die Aufgabe. Zum Umzuweisen zuerst den Status ändern.</string>
+    <string name="kanban_prio_low">Niedrig</string>
+    <string name="kanban_prio_normal">Normal</string>
+    <string name="kanban_prio_medium">Mittel</string>
+    <string name="kanban_prio_high">Hoch</string>
+    <string name="kanban_prio_urgent">Dringend</string>
+    <string name="kanban_prio_description">Priorität: %1$s</string>
+    <string name="kanban_subtasks_done">%1$d von %2$d Unteraufgaben erledigt</string>
+    <string name="kanban_open_task">Aufgabe öffnen</string>
+    <string name="kanban_select_task">Aufgabe auswählen</string>
+    <string name="kanban_sheet_status">Status ändern</string>
+    <string name="kanban_sheet_assignee">Zugewiesen</string>
+    <string name="kanban_sheet_history">Verlauf</string>
+    <string name="kanban_sheet_history_failed">Verlauf konnte nicht geladen werden: %1$s</string>
+    <string name="kanban_sheet_details">Alle Details</string>
+    <string name="kanban_starts_in">Startet in</string>
+    <string name="kanban_block_title">Als blockiert markieren?</string>
+    <string name="kanban_block_reason_label">Grund (optional)</string>
+    <string name="kanban_archive_title">Archivieren?</string>
+    <string name="kanban_undo">Rückgängig</string>
+    <string name="kanban_notice_created">Aufgabe hinzugefügt</string>
+    <string name="kanban_more_actions">Weitere Aktionen</string>
+    <plurals name="kanban_chip_description">
+        <item quantity="one">%1$s, %2$d Aufgabe</item>
+        <item quantity="other">%1$s, %2$d Aufgaben</item>
+    </plurals>
+    <plurals name="kanban_selected_count">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <plurals name="kanban_comment_count">
+        <item quantity="one">%1$d Kommentar</item>
+        <item quantity="other">%1$d Kommentare</item>
+    </plurals>
+    <plurals name="kanban_link_count">
+        <item quantity="one">%1$d verknüpfte Aufgabe</item>
+        <item quantity="other">%1$d verknüpfte Aufgaben</item>
+    </plurals>
+    <plurals name="kanban_warning_count">
+        <item quantity="one">%1$d Warnung</item>
+        <item quantity="other">%1$d Warnungen</item>
+    </plurals>
+    <plurals name="kanban_bulk_archive_message">
+        <item quantity="one">%1$d Aufgabe verschwindet aus der Standardansicht des Boards.</item>
+        <item quantity="other">%1$d Aufgaben verschwinden aus der Standardansicht des Boards.</item>
+    </plurals>
+    <plurals name="kanban_notice_moved" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Nach „%2$s“ verschoben</item>
+        <item quantity="other">%1$d Aufgaben nach „%2$s“ verschoben</item>
+    </plurals>
+    <plurals name="kanban_notice_archived" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Archiviert</item>
+        <item quantity="other">%1$d Aufgaben archiviert</item>
+    </plurals>
+    <plurals name="kanban_notice_reverted" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Rückgängig gemacht, jetzt in „%2$s“</item>
+        <item quantity="other">%1$d Aufgaben zurückgesetzt</item>
+    </plurals>
+</resources>

@@ -41,6 +41,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.chat.ReplyFailure
 import com.m57.hermescontrol.ui.chat.sanitizeReplyErrorDetails
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -50,7 +51,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 fun ReplyErrorCard(
     failure: ReplyFailure,
     onDismiss: () -> Unit,
-    onOpenLogs: (() -> Unit)?,
     onCopy: (String) -> Unit,
     onShare: (String) -> Unit,
 ) {
@@ -68,10 +68,10 @@ fun ReplyErrorCard(
     val colors = LocalHermesStatusColors.current
     Surface(
         modifier = Modifier.fillMaxWidth().padding(12.dp).testTag("reply_error_card"),
-        shape = MaterialTheme.shapes.medium,
-        color = colors.errorContainer,
-        contentColor = colors.onErrorContainer,
-        border = BorderStroke(1.dp, colors.error),
+        shape = TonalDefaults.CardShape,
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.error),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -108,13 +108,9 @@ fun ReplyErrorCard(
                     )
                 }
             }
+            Text(stringResource(R.string.chat_reply_failed_logs_hint), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.chat_reply_failed_share_note), style = MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                onOpenLogs?.let {
-                    OutlinedButton(
-                        onClick = it,
-                    ) { Text(stringResource(R.string.chat_reply_failed_logs)) }
-                }
                 OutlinedButton(onClick = { onCopy(details) }) { Text(stringResource(R.string.chat_reply_failed_copy)) }
                 OutlinedButton(
                     onClick = { onShare(details) },

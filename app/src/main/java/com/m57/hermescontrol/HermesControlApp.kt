@@ -14,6 +14,8 @@ import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.BotAvatarDiskCache
 import com.m57.hermescontrol.data.local.ComposerDraftStore
+import com.m57.hermescontrol.data.local.ComposerKeyboardBehavior
+import com.m57.hermescontrol.data.local.RemovedFeatureCleanup
 import com.m57.hermescontrol.data.local.SessionListCacheStore
 import com.m57.hermescontrol.data.remote.CertificateImageInterceptor
 import com.m57.hermescontrol.data.remote.ClientCertificates
@@ -23,17 +25,14 @@ import com.m57.hermescontrol.data.remote.ServerCaRestrictions
 import com.m57.hermescontrol.data.remote.ServerTrust
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.session.SessionAttentionTracker
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.notification.NotificationEnrollmentCleanup
 import com.m57.hermescontrol.notification.TurnCorrelationTracker
 import com.m57.hermescontrol.notification.startCronBackgroundAlerts
 import com.m57.hermescontrol.notification.startDetachedReplyAlerts
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.SHARE_INBOX_DIRECTORY
 import com.m57.hermescontrol.shortcuts.LauncherShortcuts
 import com.m57.hermescontrol.ui.chat.ChatSendStore
 import com.m57.hermescontrol.ui.chat.cleanStalePastedImages
-import com.m57.hermescontrol.widget.AnalyticsWidgetLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -51,13 +50,11 @@ class HermesControlApp :
         appScope.launch(Dispatchers.IO) {
             cleanStalePastedImages(cacheDir, startupTimeMs)
             cleanStalePastedImages(cacheDir, startupTimeMs, SHARE_INBOX_DIRECTORY)
+            RemovedFeatureCleanup.run(this@HermesControlApp)
         }
         ServerTrust.initialize(this)
         ServerCaRestrictions.initialize(this)
         ClientCertificates.initialize(this)
-        SshTunnelController.initialize(this)
-        // #1643: load the profile lock before AuthManager so restored selections respect it.
-        ProfileLock.init(this)
         AuthManager.init(this)
         appScope.launch(Dispatchers.IO) {
             AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
@@ -69,9 +66,19 @@ class HermesControlApp :
         }
         AgentDisplayName.init(this)
         AgentBubbleStyle.init(this)
+        ComposerKeyboardBehavior.init(this)
+        com.m57.hermescontrol.data.local.ContextRowDisplay
+            .init(this)
+        com.m57.hermescontrol.data.local.HomeChatPreviewDisplay
+            .init(this)
+        com.m57.hermescontrol.data.local.HomeLayoutStore
+            .init(this)
+        com.m57.hermescontrol.ui.home.HomeAppsVisibilityStore
+            .init(this)
+        com.m57.hermescontrol.data.local.AppViewModeStore
+            .init(this)
         ComposerDraftStore.get(this)
         LauncherShortcuts.initialize(this, appScope)
-        AnalyticsWidgetLifecycle.initialize(this, appScope)
         NetworkMonitor.init(this)
         SessionListCacheStore.init(this)
         BotAvatarDiskCache.init(this)

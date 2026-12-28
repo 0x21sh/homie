@@ -15,12 +15,11 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
-import com.m57.hermescontrol.theme.homeIndicatorColor
 
 private const val UNREAD_MARKER_ID = "unread_marker"
 private val UnreadMarkerDiameter = 0.5.em
 
-/** Keep the timestamp's normal styling; color only the unread marker. */
+/** Timestamp of a chat row. Unread: accent dot in front and the digits in `primary`; read: [color]. */
 @Composable
 internal fun UnreadTimestamp(
     timestamp: String,
@@ -28,7 +27,7 @@ internal fun UnreadTimestamp(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
-    val indicatorColor = homeIndicatorColor(MaterialTheme.colorScheme.surface)
+    val indicatorColor = MaterialTheme.colorScheme.primary
     Text(
         text =
             buildAnnotatedString {
@@ -56,7 +55,7 @@ internal fun UnreadTimestamp(
                 emptyMap()
             },
         modifier = modifier,
-        color = color,
+        color = if (unread) indicatorColor else color,
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
     )

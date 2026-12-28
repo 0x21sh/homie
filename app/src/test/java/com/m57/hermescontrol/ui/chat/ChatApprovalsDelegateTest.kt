@@ -11,9 +11,11 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -565,5 +567,281 @@ class ChatApprovalsDelegateTest {
             delegate.respondToApproval("deny", "cmd-1", reason = "x")
             advanceUntilIdle()
             assertNull(sentParams.first()["reason"])
+        }
+
+    @Test
+    fun parseApprovalMap_parsesMetadataAndDropsIncompleteOptionalBlocks() {
+        val parsed =
+            parseApprovalMap(
+                mapOf(
+                    "command" to "rm -rf /tmp/x",
+                    "runs_on" to "docker",
+                    "why" to "Recursive delete",
+                    "boundary" to
+                        mapOf(
+                            "host" to "tool_host",
+                            "availability" to "verified",
+                            "mounts" to mapOf("scope" to "listed", "source" to "verified", "paths" to listOf("/work")),
+                            "network" to mapOf("policy" to "off", "source" to "verified"),
+                        ),
+                    "effect" to
+                        mapOf(
+                            "action" to "delete",
+                            "recipients" to listOf("team@example.com"),
+                            "reversible" to false,
+                        ),
+                    "rule_proposal" to
+                        mapOf(
+                            "kind" to "command_patterns",
+                            "scope" to "profile",
+                            "pattern_keys" to listOf("rm_rf"),
+                        ),
+                ),
+                sessionId = "s1",
+            )!!
+        assertEquals("docker", parsed.runsOn)
+        assertEquals("Recursive delete", parsed.why)
+        assertEquals("listed", parsed.boundary?.mounts?.scope)
+        assertEquals("off", parsed.boundary?.network?.policy)
+        assertEquals("delete", parsed.effect?.action)
+        assertEquals(false, parsed.effect?.reversible)
+        assertEquals(listOf("rm_rf"), parsed.ruleProposal?.patternKeys)
+
+        val incomplete =
+            parseApprovalMap(
+                mapOf(
+                    "command" to "ls",
+                    "boundary" to mapOf("host" to "tool_host"),
+                    "rule_proposal" to
+                        mapOf(
+                            "kind" to "command_patterns",
+                            "scope" to "profile",
+                            "pattern_keys" to emptyList<String>(),
+                        ),
+                ),
+                sessionId = "s1",
+            )!!
+        assertNull(incomplete.boundary)
+        assertNull(incomplete.ruleProposal)
+    }
+
+    @Test
+    fun cancelServerRequest_preservesExpiredCardWithRuleProposalAndSavesRuleOnly() =
+        testScope.runTest {
+            val proposal =
+                com.m57.hermescontrol.data.ws.RuleProposal(
+                    kind = "command_patterns",
+                    scope = "profile",
+                    patternKeys = listOf("git_push"),
+                )
+            val calledMethods = mutableListOf<String>()
+            val saveDelegate =
+                ChatApprovalsDelegate(
+                    scope = testScope,
+                    ioDispatcher = testDispatcher,
+                    uiState = uiState,
+                    runtimeSessionId = { "rt" },
+                    rpc =
+                        object : TypedRpcSender {
+                            override fun <P> send(
+                                method: RpcMethod<P, *>,
+                                params: P,
+                                onSent: ((String) -> Unit)?,
+                            ): String {
+                                calledMethods.add(method.name)
+                                return "id-1"
+                            }
+                        },
+                    trackRequest = { _, _ -> },
+                    addSystemMessage = { systemMessages.add(it) },
+                    rpcCaller =
+                        object : com.m57.hermescontrol.data.ws.contract.TypedRpcCaller {
+                            @Suppress("UNCHECKED_CAST")
+                            override suspend fun <P, R> call(
+                                method: RpcMethod<P, R>,
+                                params: P,
+                            ): R {
+                                calledMethods.add(method.name)
+                                return com.m57.hermescontrol.data.ws.contract.ApprovalSaveRuleResult(
+                                    status = "saved",
+                                    patternKeys = listOf("git_push"),
+                                ) as R
+                            }
+                        },
+                )
+
+            saveDelegate.handleApprovalRequest(
+                WsEvent.ApprovalRequest(
+                    command = "git push",
+                    description = null,
+                    patternKeys = listOf("git_push"),
+                    sessionId = "rt",
+                    requestId = "exp-1",
+                    ruleProposal = proposal,
+                ),
+            )
+            saveDelegate.cancelServerRequest("exp-1")
+            val expired =
+                uiState.value.messages
+                    .last()
+                    .approvalInfo
+            assertNotNull(expired)
+            assertTrue(expired!!.expired)
+            assertTrue(expired.choices.orEmpty().isEmpty())
+
+            advanceUntilIdle()
+            calledMethods.clear()
+            saveDelegate.respondToApproval("save_rule", "exp-1", null)
+            advanceUntilIdle()
+            assertEquals(listOf(WsMethods.APPROVAL_SAVE_RULE), calledMethods)
+            assertNull(
+                uiState.value.messages
+                    .last()
+                    .approvalInfo,
+            )
+            assertTrue(systemMessages.last().contains("Saved approval rule"))
+        }
+
+    @Test
+    fun respondToApproval_batchedScheduleIncludeSubsetAllAndDeny() =
+        testScope.runTest {
+            runtimeId = "rt-sched"
+            val jobs =
+                listOf(
+                    com.m57.hermescontrol.data.ws
+                        .ApprovalJob(index = 1, name = "Backup", summary = "daily 02:00"),
+                    com.m57.hermescontrol.data.ws
+                        .ApprovalJob(index = 2, name = "Digest", summary = "weekdays 09:00"),
+                )
+
+            // 1. Legacy approval.respond with subset include=[2]
+            delegate.handleApprovalRequest(
+                WsEvent.ApprovalRequest(
+                    command = null,
+                    description = "Create 2 jobs",
+                    patternKeys = null,
+                    sessionId = "rt-sched",
+                    requestId = "sched-1",
+                    kind = com.m57.hermescontrol.data.ws.ApprovalKind.SCHEDULE,
+                    jobs = jobs,
+                ),
+            )
+            advanceUntilIdle()
+            sentMethods.clear()
+            sentParams.clear()
+            delegate.respondToApproval("once", "sched-1", include = listOf(2))
+            advanceUntilIdle()
+            val respondIdx = sentMethods.indexOf(WsMethods.APPROVAL_RESPOND)
+            assertTrue(respondIdx >= 0)
+            val subsetArray = sentParams[respondIdx]["include"] as? JsonArray
+            assertNotNull(subsetArray)
+            assertEquals(listOf(2), subsetArray!!.map { it.jsonPrimitive.content.toInt() })
+
+            // 2. No selection names every job: the session authority refuses an allow without include
+            delegate.handleApprovalRequest(
+                WsEvent.ApprovalRequest(
+                    command = null,
+                    description = "Create 2 jobs",
+                    patternKeys = null,
+                    sessionId = "rt-sched",
+                    requestId = "sched-2",
+                    kind = com.m57.hermescontrol.data.ws.ApprovalKind.SCHEDULE,
+                    jobs = jobs,
+                ),
+            )
+            advanceUntilIdle()
+            sentMethods.clear()
+            sentParams.clear()
+            delegate.respondToApproval("once", "sched-2", include = null)
+            advanceUntilIdle()
+            val allIdx = sentMethods.indexOf(WsMethods.APPROVAL_RESPOND)
+            assertTrue(allIdx >= 0)
+            val allArray = sentParams[allIdx]["include"] as JsonArray
+            assertEquals(listOf(1, 2), allArray.map { it.jsonPrimitive.content.toInt() })
+
+            // An empty selection is never sent as "all".
+            delegate.handleApprovalRequest(
+                WsEvent.ApprovalRequest(
+                    command = null,
+                    description = "Create 2 jobs",
+                    patternKeys = null,
+                    sessionId = "rt-sched",
+                    requestId = "sched-empty",
+                    kind = com.m57.hermescontrol.data.ws.ApprovalKind.SCHEDULE,
+                    jobs = jobs,
+                ),
+            )
+            advanceUntilIdle()
+            sentMethods.clear()
+            delegate.respondToApproval("once", "sched-empty", include = emptyList())
+            advanceUntilIdle()
+            assertTrue(WsMethods.APPROVAL_RESPOND !in sentMethods)
+            assertTrue(uiState.value.messages.any { it.approvalInfo?.requestId == "sched-empty" })
+
+            // 3. Deny always omits include even when non-null list is passed
+            delegate.handleApprovalRequest(
+                WsEvent.ApprovalRequest(
+                    command = null,
+                    description = "Create 2 jobs",
+                    patternKeys = null,
+                    sessionId = "rt-sched",
+                    requestId = "sched-3",
+                    kind = com.m57.hermescontrol.data.ws.ApprovalKind.SCHEDULE,
+                    jobs = jobs,
+                ),
+            )
+            advanceUntilIdle()
+            sentMethods.clear()
+            sentParams.clear()
+            delegate.respondToApproval("deny", "sched-3", include = listOf(1))
+            advanceUntilIdle()
+            val denyIdx = sentMethods.indexOf(WsMethods.APPROVAL_RESPOND)
+            assertTrue(denyIdx >= 0)
+            assertNull(sentParams[denyIdx]["include"])
+
+            // 4. Canonical ServerRequest payload includes "include": [2]
+            val serverReplies = mutableListOf<Pair<String, JsonElement>>()
+            val srqDelegate =
+                ChatApprovalsDelegate(
+                    scope = testScope,
+                    ioDispatcher = testDispatcher,
+                    uiState = uiState,
+                    runtimeSessionId = { "rt-sched" },
+                    rpc =
+                        object : TypedRpcSender {
+                            override fun <P> send(
+                                method: RpcMethod<P, *>,
+                                params: P,
+                                onSent: ((String) -> Unit)?,
+                            ): String = "id-x"
+                        },
+                    trackRequest = { _, _ -> },
+                    addSystemMessage = {},
+                    respondToServerRequest = { id, payload -> serverReplies.add(id to payload) },
+                )
+            srqDelegate.handleApprovalRequest(
+                WsEvent.ApprovalRequest(
+                    command = null,
+                    description = "Create 2 jobs",
+                    patternKeys = null,
+                    sessionId = "rt-sched",
+                    requestId = "sched-4",
+                    serverRequestId = "srq-sched-4",
+                    kind = com.m57.hermescontrol.data.ws.ApprovalKind.SCHEDULE,
+                    jobs = jobs,
+                ),
+            )
+            srqDelegate.respondToApproval("once", "sched-4", include = listOf(2))
+            advanceUntilIdle()
+            assertEquals(1, serverReplies.size)
+            assertEquals("srq-sched-4", serverReplies.first().first)
+            val srqInclude =
+                serverReplies
+                    .first()
+                    .second
+                    .jsonObject["include"]
+                    ?.jsonArray
+                    ?.map { it.jsonPrimitive.content.toInt() }
+            assertEquals(listOf(2), srqInclude)
         }
 }

@@ -768,9 +768,14 @@ class GeminiLiveTransport(
                                             "response",
                                             buildJsonObject {
                                                 put("status", status)
-                                                put("scheduling", "SILENT")
                                             },
                                         )
+                                        // `scheduling` is a top-level FunctionResponse field. Nested in
+                                        // `response` Gemini ignores it and falls back to WHEN_IDLE: the model
+                                        // takes an extra turn on the receipt, fills it with a waiting line or
+                                        // an invented answer, and the real [Task result] later lands on a
+                                        // turn it considers finished (nothing heard).
+                                        put("scheduling", "SILENT")
                                     },
                                 )
                             },

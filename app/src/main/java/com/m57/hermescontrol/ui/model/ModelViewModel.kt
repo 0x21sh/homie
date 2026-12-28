@@ -155,6 +155,7 @@ class ModelViewModel(
                         // picker_usage read; merge it in without blocking the catalog.
                         if (result is NetworkResult.Success) {
                             viewModelScope.launch { catalogStore.refreshPickerUsage() }
+                            viewModelScope.launch { catalogStore.catchUpPendingUsage() }
                         }
                     }
                 }
@@ -355,6 +356,8 @@ class ModelViewModel(
     fun setMainModel(
         provider: String,
         model: String,
+        // Fork (homie): the backup list drops the model that just became the main one.
+        onSaved: (String, String) -> Unit = { _, _ -> },
     ) {
         _uiState.update { it.copy(modelPickerBusy = true) }
         viewModelScope.launch {
@@ -380,7 +383,7 @@ class ModelViewModel(
                                     data.confirm_message ?: "This model is expensive. Continue?",
                                 pendingModelPickerResolve = { confirmed ->
                                     if (confirmed) {
-                                        setMainModelWithConfirm(provider, model)
+                                        setMainModelWithConfirm(provider, model, onSaved)
                                     }
                                     _uiState.update {
                                         it.copy(
@@ -400,6 +403,7 @@ class ModelViewModel(
                             )
                         }
                         loadQuick()
+                        onSaved(provider, model)
                     }
                 }
 
@@ -418,6 +422,7 @@ class ModelViewModel(
     private fun setMainModelWithConfirm(
         provider: String,
         model: String,
+        onSaved: (String, String) -> Unit,
     ) {
         viewModelScope.launch {
             val result =
@@ -443,6 +448,7 @@ class ModelViewModel(
                         )
                     }
                     loadQuick()
+                    onSaved(provider, model)
                 }
 
                 is NetworkResult.Failure -> {

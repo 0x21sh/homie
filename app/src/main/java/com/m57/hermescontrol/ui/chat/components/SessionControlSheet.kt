@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.chat.components
 
+import android.content.ClipData
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,7 +22,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flag
@@ -44,10 +47,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -72,6 +78,9 @@ import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.chat.SessionControlUiState
 import com.m57.hermescontrol.ui.common.HermesTooltip
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.TonalDefaults
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import java.text.DateFormat
 import java.util.Date
@@ -140,34 +149,29 @@ internal fun SessionControlSheetContent(
                 .testTag("session_control_sheet"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.session_control_sheet_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (state.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                )
-            } else {
-                val refreshLabel = stringResource(R.string.session_control_refresh)
-                HermesTooltip(refreshLabel) {
-                    IconButton(onClick = onRefresh) {
-                        Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = refreshLabel,
-                        )
+        SheetHeader(
+            title = stringResource(R.string.session_control_sheet_title),
+            onClose = null,
+            contentPadding = TonalDefaults.InsetSheetHeader,
+            actions = {
+                if (state.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    val refreshLabel = stringResource(R.string.session_control_refresh)
+                    HermesTooltip(refreshLabel) {
+                        IconButton(onClick = onRefresh) {
+                            Icon(
+                                imageVector = Icons.Outlined.Refresh,
+                                contentDescription = refreshLabel,
+                            )
+                        }
                     }
                 }
-            }
-        }
+            },
+        )
 
         state.error?.let { errorText ->
             ControlFeedbackBanner(
@@ -294,7 +298,11 @@ private fun GoalControlCard(
     onAction: (action: String, args: SessionControlArgs?) -> Unit,
 ) {
     var confirmClear by remember(goal.title, goal.status) { mutableStateOf(false) }
+    var isEditing by remember(goal.title) { mutableStateOf(false) }
+    var editedTitle by remember(goal.title) { mutableStateOf(goal.title) }
     var newSubgoalText by remember { mutableStateOf("") }
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     val isPaused = goal.status.equals("paused", ignoreCase = true)
     val anyPending = pendingAction != null
 
@@ -303,12 +311,52 @@ private fun GoalControlCard(
         kindLabel = stringResource(R.string.session_control_goal_label),
         status = goal.status,
     ) {
-        Text(
-            text = goal.title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        if (isEditing) {
+            OutlinedTextField(
+                value = editedTitle,
+                onValueChange = { editedTitle = it },
+                label = { Text(stringResource(R.string.session_control_goal_edit_label)) },
+                enabled = !anyPending,
+                modifier = Modifier.fillMaxWidth().testTag("goal_edit_field"),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                TextButton(
+                    onClick = {
+                        editedTitle = goal.title
+                        isEditing = false
+                    },
+                    enabled = !anyPending,
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                FilledTonalButton(
+                    onClick = {
+                        val trimmed = editedTitle.trim()
+                        if (trimmed.isNotEmpty()) {
+                            onAction(
+                                SessionControlAction.GOAL_EDIT,
+                                SessionControlArgs(text = trimmed, expectedTitle = goal.title),
+                            )
+                            isEditing = false
+                        }
+                    },
+                    enabled = !anyPending && editedTitle.trim().isNotEmpty() && editedTitle.trim() != goal.title,
+                    modifier = Modifier.testTag("goal_edit_save"),
+                ) {
+                    Text(stringResource(R.string.action_save))
+                }
+            }
+        } else {
+            Text(
+                text = goal.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
 
         val turnsLabel =
             if (goal.maxTurns > 0) {
@@ -518,6 +566,31 @@ private fun GoalControlCard(
                     onClick = { confirmClear = true },
                 )
             }
+
+            ControlActionButton(
+                label = stringResource(R.string.session_control_action_edit),
+                icon = Icons.Outlined.Edit,
+                pending = pendingAction == SessionControlAction.GOAL_EDIT,
+                enabled = !anyPending,
+                primary = false,
+                onClick = {
+                    editedTitle = goal.title
+                    isEditing = true
+                },
+            )
+
+            ControlActionButton(
+                label = stringResource(R.string.session_control_action_copy),
+                icon = Icons.Outlined.ContentCopy,
+                pending = false,
+                enabled = goal.title.isNotBlank(),
+                primary = false,
+                onClick = {
+                    scope.launch {
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, goal.title)))
+                    }
+                },
+            )
         }
 
         if (clearBlocked) {

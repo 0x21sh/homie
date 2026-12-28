@@ -18,8 +18,11 @@ import com.m57.hermescontrol.voice.live.VoiceLiveCallController
 import com.m57.hermescontrol.voice.live.VoiceLiveCallServiceController
 import com.m57.hermescontrol.voice.live.VoiceLiveCaption
 import com.m57.hermescontrol.voice.live.VoiceLiveDelegationAction
+import com.m57.hermescontrol.voice.live.VoiceLiveDelegationHold
 import com.m57.hermescontrol.voice.live.VoiceLiveDelegationOptions
+import com.m57.hermescontrol.voice.live.VoiceLiveFinalTranscript
 import com.m57.hermescontrol.voice.live.VoiceLiveHandlers
+import com.m57.hermescontrol.voice.live.VoiceLiveLog
 import com.m57.hermescontrol.voice.live.VoiceLivePhase
 import com.m57.hermescontrol.voice.live.VoiceLiveReplyAction
 import com.m57.hermescontrol.voice.live.VoiceLiveReplyLedger
@@ -42,6 +45,12 @@ import java.util.concurrent.atomic.AtomicLong
 data class VoiceLiveSubmitResult(
     val accepted: Boolean,
     val voiceStopped: Boolean = false,
+    /** Why the prompt was not accepted, for the log. */
+    val reason: String? = null,
+    /** What the user reads when the prompt was not accepted. */
+    val notice: String? = null,
+    /** The prompt was handed off but never answered, so it may still run. */
+    val unconfirmed: Boolean = false,
 )
 
 /**
@@ -68,6 +77,7 @@ class ChatVoiceLiveDelegate(
         voiceContext: String?,
         generation: Long,
     ) -> VoiceLiveSubmitResult,
+    private val persistFinalTranscript: suspend (String) -> Unit = {},
     private val coroutineScope: CoroutineScope,
     private val enableElapsedTicker: Boolean = true,
 ) {
@@ -84,6 +94,7 @@ class ChatVoiceLiveDelegate(
             voiceContext: String?,
             generation: Long,
         ) -> VoiceLiveSubmitResult,
+        persistFinalTranscript: suspend (String) -> Unit = {},
         coroutineScope: CoroutineScope,
     ) : this(
         fetchStatus = { scope -> repository.fetchStatus(scope) },
@@ -94,6 +105,7 @@ class ChatVoiceLiveDelegate(
         scopeProvider = scopeProvider,
         historyProvider = historyProvider,
         submitDelegatedPrompt = submitDelegatedPrompt,
+        persistFinalTranscript = persistFinalTranscript,
         coroutineScope = coroutineScope,
     )
 
@@ -107,6 +119,7 @@ class ChatVoiceLiveDelegate(
     private val captionCounter = AtomicInteger(0)
     private val replyLedger = VoiceLiveReplyLedger()
     private val streamBuffer = StringBuilder()
+    private val callTranscript = mutableListOf<LiveTranscriptFragment>()
 
     @Volatile
     private var activeTransport: VoiceLiveTransport? = null
@@ -119,6 +132,16 @@ class ChatVoiceLiveDelegate(
 
     @Volatile
     private var activeDelegationId: String? = null
+
+    /** The last request was taken without a vendor hand-off (aside, recovery): one may still follow. */
+    private var lateHandOffPossible = false
+
+    /**
+     * Hermes turns submitted for this call whose `message.complete` has not arrived yet. A hand-off
+     * made while an earlier one still runs is queued behind it, so the first completion must not end
+     * the newer delegation: its result streams in afterwards and was dropped (nothing heard).
+     */
+    private val outstandingTurns = AtomicInteger(0)
 
     @Volatile
     private var delegatedThrough: LiveTranscriptFragment? = null
@@ -191,8 +214,11 @@ class ChatVoiceLiveDelegate(
         activeCallScope = scope
         delegatedThrough = null
         activeDelegationId = null
+        lateHandOffPossible = false
+        outstandingTurns.set(0)
         replyLedger.reset()
         streamBuffer.setLength(0)
+        synchronized(callTranscript) { callTranscript.clear() }
 
         val initialState =
             VoiceLiveUiState(
@@ -245,13 +271,15 @@ class ChatVoiceLiveDelegate(
     }
 
     /** End the active call without cancelling any Hermes turn already running in chat. */
-    fun endCall(
-        @Suppress("UNUSED_PARAMETER") reason: String = "hangup",
-    ) {
+    fun endCall(reason: String = "hangup") {
         if (activeTransport == null && activeAudioRouter == null && _uiState.value.phase == VoiceLivePhase.IDLE) {
             return
         }
-        teardownResources(keepError = null, engine = null)
+        teardownResources(
+            keepError = null,
+            engine = null,
+            persistTranscript = reason !in ABORTED_CALL_REASONS,
+        )
     }
 
     fun toggleMute() {
@@ -272,8 +300,12 @@ class ChatVoiceLiveDelegate(
     }
 
     fun dismissError() {
-        if (_uiState.value.phase == VoiceLivePhase.ERROR) {
-            _uiState.value = VoiceLiveUiState()
+        val state = _uiState.value
+        when {
+            state.phase == VoiceLivePhase.ERROR -> _uiState.value = VoiceLiveUiState()
+
+            // A non-fatal notice (a delegation that carried no request) only clears its message.
+            state.errorMessage != null -> _uiState.update { it.copy(errorMessage = null) }
         }
     }
 
@@ -318,9 +350,15 @@ class ChatVoiceLiveDelegate(
                 val finalText = event.text.ifBlank { streamBuffer.toString() }
                 val actions = replyLedger.update(finalText, final = true, sealed = true)
                 dispatchReplyActions(transport, delegationId, actions)
-                activeDelegationId = null
                 streamBuffer.setLength(0)
                 replyLedger.reset()
+                val remaining = outstandingTurns.updateAndGet { (it - 1).coerceAtLeast(0) }
+                if (remaining > 0) {
+                    // A newer hand-off is queued behind this turn: keep listening for its result.
+                    return
+                }
+                activeDelegationId = null
+                transport.delegationFinished(delegationId)
                 _uiState.update {
                     if (it.isActive) {
                         it.copy(phase = VoiceLivePhase.LISTENING, activeToolStatus = null)
@@ -367,6 +405,7 @@ class ChatVoiceLiveDelegate(
                 if (options?.action == VoiceLiveDelegationAction.CANCEL) {
                     delegationGen.incrementAndGet()
                     activeDelegationId = null
+                    outstandingTurns.set(0)
                     streamBuffer.setLength(0)
                     replyLedger.reset()
                     transport.dropQueuedSpeech()
@@ -377,11 +416,52 @@ class ChatVoiceLiveDelegate(
                 }
 
                 val heard = LiveVoicePromptBuilder.delegationPrompt(context, delegatedThrough)
-                val words = LiveVoicePromptBuilder.delegationTurn(heard, options, transport.userWordsSettled())
+                val settled = transport.userWordsSettled()
+                val words = LiveVoicePromptBuilder.delegationTurn(heard, options, settled)
                 val prompt = words.prompt.trim()
-                if (prompt.isEmpty()) return
+                val source =
+                    when {
+                        delegationId.startsWith(VoiceLiveDelegationHold.RECOVERED_PREFIX) -> "recovered"
+                        options?.action == VoiceLiveDelegationAction.ASIDE -> "aside"
+                        else -> "vendor"
+                    }
+                if (source == "aside" &&
+                    !LiveVoicePromptBuilder.isStopPhrase(prompt) &&
+                    !LiveVoicePromptBuilder.isRequestWords(options?.request.orEmpty())
+                ) {
+                    // "Thanks." or "How's it going?" is the voice's to answer, never a turn that
+                    // supersedes the running task and cuts its reply off.
+                    VoiceLiveLog.info("delegate id=$delegationId source=$source outcome=ignored reason=not_a_request")
+                    return
+                }
+                if (prompt.isEmpty() && source == "vendor" && lateHandOffPossible) {
+                    // GPT-Live opened, late, the hand-off for words an aside or a recovery already
+                    // submitted: the running turn answers it, so nothing was lost.
+                    lateHandOffPossible = false
+                    val joined = activeDelegationId != null
+                    if (joined) activeDelegationId = delegationId else transport.delegationFinished(delegationId)
+                    VoiceLiveLog.info("delegate id=$delegationId source=$source outcome=joined running=$joined")
+                    return
+                }
+                if (prompt.isEmpty()) {
+                    // Never drop a delegation silently: the voice already said it would do the work.
+                    VoiceLiveLog.info(
+                        "delegate id=$delegationId source=$source outcome=discarded reason=empty_prompt " +
+                            "settled=$settled fragments=${context.size} restatement=${words.restatement.length}",
+                    )
+                    transport.instruct(DELEGATION_NOT_HEARD_INSTRUCTION)
+                    if (activeDelegationId != delegationId) transport.delegationFinished(delegationId)
+                    _uiState.update { state ->
+                        if (state.isActive) state.copy(errorMessage = DELEGATION_NOT_HEARD_MESSAGE) else state
+                    }
+                    return
+                }
 
                 if (LiveVoicePromptBuilder.isStopPhrase(prompt)) {
+                    VoiceLiveLog.info(
+                        "delegate id=$delegationId source=$source outcome=discarded reason=stop_phrase " +
+                            "promptChars=${prompt.length}",
+                    )
                     endCall("stop_phrase")
                     return
                 }
@@ -394,6 +474,7 @@ class ChatVoiceLiveDelegate(
                 }
                 activeDelegationId = delegationId
                 delegatedThrough = heard.through
+                lateHandOffPossible = source != "vendor"
                 streamBuffer.setLength(0)
                 replyLedger.reset()
                 _uiState.update {
@@ -401,14 +482,44 @@ class ChatVoiceLiveDelegate(
                 }
 
                 val voiceContext = (heard.context + words.restatement).trim().ifEmpty { null }
+                outstandingTurns.incrementAndGet()
                 val submitResult = submitDelegatedPrompt(prompt, voiceContext, generation)
-                if (generation != delegationGen.get()) return
+                if (!submitResult.accepted) {
+                    outstandingTurns.updateAndGet { (it - 1).coerceAtLeast(0) }
+                }
+                if (generation != delegationGen.get()) {
+                    VoiceLiveLog.info(
+                        "delegate id=$delegationId source=$source outcome=superseded " +
+                            "promptChars=${prompt.length} generation=$generation",
+                    )
+                    return
+                }
+                val outcome =
+                    if (submitResult.accepted) "sent" else "rejected reason=${submitResult.reason ?: "unknown"}"
+                VoiceLiveLog.info(
+                    "delegate id=$delegationId source=$source outcome=$outcome " +
+                        "promptChars=${prompt.length} settled=$settled generation=$generation " +
+                        "voiceContextChars=${voiceContext?.length ?: 0}",
+                )
                 if (submitResult.voiceStopped) {
                     endCall("voice_stopped")
                 } else if (!submitResult.accepted) {
+                    // The voice already said it would do the work: never fall silent.
                     activeDelegationId = null
+                    transport.instruct(
+                        if (submitResult.unconfirmed) {
+                            DELEGATION_UNCONFIRMED_INSTRUCTION
+                        } else {
+                            DELEGATION_NOT_SENT_INSTRUCTION
+                        },
+                    )
+                    transport.delegationFinished(delegationId)
                     _uiState.update {
-                        if (it.isActive) it.copy(phase = VoiceLivePhase.LISTENING) else it
+                        if (it.isActive) {
+                            it.copy(phase = VoiceLivePhase.LISTENING, errorMessage = submitResult.notice)
+                        } else {
+                            it
+                        }
                     }
                 }
             }
@@ -428,12 +539,24 @@ class ChatVoiceLiveDelegate(
                 reason: String,
                 usageSeconds: Long?,
             ) {
-                if (activeTransport != null) {
-                    teardownResources(keepError = null, engine = null)
-                }
+                if (activeTransport == null) return
+                // A dropped connection is a failure the user must see; a clean close just ends the call.
+                val lost = reason == CLOSE_REASON_CONNECTION_LOST
+                val state = _uiState.value
+                teardownResources(
+                    keepError = if (lost) "${state.engineDisplayName}: the connection was lost." else null,
+                    engine = if (lost) state.engine else null,
+                    persistTranscript = true,
+                )
             }
 
             override fun onTranscript(fragment: LiveTranscriptFragment) {
+                synchronized(callTranscript) {
+                    callTranscript += fragment
+                    if (callTranscript.size > MAX_TRANSCRIPT_FRAGMENTS) {
+                        callTranscript.subList(0, callTranscript.size - MAX_TRANSCRIPT_FRAGMENTS).clear()
+                    }
+                }
                 val text = fragment.text.trim()
                 if (text.isEmpty()) return
                 _uiState.update { state ->
@@ -453,6 +576,11 @@ class ChatVoiceLiveDelegate(
                 item: String,
                 heard: String,
             ) {
+                synchronized(callTranscript) {
+                    callTranscript.replaceAll { fragment ->
+                        if (fragment.item == item) fragment.copy(text = heard) else fragment
+                    }
+                }
                 _uiState.update { state ->
                     val updated =
                         state.captions.mapNotNull { caption ->
@@ -544,6 +672,7 @@ class ChatVoiceLiveDelegate(
     private fun teardownResources(
         keepError: String?,
         engine: VoiceLiveMode?,
+        persistTranscript: Boolean = false,
     ) {
         startJob?.cancel()
         startJob = null
@@ -552,10 +681,23 @@ class ChatVoiceLiveDelegate(
         audioRouteJob?.cancel()
         audioRouteJob = null
 
+        val finalTranscript =
+            if (persistTranscript) {
+                VoiceLiveFinalTranscript.unhandledUserWords(
+                    transcript = synchronized(callTranscript) { callTranscript.toList() },
+                    delegatedThrough = delegatedThrough,
+                )
+            } else {
+                ""
+            }
+        synchronized(callTranscript) { callTranscript.clear() }
+
         val transport = activeTransport
         activeTransport = null
         activeCallScope = null
         activeDelegationId = null
+        lateHandOffPossible = false
+        outstandingTurns.set(0)
         delegatedThrough = null
         delegationGen.incrementAndGet()
         streamBuffer.setLength(0)
@@ -580,9 +722,40 @@ class ChatVoiceLiveDelegate(
             } else {
                 VoiceLiveUiState()
             }
+
+        if (finalTranscript.isNotEmpty()) {
+            coroutineScope.launch {
+                runCatching { persistFinalTranscript(finalTranscript) }
+            }
+        }
     }
 
     private companion object {
         const val MAX_CAPTIONS = 60
+        const val MAX_TRANSCRIPT_FRAGMENTS = 2_000
+        val ABORTED_CALL_REASONS = setOf("scope_changed", "audio_focus_lost")
+
+        /** The close reason every live transport reports when its connection drops or never comes up. */
+        const val CLOSE_REASON_CONNECTION_LOST = "connection_lost"
+
+        /** The voice promised work it never handed off and the transcript stayed empty: say so honestly. */
+        const val DELEGATION_NOT_HEARD_INSTRUCTION =
+            "The user's request did not reach the agent, so you have no prompt for it. Do not say you are " +
+                "doing anything and do not promise anything. Say honestly, in the user's own language, that " +
+                "you did not understand it and ask them to say it once more."
+
+        const val DELEGATION_NOT_SENT_INSTRUCTION =
+            "Handing the user's request to the agent failed. Do not say you are doing it and do not promise " +
+                "anything. Say honestly, in the user's own language, that the request did not reach the agent " +
+                "and ask them to try again."
+
+        /** Sent but unanswered: the request may still run, so a repeat could run it twice. */
+        const val DELEGATION_UNCONFIRMED_INSTRUCTION =
+            "The agent has not confirmed the user's request. It may still run. Do not say it failed or did not " +
+                "arrive, do not promise a result, and do not ask the user to repeat it. Say honestly, in the " +
+                "user's own language, that it is not confirmed yet and that they should check the chat before " +
+                "saying it again."
+
+        const val DELEGATION_NOT_HEARD_MESSAGE = "Voice request did not reach Hermes — say it once more."
     }
 }

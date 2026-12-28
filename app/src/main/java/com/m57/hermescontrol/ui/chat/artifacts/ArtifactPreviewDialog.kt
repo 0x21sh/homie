@@ -275,7 +275,6 @@ private fun ArtifactPreviewContent(
             Column(modifier = Modifier.fillMaxSize()) {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    tonalElevation = 2.dp,
                 ) {
                     Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
                         Row(

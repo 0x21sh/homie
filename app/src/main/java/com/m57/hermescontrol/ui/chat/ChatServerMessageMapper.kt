@@ -277,7 +277,12 @@ internal fun mapServerMessages(
                 timestamp = timestamp,
                 isStreaming = false,
                 // A plugin card must not carry displayKind: FullBleedChatList draws those as chips.
-                displayKind = if (pluginCard != null) null else msg.display_kind,
+                displayKind =
+                    when {
+                        pluginCard != null -> null
+                        msg.isBotMessage() -> DisplayKind.BOT_MESSAGE
+                        else -> msg.display_kind
+                    },
                 tokenCount = tokenCount,
                 completionId = completionId,
                 restId = pluginCard?.let { restId },
@@ -286,6 +291,7 @@ internal fun mapServerMessages(
                 persistedContent = persistedContent,
                 pluginCard = pluginCard,
                 submissionId = if (role == MessageRole.USER) msg.submissionId else null,
+                replyTo = if (role == MessageRole.USER) msg.replyTo else null,
             ).normalizedGatewayNotice(),
         )
     }

@@ -4,6 +4,7 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelInfoResponse
+import com.m57.hermescontrol.data.model.ModelOptionsResponse
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.mergedWithCanonical
@@ -17,6 +18,7 @@ import com.m57.hermescontrol.data.ws.contract.ConfigGetParams
 import com.m57.hermescontrol.data.ws.contract.ConfigSetParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.toAny
+import com.m57.hermescontrol.data.ws.withSettledUsage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -97,6 +99,10 @@ class ChatModelSwitchDelegate(
         refresh: Boolean,
     ) -> NetworkResult<com.m57.hermescontrol.data.model.ModelOptionsResponse> =
         { refresh -> ModelCatalogStore.shared.ensureLoaded(forceRefresh = refresh) },
+    private val catchUpUsageCall: suspend () -> List<ModelProvider>? =
+        { ModelCatalogStore.shared.catchUpPendingUsage() },
+    private val getSessionModelOptionsCall: suspend (sessionId: String) -> ModelOptionsResponse? =
+        ::readSessionModelOptions,
     private val getPinnedModels: () -> List<PinnedModel> = { AuthManager.getPinnedModels() },
     private val savePinnedModels: (List<PinnedModel>) -> Unit = { AuthManager.savePinnedModels(it) },
     private val wsRequest: (suspend (params: ConfigSetParams) -> JsonElement)? = null,
@@ -208,8 +214,10 @@ class ChatModelSwitchDelegate(
                 modelPickerPinned = getPinnedModels(),
                 modelPickerCanUseDefault = canResetModel(),
                 modelPickerLoading = !hasCached,
+                modelPickerFallback = null,
             )
         }
+        loadServingFallback()
         if (!hasCached) {
             loadModelOptions(refresh = false)
         } else {
@@ -269,6 +277,7 @@ class ChatModelSwitchDelegate(
                         }
                         syncCurrentModelCapabilities()
                         syncDaybreak()
+                        catchUpPendingUsage(requestScope)
                     }
 
                     is NetworkResult.Failure -> {
@@ -286,6 +295,28 @@ class ChatModelSwitchDelegate(
                     }
                 }
             }
+    }
+
+    private fun catchUpPendingUsage(requestScope: DataScope?) {
+        if (cachedModelOptions.none { it.usage_pending == true }) return
+        scope.launch {
+            val fresh = withContext(ioDispatcher) { catchUpUsageCall() }?.associateBy { it.slug } ?: return@launch
+            if (dataScopeFlow.value != requestScope) return@launch
+            cachedModelOptions = cachedModelOptions.withSettledUsage(fresh)
+            uiState.update { it.copy(modelPickerProviders = cachedModelOptions) }
+        }
+    }
+
+    /** The catalog is profile-wide; whether a fallback answered is only known for the live session. */
+    private fun loadServingFallback() {
+        val sessionId = runtimeSessionId() ?: return
+        val requestScope = dataScopeFlow.value
+        scope.launch {
+            val options = getSessionModelOptionsCall(sessionId)
+            if (dataScopeFlow.value != requestScope || runtimeSessionId() != sessionId) return@launch
+            val fallback = options?.pickerFallback() ?: return@launch
+            uiState.update { it.copy(modelPickerFallback = fallback) }
+        }
     }
 
     fun closeModelPicker() {

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,9 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Done
@@ -53,10 +54,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.theme.ChatBubbleStyle
+import com.m57.hermescontrol.theme.ChatReadingTypography
 import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
-import com.m57.hermescontrol.theme.LocalIsHomeChat
+import com.m57.hermescontrol.theme.UserBubbleColors
 import com.m57.hermescontrol.theme.UserMessageBubbleShape
 import com.m57.hermescontrol.theme.userBubbleColors
 import com.m57.hermescontrol.ui.chat.components.MessageTapMenu
@@ -85,6 +88,7 @@ fun UserBubble(
     onImageClick: (ImageViewerModel) -> Unit = {},
     messageStatsEnabled: Boolean = false,
     showUserMessageTokens: Boolean = true,
+    onReply: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     pendingSendState: PendingSendState? = null,
 ) {
@@ -145,13 +149,17 @@ fun UserBubble(
             contentAlignment = Alignment.CenterEnd,
         ) {
             val colors = MaterialTheme.colorScheme
-            // The fork's dark home chat keeps its own bubble colors; other themes use the shared style.
-            val homeDark = LocalIsHomeChat.current
-            val bubbleColors = userBubbleColors(colors, LocalChatBubbleStyle.current)
+            // Variant C: primaryContainer. Only a non-default light style picked earlier still wins.
+            val style = LocalChatBubbleStyle.current
+            val bubbleColors =
+                if (MaterialTheme.colorScheme.background.luminance() < 0.5f || style == ChatBubbleStyle.SOLID) {
+                    UserBubbleColors(colors.primaryContainer, colors.onPrimaryContainer)
+                } else {
+                    userBubbleColors(colors, style)
+                }
             // The color picked in the bot profile wins over the theme's bubble color.
             val botColor = LocalBotBubbleColor.current
-            val bubbleColor =
-                botColor ?: if (homeDark) com.m57.hermescontrol.theme.HomeBubbleUser else bubbleColors.container
+            val bubbleColor = botColor ?: bubbleColors.container
             val userBubbleTextColor =
                 if (botColor != null) {
                     if (botColor.luminance() > 0.5f) {
@@ -159,15 +167,13 @@ fun UserBubble(
                     } else {
                         com.m57.hermescontrol.theme.HomeInk
                     }
-                } else if (homeDark) {
-                    com.m57.hermescontrol.theme.HomeInk
                 } else {
                     bubbleColors.content
                 }
-            MessageTapMenu(content = message.content, enabled = !message.isStreaming) {
+            MessageTapMenu(content = message.content, enabled = !message.isStreaming, message = message) {
                 Surface(
                     modifier = Modifier.widthIn(max = maxBubbleWidth).testTag("chat_bubble_user"),
-                    shape = if (homeDark) RoundedCornerShape(22.dp) else UserMessageBubbleShape,
+                    shape = UserMessageBubbleShape,
                     color = bubbleColor,
                     tonalElevation = 0.dp,
                 ) {
@@ -175,20 +181,46 @@ fun UserBubble(
                     val bubbleDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
                     CompositionLocalProvider(LocalLayoutDirection provides bubbleDirection) {
                         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                            message.replyTo?.let { quoted ->
+                                Row(
+                                    modifier =
+                                        Modifier
+                                            .padding(bottom = 4.dp)
+                                            .testTag("user_bubble_reply_quote"),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.Reply,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(12.dp),
+                                        tint = userBubbleTextColor.copy(alpha = 0.7f),
+                                    )
+                                    Text(
+                                        text = quoted.excerpt.replace('\n', ' '),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = userBubbleTextColor.copy(alpha = 0.75f),
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
                             val bubbleText: @Composable () -> Unit = {
-                                Text(
-                                    text = highlightedText,
-                                    color = userBubbleTextColor,
-                                    style =
-                                        MaterialTheme.typography.bodyMedium.copy(
-                                            textDirection =
-                                                if (isRtl) {
-                                                    TextDirection.Rtl
-                                                } else {
-                                                    TextDirection.Ltr
-                                                },
-                                        ),
-                                )
+                                ChatReadingTypography {
+                                    Text(
+                                        text = highlightedText,
+                                        color = userBubbleTextColor,
+                                        style =
+                                            MaterialTheme.typography.bodyMedium.copy(
+                                                textDirection =
+                                                    if (isRtl) {
+                                                        TextDirection.Rtl
+                                                    } else {
+                                                        TextDirection.Ltr
+                                                    },
+                                            ),
+                                    )
+                                }
                             }
                             if (message.isStreaming) {
                                 SelectionContainer { bubbleText() }
@@ -233,6 +265,19 @@ fun UserBubble(
                                             modifier = Modifier.size(12.dp),
                                             tint = userBubbleTextColor.copy(alpha = 0.7f),
                                         )
+                                    }
+                                    if (onReply != null && message.content.isNotBlank()) {
+                                        IconButton(
+                                            onClick = onReply,
+                                            modifier = Modifier.size(20.dp).testTag("user_bubble_reply"),
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Outlined.Reply,
+                                                contentDescription = stringResource(R.string.content_desc_reply),
+                                                modifier = Modifier.size(12.dp),
+                                                tint = userBubbleTextColor.copy(alpha = 0.7f),
+                                            )
+                                        }
                                     }
                                     Spacer(modifier = Modifier.width(2.dp))
                                     Text(

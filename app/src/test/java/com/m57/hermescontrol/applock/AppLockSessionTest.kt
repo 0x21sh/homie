@@ -121,4 +121,39 @@ class AppLockSessionTest {
         assertTrue(session.policy.blocked)
         assertNotNull(session.error)
     }
+
+    @Test
+    fun `fingerprint is preferred by default but only used when the system reports it available`() {
+        val session = session()
+        assertTrue(session.fingerprintUnlock)
+        assertFalse(session.usesFingerprint)
+        session.updateFingerprintAvailability(FingerprintAvailability.NOT_ENROLLED)
+        assertFalse(session.usesFingerprint)
+        session.updateFingerprintAvailability(FingerprintAvailability.AVAILABLE)
+        assertTrue(session.usesFingerprint)
+    }
+
+    @Test
+    fun `fingerprint choice is persisted, applies at once and survives later policy writes`() {
+        val session = session()
+        session.updateFingerprintAvailability(FingerprintAvailability.AVAILABLE)
+        session.changeFingerprintUnlock(false)
+        // Locked sessions cannot change the setting; unlock first.
+        assertTrue(session.usesFingerprint)
+        unlock(session)
+        session.changeFingerprintUnlock(false)
+        assertFalse(session.usesFingerprint)
+        verify(exactly = 1) { editor.putBoolean("fingerprint_unlock", false) }
+        session.changeTimeout(60_000L)
+        verify(exactly = 2) { editor.putBoolean("fingerprint_unlock", false) }
+    }
+
+    @Test
+    fun `failed fingerprint write keeps the previous choice and reports a storage error`() {
+        val session = session(enabled = false)
+        every { editor.commit() } returns false
+        session.changeFingerprintUnlock(false)
+        assertTrue(session.fingerprintUnlock)
+        assertNotNull(session.error)
+    }
 }

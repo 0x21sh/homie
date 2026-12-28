@@ -96,6 +96,8 @@ class GptLiveWebRtcTransport(
     private val coroutineScope: CoroutineScope,
     private val iceGatherTimeoutMs: Long = ICE_GATHER_TIMEOUT_MS,
     private val closeTimeoutMs: Long = CLOSE_TIMEOUT_MS,
+    private val holdScheduler: HoldScheduler? = null,
+    private val log: (String) -> Unit = VoiceLiveLog::info,
 ) : VoiceLiveTransport {
     constructor(
         context: Context,
@@ -159,8 +161,55 @@ class GptLiveWebRtcTransport(
     override var activeDelegationId: String? = null
 
     private var heldNote: Pair<String?, String>? = null
+
+    /** Spoken results, one reading at a time: an append made while the voice talks is never said. */
+    private val commentary =
+        LiveCommentaryQueue(
+            scope = coroutineScope,
+            send = { delegationId, content -> appendCommentary(delegationId, content) },
+        )
     private var closeTimerJob: Job? = null
     private val transcript = ArrayList<LiveTranscriptFragment>()
+
+    /**
+     * Utterance tracking and the delegation hold (see [VoiceLiveDelegationHold]): GPT-Live opens its
+     * hand-off on a pause and never sends the request text, so a delegation waits for the user's
+     * transcript to settle before Hermes sees it.
+     */
+    private val hold =
+        VoiceLiveDelegationHold(
+            host =
+                object : DelegationHoldHost {
+                    override fun activeDelegationId(): String? = this@GptLiveWebRtcTransport.activeDelegationId
+
+                    override fun asideExpired() {
+                        log("aside expired: dropping the held note")
+                        synchronized(stateLock) { heldNote = null }
+                        commentary.clear()
+                    }
+
+                    override fun delegationRecovered(id: String) {
+                        activeDelegationId = id
+                        commentary.keepOnly(id)
+                    }
+
+                    override fun finalized(): Boolean = finalized.get() || hangingUp.get()
+
+                    override fun contextWindow(): List<LiveTranscriptFragment> =
+                        this@GptLiveWebRtcTransport.contextWindow()
+
+                    override fun onDelegation(
+                        id: String,
+                        context: List<LiveTranscriptFragment>,
+                        options: VoiceLiveDelegationOptions?,
+                    ) {
+                        activeDelegationId = id
+                        coroutineScope.launch { handlers.onDelegation(id, context, options) }
+                    }
+                },
+            scheduler = holdScheduler ?: CoroutineHoldScheduler(coroutineScope),
+            log = log,
+        )
 
     override val connected: Boolean
         get() = started && peer?.isDataChannelOpen == true
@@ -201,6 +250,7 @@ class GptLiveWebRtcTransport(
                 }
 
                 override fun onRemoteAudioLevel(level: Float) {
+                    if (level > VOICE_AUDIBLE_LEVEL) commentary.voiceHeard()
                     handlers.onAssistantLevel(level)
                 }
             },
@@ -246,6 +296,7 @@ class GptLiveWebRtcTransport(
             sessionId = response.session?.id
             wireProtocol = VoiceLiveWireCodec.parseProtocol(response.protocol)
             greeting = response.greeting?.trim().orEmpty()
+            log("session opened protocol=${wireProtocol.wire} resumed=${response.resumed} model=${response.model}")
             response.authFallback?.let { handlers.onAuthFallback(it) }
 
             bridge.setRemoteAnswer(answerSdp)
@@ -273,7 +324,7 @@ class GptLiveWebRtcTransport(
         content: String,
     ) {
         relaying = true
-        appendCommentary(delegationId, content)
+        commentary.say(delegationId, content)
     }
 
     override fun progress(
@@ -311,9 +362,18 @@ class GptLiveWebRtcTransport(
         }
     }
 
+    override fun userWordsSettled(): Boolean = hold.settled()
+
+    override fun delegationFinished(delegationId: String) {
+        // A newer hand-off may already be held under its own id: only the finished one is forgotten.
+        if (activeDelegationId == delegationId) activeDelegationId = null
+    }
+
     override fun dropQueuedSpeech() {
         synchronized(stateLock) { heldNote = null }
+        commentary.clear()
         relaying = false
+        hold.releaseAsides()
     }
 
     override fun setMuted(muted: Boolean) {
@@ -353,6 +413,8 @@ class GptLiveWebRtcTransport(
         val rawObj = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return
         val event = VoiceLiveWireCodec.decodeServerEvent(rawObj)
         val type = event["type"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        // Event types only, never content: shows which dialect and events the vendor really sends.
+        log("event raw=${rawObj["type"]?.jsonPrimitive?.contentOrNull} decoded=$type")
 
         if (hangingUp.get() && type != "session.closed") return
 
@@ -385,10 +447,11 @@ class GptLiveWebRtcTransport(
                         ?.jsonPrimitive
                         ?.contentOrNull
                 if (!id.isNullOrBlank()) {
-                    activeDelegationId = id
-                    val snapshot = contextWindow()
-                    coroutineScope.launch {
-                        handlers.onDelegation(id, snapshot, null)
+                    if (!hold.joinsRecovery(id)) {
+                        // Active immediately: an aside goes to it while the hold waits for the words.
+                        activeDelegationId = id
+                        commentary.keepOnly(id)
+                        hold.delegationCreated(id)
                     }
                 }
             }
@@ -433,6 +496,8 @@ class GptLiveWebRtcTransport(
                 text = delta,
                 startMs = startMs,
                 endMs = endMs,
+                // The utterance number lets a held delegation cut the request at where the user began.
+                utterance = if (isUser) hold.openUtterance() else null,
                 relayed = !isUser && relaying,
             )
         synchronized(stateLock) {
@@ -444,8 +509,17 @@ class GptLiveWebRtcTransport(
         if (isUser && delta.isNotBlank()) {
             relaying = false
             deliverHeldNote()
+        } else if (!isUser && delta.isNotBlank()) {
+            commentary.voiceHeard()
         }
         handlers.onTranscript(fragment)
+
+        if (isUser) {
+            hold.heardUser(delta)
+        } else if (delta.isNotBlank() && !fragment.relayed) {
+            // Only the voice's own words promise work; text it was handed to read does not.
+            hold.heardVoice(delta)
+        }
     }
 
     private fun deliverHeldNote() {
@@ -466,7 +540,7 @@ class GptLiveWebRtcTransport(
             buildJsonObject {
                 put("type", "session.thinking.append")
                 put("event_id", nextEventId("think"))
-                if (delegationId != null) put("delegation_id", delegationId)
+                hold.wireId(delegationId)?.let { put("delegation_id", it) }
                 put("content", text)
             },
         )
@@ -481,7 +555,7 @@ class GptLiveWebRtcTransport(
                 buildJsonObject {
                     put("type", "session.commentary.append")
                     put("event_id", nextEventId("say"))
-                    if (delegationId != null) put("delegation_id", delegationId)
+                    hold.wireId(delegationId)?.let { put("delegation_id", it) }
                     put("content", chunk)
                 },
             )
@@ -515,6 +589,9 @@ class GptLiveWebRtcTransport(
         if (!finalized.compareAndSet(false, true)) return
         closeTimerJob?.cancel()
         closeTimerJob = null
+        commentary.dispose()
+        hold.dispose()
+        log("closed reason=$reason usageSeconds=${usageSeconds ?: -1}")
         triggerReleaseOnce()
         val bridge = peer
         peer = null
@@ -527,6 +604,9 @@ class GptLiveWebRtcTransport(
     companion object {
         const val ICE_GATHER_TIMEOUT_MS = 400L
         const val CLOSE_TIMEOUT_MS = 15_000L
+
+        /** Remote level above which the voice counts as audibly talking. */
+        const val VOICE_AUDIBLE_LEVEL = 0.02f
     }
 }
 

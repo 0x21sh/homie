@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): global view mode ("Ansicht"). -->
+<resources>
+    <string name="home_apps_more">More apps</string>
+    <string name="memory_delete_title">Delete this entry?</string>
+    <string name="memory_group_notes">Notes</string>
+    <string name="memory_group_user">About you</string>
+    <string name="analytics_estimated_cost">Estimated cost</string>
+    <string name="view_mode_section_title">View</string>
+    <string name="view_mode_advanced_title">Advanced features</string>
+    <string name="view_mode_advanced_desc_off">Simple view: only chatting with your bots and look &amp; feel. Turn on to show technical details such as tool steps, token stats, servers and certificates.</string>
+    <string name="view_mode_advanced_desc_on">Advanced view: every technical menu and detail is shown. Turn off for the simple view.</string>
+    <string name="view_mode_collapsible_hint">Hidden in the simple view · tap to show</string>
+    <string name="view_mode_collapsible_hidden">collapsed</string>
+    <string name="view_mode_collapsible_shown">expanded</string>
+</resources>

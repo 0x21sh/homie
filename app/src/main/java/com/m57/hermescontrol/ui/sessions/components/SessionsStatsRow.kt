@@ -1,37 +1,36 @@
 package com.m57.hermescontrol.ui.sessions.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.HermesStatusColors
 import com.m57.hermescontrol.theme.Spacing
-import com.m57.hermescontrol.ui.common.StatCard
 import com.m57.hermescontrol.ui.sessions.HistorySection
 import com.m57.hermescontrol.ui.sessions.formatCompactCount
+import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
+/**
+ * Fork (homie): one quiet summary line ("128 chats · 3.4k messages loaded") instead of two
+ * stat tiles, with Prune as a text action on the same line.
+ */
 @Composable
 fun SessionsStatsRow(
     total: Int,
@@ -45,53 +44,33 @@ fun SessionsStatsRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Max)
-                .padding(horizontal = spacing.md, vertical = spacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                .padding(start = spacing.md + 4.dp, end = spacing.sm)
+                .testTag("sessions_summary_row"),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        StatCard(
-            label = stringResource(R.string.sessions_stat_total),
-            value = formatCompactCount(total),
-            icon = Icons.Filled.History,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-        )
-        StatCard(
-            label = stringResource(R.string.sessions_stat_messages_loaded),
-            value = formatCompactCount(loadedMessageCount),
-            icon = Icons.Filled.Email,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+        Text(
+            text =
+                stringResource(
+                    R.string.sessions_summary_line,
+                    formatCompactCount(total),
+                    formatCompactCount(loadedMessageCount),
+                ),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
         if (section == HistorySection.CONVERSATIONS) {
-            Card(
-                modifier = Modifier.fillMaxHeight(),
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
+            TextButton(
                 onClick = onPruneClick,
+                contentPadding = PaddingValues(horizontal = spacing.md, vertical = 8.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = statusColors.warning),
+                modifier = Modifier.testTag("sessions_action_prune"),
             ) {
-                Box(
-                    modifier = Modifier.fillMaxHeight().padding(horizontal = spacing.md),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(spacing.xs),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.DeleteSweep,
-                            contentDescription = null,
-                            tint = statusColors.warning,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.sessions_action_prune),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = statusColors.warning,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
+                Icon(imageVector = Icons.Filled.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(spacing.xs))
+                Text(stringResource(R.string.sessions_action_prune))
             }
         }
     }

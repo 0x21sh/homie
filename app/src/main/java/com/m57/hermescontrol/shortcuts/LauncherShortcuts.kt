@@ -37,7 +37,6 @@ internal data class LauncherRequest(
 internal object LauncherShortcuts {
     const val ACTION_NEW_CHAT = "com.m57.hermescontrol.shortcut.NEW_CHAT"
     const val ACTION_HISTORY = "com.m57.hermescontrol.shortcut.HISTORY"
-    const val ACTION_WIDGET_ANALYTICS = "com.m57.hermescontrol.widget.OPEN_ANALYTICS"
     const val ACTION_SESSION = "com.m57.hermescontrol.shortcut.SESSION"
     const val EXTRA_SCOPE = "shortcut_scope"
     const val EXTRA_SESSION = "shortcut_session"
@@ -54,6 +53,7 @@ internal object LauncherShortcuts {
     ) {
         val publisher = SessionShortcutPublisher(context.applicationContext)
         appScope.launch(Dispatchers.Main.immediate) {
+            protect { LauncherIconStore(context.applicationContext).removeDefaultNextToChoice() }
             protect { publisher.clear() }
             AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
             val controller =
@@ -110,7 +110,7 @@ internal object LauncherShortcuts {
 
     fun accept(intent: Intent?) {
         val action = intent?.action ?: return
-        if (action !in setOf(ACTION_NEW_CHAT, ACTION_HISTORY, ACTION_SESSION, ACTION_WIDGET_ANALYTICS)) return
+        if (action !in setOf(ACTION_NEW_CHAT, ACTION_HISTORY, ACTION_SESSION)) return
         pendingRequest =
             LauncherRequest(
                 action = action,

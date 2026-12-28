@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.common
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -20,12 +19,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,13 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.HermesStatusColors
-import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
@@ -68,12 +65,13 @@ fun SectionHeader(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { heading() },
         )
         trailing?.invoke()
     }
 }
 
-// ── StatusBadge — coloured pill with optional leading dot ──────────────
+// ── StatusBadge — semantic status shown as a tonal StatusPill ──────────
 
 @Composable
 fun StatusBadge(
@@ -81,44 +79,20 @@ fun StatusBadge(
     status: StatusBadgeType = StatusBadgeType.NEUTRAL,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = LocalSpacing.current
-    val statusColors = LocalHermesStatusColors.current
-    val (bgColor, fgColor) =
-        statusBadgeColors(status, statusColors)
-            ?: (MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant)
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        color = bgColor,
-    ) {
-        Row(
-            modifier =
-                Modifier.padding(
-                    horizontal = spacing.sm + 2.dp,
-                    vertical = spacing.xs,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(6.dp)
-                        .background(fgColor, RoundedCornerShape(50)),
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelSmall,
-                color = fgColor,
-                fontWeight = FontWeight.Medium,
-            )
-        }
-    }
+    StatusPill(text = text, modifier = modifier, tone = status.pillTone())
 }
+
+internal fun StatusBadgeType.pillTone(): PillTone =
+    when (this) {
+        StatusBadgeType.SUCCESS, StatusBadgeType.INFO -> PillTone.Active
+        StatusBadgeType.WARNING -> PillTone.Attention
+        StatusBadgeType.ERROR -> PillTone.Error
+        StatusBadgeType.NEUTRAL -> PillTone.Neutral
+    }
 
 enum class StatusBadgeType { SUCCESS, WARNING, ERROR, INFO, NEUTRAL }
 
-/** Exact fill/text pair shared by status badges and live-session indicators. */
+/** Accent colour (fill to on-fill) of a status, for avatar rings and card contours. */
 internal fun statusBadgeColors(
     status: StatusBadgeType,
     colors: HermesStatusColors,
@@ -146,10 +120,6 @@ fun ToggleRow(
     val spacing = LocalSpacing.current
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
     ) {
         Row(
             modifier =
@@ -298,44 +268,6 @@ fun <T> FilterChipRow(
 
 // ── ManageableFilterRow — search + status chips for manageable entity lists ──
 
-/** Enabled/disabled status filter shared by Plugins, Toolsets, Channels and MCP lists. */
-enum class StatusFilter(
-    @StringRes val labelRes: Int,
-) {
-    ALL(R.string.skills_status_all),
-    ENABLED(R.string.skills_status_enabled),
-    DISABLED(R.string.skills_status_disabled),
-    ;
-
-    fun matches(enabled: Boolean): Boolean =
-        when (this) {
-            ALL -> true
-            ENABLED -> enabled
-            DISABLED -> !enabled
-        }
-}
-
-@Composable
-fun ManageableFilterRow(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    placeholder: String,
-    status: StatusFilter,
-    onStatusChange: (StatusFilter) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        SearchBar(query = query, onQueryChange = onQueryChange, placeholder = placeholder)
-        FilterChipRow(
-            chips = StatusFilter.entries,
-            selectedChip = status,
-            onChipSelected = onStatusChange,
-            contentPadding = PaddingValues(vertical = LocalSpacing.current.xs),
-            chipLabel = { Text(stringResource(it.labelRes)) },
-        )
-    }
-}
-
 // ── StatCard — metric display card for dashboard screens ───────────────
 
 @Composable
@@ -349,10 +281,6 @@ fun StatCard(
     val spacing = LocalSpacing.current
     Card(
         modifier = modifier,
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
     ) {
         Column(
             modifier = Modifier.padding(spacing.md),
@@ -378,9 +306,9 @@ fun StatCard(
             }
             Text(
                 text = value,
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
             )
         }
     }

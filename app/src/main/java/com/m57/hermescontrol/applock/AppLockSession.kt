@@ -9,6 +9,9 @@ import com.m57.hermescontrol.R
 
 internal enum class AppLockAuthAction { UNLOCK, ENABLE, DISABLE }
 
+/** Result of `BiometricManager.canAuthenticate(BIOMETRIC_STRONG)`, reduced to what the UI explains. */
+internal enum class FingerprintAvailability { AVAILABLE, NOT_ENROLLED, UNSUPPORTED }
+
 internal data class AppLockAuthRequest(
     val action: AppLockAuthAction,
     val generation: Long,
@@ -32,6 +35,17 @@ internal class AppLockSession(
         private set
     var deviceSecure by mutableStateOf(false)
         private set
+    private var fingerprintChoice: Boolean? = initial.fingerprint
+
+    /** Global user preference; defaults on so an enrolled fingerprint is used unless switched off. */
+    var fingerprintUnlock by mutableStateOf(initial.fingerprint ?: true)
+        private set
+    var fingerprintAvailability by mutableStateOf(FingerprintAvailability.UNSUPPORTED)
+        private set
+
+    /** Fingerprint-first prompt only when chosen and the system reports an enrolled strong biometric. */
+    val usesFingerprint: Boolean
+        get() = fingerprintUnlock && fingerprintAvailability == FingerprintAvailability.AVAILABLE
     private var resumed = false
     private var nextRequestId = 0L
 
@@ -47,6 +61,21 @@ internal class AppLockSession(
         }
         if (pendingAuth == null) policy = policy.foreground(now, secure)
         if (!policy.blocked) hasOpened = true
+    }
+
+    fun updateFingerprintAvailability(availability: FingerprintAvailability) {
+        fingerprintAvailability = availability
+    }
+
+    fun changeFingerprintUnlock(useFingerprint: Boolean) {
+        if (policy.blocked || pendingAuth != null || credentialRequest != null) return
+        if (store.save(AppLockSettings(policy.enabled, policy.timeoutMs, useFingerprint))) {
+            fingerprintChoice = useFingerprint
+            fingerprintUnlock = useFingerprint
+            error = null
+        } else {
+            error = R.string.app_lock_storage_error
+        }
     }
 
     fun pause() {
@@ -107,7 +136,8 @@ internal class AppLockSession(
                 AppLockAuthAction.DISABLE -> false
                 AppLockAuthAction.UNLOCK -> policy.enabled
             }
-        if (request.action != AppLockAuthAction.UNLOCK && !store.save(AppLockSettings(enabled, policy.timeoutMs))) {
+        val settings = AppLockSettings(enabled, policy.timeoutMs, fingerprintChoice)
+        if (request.action != AppLockAuthAction.UNLOCK && !store.save(settings)) {
             error = R.string.app_lock_storage_error
             // A failed policy write is never acknowledged as an unlocked/disabled state.
             policy = policy.screenOff()
@@ -120,7 +150,7 @@ internal class AppLockSession(
 
     fun changeTimeout(timeoutMs: Long) {
         if (policy.blocked || pendingAuth != null || timeoutMs !in AppLockPolicy.TIMEOUTS) return
-        if (store.save(AppLockSettings(policy.enabled, timeoutMs))) {
+        if (store.save(AppLockSettings(policy.enabled, timeoutMs, fingerprintChoice))) {
             policy = policy.configure(policy.enabled, timeoutMs)
             error = null
         } else {

@@ -275,6 +275,7 @@ class KanbanViewModelTest {
         assertEquals(
             listOf(
                 KanbanTaskAction.TRIAGE,
+                KanbanTaskAction.TODO,
                 KanbanTaskAction.UNBLOCK,
                 KanbanTaskAction.COMPLETE,
                 KanbanTaskAction.ARCHIVE,
@@ -284,6 +285,7 @@ class KanbanViewModelTest {
         assertEquals(
             listOf(
                 KanbanTaskAction.TRIAGE,
+                KanbanTaskAction.TODO,
                 KanbanTaskAction.READY,
                 KanbanTaskAction.BLOCK,
                 KanbanTaskAction.COMPLETE,
@@ -292,7 +294,12 @@ class KanbanViewModelTest {
             kanbanActionsForStatus("running"),
         )
         assertEquals(
-            listOf(KanbanTaskAction.TRIAGE, KanbanTaskAction.READY, KanbanTaskAction.ARCHIVE),
+            listOf(
+                KanbanTaskAction.TRIAGE,
+                KanbanTaskAction.TODO,
+                KanbanTaskAction.READY,
+                KanbanTaskAction.ARCHIVE,
+            ),
             kanbanActionsForStatus("done"),
         )
         // Backend-rejected targets are never offered.

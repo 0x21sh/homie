@@ -1,25 +1,14 @@
 package com.m57.hermescontrol.ui.chat.fullbleed
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.MessageRole
 import com.m57.hermescontrol.ui.chat.StreamingState
-import com.m57.hermescontrol.ui.chat.ToolSchemaRegistry
+import com.m57.hermescontrol.ui.chat.components.AgentWorkBubble
 import com.m57.hermescontrol.ui.chat.components.TypingIndicator
 import com.m57.hermescontrol.ui.chat.isToolRunning
 import com.m57.hermescontrol.ui.chat.isUserTurnBoundary
@@ -138,51 +127,18 @@ internal fun AgentStatusIndicator(
         }
 
         AgentStatus.Thinking -> {
-            StatusText(
-                text = stringResource(R.string.chat_agent_status_thinking),
-                icon = null,
+            AgentWorkBubble(
+                text = stringResource(R.string.chat_agent_status_working),
                 modifier = modifier.testTag("agent_status_thinking"),
             )
         }
 
         is AgentStatus.Tool -> {
-            val config = ToolSchemaRegistry.getDisplayConfig(status.name)
             val labelRes = toolStatusLabelRes(status.name)
-            StatusText(
+            AgentWorkBubble(
                 text = stringResource(labelRes),
-                icon = config.icon,
                 modifier = modifier.testTag("agent_status_tool"),
             )
         }
-    }
-}
-
-@Composable
-private fun StatusText(
-    text: String,
-    icon: ImageVector?,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

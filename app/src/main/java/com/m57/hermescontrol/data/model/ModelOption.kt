@@ -1,9 +1,20 @@
 package com.m57.hermescontrol.data.model
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class ModelOptionsResponse(
     val providers: List<ModelProvider>,
+    val model: String? = null,
+    val provider: String? = null,
+    // Set for a live session whose last answer came from a fallback; `model`/`provider` stay the user's pick.
+    @SerialName("serving_fallback") val servingFallback: ModelRoute? = null,
+)
+
+@Serializable
+data class ModelRoute(
+    val model: String,
+    val provider: String,
 )
 
 @Serializable
@@ -20,6 +31,8 @@ data class ModelProvider(
     val warning: String? = null,
     val capabilities: Map<String, ModelCapabilities>? = null,
     val usage: ProviderUsage? = null,
+    /** The gateway is still reading this login's usage in the background. */
+    val usage_pending: Boolean? = null,
     val limit: ProviderLimit? = null,
 )
 

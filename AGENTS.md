@@ -5,8 +5,8 @@ This complements [README.md](README.md) (for humans) and [DESIGN.md](DESIGN.md)
 (visual and interaction requirements) with agent-focused operational and
 architecture context. Before changing navigation, state ownership, or module
 boundaries, read the relevant implementation and the conventions below. For UI
-changes, also read `DESIGN.md`; for theme implementation, read
-[`THEMES.md`](app/src/main/java/com/m57/hermescontrol/theme/THEMES.md).
+changes, also read `DESIGN.md`; the theme lives in
+[`HomeScheme.kt`](app/src/main/java/com/m57/hermescontrol/theme/HomeScheme.kt).
 Flag conflicts between requirements and implementation instead of silently diverging.
 
 ## Project Overview
@@ -132,25 +132,8 @@ Uses `androidx.navigation3` (`NavKey`, `NavBackStack`, `NavDisplay`, `entry<T>`)
 deduplication guard. Bypassing it stacks duplicate screen entries that compete for
 touch events and become unresponsive.
 
-**Drawer gesture state is screen-owned (issue #619).** Each screen declares whether
-the modal drawer's swipe gestures should be active while it is visible, via a single
-source of truth — no global gesture set, no defensive `LaunchedEffect(snapTo(Closed))`,
-no `closeDrawer` callback on `NavigationController`.
-
-- `HermesScaffold(drawerGesturesEnabled = true)` — default; primary screens and
-  most list screens. The scaffold reconciles this preference into the
-  `DrawerGestureController` via a `SideEffect`.
-- `HermesScaffold(drawerGesturesEnabled = false)` — drill-down sub-pages (e.g.
-  `SettingsConnectionPage`, `SettingsAppearancePage`, …). The controller closes
-  the drawer itself if it was open when the screen composed, so the scrim can't
-  stick around and intercept the next tap.
-- `DisableDrawerGestures()` — for entry screens that don't use `HermesScaffold`
-  (Landing, AuthLogin, PairingCodeEntry).
-
-`ModalNavigationDrawer` in `Navigation.kt` reads `gestureController.enabled`
-(provided via `LocalDrawerGestureController`) and passes it to Material's
-`gesturesEnabled` parameter. To change a screen's gesture behavior, edit the
-screen — not `Navigation.kt`.
+**There is no navigation drawer.** Home opens apps through `HomeAppsSheet`, sorted by
+`AppGroup` in `ScreenRegistry.kt`. Top-level screens get an `onBack` that leads home.
 
 ### Activity-Scoped ViewModels
 
@@ -199,7 +182,7 @@ typed descriptor: `HermesWsClient.call(RpcMethods.X, params)` (suspending), `req
 
 ### Shared Components
 
-- **`HermesScaffold`** — drawer-aware Scaffold + TopAppBar with refresh slot,
+- **`HermesScaffold`** — shared Scaffold + TopAppBar with refresh slot,
   pull-to-refresh, optional snackbar host. New screens MUST use this instead of raw
   `Scaffold`. API: `title: @Composable () -> Unit` (not `String` — wrap in
   `{ Text("...") }`).
@@ -269,19 +252,10 @@ for the current inset implementation.
 
 ### Theme
 
-`Theme.kt` uses a preset-based theme system with 7 built-in presets: Default,
-Monochrome, Gruvbox, Catppuccin, AMOLED, Nord, and Garnet. Each preset provides light
-and dark color schemes plus matching semantic status colors (AMOLED is
-dark-only — light mode falls back to the default theme).
-Every preset is a `ThemePalette` template fill (`PaletteTemplate.kt`): raw
-`PaletteColors` + `HermesStatusColors` mapped into the Material 3
-`ColorScheme` slots, with the error slots derived from the status set.
-
-Dynamic color (Material You on API 31+) is controlled by a `useDynamicColors`
-parameter on `HermesControlTheme`, not a compile-time constant. When dynamic
-colors are active they override the preset's `ColorScheme`, but semantic status
-colors (success/warning/error/info) are ALWAYS resolved from the active preset
-via `LocalHermesStatusColors` — never from `MaterialTheme.colorScheme`.
+There is one theme with a light and a dark mode (`ThemePreference`: System, Light, Dark).
+`HomeScheme.kt` maps the `Home*` / `HomeLight*` tokens of `Color.kt` to the Material 3
+`ColorScheme` and to the semantic status colors. `HermesControlTheme` is the only theme
+wrapper; screens don't wrap themselves in another one.
 
 Access status colors via `LocalHermesStatusColors.current.success`, not
 `MaterialTheme.colorScheme`.
@@ -357,27 +331,25 @@ of the `ktlint` job.
 com.m57.hermescontrol/
 ├── data/
 │   ├── config/     ServerStore, ConnectionProfile, migrations
-│   ├── local/      AuthManager, Room (ChatMessageEntity/Dao, HermesDatabase), AnalyticsCacheStore, PetPreferencesStore
+│   ├── local/      AuthManager, Room (ChatMessageEntity/Dao, HermesDatabase), AnalyticsCacheStore
 │   ├── model/      40+ data classes for API responses + requests
-│   ├── pet/        PetRepository, PetSheetCache (revision-cached spritesheets)
 │   ├── remote/     ApiClient, Retrofit service, OkHttp provider, cookie management
-│   ├── repository/ KanbanRepository, KanbanSyncCoordinator, VoiceNoteRepository
+│   ├── repository/ KanbanRepository, VoiceNoteRepository
 │   ├── session/    ActiveSessionHolder
 │   ├── update/     AppUpdateChecker, AppUpdateCache, AppUpdateState
 │   └── ws/         HermesWsClient, JSON-RPC models, WsEvent, BillingRepository
 ├── notification/   ChatNotificationService, NotificationReplyReceiver
-├── theme/          Color, Theme, Motion, Spacing, Shapes, Type, HermesStatusColors
-│   └── presets/    Default, Monochrome, Gruvbox, Catppuccin, AMOLED, Nord, Garnet
+├── theme/          Color, HomeScheme, Theme, Motion, Spacing, Shapes, Type, HermesStatusColors
 ├── ui/
 │   ├── common/     HermesScaffold, StateViews, SharedComponents, DetailDialog, DetailRows
 │   └── 32 feature packages (achievements, analytics, authlogin, billing, bots,
 │       channels, chat, config, connect, connectors, cron, files, gateway, kanban,
-│       keys, landing, logs, mcp, memory, model, pairing, pet, plugins, process,
+│       keys, landing, logs, mcp, memory, model, pairing, plugins, process,
 │       profiles, providers, sessions, settings, skills, system, toolsets,
 │       webhooks)
 ├── util/           CronExpressionFormatter, LocaleContextWrapper
 ├── HermesControlApp.kt     Application class
-├── Navigation.kt           Drawer + NavDisplay + entry wiring
+├── Navigation.kt           NavDisplay + entry wiring
 ├── NavigationController.kt Central navigation guard (dedup)
 ├── NavigationKeys.kt       @Serializable NavKey data objects (30 screens + 4 detail keys + 7 settings sub-pages)
 ├── ScreenRegistry.kt       entry<T> registrations for all NavKeys
@@ -388,7 +360,7 @@ com.m57.hermescontrol/
 
 - [README.md](README.md) — human-facing overview, features, screenshots, tech stack
 - [DESIGN.md](DESIGN.md) — visual and interaction requirements, accessibility, and token source map
-- [THEMES.md](app/src/main/java/com/m57/hermescontrol/theme/THEMES.md) — theme template, dispatcher, and mode fallback implementation
+- [HomeScheme.kt](app/src/main/java/com/m57/hermescontrol/theme/HomeScheme.kt) — the one color scheme (light and dark) and its status colors
 - [Gateway contract test](CONTRIBUTING.md#gateway-contract-snapshot) — backend drift check; refresh with `scripts/sync-gateway-contract.sh`
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contributor workflow, PR checklist, code style
 - [.github/workflows/android.yml](.github/workflows/android.yml) — CI pipeline source of truth

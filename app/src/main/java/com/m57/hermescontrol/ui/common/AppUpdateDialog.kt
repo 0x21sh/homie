@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
@@ -48,7 +47,6 @@ import com.m57.hermescontrol.data.update.AppUpdateState
 import com.m57.hermescontrol.data.update.parseReleaseNotes
 import com.m57.hermescontrol.data.update.releaseTag
 import com.m57.hermescontrol.theme.HermesControlTheme
-import com.m57.hermescontrol.ui.settings.components.SUPPORT_URL
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
@@ -109,9 +107,8 @@ private fun AppUpdateCard(
     val context = LocalContext.current
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 6.dp,
+        shape = TonalDefaults.DialogShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -131,7 +128,7 @@ private fun AppUpdateCard(
                     modifier =
                         Modifier
                             .size(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(TonalDefaults.FieldShape)
                             .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -329,7 +326,7 @@ private fun AppUpdateCard(
                         Button(
                             onClick = onStartUpdate,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = TonalDefaults.FieldShape,
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Download,

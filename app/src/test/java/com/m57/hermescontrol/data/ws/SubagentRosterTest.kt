@@ -67,6 +67,18 @@ class SubagentRosterTest {
             assertEquals(LiveWorkRoster.Counts(mapOf("s1" to LiveWorkCounts(subagents = 1))), roster)
         }
 
+    // Server v1.1.1 types `tasks[].started_at` as `number | null`: a child that has not started yet.
+    @Test
+    fun `a task that has not started yet keeps the counts`() =
+        runBlocking {
+            val frame =
+                """{"jsonrpc":"2.0","id":"1","result":{"sessions":[{"session_id":"s1","subagents":1,"tasks":[""" +
+                    """{"subagent_id":"a","goal":"g","status":"queued","started_at":null}]}]}}"""
+            val event = EventParser.parse(Json.decodeFromString<JsonRpcResponse>(frame))
+            val roster = source { (event as WsEvent.RpcResult).result }.fetchLiveWorkRoster()
+            assertEquals(LiveWorkRoster.Counts(mapOf("s1" to LiveWorkCounts(subagents = 1))), roster)
+        }
+
     @Test
     fun `method not found means unsupported, other failures mean unavailable`() =
         runBlocking {

@@ -4,7 +4,9 @@ import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.MessageProvenance
 import com.m57.hermescontrol.ui.chat.MessageRole
 import com.m57.hermescontrol.ui.chat.ToolStatus
+import com.m57.hermescontrol.ui.chat.cachedDisplayKind
 import com.m57.hermescontrol.ui.chat.normalizedGatewayNotice
+import com.m57.hermescontrol.ui.chat.withCachedBotDelivery
 
 /**
  * Converts between the Room [ChatMessageEntity] and the UI [ChatMessage].
@@ -47,7 +49,7 @@ fun ChatMessageEntity.toUiModel(): ChatMessage =
         messageProvenance =
             MessageProvenance.entries.firstOrNull { it.name == messageProvenance }
                 ?: MessageProvenance.UNKNOWN,
-    ).normalizedGatewayNotice()
+    ).withCachedBotDelivery().normalizedGatewayNotice()
 
 fun ChatMessage.toEntity(sessionId: String): ChatMessageEntity =
     ChatMessageEntity(
@@ -62,7 +64,7 @@ fun ChatMessage.toEntity(sessionId: String): ChatMessageEntity =
         toolCallId = toolCallId,
         toolStatus = toolStatus?.name,
         isStreaming = isStreaming,
-        displayKind = displayKind,
+        displayKind = cachedDisplayKind(),
         tokenCount = tokenCount,
         tps = tps,
         completionId = completionId,

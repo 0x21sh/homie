@@ -15,6 +15,7 @@ import com.m57.hermescontrol.data.model.SessionSearchResult
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.HermesApiService
 import com.m57.hermescontrol.data.session.DeletedSessionEvents
+import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
 import com.m57.hermescontrol.data.ws.ChangeEventHub
@@ -197,8 +198,9 @@ class SessionsViewModelTest {
             kotlinx.serialization.json.Json.decodeFromString<SessionSearchResponse>(
                 """{"results":[{"session_id":"a"},{"session_id":"a"}],"has_more":true,"next_offset":20}""",
             )
-        coEvery { mockApi.searchSessions("launch", null, null, "cron", 20, 0) } returns Response.success(first)
-        coEvery { mockApi.searchSessions("launch", null, null, "cron", 20, 20) } returns
+        coEvery { mockApi.searchSessions("launch", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 0) } returns
+            Response.success(first)
+        coEvery { mockApi.searchSessions("launch", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 20) } returns
             Response.success(
                 SessionSearchResponse(listOf(SessionSearchResult("b")), has_more = false),
             )
@@ -214,7 +216,7 @@ class SessionsViewModelTest {
         )
         assertFalse(vm.uiState.value.searchHasMore)
         assertFalse(vm.uiState.value.hasMore)
-        coVerify(exactly = 1) { mockApi.searchSessions("launch", null, null, "cron", 20, 20) }
+        coVerify(exactly = 1) { mockApi.searchSessions("launch", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 20) }
     }
 
     @Test
@@ -224,7 +226,7 @@ class SessionsViewModelTest {
             com.m57.hermescontrol.data.local.AuthManager
                 .getLastOpenedSessionId()
         } returns null
-        coEvery { mockApi.searchSessions("launch", null, null, "cron", 20, 0) } returns
+        coEvery { mockApi.searchSessions("launch", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 0) } returns
             Response.success(SessionSearchResponse(listOf(SessionSearchResult("a"), SessionSearchResult("b"))))
         coEvery { mockApi.bulkDeleteSessions(any()) } returns
             Response.success(
@@ -293,7 +295,7 @@ class SessionsViewModelTest {
             com.m57.hermescontrol.data.local.AuthManager
                 .clearLastOpenedSessionId()
         } returns Unit
-        coEvery { mockApi.searchSessions("launch", null, null, "cron", 20, 0) } returns
+        coEvery { mockApi.searchSessions("launch", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 0) } returns
             Response.success(SessionSearchResponse(listOf(SessionSearchResult("a"), SessionSearchResult("b"))))
         coEvery { mockApi.bulkDeleteSessions(any()) } returns
             Response.success(
@@ -328,7 +330,7 @@ class SessionsViewModelTest {
             com.m57.hermescontrol.data.local.AuthManager
                 .getLastOpenedSessionId()
         } returns "a"
-        coEvery { mockApi.searchSessions("launch", null, null, "cron", 20, 0) } returns
+        coEvery { mockApi.searchSessions("launch", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 0) } returns
             Response.success(SessionSearchResponse(listOf(SessionSearchResult("a"), SessionSearchResult("b"))))
         coEvery { mockApi.bulkDeleteSessions(any()) } returns
             Response.success(
@@ -383,9 +385,9 @@ class SessionsViewModelTest {
 
     @Test
     fun `search pagination keeps results on failure and retries same offset`() {
-        coEvery { mockApi.searchSessions("deploy", null, null, "cron", 20, 0) } returns
+        coEvery { mockApi.searchSessions("deploy", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 0) } returns
             Response.success(SessionSearchResponse(listOf(SessionSearchResult("one")), true, 1))
-        coEvery { mockApi.searchSessions("deploy", null, null, "cron", 20, 1) } returns
+        coEvery { mockApi.searchSessions("deploy", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 1) } returns
             Response.error(503, "busy".toResponseBody()) andThen
             Response.error(503, "busy".toResponseBody()) andThen
             Response.error(503, "busy".toResponseBody()) andThen
@@ -418,9 +420,9 @@ class SessionsViewModelTest {
 
     @Test
     fun `legacy search and non advancing page do not loop`() {
-        coEvery { mockApi.searchSessions("old", null, null, "cron", 20, 0) } returns
+        coEvery { mockApi.searchSessions("old", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 0) } returns
             Response.success(SessionSearchResponse(listOf(SessionSearchResult("one"))))
-        coEvery { mockApi.searchSessions("new", null, null, "cron", 20, 0) } returns
+        coEvery { mockApi.searchSessions("new", null, null, INTERNAL_RUN_SOURCES_QUERY, 20, 0) } returns
             Response.success(SessionSearchResponse(listOf(SessionSearchResult("two")), true, 0))
         val vm = createViewModel()
         for (query in listOf("old", "new")) {
@@ -435,7 +437,7 @@ class SessionsViewModelTest {
     @Test
     fun `sections request conversations excluding cron and automations from cron`() {
         val vm = createViewModel()
-        coEvery { mockApi.getSessions(50, 0, any(), null, "cron") } returns
+        coEvery { mockApi.getSessions(50, 0, any(), null, INTERNAL_RUN_SOURCES_QUERY) } returns
             Response.success(SessionListResponse(listOf(SessionInfo("conversation"))))
         coEvery { mockApi.getSessions(50, 0, any(), "cron", null) } returns
             Response.success(SessionListResponse(listOf(SessionInfo("automation", source = "cron"))))
@@ -458,14 +460,14 @@ class SessionsViewModelTest {
             vm.uiState.value.sessions
                 .map { it.id },
         )
-        coVerify(exactly = 1) { mockApi.getSessions(50, 0, any(), null, "cron") }
+        coVerify(exactly = 1) { mockApi.getSessions(50, 0, any(), null, INTERNAL_RUN_SOURCES_QUERY) }
         coVerify(exactly = 1) { mockApi.getSessions(50, 0, any(), "cron", null) }
     }
 
     @Test
     fun `section change clears old results and repeats query in the new scope`() {
         val vm = createViewModel()
-        coEvery { mockApi.searchSessions("deploy", null, null, "cron") } returns
+        coEvery { mockApi.searchSessions("deploy", null, null, INTERNAL_RUN_SOURCES_QUERY) } returns
             Response.success(
                 SessionSearchResponse(listOf(SessionSearchResult(session_id = "conversation-hit"))),
             )
@@ -502,7 +504,7 @@ class SessionsViewModelTest {
                 .single()
                 .session_id,
         )
-        coVerify(exactly = 1) { mockApi.searchSessions("deploy", null, null, "cron") }
+        coVerify(exactly = 1) { mockApi.searchSessions("deploy", null, null, INTERNAL_RUN_SOURCES_QUERY) }
         coVerify(exactly = 1) { mockApi.searchSessions("deploy", null, "cron", null) }
     }
 
@@ -532,7 +534,7 @@ class SessionsViewModelTest {
     fun `late load from a previous section cannot replace the current rows`() {
         val vm = createViewModel()
         val oldResponse = kotlinx.coroutines.CompletableDeferred<Response<SessionListResponse>>()
-        coEvery { mockApi.getSessions(50, 0, any(), null, "cron") } coAnswers {
+        coEvery { mockApi.getSessions(50, 0, any(), null, INTERNAL_RUN_SOURCES_QUERY) } coAnswers {
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { oldResponse.await() }
         }
         coEvery { mockApi.getSessions(50, 0, any(), "cron", null) } returns
@@ -567,7 +569,7 @@ class SessionsViewModelTest {
                 offset = 0,
                 order = any(),
                 source = null,
-                excludeSources = "cron",
+                excludeSources = INTERNAL_RUN_SOURCES_QUERY,
             )
         } returns
             Response.success(
@@ -590,7 +592,7 @@ class SessionsViewModelTest {
                 offset = 50,
                 order = any(),
                 source = null,
-                excludeSources = "cron",
+                excludeSources = INTERNAL_RUN_SOURCES_QUERY,
             )
         } returns
             Response.success(
@@ -619,7 +621,7 @@ class SessionsViewModelTest {
                 offset = 0,
                 order = any(),
                 source = null,
-                excludeSources = "cron",
+                excludeSources = INTERNAL_RUN_SOURCES_QUERY,
             )
         } returns
             Response.success(
@@ -638,7 +640,7 @@ class SessionsViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         // loadSessions (1) + exactly one loadMore (1) = 2 API hits total.
-        coVerify(exactly = 2) { mockApi.getSessions(any(), any(), any(), null, "cron") }
+        coVerify(exactly = 2) { mockApi.getSessions(any(), any(), any(), null, INTERNAL_RUN_SOURCES_QUERY) }
         assertFalse(vm.uiState.value.isLoadingMore)
     }
 
@@ -647,7 +649,7 @@ class SessionsViewModelTest {
     @Test
     fun `togglePin failure keeps the order and surfaces a toast`() {
         val vm = createViewModel()
-        coEvery { mockApi.getSessions(any(), any(), any(), null, "cron") } returns
+        coEvery { mockApi.getSessions(any(), any(), any(), null, INTERNAL_RUN_SOURCES_QUERY) } returns
             Response.success(
                 SessionListResponse(
                     sessions = listOf(SessionInfo("s-1", pinned = true), SessionInfo("s-2")),
@@ -681,7 +683,7 @@ class SessionsViewModelTest {
     @Test
     fun `stitchMissingParents fetches missing parent sessions up to cap`() {
         val vm = createViewModel()
-        coEvery { mockApi.getSessions(any(), any(), any(), null, "cron") } returns
+        coEvery { mockApi.getSessions(any(), any(), any(), null, INTERNAL_RUN_SOURCES_QUERY) } returns
             Response.success(
                 SessionListResponse(
                     sessions =

@@ -14,8 +14,6 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -181,10 +179,6 @@ fun ActionProgressDialog(
                 if (state.phase == ActionProgressPhase.WAITING_FOR_IDLE && state.activeWork.isNotEmpty()) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors =
-                            CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            ),
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(spacing.sm),
@@ -215,10 +209,6 @@ fun ActionProgressDialog(
                     val scrollState = rememberScrollState()
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors =
-                            CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            ),
                     ) {
                         Column(
                             modifier =

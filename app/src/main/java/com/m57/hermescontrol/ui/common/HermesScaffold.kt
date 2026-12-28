@@ -16,11 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBar
@@ -29,9 +28,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,81 +46,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.ws.HermesWsClient
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** Sealed interface for navigation icon types — eliminates boolean-flag anti-pattern. */
 sealed interface NavIcon {
-    /** Hamburger menu icon that opens the drawer. */
-    data class Menu(
-        val onOpen: () -> Unit,
-    ) : NavIcon
-
     /** Back arrow icon. */
     data class Back(
         val onBack: () -> Unit,
     ) : NavIcon
-}
-
-/**
- * Single source of truth for whether the modal navigation drawer's swipe gestures
- * should be enabled for the currently-composed screen.
- *
- * Each [HermesScaffold] (or [DisableDrawerGestures]) reconciles its preference into
- * the singleton instance via a [SideEffect]; `ModalNavigationDrawer` in `Navigation.kt`
- * reads [enabled] and passes it straight to Material's `gesturesEnabled` parameter.
- *
- * This replaces the old `DRAWER_GESTURE_SCREENS` set + `LaunchedEffect(snapTo(Closed))`
- * workaround documented in issue #619: gesture state now flows from the rendered
- * screen automatically, and the drawer controller closes the drawer itself when a
- * screen opts out — no global allow-list, no defensive close callbacks.
- */
-class DrawerGestureController(
-    private val drawerState: DrawerState,
-    private val scope: CoroutineScope,
-) {
-    var enabled by mutableStateOf(false)
-        private set
-
-    /**
-     * Reconcile a screen's desired gesture state.
-     *
-     * Called from a [SideEffect] on every screen composition. If a screen opts out
-     * of gestures while the drawer is open, we close it synchronously so the scrim
-     * cannot intercept the next tap (the bug class from PRs #445 / #454 / #455).
-     */
-    fun reconcile(desired: Boolean) {
-        if (desired == enabled) return
-        enabled = desired
-        if (!desired && drawerState.isOpen) {
-            scope.launch { drawerState.close() }
-        }
-    }
-}
-
-/**
- * CompositionLocal that exposes the active [DrawerGestureController].
- *
- * Provided by `MainNavigation` and read both by [HermesScaffold] (to reconcile a
- * screen's preference) and by `ModalNavigationDrawer` (to gate gestures).
- */
-val LocalDrawerGestureController =
-    compositionLocalOf<DrawerGestureController?> {
-        null
-    }
-
-/**
- * Opt out of drawer gestures for a screen that does NOT use [HermesScaffold].
- *
- * Used by full-bleed entry screens (Landing, AuthLogin) that
- * render their own layout. Scaffold-based screens should instead pass
- * `drawerGesturesEnabled = false` to [HermesScaffold].
- */
-@Composable
-fun DisableDrawerGestures() {
-    val controller = LocalDrawerGestureController.current ?: return
-    SideEffect { controller.reconcile(false) }
 }
 
 /**
@@ -132,12 +62,8 @@ fun DisableDrawerGestures() {
  * Improvements (v2):
  *  - Scroll-aware top bar (pinned collapse on scroll)
  *  - Uses Spacing tokens internally
- *  - Simplified API: [navigationIcon] replaces the old showBack/onBack/onOpenDrawer trio
+ *  - Simplified API: [navigationIcon] is null, or [NavIcon.Back]
  *  - Safe-area aware via Scaffold insets
- *  - Drawer-gesture aware via [drawerGesturesEnabled] (issue #619)
- *
- * Screens that still need a Back arrow instead of a Menu icon can set
- * `navigationIcon = NavIcon.Back { … }` instead.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -145,16 +71,6 @@ fun HermesScaffold(
     modifier: Modifier = Modifier,
     title: @Composable () -> Unit,
     navigationIcon: NavIcon? = null,
-    /**
-     * Whether the modal navigation drawer's swipe-open/swipe-close gestures should
-     * be active while this screen is visible. Defaults to `true` (primary screens).
-     *
-     * Pass `false` for drill-down sub-pages (e.g. Settings sub-pages) where the
-     * drawer should be closed and locked. The [DrawerGestureController] reconciles
-     * this preference and closes the drawer automatically if a screen opts out
-     * while the drawer is open — see issue #619.
-     */
-    drawerGesturesEnabled: Boolean = true,
     onRefresh: (() -> Unit)? = null,
     isRefreshing: Boolean = false,
     pinTopBar: Boolean = false,
@@ -164,14 +80,21 @@ fun HermesScaffold(
      * receives the bar height as top padding, so lists can scroll underneath.
      */
     floatingTopBar: Boolean = false,
+    /** Centre the floating title pill between the leading and trailing buttons (GrokBot chat header). */
+    centerFloatingTitle: Boolean = false,
+    /** Space between the floating title pill's edge and the title. */
+    floatingTitlePadding: PaddingValues = FloatingPillAvatarPadding,
     /** Show the app-wide connection-lost banner (issue #1686). Chat opts out; it has its own. */
     showConnectionBanner: Boolean = true,
     snackbarHost: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val gestureController = LocalDrawerGestureController.current
-    SideEffect { gestureController?.reconcile(drawerGesturesEnabled) }
+    val rawTitle = title
+
+    // Fork (homie): design variant C top-bar title (20sp Medium, never clipped mid-word).
+    @Suppress("NAME_SHADOWING")
+    val title: @Composable () -> Unit = { ProvideTextStyle(TonalDefaults.TopBarTitle) { rawTitle() } }
 
     // The floating bar never collapses: an enterAlways behavior without a measured TopAppBar has
     // no height limit, so it would swallow every scroll and freeze the content.
@@ -208,18 +131,6 @@ fun HermesScaffold(
                                             icon.onBack()
                                         },
                                         modifier = Modifier.testTag("back_button"),
-                                    )
-                                }
-
-                                is NavIcon.Menu -> {
-                                    HermesIconButton(
-                                        imageVector = Icons.Filled.Menu,
-                                        label = stringResource(R.string.content_desc_open_drawer),
-                                        onClick = {
-                                            haptic()
-                                            icon.onOpen()
-                                        },
-                                        modifier = Modifier.testTag("menu_button"),
                                     )
                                 }
 
@@ -321,6 +232,8 @@ fun HermesScaffold(
                     title = title,
                     navigationIcon = navigationIcon,
                     actions = actions,
+                    centerTitle = centerFloatingTitle,
+                    titlePadding = floatingTitlePadding,
                     modifier =
                         Modifier.onSizeChanged { size ->
                             floatingBarHeight = with(density) { size.height.toDp() }

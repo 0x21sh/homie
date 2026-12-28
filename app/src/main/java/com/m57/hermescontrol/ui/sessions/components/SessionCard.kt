@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.sessions.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,11 +19,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -37,11 +38,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -63,8 +66,10 @@ import com.m57.hermescontrol.data.model.SessionTreeItem
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.theme.parseProjectColor
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.UnreadTimestamp
 import com.m57.hermescontrol.ui.common.statusBadgeColors
 import com.m57.hermescontrol.ui.sessions.SessionProject
@@ -160,6 +165,9 @@ fun highlightText(
     }
 
 private val ProjectDotSize = 8.dp
+private val LeadingAvatarSize = 40.dp
+private val LeadingIconSize = 20.dp
+private val LeadingRingWidth = 2.dp
 private val MetaIconSize = 14.dp
 
 // The model gives way to the badges down to this width before they wrap to a second line.
@@ -185,6 +193,7 @@ fun SessionCard(
     liveWork: LiveWorkCounts? = null,
     project: SessionProject? = null,
     nowMillis: Long = System.currentTimeMillis(),
+    shape: Shape? = null,
     highlightBackground: Color,
     highlightForeground: Color,
     onCardClick: () -> Unit,
@@ -201,29 +210,34 @@ fun SessionCard(
     val isUnread = liveStatus == SessionLiveStatus.DONE
     val workStatus = liveStatus.takeUnless { isUnread }
     var menuExpanded by remember { mutableStateOf(false) }
+    val cardShape = shape ?: TonalDefaults.CardShape
 
     Card(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .testTag("session_card_${session.id}")
+                .clip(cardShape)
                 .combinedClickable(
                     onClick = onCardClick,
                     onLongClick = { if (!isSelecting) menuExpanded = true },
                 ),
-        colors = CardDefaults.cardColors(containerColor = palette.card),
+        shape = cardShape,
+        colors =
+            CardDefaults.cardColors(
+                containerColor =
+                    if (isSelected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f) else palette.card,
+            ),
         border =
             if (isSelected) {
                 BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-            } else if (!isSelecting && workStatus != null) {
-                statusBadgeColors(workStatus.badgeType(), statusColors)?.let { (fill, _) -> BorderStroke(2.dp, fill) }
             } else {
-                null
+                BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
             },
     ) {
         Box {
             Row(
-                modifier = Modifier.padding(spacing.md),
+                modifier = Modifier.padding(start = spacing.md, top = 12.dp, end = spacing.md, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (isSelecting) {
@@ -233,6 +247,18 @@ fun SessionCard(
                         modifier = Modifier.testTag("session_checkbox_${session.id}"),
                     )
                     Spacer(modifier = Modifier.width(spacing.sm))
+                } else {
+                    // Fork (homie): leading avatar like the home chat list; a live run rings it in its status color.
+                    SessionLeadingAvatar(
+                        source = session.source,
+                        projectColor = project?.color,
+                        ringColor =
+                            workStatus?.let { status ->
+                                statusBadgeColors(status.badgeType(), statusColors)?.first
+                            },
+                        modifier = Modifier.testTag("session_avatar_${session.id}"),
+                    )
+                    Spacer(modifier = Modifier.width(spacing.md))
                 }
 
                 Column(modifier = Modifier.weight(1f)) {
@@ -257,7 +283,7 @@ fun SessionCard(
                                 AnnotatedString(displayTitle)
                             },
                         style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = if (isUnread) FontWeight.Bold else FontWeight.SemiBold,
                         color = palette.title,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -279,11 +305,12 @@ fun SessionCard(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(spacing.sm))
+                    Spacer(modifier = Modifier.height(spacing.xs))
 
                     SessionCardFooter(
                         session = session,
-                        showSource = !isSelecting,
+                        // The source icon lives in the leading avatar; while selecting it has no avatar.
+                        showSource = isSelecting,
                         liveStatus = workStatus,
                         liveWork = liveWork?.takeUnless { it.isEmpty },
                         palette = palette,
@@ -307,6 +334,40 @@ fun SessionCard(
                 )
             }
         }
+    }
+}
+
+/**
+ * Fork (homie): 40dp leading circle of a history row. Shows where the chat came from (source
+ * icon, else a chat glyph) on a tint of its project color, and carries the live-work ring.
+ */
+@Composable
+private fun SessionLeadingAvatar(
+    source: String?,
+    projectColor: String?,
+    ringColor: Color?,
+    modifier: Modifier = Modifier,
+) {
+    val tint = remember(projectColor) { parseProjectColor(projectColor) }
+    val container = tint?.copy(alpha = 0.22f) ?: MaterialTheme.colorScheme.surfaceContainerHighest
+    val label = sourceLabel(source)
+    Box(
+        modifier =
+            modifier
+                .size(LeadingAvatarSize)
+                .clip(CircleShape)
+                .background(container)
+                .then(
+                    if (ringColor != null) Modifier.border(LeadingRingWidth, ringColor, CircleShape) else Modifier,
+                ).clearAndSetSemantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = sourceIcon(source) ?: Icons.AutoMirrored.Outlined.Chat,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(LeadingIconSize),
+        )
     }
 }
 

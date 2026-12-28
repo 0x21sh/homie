@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -45,8 +43,6 @@ import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
-
-private const val SETUP_GUIDE_URL = "https://github.com/Hy4ri/hermes-mobile/wiki/Connecting-to-Hermes"
 
 // Shell input stays untranslated: the user types it on the Hermes host as-is.
 private const val START_COMMAND = "hermes webapp --host 0.0.0.0 --no-open"
@@ -74,23 +70,12 @@ fun DashboardSetupGuideButton(modifier: Modifier = Modifier) {
 
 @Composable
 private fun DashboardSetupGuideDialog(onDismiss: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.auth_login_setup_guide_title)) },
         text = { DashboardSetupSteps(modifier = Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
-        },
-        dismissButton = {
-            TextButton(onClick = { uriHandler.openUri(SETUP_GUIDE_URL) }) {
-                Text(stringResource(R.string.auth_login_setup_full_guide))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                    contentDescription = null,
-                    modifier = Modifier.padding(start = 6.dp).size(16.dp),
-                )
-            }
         },
     )
 }
@@ -114,6 +99,11 @@ private fun DashboardSetupSteps(modifier: Modifier = Modifier) {
                 } else {
                     stringResource(R.string.auth_login_setup_step_connect, URL_EXAMPLE)
                 },
+        )
+        Text(
+            text = stringResource(R.string.auth_login_setup_help),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

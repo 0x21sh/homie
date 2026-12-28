@@ -31,11 +31,6 @@ import com.m57.hermescontrol.data.ws.HostedTask
 import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.data.ws.WsMethods
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
-import com.m57.hermescontrol.data.ws.contract.PetGalleryEntry
-import com.m57.hermescontrol.data.ws.contract.PetGalleryParams
-import com.m57.hermescontrol.data.ws.contract.PetGalleryResult
-import com.m57.hermescontrol.data.ws.contract.PetThumbParams
-import com.m57.hermescontrol.data.ws.contract.PetThumbResult
 import com.m57.hermescontrol.data.ws.contract.ProfilesConfigureParams
 import com.m57.hermescontrol.data.ws.contract.ProfilesListParams
 import com.m57.hermescontrol.data.ws.contract.ProfilesSetAssetParams
@@ -87,6 +82,7 @@ class BotsViewModelTest {
         mockkObject(ApiClient)
         mockkObject(HermesWsClient)
         every { AuthManager.getHiddenProfiles() } returns emptyList()
+        every { AuthManager.getPinnedProfiles() } returns emptyList()
         every { AuthManager.currentDataScope() } returns null
         api = mockk(relaxed = true)
         every { ApiClient.hermesApi } returns api
@@ -115,7 +111,7 @@ class BotsViewModelTest {
     }
 
     @Test
-    fun pickingPetWritesDesktopAvatarShapeAndSyncsProfileAsset() =
+    fun pickedPhotoWritesDesktopAvatarShapeAndSyncsProfileAsset() =
         runTest(testDispatcher) {
             val dataUri =
                 "data:image/png;base64," +
@@ -123,7 +119,6 @@ class BotsViewModelTest {
             val rpc =
                 FakeRpcCaller { method, _ ->
                     when (method) {
-                        WsMethods.PET_THUMB -> PetThumbResult(ok = true, slug = "boba", dataUri = dataUri)
                         WsMethods.PROFILES_CONFIGURE -> buildJsonObject { put("ok", JsonPrimitive(true)) }
                         WsMethods.PROFILES_SET_ASSET -> buildJsonObject { put("ok", JsonPrimitive(true)) }
                         else -> error("unexpected method: $method")
@@ -131,19 +126,13 @@ class BotsViewModelTest {
                 }
             val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, rpcCaller = rpc)
 
-            var pickedUri: String? = null
-            vm.pickPetAvatar(slug = "boba", url = "https://cdn.example/boba.webp") { pickedUri = it }
-            advanceUntilIdle()
-            assertEquals(dataUri, pickedUri)
-
             var saved = false
             vm.updateBotMeta(
                 name = "scout",
                 title = "Scout",
                 description = "Helper",
-                shape = "circle",
                 color = "#4F46E5",
-                imageUrl = pickedUri,
+                imageUrl = dataUri,
             ) { saved = true }
             advanceUntilIdle()
 
@@ -168,7 +157,7 @@ class BotsViewModelTest {
         }
 
     @Test
-    fun clearingPetAvatarBackToShapeClearsServerAsset() =
+    fun clearingAvatarBackToShapeClearsServerAsset() =
         runTest(testDispatcher) {
             val existingBot =
                 ProfileInfo(
@@ -206,7 +195,6 @@ class BotsViewModelTest {
                 name = "scout",
                 title = "Scout",
                 description = "",
-                shape = "hexagon",
                 color = "#0D9488",
                 imageUrl = null,
                 removeAvatar = true,
@@ -244,7 +232,7 @@ class BotsViewModelTest {
                                     put(
                                         "avatar",
                                         buildJsonObject {
-                                            put("shape", JsonPrimitive("circle"))
+                                            put("shape", JsonPrimitive("hexagon"))
                                             put("color", JsonPrimitive("#4F46E5"))
                                             put("image_url", JsonPrimitive("data:image/png;base64,AA=="))
                                         },
@@ -271,7 +259,6 @@ class BotsViewModelTest {
                 name = "scout",
                 title = "Scout",
                 description = "Helper",
-                shape = "hexagon",
                 color = "#0D9488",
                 imageUrl = null,
             ) { saved = true }
@@ -289,67 +276,9 @@ class BotsViewModelTest {
                 "data:image/png;base64,AA==",
                 hermesBots["avatar"]!!.jsonObject["image_url"]!!.jsonPrimitive.content,
             )
-        }
-
-    @Test
-    fun petThumbFailureSurfacesErrorWithoutChangingAvatar() =
-        runTest(testDispatcher) {
-            val rpc =
-                FakeRpcCaller { method, _ ->
-                    when (method) {
-                        WsMethods.PET_THUMB -> throw RuntimeException("network timeout")
-                        else -> error("unexpected method: $method")
-                    }
-                }
-            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, rpcCaller = rpc)
-
-            var pickedCalled = false
-            vm.pickPetAvatar(slug = "boba", url = null) { pickedCalled = true }
-            advanceUntilIdle()
-
-            assertFalse(pickedCalled)
-            assertEquals(BotsViewModel.PET_LOAD_FAILED_MESSAGE, vm.petPickerState.value.error)
-            assertEquals(BotsViewModel.PET_LOAD_FAILED_MESSAGE, vm.uiState.value.toastMessage)
-            assertNull(vm.petPickerState.value.pickingSlug)
-            assertTrue(rpc.calls.none { it.first == WsMethods.PROFILES_CONFIGURE })
-        }
-
-    @Test
-    fun loadPetAvatarOptionsRanksInstalledThenCuratedAndFallsBackToLocalOnly() =
-        runTest(testDispatcher) {
-            val rpc =
-                FakeRpcCaller { method, params ->
-                    when (method) {
-                        WsMethods.PET_GALLERY -> {
-                            val p = params as PetGalleryParams
-                            if (!p.localOnly) throw RuntimeException("manifest offline")
-                            PetGalleryResult(
-                                enabled = true,
-                                active = "boba",
-                                pets =
-                                    listOf(
-                                        PetGalleryEntry(slug = "zebra", displayName = "Zebra"),
-                                        PetGalleryEntry(slug = "owl", displayName = "Owl", curated = true),
-                                        PetGalleryEntry(slug = "boba", displayName = "Boba", installed = true),
-                                    ),
-                            )
-                        }
-
-                        else -> {
-                            error("unexpected method: $method")
-                        }
-                    }
-                }
-            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, rpcCaller = rpc)
-            vm.loadPetAvatarOptions()
-            advanceUntilIdle()
-
-            assertEquals(
-                listOf("boba", "owl", "zebra"),
-                vm.petPickerState.value.pets
-                    .map { it.slug },
-            )
-            assertNull(vm.petPickerState.value.error)
+            // A shape stored by an older version is normalised on the next save.
+            assertEquals("circle", hermesBots["avatar"]!!.jsonObject["shape"]!!.jsonPrimitive.content)
+            assertEquals("#0D9488", hermesBots["avatar"]!!.jsonObject["color"]!!.jsonPrimitive.content)
         }
 
     private val owner = DataScope("local", "http://example.test", "default")
@@ -376,7 +305,7 @@ class BotsViewModelTest {
     ): ProfileInfo {
         val profile = ProfileInfo(name)
         return profile.copy(
-            ui_meta = mapOf(BOT_ICON_META_KEY to profile.iconMetadataFor(icon, name)),
+            ui_meta = mapOf(BOT_ICON_META_KEY to profile.iconMetadataFor(icon, name, preferIcon = true)),
             ui_meta_revisions = mapOf(BOT_ICON_META_KEY to 1),
         )
     }
@@ -460,7 +389,7 @@ class BotsViewModelTest {
             advanceUntilIdle()
             var completed = 0
 
-            vm.createBot("New-Bot", "", "", "circle", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
+            vm.createBot("New-Bot", "", "", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
             advanceUntilIdle()
             assertEquals(0, completed)
             assertEquals("new-bot", vm.uiState.value.createdBotName)
@@ -468,11 +397,79 @@ class BotsViewModelTest {
             assertNull(vm.uiState.value.iconFor("new-bot"))
 
             failIconWrite = false
-            vm.createBot("New-Bot", "", "", "circle", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
+            vm.createBot("New-Bot", "", "", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
             advanceUntilIdle()
             coVerify(exactly = 1) { api.createProfile(any(), owner) }
             assertEquals(1, completed)
             assertEquals(BotIcon.BLUE_WAVE, vm.uiState.value.iconFor("new-bot"))
+        }
+
+    @Test
+    fun botsWithoutAPickedIconKeepTheDefaultLogo() =
+        runTest(testDispatcher) {
+            var roster = listOf(ProfileInfo("default", is_default = true), ProfileInfo("scout"))
+            val iconWrites = mutableListOf<ProfilesConfigureParams>()
+            mockIconGateway { roster }
+            coEvery { api.createProfile(any(), owner) } answers {
+                roster = roster + ProfileInfo("new-bot")
+                Response.success(Unit)
+            }
+            coEvery {
+                HermesWsClient.callOnSocket(RpcMethods.PROFILES_CONFIGURE, any(), owner, 1, any(), true)
+            } answers {
+                val params = secondArg<ProfilesConfigureParams>()
+                if (params.uiMeta?.containsKey(BOT_ICON_META_KEY) == true) iconWrites += params
+                applied(true)
+            }
+
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false)
+            vm.loadBots()
+            advanceUntilIdle()
+            var completed = 0
+            vm.createBot("New-Bot", "", "", "#4F46E5", null, null) { completed++ }
+            advanceUntilIdle()
+
+            assertEquals(1, completed)
+            assertEquals(emptyList<ProfilesConfigureParams>(), iconWrites)
+            for (name in listOf("default", "scout", "new-bot")) assertTrue(name, vm.uiState.value.usesDefaultLogo(name))
+        }
+
+    @Test
+    fun accentColourIsStoredOnCreateAndReplacedByAnEdit() =
+        runTest(testDispatcher) {
+            var roster = listOf(ProfileInfo("default", is_default = true))
+            mockIconGateway { roster }
+            coEvery { api.getProfiles() } answers { Response.success(ProfilesResponse(profiles = roster)) }
+            coEvery { api.createProfile(any(), owner) } answers {
+                roster = roster + ProfileInfo("new-bot")
+                Response.success(Unit)
+            }
+            coEvery {
+                HermesWsClient.callOnSocket(RpcMethods.PROFILES_CONFIGURE, any(), owner, 1, any(), true)
+            } answers {
+                val params = secondArg<ProfilesConfigureParams>()
+                roster = roster.map { if (it.name == params.name) it.copy(ui_meta = params.uiMeta) else it }
+                applied(true)
+            }
+
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false)
+            vm.loadBots()
+            advanceUntilIdle()
+
+            fun storedColour() =
+                vm.uiState.value.profiles
+                    .first { it.name == "new-bot" }
+                    .botMeta()
+                    ?.avatar
+                    ?.color
+
+            vm.createBot("New-Bot", "", "", DEFAULT_BOT_ACCENT, null, null) {}
+            advanceUntilIdle()
+            assertEquals("#263B50", storedColour())
+
+            vm.updateBotMeta(name = "new-bot", title = "", description = "", color = "#3366CC") {}
+            advanceUntilIdle()
+            assertEquals("#3366CC", storedColour())
         }
 
     @Test
@@ -528,6 +525,7 @@ class BotsViewModelTest {
             ),
         val rooms: MutableList<HostedRoom> = mutableListOf(),
         var createError: Throwable? = null,
+        var listError: Throwable? = null,
     ) : HostedRoomsSource {
         val createdCalls = mutableListOf<Triple<String, String, List<HostedRoomMemberInput>>>()
         val disbandedRoomIds = mutableListOf<String>()
@@ -537,7 +535,10 @@ class BotsViewModelTest {
         override suspend fun list(
             profile: String,
             offset: Int,
-        ): HostedRoomList = HostedRoomList(rooms = rooms.toList(), nextOffset = null)
+        ): HostedRoomList {
+            listError?.let { throw it }
+            return HostedRoomList(rooms = rooms.toList(), nextOffset = null)
+        }
 
         override suspend fun state(
             profile: String,
@@ -690,10 +691,14 @@ class BotsViewModelTest {
                 )
 
             var callbackCalled = false
-            vm.createGroupChat("Packaging Team", listOf("default", "lead")) { callbackCalled = true }
+            var failed = false
+            vm.createGroupChat("Packaging Team", listOf("default", "lead"), onFailure = { failed = true }) {
+                callbackCalled = true
+            }
             advanceUntilIdle()
 
             assertFalse(callbackCalled)
+            assertTrue(failed)
             assertEquals("driver unavailable", vm.uiState.value.toastMessage)
             assertTrue(rpc.calls.isEmpty())
         }
@@ -763,4 +768,81 @@ class BotsViewModelTest {
             )
             assertEquals(1, vm.uiState.value.totalGroupsCount)
         }
+
+    private fun hostedStatus(vm: BotsViewModel) = vm.uiState.value.let { it.hostedRoomsStatus(it.hostedRoomsFor(null)) }
+
+    @Test
+    fun hostedRoomsAreListedWhenThereAreNoBotsOrGroupChats() =
+        runTest(testDispatcher) {
+            val hosted = FakeHostedRoomsSource(rooms = mutableListOf(HostedRoom(roomId = "room-1", name = "Ops")))
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, hostedRoomsSource = hosted)
+            assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
+
+            vm.loadBots()
+            assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
+            advanceUntilIdle()
+
+            assertTrue(
+                vm.uiState.value.allGroups
+                    .isEmpty(),
+            )
+            assertEquals(HostedRoomsStatus.READY, hostedStatus(vm))
+            assertEquals(
+                listOf("Ops"),
+                vm.uiState.value
+                    .hostedRoomsFor(null)
+                    .map { it.name },
+            )
+        }
+
+    @Test
+    fun failedHostedReadIsAnErrorAndOnlyAConfirmedReadIsEmpty() =
+        runTest(testDispatcher) {
+            // An exception without a message must still count as a failure.
+            val hosted = FakeHostedRoomsSource(listError = RuntimeException())
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, hostedRoomsSource = hosted)
+            vm.loadBots()
+            advanceUntilIdle()
+            assertEquals(HostedRoomsStatus.ERROR, hostedStatus(vm))
+
+            hosted.listError = null
+            vm.refreshHostedRooms()
+            assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
+            advanceUntilIdle()
+            assertEquals(HostedRoomsStatus.EMPTY, hostedStatus(vm))
+
+            hosted.caps = hosted.caps.copy(supported = false)
+            vm.refreshHostedRooms()
+            advanceUntilIdle()
+            assertEquals(HostedRoomsStatus.UNSUPPORTED, hostedStatus(vm))
+        }
+
+    @Test
+    fun hostedResultFromAnEarlierScopeIsDropped() =
+        runTest(testDispatcher) {
+            val hosted = FakeHostedRoomsSource(rooms = mutableListOf(HostedRoom(roomId = "room-1", name = "Ops")))
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, hostedRoomsSource = hosted)
+            vm.refreshHostedRooms()
+            every { AuthManager.currentDataScope() } returns mockk(relaxed = true)
+            advanceUntilIdle()
+
+            assertTrue(
+                vm.uiState.value.hostedRooms
+                    .isEmpty(),
+            )
+            assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
+        }
+
+    @Test
+    fun botGroupListShowsOnlyHostedRoomsOfThatBot() {
+        val state =
+            BotsUiState(
+                hostedRooms =
+                    listOf(
+                        HostedRoom("a", "A", members = listOf(HostedRoomMember(profile = "lead"))),
+                        HostedRoom("b", "B", members = listOf(HostedRoomMember(profile = "ops"))),
+                    ),
+            )
+        assertEquals(listOf("a"), state.hostedRoomsFor("lead").map { it.roomId })
+    }
 }

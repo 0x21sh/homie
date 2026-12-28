@@ -6,6 +6,227 @@ adds or changes compared with upstream Hermes Mobile. Upstream's own history sta
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.5.4] - 2026-12-27
+
+### Fixed
+
+- "Collapse keyboard after sending" now also applies to voice messages (and to recorded dictation that sends
+  itself): the keyboard closes when the clip is sent, instead of staying up.
+
+## [1.5.3] - 2026-12-27
+
+### Fixed
+
+- Live call: a request sent right after the connection was re-opened in the background is no longer reported as failed. The app resumes the chat and sends it once more.
+
+## [1.5.2] - 2026-12-27
+
+### Fixed
+
+- Live voice call in a new, empty chat: a request that needs Hermes now creates the chat and is sent, instead of being dropped silently. If a request cannot be handed over, the voice and a notice say so; if Hermes does not confirm it, they say it may still run.
+
+### Changed
+
+- Home bot menu (long press): the "Routines" entry is removed (routines stay in the bot settings), and "Link to
+  profile" is now called "Profile".
+
+## [1.5.1] - 2026-12-27
+
+### Added
+
+- Chat header: a round chat button next to "+" opens the bot's chat list directly.
+
+### Changed
+
+- Apps drawer: the "Models" tile is removed; main and backup models are configured in the bot settings only.
+- Bot profile: tapping a bot icon next to the large one selects that bot, like swiping to it.
+
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- Approval cards show the change of a file write as a diff (with the full path, and a note when the middle was left
+  out), and say when a suggested job does not need an answer.
+- Chat: the context window details show how often the prompt cache was missed or rebuilt in this chat, and which
+  reason the last one had.
+
+### Fixed
+
+- Chat: the session usage request (compression badge) no longer gets lost when it is sent before the server has
+  announced its route; if the server answers that `session.usage` is unknown, the app asks again as `session.stats`
+  (upstream `1dd71afa`).
+- Scheduled-job approvals on a Hermes 1.x gateway: the card now shows the job checkboxes, and "Allow" (in the chat and
+  from the notification) is accepted. Before, it appeared as a plain command card and the server refused the answer.
+- Chat: after a reconnect the missed part of an answer is now replayed instead of reloading the whole history every
+  time. On a server that supports it, a large backlog arrives in small pieces, the chat on screen first.
+- Chat: when a fallback model answered, the model picker still marks the model you chose.
+- Chat: a correction sent while the bot is working is matched with its stored copy by the server's id, so it no longer
+  depends on the text being identical.
+- Model picker: usage warnings that the server is still loading appear once they are ready.
+
+## [1.4.0] - 2026-12-27
+
+### Added
+
+- Models: each bot can have backup models, added, reordered and removed below the main model. Hermes uses them
+  in that order when the main model fails (stored as `fallback_providers` in the bot's configuration on the
+  server).
+
+## [1.2.1] - 2026-12-27
+
+### Fixed
+
+- Chat: a message another bot delivers into the chat now shows up as a regular bubble with sender, avatar and full
+  text. Before, it was reduced to a terse marker line, so the content was invisible; a message the server delivers
+  again after a temporary failure now appears only once.
+- Home: after a fresh install the default bot keeps its own icon instead of showing the automatic pack icon when the
+  server has assigned an icon on its own.
+
+## [1.3.0] - 2026-12-27
+
+### Changed
+
+- Homie is leaner: one navigation with fewer pages, one theme instead of presets, plain labels instead of the admin
+  wording. Settings, bots, skills and routines keep only what a normal user needs; the chat stays as it was.
+- Bot messages from another bot arrive as a normal bubble with sender, avatar and full text (also in 1.2.1).
+
+### Removed
+
+- Pet, widgets, profile lock and the SSH tunnel.
+- Billing, achievements, vault, files and local model pages, the capabilities hub with plugins, MCP and toolsets, plus
+  the remaining admin-only screens.
+
+## [Unreleased]
+
+### Removed
+
+- One view only: the simple/advanced switch is gone; connection and certificates sit in an “Advanced” settings group. Memory, projects, model and usage pages are reduced to the essentials and reached from the bot settings; the old inbox & agents page is removed.
+- Connections: the built-in SSH tunnel. A saved connection that used it stays in the list but no longer connects
+  until you enter a direct address. Stored SSH passwords, keys and host keys are deleted on the first start.
+
+### Added
+
+- Approvals: scheduled jobs that a bot wants to create or change get their own approval card (Hermes server 1.1.0). A card
+  for several jobs lets you pick which ones to allow.
+- Chat: messages sent from another device appear while the bot answers, not only after a reload. Finished background
+  tasks keep their result after a restart of the app.
+- Bot profile: "Character" sets up in two steps how a bot talks: pick one of six templates or keep the current text,
+  then adjust answer length, tone, initiative, disagreement and form of address. It replaces "Edit Soul"; the full text
+  stays editable. The app only changes its own marked section of `SOUL.md`, asks when the text was changed elsewhere,
+  and offers undo after saving. A text that failed to load can no longer be overwritten with an empty one.
+- Appearance: "Home screen layout" switches between Normal (large default bot, unchanged default) and Minimal,
+  which lists all bots in one list without the large picture and keeps the group chats below. The list keeps a clear
+  distance to the buttons at the top.
+- Home screen: an inbox button at the top left, with a blue dot while any profile has unread messages. It opens
+  a list of all profiles, each marked when it has news; a tap shows that profile's messages. The new pages replace the
+  former cron inbox page with its bot strip and filter chips, and the red inbox numbers on the bots.
+- Home screen: the long-press menu of a bot has "Mark all as read", which clears all unread chats of that bot.
+- Home screen: a long press on the big default bot opens the same menu as on the bots below.
+
+### Changed
+
+- Bots: the accent colour of a new bot is now `#263B50` unless another one is picked; bots without a stored colour use
+  it too. The new-bot sheet also offers the free colour choice with hex code.
+- Inbox & agents (app drawer): new Material 3 look with bot pills that show unread counts, tabs
+  with counters, filter chips with counts, and status pills with icon and text. Without a connection the page says so
+  and offers a retry.
+- Kanban board rebuilt for phones: one full-width column at a time, switched by swiping or with the status chips.
+  Cards carry quick actions (accept, discard, release, unblock), a tap opens a sheet with status, assignee and history,
+  a long press selects several tasks, and moves and archiving can be undone where the server allows it.
+  Collapsible side-by-side columns are gone.
+- Chat text size: new installs start at 1.15× instead of 1.2×; existing installs keep their size. Pinch-to-zoom now
+  steps through 0.85×, 1.0×, 1.15×, 1.2×, 1.3× and 1.5×.
+- Font: the app starts with Sans Serif, the font of the device, instead of Standard (Inter). Installs that never
+  picked another font switch too; Standard stays selectable under Appearance.
+- Home screen: the chat preview under the bot names is off by default. A saved choice is kept; installs that never
+  touched the switch under Appearance change to off as well.
+- New installs start with bubble chat on and the context row above the composer off. Existing installs keep their
+  current setting.
+- Bots without a photo or a picked icon show the hoodie character on every screen that shows bot icons. The app no
+  longer hands out pack icons by itself, and icons it had handed out before are not shown any more; photos and picked
+  icons stay. New bots start with the hoodie unless an icon is chosen.
+- Apps sheet: the simple view starts with Settings, Profile settings and Kanban; Inbox and Models are now under
+  "More Apps". A selection made with the pencil is kept.
+- Home screen: no red connection error any more while the app connects after a start or a return from the background.
+  A connection that stays down for ten seconds shows as a plain grey line above the bots.
+- Push relay: the app no longer suggests a relay address. The field starts empty with an example; existing
+  pairings keep their relay.
+- App icon: the choices are now three pictures of the hooded character (Bitcoin grey, Bitcoin light, Zipper).
+  The hoodie with the orange zipper is the default, also for bots without a photo or a picked icon. An icon
+  picked in the settings stays. Glacier, Dusk and Ember are gone; whoever used one of them gets the zipper.
+- Group chats: the title pill in the header has even space around the group name and member count.
+- Home screen: the profile picker at the top left is gone; the inbox button takes its place. Unread inbox messages show
+  only as its dot and as the dots in the profile list behind it: the inbox numbers in the side menu, on the inbox tabs,
+  on the bot strip, in the filter chips and in the section headings are removed.
+- Bot settings: Skills and Usage are always listed under "Configure bot", no longer only in the advanced settings.
+- Advanced view: menu entries that only this view shows carry a thin outline in the filled-button colour.
+- "Show context row" moved from Appearance to Chat → Message details and tools; the saved value is kept.
+- Top bar: the hamburger icon is replaced by the back arrow on every page; it still leads to the home screen
+  and is now announced that way by screen readers.
+- Profile accent colour: the hex code next to the preview can be typed or pasted; preview and sliders follow at once.
+- Ten new bot icons (Pip, Neko, Spark, Pulse, Kuma, Kiki, Momo, Tobi, Fynn, Lumi) in addition to the existing 18.
+- Profile avatars are always round; the avatar shape picker is gone and previously stored shapes are ignored.
+- Bot settings: swipe the avatar at the top to move to the next bot on the same page. The neighbours stand
+  close beside it, dots show the position, and a failed switch slides back to the previous bot.
+- Group chats live on the home screen: a foldable section below the bots opens and deletes them, and the pencil
+  sheet creates them through its round group button. The "Group chats" tile is gone from the apps sheet.
+- Home screen: a tap on a group hosted by the gateway opens it as a normal group chat; the room view with status,
+  members and settings is behind the gear.
+- Group chats: hosted rooms are listed by name in their own section next to the group chats and open directly;
+  loading, errors and "no hosted rooms" are told apart.
+- Models tab: model settings, pinned models and providers use the segmented settings layout (group headers,
+  segmented rows, hairline-separated model lists) instead of the old tinted cards; behaviour is unchanged.
+- System-Tab (Übersicht) im Segmented-Layout der Einstellungen: Gruppenköpfe, segmentierte Karten, Shell-Hooks als Segmentgruppe; alte Card-/SectionHeader-Bausteine entfernt.
+
+- Home screen: the default bot icon and the bot list avatars sit directly on the screen background
+  instead of drawing the profile's chat-bubble colour as a circle behind them.
+- Redesign phase 1: the home blue is the primary colour app-wide, teal is only the tertiary accent; Home, chat
+  and bot settings share one shell palette in dark and light mode.
+- Bot settings use the same segmented list as the settings screen; settings open with a back arrow and sit at
+  the bottom of the drawer instead of under "Inspect".
+- Spacing follows the 4 dp grid; title and headline line heights match Material 3.
+- Accessibility: status colours and outlines meet WCAG contrast in every preset, checked by a unit test.
+
+### Fixed
+
+- Chat: a message another bot sends into a chat shows as its own bubble with sender, avatar and full text, instead of
+  a one-line marker without the text. Scheduled output and system notices stay one-line markers.
+- Voice notes record through a connected Bluetooth headset.
+- Read aloud works with voices that use 22,050 Hz.
+- A reply no longer triggers two notifications when push and the live connection both report it.
+- A bot no longer shows unread messages from its kanban work. The unread count and the chat lists now follow the
+  same rule: runs of kanban workers, tools, scripts, other agents and the scheduler are in neither.
+- Unread markers only count chats you can read: runs started by scripts, by other agents or by the scheduler no longer
+  raise the number on a bot, mark rows in the chat lists or count in the widget, and they no longer push older unread
+  chats out of the count.
+- GPT-Live calls no longer lose a spoken request: a delegation waits until your words have settled, and a
+  request the voice only promised out loud is recovered instead of never reaching Hermes. An empty
+  delegation now says it was not understood instead of being dropped silently.
+- A "thanks" or a status question during a GPT-Live call no longer starts a new task or cuts the answer off,
+  and requests are still recovered after the first task of a call has finished.
+- German voice commands are recognised for stopping the call, status questions and "Ja, mach ich" style promises.
+
+### Removed
+
+- **Color themes. Homie has one theme with System, Light and Dark.** The presets (Monochrome, Gruvbox, Catppuccin,
+  AMOLED, Nord, Garnet, Custom), the own app accent and background and the wallpaper colors ("Dynamic colors") are
+  gone. After the update the app shows the Homie theme; Light/Dark, font, text size, bubble style, app icon and the
+  color of each bot stay as they were.
+- The pet companion: the pet in the chat, its settings, the gallery and creating new pets. `/pet` and `/hatch` now
+  answer that they are not supported on mobile. Bots that use a pet as their picture keep it; new pictures come from a
+  photo or an icon. Saved pet settings and cached pet images are deleted on the first start.
+- The home-screen widgets (new chat, session activity, token usage, daily activity, system stats). Widgets that are
+  already placed stop working with the update. App shortcuts, launcher icons and the quick settings tile stay.
+- **The profile lock. If a phone was locked to one profile, all profiles are open again after the update, without a PIN,
+  and they send notifications again.** The saved PIN is deleted. To protect Homie itself, turn on the app lock under
+  Settings → Security & privacy; it is unchanged.
+- The 2026 year in review, with its settings row and share card.
+- The "Support Homie" row in the settings. The project link stays in the update and "What's new" dialogs.
+- Unreachable code: the old navigation drawer, the former bots, connect and language pages, and the free-tier notices.
+- Release APKs contain only `arm64-v8a` libraries. 32-bit and x86 devices are no longer supported.
+
 ## [1.0.2] – 2026-12-14
 
 - Choose a profile photo when creating a bot.

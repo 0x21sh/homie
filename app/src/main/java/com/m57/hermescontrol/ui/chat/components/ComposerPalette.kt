@@ -5,26 +5,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
-import com.m57.hermescontrol.theme.GlyphWhite
-import com.m57.hermescontrol.theme.HomeBubble
-import com.m57.hermescontrol.theme.HomeBubbleUser
-import com.m57.hermescontrol.theme.HomeField
-import com.m57.hermescontrol.theme.HomeHairline
-import com.m57.hermescontrol.theme.HomeInk
-import com.m57.hermescontrol.theme.HomeMuted
 
 /**
- * Resolved colors for the chat composer card and its controls.
- *
- * Control fills are derived from [ColorScheme.onSurface] instead of the
- * surfaceContainer tiers: several presets ship nearly identical tiers
- * (Nord's High and Highest are the same color), which made the flat controls
- * vanish into the card. A fixed onSurface tint keeps them visible in every
- * preset and under dynamic color. Text and icon contrast is gated per preset
- * in ComposerPaletteTest. The send / stop / mic action button is the one
- * themed control: it takes the preset's primary so it follows the theme tint.
+ * Resolved colors for the chat composer card and its controls (design variant C): a tonal card with
+ * a hairline contour, quiet round controls and one `primary` action. While the agent works the
+ * action turns into a neutral stop button ([stop] / [onStop]).
  */
 internal data class ComposerPalette(
     val card: Color,
@@ -36,60 +21,25 @@ internal data class ComposerPalette(
     val onControlVariant: Color,
     val action: Color,
     val onAction: Color,
+    val stop: Color,
+    val onStop: Color,
 )
 
-private const val CONTROL_TINT_ALPHA = 0.12f
-private const val ACTION_MIN_CONTRAST = 3f
-
-private fun contrastRatio(
-    a: Color,
-    b: Color,
-): Float {
-    val l1 = a.luminance()
-    val l2 = b.luminance()
-    return (maxOf(l1, l2) + 0.05f) / (minOf(l1, l2) + 0.05f)
-}
-
-internal fun composerPalette(scheme: ColorScheme): ComposerPalette {
-    val card = scheme.surfaceContainer
-    val tint = scheme.onSurface.copy(alpha = CONTROL_TINT_ALPHA)
-    // Pastel primaries (Nord light) vanish on the card; keep the neutral fill there.
-    val tinted = contrastRatio(scheme.primary, card) >= ACTION_MIN_CONTRAST
-    val action = if (tinted) scheme.primary else scheme.onSurface
-    // White glyph wherever it clears 3:1 on the primary; pastel primaries keep their own dark onPrimary.
-    val onAction =
-        when {
-            !tinted -> scheme.surface
-            contrastRatio(GlyphWhite, scheme.primary) >= ACTION_MIN_CONTRAST -> GlyphWhite
-            else -> scheme.onPrimary
-        }
-    return ComposerPalette(
-        card = card,
-        cardBorder = tint.compositeOver(scheme.background),
+internal fun composerPalette(scheme: ColorScheme): ComposerPalette =
+    ComposerPalette(
+        card = scheme.surfaceContainer,
+        cardBorder = scheme.outlineVariant,
         text = scheme.onSurface,
         placeholder = scheme.onSurfaceVariant,
-        control = tint.compositeOver(card),
+        control = scheme.surfaceContainerHigh,
         onControl = scheme.onSurface,
         onControlVariant = scheme.onSurfaceVariant,
-        action = action,
-        onAction = onAction,
+        action = scheme.primary,
+        onAction = scheme.onPrimary,
+        stop = scheme.surfaceContainerHighest,
+        onStop = scheme.onSurface,
     )
-}
 
 @Composable
 @ReadOnlyComposable
 internal fun composerPalette(): ComposerPalette = composerPalette(MaterialTheme.colorScheme)
-
-/** Dark chat composer: muted Slate surfaces with soft-white ink and desaturated slate-blue action button. */
-internal fun homeChatPalette(): ComposerPalette =
-    ComposerPalette(
-        card = HomeField,
-        cardBorder = HomeHairline,
-        text = HomeInk,
-        placeholder = HomeMuted,
-        control = HomeBubble,
-        onControl = HomeInk,
-        onControlVariant = HomeMuted,
-        action = HomeBubbleUser,
-        onAction = HomeInk,
-    )

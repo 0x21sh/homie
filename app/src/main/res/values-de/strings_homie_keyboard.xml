@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fork (homie): Tastatur nach dem Senden einklappen -->
+    <string name="homie_collapse_keyboard_after_send">Tastatur nach dem Senden einklappen</string>
+    <string name="homie_collapse_keyboard_after_send_desc">Schließt die Tastatur nach dem Absenden, auch bei automatisch gesendeter Sprachaufnahme, damit der Chat im Vollbild bleibt</string>
+</resources>

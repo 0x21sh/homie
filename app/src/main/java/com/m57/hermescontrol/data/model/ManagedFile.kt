@@ -44,23 +44,6 @@ data class ManagedFilesListResponse(
     val canChangePath: Boolean = false,
 )
 
-/** Response of `GET /api/files/read` — base64 data URL of a file's bytes. */
-@Serializable
-data class ManagedFileRead(
-    val name: String = "",
-    val path: String = "",
-    val size: Long = 0,
-    @SerialName("mime_type")
-    val mimeType: String = "application/octet-stream",
-    @SerialName("data_url")
-    val dataUrl: String = "",
-    val root: String? = null,
-    @SerialName("locked_root")
-    val lockedRoot: String? = null,
-    @SerialName("can_change_path")
-    val canChangePath: Boolean = false,
-)
-
 /** Generic `{"ok": true}`-style acknowledgement used by upload/mkdir/delete. */
 @Serializable
 data class ManagedFileActionResponse(
@@ -80,12 +63,6 @@ data class ManagedFileUpload(
     val path: String,
     val data_url: String,
     val overwrite: Boolean = false,
-)
-
-/** Request body for `POST /api/files/mkdir`. */
-@Serializable
-data class ManagedDirectoryCreate(
-    val path: String,
 )
 
 /** Response of `POST /api/chat/image-upload`: a gateway-visible image path for `image.attach`. */

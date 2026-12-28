@@ -3,25 +3,37 @@ package com.m57.hermescontrol.ui.common
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 // Native onSurfaceVariant misses normal-text contrast on Gruvbox surfaceContainer.
 // Use the existing strong foreground token; keep every other native state color.
@@ -46,8 +58,17 @@ fun ExpressiveChoiceRow(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icons: List<ImageVector> = emptyList(),
+    isOptionEnabled: (Int) -> Boolean = { true },
+    revealSelected: Boolean = false,
 ) {
     val scrollState = rememberScrollState()
+    var selectedBounds by remember { mutableStateOf<IntRange?>(null) }
+    if (revealSelected) {
+        LaunchedEffect(selectedIndex, selectedBounds != null) {
+            selectedBounds?.let { scrollState.scrollTo((it.first + it.last - scrollState.viewportSize) / 2) }
+        }
+    }
     val interactionSources =
         remember(options) {
             List(options.size) { MutableInteractionSource() }
@@ -82,15 +103,28 @@ fun ExpressiveChoiceRow(
                             Modifier
                                 .animateWidth(interactionSource)
                                 .heightIn(min = 48.dp)
-                                .semantics {
+                                .onPlaced { item ->
+                                    if (revealSelected && isSelected) {
+                                        val start = item.positionInParent().x.roundToInt()
+                                        selectedBounds = start..(start + item.size.width)
+                                    }
+                                }.semantics {
                                     role = Role.RadioButton
                                     selected = isSelected
                                 },
-                        enabled = enabled,
+                        enabled = enabled && isOptionEnabled(index),
                         colors = expressiveChoiceColors(),
                         shapes = shapes,
                         interactionSource = interactionSource,
                     ) {
+                        icons.getOrNull(index)?.let { icon ->
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(ToggleButtonDefaults.IconSize),
+                            )
+                            Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
+                        }
                         Text(
                             text = option,
                             maxLines = 1,

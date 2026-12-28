@@ -22,11 +22,11 @@ import com.m57.hermescontrol.data.model.VoiceLiveStatusResponse
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptUiState
 import com.m57.hermescontrol.ui.common.HermesUpdateController
-import com.m57.hermescontrol.ui.pet.PetState
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -90,15 +90,12 @@ class ChatScreenTest {
         // A real controller (never started here) stays invisible.
         every { mockViewModel.serverUpdate } returns
             HermesUpdateController(scope = CoroutineScope(Dispatchers.Main))
-        every { mockViewModel.petState } returns MutableStateFlow(PetState.IDLE).asStateFlow()
-        every { mockViewModel.petUnread } returns MutableStateFlow(false).asStateFlow()
         every { mockViewModel.voiceLiveStatus } returns MutableStateFlow<VoiceLiveStatusResponse?>(null).asStateFlow()
         every { mockViewModel.voiceLiveState } returns MutableStateFlow(VoiceLiveUiState()).asStateFlow()
         every { mockViewModel.autoSpeakEvents } returns emptyFlow()
 
         composeTestRule.setContent {
             ChatScreen(
-                onOpenDrawer = {},
                 sessionId = null,
                 viewModel = mockViewModel,
             )
@@ -148,15 +145,12 @@ class ChatScreenTest {
             MutableStateFlow(SessionControlUiState()).asStateFlow()
         every { mockViewModel.serverUpdate } returns
             HermesUpdateController(scope = CoroutineScope(Dispatchers.Main))
-        every { mockViewModel.petState } returns MutableStateFlow(PetState.IDLE).asStateFlow()
-        every { mockViewModel.petUnread } returns MutableStateFlow(false).asStateFlow()
         every { mockViewModel.voiceLiveStatus } returns MutableStateFlow<VoiceLiveStatusResponse?>(null).asStateFlow()
         every { mockViewModel.voiceLiveState } returns MutableStateFlow(VoiceLiveUiState()).asStateFlow()
         every { mockViewModel.autoSpeakEvents } returns emptyFlow()
 
         composeTestRule.setContent {
             ChatScreen(
-                onOpenDrawer = {},
                 sessionId = null,
                 viewModel = mockViewModel,
             )
@@ -168,11 +162,12 @@ class ChatScreenTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.home_play)).assertDoesNotExist()
         composeTestRule.onNodeWithTag("chat_bot_settings").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("chat_session_menu_button").performClick()
-        composeTestRule.onNodeWithTag("chat_menu_bot_settings").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("chat_menu_connection_switcher").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("chat_menu_advanced_settings").performClick()
-        composeTestRule.onNodeWithTag("chat_menu_advanced_back").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("chat_session_menu_button").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithContentDescription(context.getString(R.string.content_desc_new_chat))
+            .assertIsDisplayed()
+            .performClick()
+        verify { mockViewModel.createNewSession() }
     }
 
     @Test
@@ -183,7 +178,6 @@ class ChatScreenTest {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) {
                 ChatScreen(
-                    onOpenDrawer = {},
                     sessionId = null,
                     viewModel = mockViewModel,
                 )
@@ -208,7 +202,6 @@ class ChatScreenTest {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) {
                 ChatScreen(
-                    onOpenDrawer = {},
                     sessionId = null,
                     viewModel = mockViewModel,
                 )
@@ -246,8 +239,6 @@ class ChatScreenTest {
             MutableStateFlow(SessionControlUiState()).asStateFlow()
         every { mockViewModel.serverUpdate } returns
             HermesUpdateController(scope = CoroutineScope(Dispatchers.Main))
-        every { mockViewModel.petState } returns MutableStateFlow(PetState.IDLE).asStateFlow()
-        every { mockViewModel.petUnread } returns MutableStateFlow(false).asStateFlow()
         every { mockViewModel.voiceLiveStatus } returns MutableStateFlow<VoiceLiveStatusResponse?>(null).asStateFlow()
         every { mockViewModel.voiceLiveState } returns MutableStateFlow(VoiceLiveUiState()).asStateFlow()
         every { mockViewModel.autoSpeakEvents } returns emptyFlow()

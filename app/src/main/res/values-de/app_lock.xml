@@ -15,4 +15,9 @@
     <string name="app_lock_30_seconds">30 Sekunden</string>
     <string name="app_lock_1_minute">1 Minute</string>
     <string name="app_lock_5_minutes">5 Minuten</string>
+    <string name="app_lock_fingerprint_title">Fingerprint zum Entsperren</string>
+    <string name="app_lock_fingerprint_description">Fragt zuerst den Fingerprint ab. Wird er nicht erkannt, abgebrochen oder gesperrt, entsperrst du mit PIN, Muster oder Passwort des Geräts.</string>
+    <string name="app_lock_fingerprint_not_enrolled">Kein Fingerprint eingerichtet – in den Android-Einstellungen einrichten. Bis dahin entsperrst du Hermes mit PIN, Muster oder Passwort des Geräts.</string>
+    <string name="app_lock_fingerprint_unsupported">Fingerprint-Entsperrung ist auf diesem Gerät nicht verfügbar. Hermes wird mit PIN, Muster oder Passwort des Geräts entsperrt.</string>
+    <string name="app_lock_use_device_credential">PIN, Muster oder Passwort verwenden</string>
 </resources>

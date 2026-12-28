@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="model_backup_title">Backup-Modelle</string>
+    <string name="model_backup_caption">Springen in dieser Reihenfolge ein, wenn das Hauptmodell ausfällt. Gilt für neue Sitzungen.</string>
+    <string name="model_backup_empty">Kein Backup-Modell eingerichtet. Fällt das Hauptmodell aus, kann der Bot nicht ausweichen.</string>
+    <string name="model_backup_add">Backup-Modell hinzufügen</string>
+    <string name="model_backup_move_up">%1$s nach oben</string>
+    <string name="model_backup_move_down">%1$s nach unten</string>
+    <string name="model_backup_remove">%1$s entfernen</string>
+    <string name="model_backup_is_main">%1$s · identisch mit dem Hauptmodell</string>
+    <string name="model_backup_duplicate">Dieses Modell ist schon ein Backup.</string>
+    <string name="model_backup_same_as_main">Das ist bereits das Hauptmodell.</string>
+    <string name="model_backup_dropped_main">%1$s ist jetzt das Hauptmodell und wurde aus den Backups entfernt.</string>
+    <string name="model_backup_incomplete">Anbieter und Modell sind erforderlich.</string>
+    <string name="model_backup_load_failed">Backup-Modelle konnten nicht geladen werden. Zum Wiederholen tippen.</string>
+    <string name="model_backup_save_failed">Backup-Modelle konnten nicht gespeichert werden.</string>
+</resources>

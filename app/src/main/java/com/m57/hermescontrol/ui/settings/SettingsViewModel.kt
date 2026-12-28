@@ -12,16 +12,25 @@ import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.data.remote.ApiClient
+import com.m57.hermescontrol.data.remote.NativeSessionStore
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
+import com.m57.hermescontrol.data.remote.OkHttpProvider
 import com.m57.hermescontrol.data.remote.ServerEndpoint
+import com.m57.hermescontrol.data.remote.logoutNativeSession
+import com.m57.hermescontrol.data.remote.nativeAuthClient
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.session.SessionAttentionStore
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.ws.HermesWsClient
+import com.m57.hermescontrol.data.ws.ProviderAuthHealthStore
+import com.m57.hermescontrol.data.ws.contract.ProviderAuthHealth
+import com.m57.hermescontrol.data.ws.contract.ProviderAuthRefreshParams
+import com.m57.hermescontrol.data.ws.contract.ProviderAuthStatusParams
+import com.m57.hermescontrol.data.ws.contract.RpcMethods
+import com.m57.hermescontrol.theme.AppFont
+import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -39,18 +48,18 @@ data class SettingsUiState(
     val autoReconnect: Boolean = true,
     val restoreLastSession: Boolean = false,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
-    val useDynamicColors: Boolean = false,
-    val themePreset: ThemePreset = ThemePreset.DEFAULT,
+    val appFontFamily: AppFont = AppFont.DEFAULT,
     val isTesting: Boolean = false,
     val testResult: String? = null,
     val isSaved: Boolean = false,
     val typingEffectEnabled: Boolean = false,
+    val promptSuggestionsEnabled: Boolean = true,
     val busySendMode: BusySendMode = BusySendMode.CORRECT,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,
     val typingEffectDelayMs: Int = 30,
-    val chatFontScale: Float = 1.0f,
+    val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     val chatPinchZoomEnabled: Boolean = false,
     val hapticFeedbackEnabled: Boolean = true,
     val messageStatsEnabled: Boolean = false,
@@ -82,6 +91,8 @@ data class SettingsUiState(
     val showDeleteConfirm: Boolean = false,
     val profileToDeleteId: String? = null,
     val profileToDeleteName: String = "",
+    // Provider OAuth health
+    val refreshingProvider: String? = null,
 )
 
 class SettingsViewModel(
@@ -89,10 +100,45 @@ class SettingsViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+    val providerAuthHealth: StateFlow<List<ProviderAuthHealth>> = ProviderAuthHealthStore.providers
 
     init {
         viewModelScope.launch(ioDispatcher) {
             loadSettings()
+        }
+    }
+
+    fun loadProviderAuthHealth() {
+        viewModelScope.launch(ioDispatcher) {
+            runCatching {
+                val result =
+                    HermesWsClient.call(
+                        RpcMethods.PROVIDER_AUTH_STATUS,
+                        ProviderAuthStatusParams(),
+                        suppressErrorEvent = true,
+                    )
+                ProviderAuthHealthStore.replaceAll(result.providers)
+            }
+        }
+    }
+
+    fun refreshProviderAuth(provider: String) {
+        if (_uiState.value.refreshingProvider != null) return
+        _uiState.update { it.copy(refreshingProvider = provider) }
+        viewModelScope.launch(ioDispatcher) {
+            try {
+                runCatching {
+                    val result =
+                        HermesWsClient.call(
+                            RpcMethods.PROVIDER_AUTH_REFRESH,
+                            ProviderAuthRefreshParams(provider = provider),
+                            suppressErrorEvent = true,
+                        )
+                    ProviderAuthHealthStore.upsert(result.health)
+                }
+            } finally {
+                _uiState.update { it.copy(refreshingProvider = null) }
+            }
         }
     }
 
@@ -103,9 +149,9 @@ class SettingsViewModel(
         val autoReconnect = AuthManager.isAutoReconnect()
         val restoreLastSession = AuthManager.isRestoreLastSession()
         val themePreference = AuthManager.getThemePreference()
-        val useDynamicColors = AuthManager.isUseDynamicColors()
-        val themePreset = AuthManager.getThemePreset()
+        val appFontFamily = AuthManager.getAppFont()
         val typingEffectEnabled = AuthManager.isTypingEffectEnabled()
+        val promptSuggestionsEnabled = AuthManager.isPromptSuggestionsEnabled()
         val busySendMode = AuthManager.getBusySendMode()
         val voiceInputMode = AuthManager.getVoiceInputMode()
         val ttsMode = AuthManager.getTtsMode()
@@ -141,9 +187,9 @@ class SettingsViewModel(
                 autoReconnect = autoReconnect,
                 restoreLastSession = restoreLastSession,
                 themePreference = themePreference,
-                useDynamicColors = useDynamicColors,
-                themePreset = themePreset,
+                appFontFamily = appFontFamily,
                 typingEffectEnabled = typingEffectEnabled,
+                promptSuggestionsEnabled = promptSuggestionsEnabled,
                 busySendMode = busySendMode,
                 voiceInputMode = voiceInputMode,
                 ttsMode = ttsMode,
@@ -223,7 +269,9 @@ class SettingsViewModel(
                 showProfileDialog = true,
                 editingProfileId = profileId,
                 dialogProfileName = profile.name,
-                dialogProfileBaseUrl = profile.resolveBaseUrl(AuthManager.getBaseUrl()),
+                // Empty after the SSH tunnel removal, so the direct address is typed, not inherited.
+                dialogProfileBaseUrl =
+                    if (profile.sshTunnelRemoved) "" else profile.resolveBaseUrl(AuthManager.getBaseUrl()),
                 dialogProfileToken = token,
                 dialogProfileError = null,
             )
@@ -272,7 +320,7 @@ class SettingsViewModel(
                 profiles[index].resolveBaseUrl(AuthManager.getBaseUrl()) != normalized
 
         val oldToken = AuthManager.getProfileToken(editingId)
-        profiles[index] = profiles[index].copy(name = name, baseUrl = normalized)
+        profiles[index] = profiles[index].copy(name = name, baseUrl = normalized, sshTunnelRemoved = false)
         AuthManager.saveConnectionProfiles(profiles)
         if (token != oldToken) AuthManager.setProfileToken(editingId, token)
 
@@ -355,14 +403,9 @@ class SettingsViewModel(
         AuthManager.setThemePreference(theme)
     }
 
-    fun onUseDynamicColorsChange(enabled: Boolean) {
-        _uiState.update { it.copy(useDynamicColors = enabled, isSaved = false) }
-        AuthManager.setUseDynamicColors(enabled)
-    }
-
-    fun onThemePresetChange(preset: ThemePreset) {
-        _uiState.update { it.copy(themePreset = preset, isSaved = false) }
-        AuthManager.setThemePreset(preset)
+    fun onAppFontChange(family: AppFont) {
+        _uiState.update { it.copy(appFontFamily = family, isSaved = false) }
+        AuthManager.setAppFont(family)
     }
 
     fun onAppLanguageChange(code: String) {
@@ -373,6 +416,11 @@ class SettingsViewModel(
     fun onTypingEffectEnabledChange(enabled: Boolean) {
         _uiState.update { it.copy(typingEffectEnabled = enabled, isSaved = false) }
         AuthManager.setTypingEffectEnabled(enabled)
+    }
+
+    fun onPromptSuggestionsEnabledChange(enabled: Boolean) {
+        _uiState.update { it.copy(promptSuggestionsEnabled = enabled, isSaved = false) }
+        AuthManager.setPromptSuggestionsEnabled(enabled)
     }
 
     fun onBusySendModeChange(mode: BusySendMode) {
@@ -513,6 +561,16 @@ class SettingsViewModel(
 
     /** Clear all auth credentials — logs out and returns to landing screen. */
     fun logout() {
+        val profileId = AuthManager.getSelectedProfileId() ?: AuthManager.DEFAULT_PROFILE_ID
+        val endpoint = runCatching { ServerEndpoint.parseForBuild(AuthManager.getBaseUrl()) }.getOrNull()
+        val nativeTokens = endpoint?.let { NativeSessionStore.get(profileId, it.baseUrl) }
+        if (endpoint != null && nativeTokens != null) {
+            viewModelScope.launch(ioDispatcher + NonCancellable) {
+                runCatching {
+                    logoutNativeSession(OkHttpProvider.base.nativeAuthClient(), endpoint, nativeTokens)
+                }
+            }
+        }
         AuthManager.setToken(null)
         AuthManager.setSessionCookie(null)
         AuthManager.setWsAuthParam("token")
@@ -520,9 +578,8 @@ class SettingsViewModel(
         SessionListCacheStore.clear()
         BotAvatarDiskCache.clear()
         SessionAttentionStore.clearAll()
+        ProviderAuthHealthStore.clear()
         HermesWsClient.disconnect(clearPendingMessages = true)
-        // The tunnel only carries this dashboard's traffic; drop it with the session.
-        SshTunnelController.stop()
         // Don't rebuild ApiClient here — let the navigation complete first
     }
 
@@ -540,9 +597,8 @@ class SettingsViewModel(
         // B6 (Jun 18 2026, kanban t_86e9be9b): persist theme choice so it
         // survives a cold start (was previously dropped on save()).
         AuthManager.setThemePreference(state.themePreference)
-        AuthManager.setUseDynamicColors(state.useDynamicColors)
-        AuthManager.setThemePreset(state.themePreset)
         AuthManager.setTypingEffectEnabled(state.typingEffectEnabled)
+        AuthManager.setPromptSuggestionsEnabled(state.promptSuggestionsEnabled)
         AuthManager.setTypingEffectDelayMs(state.typingEffectDelayMs)
         AuthManager.setMessageStatsEnabled(state.messageStatsEnabled)
         AuthManager.setUserMessageTokensEnabled(state.showUserMessageTokens)

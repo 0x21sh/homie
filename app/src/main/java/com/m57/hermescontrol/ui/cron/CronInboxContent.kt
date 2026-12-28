@@ -22,8 +22,6 @@ import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -67,12 +65,14 @@ import com.m57.hermescontrol.data.ws.InboxAttentionSnapshot
 import com.m57.hermescontrol.data.ws.contract.InboxItem
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.StatusBadge
 import com.m57.hermescontrol.ui.common.StatusBadgeType
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.listContentPadding
 import com.m57.hermescontrol.ui.common.listItemSpacing
 import kotlinx.coroutines.launch
@@ -83,7 +83,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @Composable
 internal fun CronSectionTabs(
     activeSection: CronSection,
-    unreadCount: Int,
     onSelectSection: (CronSection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -109,21 +108,11 @@ internal fun CronSectionTabs(
             onClick = { onSelectSection(CronSection.INBOX) },
             modifier = Modifier.testTag("cron_tab_inbox"),
             text = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.cron_tab_inbox),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (unreadCount > 0) {
-                        Badge(modifier = Modifier.testTag("cron_inbox_tab_badge")) {
-                            Text(if (unreadCount > 99) "99+" else unreadCount.toString())
-                        }
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.cron_tab_inbox),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             },
             icon = { Icon(Icons.Filled.Inbox, contentDescription = null) },
         )
@@ -132,6 +121,55 @@ internal fun CronSectionTabs(
 
 @Composable
 internal fun CronInboxContent(
+    items: List<InboxItem>,
+    isLoading: Boolean,
+    errorMessage: String?,
+    pendingReadIds: Set<String>,
+    onRetry: () -> Unit,
+    onOpenItem: (InboxItem) -> Unit,
+    onToggleRead: (InboxItem) -> Unit,
+    modifier: Modifier = Modifier,
+    onDeleteItem: ((InboxItem) -> Unit)? = null,
+    nowEpochSeconds: Long = System.currentTimeMillis() / 1000L,
+    attention: InboxAttentionSnapshot? = null,
+    openingAttention: Boolean = false,
+    onOpenAttention: (InboxAttentionItem) -> Unit = {},
+    filter: InboxFilter = InboxFilter.ALL,
+    onSelectFilter: ((InboxFilter) -> Unit)? = null,
+) {
+    val list: @Composable (Modifier) -> Unit = { listModifier ->
+        CronInboxList(
+            items = cronInboxItemsFor(items, filter),
+            isLoading = isLoading,
+            errorMessage = errorMessage,
+            pendingReadIds = pendingReadIds,
+            onRetry = onRetry,
+            onOpenItem = onOpenItem,
+            onToggleRead = onToggleRead,
+            modifier = listModifier,
+            onDeleteItem = onDeleteItem,
+            nowEpochSeconds = nowEpochSeconds,
+            attention = cronInboxAttentionFor(attention, filter),
+            openingAttention = openingAttention,
+            onOpenAttention = onOpenAttention,
+        )
+    }
+    if (onSelectFilter == null) {
+        list(modifier)
+        return
+    }
+    Column(modifier = modifier.fillMaxSize()) {
+        InboxFilterRow(
+            activeFilter = filter,
+            cronSupported = true,
+            onSelectFilter = onSelectFilter,
+        )
+        list(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun CronInboxList(
     items: List<InboxItem>,
     isLoading: Boolean,
     errorMessage: String?,
@@ -386,6 +424,7 @@ internal fun CronInboxCard(
             Modifier
                 .fillMaxWidth()
                 .testTag("cron_inbox_item_${item.sessionId}")
+                .clip(TonalDefaults.CardShape)
                 .clickable(onClick = onOpen),
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
@@ -554,7 +593,6 @@ private fun CronInboxPreview() {
             Column(modifier = Modifier.fillMaxSize()) {
                 CronSectionTabs(
                     activeSection = CronSection.INBOX,
-                    unreadCount = 2,
                     onSelectSection = {},
                 )
                 CronInboxContent(

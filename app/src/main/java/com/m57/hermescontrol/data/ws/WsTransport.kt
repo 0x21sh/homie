@@ -5,6 +5,7 @@ import androidx.annotation.VisibleForTesting
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
+import com.m57.hermescontrol.data.model.ReplyToTarget
 import com.m57.hermescontrol.data.remote.CookieManager
 import com.m57.hermescontrol.data.remote.DashboardSessionTokenRefresher
 import com.m57.hermescontrol.data.remote.NativeRequestOwner
@@ -14,6 +15,7 @@ import com.m57.hermescontrol.data.remote.OkHttpProvider
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.data.remote.await
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
+import com.m57.hermescontrol.data.ws.contract.CanonicalAttachment
 import com.m57.hermescontrol.data.ws.contract.PromptImageRef
 import com.m57.hermescontrol.data.ws.contract.PromptSubmitParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
@@ -78,6 +80,7 @@ internal class WsTransport(
     private val appInForeground = AtomicBoolean(true)
     private val externalActivityConnectionLease = AtomicBoolean(false)
     private val backgroundConnectionLease = AtomicBoolean(false)
+    private val liveCallConnectionLeases = AtomicInteger(0)
     private val messageQueue = ConcurrentLinkedQueue<String>()
     private val queuedMessagesById = ConcurrentHashMap<String, String>()
 
@@ -146,6 +149,16 @@ internal class WsTransport(
         disconnectIfIdleInBackground()
     }
 
+    /** Counted, so overlapping live-call sends do not release each other's lease. */
+    fun acquireLiveCallConnectionLease() {
+        liveCallConnectionLeases.incrementAndGet()
+    }
+
+    fun releaseLiveCallConnectionLease() {
+        liveCallConnectionLeases.decrementAndGet()
+        disconnectIfIdleInBackground()
+    }
+
     internal fun hasBackgroundConnectionLease(): Boolean = backgroundConnectionLease.get()
 
     fun disconnectIfIdleInBackground() {
@@ -153,6 +166,7 @@ internal class WsTransport(
             if (!appInForeground.get() &&
                 !externalActivityConnectionLease.get() &&
                 !backgroundConnectionLease.get() &&
+                liveCallConnectionLeases.get() == 0 &&
                 !pendingReply &&
                 !rpcChannel.hasPendingCalls() &&
                 messageQueue.isEmpty()
@@ -610,6 +624,8 @@ internal class WsTransport(
         surface: String? = null,
         voiceContext: String? = null,
         voiceTurn: Boolean? = null,
+        goalResume: String? = null,
+        replyTo: ReplyToTarget? = null,
     ): String =
         synchronized(outboundLock) {
             send(
@@ -625,6 +641,8 @@ internal class WsTransport(
                             surface = surface,
                             voiceContext = voiceContext,
                             voiceTurn = voiceTurn,
+                            goalResume = goalResume?.takeIf { it.isNotBlank() },
+                            replyTo = replyTo?.normalized(),
                             clarifyBatch =
                                 true.takeIf {
                                     rpcChannel.sessionAuthority && rpcChannel.canonicalClarifyBatch
@@ -638,6 +656,7 @@ internal class WsTransport(
     fun sendRedirect(
         sessionId: String,
         text: String,
+        attachments: List<CanonicalAttachment>? = null,
         onSent: ((String) -> Unit)? = null,
     ): String =
         send(
@@ -647,6 +666,7 @@ internal class WsTransport(
                     SessionCorrectionParams(
                         sessionId = sessionId,
                         text = text,
+                        attachments = attachments?.takeIf { it.isNotEmpty() },
                     ).let { rpcChannel.encodeParams(RpcMethods.SESSION_REDIRECT, it) },
             ),
             onSent = onSent,

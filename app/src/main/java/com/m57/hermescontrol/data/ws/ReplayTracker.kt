@@ -40,6 +40,7 @@ internal class ReplayTracker(
     private val resolveStoredSessionId: (String?) -> String? = { it },
     private val onReplayFailure: (String, Exception) -> Unit = { _, _ -> },
     private val activeProfileProvider: () -> String? = { null },
+    private val foregroundSessionProvider: () -> String? = { null },
 ) {
     companion object {
         /** Matches `ClientHelloParams` schema `maxProperties: 256`. */
@@ -47,6 +48,12 @@ internal class ReplayTracker(
 
         /** Bounds waiting for `gateway.ready` when armed for `client.hello`. */
         internal const val DEFAULT_HELLO_READY_WAIT_MS = 10_000L
+
+        /** Missed events the reconnect's first answer carries (`replay_budget_bytes`). */
+        internal const val REPLAY_PAGE_BYTES = 64 * 1024
+
+        /** Each further `session.events.since` page (`max_bytes`). */
+        internal const val REPLAY_NEXT_PAGE_BYTES = 256 * 1024
     }
 
     private val stateLock = Any()
@@ -66,13 +73,25 @@ internal class ReplayTracker(
     private var deferredForHelloGeneration: Int? = null
     private var heldSessions: List<String> = emptyList()
 
-    private val replayHold = ConcurrentHashMap<String, MutableList<Pair<Int?, WsEvent>>>()
+    private val replayHold = ConcurrentHashMap<String, MutableList<HeldEvent>>()
 
     @Volatile
     private var replayJob: Job? = null
 
     @Volatile
     private var deferredReplayTimeoutJob: Job? = null
+
+    private class HeldEvent(
+        val seq: Int?,
+        val epoch: String?,
+        val event: WsEvent,
+    )
+
+    /** The chat on screen first: it gets the first page and is replayed first. */
+    private fun sessionsToReplay(): List<String> {
+        val foreground = foregroundSessionProvider()
+        return lastSeenSeq.keys().toList().sortedByDescending { it == foreground }
+    }
 
     /**
      * Synchronously arms the hold buffers for all known sessions and launches
@@ -87,7 +106,7 @@ internal class ReplayTracker(
             deferredForHelloGeneration = null
             deferredReplayTimeoutJob?.cancel()
             deferredReplayTimeoutJob = null
-            val sessions = lastSeenSeq.keys().toList()
+            val sessions = sessionsToReplay()
             heldSessions = sessions
             for (sid in sessions) {
                 replayHold[sid] = Collections.synchronizedList(mutableListOf())
@@ -116,7 +135,7 @@ internal class ReplayTracker(
             val gen = ++replayGeneration
             replayInFlight = true
             deferredForHelloGeneration = gen
-            val sessions = lastSeenSeq.keys().toList().take(MAX_HELLO_SESSIONS)
+            val sessions = sessionsToReplay().take(MAX_HELLO_SESSIONS)
             heldSessions = sessions
             for (sid in sessions) {
                 replayHold[sid] = Collections.synchronizedList(mutableListOf())
@@ -143,7 +162,7 @@ internal class ReplayTracker(
      */
     fun prepareHelloPlan(readyEpoch: String?): HelloReplayPlan? {
         var resyncSessions: List<String> = emptyList()
-        var drainedHolds: List<Pair<String, List<Pair<Int?, WsEvent>>>> = emptyList()
+        var drainedHolds: List<Pair<String, List<HeldEvent>>> = emptyList()
         val plan =
             synchronized(stateLock) {
                 deferredReplayTimeoutJob?.cancel()
@@ -212,7 +231,8 @@ internal class ReplayTracker(
 
     /**
      * Applies the batched `per_session_replay` windows returned by `client.hello`
-     * and releases the held live frames for [sessions].
+     * and releases the held live frames for [sessions]. A window the size limit cut
+     * (`more`) keeps its hold until the last page is read.
      */
     fun completeHelloReplay(
         generation: Int,
@@ -220,14 +240,24 @@ internal class ReplayTracker(
         snapshots: List<SessionReplaySnapshot>,
     ) {
         if (replayGeneration != generation) return
+        val paged = LinkedHashSet<String>()
         try {
             for (snapshot in snapshots) {
                 if (replayGeneration != generation) return
                 val sid = snapshot.sessionId.takeIf { it.isNotBlank() } ?: continue
-                applyReplayWindow(sid, snapshot)
+                if (applyReplayWindow(sid, snapshot) && snapshot.more == true && sid in sessions) paged.add(sid)
             }
         } finally {
-            releaseHeldSessions(sessions, generation)
+            if (paged.isEmpty()) {
+                releaseHeldSessions(sessions, generation)
+            } else {
+                releaseSessions(sessions - paged, generation)
+                synchronized(stateLock) {
+                    if (replayGeneration == generation) {
+                        replayJob = scope.launch { fetchReplay(paged.toList(), generation, paging = true) }
+                    }
+                }
+            }
         }
     }
 
@@ -267,7 +297,7 @@ internal class ReplayTracker(
      */
     fun fallbackIfArmedForHello(readyEpoch: String? = null) {
         var resyncSessions: List<String> = emptyList()
-        var drainedHolds: List<Pair<String, List<Pair<Int?, WsEvent>>>> = emptyList()
+        var drainedHolds: List<Pair<String, List<HeldEvent>>> = emptyList()
         var genToFallback: Int? = null
         synchronized(stateLock) {
             val epochChanged =
@@ -323,7 +353,11 @@ internal class ReplayTracker(
     fun isDuplicate(
         sessionId: String,
         seq: Int,
+        epoch: String? = null,
     ): Boolean {
+        // A new numbering (the session was reopened) starts below the old watermark.
+        val known = sessionEpochs[sessionId]
+        if (!epoch.isNullOrEmpty() && known != null && known != epoch) return false
         val prev = lastSeenSeq[sessionId] ?: 0
         return seq <= prev
     }
@@ -338,17 +372,19 @@ internal class ReplayTracker(
     fun acceptLiveEvent(
         sessionId: String,
         seq: Int,
+        epoch: String? = null,
         eventFactory: () -> WsEvent,
     ) {
-        if (isDuplicate(sessionId, seq)) {
+        if (isDuplicate(sessionId, seq, epoch)) {
             return
         }
         val finalEvent = decorateEvent(eventFactory())
         val holdList = if (replayInFlight) replayHold[sessionId] else null
         if (holdList != null) {
-            holdList.add(seq to finalEvent)
+            holdList.add(HeldEvent(seq, epoch, finalEvent))
             return
         }
+        adoptSessionEpoch(sessionId, epoch)
         lastSeenSeq[sessionId] = seq
         activeProfileProvider()?.takeIf { it.isNotBlank() }?.let { sessionProfiles[sessionId] = it }
         emitEvent(finalEvent)
@@ -368,6 +404,15 @@ internal class ReplayTracker(
         acceptLiveEvent(sessionId, seq) { event }
     }
 
+    private fun adoptSessionEpoch(
+        sessionId: String,
+        epoch: String?,
+    ) {
+        if (epoch.isNullOrEmpty()) return
+        val previous = sessionEpochs.put(sessionId, epoch)
+        if (previous != null && previous != epoch) lastSeenSeq.remove(sessionId)
+    }
+
     private fun decorateEvent(event: WsEvent): WsEvent =
         if (event is WsEvent.MessageComplete) {
             event.copy(
@@ -380,33 +425,52 @@ internal class ReplayTracker(
     private suspend fun fetchReplay(
         sessionsToReplay: List<String> = lastSeenSeq.keys().toList(),
         generation: Int = replayGeneration,
+        paging: Boolean = false,
     ) {
         try {
             for (sid in sessionsToReplay) {
                 if (replayGeneration != generation) return
-                val lastSeen = lastSeenSeq[sid] ?: continue
+                var since = lastSeenSeq[sid] ?: continue
+                var maxBytes = if (paging) REPLAY_NEXT_PAGE_BYTES else null
                 try {
-                    val res =
-                        fetchEventsSince(
-                            SessionEventsSinceParams(sessionId = sid, lastSeen = lastSeen),
-                        )
-                    if (replayGeneration != generation) return
-                    applyReplayWindow(
-                        sid = sid,
-                        snapshot =
-                            SessionReplaySnapshot(
-                                sessionId = sid,
-                                events = res.events,
-                                latestSeq = res.latestSeq,
-                                epoch = res.epoch,
-                                truncated = res.truncated,
-                            ),
-                    )
+                    while (true) {
+                        val res =
+                            fetchEventsSince(
+                                SessionEventsSinceParams(
+                                    sessionId = sid,
+                                    lastSeen = since,
+                                    replayEpoch = sessionEpochs[sid],
+                                    maxBytes = maxBytes,
+                                ),
+                            )
+                        if (replayGeneration != generation) return
+                        val applied =
+                            applyReplayWindow(
+                                sid = sid,
+                                snapshot =
+                                    SessionReplaySnapshot(
+                                        sessionId = sid,
+                                        events = res.events,
+                                        latestSeq = res.latestSeq,
+                                        epoch = res.epoch,
+                                        replayEpoch = res.replayEpoch,
+                                        truncated = res.truncated,
+                                        snapshotRequired = res.snapshotRequired,
+                                    ),
+                            )
+                        if (!applied || res.more != true) break
+                        val reached = lastSeenSeq[sid] ?: 0
+                        check(reached > since) { "replay page did not advance" }
+                        since = reached
+                        maxBytes = REPLAY_NEXT_PAGE_BYTES
+                    }
                 } catch (e: Exception) {
                     if (replayGeneration != generation) return
                     onReplayFailure(sid, e)
                     emitEvent(WsEvent.TranscriptResyncRequired(sid))
                 }
+                // A finished chat does not wait for the pages of the others.
+                releaseSessions(listOf(sid), generation)
             }
         } finally {
             withContext(NonCancellable) {
@@ -415,10 +479,11 @@ internal class ReplayTracker(
         }
     }
 
+    /** Applies one window; true when its events were delivered, so a further page may follow. */
     private fun applyReplayWindow(
         sid: String,
         snapshot: SessionReplaySnapshot,
-    ) {
+    ): Boolean {
         if (snapshot.error != null) {
             if (snapshot.error == "not_found") {
                 lastSeenSeq.remove(sid)
@@ -428,12 +493,13 @@ internal class ReplayTracker(
                 onReplayFailure(sid, IllegalStateException("Replay error for $sid: ${snapshot.error}"))
                 emitEvent(WsEvent.TranscriptResyncRequired(sid))
             }
-            return
+            return false
         }
 
-        val processEpoch = snapshot.epoch?.takeIf { it.isNotEmpty() }
-        val processEpochChanged = processEpoch != null && replayEpoch != null && replayEpoch != processEpoch
         val sessionEpoch = snapshot.replayEpoch?.takeIf { it.isNotEmpty() }
+        // A window with its own `replay_epoch` repeats it as `epoch`: that is not the process epoch.
+        val processEpoch = snapshot.epoch?.takeIf { it.isNotEmpty() && sessionEpoch == null }
+        val processEpochChanged = processEpoch != null && replayEpoch != null && replayEpoch != processEpoch
         val prevSessionEpoch = sessionEpochs[sid]
         val sessionEpochChanged =
             !processEpochChanged && sessionEpoch != null && prevSessionEpoch != null && prevSessionEpoch != sessionEpoch
@@ -446,7 +512,7 @@ internal class ReplayTracker(
             sessionEpochs.clear()
             sessionProfiles.clear()
             emitEvent(WsEvent.TranscriptResyncRequired(sid))
-            return
+            return false
         }
         if (processEpoch != null && replayEpoch == null) {
             replayEpoch = processEpoch
@@ -455,7 +521,7 @@ internal class ReplayTracker(
             sessionEpochs[sid] = sessionEpoch
             lastSeenSeq.remove(sid)
             emitEvent(WsEvent.TranscriptResyncRequired(sid))
-            return
+            return false
         }
         if (sessionEpoch != null) {
             sessionEpochs[sid] = sessionEpoch
@@ -465,10 +531,10 @@ internal class ReplayTracker(
             // fast-forward watermark and request full transcript resync.
             if (latestSeq != null) lastSeenSeq[sid] = latestSeq
             emitEvent(WsEvent.TranscriptResyncRequired(sid))
-            return
+            return false
         }
 
-        val eventsList = snapshot.events ?: return
+        val eventsList = snapshot.events ?: return false
         for (element in eventsList) {
             @Suppress("UNCHECKED_CAST")
             val eventMap = (element as? JsonObject)?.toAny() as? Map<String, Any?> ?: continue
@@ -483,6 +549,21 @@ internal class ReplayTracker(
             val finalEvent = decorateEvent(parsedEvent)
             emitEvent(finalEvent)
         }
+        return true
+    }
+
+    /** Releases some held sessions while the replay of the others goes on. */
+    private fun releaseSessions(
+        sessions: List<String>,
+        generation: Int,
+    ) {
+        val drained =
+            synchronized(stateLock) {
+                if (replayGeneration != generation) return
+                heldSessions = heldSessions - sessions.toSet()
+                extractHeldLocked(sessions)
+            }
+        emitDrainedHolds(drained)
     }
 
     private fun releaseHeldSessions(
@@ -503,8 +584,8 @@ internal class ReplayTracker(
         emitDrainedHolds(drained)
     }
 
-    private fun extractHeldLocked(sessions: List<String>): List<Pair<String, List<Pair<Int?, WsEvent>>>> {
-        val result = ArrayList<Pair<String, List<Pair<Int?, WsEvent>>>>(sessions.size)
+    private fun extractHeldLocked(sessions: List<String>): List<Pair<String, List<HeldEvent>>> {
+        val result = ArrayList<Pair<String, List<HeldEvent>>>(sessions.size)
         for (sid in sessions) {
             val held = replayHold.remove(sid) ?: continue
             val copy = synchronized(held) { held.toList() }
@@ -513,15 +594,17 @@ internal class ReplayTracker(
         return result
     }
 
-    private fun emitDrainedHolds(drained: List<Pair<String, List<Pair<Int?, WsEvent>>>>) {
+    private fun emitDrainedHolds(drained: List<Pair<String, List<HeldEvent>>>) {
         for ((sid, held) in drained) {
-            for ((heldSeq, heldEvent) in held) {
+            for (frame in held) {
+                adoptSessionEpoch(sid, frame.epoch)
+                val heldSeq = frame.seq
                 if (heldSeq != null) {
                     val prev = lastSeenSeq[sid] ?: 0
                     if (heldSeq <= prev) continue
                     lastSeenSeq[sid] = heldSeq
                 }
-                emitEvent(heldEvent)
+                emitEvent(frame.event)
             }
         }
     }

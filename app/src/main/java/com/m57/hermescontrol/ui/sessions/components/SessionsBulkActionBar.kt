@@ -59,7 +59,6 @@ fun SessionsBulkActionBar(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shadowElevation = 8.dp,
-                tonalElevation = 4.dp,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 Row(

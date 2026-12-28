@@ -2,23 +2,16 @@ package com.m57.hermescontrol.ui.settings
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,19 +31,15 @@ import com.m57.hermescontrol.AddGatewayScreen
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.ClientCertificatesScreen
 import com.m57.hermescontrol.NavigationController
-import com.m57.hermescontrol.PetScreen
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AppLockSettingsSection
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.notification.push.ConnectorPushManager
 import com.m57.hermescontrol.notification.push.ConnectorPushUiStatus
-import com.m57.hermescontrol.notification.push.HOMIE_DEFAULT_RELAY_URL
 import com.m57.hermescontrol.notification.push.HomiePushPairing
-import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.profilelock.ProfileLockCard
+import com.m57.hermescontrol.notification.push.relayFieldValue
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
-import com.m57.hermescontrol.ui.common.SshTunnelButton
 import com.m57.hermescontrol.ui.settings.components.AboutSection
 import com.m57.hermescontrol.ui.settings.components.AppearanceSection
 import com.m57.hermescontrol.ui.settings.components.BehaviorSection
@@ -62,12 +51,9 @@ import com.m57.hermescontrol.ui.settings.components.LauncherIconSection
 import com.m57.hermescontrol.ui.settings.components.NotificationsSection
 import com.m57.hermescontrol.ui.settings.components.ServerTrustSection
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
+import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.TestConnectionButton
 import com.m57.hermescontrol.ui.settings.components.TestResultCard
-import com.m57.hermescontrol.ui.settings.components.VaultEditDialog
-import com.m57.hermescontrol.ui.settings.components.VaultItemsSection
-import com.m57.hermescontrol.ui.settings.components.VaultSourcesSection
-import com.m57.hermescontrol.ui.settings.components.VaultUnlockDialog
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 
@@ -75,48 +61,88 @@ import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 internal fun SettingsConnectionPage(
     onBack: () -> Unit,
     onLogout: () -> Unit,
-    onOpenDrawer: (() -> Unit)? = null,
     showLogout: Boolean = true,
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val providerAuthHealth by viewModel.providerAuthHealth.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.loadProviderAuthHealth()
+    }
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_connection)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) } ?: NavIcon.Back(onBack),
-        // Global Connections enables drawer navigation; settings drill-down disables it (issue #619).
-        drawerGesturesEnabled = onOpenDrawer != null,
+        navigationIcon = NavIcon.Back(onBack),
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
+        SettingsPageColumn {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_profiles))
-                ConnectionSection(
-                    state = state,
-                    viewModel = viewModel,
-                    onAddGateway = { NavigationController.navigateTo(AddGatewayScreen) },
-                )
-                TestResultCard(testResult = state.testResult)
-                TestConnectionButton(
-                    isTesting = state.isTesting,
-                    onTest = viewModel::testConnection,
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ConnectionSection(
+                        state = state,
+                        viewModel = viewModel,
+                        onAddGateway = { NavigationController.navigateTo(AddGatewayScreen) },
+                    )
+                    TestResultCard(testResult = state.testResult)
+                    TestConnectionButton(
+                        isTesting = state.isTesting,
+                        onTest = viewModel::testConnection,
+                    )
+                }
             }
 
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SettingsGroupHeader(title = stringResource(R.string.settings_connection_group_transport))
-                SshTunnelButton(baseUrl = state.baseUrl, onSaved = {})
+            if (providerAuthHealth.isNotEmpty()) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    SettingsGroupHeader(title = stringResource(R.string.provider_auth_title))
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        SectionCard {
+                            providerAuthHealth.forEach { entry ->
+                                androidx.compose.foundation.layout.Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = entry.providerLabel,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        val statusLabel =
+                                            when (entry.status) {
+                                                "healthy" -> stringResource(R.string.provider_auth_status_healthy)
+                                                "stale" -> stringResource(R.string.provider_auth_status_stale)
+                                                else -> stringResource(R.string.provider_auth_status_absent)
+                                            }
+                                        val detailText =
+                                            listOfNotNull(statusLabel, entry.reason, entry.detail).joinToString(" · ")
+                                        Text(
+                                            text = detailText,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color =
+                                                if (entry.isHealthy) {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                } else {
+                                                    MaterialTheme.colorScheme.error
+                                                },
+                                        )
+                                    }
+                                    com.m57.hermescontrol.ui.common.ExpressiveTextButton(
+                                        onClick = { viewModel.refreshProviderAuth(entry.provider) },
+                                        enabled = state.refreshingProvider == null,
+                                    ) {
+                                        Text(stringResource(R.string.provider_auth_refresh))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(2.dp))
@@ -142,50 +168,27 @@ internal fun SettingsConnectionPage(
 
 @Composable
 internal fun SettingsSecurityPage(onBack: () -> Unit) {
-    val profileLocked =
-        ProfileLock.state
-            .collectAsStateWithLifecycle()
-            .value.locked
-
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_security)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
+        SettingsPageColumn {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_security_group_access))
-                ProfileLockCard()
-                AppLockSettingsSection()
-            }
-
-            if (!profileLocked) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
-                    SettingsCategoryCard(
-                        items =
-                            listOf(
-                                SettingsRow(
-                                    icon = Icons.Filled.VerifiedUser,
-                                    label = stringResource(R.string.tls_mtls_title),
-                                    summary = stringResource(R.string.settings_security_certs_summary),
-                                    onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
-                                ),
-                            ),
-                    )
+                    AppLockSettingsSection()
+                }
+            }
+
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     ServerTrustSection()
                 }
             }
@@ -199,61 +202,25 @@ internal fun SettingsAppearancePage(
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val customTheme by AuthManager.customThemeFlow.collectAsStateWithLifecycle()
+    val chatBubbleStyle by AuthManager.chatBubbleStyleFlow.collectAsStateWithLifecycle()
 
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_appearance)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
+            // Fork (homie): global „Ansicht“ (einfach/erweitert) heads the look & feel page.
+            com.m57.hermescontrol.ui.settings.components
+                .ViewModeSection()
             AppearanceSection(
                 themePreference = state.themePreference,
                 onThemeChange = viewModel::onThemeChange,
-                useDynamicColors = state.useDynamicColors,
-                onUseDynamicColorsChange = viewModel::onUseDynamicColorsChange,
-                themePreset = state.themePreset,
-                onThemePresetChange = viewModel::onThemePresetChange,
-                customTheme = customTheme,
-                onCustomThemeChange = AuthManager::setCustomTheme,
-                onOpenPet = { NavigationController.navigateTo(PetScreen) },
+                bubbleStyle = chatBubbleStyle,
+                onBubbleStyleChange = AuthManager::setChatBubbleStyle,
+                fontFamily = state.appFontFamily,
+                onFontFamilyChange = viewModel::onAppFontChange,
             )
             LauncherIconSection()
-        }
-    }
-}
-
-@Composable
-internal fun SettingsLanguagePage(
-    onBack: () -> Unit,
-    viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    HermesScaffold(
-        title = { Text(stringResource(R.string.settings_sec_language)) },
-        navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            LanguageSection(
-                appLanguage = state.appLanguage,
-                onAppLanguageChange = viewModel::onAppLanguageChange,
-            )
         }
     }
 }
@@ -272,16 +239,8 @@ internal fun SettingsChatPage(
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_chat)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             ChatSection(
                 busySendMode = state.busySendMode,
                 onBusySendModeChange = viewModel::onBusySendModeChange,
@@ -293,6 +252,8 @@ internal fun SettingsChatPage(
                 onAutoSpeakRepliesChange = viewModel::onAutoSpeakRepliesChange,
                 typingEffectEnabled = state.typingEffectEnabled,
                 onTypingEffectEnabledChange = viewModel::onTypingEffectEnabledChange,
+                promptSuggestionsEnabled = state.promptSuggestionsEnabled,
+                onPromptSuggestionsEnabledChange = viewModel::onPromptSuggestionsEnabledChange,
                 typingEffectDelayMs = state.typingEffectDelayMs,
                 onTypingEffectDelayMsChange = viewModel::onTypingEffectDelayMsChange,
                 chatFontScale = chatFontScale,
@@ -341,9 +302,7 @@ internal fun SettingsNotificationsPage(
             connectorStatus = connectorStatus.copy(isBusy = true, errorMessage = null)
             val inspected = ConnectorPushManager.inspectStatus(context, currentOwner)
             connectorStatus = inspected
-            if (relayUrlInput.isBlank()) {
-                relayUrlInput = inspected.relayUrl ?: HOMIE_DEFAULT_RELAY_URL
-            }
+            relayUrlInput = relayFieldValue(relayUrlInput, inspected.relayUrl)
             pairAllSummary = HomiePushPairing.pairedSummary(context, currentOwner)
         }
     }
@@ -352,38 +311,30 @@ internal fun SettingsNotificationsPage(
         val currentOwner = dataScope ?: return@LaunchedEffect
         val inspected = ConnectorPushManager.inspectStatus(context, currentOwner)
         connectorStatus = inspected
-        if (relayUrlInput.isBlank()) {
-            relayUrlInput = inspected.relayUrl ?: HOMIE_DEFAULT_RELAY_URL
-        }
+        relayUrlInput = relayFieldValue(relayUrlInput, inspected.relayUrl)
         pairAllSummary = HomiePushPairing.pairedSummary(context, currentOwner)
     }
 
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_notifications)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-        ) {
-            SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_alerts))
-            NotificationsSection(
-                notifySessionCompletions = state.notifySessionCompletions,
-                onNotifySessionCompletionsChange = viewModel::onNotifySessionCompletionsChange,
-                notifyCronCompletions = state.notifyCronCompletions,
-                onNotifyCronCompletionsChange = viewModel::onNotifyCronCompletionsChange,
-                notifyCronAcrossConnections = state.notifyCronAcrossConnections,
-                onNotifyCronAcrossConnectionsChange = viewModel::onNotifyCronAcrossConnectionsChange,
-                notifyKanbanAlerts = state.notifyKanbanAlerts,
-                onNotifyKanbanAlertsChange = viewModel::onNotifyKanbanAlertsChange,
-                keepConnectedInBackground = state.keepConnectedInBackground,
-            )
+        SettingsPageColumn {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_alerts))
+                NotificationsSection(
+                    notifySessionCompletions = state.notifySessionCompletions,
+                    onNotifySessionCompletionsChange = viewModel::onNotifySessionCompletionsChange,
+                    notifyCronCompletions = state.notifyCronCompletions,
+                    onNotifyCronCompletionsChange = viewModel::onNotifyCronCompletionsChange,
+                    notifyCronAcrossConnections = state.notifyCronAcrossConnections,
+                    onNotifyCronAcrossConnectionsChange = viewModel::onNotifyCronAcrossConnectionsChange,
+                    notifyKanbanAlerts = state.notifyKanbanAlerts,
+                    onNotifyKanbanAlertsChange = viewModel::onNotifyKanbanAlertsChange,
+                    keepConnectedInBackground = state.keepConnectedInBackground,
+                )
+            }
 
-            Spacer(modifier = Modifier.height(16.dp))
             SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_push_connector))
             ConnectorPushSection(
                 profileName = profileName,
@@ -465,16 +416,8 @@ internal fun SettingsBehaviorPage(
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_general)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_behavior_group_language))
                 LanguageSection(
@@ -506,16 +449,8 @@ internal fun SettingsAboutPage(onBack: () -> Unit) {
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_about)) },
         navigationIcon = NavIcon.Back(onBack),
-        drawerGesturesEnabled = false,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        SettingsPageColumn {
             if (BuildConfig.PLAY_DISTRIBUTION) {
                 AboutSection()
             } else {
@@ -578,81 +513,4 @@ private fun UpdatableAboutSection(
             context.startActivity(intent)
         },
     )
-}
-
-@Composable
-internal fun SettingsVaultPage(
-    onBack: () -> Unit,
-    viewModel: SettingsVaultViewModel = viewModel { SettingsVaultViewModel() },
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val savedMessage = stringResource(R.string.vault_edit_saved)
-    val readOnlyMessage = stringResource(R.string.vault_edit_readonly)
-
-    LaunchedEffect(state.toastMessage) {
-        state.toastMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
-            viewModel.clearToast()
-        }
-    }
-    LaunchedEffect(state.notice) {
-        val notice = state.notice ?: return@LaunchedEffect
-        val message =
-            when (notice) {
-                VaultNotice.Saved -> savedMessage
-                VaultNotice.ReadOnly -> readOnlyMessage
-            }
-        snackbarHostState.showSnackbar(message)
-        viewModel.clearNotice()
-    }
-
-    HermesScaffold(
-        title = { Text(stringResource(R.string.settings_sec_vault)) },
-        navigationIcon = NavIcon.Back(onBack),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        drawerGesturesEnabled = false,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            VaultSourcesSection(
-                sources = state.sources,
-                isActionInProgress = state.isActionInProgress,
-                onToggleSource = viewModel::toggleSource,
-                onUnlockClick = viewModel::showUnlockDialog,
-                onLockClick = { source -> viewModel.lockSource(source.name) },
-                onLockAllClick = { viewModel.lockSource(null) },
-            )
-
-            VaultItemsSection(
-                items = state.items,
-                updateSupported = state.updateSupported,
-                onEdit = viewModel::beginEdit,
-            )
-        }
-
-        state.editDraft?.let { draft ->
-            VaultEditDialog(
-                draft = draft,
-                saving = state.isActionInProgress,
-                onDraftChange = viewModel::updateEditDraft,
-                onSave = viewModel::saveEdit,
-                onDismiss = viewModel::dismissEdit,
-            )
-        }
-
-        state.unlockDialogSource?.let { source ->
-            VaultUnlockDialog(
-                source = source,
-                onConfirm = { password -> viewModel.unlockSource(source.name, password) },
-                onDismiss = viewModel::dismissUnlockDialog,
-            )
-        }
-    }
 }

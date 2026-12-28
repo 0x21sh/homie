@@ -1,8 +1,11 @@
 package com.m57.hermescontrol.ui.home
 
 import androidx.compose.animation.core.InfiniteTransition
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +20,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -30,16 +32,16 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,54 +50,65 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.m57.hermescontrol.CronInboxScreen
-import com.m57.hermescontrol.GroupListKey
+import com.m57.hermescontrol.HostedRoomsKey
+import com.m57.hermescontrol.InboxOverviewScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.HomeChatPreviewDisplay
+import com.m57.hermescontrol.data.local.HomeLayout
+import com.m57.hermescontrol.data.local.HomeLayoutStore
+import com.m57.hermescontrol.data.local.homeRowPreviewText
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.data.ws.ChangeEventHub
+import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxProfile
+import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
-import com.m57.hermescontrol.theme.HomeInboxUnread
-import com.m57.hermescontrol.theme.homeBot
+import com.m57.hermescontrol.theme.onSurfaceSubtle
+import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
-import com.m57.hermescontrol.ui.common.DisableDrawerGestures
+import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.ToastEffect
-import com.m57.hermescontrol.ui.common.UnreadTimestamp
+import com.m57.hermescontrol.ui.common.TonalCard
+import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
@@ -111,14 +124,13 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
  * Bot home: the default bot in the center, the other bots underneath,
  * each painted with its assigned icon or its server avatar.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BotHome(
-    onOpenDrawer: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BotsViewModel = viewModel { BotsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val lockState by ProfileLock.state.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connectionOwner = dataScope?.connectionOwner()
     var searchText by rememberSaveable(connectionOwner?.inMemoryKey()) { mutableStateOf("") }
@@ -127,8 +139,11 @@ fun BotHome(
     val focusManager = LocalFocusManager.current
     val haptic = rememberHapticClick()
     var openingSearchResult by remember { mutableStateOf(false) }
-    val petPickerState by viewModel.petPickerState.collectAsStateWithLifecycle()
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
+    var showAppsSheet by remember { mutableStateOf(false) }
+    var showNewMessage by remember { mutableStateOf(false) }
+    var creatingGroup by remember(state.connectionOwner) { mutableStateOf(false) }
+    var groupsExpanded by rememberSaveable { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val openError = stringResource(R.string.bots_open_profile_failed)
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
@@ -141,17 +156,48 @@ fun BotHome(
         state.displayProfiles.filter { profile ->
             profile.name != center?.name
         }
+    // Fork (homie): "Layout der Startseite" (Darstellung); minimal lists the default bot as the first row.
+    val homeLayout by HomeLayoutStore.layout.collectAsStateWithLifecycle()
+    val minimalLayout = homeLayout == HomeLayout.MINIMAL
+    val listedBots = if (minimalLayout) listOfNotNull(center) + others else others
     val profilesOnHome =
-        remember(center, others, lockState) {
-            (listOfNotNull(center) + others).filter { ProfileLock.allowsActiveProfile(it.name) }
+        remember(center, others) {
+            listOfNotNull(center) + others
         }
+    val homeGroups = remember(state.profiles, state.hostedRooms) { state.homeGroups() }
+    val connection by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
+    val connected = connection == ConnectionStatus.CONNECTED
+    val errorsVisible = rememberHomeErrorsVisible(connected)
+    // Without a connection the notice above the list says so; the raw transport error adds nothing.
+    val groupsError = state.hostedRoomsError.takeIf { errorsVisible && connected }
+    val showGroups =
+        !choosingShareBot &&
+            state.connectionOwner == connectionOwner &&
+            (homeGroups.isNotEmpty() || groupsError != null)
     val botStatuses = rememberHomeBotStatuses(state.connectionOwner, profilesOnHome)
+    val groupUnread =
+        rememberHomeGroupUnread(
+            rosterOwner = state.connectionOwner,
+            groups = if (showGroups) homeGroups else emptyList(),
+            pageLimit = state.hostedCapabilities?.maxLogLimit ?: GROUP_LOG_PAGE,
+        )
+    val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
+    val activeInbox by CronInboxBadgeStore.state.collectAsStateWithLifecycle()
+    // Every profile counts here, also hidden ones without a row of their own on home.
+    val anyInboxUnread =
+        remember(state.profiles, dataScope, homeInbox, activeInbox) {
+            homeInboxUnread(state.profiles, dataScope, homeInbox, activeInbox).isNotEmpty()
+        }
     val workingBots = botStatuses.working
-    val unreadBots = botStatuses.unread
-    val workPhase = rememberHomeBotWorkPhase(avatarMotion, workingBots.isNotEmpty())
+    val ringAngle = rememberHomeBotRingAngle(avatarMotion, workingBots.isNotEmpty())
     val centerIsWorking = center != null && center.name in workingBots
-    val centerHasUnread = center != null && center.name in unreadBots
+    val centerUnreadChats = center?.let { botStatuses.unreadChats[it.name] } ?: 0
+    var centerMenuOpen by remember { mutableStateOf(false) }
+    val botMenuLabel = stringResource(R.string.home_bot_menu_open)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadBots() }
+    LaunchedEffect(viewModel) {
+        ChangeEventHub.groupsChanged.collect { viewModel.refreshHostedRooms() }
+    }
 
     if (showCreate) {
         CreateBotDialog(
@@ -160,132 +206,156 @@ fun BotHome(
                 viewModel.dismissCreateBot()
                 showCreate = false
             },
-            onCreate = { name, title, description, shape, color, imageUrl, icon ->
-                viewModel.createBot(name, title, description, shape, color, imageUrl, icon) {
+            onCreate = { name, title, description, color, imageUrl, icon ->
+                viewModel.createBot(name, title, description, color, imageUrl, icon) {
                     showCreate = false
                 }
-            },
-            petPickerState = petPickerState,
-            onLoadPetOptions = viewModel::loadPetAvatarOptions,
-            onRequestPetThumb = viewModel::loadPetAvatarThumb,
-            onPickPet = { pet, onPicked ->
-                viewModel.pickPetAvatar(pet.slug, pet.spritesheetUrl, onPicked)
             },
         )
     }
 
-    MaterialTheme(
-        colorScheme = MaterialTheme.colorScheme.homeBot(),
-    ) {
-        Column(
-            modifier =
-                modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
-                    .imePadding(),
-        ) {
-            if (!lockState.locked) {
-                val inboxProfiles =
-                    remember(state.profiles) {
-                        state.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) }
+    if (showAppsSheet) HomeAppsSheet(onDismiss = { showAppsSheet = false })
+    if (showNewMessage && profilesOnHome.isNotEmpty()) {
+        HomeNewMessageSheet(
+            profiles = profilesOnHome,
+            avatarFor = { it.resolvedBotAvatar(state.avatarDataUrls) },
+            iconFor = { state.iconFor(it.name) },
+            onPick = { profile ->
+                haptic()
+                showNewMessage = false
+                openBot(scope, viewModel, profile, openError, focusComposer = true, newChat = true)
+            },
+            onDismiss = { showNewMessage = false },
+            existingGroupNames = remember(state.profiles) { state.allGroups.map { it.name } },
+            creatingGroup = creatingGroup,
+            onCreateGroup = { name, members ->
+                if (!creatingGroup && state.connectionOwner == connectionOwner) {
+                    haptic()
+                    creatingGroup = true
+                    viewModel.createGroupChat(name, members, onFailure = { creatingGroup = false }) { roomId ->
+                        creatingGroup = false
+                        groupsExpanded = true
+                        // Closed in the meantime: the user moved on, so do not pull them into the room.
+                        if (showNewMessage && roomId != null) {
+                            NavigationController.navigateTo(HostedRoomsKey(roomId = roomId))
+                        }
+                        showNewMessage = false
                     }
-                HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
+                }
+            },
+        )
+    }
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding(),
+    ) {
+        val inboxProfiles =
+            remember(state.profiles) {
+                state.profiles.map { CronInboxProfile(it.name, it.effectiveTitle) }
             }
-            if (choosingShareBot && !lockState.locked) {
-                ShareHomeBanner(onCancel = ShareInbox::discardPending)
-            }
-            if (searchQuery.isNotEmpty()) {
-                val searchScope = dataScope
-                val searchableBots =
-                    state.profiles
-                        .takeIf { state.connectionOwner == connectionOwner }
-                        .orEmpty()
-                        .filter { ProfileLock.allowsActiveProfile(it.name) }
-                        .associateBy { it.name }
-                if (searchableBots.isEmpty() && state.isLoading) {
-                    LoadingState(modifier = Modifier.weight(1f))
-                } else {
-                    HomeChatSearch(
-                        scope = searchScope,
-                        profiles = searchableBots.mapValues { it.value.effectiveTitle },
-                        query = searchQuery,
-                        onOpenChat = { profileName, sessionId ->
-                            val profile = searchableBots[profileName]
-                            if (!openingSearchResult && profile != null) {
-                                focusManager.clearFocus()
-                                openingSearchResult = true
-                                scope.launch {
-                                    try {
-                                        if (AuthManager.currentDataScope() != searchScope) return@launch
-                                        val owner = viewModel.selectBot(profile)
-                                        if (owner == null || owner.connectionOwner() != connectionOwner) {
-                                            viewModel.showToast(openError)
-                                        } else {
-                                            NavigationController.openChatSession(sessionId, scope = owner)
-                                        }
-                                    } finally {
-                                        openingSearchResult = false
+        HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
+        if (choosingShareBot) {
+            ShareHomeBanner(onCancel = ShareInbox::discardPending)
+        }
+        if (searchQuery.isNotEmpty()) {
+            val searchScope = dataScope
+            val searchableBots =
+                state.profiles
+                    .takeIf { state.connectionOwner == connectionOwner }
+                    .orEmpty()
+                    .associateBy { it.name }
+            if (searchableBots.isEmpty() && state.isLoading) {
+                LoadingState(modifier = Modifier.weight(1f))
+            } else {
+                HomeChatSearch(
+                    scope = searchScope,
+                    profiles = searchableBots.mapValues { it.value.effectiveTitle },
+                    query = searchQuery,
+                    onOpenChat = { profileName, sessionId ->
+                        val profile = searchableBots[profileName]
+                        if (!openingSearchResult && profile != null) {
+                            focusManager.clearFocus()
+                            openingSearchResult = true
+                            scope.launch {
+                                try {
+                                    if (AuthManager.currentDataScope() != searchScope) return@launch
+                                    val owner = viewModel.selectBot(profile)
+                                    if (owner == null || owner.connectionOwner() != connectionOwner) {
+                                        viewModel.showToast(openError)
+                                    } else {
+                                        NavigationController.openChatSession(sessionId, scope = owner)
                                     }
+                                } finally {
+                                    openingSearchResult = false
                                 }
                             }
-                        },
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        }
+                    },
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            }
+        } else {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HomeInboxButton(
+                    hasUnread = anyInboxUnread || !rememberInboxAttention(dataScope)?.items.isNullOrEmpty(),
+                    onClick = {
+                        haptic()
+                        NavigationController.navigateTo(InboxOverviewScreen)
+                    },
+                )
+                Spacer(Modifier.weight(1f))
+                if (state.hasHiddenBots) {
+                    HermesIconButton(
+                        imageVector =
+                            if (state.showHidden) {
+                                Icons.Filled.VisibilityOff
+                            } else {
+                                Icons.Filled.Visibility
+                            },
+                        label =
+                            stringResource(
+                                if (state.showHidden) R.string.bots_hide_hidden else R.string.bots_show_hidden,
+                            ),
+                        onClick = viewModel::toggleShowHidden,
                     )
                 }
-            } else {
-                Row(
+                Box(
                     modifier =
                         Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .clickable(role = Role.Button) {
+                                haptic()
+                                showCreate = true
+                            },
+                    contentAlignment = Alignment.Center,
                 ) {
-                    if (!lockState.locked) CronInboxButton()
-                    Spacer(Modifier.weight(1f))
-                    if (!lockState.locked) {
-                        if (state.hasHiddenBots) {
-                            HermesIconButton(
-                                imageVector =
-                                    if (state.showHidden) {
-                                        Icons.Filled.VisibilityOff
-                                    } else {
-                                        Icons.Filled.Visibility
-                                    },
-                                label =
-                                    stringResource(
-                                        if (state.showHidden) R.string.bots_hide_hidden else R.string.bots_show_hidden,
-                                    ),
-                                onClick = viewModel::toggleShowHidden,
-                            )
-                        }
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                                    .clickable(role = Role.Button) {
-                                        haptic()
-                                        showCreate = true
-                                    },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Add,
-                                contentDescription = stringResource(R.string.bots_action_create),
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = stringResource(R.string.bots_action_create),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
+            }
 
+            if (!minimalLayout) {
                 Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 28.dp, bottom = 8.dp),
+                            .padding(top = 12.dp, bottom = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     if (center != null) {
@@ -295,19 +365,38 @@ fun BotHome(
                         val statusDescription =
                             listOfNotNull(
                                 if (centerIsWorking) stringResource(R.string.bots_status_working) else null,
-                                if (centerHasUnread) stringResource(R.string.bots_status_unread) else null,
+                                if (centerUnreadChats > 0) stringResource(R.string.bots_status_unread) else null,
                             ).joinToString(", ").takeIf { it.isNotEmpty() }
-                        Box(contentAlignment = Alignment.Center) {
+                        // Pack artwork is wider than a photo; ring, contour and badge follow what is visible.
+                        val centerUsesPack =
+                            centerImageUrl == null &&
+                                centerIcon?.onLightDisc == false &&
+                                center.name in state.avatarResolved
+                        val heroDiameter =
+                            if (centerUsesPack) homePackArtworkDiameter(HomeHeroPackIconSize) else HomeHeroSize
+                        HomeHero(
+                            diameter = heroDiameter,
+                            isWorking = centerIsWorking,
+                            unreadChats = centerUnreadChats,
+                            ringAngle = ringAngle,
+                        ) {
                             Box(
                                 modifier =
                                     Modifier
-                                        .padding(HomeBotOrbitMargin)
                                         // Round like the avatar, so the tap ripple is not a square.
                                         .clip(CircleShape)
-                                        .clickable(role = Role.Button) {
-                                            haptic()
-                                            openBot(scope, viewModel, center, openError)
-                                        }.semantics {
+                                        .combinedClickable(
+                                            role = Role.Button,
+                                            onClick = {
+                                                haptic()
+                                                openBot(scope, viewModel, center, openError)
+                                            },
+                                            onLongClickLabel = botMenuLabel,
+                                            onLongClick = {
+                                                haptic()
+                                                centerMenuOpen = true
+                                            },
+                                        ).semantics {
                                             contentDescription = center.effectiveTitle
                                             statusDescription?.let { stateDescription = it }
                                         },
@@ -320,6 +409,7 @@ fun BotHome(
                                         size = 128.dp,
                                         showPresence = false,
                                         animateImage = false,
+                                        backgroundColor = MaterialTheme.colorScheme.background,
                                     )
                                 } else if (center.name !in state.avatarResolved) {
                                     // Photo lookup still running: stay empty rather than flash the stock icon.
@@ -336,6 +426,7 @@ fun BotHome(
                                         animateImage = false,
                                         // Pack icons carry transparent padding, so they draw larger than photos.
                                         packIconSize = HomeHeroPackIconSize,
+                                        backgroundColor = MaterialTheme.colorScheme.background,
                                     )
                                 } else {
                                     HoodieBotLogo(
@@ -343,17 +434,6 @@ fun BotHome(
                                         contentDescription = stringResource(R.string.bots_default_logo_description),
                                     )
                                 }
-                            }
-                            if (centerIsWorking) {
-                                val artworkSize =
-                                    if (centerIcon != null && centerImageUrl == null &&
-                                        center.name in state.avatarResolved
-                                    ) {
-                                        homePackArtworkDiameter(HomeHeroPackIconSize)
-                                    } else {
-                                        128.dp
-                                    }
-                                HomeBotWorkOrbit(center.name, artworkSize, workPhase)
                             }
                         }
                         Spacer(Modifier.height(4.dp))
@@ -367,214 +447,307 @@ fun BotHome(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                    }
-                }
-
-                val error = state.errorMessage
-                when {
-                    state.profiles.isEmpty() && state.isLoading -> {
-                        LoadingState(modifier = Modifier.weight(1f))
-                    }
-
-                    state.profiles.isEmpty() && error != null -> {
-                        ErrorState(
-                            error,
-                            onRetry = { viewModel.loadBots(isRefresh = true) },
-                            modifier = Modifier.weight(1f),
+                        HomeHeroStatus(isWorking = centerIsWorking, unreadChats = centerUnreadChats)
+                        HomeBotMenu(
+                            expanded = centerMenuOpen,
+                            onDismiss = { centerMenuOpen = false },
+                            profile = center,
+                            state = state,
+                            viewModel = viewModel,
+                            hasUnread = centerUnreadChats > 0,
                         )
                     }
+                }
+            }
 
-                    state.profiles.isEmpty() -> {
-                        EmptyState(stringResource(R.string.bots_empty_title), modifier = Modifier.weight(1f))
-                    }
+            val error = state.errorMessage
+            when {
+                state.profiles.isEmpty() && (state.isLoading || (error != null && !errorsVisible)) -> {
+                    LoadingState(modifier = Modifier.weight(1f))
+                }
 
-                    else -> {
+                state.profiles.isEmpty() && error != null -> {
+                    ErrorState(
+                        error,
+                        onRetry = { viewModel.loadBots(isRefresh = true) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                state.profiles.isEmpty() -> {
+                    EmptyState(stringResource(R.string.bots_empty_title), modifier = Modifier.weight(1f))
+                }
+
+                else -> {
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
                         LazyColumn(
-                            modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth(),
+                            modifier = Modifier.fillMaxSize(),
                             contentPadding =
                                 androidx.compose.foundation.layout
-                                    .PaddingValues(bottom = 8.dp),
+                                    .PaddingValues(
+                                        start = 16.dp,
+                                        // Without the hero the list would stick to the buttons above.
+                                        top = if (minimalLayout) 16.dp else 0.dp,
+                                        end = 16.dp,
+                                        bottom = 16.dp,
+                                    ),
                         ) {
-                            state.iconRefreshError?.let { error ->
-                                item {
-                                    TextButton(onClick = { viewModel.loadBots(isRefresh = true) }) {
-                                        Text(stringResource(error))
+                            if (errorsVisible && !connected) {
+                                item(key = "connection") {
+                                    HomeConnectionNotice(connection, onReconnect = HermesWsClient::connect)
+                                }
+                            }
+                            if (listedBots.isNotEmpty()) {
+                                item(key = "bots") {
+                                    TonalCard(Modifier.testTag("home_bot_list")) {
+                                        listedBots.forEachIndexed { index, profile ->
+                                            key(profile.name) {
+                                                if (index > 0) TonalDivider()
+                                                HomeBotListRow(
+                                                    profile = profile,
+                                                    state = state,
+                                                    viewModel = viewModel,
+                                                    avatarMotion = avatarMotion,
+                                                    statuses = botStatuses,
+                                                    ringAngle = ringAngle,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
-                            items(others, key = { it.name }) { profile ->
-                                BotRow(
-                                    profile = profile,
-                                    avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
-                                    mobileIcon = state.iconFor(profile.name),
-                                    photoPending = profile.name !in state.avatarResolved,
-                                    avatarMotion = avatarMotion,
-                                    isWorking = profile.name in workingBots,
-                                    hasUnread = profile.name in unreadBots,
-                                    workPhase = workPhase,
-                                    onClick = {
-                                        haptic()
-                                        openBot(scope, viewModel, profile, openError)
-                                    },
-                                )
+                            // Shared content goes to one bot, not to a group chat.
+                            if (showGroups) {
+                                item(key = "groups") {
+                                    HomeGroupsSection(
+                                        groups = homeGroups,
+                                        unread = groupUnread,
+                                        error = groupsError,
+                                        expanded = groupsExpanded,
+                                        onToggle = { groupsExpanded = !groupsExpanded },
+                                        canDeleteHosted = state.canDisbandHostedRooms,
+                                        viewModel = viewModel,
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
+        }
 
-            Row(
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clickable(role = Role.Button) {
+                            haptic()
+                            showAppsSheet = true
+                        }.testTag("home_apps_button"),
+                contentAlignment = Alignment.Center,
             ) {
+                Icon(
+                    imageVector = Icons.Outlined.GridView,
+                    contentDescription = stringResource(R.string.home_apps_title),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .testTag("home_chat_search"),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                shape = CircleShape,
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.home_search),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                trailingIcon = {
+                    if (searchText.isNotEmpty()) {
+                        HermesIconButton(
+                            imageVector = Icons.Filled.Close,
+                            label = stringResource(R.string.chat_action_close_search),
+                            onClick = {
+                                searchText = ""
+                                focusManager.clearFocus()
+                            },
+                        )
+                    }
+                },
+                colors =
+                    OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        cursorColor = MaterialTheme.colorScheme.primary,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+            )
+            // Fork (homie): the pencil sits beside the search, mirroring the apps button on the left.
+            if (!choosingShareBot && profilesOnHome.isNotEmpty()) {
+                HomeNewMessageButton(
+                    onClick = {
+                        haptic()
+                        showNewMessage = true
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Fork (homie): the roster entry of the globally active profile ([AuthManager] data scope);
+ * the server's "default" alias maps onto the default profile.
+ */
+internal fun activeHomeProfile(
+    profiles: List<ProfileInfo>,
+    activeProfileId: String?,
+): ProfileInfo? {
+    if (activeProfileId == null) return null
+    return profiles.firstOrNull { it.name == activeProfileId }
+        ?: if (activeProfileId == AuthManager.DEFAULT_PROFILE_ID) {
+            profiles.firstOrNull { it.is_default == true }
+        } else {
+            null
+        }
+}
+
+/** One bot of the home list with its tap target and long-press menu. */
+@Composable
+private fun HomeBotListRow(
+    profile: ProfileInfo,
+    state: BotsUiState,
+    viewModel: BotsViewModel,
+    avatarMotion: InfiniteTransition?,
+    statuses: HomeBotStatus,
+    ringAngle: State<Float>?,
+) {
+    val scope = rememberCoroutineScope()
+    val haptic = rememberHapticClick()
+    val openError = stringResource(R.string.bots_open_profile_failed)
+    BotRow(
+        profile = profile,
+        avatar = profile.resolvedBotAvatar(state.avatarDataUrls),
+        mobileIcon = state.iconFor(profile.name),
+        photoPending = profile.name !in state.avatarResolved,
+        avatarMotion = avatarMotion,
+        isWorking = profile.name in statuses.working,
+        unreadChats = statuses.unreadChats[profile.name] ?: 0,
+        ringAngle = ringAngle,
+        onClick = {
+            haptic()
+            openBot(scope, viewModel, profile, openError)
+        },
+        menu = { expanded, onDismiss ->
+            HomeBotMenu(
+                expanded = expanded,
+                onDismiss = onDismiss,
+                profile = profile,
+                state = state,
+                viewModel = viewModel,
+                hasUnread = profile.name in statuses.unread,
+            )
+        },
+    )
+}
+
+/** The big default bot: contour at rest, work ring around it, unread badge at its upper right edge. */
+@Composable
+private fun HomeHero(
+    diameter: Dp,
+    isWorking: Boolean,
+    unreadChats: Int,
+    ringAngle: State<Float>?,
+    content: @Composable () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Box(contentAlignment = Alignment.Center) {
+        content()
+        Box(
+            modifier =
+                Modifier
+                    .size(diameter + HomeHeroRingMargin * 2)
+                    .homeWorkRing(isWorking, ringAngle, scheme.primary, HomeHeroRingStroke),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(diameter).border(TonalDefaults.Hairline, scheme.outlineVariant, CircleShape))
+            if (unreadChats > 0) {
+                // The circle meets its 45 degree diagonal at 0.3536 of the diameter from the center.
                 Box(
                     modifier =
                         Modifier
-                            .size(48.dp)
+                            .offset(x = diameter * 0.3536f, y = -diameter * 0.3536f)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
-                            .clickable(role = Role.Button) {
-                                haptic()
-                                onOpenDrawer()
-                            },
-                    contentAlignment = Alignment.Center,
+                            .background(scheme.background)
+                            .padding(3.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.GridView,
-                        contentDescription = stringResource(R.string.content_desc_open_drawer),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                OutlinedTextField(
-                    value = searchText,
-                    onValueChange = { searchText = it },
-                    modifier = Modifier.weight(1f).testTag("home_chat_search"),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                    shape = RoundedCornerShape(24.dp),
-                    placeholder = {
-                        Text(
-                            text = stringResource(R.string.home_search),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchText.isNotEmpty()) {
-                            HermesIconButton(
-                                imageVector = Icons.Filled.Close,
-                                label = stringResource(R.string.chat_action_close_search),
-                                onClick = {
-                                    searchText = ""
-                                    focusManager.clearFocus()
-                                },
-                            )
-                        }
-                    },
-                    colors =
-                        OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            focusedBorderColor = Color.Transparent,
-                            unfocusedBorderColor = Color.Transparent,
-                            cursorColor = MaterialTheme.colorScheme.onSurface,
-                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                )
-                // Group chats sit opposite the drawer button, as an icon in the same style.
-                val groupScope = dataScope
-                if (!lockState.locked && groupScope != null) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
-                                .clickable(role = Role.Button) {
-                                    haptic()
-                                    if (AuthManager.currentDataScope() == groupScope) {
-                                        NavigationController.navigateTo(GroupListKey(groupScope.inMemoryKey()))
-                                    }
-                                }.testTag("home_group_chats"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Group,
-                            contentDescription = stringResource(R.string.group_list_title),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+                    HomeUnreadBadge(unreadChats, dotSize = 14.dp)
                 }
             }
         }
     }
-    DisableDrawerGestures()
 }
 
+/**
+ * Status line under the hero name, for screen readers only: ring and badge already show the state.
+ * The empty line keeps its height, so the bot list never jumps.
+ */
 @Composable
-private fun CronInboxButton() {
-    val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-    val badgeState by CronInboxBadgeStore.state.collectAsStateWithLifecycle()
-    val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
-    val attention = rememberInboxAttention(dataScope)
-    val unreadCount =
-        badgeState.unreadCountFor(dataScope) +
-            homeInbox.otherProfilesUnread(dataScope?.connectionOwner(), dataScope?.activeProfileId)
-    val unreadDescription =
-        if (unreadCount > 0) {
-            pluralStringResource(R.plurals.cron_inbox_unread_count, unreadCount, unreadCount)
-        } else {
-            null
-        }
-    val attentionCount = attention?.items?.size ?: 0
-    val attentionDescription =
-        if (attentionCount > 0) {
-            pluralStringResource(R.plurals.cron_inbox_attention_count, attentionCount, attentionCount)
-        } else {
-            null
-        }
-    Box(
+private fun HomeHeroStatus(
+    isWorking: Boolean,
+    unreadChats: Int,
+) {
+    val text =
+        listOfNotNull(
+            if (isWorking) stringResource(R.string.home_status_working) else null,
+            if (unreadChats > 0) {
+                pluralStringResource(R.plurals.home_status_unread_chats, unreadChats, unreadChats)
+            } else {
+                null
+            },
+        ).joinToString(" · ")
+    Text(
+        text = "",
         modifier =
             Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .clickable(role = Role.Button) { NavigationController.navigateTo(CronInboxScreen) }
-                .semantics {
-                    val descriptions = listOfNotNull(attentionDescription, unreadDescription)
-                    if (descriptions.isNotEmpty()) stateDescription = descriptions.joinToString(". ")
-                }.testTag("home_cron_inbox"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_home_cron_inbox),
-            contentDescription = stringResource(R.string.cron_inbox_title),
-            tint = MaterialTheme.colorScheme.onSurface,
-        )
-        if (unreadCount > 0 || attentionCount > 0) {
-            Badge(
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 7.dp).size(8.dp),
-                containerColor = HomeInboxUnread,
-            )
-        }
-    }
+                // Outside the padding: a node without any width would be skipped by TalkBack.
+                .clearAndSetSemantics {
+                    testTag = "home_hero_status"
+                    this.text = AnnotatedString(text)
+                }.padding(horizontal = 16.dp),
+        style = TonalDefaults.SectionLabel,
+        maxLines = 1,
+    )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BotRow(
     profile: ProfileInfo,
@@ -583,12 +756,21 @@ private fun BotRow(
     photoPending: Boolean,
     avatarMotion: InfiniteTransition?,
     isWorking: Boolean,
-    hasUnread: Boolean,
-    workPhase: State<Float>?,
+    unreadChats: Int,
+    ringAngle: State<Float>?,
     onClick: () -> Unit,
+    menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit = { _, _ -> },
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val longPressHaptic = rememberHapticClick()
+    val menuLabel = stringResource(R.string.home_bot_menu_open)
+    val scheme = MaterialTheme.colorScheme
+    val hasUnread = unreadChats > 0
     val recentSession = profile.mostRecentBotSession()
-    val preview = recentSession?.preview?.takeIf { it.isNotBlank() } ?: profile.effectiveDescription
+    // Fork (homie): "Chat-Vorschau auf der Startseite" (Darstellung) switches this line off.
+    val previewEnabled by HomeChatPreviewDisplay.visible
+        .collectAsStateWithLifecycle()
+    val preview = homeRowPreviewText(previewEnabled, recentSession?.preview, profile.effectiveDescription)
     val stamp = formatBotTime(recentSession?.lastActivity ?: 0.0)
     val statusDescription =
         listOfNotNull(
@@ -599,72 +781,84 @@ private fun BotRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .layout { measurable, constraints ->
-                    // Icons carry transparent padding, so trim row pitch by ~1/4 of the visible gap.
-                    val placeable = measurable.measure(constraints)
-                    val trim = 12.dp.roundToPx()
-                    layout(placeable.width, placeable.height - trim) { placeable.place(0, -trim / 2) }
-                }.clickable(role = Role.Button, onClick = onClick)
-                .semantics { statusDescription?.let { stateDescription = it } }
-                // The avatar slot is 88dp but the visible circle only 52dp, so ~18dp of transparent edge
-                // already pads the left side. Drop the start padding so the visible gaps match the
-                // 16dp on the right (18dp left vs 16dp right: centred, a hair to the left).
-                .padding(start = 0.dp, end = 16.dp, top = 3.5.dp, bottom = 3.5.dp),
+                .combinedClickable(
+                    role = Role.Button,
+                    onClick = onClick,
+                    onLongClickLabel = menuLabel,
+                    onLongClick = {
+                        longPressHaptic()
+                        menuOpen = true
+                    },
+                ).semantics { statusDescription?.let { stateDescription = it } }
+                // The avatar slot carries 4dp for the work ring, so the picture itself starts at 16dp.
+                .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(HomeBotRowAvatarSlot), contentAlignment = Alignment.Center) {
-            // Photo lookup running: keep the slot empty instead of flashing the pack icon.
-            if (!photoPending) {
-                HomeBotAvatar(
-                    profile = profile,
-                    avatar = avatar,
-                    mobileIcon = mobileIcon,
-                    motion = avatarMotion,
-                )
-            }
-            if (isWorking) {
-                val artworkSize =
-                    if (mobileIcon ==
-                        null
-                    ) {
-                        HomeBotRowAvatarSize
-                    } else {
-                        homePackArtworkDiameter(HomeBotRowAvatarSlot)
-                    }
-                HomeBotWorkOrbit(profile.name, artworkSize, workPhase)
-            }
-        }
-        Column(
+        Box(
             modifier =
                 Modifier
-                    .weight(1f)
-                    .offset(x = (-6).dp)
-                    .padding(end = 12.dp),
+                    .size(HomeBotRowAvatarSlot)
+                    .homeWorkRing(isWorking, ringAngle, scheme.primary, stroke = 2.dp),
+            contentAlignment = Alignment.Center,
         ) {
+            // Photo lookup running: keep the slot empty instead of flashing the pack icon.
+            if (!photoPending) {
+                if (profile.is_default == true && mobileIcon == null && avatar?.image_url.isNullOrBlank()) {
+                    // Same stock logo as the large picture; only the minimal layout lists the default bot.
+                    HoodieBotLogo(
+                        size = HomeBotRowAvatarSize,
+                        contentDescription = stringResource(R.string.bots_default_logo_description),
+                    )
+                } else {
+                    HomeBotAvatar(
+                        profile = profile,
+                        avatar = avatar,
+                        mobileIcon = mobileIcon,
+                        motion = avatarMotion,
+                    )
+                }
+            }
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp, end = 12.dp)) {
+            menu(menuOpen) { menuOpen = false }
             Text(
                 text = profile.effectiveTitle,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                fontWeight = if (hasUnread) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (isWorking) {
+                // The ring shows the work; only screen readers still get the label, in place of the preview.
+                val workingLabel = stringResource(R.string.home_status_working)
+                Spacer(Modifier.semantics { text = AnnotatedString(workingLabel) })
+            }
             if (preview.isNotBlank()) {
                 Text(
                     text = preview,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = if (isWorking) Modifier.clearAndSetSemantics {} else Modifier,
+                    color = if (hasUnread) scheme.onSurface else scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    fontWeight = if (hasUnread) FontWeight.Bold else FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
-        if (stamp.isNotEmpty()) {
-            UnreadTimestamp(
-                timestamp = stamp,
-                unread = hasUnread,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (stamp.isNotEmpty()) {
+                Text(
+                    text = stamp,
+                    color = if (hasUnread) scheme.primary else scheme.onSurfaceSubtle,
+                    style = TonalDefaults.Meta,
+                    maxLines = 1,
+                )
+            }
+            HomeUnreadBadge(unreadChats)
         }
     }
 }
@@ -674,14 +868,41 @@ private fun openBot(
     viewModel: BotsViewModel,
     profile: ProfileInfo,
     openError: String,
+    focusComposer: Boolean = false,
+    newChat: Boolean = false,
 ) {
+    // Fork (homie): the new-message picker opens the chat ready to type; armed right before navigating.
+    val openChat = { owner: com.m57.hermescontrol.data.local.DataScope ->
+        if (focusComposer) ComposerFocusRequest.request()
+        // Fork (homie): the pencil always starts a fresh chat; a bot tap resumes its last one.
+        if (newChat) {
+            NavigationController.openNewChat(returnToList = true, scope = owner)
+        } else {
+            openBotChat(owner, profile)
+        }
+    }
+    val current = AuthManager.currentDataScope()
+    val activeName = current?.activeProfileId
+    val isDefaultActive =
+        activeName == profile.name ||
+            (profile.is_default == true && activeName == AuthManager.DEFAULT_PROFILE_ID)
+    if (current != null &&
+        current.connectionOwner() == viewModel.uiState.value.connectionOwner &&
+        isDefaultActive
+    ) {
+        // Same bot is already selected: skip the suspend profile switch and open the chat at once.
+        openChat(current)
+        // Shared content waits for a bot: tapping one here is the pick, no dialog needed.
+        if (current == AuthManager.currentDataScope()) ShareInbox.addressTo(current)
+        return
+    }
     scope.launch {
         val owner = viewModel.selectBot(profile)
         if (owner == null) {
             viewModel.showToast(openError)
             return@launch
         }
-        openBotChat(owner, profile)
+        openChat(owner)
         // Shared content waits for a bot: tapping one here is the pick, no dialog needed.
         if (owner == AuthManager.currentDataScope()) ShareInbox.addressTo(owner)
     }
@@ -695,8 +916,8 @@ private fun ShareHomeBanner(onCancel: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .clip(TonalDefaults.CardShape)
+                .background(MaterialTheme.colorScheme.primaryContainer)
                 .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -704,19 +925,19 @@ private fun ShareHomeBanner(onCancel: () -> Unit) {
             Text(
                 stringResource(R.string.share_choose_bot),
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
                 stringResource(R.string.share_open_as_draft),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
     }
 }
 
-private fun formatBotTime(epochSeconds: Double): String {
+internal fun formatBotTime(epochSeconds: Double): String {
     if (epochSeconds <= 0.0) return ""
     val zone = ZoneId.systemDefault()
     val dateTime = Instant.ofEpochMilli((epochSeconds * 1000).toLong()).atZone(zone)

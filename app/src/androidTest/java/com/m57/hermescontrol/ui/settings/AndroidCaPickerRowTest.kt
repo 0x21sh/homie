@@ -37,8 +37,7 @@ import com.m57.hermescontrol.data.remote.CaReference
 import com.m57.hermescontrol.data.remote.CaSource
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
-import com.m57.hermescontrol.theme.resolveColorScheme
+import com.m57.hermescontrol.theme.homeColorScheme
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -87,7 +86,7 @@ class AndroidCaPickerRowTest(
         assertTrue(text.lineCount > 1)
         assertTrue((0 until text.lineCount).none { text.isLineEllipsized(it) })
         assertEquals(
-            resolveColorScheme(ThemePreset.DEFAULT, theme == ThemePreference.DARK).primary,
+            homeColorScheme(theme == ThemePreference.DARK).primary,
             text.layoutInput.style.color,
         )
         buttons[1].performClick()
@@ -163,7 +162,7 @@ class AndroidCaPickerRowTest(
         val expected = referenceText.captureToImage().toPixelMap()
         assertEquals(expected.width, actual.width)
         assertEquals(expected.height, actual.height)
-        val scheme = resolveColorScheme(ThemePreset.DEFAULT, theme == ThemePreference.DARK)
+        val scheme = homeColorScheme(theme == ThemePreference.DARK)
         var inkPixels = 0
         for (y in 0 until expected.height) {
             for (x in 0 until expected.width) {

@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
  *
  * | Token        | Radius | Use case                              |
  * |--------------|--------|---------------------------------------|
- * | extraSmall   | 4 dp   | Chips, badges, inline toggles         |
+ * | extraSmall   | 12 dp  | Text fields, snackbars (M3 defaults)  |
  * | small        | 8 dp   | Text fields, small cards, small FAB   |
  * | medium       | 12 dp  | Standard cards, list rows, dialogs    |
  * | large        | 16 dp  | Large cards, bottom sheets, FAB       |
@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
  */
 val HermesShapes =
     Shapes(
-        extraSmall = RoundedCornerShape(4.dp),
+        extraSmall = RoundedCornerShape(12.dp),
         small = RoundedCornerShape(8.dp),
         medium = RoundedCornerShape(12.dp),
         large = RoundedCornerShape(16.dp),

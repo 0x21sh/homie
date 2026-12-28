@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton
 import com.m57.hermescontrol.ui.common.HermesTooltip
@@ -56,7 +57,7 @@ internal fun SpeechPlaybackButton(
                     imageVector = if (isActive) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
                     contentDescription = null,
                     modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.onSurfaceSubtle,
                 )
             }
         }

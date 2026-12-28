@@ -9,11 +9,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
-import com.m57.hermescontrol.data.model.KanbanColumn
+import androidx.test.platform.app.InstrumentationRegistry
+import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.KanbanProfile
 import com.m57.hermescontrol.data.model.KanbanTask
 import com.m57.hermescontrol.theme.HermesControlTheme
-import com.m57.hermescontrol.ui.kanban.components.KanbanCreateTaskDialog
+import com.m57.hermescontrol.ui.kanban.components.KanbanCreateTaskSheet
 import com.m57.hermescontrol.ui.kanban.components.KanbanFilterSheet
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -61,8 +62,7 @@ class KanbanScreenTest {
     fun testWorkspacePathVisibilityInCreateTaskDialog() {
         composeTestRule.setContent {
             HermesControlTheme {
-                KanbanCreateTaskDialog(
-                    columns = listOf(KanbanColumn(name = "todo")),
+                KanbanCreateTaskSheet(
                     defaultColumn = "todo",
                     profiles = listOf(KanbanProfile(name = "researcher")),
                     existingTasks = emptyList(),
@@ -95,8 +95,7 @@ class KanbanScreenTest {
     fun testDefaultAssigneeOptionPresent() {
         composeTestRule.setContent {
             HermesControlTheme {
-                KanbanCreateTaskDialog(
-                    columns = listOf(KanbanColumn(name = "todo")),
+                KanbanCreateTaskSheet(
                     defaultColumn = "todo",
                     profiles = listOf(KanbanProfile(name = "researcher")),
                     existingTasks = emptyList(),
@@ -108,6 +107,8 @@ class KanbanScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("researcher (Default)").assertIsDisplayed()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val label = context.getString(R.string.kanban_assignee_default_suffix, "researcher")
+        composeTestRule.onNodeWithText(label).performScrollTo().assertIsDisplayed()
     }
 }

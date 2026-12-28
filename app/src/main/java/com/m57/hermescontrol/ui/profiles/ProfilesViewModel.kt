@@ -17,7 +17,6 @@ import com.m57.hermescontrol.data.model.RenameProfileRequest
 import com.m57.hermescontrol.data.model.Skill
 import com.m57.hermescontrol.data.model.UpdateProfileDescriptionRequest
 import com.m57.hermescontrol.data.model.UpdateProfileModelRequest
-import com.m57.hermescontrol.data.model.UpdateProfileSoulRequest
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
@@ -27,6 +26,7 @@ import com.m57.hermescontrol.data.session.fetchActiveProfile
 import com.m57.hermescontrol.ui.common.ToastHost
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,8 +41,6 @@ data class ProfilesUiState(
     val profiles: List<ProfileInfo> = emptyList(),
     val activeProfileName: String? = null,
     val sharedGatewayProfiles: List<String> = emptyList(),
-    val selectedSoulContent: String? = null,
-    val isLoadingSoul: Boolean = false,
     val errorMessage: String? = null,
     val toastMessage: String? = null,
     val showHidden: Boolean = false,
@@ -132,8 +130,6 @@ class ProfilesViewModel(
                 profiles = emptyList(),
                 activeProfileName = null,
                 sharedGatewayProfiles = emptyList(),
-                selectedSoulContent = null,
-                isLoadingSoul = false,
                 errorMessage = null,
                 isAutoDescribing = false,
                 setupCommand = null,
@@ -252,71 +248,6 @@ class ProfilesViewModel(
         }
     }
 
-    fun loadSoul(profileName: String) {
-        _uiState.update { it.copy(isLoadingSoul = true, selectedSoulContent = null) }
-        viewModelScope.launch {
-            val result =
-                withContext(ioDispatcher) {
-                    safeApiRead { ApiClient.hermesApi.getProfileSoul(profileName) }
-                }
-            when (result) {
-                is NetworkResult.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingSoul = false,
-                            selectedSoulContent = result.data.content,
-                        )
-                    }
-                }
-
-                is NetworkResult.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingSoul = false,
-                            toastMessage = "Failed to load soul: ${result.error.message}",
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    fun saveSoul(
-        profileName: String,
-        content: String,
-    ) {
-        viewModelScope.launch {
-            val result =
-                withContext(ioDispatcher) {
-                    safeApiCall {
-                        ApiClient.hermesApi.updateProfileSoul(
-                            profileName,
-                            UpdateProfileSoulRequest(content),
-                        )
-                    }
-                }
-            when (result) {
-                is NetworkResult.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            selectedSoulContent = null,
-                            toastMessage = "Soul updated successfully",
-                        )
-                    }
-                    loadProfiles(forceRefresh = true)
-                }
-
-                is NetworkResult.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            toastMessage = "Failed to save soul: ${result.error.message}",
-                        )
-                    }
-                }
-            }
-        }
-    }
-
     fun updateModel(
         profileName: String,
         provider: String,
@@ -351,10 +282,6 @@ class ProfilesViewModel(
 
     override fun clearToast() {
         _uiState.update { it.copy(toastMessage = null) }
-    }
-
-    fun closeSoulDialog() {
-        _uiState.update { it.copy(selectedSoulContent = null) }
     }
 
     fun cloneProfile(
@@ -436,8 +363,10 @@ class ProfilesViewModel(
     fun renameProfile(
         oldName: String,
         newName: String,
+        onProfileSwitched: (DataScope, DataScope) -> Unit = { _, _ -> },
     ) {
         if (oldName == newName) return
+        val origin = AuthManager.currentDataScope()
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             val result =
@@ -451,7 +380,8 @@ class ProfilesViewModel(
                 }
             when (result) {
                 is NetworkResult.Success -> {
-                    AgentDisplayName.rename(AuthManager.dataScopeFlow.value?.connectionProfileId, oldName, newName)
+                    AgentDisplayName.rename(origin?.connectionProfileId, oldName, newName)
+                    followProfileMutation(origin, oldName, newName, onProfileSwitched)
                     _uiState.update {
                         it.copy(
                             toastMessage = "Profile '$oldName' renamed to '$newName'",
@@ -472,16 +402,21 @@ class ProfilesViewModel(
         }
     }
 
-    fun deleteProfile(name: String) {
+    fun deleteProfile(
+        name: String,
+        onProfileSwitched: (DataScope, DataScope) -> Unit = { _, _ -> },
+    ) {
+        val origin = AuthManager.currentDataScope()
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             val result =
                 withContext(ioDispatcher) {
-                    safeApiCall { ApiClient.hermesApi.deleteProfile(name) }
+                    safeApiCall { ApiClient.hermesApi.deleteProfile(name, origin) }
                 }
             when (result) {
                 is NetworkResult.Success -> {
-                    AgentDisplayName.set(AuthManager.dataScopeFlow.value?.connectionProfileId, name, null)
+                    AgentDisplayName.set(origin?.connectionProfileId, name, null)
+                    followProfileMutation(origin, name, AuthManager.DEFAULT_PROFILE_ID, onProfileSwitched)
                     _uiState.update {
                         it.copy(
                             toastMessage = "Profile '$name' deleted",
@@ -498,6 +433,21 @@ class ProfilesViewModel(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private suspend fun followProfileMutation(
+        origin: DataScope?,
+        previousName: String,
+        targetName: String,
+        onProfileSwitched: (DataScope, DataScope) -> Unit,
+    ) {
+        if (origin == null || origin.activeProfileId != previousName || AuthManager.currentDataScope() != origin) return
+        withContext(NonCancellable) {
+            val connection = origin.copy(activeProfileId = AuthManager.DEFAULT_PROFILE_ID)
+            if (ProfileSwitchCoordinator.switchProfile(targetName, connection) is NetworkResult.Success) {
+                onProfileSwitched(origin, origin.copy(activeProfileId = targetName))
             }
         }
     }

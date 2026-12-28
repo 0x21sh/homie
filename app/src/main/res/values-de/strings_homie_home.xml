@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_status_working">Arbeitet…</string>
+    <plurals name="home_status_unread_chats">
+        <item quantity="one">Neue Nachricht</item>
+        <item quantity="other">Neue Nachrichten in %1$d Chats</item>
+    </plurals>
+</resources>

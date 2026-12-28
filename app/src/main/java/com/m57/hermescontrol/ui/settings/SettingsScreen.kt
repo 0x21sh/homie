@@ -1,45 +1,33 @@
 package com.m57.hermescontrol.ui.settings
 
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ChatBubbleOutline
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.BuildConfig
+import com.m57.hermescontrol.ClientCertificatesScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsAbout
@@ -49,24 +37,24 @@ import com.m57.hermescontrol.SettingsChat
 import com.m57.hermescontrol.SettingsConnection
 import com.m57.hermescontrol.SettingsNotifications
 import com.m57.hermescontrol.SettingsSecurity
-import com.m57.hermescontrol.SettingsVault
 import com.m57.hermescontrol.applock.LocalAppLockController
 import com.m57.hermescontrol.data.local.AuthManager
-import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.profilelock.ProfileLockCard
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.chat.label
+import com.m57.hermescontrol.ui.common.GroupedCard
+import com.m57.hermescontrol.ui.common.GroupedCardDefaults
+import com.m57.hermescontrol.ui.common.GroupedCardLabel
+import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.languageLabel
-import com.m57.hermescontrol.ui.settings.components.SUPPORT_URL
-import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
+import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
+import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.settings.components.label
 import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
-    onOpenDrawer: (() -> Unit)? = null,
     onNavigateToLogin: () -> Unit = {},
     onLogout: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -74,45 +62,21 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val liveChatFontScale by AuthManager.chatFontScaleFlow.collectAsStateWithLifecycle()
-    val profileLocked =
-        ProfileLock.state
-            .collectAsStateWithLifecycle()
-            .value.locked
     val appLockEnabled =
         LocalAppLockController.current
             ?.session
             ?.policy
             ?.enabled == true
-    val context = LocalContext.current
 
     val effectiveState = state.copy(chatFontScale = liveChatFontScale)
-    val sections =
-        settingsSections(
-            state = effectiveState,
-            profileLocked = profileLocked,
-            appLockEnabled = appLockEnabled,
-            onSupportClick = {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_URL)))
-                }
-            },
-        )
+    val sections = settingsSections(state = effectiveState, appLockEnabled = appLockEnabled)
 
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_settings)) },
-        navigationIcon = onOpenDrawer?.let { NavIcon.Menu(it) },
+        // Redesign phase 1: settings is a destination, not a root, so it gets the up arrow.
+        navigationIcon = NavIcon.Back { NavigationController.goBack() },
     ) {
-        Column(
-            modifier =
-                modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (profileLocked) {
-                ProfileLockCard()
-            }
+        SettingsPageColumn(modifier = modifier) {
             SettingsHubContent(sections = sections)
         }
     }
@@ -125,12 +89,22 @@ internal fun SettingsHubContent(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(GroupedCardDefaults.GroupSpacing),
     ) {
         sections.forEach { section ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SettingsGroupHeader(title = section.title)
-                SettingsCategoryCard(items = section.items)
+            if (section.collapsed) {
+                // Fork (homie): simple view folds technical rows into one collapsed section.
+                com.m57.hermescontrol.ui.viewmode.AdvancedCollapsible(
+                    title = section.title,
+                    testTag = "settings_more_collapsible",
+                ) {
+                    SettingsCategoryCard(items = section.items)
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    GroupedCardLabel(section.title)
+                    SettingsCategoryCard(items = section.items)
+                }
             }
         }
     }
@@ -139,6 +113,7 @@ internal fun SettingsHubContent(
 internal data class SettingsSection(
     val title: String,
     val items: List<SettingsRow>,
+    val collapsed: Boolean = false,
 )
 
 internal data class SettingsRow(
@@ -146,57 +121,33 @@ internal data class SettingsRow(
     val label: String,
     val summary: String? = null,
     val onClick: () -> Unit,
+    val technical: Boolean = false,
 )
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * Fork (homie): navigation rows in the same grouped card as the bot profile
+ * (outlined icon, inset dividers, chevron), so every menu page shares one look.
+ */
 @Composable
 internal fun SettingsCategoryCard(
     items: List<SettingsRow>,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-    ) {
-        items.forEachIndexed { index, row ->
-            ListItem(
-                onClick = row.onClick,
-                modifier = Modifier.fillMaxWidth(),
-                shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
-                colors = ListItemDefaults.segmentedColors(),
-                leadingContent = {
-                    Icon(
-                        imageVector = row.icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+    GroupedCard(
+        modifier = modifier,
+        rows =
+            items.map { row ->
+                {
+                    GroupedRow(
+                        title = row.label,
+                        icon = row.icon,
+                        subtitle = row.summary,
+                        onClick = row.onClick,
+                        marked = row.technical,
                     )
-                },
-                content = {
-                    Text(
-                        text = row.label,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                },
-                supportingContent =
-                    row.summary?.let { summary ->
-                        {
-                            Text(
-                                text = summary,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                trailingContent = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-            )
-        }
-    }
+                }
+            },
+    )
 }
 
 @Composable
@@ -217,19 +168,14 @@ internal fun InfoRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * Single free-form settings card. Fork (homie): delegates to [SettingsSegmentedCard] so free-form
+ * cards share the exact shape and surface of the segmented list rows instead of a fixed 16dp radius.
+ */
 @Composable
 internal fun SectionCard(content: @Composable () -> Unit) {
-    val colors = ListItemDefaults.segmentedColors()
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = colors.containerColor,
-        contentColor = colors.contentColor,
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            content()
-        }
+    SettingsSegmentedCard(index = 0, count = 1) {
+        content()
     }
 }
 
@@ -249,32 +195,22 @@ private fun connectionSummary(state: SettingsUiState): String {
 }
 
 @Composable
-private fun securitySummary(
-    profileLocked: Boolean,
-    appLockEnabled: Boolean,
-): String =
-    when {
-        profileLocked -> stringResource(R.string.settings_summary_security_profile_locked)
-        appLockEnabled -> stringResource(R.string.settings_summary_security_app_lock_on)
-        else -> stringResource(R.string.settings_summary_security_default)
-    }
+private fun securitySummary(appLockEnabled: Boolean): String =
+    stringResource(
+        if (appLockEnabled) {
+            R.string.settings_summary_security_app_lock_on
+        } else {
+            R.string.settings_summary_security_default
+        },
+    )
 
 @Composable
-private fun appearanceSummary(state: SettingsUiState): String {
-    val mode =
-        when (state.themePreference) {
-            ThemePreference.SYSTEM -> stringResource(R.string.settings_summary_theme_system)
-            ThemePreference.LIGHT -> stringResource(R.string.settings_summary_theme_light)
-            ThemePreference.DARK -> stringResource(R.string.settings_summary_theme_dark)
-        }
-    val style =
-        if (state.useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            stringResource(R.string.settings_item_use_dynamic_colors)
-        } else {
-            state.themePreset.label()
-        }
-    return stringResource(R.string.settings_summary_appearance_detail, mode, style)
-}
+private fun appearanceSummary(state: SettingsUiState): String =
+    when (state.themePreference) {
+        ThemePreference.SYSTEM -> stringResource(R.string.settings_summary_theme_system)
+        ThemePreference.LIGHT -> stringResource(R.string.settings_summary_theme_light)
+        ThemePreference.DARK -> stringResource(R.string.settings_summary_theme_dark)
+    }
 
 @Composable
 private fun chatSummary(state: SettingsUiState): String {
@@ -320,55 +256,59 @@ private fun behaviorSummary(state: SettingsUiState): String {
 @Composable
 internal fun settingsSections(
     state: SettingsUiState,
-    profileLocked: Boolean,
     appLockEnabled: Boolean = false,
-    showSupportRow: Boolean = !BuildConfig.PLAY_DISTRIBUTION,
-    onSupportClick: () -> Unit = {},
 ): List<SettingsSection> {
-    val workspaceItems =
-        listOfNotNull(
+    // Fork (homie): server plumbing sits together in the last group.
+    val advancedItems =
+        listOf(
             SettingsRow(
-                icon = Icons.Filled.Dns,
+                icon = Icons.Outlined.Dns,
                 label = stringResource(R.string.settings_sec_connection),
                 summary = connectionSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsConnection) },
-            ).takeUnless { profileLocked },
-            SettingsRow(
-                icon = Icons.Filled.Shield,
-                label = stringResource(R.string.settings_sec_security),
-                summary = securitySummary(profileLocked, appLockEnabled),
-                onClick = { NavigationController.navigateTo(SettingsSecurity) },
+                technical = true,
             ),
             SettingsRow(
-                icon = Icons.Filled.Lock,
-                label = stringResource(R.string.settings_sec_vault),
-                summary = stringResource(R.string.settings_summary_vault),
-                onClick = { NavigationController.navigateTo(SettingsVault) },
-            ).takeUnless { profileLocked },
+                icon = Icons.Outlined.VerifiedUser,
+                label = stringResource(R.string.tls_mtls_title),
+                summary = stringResource(R.string.settings_security_certs_summary),
+                onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
+                technical = true,
+            ),
+        )
+
+    val workspaceItems =
+        listOf(
+            SettingsRow(
+                icon = Icons.Outlined.Shield,
+                label = stringResource(R.string.settings_sec_security),
+                summary = securitySummary(appLockEnabled),
+                onClick = { NavigationController.navigateTo(SettingsSecurity) },
+            ),
         )
 
     val experienceItems =
         listOf(
             SettingsRow(
-                icon = Icons.Filled.Palette,
+                icon = Icons.Outlined.Palette,
                 label = stringResource(R.string.settings_sec_appearance),
                 summary = appearanceSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsAppearance) },
             ),
             SettingsRow(
-                icon = Icons.Filled.ChatBubbleOutline,
+                icon = Icons.Outlined.ChatBubbleOutline,
                 label = stringResource(R.string.settings_sec_chat),
                 summary = chatSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsChat) },
             ),
             SettingsRow(
-                icon = Icons.Filled.Notifications,
+                icon = Icons.Outlined.Notifications,
                 label = stringResource(R.string.settings_sec_notifications),
                 summary = notificationsSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsNotifications) },
             ),
             SettingsRow(
-                icon = Icons.Filled.Tune,
+                icon = Icons.Outlined.Tune,
                 label = stringResource(R.string.settings_sec_general),
                 summary = behaviorSummary(state),
                 onClick = { NavigationController.navigateTo(SettingsBehavior) },
@@ -378,42 +318,30 @@ internal fun settingsSections(
     val appItems =
         listOfNotNull(
             SettingsRow(
-                icon = Icons.Filled.Info,
+                icon = Icons.Outlined.Info,
                 label = stringResource(R.string.settings_sec_about),
                 summary = "v${BuildConfig.VERSION_NAME}",
                 onClick = { NavigationController.navigateTo(SettingsAbout) },
             ),
-            SettingsRow(
-                icon = Icons.Filled.FavoriteBorder,
-                label = stringResource(R.string.settings_support_title),
-                summary = stringResource(R.string.settings_summary_support),
-                onClick = onSupportClick,
-            ).takeIf { showSupportRow },
         )
 
     return listOf(
         SettingsSection(
-            title = stringResource(R.string.settings_group_workspace),
-            items = workspaceItems,
-        ),
-        SettingsSection(
-            title = stringResource(R.string.settings_group_experience),
+            title = stringResource(R.string.settings_menu_customize),
             items = experienceItems,
         ),
         SettingsSection(
-            title = stringResource(R.string.settings_group_app),
+            title = stringResource(R.string.settings_menu_security),
+            items = workspaceItems,
+        ),
+        SettingsSection(
+            title = stringResource(R.string.settings_menu_about),
             items = appItems,
+        ),
+        SettingsSection(
+            title = stringResource(R.string.settings_menu_advanced),
+            items = advancedItems,
+            collapsed = true,
         ),
     )
 }
-
-@Composable
-internal fun settingsRows(
-    state: SettingsUiState,
-    profileLocked: Boolean,
-): List<SettingsRow> =
-    settingsSections(
-        state = state,
-        profileLocked = profileLocked,
-        showSupportRow = false,
-    ).flatMap { it.items }

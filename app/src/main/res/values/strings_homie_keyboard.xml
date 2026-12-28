@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fork (homie): collapse keyboard after sending -->
+    <string name="homie_collapse_keyboard_after_send">Hide keyboard after sending</string>
+    <string name="homie_collapse_keyboard_after_send_desc">Close the keyboard once a message is sent, including auto-sent dictation, so the chat is full screen</string>
+</resources>

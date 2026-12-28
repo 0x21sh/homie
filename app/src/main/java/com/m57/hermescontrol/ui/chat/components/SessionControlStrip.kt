@@ -5,6 +5,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.chat.SessionControlUiState
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 
 /**
@@ -83,12 +85,12 @@ internal fun SessionControlStrip(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(TonalDefaults.CardShape)
                     .clickable(onClick = onClick)
                     .testTag("session_control_strip"),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shape = RoundedCornerShape(12.dp),
-            tonalElevation = 1.dp,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = TonalDefaults.CardShape,
+            border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
                 modifier =

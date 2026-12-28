@@ -24,6 +24,8 @@ data class PendingSend(
     val attempts: Int = 0,
     /** Legacy source URIs are retained for an explicit user retry, never auto-dispatched. */
     val requiresAttachmentRecovery: Boolean = false,
+    /** Id a `session.steer` / `session.redirect` ack gave the stored row (`display_metadata.submission_id`). */
+    val serverSubmissionId: String? = null,
     /** `prompt.submit` `user_row_id` receipt (#1285); null means unproven, not rejected. */
     val userRowId: Long? = null,
     /** Restore and reconnect require exact REST identity, never inferred text. */
@@ -76,7 +78,7 @@ internal fun pendingSendIdsConfirmedByDurableAliases(
                     it.userRowId in durableUserRowIds
                 }
 
-                it.id in durableSubmissionIds -> {
+                it.id in durableSubmissionIds || it.serverSubmissionId in durableSubmissionIds -> {
                     true
                 }
 
@@ -119,7 +121,7 @@ internal fun pendingSendIdsConfirmedBySubmissionIds(
         .asSequence()
         .filter {
             it.state in setOf(PendingSendState.SENDING, PendingSendState.ACCEPTED, PendingSendState.UNKNOWN)
-        }.filter { it.id in pageSubmissionIds }
+        }.filter { it.id in pageSubmissionIds || it.serverSubmissionId in pageSubmissionIds }
         .map { it.id }
         .toSet()
 

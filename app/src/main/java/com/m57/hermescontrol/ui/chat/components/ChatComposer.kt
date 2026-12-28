@@ -40,6 +40,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
@@ -54,6 +55,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -65,7 +67,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -82,6 +83,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.ComposerKeyboardBehavior
+import com.m57.hermescontrol.data.local.shouldRestoreKeyboardAfterRecording
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.CommandBlocklist
@@ -89,6 +93,9 @@ import com.m57.hermescontrol.data.ws.CommandCatalog
 import com.m57.hermescontrol.ui.chat.ChatInputPolicy
 import com.m57.hermescontrol.ui.chat.canOptimizePhoto
 import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.common.COMPOSER_FOCUS_DELAY_MS
+import com.m57.hermescontrol.ui.common.ComposerFocusRequest
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
@@ -139,6 +146,8 @@ fun ChatInputBar(
     onMicLock: () -> Unit = {},
     isVoiceNoteLocked: Boolean = false,
     isRecordingVoice: Boolean = false,
+    // Fork (homie): counts sends that collapsed the keyboard at the end of a recording.
+    keyboardCollapses: Int = 0,
     isTranscribingVoiceNote: Boolean = false,
     enableVoiceNoteHold: Boolean = true,
     showLiveCallButton: Boolean = false,
@@ -151,6 +160,8 @@ fun ChatInputBar(
     askLabel: String? = null,
     promptSuggestion: String? = null,
     onDismissPromptSuggestion: () -> Unit = {},
+    replyTarget: com.m57.hermescontrol.data.model.ReplyToTarget? = null,
+    onDismissReplyTarget: () -> Unit = {},
 ) {
     val inputText = inputState.text.toString()
     // Allow sending while the agent is mid-turn or awaiting approval: the
@@ -170,6 +181,10 @@ fun ChatInputBar(
 
     // Attachment tray state
     var showAttachmentTray by remember { mutableStateOf(false) }
+    // Fork (homie): the tray belongs to the hidden toolbar; close it with it.
+    LaunchedEffect(isRecordingVoice, isVoiceNoteLocked) {
+        if (hidesToolbarWhileRecording(isRecordingVoice, isVoiceNoteLocked)) showAttachmentTray = false
+    }
     // The voice-note strip renders inside the input field's decoration box, so
     // the field stays composed and focused through the whole hold and the
     // keyboard no longer collapses when recording starts (device follow-up,
@@ -215,10 +230,30 @@ fun ChatInputBar(
         if (!isRecordingVoice) restoreInputFocus = false
         onMicHoldCancel()
     }
+    var collapsesAtRecordingStart by remember { mutableIntStateOf(keyboardCollapses) }
     LaunchedEffect(isRecordingVoice) {
-        if (!isRecordingVoice && restoreInputFocus) {
-            restoreInputFocus = false
+        if (isRecordingVoice) collapsesAtRecordingStart = keyboardCollapses
+        // A send that just collapsed the keyboard wins over the restore safety net.
+        val restore =
+            keyboardCollapses == collapsesAtRecordingStart &&
+                shouldRestoreKeyboardAfterRecording(
+                    keyboardWasUp = restoreInputFocus,
+                    collapseEnabled = ComposerKeyboardBehavior.isCollapseAfterSendEnabled(),
+                    autoSendArmed = AuthManager.isAutoSendDictationEnabled(),
+                    draftAtStart = holdShowSend.value,
+                )
+        if (!isRecordingVoice) restoreInputFocus = false
+        if (!isRecordingVoice && restore) {
             inputFocusRequester.requestFocus()
+            softwareKeyboard?.show()
+        }
+    }
+    // Fork (homie): the home "new message" picker asks for a chat that is ready to type.
+    LaunchedEffect(ComposerFocusRequest.pending) {
+        if (ComposerFocusRequest.consume()) {
+            // Let the navigation frame attach the field before asking for focus.
+            kotlinx.coroutines.delay(COMPOSER_FOCUS_DELAY_MS)
+            runCatching { inputFocusRequester.requestFocus() }
             softwareKeyboard?.show()
         }
     }
@@ -254,7 +289,7 @@ fun ChatInputBar(
     val composerCanInterrupt = if (recording) holdCanInterrupt.value else canInterrupt
 
     val scheme = MaterialTheme.colorScheme
-    val palette = if (homeBar && scheme.background.luminance() < 0.5f) homeChatPalette() else composerPalette(scheme)
+    val palette = composerPalette(scheme)
     BackHandler(enabled = showAttachmentTray) { showAttachmentTray = false }
 
     Box {
@@ -270,14 +305,9 @@ fun ChatInputBar(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 8.dp),
-                shape =
-                    if (homeBar) {
-                        RoundedCornerShape(18.dp)
-                    } else {
-                        MaterialTheme.shapes.large
-                    },
+                shape = RoundedCornerShape(24.dp),
                 color = palette.card,
-                border = if (homeBar) null else BorderStroke(width = 1.dp, color = palette.cardBorder),
+                border = BorderStroke(TonalDefaults.Hairline, palette.cardBorder),
             ) {
                 Column(modifier = Modifier.padding(top = 8.dp, bottom = 10.dp)) {
                     if (isReceivingContent) {
@@ -297,7 +327,7 @@ fun ChatInputBar(
                     val commandNames =
                         (
                             CommandBlocklist.visibleCatalogCommands(commandCatalog) +
-                                listOf("/btw", "/queue", "/fork", "/model", "/new", "/stop", "/pet", "/hatch")
+                                listOf("/btw", "/queue", "/fork", "/model", "/new", "/stop")
                         ).distinct()
                             .filterNot(CommandBlocklist::contains)
 
@@ -318,11 +348,11 @@ fun ChatInputBar(
                                         .fillMaxWidth()
                                         .padding(horizontal = 12.dp, vertical = 4.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 border =
                                     BorderStroke(
                                         1.dp,
-                                        MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                                        MaterialTheme.colorScheme.outlineVariant,
                                     ),
                             ) {
                                 LazyColumn(
@@ -360,11 +390,11 @@ fun ChatInputBar(
                                     .padding(horizontal = 12.dp, vertical = 4.dp)
                                     .testTag("prompt_history_suggestions"),
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             border =
                                 BorderStroke(
                                     1.dp,
-                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                                    MaterialTheme.colorScheme.outlineVariant,
                                 ),
                         ) {
                             LazyColumn(
@@ -425,6 +455,19 @@ fun ChatInputBar(
                             color = palette.placeholder,
                             modifier = Modifier.padding(horizontal = 20.dp).testTag("chat_session_preparing"),
                         )
+                    }
+
+                    AnimatedVisibility(
+                        visible = replyTarget != null,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically(),
+                    ) {
+                        replyTarget?.let { target ->
+                            ReplyTargetBar(
+                                target = target,
+                                onDismiss = onDismissReplyTarget,
+                            )
+                        }
                     }
 
                     val visiblePromptSuggestion =
@@ -588,6 +631,7 @@ fun ChatInputBar(
                                     locked = isVoiceNoteLocked,
                                     onCancel = onMicHoldCancel,
                                     amplitude = amplitudeProvider,
+                                    onSend = handleMicTap,
                                     modifier = Modifier.matchParentSize(),
                                 )
                             }
@@ -595,43 +639,53 @@ fun ChatInputBar(
                     }
 
                     // ── BOTTOM ROW: Toolbar ──
-                    ComposerToolbar(
-                        isConnected = isConnected,
-                        currentSessionModel = currentSessionModel,
-                        reasoningLevel = reasoningLevel,
-                        isRecordingVoice = isRecordingVoice,
-                        isTranscribingVoiceNote = isTranscribingVoiceNote,
-                        enableVoiceNoteHold = enableVoiceNoteHold,
-                        showLiveCallButton = showLiveCallButton,
-                        onLiveCallTap = onLiveCallTap,
-                        canSend = canSend,
-                        showSend = composerShowSend,
-                        onSend = onSend,
-                        canInterrupt = composerCanInterrupt,
-                        onStopGeneration = onStopGeneration,
-                        onAttachTap = { showAttachmentTray = !showAttachmentTray },
-                        onModelTap = onModelTap,
-                        onReasoningSelected = onReasoningTap,
-                        onMicTap = handleMicTap,
-                        onMicHoldStart = handleMicHoldStart,
-                        onMicHoldEnd = handleMicHoldEnd,
-                        onMicHoldCancel = handleMicHoldCancel,
-                        onMicLock = onMicLock,
-                        isVoiceNoteLocked = isVoiceNoteLocked,
-                        onSlideProgress = { voiceSlideProgress.value = it },
-                        modifier = Modifier.testTag("chat_composer_toolbar"),
-                        canDisableReasoning = canDisableReasoning,
-                        supportsReasoning = supportsReasoning,
-                        reasoningEfforts = reasoningEfforts,
-                        fastMode = fastMode,
-                        fastSupported = fastSupported,
-                        isFastModeChanging = isFastModeChanging,
-                        onToggleFastMode = onToggleFastMode,
-                        showModelProvider = showModelProvider,
-                        reasoningWireLevel = reasoningWireLevel,
-                        pendingReasoningLevel = pendingReasoningLevel,
-                        isSessionReady = isSessionReady,
-                    )
+                    // Fork (homie): a locked (tapped) voice note brings its own
+                    // send arrow in the recording strip, so plus, model picker and
+                    // the toolbar send button step aside until the note ends. The
+                    // hold gesture keeps the toolbar: its finger is on the mic.
+                    AnimatedVisibility(
+                        visible = !hidesToolbarWhileRecording(isRecordingVoice, isVoiceNoteLocked),
+                        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+                        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
+                    ) {
+                        ComposerToolbar(
+                            isConnected = isConnected,
+                            currentSessionModel = currentSessionModel,
+                            reasoningLevel = reasoningLevel,
+                            isRecordingVoice = isRecordingVoice,
+                            isTranscribingVoiceNote = isTranscribingVoiceNote,
+                            enableVoiceNoteHold = enableVoiceNoteHold,
+                            showLiveCallButton = showLiveCallButton,
+                            onLiveCallTap = onLiveCallTap,
+                            canSend = canSend,
+                            showSend = composerShowSend,
+                            onSend = onSend,
+                            canInterrupt = composerCanInterrupt,
+                            onStopGeneration = onStopGeneration,
+                            onAttachTap = { showAttachmentTray = !showAttachmentTray },
+                            onModelTap = onModelTap,
+                            onReasoningSelected = onReasoningTap,
+                            onMicTap = handleMicTap,
+                            onMicHoldStart = handleMicHoldStart,
+                            onMicHoldEnd = handleMicHoldEnd,
+                            onMicHoldCancel = handleMicHoldCancel,
+                            onMicLock = onMicLock,
+                            isVoiceNoteLocked = isVoiceNoteLocked,
+                            onSlideProgress = { voiceSlideProgress.value = it },
+                            modifier = Modifier.testTag("chat_composer_toolbar"),
+                            canDisableReasoning = canDisableReasoning,
+                            supportsReasoning = supportsReasoning,
+                            reasoningEfforts = reasoningEfforts,
+                            fastMode = fastMode,
+                            fastSupported = fastSupported,
+                            isFastModeChanging = isFastModeChanging,
+                            onToggleFastMode = onToggleFastMode,
+                            showModelProvider = showModelProvider,
+                            reasoningWireLevel = reasoningWireLevel,
+                            pendingReasoningLevel = pendingReasoningLevel,
+                            isSessionReady = isSessionReady,
+                        )
+                    }
 
                     AttachmentTray(
                         visible = showAttachmentTray,
@@ -748,7 +802,6 @@ fun AttachmentChip(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
-        tonalElevation = 2.dp,
     ) {
         Row(
             modifier = Modifier.padding(4.dp),
@@ -804,6 +857,69 @@ fun AttachmentChip(
 }
 
 @Composable
+private fun ReplyTargetBar(
+    target: com.m57.hermescontrol.data.model.ReplyToTarget,
+    onDismiss: () -> Unit,
+) {
+    val label =
+        stringResource(
+            if (target.author == "assistant") {
+                R.string.chat_reply_to_assistant
+            } else {
+                R.string.chat_reply_to_you
+            },
+        )
+    Surface(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp)
+                .testTag("composer_reply_target_bar"),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.Reply,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = target.excerpt.replace('\n', ' '),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.size(28.dp).testTag("composer_reply_dismiss"),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.chat_reply_dismiss),
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun PromptSuggestionChip(
     text: String,
     onAccept: () -> Unit,
@@ -830,11 +946,11 @@ private fun PromptSuggestionChip(
                 .testTag("composer_prompt_suggestion")
                 .semantics { contentDescription = chipDescription },
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border =
             BorderStroke(
                 1.dp,
-                MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                MaterialTheme.colorScheme.outlineVariant,
             ),
     ) {
         Row(
@@ -892,3 +1008,9 @@ internal fun promptHistorySuggestions(
         .distinct()
         .take(PROMPT_HISTORY_SUGGESTION_LIMIT)
 }
+
+/** True while a locked voice note owns the composer: the toolbar is hidden then. */
+internal fun hidesToolbarWhileRecording(
+    isRecordingVoice: Boolean,
+    isVoiceNoteLocked: Boolean,
+): Boolean = isRecordingVoice && isVoiceNoteLocked

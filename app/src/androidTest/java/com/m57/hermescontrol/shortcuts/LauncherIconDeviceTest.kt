@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.shortcuts
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ShortcutManager
 import android.os.Build
 import android.os.SystemClock
@@ -40,6 +41,71 @@ class LauncherIconDeviceTest {
         }
         assertEquals(LauncherIcon.Default, LauncherIconStore(context).selection.active)
         assertStaticShortcuts(LauncherIcon.Default)
+    }
+
+    /** An update keeps the enabled state of a retired alias; it must read as the default icon and be switchable. */
+    @Test
+    fun retiredChoiceFallsBackToDefaultAndCanBeSwitched() {
+        assumeTrue(Build.HARDWARE.let { it.contains("ranchu") || it.contains("goldfish") })
+        val pm = context.packageManager
+        val store = LauncherIconStore(context)
+        try {
+            LauncherIcon.Default.retiredComponents(context).forEach { retired ->
+                assertTrue(store.selection.apply(LauncherIcon.Default))
+                pm.setComponentEnabledSetting(
+                    retired,
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    PackageManager.DONT_KILL_APP,
+                )
+                pm.setComponentEnabledSetting(
+                    LauncherIcon.Default.component(context),
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP,
+                )
+                assertEquals(LauncherIcon.Default, store.selection.active)
+                assertEquals(retired, store.activeComponent)
+                assertEquals(LauncherIcon.Default.image, pm.getActivityInfo(retired, 0).iconResource)
+                assertTrue(store.selection.apply(LauncherIcon.BitcoinLight))
+                assertEquals(LauncherIcon.BitcoinLight.component(context), store.activeComponent)
+            }
+        } finally {
+            assertTrue(store.selection.apply(LauncherIcon.Default))
+        }
+    }
+
+    /** A choice made before the zipper alias existed: updating must not leave two app entries. */
+    @Test
+    fun choiceFromBeforeTheZipperKeepsItsSingleEntry() {
+        assumeTrue(Build.HARDWARE.let { it.contains("ranchu") || it.contains("goldfish") })
+        val pm = context.packageManager
+        val store = LauncherIconStore(context)
+        val zipper = LauncherIcon.Zipper.component(context)
+        val choices = LauncherIcon.Zipper.retiredComponents(context) + LauncherIcon.BitcoinLight.component(context)
+        try {
+            choices.forEach { choice ->
+                assertTrue(store.selection.apply(LauncherIcon.BitcoinGrey))
+                pm.setComponentEnabledSetting(
+                    choice,
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    PackageManager.DONT_KILL_APP,
+                )
+                pm.setComponentEnabledSetting(
+                    LauncherIcon.BitcoinGrey.component(context),
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP,
+                )
+                pm.setComponentEnabledSetting(
+                    zipper,
+                    PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
+                    PackageManager.DONT_KILL_APP,
+                )
+                assertEquals(null, store.activeComponent)
+                store.removeDefaultNextToChoice()
+                assertEquals(choice, store.activeComponent)
+            }
+        } finally {
+            assertTrue(store.selection.apply(LauncherIcon.Default))
+        }
     }
 
     private fun assertStaticShortcuts(icon: LauncherIcon) {

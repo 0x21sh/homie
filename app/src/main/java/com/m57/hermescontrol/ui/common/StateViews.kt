@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
@@ -230,6 +231,8 @@ fun EmptyState(
 private fun shimmerBrush(): Brush {
     val base = MaterialTheme.colorScheme.surfaceVariant
     val highlight = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    // Reduced motion: a flat placeholder instead of a sweeping highlight.
+    if (!rememberAnimationsEnabled()) return Brush.linearGradient(listOf(base, base))
     val transition = rememberInfiniteTransition(label = "shimmer")
     val widthPx =
         with(LocalDensity.current) {

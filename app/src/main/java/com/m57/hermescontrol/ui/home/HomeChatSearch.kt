@@ -3,7 +3,6 @@ package com.m57.hermescontrol.ui.home
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -19,6 +18,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -29,10 +29,10 @@ import com.m57.hermescontrol.data.model.SessionSearchResult
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
-import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.LoadingState
+import com.m57.hermescontrol.ui.common.TonalCardGroup
 import com.m57.hermescontrol.ui.sessions.cleanSearchSnippet
 import com.m57.hermescontrol.ui.sessions.highlightSearchText
 import kotlinx.coroutines.delay
@@ -82,7 +82,7 @@ private suspend fun searchBot(
     profile: String,
     query: String,
 ): List<SessionSearchResult>? {
-    if (AuthManager.currentDataScope() != scope || !ProfileLock.allowsActiveProfile(profile)) return null
+    if (AuthManager.currentDataScope() != scope) return null
     val result =
         safeApiRead(retries = 0) {
             ApiClient.hermesApi.searchSessions(
@@ -94,7 +94,7 @@ private suspend fun searchBot(
             )
         }
     return (result as? NetworkResult.Success)?.data?.results?.takeIf {
-        AuthManager.currentDataScope() == scope && ProfileLock.allowsActiveProfile(profile)
+        AuthManager.currentDataScope() == scope
     }
 }
 
@@ -152,13 +152,20 @@ internal fun HomeChatSearch(
         }
 
         else -> {
-            LazyColumn(modifier = modifier, contentPadding = PaddingValues(bottom = 8.dp)) {
-                items(matches, key = { (profile, hit) -> "$profile:${hit.session_id}" }) { (profile, hit) ->
-                    HomeChatSearchRow(
-                        botTitle = profiles.getValue(profile),
-                        hit = hit,
-                        query = query,
-                        onClick = { onOpenChat(profile, hit.session_id) },
+            LazyColumn(modifier = modifier, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+                item(key = "matches") {
+                    TonalCardGroup(
+                        rows =
+                            matches.map { (profile, hit) ->
+                                {
+                                    HomeChatSearchRow(
+                                        botTitle = profiles.getValue(profile),
+                                        hit = hit,
+                                        query = query,
+                                        onClick = { onOpenChat(profile, hit.session_id) },
+                                    )
+                                }
+                            },
                     )
                 }
                 if (isSearching) {
@@ -205,6 +212,6 @@ private fun HomeChatSearchRow(
                     )
                 }
             },
-        colors = ListItemDefaults.colors(containerColor = colors.background),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }

@@ -58,7 +58,7 @@ class WsProfileParamsTest {
 
         // prompt.submit is profile-scoped now; use a global method to check the rule.
         val original = mapOf("plan" to "pro")
-        val result = WsProfileParams.decorate(WsMethods.USAGE_BARS, original)
+        val result = WsProfileParams.decorate("test.global", original)
 
         assertSame(original, result)
         assertNull(result["profile"])
@@ -171,7 +171,7 @@ class WsProfileParamsTest {
      * session.interrupt, session.branch, session.branch_whole, session.redirect,
      * session.context_breakdown, prompt.submit, slash/command dispatch,
      * approval/clarify/secret/sudo responses, file attach, process.*,
-     * subscription.*, commands_catalog, usage.bars) resolve via the
+     * commands_catalog) resolve via the
      * connection's session, which carries profile_home from create/resume —
      * they are profile-correct by construction and must NOT be listed here
      * (server evidence: methods_session.py — session.get() based).
@@ -179,7 +179,7 @@ class WsProfileParamsTest {
      * Note: on the multi-profile gateway (session_controls.py, 0.23.x) this no longer
      * holds: session-bound methods must carry `profile` too, so they are in
      * PROFILE_SCOPED_METHODS (see `every session-bound method carries the active profile`).
-     * Legacy sudo/secret/vault *.respond and subscription.* / usage.bars stay unscoped.
+     * Legacy sudo/secret/vault *.respond stay unscoped.
      */
     @Test
     fun `every scope-selecting method the app sends is in the scoped set`() {
@@ -191,11 +191,6 @@ class WsProfileParamsTest {
                 WsMethods.SESSION_DELETE,
                 WsMethods.SESSION_STATUS,
                 "verification.status",
-                "pet.info",
-                "pet.info.meta",
-                "pet.cells",
-                "pet.gallery",
-                "pet.select",
             )
         for (method in scopeSelectingMethods) {
             assertTrue(

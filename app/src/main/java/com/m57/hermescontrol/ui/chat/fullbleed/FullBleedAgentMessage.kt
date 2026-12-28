@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
@@ -37,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.theme.ChatReadingTypography
+import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ImageViewerModel
 import com.m57.hermescontrol.ui.chat.InlineAttachment
@@ -81,6 +84,7 @@ internal fun FullBleedAgentMessage(
     isSpeaking: Boolean = false,
     isPreparingSpeech: Boolean = false,
     onToggleSpeak: (() -> Unit)? = null,
+    onReply: (() -> Unit)? = null,
     messageStatsEnabled: Boolean = false,
     showAssistantMessageTokens: Boolean = true,
     showTokensPerSecond: Boolean = true,
@@ -125,19 +129,23 @@ internal fun FullBleedAgentMessage(
                 when (segment) {
                     is MessageSegment.Text -> {
                         val renderedMarkdown: @Composable () -> Unit = {
-                            MarkdownText(
-                                text = segment.text,
-                                textColor = textColor,
-                                isStreaming = message.isStreaming,
-                                searchQuery = searchQuery,
-                                isCurrentMatch = isCurrentMatch,
-                                onImageClick = onImageClick,
-                                onArtifactClick = onArtifactClick,
-                            )
+                            ChatReadingTypography {
+                                MarkdownText(
+                                    text = segment.text,
+                                    textColor = textColor,
+                                    isStreaming = message.isStreaming,
+                                    searchQuery = searchQuery,
+                                    isCurrentMatch = isCurrentMatch,
+                                    onImageClick = onImageClick,
+                                    onArtifactClick = onArtifactClick,
+                                )
+                            }
                         }
                         MessageTapMenu(
                             content = message.content,
                             enabled = !message.isStreaming,
+                            message = message,
+                            showLocalReaction = false,
                             selectionContent = renderedMarkdown,
                         ) {
                             if (message.isStreaming) {
@@ -166,7 +174,14 @@ internal fun FullBleedAgentMessage(
             }
 
             if (!message.isStreaming) {
-                MessageReactionChips(message.reactions, Modifier.padding(top = 2.dp))
+                val localReaction =
+                    com.m57.hermescontrol.ui.chat.components
+                        .rememberLocalReaction(message.id)
+                MessageReactionChips(
+                    com.m57.hermescontrol.ui.chat.components
+                        .withLocalReaction(message.reactions, localReaction),
+                    Modifier.padding(top = 2.dp),
+                )
             }
         }
 
@@ -204,8 +219,21 @@ internal fun FullBleedAgentMessage(
                         imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
                         contentDescription = stringResource(R.string.content_desc_copy),
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = MaterialTheme.colorScheme.onSurfaceSubtle,
                     )
+                }
+                if (onReply != null && message.content.isNotBlank()) {
+                    IconButton(
+                        onClick = onReply,
+                        modifier = Modifier.size(28.dp).testTag("fullbleed_reply"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.Reply,
+                            contentDescription = stringResource(R.string.content_desc_reply),
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceSubtle,
+                        )
+                    }
                 }
                 if (onToggleSpeak != null) {
                     SpeechPlaybackButton(

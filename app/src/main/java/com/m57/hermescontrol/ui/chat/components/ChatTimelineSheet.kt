@@ -14,18 +14,21 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.ui.chat.ChatTimelineState
+import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -47,11 +50,7 @@ fun ChatTimelineSheet(
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
         ) {
-            Text(
-                text = stringResource(R.string.chat_timeline_title),
-                modifier = Modifier.padding(horizontal = 20.dp),
-                style = MaterialTheme.typography.titleLarge,
-            )
+            SheetHeader(title = stringResource(R.string.chat_timeline_title), onClose = onDismiss)
             Text(
                 text = stringResource(R.string.chat_timeline_subtitle),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
@@ -125,6 +124,7 @@ fun ChatTimelineSheet(
                             key = { it.row_id },
                         ) { entry ->
                             ListItem(
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                                 trailingContent = {
                                     if (state.jumpingRowId == entry.row_id) {
                                         CircularProgressIndicator(modifier = Modifier.size(20.dp))

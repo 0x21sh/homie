@@ -11,10 +11,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -182,6 +184,8 @@ internal object ApprovalActionHandler {
                 return ApprovalActionOutcome.DISCONNECTED
             }
 
+            // The notification offers no job selection: "once" keeps every job of the card.
+            val include = notice.jobIndices.takeIf { choice == CHOICE_ONCE && it.isNotEmpty() }
             val serverRequestId = notice.serverRequestId
             if (serverRequestId != null) {
                 val queued =
@@ -192,6 +196,7 @@ internal object ApprovalActionHandler {
                                 buildJsonObject {
                                     put("choice", choice)
                                     put("all", false)
+                                    if (include != null) putJsonArray("include") { include.forEach { add(it) } }
                                 },
                                 generation,
                             )
@@ -222,6 +227,7 @@ internal object ApprovalActionHandler {
                             choice = choice,
                             all = false,
                             requestId = requestId,
+                            include = include,
                         ),
                         generation,
                     )

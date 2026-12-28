@@ -37,10 +37,9 @@ internal object ChatWsEventFirewall {
             is WsEvent.SessionReclaimed,
             is WsEvent.BackgroundComplete,
             is WsEvent.GroupsChanged,
-            is WsEvent.PetGenerateProgress,
-            is WsEvent.PetHatchProgress,
             is WsEvent.NotificationShow,
             is WsEvent.NotificationClear,
+            is WsEvent.ProviderAuthChanged,
             is WsEvent.ServerRequest,
             is WsEvent.Unknown,
             -> EventScope.Global

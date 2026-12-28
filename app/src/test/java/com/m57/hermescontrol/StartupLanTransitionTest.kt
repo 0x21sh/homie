@@ -43,6 +43,15 @@ class StartupLanTransitionTest {
         }
 
     @Test
+    fun removedSshTunnelAsksForAConnectionInsteadOfDialing() {
+        val state = StartupLanState.Checking.next(StartupLanEvent.DirectAddressRequired)
+
+        assertEquals(StartupLanState.ChooseConnection, state)
+        assertFalse(state.connectReady)
+        assertEquals(StartupLanState.Ready, state.next(StartupLanEvent.Connected))
+    }
+
+    @Test
     fun stalePermissionResultsDoNotAdmitAnotherFlowOrUndoReadiness() {
         assertEquals(
             StartupLanState.ChooseConnection,

@@ -10,7 +10,6 @@ import com.m57.hermescontrol.data.remote.NativeTokens
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.ws.HermesWsClient
-import com.m57.hermescontrol.profilelock.ProfileLock
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -64,23 +63,8 @@ object ProfileSwitchCoordinator {
     suspend fun switchProfile(
         name: String,
         expectedConnection: DataScope? = null,
-    ): NetworkResult<Unit> = switchProfileGuarded(name, expectedConnection) { true }
-
-    /** Recheck a launcher target after acquiring the same mutex as all connection/profile switches. */
-    internal suspend fun switchProfileIf(
-        name: String,
-        stillValid: () -> Boolean,
-    ): Boolean = switchProfileGuarded(name, expectedConnection = null, stillValid) is NetworkResult.Success
-
-    private suspend fun switchProfileGuarded(
-        name: String,
-        expectedConnection: DataScope?,
-        stillValid: () -> Boolean,
     ): NetworkResult<Unit> =
         switchMutex.withLock {
-            if (!stillValid()) return@withLock NetworkResult.Failure(NetworkError.Http(409, "Profile scope changed"))
-            // #1643: refuse before the REST call so the server's sticky profile never flips.
-            if (!ProfileLock.allowsActiveProfile(name)) return@withLock lockedFailure()
             if (expectedConnection != null &&
                 AuthManager.currentDataScope()?.copy(activeProfileId = AuthManager.DEFAULT_PROFILE_ID) !=
                 expectedConnection
@@ -92,7 +76,7 @@ object ProfileSwitchCoordinator {
             ) {
                 return@withLock NetworkResult.Success(Unit)
             }
-            // Once committed, finish the re-dial even if the caller (such as a widget tap) is replaced.
+            // Once committed, finish the re-dial even if the caller is replaced.
             withContext(NonCancellable) {
                 // #1764: the active profile is local to this device, not the server's sticky profile.
                 AuthManager.setActiveProfileId(name)
@@ -128,7 +112,6 @@ object ProfileSwitchCoordinator {
      */
     suspend fun switchConnectionProfile(profileId: String?) {
         switchMutex.withLock {
-            if (!ProfileLock.allowsConnection(profileId)) return@withLock
             withContext(NonCancellable) {
                 HermesWsClient.disconnect(clearPendingMessages = true)
                 prepareConnectionProfileUnlocked(profileId)
@@ -148,8 +131,7 @@ object ProfileSwitchCoordinator {
         nativeTokens: NativeTokens? = null,
     ): Boolean =
         switchMutex.withLock {
-            if (!ProfileLock.allowsConnection(profile.id) ||
-                AuthManager.getSelectedProfileId() != expectedSelection ||
+            if (AuthManager.getSelectedProfileId() != expectedSelection ||
                 AuthManager.authGenerationFlow.value != expectedAuthGeneration
             ) {
                 return@withLock false
@@ -169,17 +151,10 @@ object ProfileSwitchCoordinator {
     /** Re-home REST/auth state without opening a socket (used by the login flow). */
     suspend fun prepareConnectionProfile(profileId: String?) {
         switchMutex.withLock {
-            if (!ProfileLock.allowsConnection(profileId)) return@withLock
             HermesWsClient.disconnect(clearPendingMessages = true)
             prepareConnectionProfileUnlocked(profileId)
         }
     }
-
-    private fun lockedFailure(): NetworkResult<Unit> =
-        NetworkResult.Failure(NetworkError.Http(LOCKED_HTTP_CODE, "Profile lock is on"))
-
-    /** Synthetic status for a switch refused by the local profile lock (#1643); never sent by a server. */
-    const val LOCKED_HTTP_CODE = 423
 
     private suspend fun prepareConnectionProfileUnlocked(profileId: String?) {
         AuthManager.setSelectedProfileId(profileId)

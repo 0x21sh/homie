@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.model.DelegationOutcome
 import com.m57.hermescontrol.theme.LocalChatFontScale
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.chat.ChatMessage
@@ -42,6 +43,7 @@ import com.m57.hermescontrol.ui.chat.PluginCardBubble
 import com.m57.hermescontrol.ui.chat.SearchTarget
 import com.m57.hermescontrol.ui.chat.ToolCallDivider
 import com.m57.hermescontrol.ui.chat.UserBubble
+import com.m57.hermescontrol.ui.chat.botMessage
 import com.m57.hermescontrol.ui.chat.components.ChatHistoryPrefetch
 import com.m57.hermescontrol.ui.chat.components.ChatScrollController
 import com.m57.hermescontrol.ui.chat.components.ClarifyBubble
@@ -300,7 +302,15 @@ fun FullBleedChatList(
                     val anchorMember =
                         previousGroupMembers.value[anchor.key] ?: anchor.key.toString().removePrefix("tool-")
                     val group = toolGroupForMessage(turns, anchorMember)
-                    val anchorKey = if (anchor.key in keys) anchor.key else group?.key
+                    val anchorKey =
+                        when {
+                            anchor.key in keys -> anchor.key
+
+                            group != null -> group.key
+
+                            // The older page brought the original of a repeated bot message.
+                            else -> repeatedBotItemKey(renderedMessages, anchor.key)
+                        }
                     val newIndex = keys.indexOf(anchorKey)
                     if (newIndex >= 0 && (newIndex != anchor.index || anchorKey != anchor.key)) {
                         listState.requestScrollToItem(newIndex, listState.firstVisibleItemScrollOffset)
@@ -393,6 +403,27 @@ fun FullBleedChatList(
                                     key = "user-${userMessage.id}",
                                     contentType = FullBleedContentType.USER,
                                 ) {
+                                    val botMessage = remember(userMessage) { userMessage.botMessage }
+                                    if (botMessage != null) {
+                                        Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                                            BotMessageBubble(
+                                                message = userMessage,
+                                                bot = botMessage,
+                                                searchQuery = if (searchState.isActive) searchState.query else "",
+                                                isCurrentMatch =
+                                                    searchState.currentMatchId != null &&
+                                                        searchState.currentMatchId == userMessage.id,
+                                                onImageClick = actions.onImageClick,
+                                            )
+                                            if (userMessage.reactions.isNotEmpty()) {
+                                                MessageReactionChips(
+                                                    reactions = userMessage.reactions,
+                                                    modifier = Modifier.padding(start = 56.dp),
+                                                )
+                                            }
+                                        }
+                                        return@item
+                                    }
                                     Column(modifier = Modifier.padding(bottom = 12.dp)) {
                                         renderUserBubble(
                                             message = userMessage,
@@ -408,6 +439,10 @@ fun FullBleedChatList(
                                             messageStatsEnabled = messageStatsEnabled,
                                             showUserMessageTokens = showUserMessageTokens,
                                             pendingSendState = transcript.pendingSendStates[userMessage.id],
+                                            onReply =
+                                                actions.onReplyToMessage?.let { cb ->
+                                                    { cb(userMessage) }
+                                                },
                                         )
                                         if (userMessage.reactions.isNotEmpty()) {
                                             MessageReactionChips(
@@ -580,6 +615,10 @@ fun FullBleedChatList(
                                                                 isPreparingSpeech =
                                                                     transcript.preparingSpeechId == proseMessage.id,
                                                                 onToggleSpeak = toggleSpeakAction,
+                                                                onReply =
+                                                                    actions.onReplyToMessage?.let { cb ->
+                                                                        { cb(proseMessage) }
+                                                                    },
                                                                 messageStatsEnabled = messageStatsEnabled,
                                                                 showAssistantMessageTokens = showAssistantMessageTokens,
                                                                 showTokensPerSecond = showTokensPerSecond,
@@ -591,7 +630,13 @@ fun FullBleedChatList(
                                         }
 
                                         is AgentEntry.ToolRow -> {
-                                            toolRow(entry.message, searchState, toolMilestones, maxToolCallsPerTurn)
+                                            toolRow(
+                                                entry.message,
+                                                searchState,
+                                                toolMilestones,
+                                                maxToolCallsPerTurn,
+                                                transcript.delegationOutcomes,
+                                            )
                                         }
 
                                         is AgentEntry.ToolGroup -> {
@@ -601,6 +646,7 @@ fun FullBleedChatList(
                                                     searchState,
                                                     toolMilestones,
                                                     maxToolCallsPerTurn,
+                                                    transcript.delegationOutcomes,
                                                 )
                                             } else {
                                                 val expanded = entry.id in expandedToolGroupIds
@@ -635,6 +681,7 @@ fun FullBleedChatList(
                                                             searchState,
                                                             toolMilestones,
                                                             maxToolCallsPerTurn,
+                                                            transcript.delegationOutcomes,
                                                         )
                                                     }
                                                 }
@@ -696,6 +743,7 @@ private fun LazyListScope.toolRow(
     searchState: ChatSearchState,
     milestones: Map<String, Int>,
     maxToolCallsPerTurn: Int?,
+    delegationOutcomes: List<DelegationOutcome>,
 ) {
     item(key = "tool-${message.id}", contentType = FullBleedContentType.TOOL) {
         Column(modifier = Modifier.padding(bottom = LocalSpacing.current.sm)) {
@@ -712,6 +760,7 @@ private fun LazyListScope.toolRow(
                 isCurrentMatch =
                     searchState.isActive && searchState.currentMatchId == message.id &&
                         searchState.matchTargets.getOrNull(searchState.currentIndex) == SearchTarget.TOOL,
+                delegationOutcomes = delegationOutcomes,
             )
             milestones[message.id]?.let { ToolCallDivider(it, maxToolCallsPerTurn) }
         }
@@ -731,6 +780,7 @@ private fun renderUserBubble(
     messageStatsEnabled: Boolean,
     showUserMessageTokens: Boolean,
     pendingSendState: PendingSendState?,
+    onReply: (() -> Unit)? = null,
 ) {
     UserBubble(
         message = message,
@@ -744,6 +794,7 @@ private fun renderUserBubble(
         onImageClick = onImageClick,
         messageStatsEnabled = messageStatsEnabled,
         showUserMessageTokens = showUserMessageTokens,
+        onReply = onReply,
         pendingSendState = pendingSendState,
     )
 }

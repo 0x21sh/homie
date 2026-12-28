@@ -4,7 +4,6 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,9 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,8 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -45,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -54,8 +49,6 @@ import com.m57.hermescontrol.data.model.VoiceLiveStatusResponse
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.voice.audio.CallAudioRoute
-import com.m57.hermescontrol.voice.live.LiveSpeaker
-import com.m57.hermescontrol.voice.live.VoiceLiveCaption
 import com.m57.hermescontrol.voice.live.VoiceLivePhase
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 
@@ -69,26 +62,6 @@ fun shouldShowLiveCallButton(
     if (!isConnected || isRecordingVoice || isTranscribingVoiceNote) return false
     val normalized = status?.normalized() ?: return false
     return normalized.activeLiveEngine != null
-}
-
-/** Merge provisional [liveHearingText] into [captions] without duplicating settled user text. */
-fun buildVisibleLiveCaptions(
-    captions: List<VoiceLiveCaption>,
-    liveHearingText: String,
-): List<VoiceLiveCaption> {
-    val hearing = liveHearingText.trim()
-    if (hearing.isEmpty()) return captions
-    val last = captions.lastOrNull()
-    if (last != null && last.speaker == LiveSpeaker.USER && last.text.trim() == hearing) {
-        return captions
-    }
-    return captions +
-        VoiceLiveCaption(
-            id = "provisional_hearing",
-            speaker = LiveSpeaker.USER,
-            text = hearing,
-            isProvisional = true,
-        )
 }
 
 /** Format elapsed seconds as `MM:SS` (or `H:MM:SS` over an hour). */
@@ -118,7 +91,8 @@ fun nextAudioRoute(
 
 /**
  * Full-screen reactive Live Voice call overlay with engine badge, elapsed timer, collapse-to-chat
- * control, central [VoiceLiveOrb], Hermes tool status chip, live captions, and bottom call dock.
+ * control, central [VoiceLiveOrb], Hermes tool status chip, and bottom call dock. Spoken text is
+ * kept off this screen and filed into the bot chat when the call ends.
  */
 @Composable
 fun VoiceLiveSheet(
@@ -129,17 +103,6 @@ fun VoiceLiveSheet(
     onHangUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val visibleCaptions =
-        remember(state.captions, state.liveHearingText) {
-            buildVisibleLiveCaptions(state.captions, state.liveHearingText)
-        }
-    val listState = rememberLazyListState()
-    LaunchedEffect(visibleCaptions.size, visibleCaptions.lastOrNull()?.text) {
-        if (visibleCaptions.isNotEmpty()) {
-            listState.animateScrollToItem(visibleCaptions.lastIndex)
-        }
-    }
-
     val phaseLabel =
         when (state.phase) {
             VoiceLivePhase.CONNECTING -> stringResource(R.string.voice_live_phase_connecting)
@@ -189,7 +152,7 @@ fun VoiceLiveSheet(
                             Text(
                                 text = formatElapsedCallTime(state.elapsedSeconds),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
+                                color = voiceIndicatorColor(),
                             )
                         }
                     }
@@ -247,6 +210,17 @@ fun VoiceLiveSheet(
                 }
             }
 
+            // The snackbar is hidden behind this sheet, so a non-fatal notice shows here too.
+            state.errorMessage?.takeIf { state.phase != VoiceLivePhase.ERROR }?.let { notice ->
+                Text(
+                    text = notice,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp).testTag("voice_live_notice"),
+                )
+            }
+
             state.authFallbackNotice?.let { notice ->
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -260,49 +234,7 @@ fun VoiceLiveSheet(
 
             Spacer(Modifier.height(12.dp))
 
-            // Auto-scrolling live captions
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(visibleCaptions, key = { it.id }) { caption ->
-                    val isUser = caption.speaker == LiveSpeaker.USER
-                    val containerColor =
-                        if (isUser) {
-                            MaterialTheme.colorScheme.primaryContainer.copy(
-                                alpha = if (caption.isProvisional) 0.55f else 0.9f,
-                            )
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerHigh
-                        }
-                    val textColor =
-                        if (isUser) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = containerColor,
-                        ) {
-                            Text(
-                                text = caption.text,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = textColor,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.weight(1f))
 
             // Bottom call dock: Audio Route, Mute, Hang Up
             Row(
@@ -394,15 +326,6 @@ private fun previewLiveState() =
         micLevel = 0.25f,
         assistantLevel = 0.65f,
         activeToolStatus = "Running web_search…",
-        captions =
-            listOf(
-                VoiceLiveCaption(id = "1", speaker = LiveSpeaker.USER, text = "What is the weather in Lisbon?"),
-                VoiceLiveCaption(
-                    id = "2",
-                    speaker = LiveSpeaker.ASSISTANT,
-                    text = "It is sunny and 22 degrees in Lisbon with a light ocean breeze.",
-                ),
-            ),
     )
 
 @Preview(name = "Light", showBackground = true)

@@ -1,24 +1,12 @@
 package com.m57.hermescontrol.ui.sessions
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,41 +16,30 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallSplit
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -79,16 +56,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -97,8 +71,6 @@ import com.m57.hermescontrol.ChatScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
-import com.m57.hermescontrol.applock.DropdownMenu
-import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionTreeItem
 import com.m57.hermescontrol.data.model.flattenSessionsWithBranches
 import com.m57.hermescontrol.data.model.startable
@@ -111,9 +83,6 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SearchBar
 import com.m57.hermescontrol.ui.common.SkeletonListState
-import com.m57.hermescontrol.ui.common.StatCard
-import com.m57.hermescontrol.ui.common.StatusBadge
-import com.m57.hermescontrol.ui.common.StatusBadgeType
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.listItemSpacing
 import com.m57.hermescontrol.ui.sessions.components.BranchRow
@@ -123,17 +92,20 @@ import com.m57.hermescontrol.ui.sessions.components.ProjectGroupHeader
 import com.m57.hermescontrol.ui.sessions.components.RenameSessionDialog
 import com.m57.hermescontrol.ui.sessions.components.SearchResultCard
 import com.m57.hermescontrol.ui.sessions.components.SessionCard
+import com.m57.hermescontrol.ui.sessions.components.SessionListSectionHeader
 import com.m57.hermescontrol.ui.sessions.components.SessionsBulkActionBar
 import com.m57.hermescontrol.ui.sessions.components.SessionsStatsRow
 import com.m57.hermescontrol.ui.sessions.components.automationGroups
+import com.m57.hermescontrol.ui.sessions.components.sessionDayBucketLabel
 import com.m57.hermescontrol.ui.sessions.components.sourceLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import java.time.Instant
+import java.time.ZoneId
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
-import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
@@ -204,11 +176,10 @@ internal fun displayedSessions(state: SessionsUiState): List<SessionTreeItem> =
         flattenSessionsWithBranches(state.displaySessions)
     }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SessionsScreen(
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = null,
     viewModel: SessionsViewModel = viewModel { SessionsViewModel() },
     onBack: (() -> Unit)? = null,
 ) {
@@ -265,10 +236,10 @@ fun SessionsScreen(
         visibleSessionIds.isNotEmpty() && visibleSessionIds.all { it in state.selectedIds }
     val listPadding =
         PaddingValues(
-            start = 12.dp,
-            top = 8.dp,
-            end = 12.dp,
-            bottom = if (hasSelection) 72.dp else 8.dp,
+            start = spacing.md,
+            top = 4.dp,
+            end = spacing.md,
+            bottom = if (hasSelection) 88.dp else 24.dp,
         )
 
     LaunchedEffect(Unit) {
@@ -497,8 +468,7 @@ fun SessionsScreen(
                 onDismiss = viewModel::dismissHistoryFeedback,
             )
         },
-        navigationIcon = onBack?.let { NavIcon.Back(it) } ?: onOpenDrawer?.let { NavIcon.Menu(it) },
-        drawerGesturesEnabled = onBack == null,
+        navigationIcon = onBack?.let { NavIcon.Back(it) },
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadSessions(forceRefresh = true) },
         actions = {
@@ -967,7 +937,8 @@ fun SessionsScreen(
                                     value = System.currentTimeMillis()
                                 }
                             }
-                            val sessionCard: @Composable (SessionTreeItem) -> Unit = { item ->
+                            // Fork (homie): rows of one section render as one segmented block, like settings.
+                            val sessionCard: @Composable (SessionTreeItem, Int, Int) -> Unit = { item, index, count ->
                                 val session = item.session
                                 val project =
                                     remember(session.cwd, session.git_repo_root, state.projects) {
@@ -991,6 +962,7 @@ fun SessionsScreen(
                                         liveWork = state.liveWork[session.id],
                                         project = project,
                                         nowMillis = nowMillis,
+                                        shape = ListItemDefaults.segmentedShapes(index = index, count = count).shape,
                                         highlightBackground = primaryContainer,
                                         highlightForeground = onPrimaryContainer,
                                         onCardClick = {
@@ -1017,11 +989,19 @@ fun SessionsScreen(
                                     )
                                 }
                             }
+                            val daySections =
+                                remember(sessionsToDisplay, nowMillis / AGE_TICK_MS) {
+                                    groupSessionsByDay(
+                                        sessionsToDisplay,
+                                        Instant.ofEpochMilli(nowMillis),
+                                        ZoneId.systemDefault(),
+                                    )
+                                }
                             LazyColumn(
                                 state = listState,
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = listPadding,
-                                verticalArrangement = listItemSpacing,
+                                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                             ) {
                                 if (state.section == HistorySection.AUTOMATIONS) {
                                     automationGroups(
@@ -1037,7 +1017,7 @@ fun SessionsScreen(
                                                     expandedAutomationGroups + groupKey
                                                 }
                                         },
-                                        renderSessionCard = sessionCard,
+                                        renderSessionCard = { item -> sessionCard(item, 0, 1) },
                                     )
                                 } else {
                                     if (pinnedItems.isNotEmpty() && !state.isSearchMode) {
@@ -1049,18 +1029,21 @@ fun SessionsScreen(
                                             )
                                         }
                                         if (state.pinnedExpanded) {
-                                            items(pinnedItems, key = { "pin_${it.session.id}" }) { item ->
-                                                sessionCard(item)
+                                            itemsIndexed(pinnedItems, key = {
+                                                _,
+                                                it,
+                                                ->
+                                                "pin_${it.session.id}"
+                                            }) { i, item ->
+                                                sessionCard(item, i, pinnedItems.size)
                                             }
                                         }
-                                        item(key = "history_header") {
-                                            Text(
-                                                text = stringResource(R.string.screen_history),
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.padding(vertical = spacing.xs),
-                                            )
+                                        if (state.groupByProject) {
+                                            item(key = "history_header") {
+                                                SessionListSectionHeader(
+                                                    title = stringResource(R.string.screen_history),
+                                                )
+                                            }
                                         }
                                     }
                                     if (state.groupByProject && !state.isSearchMode) {
@@ -1090,17 +1073,29 @@ fun SessionsScreen(
                                                 )
                                             }
                                             if (expanded) {
-                                                items(
+                                                itemsIndexed(
                                                     group.items,
-                                                    key = { "project_${group.key}_${it.session.id}" },
-                                                ) { item ->
-                                                    sessionCard(item)
+                                                    key = { _, it -> "project_${group.key}_${it.session.id}" },
+                                                ) { i, item ->
+                                                    sessionCard(item, i, group.items.size)
                                                 }
                                             }
                                         }
                                     } else {
-                                        items(sessionsToDisplay, key = { it.session.id }) { item ->
-                                            sessionCard(item)
+                                        // Fork (homie): day sections (Today, Yesterday, ...) in the flat list.
+                                        daySections.forEach { section ->
+                                            item(key = "day_header_${section.runIndex}_${section.bucket}") {
+                                                SessionListSectionHeader(
+                                                    title = sessionDayBucketLabel(section.bucket),
+                                                    modifier =
+                                                        Modifier.testTag(
+                                                            "sessions_day_header_${section.bucket}",
+                                                        ),
+                                                )
+                                            }
+                                            itemsIndexed(section.items, key = { _, it -> it.session.id }) { i, item ->
+                                                sessionCard(item, i, section.items.size)
+                                            }
                                         }
                                     }
                                 }
@@ -1121,17 +1116,12 @@ fun SessionsScreen(
                                                     strokeWidth = 2.dp,
                                                 )
                                             } else {
-                                                Text(
-                                                    text = stringResource(R.string.history_load_more),
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier =
-                                                        Modifier
-                                                            .testTag("load_more_sessions")
-                                                            .clickable(role = Role.Button) {
-                                                                viewModel.loadMore()
-                                                            },
-                                                )
+                                                TextButton(
+                                                    onClick = { viewModel.loadMore() },
+                                                    modifier = Modifier.testTag("load_more_sessions"),
+                                                ) {
+                                                    Text(stringResource(R.string.history_load_more))
+                                                }
                                             }
                                         }
                                     }

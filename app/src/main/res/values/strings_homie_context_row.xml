@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fork (homie): appearance switch for the context row above the composer -->
+    <string name="homie_context_row_visible">Show context row</string>
+    <string name="homie_context_row_visible_desc">Shows the context row above the chat input</string>
+</resources>

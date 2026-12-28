@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.chat.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,11 +16,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -44,6 +41,8 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.ProjectInfo
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.theme.parseProjectColor
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.SheetRow
 
 private fun ProjectInfo.displayName(): String = name.trim().ifEmpty { slug ?: id }
 
@@ -127,11 +126,7 @@ fun ProjectPickerSheet(
                     .verticalScroll(rememberScrollState())
                     .padding(bottom = spacing.lg),
         ) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
-            )
+            SheetHeader(title = title, onClose = onDismiss)
             if (allowDefault) {
                 ProjectRow(stringResource(R.string.chat_project_default), null, selected == null) {
                     onDismiss()
@@ -155,13 +150,7 @@ private fun ProjectRow(
     checked: Boolean,
     onClick: () -> Unit,
 ) {
-    ListItem(
-        leadingContent = { ProjectDot(color) },
-        trailingContent = { if (checked) Icon(Icons.Filled.Check, contentDescription = null) },
-        modifier = Modifier.clickable(onClick = onClick),
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
-    }
+    SheetRow(label = label, selected = checked, onClick = onClick, leading = { ProjectDot(color) })
 }
 
 /**

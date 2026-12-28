@@ -48,7 +48,6 @@ class Issue647ProfileUrlTest {
     fun setUp() {
         mockPrefs = mockk(relaxed = true)
         every { mockPrefs.getString("server_custom_headers", null) } returns null
-        every { mockPrefs.getString("ssh_tunnel_configs", null) } returns null
         mockEditor = mockk(relaxed = true)
         mockContext = mockk(relaxed = true)
 
@@ -119,7 +118,7 @@ class Issue647ProfileUrlTest {
 
     @Test
     fun defaultProfile_afterLogin_reflectsLoginUrl() {
-        // Mirror ConnectViewModel.connect() success path (no saveProfile branch).
+        // Mirrors a successful login without saving a profile.
         val customUrl = "http://192.1.1.190:9119/"
         AuthManager.ensureDefaultProfile()
         AuthManager.setSelectedProfileId(AuthManager.DEFAULT_PROFILE_ID)

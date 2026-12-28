@@ -80,7 +80,7 @@ internal fun AddGatewayActions(
         Surface(
             modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
             shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -184,7 +184,6 @@ internal fun GatewayConnectionOptions(
     enabled: Boolean,
     baseUrl: String,
     onConnectionOptionsSaved: () -> Unit,
-    sshTunnelButton: @Composable (Boolean) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         HorizontalDivider()
@@ -245,7 +244,6 @@ internal fun GatewayConnectionOptions(
                             enabled = enabled,
                             onSaved = onConnectionOptionsSaved,
                         )
-                        sshTunnelButton(enabled)
                     }
                 }
             }

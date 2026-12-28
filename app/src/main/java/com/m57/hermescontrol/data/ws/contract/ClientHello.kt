@@ -20,6 +20,8 @@ data class ClientHelloParams(
     val watermarks: Map<String, Int> = emptyMap(),
     @SerialName("session_epochs") val sessionEpochs: Map<String, String> = emptyMap(),
     @SerialName("session_profiles") val sessionProfiles: Map<String, String> = emptyMap(),
+    // Size limit for all replay windows together; only for a `replay_paging` backend.
+    @SerialName("replay_budget_bytes") val replayBudgetBytes: Int? = null,
 )
 
 /**
@@ -39,6 +41,7 @@ data class SessionReplaySnapshot(
     val count: Int? = null,
     @SerialName("open_requests") val openRequests: List<JsonElement>? = null,
     val error: String? = null,
+    val more: Boolean? = null,
 )
 
 /**

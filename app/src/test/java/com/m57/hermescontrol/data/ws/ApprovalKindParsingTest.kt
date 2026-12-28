@@ -2,6 +2,7 @@ package com.m57.hermescontrol.data.ws
 
 import com.m57.hermescontrol.notification.requestNoticeFor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -110,5 +111,110 @@ class ApprovalKindParsingTest {
                 mapOf("type" to "message.complete", "payload" to mapOf("text" to "x")),
             ) as WsEvent.MessageComplete
         assertEquals(false, normal.paused)
+    }
+
+    @Test
+    fun scheduleAndScheduleEditKindsParseJobsAndAreNotSandbox() {
+        val scheduled =
+            live(
+                mapOf(
+                    "kind" to "schedule",
+                    "description" to "Create 2 scheduled jobs",
+                    "jobs" to
+                        listOf(
+                            mapOf("index" to 1, "name" to "Backup", "summary" to "daily 02:00"),
+                            mapOf("index" to 2, "name" to "Digest", "summary" to "weekdays 09:00"),
+                            mapOf("name" to "Missing index"),
+                            mapOf("index" to 1.5, "name" to "Non-integer"),
+                        ),
+                ),
+            ) as WsEvent.ApprovalRequest
+        assertEquals(ApprovalKind.SCHEDULE, scheduled.kind)
+        assertFalse(scheduled.kind.isSandbox)
+        assertEquals(
+            listOf(
+                ApprovalJob(index = 1, name = "Backup", summary = "daily 02:00"),
+                ApprovalJob(index = 2, name = "Digest", summary = "weekdays 09:00"),
+            ),
+            scheduled.jobs,
+        )
+
+        val edit =
+            live(
+                mapOf("kind" to "schedule_edit", "description" to "Change Backup to 03:00"),
+            ) as WsEvent.ApprovalRequest
+        assertEquals(ApprovalKind.SCHEDULE_EDIT, edit.kind)
+        assertFalse(edit.kind.isSandbox)
+        assertNull(edit.jobs)
+        assertTrue(ApprovalKind.ACCESS.isSandbox)
+        assertTrue(ApprovalKind.NETWORK.isSandbox)
+    }
+
+    @Test
+    fun scheduleServerRequestsAreValidAndProduceNotices() {
+        val reqSchedule =
+            WsEvent.ServerRequest(
+                "srq-s1",
+                "approval",
+                mapOf("kind" to "schedule", "description" to "Create job"),
+            )
+        val reqEdit =
+            WsEvent.ServerRequest(
+                "srq-s2",
+                "approval",
+                mapOf("kind" to "schedule_edit", "description" to "Edit job"),
+            )
+        assertFalse(isMalformedApprovalRequest(reqSchedule))
+        assertFalse(isMalformedApprovalRequest(reqEdit))
+
+        val noticeSchedule = requestNoticeFor(reqSchedule, "default")
+        val noticeEdit = requestNoticeFor(reqEdit, "default")
+        assertNotNull(noticeSchedule)
+        assertNotNull(noticeEdit)
+        assertEquals(ApprovalKind.SCHEDULE, noticeSchedule!!.approvalKind)
+        assertEquals(ApprovalKind.SCHEDULE_EDIT, noticeEdit!!.approvalKind)
+    }
+
+    @Test
+    fun canonicalPromptNamesItsCardInApprovalKind() {
+        // gateway/session_pending_controls.py: kind stays "approval", the card is in approval_kind.
+        val event =
+            live(
+                mapOf(
+                    "kind" to "approval",
+                    "approval_kind" to "schedule",
+                    "prompt_id" to "p-1",
+                    "optional" to true,
+                    "jobs" to listOf(mapOf("index" to 1.0, "name" to "Backup", "summary" to "daily 02:00")),
+                ),
+            ) as WsEvent.ApprovalRequest
+        assertEquals(ApprovalKind.SCHEDULE, event.kind)
+        assertEquals(listOf(ApprovalJob(1, "Backup", "daily 02:00")), event.jobs)
+        assertTrue(event.optional)
+        val notice = requestNoticeFor(event, "default")!!
+        assertEquals(ApprovalKind.SCHEDULE, notice.approvalKind)
+        assertEquals(listOf(1), notice.jobIndices)
+    }
+
+    @Test
+    fun canonicalPromptStaysAnswerableForUnknownOrTargetlessKinds() {
+        // A newer card kind, or a folder/site card without its target, must not hide the prompt.
+        for (approvalKind in listOf("teleport", "access", "network", 7)) {
+            val event =
+                live(mapOf("kind" to "approval", "approval_kind" to approvalKind, "prompt_id" to "p-1"))
+            assertEquals(ApprovalKind.COMMAND, (event as WsEvent.ApprovalRequest).kind)
+        }
+    }
+
+    @Test
+    fun fileDiffNeedsPathAndDiff() {
+        val diff = mapOf("path" to "/etc/hosts", "diff" to "@@ -1 +1 @@\n-a\n+b", "partial" to true)
+        val event = live(mapOf("kind" to "approval", "file_diff" to diff)) as WsEvent.ApprovalRequest
+        assertEquals(ApprovalFileDiff("/etc/hosts", "@@ -1 +1 @@\n-a\n+b", partial = true), event.fileDiff)
+
+        for (broken in listOf(mapOf("path" to "/etc/hosts"), mapOf("diff" to "+b"), "diff", null)) {
+            val without = live(mapOf("command" to "write", "file_diff" to broken)) as WsEvent.ApprovalRequest
+            assertNull(without.fileDiff)
+        }
     }
 }

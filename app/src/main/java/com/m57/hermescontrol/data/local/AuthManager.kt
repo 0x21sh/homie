@@ -10,10 +10,14 @@ import com.m57.hermescontrol.data.config.ServerStore
 import com.m57.hermescontrol.data.config.ServerStoreMigration
 import com.m57.hermescontrol.data.config.ServerStoreSerializer
 import com.m57.hermescontrol.data.config.ServerUrlMigration
+import com.m57.hermescontrol.data.config.isRetiredTunnelUrl
 import com.m57.hermescontrol.data.config.migrateConnectionAuthParam
+import com.m57.hermescontrol.data.config.originKeyOf
+import com.m57.hermescontrol.data.config.resolveBaseUrl
 import com.m57.hermescontrol.data.config.resolvedBaseUrl
 import com.m57.hermescontrol.data.config.resolvedHost
 import com.m57.hermescontrol.data.config.resolvedPort
+import com.m57.hermescontrol.data.config.selectedSshTunnelRemoved
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.TtsMode
@@ -24,14 +28,12 @@ import com.m57.hermescontrol.data.remote.NativeSessionStore
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.data.remote.ServerHeaders
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
-import com.m57.hermescontrol.data.tunnel.SshTunnelController
-import com.m57.hermescontrol.data.tunnel.SshTunnelStore
 import com.m57.hermescontrol.notification.NotificationEnrollmentCleanup
-import com.m57.hermescontrol.profilelock.ProfileLock
-import com.m57.hermescontrol.theme.CustomThemeOptions
+import com.m57.hermescontrol.theme.AppFont
+import com.m57.hermescontrol.theme.AppFontStore
+import com.m57.hermescontrol.theme.ChatBubbleStyle
+import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
-import com.m57.hermescontrol.theme.ThemePreset
-import com.m57.hermescontrol.theme.isAccentRgb
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -85,16 +87,10 @@ object AuthManager {
     private val _themePreferenceFlow = MutableStateFlow<ThemePreference>(ThemePreference.SYSTEM)
     val themePreferenceFlow: StateFlow<ThemePreference> = _themePreferenceFlow.asStateFlow()
 
-    private val _useDynamicColorsFlow = MutableStateFlow<Boolean>(false)
-    val useDynamicColorsFlow: StateFlow<Boolean> = _useDynamicColorsFlow.asStateFlow()
+    private val _chatBubbleStyleFlow = MutableStateFlow(ChatBubbleStyle.SOLID)
+    val chatBubbleStyleFlow: StateFlow<ChatBubbleStyle> = _chatBubbleStyleFlow.asStateFlow()
 
-    private val _themePresetFlow = MutableStateFlow<ThemePreset>(ThemePreset.DEFAULT)
-    val themePresetFlow: StateFlow<ThemePreset> = _themePresetFlow.asStateFlow()
-
-    private val _customThemeFlow = MutableStateFlow(CustomThemeOptions())
-    val customThemeFlow: StateFlow<CustomThemeOptions> = _customThemeFlow.asStateFlow()
-
-    private val _chatFontScaleFlow = MutableStateFlow<Float>(1.0f)
+    private val _chatFontScaleFlow = MutableStateFlow<Float>(DEFAULT_CHAT_FONT_SCALE)
     val chatFontScaleFlow: StateFlow<Float> = _chatFontScaleFlow.asStateFlow()
 
     private val _chatPinchZoomEnabledFlow = MutableStateFlow<Boolean>(false)
@@ -243,8 +239,7 @@ object AuthManager {
                         migrateLegacyDefaultIfNeeded(p)
                         NativeSessionStore.initialize(p)
                         ServerHeaders.initialize(p)
-                        // Preserve sign-in UI on a corrupt blob; transport stays fail-closed until repaired.
-                        runCatching { SshTunnelStore.initialize(p) }
+                        removeSshTunnelData(p, store, context.filesDir)
                         synchronized(this@AuthManager) {
                             readyPrefs = p
                             cachedToken = getTokenInternal(p)
@@ -260,25 +255,24 @@ object AuthManager {
                             current.copy(wsAuthParam = selected?.wsAuthParam ?: current.wsAuthParam)
                         }
                         _selectedProfileFlow.value = state.selectedProfileId
-                        SshTunnelController.applyForBaseUrl(state.resolvedBaseUrl)
                         _baseUrlFlow.value = state.resolvedBaseUrl
                         val profileId = normalizedProfileId(state.selectedProfileId)
                         CookieManager.initialize(context, prefs, profileId)
                         CookieManager.useStore(profileId)
                         _themePreferenceFlow.value = state.themePreference
-                        _useDynamicColorsFlow.value = state.useDynamicColors
-                        _themePresetFlow.value = state.themePreset
-                        _customThemeFlow.value = state.customTheme
+                        _chatBubbleStyleFlow.value =
+                            state.chatBubbleStyle
                         _chatFontScaleFlow.value = state.chatFontScale
+                        AppFontStore.setFont(AppFont.fromId(state.appFontId))
                         _chatPinchZoomEnabledFlow.value = state.chatPinchZoomEnabled
                         _hapticFeedbackEnabledFlow.value = state.hapticFeedbackEnabled
                         scope.launch {
                             store.stateFlow.collect { latest ->
                                 _themePreferenceFlow.value = latest.themePreference
-                                _useDynamicColorsFlow.value = latest.useDynamicColors
-                                _themePresetFlow.value = latest.themePreset
-                                _customThemeFlow.value = latest.customTheme
+                                _chatBubbleStyleFlow.value =
+                                    latest.chatBubbleStyle
                                 _chatFontScaleFlow.value = latest.chatFontScale
+                                AppFontStore.setFont(AppFont.fromId(latest.appFontId))
                                 _chatPinchZoomEnabledFlow.value = latest.chatPinchZoomEnabled
                                 _hapticFeedbackEnabledFlow.value = latest.hapticFeedbackEnabled
                                 syncCookieStoreForProfile(latest.selectedProfileId)
@@ -519,6 +513,15 @@ object AuthManager {
         }
     }
 
+    fun getPinnedProfiles(): List<String> = serverStore.getLatestState().pinnedProfiles
+
+    fun togglePinnedProfile(name: String) {
+        serverStore.update { s ->
+            val pinned = if (name in s.pinnedProfiles) s.pinnedProfiles - name else s.pinnedProfiles + name
+            s.copy(pinnedProfiles = pinned.distinct())
+        }
+    }
+
     fun setHiddenProfiles(hidden: List<String>) {
         serverStore.update { it.copy(hiddenProfiles = hidden.distinct()) }
     }
@@ -573,8 +576,6 @@ object AuthManager {
 
     fun setSelectedProfileId(id: String?) {
         val normalizedId = id?.takeIf { it.isNotBlank() }
-        // #1643: a profile lock pins the connection; refuse every other selection at the mutation point.
-        if (!ProfileLock.allowsConnection(normalizedId)) return
         val changed = getSelectedProfileId() != normalizedId
         if (changed) {
             ActiveSessionHolder.clear()
@@ -592,7 +593,6 @@ object AuthManager {
         // server's URL (previously stale — reactive consumers saw the old
         // server's URL after a switch).
         val baseUrl = serverStore.getLatestState().resolvedBaseUrl
-        SshTunnelController.applyForBaseUrl(baseUrl)
         _baseUrlFlow.value = baseUrl
         _selectedProfileFlow.value = normalizedId
         synchronized(this) {
@@ -619,7 +619,6 @@ object AuthManager {
      */
     fun setActiveProfileId(id: String?) {
         val normalized = id?.takeIf { it.isNotBlank() }
-        if (!ProfileLock.allowsActiveProfile(normalized)) return
         // Flow first, persistence best-effort: a caller racing cold startup
         // still gets the correct in-memory scope instead of an exception, and
         // the write lands once initialization is Ready (#1171).
@@ -709,8 +708,6 @@ object AuthManager {
         }
         _activeProfileId.value = null
         _baseUrlFlow.value = ""
-        SshTunnelController.stop()
-        SshTunnelStore.resetForTest()
     }
 
     @VisibleForTesting
@@ -886,7 +883,6 @@ object AuthManager {
                     CleartextPolicy.ALLOW_WITH_WARNING,
                 ).baseUrl
                 .toString()
-        SshTunnelController.applyForBaseUrl(normalized)
         _baseUrlFlow.value = normalized
         val selectedId =
             getSelectedProfileId() ?: run {
@@ -897,10 +893,13 @@ object AuthManager {
             val profiles =
                 state.connectionProfiles.map { profile ->
                     if (profile.id == selectedId) {
+                        val sameAddress =
+                            originKeyOf(profile.resolveBaseUrl(state.baseUrl)) == originKeyOf(normalized)
                         profile.copy(
                             host = "",
                             port = 0,
                             baseUrl = normalized,
+                            sshTunnelRemoved = profile.sshTunnelRemoved && sameAddress,
                         )
                     } else {
                         profile
@@ -918,6 +917,24 @@ object AuthManager {
             )
         }
         retireNotificationOrigin(selectedId, normalized.trimEnd('/'))
+    }
+
+    /** The selected connection used the removed SSH tunnel and has no direct address yet. */
+    fun isSshTunnelRemoved(): Boolean = _serverStore?.getLatestState()?.selectedSshTunnelRemoved == true
+
+    fun isRetiredTunnelUrl(url: String): Boolean = _serverStore?.getLatestState()?.isRetiredTunnelUrl(url) == true
+
+    /** The user typed [url] as the direct address; lifts the block when it equals the former tunnel address. */
+    fun confirmDirectAddress(url: String) {
+        if (!isRetiredTunnelUrl(url)) return
+        serverStore.update { state ->
+            state.copy(
+                connectionProfiles =
+                    state.connectionProfiles.map {
+                        if (it.id == state.selectedProfileId) it.copy(sshTunnelRemoved = false) else it
+                    },
+            )
+        }
     }
 
     /** Convenience accessors for the resolved host/port (WebSocket + chat). */
@@ -982,27 +999,8 @@ object AuthManager {
         serverStore.update { it.copy(themePreference = theme) }
     }
 
-    fun isUseDynamicColors(): Boolean = serverStore.getLatestState().useDynamicColors
-
-    fun setUseDynamicColors(value: Boolean) {
-        serverStore.update { it.copy(useDynamicColors = value) }
-    }
-
-    fun getThemePreset(): ThemePreset = serverStore.getLatestState().themePreset
-
-    fun setThemePreset(preset: ThemePreset) {
-        serverStore.update { it.copy(themePreset = preset) }
-    }
-
-    internal fun setCustomTheme(options: CustomThemeOptions) {
-        require(options.accentRgb == null || isAccentRgb(options.accentRgb))
-        serverStore.update {
-            it.copy(
-                customAccentRgb = options.accentRgb,
-                chatBubbleStyle = options.bubbleStyle,
-                customBackgroundRgb = options.backgroundRgb,
-            )
-        }
+    fun setChatBubbleStyle(style: ChatBubbleStyle) {
+        serverStore.update { it.copy(chatBubbleStyle = style) }
     }
 
     /** Canonical build-allowed Retrofit base URL. */
@@ -1047,6 +1045,12 @@ object AuthManager {
 
     fun setTypingEffectEnabled(enabled: Boolean) {
         serverStore.update { it.copy(typingEffectEnabled = enabled) }
+    }
+
+    fun isPromptSuggestionsEnabled(): Boolean = serverStore.getLatestState().promptSuggestionsEnabled
+
+    fun setPromptSuggestionsEnabled(enabled: Boolean) {
+        serverStore.update { it.copy(promptSuggestionsEnabled = enabled) }
     }
 
     // ── App display language ───────────────────────────────────────────
@@ -1161,6 +1165,13 @@ object AuthManager {
     // ── Chat Font Scale (issue #1004) ───────────────────────────────────
 
     fun getChatFontScale(): Float = serverStore.getLatestState().chatFontScale
+
+    fun getAppFont(): AppFont = AppFont.fromId(serverStore.getLatestState().appFontId)
+
+    fun setAppFont(font: AppFont) {
+        AppFontStore.setFont(font)
+        serverStore.update { it.copy(appFontId = font.id) }
+    }
 
     fun setChatFontScale(scale: Float) {
         serverStore.update { it.copy(chatFontScale = scale) }

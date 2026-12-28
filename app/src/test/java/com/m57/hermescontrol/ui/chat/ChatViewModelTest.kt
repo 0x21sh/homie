@@ -42,6 +42,8 @@ import com.m57.hermescontrol.data.ws.contract.PromptImageRef
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.SessionIdParams
 import com.m57.hermescontrol.data.ws.contract.SessionInterruptParams
+import com.m57.hermescontrol.data.ws.contract.SessionResumeParams
+import com.m57.hermescontrol.data.ws.contract.SessionResumeResult
 import com.m57.hermescontrol.data.ws.contract.SubagentInterruptParams
 import com.m57.hermescontrol.data.ws.contract.SubagentInterruptResult
 import com.m57.hermescontrol.data.ws.contract.SubagentSteerParams
@@ -64,12 +66,14 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -193,6 +197,7 @@ class ChatViewModelTest {
         every { ProfileSwitchCoordinator.switched } returns mockSwitchFlow
         every { ProfileSwitchCoordinator.connectionSwitched } returns MutableSharedFlow<String>()
         every { AuthManager.isTypingEffectEnabled() } returns true
+        every { AuthManager.isPromptSuggestionsEnabled() } returns true
         every { AuthManager.getBusySendMode() } returns BusySendMode.CORRECT
         every { AuthManager.getVoiceInputMode() } returns com.m57.hermescontrol.data.model.VoiceInputMode.GATEWAY
         every { AuthManager.getTtsMode() } returns com.m57.hermescontrol.data.model.TtsMode.GATEWAY
@@ -819,6 +824,242 @@ class ChatViewModelTest {
             assertNull(viewModel.uiState.value.pendingSharedText)
         }
 
+    // ── Live call: handing a prompt to the gateway ────────────────────────────
+
+    /** Records live-call `prompt.submit` sends as (session id, text) and returns their request ids. */
+    private fun recordVoiceLiveSends(): MutableList<Triple<String, String, String>> {
+        val sends = mutableListOf<Triple<String, String, String>>()
+        every {
+            HermesWsClient.sendMessage(any(), any(), any(), any(), "voice-live", any(), true, any(), any())
+        } answers {
+            val id = "req-voice-${++reqCount}"
+            sends += Triple(arg<String>(0), arg<String>(1), id)
+            arg<((String) -> Unit)?>(2)?.invoke(id)
+            id
+        }
+        return sends
+    }
+
+    private suspend fun TestScope.openDraft(): ChatViewModel {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        mockConnectionStatus.value = ConnectionStatus.CONNECTED
+        mockEventsFlow.emit(WsEvent.GatewayReady(null))
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isDraftSession)
+        return viewModel
+    }
+
+    private fun createRequestId() = sentRequestMethods.last { it.first == WsMethods.SESSION_CREATE }.second
+
+    @Test
+    fun voiceLiveDelegationInDraftCreatesTheSessionThenSendsThePrompt() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val viewModel = openDraft()
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            assertTrue(sends.isEmpty())
+            mockEventsFlow.emit(WsEvent.RpcResult(createRequestId(), mapOf("session_id" to "session-voice")))
+            runCurrent()
+            assertEquals(listOf("session-voice" to "check the weather"), sends.map { it.first to it.second })
+            assertFalse(result.isCompleted)
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.single().third, mapOf("status" to "streaming")))
+            runCurrent()
+
+            assertTrue(result.await().accepted)
+            assertTrue(
+                viewModel.uiState.value.messages
+                    .any { it.content == "check the weather" },
+            )
+        }
+
+    @Test
+    fun voiceLiveDelegationInDraftReportsNoSessionWhenCreateFails() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val viewModel = openDraft()
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcError(createRequestId(), JsonRpcError(-32000, "boom")))
+            runCurrent()
+
+            assertEquals("no_session", result.await().reason)
+            assertFalse(result.await().accepted)
+            assertTrue(sends.isEmpty())
+        }
+
+    @Test
+    fun voiceLiveDelegationIsNotAcceptedWithoutTheGatewaysAnswer() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, sessionId) = createViewModelWithSession()
+            every { app.getString(com.m57.hermescontrol.R.string.voice_live_prompt_not_sent) } returns "not sent"
+            every { app.getString(com.m57.hermescontrol.R.string.voice_live_prompt_unconfirmed) } returns "unconfirmed"
+
+            val refused = async { viewModel.submitVoiceLiveDelegationPrompt("refused prompt", null, 1L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcError(sends.last().third, JsonRpcError(4001, "session not found")))
+            runCurrent()
+            assertEquals("gateway_error", refused.await().reason)
+            assertFalse(
+                viewModel.uiState.value.messages
+                    .any { it.content == "refused prompt" },
+            )
+
+            val rejected = async { viewModel.submitVoiceLiveDelegationPrompt("rejected prompt", null, 2L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.last().third, mapOf("status" to "rejected")))
+            runCurrent()
+            assertEquals("gateway_error", rejected.await().reason)
+
+            val silent = async { viewModel.submitVoiceLiveDelegationPrompt("silent prompt", null, 3L) }
+            advanceTimeBy(ChatViewModel.VOICE_LIVE_ACK_TIMEOUT_MS + 1)
+            runCurrent()
+            assertEquals("no_ack", silent.await().reason)
+            // It may still run: its own notice, without asking for a repeat.
+            assertTrue(silent.await().unconfirmed)
+            assertFalse(refused.await().unconfirmed)
+            assertFalse(rejected.await().unconfirmed)
+            assertEquals("unconfirmed", silent.await().notice)
+            assertEquals("not sent", refused.await().notice)
+            // The gateway may still have it, so the bubble stays.
+            assertTrue(
+                viewModel.uiState.value.messages
+                    .any { it.content == "silent prompt" },
+            )
+            assertEquals(List(3) { sessionId }, sends.map { it.first })
+        }
+
+    @Test
+    fun voiceLiveDelegationErrorThatMayStillRunIsUnconfirmed() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, _) = createViewModelWithSession()
+            every { app.getString(com.m57.hermescontrol.R.string.voice_live_prompt_not_sent) } returns "not sent"
+            every { app.getString(com.m57.hermescontrol.R.string.voice_live_prompt_unconfirmed) } returns "unconfirmed"
+            val ownerUnconfirmed = JsonObject(mapOf("reason" to JsonPrimitive("SESSION_OWNER_UNCONFIRMED")))
+
+            listOf(
+                "owner unknown" to JsonRpcError(4090, "may already be queued there", ownerUnconfirmed),
+                "server failed" to JsonRpcError(-32000, "boom"),
+            ).forEach { (prompt, error) ->
+                val result = async { viewModel.submitVoiceLiveDelegationPrompt(prompt, null, 1L) }
+                runCurrent()
+                mockEventsFlow.emit(WsEvent.RpcError(sends.last().third, error))
+                runCurrent()
+
+                assertEquals("gateway_unconfirmed", result.await().reason)
+                assertTrue(result.await().unconfirmed)
+                assertEquals("unconfirmed", result.await().notice)
+                assertTrue(
+                    viewModel.uiState.value.messages
+                        .any { it.content == prompt },
+                )
+            }
+        }
+
+    private val resumeRequired =
+        JsonRpcError(
+            4001,
+            "permission_denied",
+            JsonObject(
+                mapOf(
+                    "reason" to JsonPrimitive("permission_denied"),
+                    "field" to JsonPrimitive("subscription"),
+                    "detail" to JsonPrimitive("resume required"),
+                ),
+            ),
+        )
+
+    @Test
+    fun voiceLiveDelegationRefusedUntilResumedResumesAndSendsOnceMore() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, sessionId) = createViewModelWithSession()
+            val resumed = mutableListOf<String>()
+            coEvery { HermesWsClient.call(RpcMethods.SESSION_RESUME, any(), any(), any()) } answers {
+                resumed += secondArg<SessionResumeParams>().sessionId
+                SessionResumeResult(sessionId = "compression-tip")
+            }
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcError(sends.single().third, resumeRequired))
+            runCurrent()
+            assertEquals(listOf(sessionId), resumed)
+            assertEquals(
+                listOf(sessionId to "check the weather", "compression-tip" to "check the weather"),
+                sends.map { it.first to it.second },
+            )
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.last().third, mapOf("status" to "streaming")))
+            runCurrent()
+
+            assertTrue(result.await().accepted)
+            assertEquals(
+                1,
+                viewModel.uiState.value.messages
+                    .count { it.content == "check the weather" },
+            )
+        }
+
+    @Test
+    fun voiceLiveDelegationIsRetriedOnlyOnceAfterResume() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, sessionId) = createViewModelWithSession()
+            coEvery { HermesWsClient.call(RpcMethods.SESSION_RESUME, any(), any(), any()) } returns
+                SessionResumeResult(sessionId = sessionId)
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            repeat(2) {
+                mockEventsFlow.emit(WsEvent.RpcError(sends.last().third, resumeRequired))
+                runCurrent()
+            }
+
+            assertEquals("gateway_error", result.await().reason)
+            assertEquals(2, sends.size)
+        }
+
+    @Test
+    fun voiceLiveDelegationIsNotResentWhenResumeFails() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, _) = createViewModelWithSession()
+            coEvery { HermesWsClient.call(RpcMethods.SESSION_RESUME, any(), any(), any()) } throws
+                HermesWsClient.HermesRpcException("session not found", 4007)
+
+            val result = async { viewModel.submitVoiceLiveDelegationPrompt("check the weather", null, 1L) }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcError(sends.single().third, resumeRequired))
+            runCurrent()
+
+            assertEquals("gateway_error", result.await().reason)
+            assertFalse(result.await().unconfirmed)
+            assertEquals(1, sends.size)
+        }
+
+    @Test
+    fun voiceLiveFinalTranscriptOfADraftCallCreatesTheSession() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val viewModel = openDraft()
+            viewModel.startLiveCall()
+
+            val done = async { viewModel.persistVoiceLiveFinalTranscript("remember the milk") }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(createRequestId(), mapOf("session_id" to "session-voice")))
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.single().third, mapOf("status" to "streaming")))
+            runCurrent()
+
+            done.await()
+            assertEquals("session-voice" to "remember the milk", sends.single().let { it.first to it.second })
+        }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     /** Create a ViewModel with the fake repo injected directly. */
@@ -1221,9 +1462,10 @@ class ChatViewModelTest {
         runTest {
             val (viewModel, sessionId) = createViewModelWithSession()
             // Set session title to "Bot Chat" via SESSION_LIST result
+            val listId = sentRequestMethods.last { it.first == WsMethods.SESSION_LIST }.second
             mockEventsFlow.emit(
                 WsEvent.RpcResult(
-                    id = "req-id-1",
+                    id = listId,
                     result =
                         mapOf(
                             "sessions" to
@@ -3796,7 +4038,7 @@ class ChatViewModelTest {
             advanceUntilIdle()
             viewModel.addAttachment("content://queued/photo", "photo.png", "image/png", 3)
             viewModel.setAttachmentSendOriginal(0, true)
-            viewModel.sendMessage("See photo")
+            viewModel.sendMessage("See photo", BusySendMode.QUEUE)
             assertTrue("The receipt must not exist before the private snapshot completes", store.all().isEmpty())
             advanceUntilIdle()
             assertEquals(
@@ -4538,6 +4780,31 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun steerAckSubmissionIdIsBoundToBubbleAndReceipt() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            mockEventsFlow.emit(WsEvent.MessageStart(sessionId))
+            advanceUntilIdle()
+
+            viewModel.sendMessage("Keep the tests", BusySendMode.GUIDE)
+            advanceUntilIdle()
+            val id = sentRequestMethods.last { it.first == WsMethods.SESSION_STEER }.second
+            mockEventsFlow.emit(WsEvent.RpcResult(id, mapOf("status" to "queued", "submission_id" to "srv-1")))
+            advanceUntilIdle()
+
+            val bubble =
+                viewModel.uiState.value.messages
+                    .single { it.content == "Keep the tests" }
+            assertEquals("srv-1", bubble.submissionId)
+            assertEquals(
+                "srv-1",
+                viewModel.uiState.value.pendingSends
+                    .single()
+                    .serverSubmissionId,
+            )
+        }
+
+    @Test
     fun busyGuideUsesSteerAndUnsupportedFallsBackToQueueWithoutInterrupt() =
         runTest {
             val (viewModel, sessionId) = createViewModelWithSession()
@@ -4888,6 +5155,60 @@ class ChatViewModelTest {
                     any(),
                 )
             }
+        }
+
+    @Test
+    fun cancelledPromptSubmitMarksRejectedInsteadOfUnknown() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            var submitId = ""
+            every { HermesWsClient.sendMessage(sessionId, "Cancelled turn", any(), any()) } answers {
+                submitId = "cancelled-submit"
+                arg<((String) -> Unit)?>(2)?.invoke(submitId)
+                submitId
+            }
+
+            viewModel.sendMessage("Cancelled turn")
+            advanceUntilIdle()
+            mockEventsFlow.emit(WsEvent.RpcResult(submitId, mapOf("status" to "cancelled")))
+            advanceUntilIdle()
+
+            val send =
+                viewModel.uiState.value.pendingSends
+                    .single { it.text == "Cancelled turn" }
+            assertEquals(PendingSendState.REJECTED, send.state)
+            assertFalse(
+                viewModel.uiState.value.messages
+                    .any { it.content == "Cancelled turn" },
+            )
+        }
+
+    @Test
+    fun interruptWithUnstoredHoldAddsWarningNotice() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            every { HermesWsClient.sessionAuthority } returns true
+            mockEventsFlow.emit(WsEvent.MessageStart(sessionId))
+            advanceUntilIdle()
+            viewModel.interruptSession()
+            advanceUntilIdle()
+            val holdId = sentRequestMethods.last { it.first == WsMethods.SESSION_INTERRUPT }.second
+
+            mockEventsFlow.emit(
+                WsEvent.RpcResult(
+                    holdId,
+                    mapOf("status" to "interrupted", "hold_stored" to false),
+                ),
+            )
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.queueHeld)
+            val warning =
+                viewModel.uiState.value.messages.singleOrNull {
+                    it.role == MessageRole.SYSTEM && it.content.contains("owner restart")
+                }
+            assertNotNull(warning)
+            assertNull(warning?.displayKind)
         }
 
     @Test
@@ -11118,7 +11439,7 @@ class ChatViewModelTest {
                 java.io.File(attachmentCacheDir, "voice_offline.m4a").apply {
                     writeBytes(byteArrayOf(1))
                 }
-            viewModel.sendVoiceNote(voiceFile)
+            assertFalse(viewModel.sendVoiceNote(voiceFile))
             advanceUntilIdle()
 
             assertFalse(voiceFile.exists())
@@ -11220,10 +11541,10 @@ class ChatViewModelTest {
                 java.io.File(attachmentCacheDir, "voice_first.m4a").apply { writeBytes(byteArrayOf(1)) }
             val secondFile =
                 java.io.File(attachmentCacheDir, "voice_second.m4a").apply { writeBytes(byteArrayOf(2)) }
-            viewModel.sendVoiceNote(firstFile)
+            assertTrue(viewModel.sendVoiceNote(firstFile))
             advanceUntilIdle()
 
-            viewModel.sendVoiceNote(secondFile)
+            assertFalse(viewModel.sendVoiceNote(secondFile))
             advanceUntilIdle()
 
             // Single-flight: the second clip is dropped without a second upload.

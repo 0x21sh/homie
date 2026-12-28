@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,12 +22,11 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 /**
  * Banner shown when the backend reports a `credential_warning` (the mobile
  * equivalent of the desktop `requestDesktopOnboarding` re-trigger, issue #534).
- * Tapping "Fix" deep-links to ProvidersScreen; dismissing clears it globally.
+ * Providers are set up in Desktop or Web, the app only says so.
  */
 @Composable
 fun CredentialWarningBanner(
     warning: String,
-    onFix: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     Row(
@@ -43,19 +43,17 @@ fun CredentialWarningBanner(
             tint = LocalHermesStatusColors.current.warning,
             modifier = Modifier.padding(top = 2.dp),
         )
-        Text(
-            text = warning,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        if (onFix != null) {
-            TextButton(onClick = onFix) {
-                Text(
-                    text = stringResource(R.string.providers_action_fix),
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = warning,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.providers_setup_elsewhere),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         TextButton(onClick = onDismiss) {
             Text(

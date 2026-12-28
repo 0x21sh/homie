@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): GrokBot-style grouped settings cards. -->
+<resources>
+    <string name="grouped_close">Schließen</string>
+    <string name="grouped_general">Allgemein</string>
+    <string name="grouped_notifications">Benachrichtigungen</string>
+    <string name="grouped_appearance">Erscheinungsbild</string>
+    <string name="grouped_delete_bot">Bot löschen</string>
+    <string name="grouped_delete_bot_confirm">%1$s löschen? Das lässt sich nicht rückgängig machen.</string>
+    <string name="grouped_delete">Löschen</string>
+    <string name="grouped_edit">Bearbeiten</string>
+    <string name="grouped_configure_bot">Bot konfigurieren</string>
+    <string name="grouped_bot_notifications_help">Benachrichtigen, wenn eine Antwort fertig ist und die App im Hintergrund läuft.</string>
+    <string name="grouped_profile_picture">Profilbild</string>
+</resources>

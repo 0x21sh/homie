@@ -22,23 +22,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.ChatBubbleOutline
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -83,6 +77,7 @@ import com.m57.hermescontrol.data.model.TaskLinks
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.chat.MarkdownText
+import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -90,7 +85,9 @@ import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.kanban.components.KanbanModelOverrideEditor
+import com.m57.hermescontrol.ui.kanban.components.kanbanColumnLabel
 import com.m57.hermescontrol.util.StreamingUriRequestBody
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -157,7 +154,6 @@ fun KanbanTaskScreen(
                 tint = MaterialTheme.colorScheme.error,
             )
         },
-        drawerGesturesEnabled = false,
         isRefreshing = state.isLoading,
         onRefresh = { viewModel.loadTask(boardSlug, taskId) },
     ) { paddingValues ->
@@ -411,7 +407,6 @@ private fun TaskOverviewTab(
                                 CardDefaults.cardColors(
                                     containerColor = statusColors.error.copy(alpha = 0.15f),
                                 ),
-                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
@@ -439,7 +434,7 @@ private fun TaskOverviewTab(
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Button(
                                         onClick = onReclaim,
-                                        shape = RoundedCornerShape(6.dp),
+                                        shape = TonalDefaults.ChipShape,
                                     ) {
                                         Text(stringResource(R.string.kanban_reclaim_task))
                                     }
@@ -452,7 +447,6 @@ private fun TaskOverviewTab(
 
             // Metadata / Attributes card
             Card(
-                shape = RoundedCornerShape(8.dp),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -460,13 +454,13 @@ private fun TaskOverviewTab(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = "Attributes",
+                        text = stringResource(R.string.homie_kanban_attributes),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    MetaRow(label = "Status", value = task.status.uppercase())
+                    MetaRow(label = stringResource(R.string.homie_kanban_meta_status), value = task.status.uppercase())
 
                     // Editable Assignee
                     Row(
@@ -515,12 +509,37 @@ private fun TaskOverviewTab(
                         }
                     }
 
-                    task.priority?.let { MetaRow(label = "Priority", value = it.toString()) }
-                    task.tenant?.let { MetaRow(label = "Tenant", value = it) }
-                    task.workspaceKind?.let { MetaRow(label = "Workspace", value = "$it ${task.workspacePath ?: ""}") }
-                    task.workerPid?.let { MetaRow(label = "Worker PID", value = it.toString()) }
-                    task.workflowTemplateId?.let { MetaRow(label = "Workflow", value = it) }
-                    task.currentStepKey?.let { MetaRow(label = "Step", value = it) }
+                    task.priority?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_priority),
+                            value = it.toString(),
+                        )
+                    }
+                    task.tenant?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_tenant), value = it) }
+                    task.workspaceKind?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_workspace),
+                            value = "$it ${task.workspacePath ?: ""}",
+                        )
+                    }
+                    task.workerPid?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_worker_pid),
+                            value = it.toString(),
+                        )
+                    }
+                    task.workflowTemplateId?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_workflow),
+                            value = it,
+                        )
+                    }
+                    task.currentStepKey?.let {
+                        MetaRow(
+                            label = stringResource(R.string.homie_kanban_meta_step),
+                            value = it,
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(8.dp))
                     HorizontalDivider()
@@ -539,7 +558,6 @@ private fun TaskOverviewTab(
             // Dependencies Section
             run {
                 Card(
-                    shape = RoundedCornerShape(8.dp),
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -621,7 +639,6 @@ private fun TaskOverviewTab(
                 ) { Text(stringResource(R.string.kanban_specify_task)) }
             }
             Card(
-                shape = RoundedCornerShape(8.dp),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -690,7 +707,6 @@ private fun TaskOverviewTab(
 
             // Description Section
             Card(
-                shape = RoundedCornerShape(8.dp),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -756,7 +772,6 @@ private fun TaskOverviewTab(
             val summary = task.result ?: task.latestSummary
             if (!summary.isNullOrBlank()) {
                 Card(
-                    shape = RoundedCornerShape(8.dp),
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -764,7 +779,7 @@ private fun TaskOverviewTab(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "Latest Outcome / Summary",
+                            text = stringResource(R.string.homie_kanban_latest_outcome),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
@@ -804,8 +819,6 @@ private fun TaskDiscussionTab(
             } else {
                 items(comments, key = { it.id }) { comment ->
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                        shape = RoundedCornerShape(6.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
@@ -950,8 +963,6 @@ private fun TaskRunsTab(
         } else {
             items(runs, key = { it.id }) { run ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    shape = RoundedCornerShape(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
@@ -1027,8 +1038,6 @@ private fun TaskRunsTab(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    shape = RoundedCornerShape(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
@@ -1044,22 +1053,22 @@ private fun TaskRunsTab(
 }
 
 @Composable
-private fun localizedKanbanEventLabel(event: FormattedKanbanEvent): String =
+internal fun localizedKanbanEventLabel(event: FormattedKanbanEvent): String =
     when (event.message) {
         KanbanEventMessage.CREATED -> {
-            stringResource(R.string.kanban_event_created, event.arguments.getOrElse(0) { "Todo" })
+            stringResource(R.string.kanban_event_created, kanbanColumnLabel(event.arguments.getOrElse(0) { "todo" }))
         }
 
         KanbanEventMessage.CREATED_BY -> {
             stringResource(
                 R.string.kanban_event_created_by,
-                event.arguments.getOrElse(0) { "Todo" },
+                kanbanColumnLabel(event.arguments.getOrElse(0) { "todo" }),
                 event.arguments.getOrElse(1) { "" },
             )
         }
 
         KanbanEventMessage.MOVED -> {
-            stringResource(R.string.kanban_event_moved, event.arguments.getOrElse(0) { "?" })
+            stringResource(R.string.kanban_event_moved, kanbanColumnLabel(event.arguments.getOrElse(0) { "?" }))
         }
 
         KanbanEventMessage.ASSIGNED -> {
@@ -1098,7 +1107,7 @@ private fun localizedKanbanEventLabel(event: FormattedKanbanEvent): String =
             if (event.arguments.isEmpty()) {
                 stringResource(R.string.kanban_event_unblocked)
             } else {
-                stringResource(R.string.kanban_event_unblocked_to, event.arguments[0])
+                stringResource(R.string.kanban_event_unblocked_to, kanbanColumnLabel(event.arguments[0]))
             }
         }
 
@@ -1350,8 +1359,6 @@ private fun TaskFilesTab(
             } else {
                 items(attachments, key = { it.id }) { att ->
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                        shape = RoundedCornerShape(6.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(

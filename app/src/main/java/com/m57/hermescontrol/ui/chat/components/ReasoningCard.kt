@@ -12,6 +12,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -25,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
@@ -56,8 +56,10 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.chat.MarkdownText
 import com.m57.hermescontrol.ui.chat.buildHighlightedString
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -124,7 +126,7 @@ fun ReasoningCard(
         }
     val capHeight = with(LocalConfiguration.current) { (screenHeightDp * 0.4f).dp }
 
-    val shape = RoundedCornerShape(8.dp)
+    val shape = TonalDefaults.CardShape
     Box(
         modifier =
             modifier
@@ -150,9 +152,10 @@ fun ReasoningCard(
                     ).testTag("reasoning_card"),
             colors =
                 CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ),
             shape = shape,
+            border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -256,6 +259,7 @@ fun ReasoningCard(
  */
 @Composable
 private fun ReasoningPulsingDot(modifier: Modifier = Modifier) {
+    val animate = rememberAnimationsEnabled()
     val infiniteTransition = rememberInfiniteTransition(label = "reasoning_pulse")
     val pulseSpec: InfiniteRepeatableSpec<Float> =
         remember {
@@ -275,7 +279,7 @@ private fun ReasoningPulsingDot(modifier: Modifier = Modifier) {
             modifier
                 .size(8.dp)
                 .clip(CircleShape)
-                .graphicsLayer { this.alpha = alpha }
+                .graphicsLayer { this.alpha = if (animate) alpha else 1f }
                 .testTag("reasoning_pulsing_dot"),
     ) {
         Surface(

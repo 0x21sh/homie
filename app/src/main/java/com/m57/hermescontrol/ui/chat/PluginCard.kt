@@ -1,12 +1,12 @@
 package com.m57.hermescontrol.ui.chat
 
 import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
+import com.m57.hermescontrol.ui.common.TonalDefaults
 
 /**
  * Display-only card posted by a plugin. Used by the full-bleed transcript and [SystemBubble]
@@ -47,10 +48,11 @@ internal fun PluginCardBubble(
                 .padding(horizontal = 12.dp, vertical = 4.dp)
                 .semantics { contentDescription = description }
                 .testTag("plugin_card"),
-        shape = RoundedCornerShape(12.dp),
+        shape = TonalDefaults.CardShape,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
             ),
     ) {
         Column(

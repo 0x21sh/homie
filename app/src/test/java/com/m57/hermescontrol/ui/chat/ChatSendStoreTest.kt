@@ -392,4 +392,21 @@ class ChatSendStoreTest {
             ),
         )
     }
+
+    @Test
+    fun `history confirms a correction by the id the gateway gave it`() {
+        val correction =
+            PendingSend(
+                id = "local-1",
+                scope = "s",
+                sessionId = "c",
+                text = "Keep the tests",
+                mode = BusySendMode.GUIDE,
+                state = PendingSendState.ACCEPTED,
+                serverSubmissionId = "srv-1",
+            )
+
+        assertEquals(setOf("local-1"), pendingSendIdsConfirmedBySubmissionIds(setOf("srv-1"), listOf(correction)))
+        assertTrue(pendingSendIdsConfirmedBySubmissionIds(setOf("srv-2"), listOf(correction)).isEmpty())
+    }
 }

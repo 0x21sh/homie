@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_apps_edit_visible">Choose visible apps</string>
+    <string name="home_apps_edit_done">Done</string>
+    <string name="home_apps_edit_hint">Tap an app to show or hide it. Hidden apps move to the group below.</string>
+    <string name="home_apps_state_visible">Visible</string>
+    <string name="home_apps_state_folded">Hidden</string>
+</resources>

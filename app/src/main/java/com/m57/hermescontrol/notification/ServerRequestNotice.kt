@@ -34,6 +34,8 @@ internal data class RequestNotice(
     val canDeny: Boolean,
     /** Folder/site requests get their own title and an Allow action. */
     val approvalKind: ApprovalKind = ApprovalKind.COMMAND,
+    /** Jobs of a batched schedule card: an Allow from the shade must name them (`include`). */
+    val jobIndices: List<Int> = emptyList(),
 ) {
     /** Stable identity: one notification and one dedupe slot per request. */
     val key: String
@@ -79,6 +81,7 @@ internal fun requestNoticeFor(
                 canApproveOnce = once,
                 canDeny = deny,
                 approvalKind = kindFields.kind,
+                jobIndices = kindFields.jobs?.map { it.index }.orEmpty(),
             )
         }
 
@@ -137,6 +140,7 @@ internal fun requestNoticeFor(
         canApproveOnce = once,
         canDeny = deny,
         approvalKind = event.kind,
+        jobIndices = event.jobs?.map { it.index }.orEmpty(),
     )
 }
 

@@ -223,6 +223,15 @@ class ChatNotificationService : Service() {
          */
         internal var turnRowResolver: TurnRowResolver = defaultTurnRowResolver
 
+        /**
+         * Fallback latest-assistant-row lookup used strictly for cross-transport
+         * ledger deduplication when [turnRowResolver] cannot prove a strict turn
+         * boundary (e.g. non-mobile-originated turn or correlation miss).
+         */
+        internal var latestAssistantRowResolver: suspend (String) -> Int? = { sessionId ->
+            latestAssistantMessageId(fetchTurnRows(sessionId))
+        }
+
         @Volatile
         internal var activeServiceInstance: ChatNotificationService? = null
 
@@ -323,6 +332,8 @@ class ChatNotificationService : Service() {
                                                     )
                                                 // Resolve against the existing turn boundary before posting; both
                                                 // the lookup and the background delay can span a profile switch.
+                                                // Read first: correlating the row consumes the boundary.
+                                                val beforeMessageId = turnLowerBound(plan.sessionId)
                                                 val rowId =
                                                     plan.correlationText?.let {
                                                         coalesceTurnRow(
@@ -332,33 +343,18 @@ class ChatNotificationService : Service() {
                                                     }
                                                 if (!isCurrent()) return@launch
                                                 val destination = plan.sessionId
+                                                val keys =
+                                                    completionDeliveryKeys(
+                                                        sessionId = destination,
+                                                        failed = !plan.isReplyMessage,
+                                                        admissionId = admissionId,
+                                                        correlatedRowId = rowId,
+                                                        beforeMessageId = beforeMessageId,
+                                                        latestAssistantRow = ::resolveLatestAssistantRow,
+                                                    )
+                                                if (!isCurrent()) return@launch
                                                 val enrollment = AuthManager.notificationEnrollment(eventOwner)
-                                                val rowSourceKey =
-                                                    if (destination != null && rowId != null) {
-                                                        replyMessageRowSourceKey(destination, rowId)
-                                                    } else {
-                                                        null
-                                                    }
-                                                val eventKey =
-                                                    when {
-                                                        destination != null && !admissionId.isNullOrBlank() -> {
-                                                            replyCompletionSourceKey(destination, admissionId)
-                                                        }
-
-                                                        rowSourceKey != null -> {
-                                                            rowSourceKey
-                                                        }
-
-                                                        else -> {
-                                                            null
-                                                        }
-                                                    }
-                                                val aliasKeys =
-                                                    if (rowSourceKey != null && rowSourceKey != eventKey) {
-                                                        listOf(rowSourceKey)
-                                                    } else {
-                                                        emptyList()
-                                                    }
+                                                val eventKey = keys.sourceKey
                                                 val publish = {
                                                     showReplyNotification(
                                                         text = plan.text,
@@ -385,7 +381,7 @@ class ChatNotificationService : Service() {
                                                                     destination,
                                                                 ),
                                                                 isEligible = ::isCurrent,
-                                                                aliasKeys = aliasKeys,
+                                                                aliasKeys = keys.aliasKeys,
                                                                 post = publish,
                                                             )
                                                         result == DeliveryResult.POSTED ||
@@ -450,7 +446,44 @@ class ChatNotificationService : Service() {
                                                         } else {
                                                             getString(R.string.notif_session_complete, snippet)
                                                         }
-                                                    showSessionCompleteNotification(ref, body, eventOwner, ::isCurrent)
+                                                    val eventKey =
+                                                        completionDeliveryKeys(
+                                                            sessionId = ref.storedId,
+                                                            failed = failure != null,
+                                                            beforeMessageId = turnLowerBound(ref.storedId),
+                                                            latestAssistantRow = ::resolveLatestAssistantRow,
+                                                        ).sourceKey
+                                                    if (!isCurrent()) return@launch
+                                                    val enrollment = AuthManager.notificationEnrollment(eventOwner)
+                                                    if (enrollment != null && eventKey != null) {
+                                                        NotificationDeliveryCoordinator.process.deliver(
+                                                            this@ChatNotificationService,
+                                                            NotificationEvent(
+                                                                eventOwner,
+                                                                enrollment,
+                                                                eventKey,
+                                                                "reply",
+                                                                ref.storedId,
+                                                            ),
+                                                            isEligible = ::isCurrent,
+                                                            post = {
+                                                                showSessionCompleteNotification(
+                                                                    ref,
+                                                                    body,
+                                                                    eventOwner,
+                                                                    ::isCurrent,
+                                                                )
+                                                                true
+                                                            },
+                                                        )
+                                                    } else {
+                                                        showSessionCompleteNotification(
+                                                            ref,
+                                                            body,
+                                                            eventOwner,
+                                                            ::isCurrent,
+                                                        )
+                                                    }
                                                 } else if (ref?.isCron == true) {
                                                     Log.d(
                                                         TAG,
@@ -581,6 +614,21 @@ class ChatNotificationService : Service() {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Newest message id from before the running turn, or null when this device did not start it. */
+    private fun turnLowerBound(sessionId: String?): Int? =
+        sessionId?.let { TurnCorrelationTracker.boundaryFor(correlationScopeId(), it)?.beforeMessageId }
+
+    private suspend fun resolveLatestAssistantRow(sessionId: String): Int? {
+        if (sessionId.isBlank()) return null
+        return try {
+            latestAssistantRowResolver(sessionId)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
             null
         }
     }

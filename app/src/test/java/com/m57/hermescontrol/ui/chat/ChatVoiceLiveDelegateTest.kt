@@ -204,6 +204,95 @@ class ChatVoiceLiveDelegateTest {
         }
 
     @Test
+    fun `a hand-off queued behind a running turn still gets its result spoken`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { _, _, _ -> VoiceLiveSubmitResult(accepted = true, voiceStopped = false) },
+                )
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                "del-1",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "What time is it", 100L, 400L)),
+                VoiceLiveDelegationOptions(request = "What time is it", action = VoiceLiveDelegationAction.ASK),
+            )
+            advanceUntilIdle()
+            delegate.onWsEvent(WsEvent.ToolStart(name = "terminal", data = null, sessionId = "s1"))
+
+            // The user asks for a second tool while the first turn runs: Hermes queues it.
+            transport.handlers!!.onDelegation(
+                "del-2",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "And my todos", 600L, 900L)),
+                VoiceLiveDelegationOptions(request = "And my todos", action = VoiceLiveDelegationAction.ASK),
+            )
+            advanceUntilIdle()
+
+            delegate.onWsEvent(WsEvent.MessageComplete(text = "It is nine.", sessionId = "s1"))
+            assertTrue(transport.spokenLines.contains("del-2" to "It is nine."))
+            assertTrue(delegate.uiState.value.phase != VoiceLivePhase.LISTENING)
+
+            // The queued turn's tool result streams in afterwards and must reach the call.
+            delegate.onWsEvent(WsEvent.ToolStart(name = "todo", data = null, sessionId = "s1"))
+            delegate.onWsEvent(WsEvent.MessageComplete(text = "You have two todos.", sessionId = "s1"))
+            assertTrue(transport.spokenLines.contains("del-2" to "You have two todos."))
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+
+            // A third, unqueued tool call in the same call keeps working.
+            transport.handlers!!.onDelegation(
+                "del-3",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "Set an alarm", 1_000L, 1_300L)),
+                VoiceLiveDelegationOptions(request = "Set an alarm", action = VoiceLiveDelegationAction.ASK),
+            )
+            advanceUntilIdle()
+            delegate.onWsEvent(WsEvent.MessageComplete(text = "Alarm set for seven.", sessionId = "s1"))
+            assertTrue(transport.spokenLines.contains("del-3" to "Alarm set for seven."))
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            delegate.endCall()
+        }
+
+    @Test
+    fun `cancel forgets queued turns so a late completion is not spoken`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { _, _, _ -> VoiceLiveSubmitResult(accepted = true, voiceStopped = false) },
+                )
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                "del-1",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "Search the web", 100L, 400L)),
+                VoiceLiveDelegationOptions(request = "Search the web", action = VoiceLiveDelegationAction.ASK),
+            )
+            advanceUntilIdle()
+            transport.handlers!!.onDelegation(
+                "del-1",
+                emptyList(),
+                VoiceLiveDelegationOptions(action = VoiceLiveDelegationAction.CANCEL),
+            )
+            advanceUntilIdle()
+            delegate.onWsEvent(WsEvent.MessageComplete(text = "Late answer.", sessionId = "s1"))
+            assertTrue(transport.spokenLines.isEmpty())
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            delegate.endCall()
+        }
+
+    @Test
     fun `voiceStopped result closes call cleanly`() =
         runTest {
             val transport = FakeVoiceLiveTransport()
@@ -346,6 +435,309 @@ class ChatVoiceLiveDelegateTest {
             assertFalse(service.running)
         }
 
+    @Test
+    fun `final unhandled user speech is persisted once on hangup and delegated speech is not duplicated`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Remember this", 100L, 500L))
+            assertTrue(
+                delegate.uiState.value.captions
+                    .isNotEmpty(),
+            )
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertEquals(listOf("Remember this"), persisted)
+
+            // A second endCall must not append the transcript again.
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertEquals(listOf("Remember this"), persisted)
+        }
+
+    @Test
+    fun `delegated speech is not filed again at hangup`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            val fragment = LiveTranscriptFragment(LiveSpeaker.USER, "Check Lisbon weather", 100L, 500L)
+            transport.handlers!!.onTranscript(fragment)
+            transport.handlers!!.onDelegation(
+                delegationId = "del-1",
+                context = listOf(fragment),
+                options =
+                    VoiceLiveDelegationOptions(
+                        request = "Check Lisbon weather",
+                        action = VoiceLiveDelegationAction.ASK,
+                    ),
+            )
+            advanceUntilIdle()
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertTrue(persisted.isEmpty())
+        }
+
+    @Test
+    fun `empty transcript, aborted calls and stop phrases produce no persisted message`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertTrue(persisted.isEmpty())
+
+            // Audio focus loss aborts the call: partial speech must not become a chat message.
+            delegate.startCall()
+            advanceUntilIdle()
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Half sentence", 100L, 500L))
+            delegate.endCall("audio_focus_lost")
+            advanceUntilIdle()
+            assertTrue(persisted.isEmpty())
+
+            // A stop phrase only ends the call; it is not chat content.
+            delegate.startCall()
+            advanceUntilIdle()
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Goodbye", 100L, 500L))
+            delegate.endCall("stop_phrase")
+            advanceUntilIdle()
+            assertTrue(persisted.isEmpty())
+        }
+
+    @Test
+    fun `clean remote close still files the final spoken text`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Save this note", 100L, 500L))
+            transport.handlers!!.onClosed("done", usageSeconds = null)
+            advanceUntilIdle()
+            assertEquals(listOf("Save this note"), persisted)
+            assertEquals(VoiceLivePhase.IDLE, delegate.uiState.value.phase)
+        }
+
+    @Test
+    fun `gpt-live call that loses its connection shows an error instead of vanishing`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val service = FakeServiceController()
+            val persisted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = {
+                        NetworkResult.Success(
+                            VoiceLiveStatusResponse(
+                                ok = true,
+                                mode = "gpt-live",
+                                selected = "gpt-live",
+                                available = true,
+                                // The ChatGPT sign-in reports no voice (vendor default); the call must still start.
+                                engines =
+                                    mapOf(
+                                        "gpt-live" to
+                                            LiveEngineStatus(
+                                                available = true,
+                                                model = "gpt-live-1.1-codex",
+                                                voice = "",
+                                            ),
+                                    ),
+                            ),
+                        )
+                    },
+                    transport = transport,
+                    serviceController = service,
+                    persistFinalTranscript = { persisted += it },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            assertEquals(VoiceLiveMode.GPT_LIVE, delegate.uiState.value.engine)
+
+            transport.handlers!!.onTranscript(LiveTranscriptFragment(LiveSpeaker.USER, "Save this note", 100L, 500L))
+            transport.handlers!!.onClosed("connection_lost", usageSeconds = null)
+            advanceUntilIdle()
+
+            assertEquals(VoiceLivePhase.ERROR, delegate.uiState.value.phase)
+            assertTrue(
+                delegate.uiState.value.errorMessage!!
+                    .contains("connection was lost"),
+            )
+            assertFalse(delegate.uiState.value.isActive)
+            assertFalse(service.running)
+            assertEquals(listOf("Save this note"), persisted)
+        }
+
+    @Test
+    fun `a delegation without any words asks the voice to say so instead of dropping it`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val submitted = mutableListOf<String>()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { prompt, _, _ ->
+                        submitted += prompt
+                        VoiceLiveSubmitResult(accepted = true)
+                    },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                delegationId = "del-empty",
+                context = emptyList(),
+                options = null,
+            )
+            advanceUntilIdle()
+
+            // Nothing is submitted, but the model is told to admit it and the user sees why.
+            assertTrue(submitted.isEmpty())
+            assertEquals(1, transport.instructions.size)
+            assertTrue(transport.instructions.single().contains("did not reach the agent"))
+            assertEquals("Voice request did not reach Hermes — say it once more.", delegate.uiState.value.errorMessage)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+
+            delegate.dismissError()
+            assertNull(delegate.uiState.value.errorMessage)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            delegate.endCall()
+        }
+
+    @Test
+    fun `a reaction or status question while a task runs never becomes a turn but a correction does`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val submitted = mutableListOf<String>()
+            val delegate = startedGptCall(this, transport, submitted)
+            val first = LiveTranscriptFragment(LiveSpeaker.USER, "Compare Paris and Lisbon", 0L, 100L)
+            transport.handlers!!.onDelegation("del-1", listOf(first), null)
+            advanceUntilIdle()
+            val dropped = transport.droppedQueuedCount
+
+            for ((index, words) in listOf("Danke!", "Wie weit bist du?").withIndex()) {
+                val said = LiveTranscriptFragment(LiveSpeaker.USER, words, 200L + index, 300L + index)
+                transport.handlers!!.onDelegation("del-1", listOf(first, said), asideOf(words))
+            }
+            advanceUntilIdle()
+            assertEquals(listOf("Compare Paris and Lisbon"), submitted)
+            assertEquals(dropped, transport.droppedQueuedCount)
+
+            val change = LiveTranscriptFragment(LiveSpeaker.USER, "Actually swap Paris for Rome", 400L, 500L)
+            transport.handlers!!.onDelegation("del-1", listOf(first, change), asideOf(change.text))
+            advanceUntilIdle()
+            assertEquals(listOf("Compare Paris and Lisbon", "Actually swap Paris for Rome"), submitted)
+            delegate.endCall()
+        }
+
+    @Test
+    fun `a late hand-off for recovered words joins the running turn and carries its result`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val submitted = mutableListOf<String>()
+            val delegate = startedGptCall(this, transport, submitted)
+            val said = LiveTranscriptFragment(LiveSpeaker.USER, "Check the tea prices", 0L, 100L)
+            transport.handlers!!.onDelegation("recovered_1", listOf(said), null)
+            transport.handlers!!.onDelegation("del-late", listOf(said), null)
+            advanceUntilIdle()
+
+            assertEquals(listOf("Check the tea prices"), submitted)
+            assertTrue(transport.instructions.isEmpty())
+            assertNull(delegate.uiState.value.errorMessage)
+
+            delegate.onWsEvent(WsEvent.MessageComplete("Sencha costs twelve euros.", "s1"))
+            assertTrue(transport.spokenLines.isNotEmpty())
+            assertTrue(transport.spokenLines.all { it.first == "del-late" })
+            assertEquals(listOf("del-late"), transport.finished)
+
+            // Only that one hand-off joins: the next empty one was really not heard.
+            transport.handlers!!.onDelegation("del-lost", listOf(said), null)
+            assertEquals(1, transport.instructions.size)
+            delegate.endCall()
+        }
+
+    private fun asideOf(request: String) =
+        VoiceLiveDelegationOptions(request = request, action = VoiceLiveDelegationAction.ASIDE)
+
+    private suspend fun startedGptCall(
+        testScope: TestScope,
+        transport: FakeVoiceLiveTransport,
+        submitted: MutableList<String>,
+    ): ChatVoiceLiveDelegate {
+        val delegate =
+            buildDelegate(
+                testScope = testScope,
+                fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                transport = transport,
+                submitPrompt = { prompt, _, _ ->
+                    submitted += prompt
+                    VoiceLiveSubmitResult(accepted = true)
+                },
+            )
+        delegate.refreshStatus(scopeA)
+        testScope.advanceUntilIdle()
+        delegate.startCall()
+        testScope.advanceUntilIdle()
+        return delegate
+    }
+
     private fun geminiAvailableStatus(): VoiceLiveStatusResponse =
         VoiceLiveStatusResponse(
             ok = true,
@@ -357,6 +749,76 @@ class ChatVoiceLiveDelegateTest {
                     "gemini-live" to LiveEngineStatus(available = true, model = "gemini-3.1", voice = "Kore"),
                 ),
         )
+
+    @Test
+    fun `a rejected delegation is said out loud and shown, not dropped silently`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { _, _, _ ->
+                        VoiceLiveSubmitResult(accepted = false, reason = "no_session", notice = "not sent")
+                    },
+                )
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                "item_1",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "please check the weather for tomorrow", 0L, 1_000L)),
+                null,
+            )
+            advanceUntilIdle()
+
+            assertEquals(1, transport.instructions.size)
+            assertEquals(listOf("item_1"), transport.finished)
+            assertEquals("not sent", delegate.uiState.value.errorMessage)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            delegate.endCall()
+        }
+
+    @Test
+    fun `an unconfirmed delegation never asks the user to repeat it`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                    submitPrompt = { _, _, _ ->
+                        VoiceLiveSubmitResult(
+                            accepted = false,
+                            reason = "no_ack",
+                            notice = "unconfirmed",
+                            unconfirmed = true,
+                        )
+                    },
+                )
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            transport.handlers!!.onDelegation(
+                "item_1",
+                listOf(LiveTranscriptFragment(LiveSpeaker.USER, "please send the mail to Alex", 0L, 1_000L)),
+                null,
+            )
+            advanceUntilIdle()
+
+            val instruction = transport.instructions.single()
+            assertTrue(instruction.contains("may still run"))
+            assertTrue(instruction.contains("do not ask the user to repeat it"))
+            assertFalse(instruction.contains("try again"))
+            assertEquals("unconfirmed", delegate.uiState.value.errorMessage)
+            delegate.endCall()
+        }
 
     private fun buildDelegate(
         testScope: TestScope,
@@ -374,6 +836,7 @@ class ChatVoiceLiveDelegateTest {
         submitPrompt: suspend (String, String?, Long) -> VoiceLiveSubmitResult = { _, _, _ ->
             VoiceLiveSubmitResult(accepted = true)
         },
+        persistFinalTranscript: suspend (String) -> Unit = {},
     ): ChatVoiceLiveDelegate =
         ChatVoiceLiveDelegate(
             fetchStatus = fetchStatus,
@@ -388,6 +851,7 @@ class ChatVoiceLiveDelegateTest {
             scopeProvider = { scopeA },
             historyProvider = { history },
             submitDelegatedPrompt = submitPrompt,
+            persistFinalTranscript = persistFinalTranscript,
             coroutineScope = testScope,
             enableElapsedTicker = false,
         )
@@ -397,6 +861,8 @@ class ChatVoiceLiveDelegateTest {
         var startedHistory: List<VoiceLiveHistoryMessage>? = null
         val thoughtNotes = mutableListOf<Pair<String?, String>>()
         val spokenLines = mutableListOf<Pair<String?, String>>()
+        val instructions = mutableListOf<String>()
+        val finished = mutableListOf<String>()
         var droppedQueuedCount = 0
         var closed = false
         override var connected: Boolean = false
@@ -433,7 +899,13 @@ class ChatVoiceLiveDelegateTest {
             remainingItems: Int,
         ) {}
 
-        override fun instruct(content: String) {}
+        override fun instruct(content: String) {
+            instructions += content
+        }
+
+        override fun delegationFinished(delegationId: String) {
+            finished += delegationId
+        }
 
         override fun setMuted(muted: Boolean) {}
 
