@@ -1416,6 +1416,8 @@
     <string name="model_search_placeholder">Search models...</string>
     <string name="model_set_aux">Set Aux: %1$s</string>
     <string name="model_set_main">Set Main Model</string>
+    <string name="model_reasoning_unavailable">Not available for this model</string>
+    <string name="model_reasoning_fallback_note">%1$s is not offered here — using %2$s</string>
     <string name="model_settings">Model Settings</string>
     <string name="profile_builder_placeholder">Describe the purpose of this profile</string>
     <string name="profile_command">Command: %1$s</string>

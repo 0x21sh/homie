@@ -14,6 +14,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
+import com.m57.hermescontrol.data.model.ModelProvider
+import com.m57.hermescontrol.data.model.ModelRoute
+import com.m57.hermescontrol.data.model.profileReasoningChoicesFor
+import com.m57.hermescontrol.data.model.profileReasoningStored
+import com.m57.hermescontrol.data.model.resolveProfileReasoning
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedRow
@@ -22,6 +28,7 @@ import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
+import com.m57.hermescontrol.ui.model.components.reasoningEffortLabel
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
@@ -76,7 +83,13 @@ fun ModelScreen(
                                             state.mainModelModel.ifEmpty {
                                                 stringResource(R.string.profile_page_none)
                                             },
-                                        subtitle = state.mainModelProvider.ifEmpty { null },
+                                        subtitle =
+                                            mainModelSubtitle(
+                                                provider = state.mainModelProvider,
+                                                model = state.mainModelModel,
+                                                providers = state.providers,
+                                                dataScope = dataScope,
+                                            ),
                                         icon = Icons.Outlined.Memory,
                                         onClick = { viewModel.openMainModelPicker() },
                                         modifier = Modifier.testTag("model_row"),
@@ -124,6 +137,23 @@ fun ModelScreen(
             isLoading = (state.isLoading || state.catalogLoading) && state.providers.isEmpty(),
             pinnedModels = state.pinnedModels,
             onPinToggle = { provider, model -> viewModel.togglePinModel(provider, model) },
+            currentModel =
+                if (state.mainModelProvider.isNotBlank() && state.mainModelModel.isNotBlank()) {
+                    "${state.mainModelProvider}/${state.mainModelModel}"
+                } else {
+                    null
+                },
+            showReasoningSelector = true,
+            initialReasoning = viewModel.storedMainModelReasoning(),
+            onSelectWithReasoning = { provider, model, reasoning, fellBackFrom ->
+                viewModel.setMainModel(
+                    provider,
+                    model,
+                    reasoning,
+                    fellBackFrom,
+                    onSaved = backupViewModel::dropMain,
+                )
+            },
             onSelect = { provider, model ->
                 viewModel.setMainModel(provider, model, onSaved = backupViewModel::dropMain)
             },
@@ -144,4 +174,22 @@ fun ModelScreen(
             onDismiss = backupViewModel::closePicker,
         )
     }
+}
+
+/** Fork (homie): shows the saved reasoning level of the main model beside its provider. */
+@Composable
+private fun mainModelSubtitle(
+    provider: String,
+    model: String,
+    providers: List<ModelProvider>,
+    dataScope: DataScope?,
+): String? {
+    if (provider.isBlank()) return null
+    val stored =
+        dataScope
+            ?.let { AuthManager.getProfileModelReasoning(it).profileReasoningStored(ModelRoute(model, provider)) }
+            ?: return provider
+    val capabilities = providers.firstOrNull { it.slug == provider }?.capabilities?.get(model)
+    val resolved = resolveProfileReasoning(stored, profileReasoningChoicesFor(capabilities)).effort
+    return if (resolved != null) "$provider · ${reasoningEffortLabel(resolved)}" else provider
 }

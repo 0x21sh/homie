@@ -20,10 +20,34 @@ class ProfileModelReasoningTest {
     }
 
     @Test
-    fun explicitEffortsStayTheOnlyOfferedLevels() {
-        val capabilities = ModelCapabilities(reasoning = true, reasoning_efforts = listOf("low", "high"))
+    fun explicitEffortsStayTheOnlyOfferedLevelsWhenNoneIsDisallowed() {
+        val capabilities =
+            ModelCapabilities(
+                reasoning = true,
+                can_disable_reasoning = false,
+                reasoning_efforts = listOf("low", "high"),
+            )
 
         assertEquals(listOf("low", "high"), capabilities.profileReasoningChoices())
+    }
+
+    @Test
+    fun noneIsAlwaysOfferedWhenReasoningCanBeDisabled() {
+        val capabilities = ModelCapabilities(reasoning = true, reasoning_efforts = listOf("low", "high"))
+
+        assertEquals(listOf("none", "low", "high"), capabilities.profileReasoningChoices())
+    }
+
+    @Test
+    fun serverOrderAndReportedLevelsAreKeptVerbatim() {
+        val capabilities =
+            ModelCapabilities(
+                reasoning = true,
+                can_disable_reasoning = false,
+                reasoning_efforts = listOf("high", " LOW ", "auto", "high"),
+            )
+
+        assertEquals(listOf("high", "low", "auto"), capabilities.profileReasoningChoices())
     }
 
     @Test
@@ -47,5 +71,52 @@ class ProfileModelReasoningTest {
                 ModelCapabilities(reasoning = true, can_disable_reasoning = false),
             ),
         )
+    }
+
+    @Test
+    fun savedServerReportedLevelIsAccepted() {
+        val route = ModelRoute("m", "p")
+        val prefs = mapOf(route.reasoningPreferenceKey() to "auto")
+        val capabilities = ModelCapabilities(reasoning = true, reasoning_efforts = listOf("low", "auto"))
+
+        assertEquals("auto", prefs.profileReasoningFor(route, capabilities))
+        assertNull(
+            mapOf(route.reasoningPreferenceKey() to "high").profileReasoningFor(route, capabilities),
+        )
+        assertEquals("auto", prefs.profileReasoningStored(route))
+    }
+
+    @Test
+    fun aCarriedLevelStaysWhenTheNewModelOffersIt() {
+        val resolution = resolveProfileReasoning("high", listOf("none", "low", "medium", "high"))
+
+        assertEquals("high", resolution.effort)
+        assertNull(resolution.fellBackFrom)
+    }
+
+    @Test
+    fun anUnavailableLevelFallsBackToAValidDefaultAndNamesTheOldOne() {
+        val resolution = resolveProfileReasoning("xhigh", listOf("none", "low", "medium", "high"))
+
+        assertEquals("medium", resolution.effort)
+        assertEquals("xhigh", resolution.fellBackFrom)
+        assertEquals(
+            ProfileReasoningResolution("low", "xhigh"),
+            resolveProfileReasoning("xhigh", listOf("none", "low")),
+        )
+        assertEquals(
+            ProfileReasoningResolution(null, "high"),
+            resolveProfileReasoning("high", emptyList()),
+        )
+    }
+
+    @Test
+    fun missingSelectionGetsAValidDefaultWithoutAFallbackNote() {
+        assertEquals(
+            ProfileReasoningResolution("medium"),
+            resolveProfileReasoning(null, listOf("none", "low", "medium")),
+        )
+        assertEquals(ProfileReasoningResolution("low"), resolveProfileReasoning(null, listOf("none", "low")))
+        assertEquals(ProfileReasoningResolution(null), resolveProfileReasoning(null, emptyList()))
     }
 }

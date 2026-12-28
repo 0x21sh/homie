@@ -8,10 +8,12 @@ import com.m57.hermescontrol.data.model.AuxiliaryModelsResponse
 import com.m57.hermescontrol.data.model.MainModelAssignment
 import com.m57.hermescontrol.data.model.MoaConfigResponse
 import com.m57.hermescontrol.data.model.MoaModelSlot
+import com.m57.hermescontrol.data.model.ModelAssignmentResponse
 import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelInfoResponse
 import com.m57.hermescontrol.data.model.ModelOptionsResponse
 import com.m57.hermescontrol.data.model.ModelProvider
+import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.model.ProfilesResponse
@@ -364,5 +366,83 @@ class ModelViewModelTest {
             assertTrue(viewModel.uiState.value.showUnconfiguredProviders)
             assertTrue(storedShowUnconfiguredProviders)
             assertEquals(listOf(true), includeFlags)
+        }
+
+    @Test
+    fun `setMainModel stores the chosen reasoning level for the active profile`() =
+        runTest(testDispatcher) {
+            val scope = DataScope("local", "http://localhost:9119", "work")
+            every { AuthManager.currentDataScope() } returns scope
+            val saved = mutableListOf<Pair<ModelRoute, String?>>()
+            every { AuthManager.saveProfileModelReasoning(any(), any(), any()) } answers {
+                saved += secondArg<ModelRoute>() to thirdArg<String?>()
+            }
+
+            val mockApiService = mockk<HermesApiService>()
+            mockkObject(ApiClient)
+            every { ApiClient.hermesApi } returns mockApiService
+            coEvery { mockApiService.setModelAssignment(any()) } returns
+                Response.success(ModelAssignmentResponse(ok = true, scope = "main"))
+            coEvery { mockApiService.getModelInfo(any()) } returns Response.success(ModelInfoResponse())
+            coEvery { mockApiService.getActiveProfile() } returns
+                Response.success(ActiveProfileResponse("work", null))
+            coEvery { mockApiService.getProfiles() } returns Response.success(ProfilesResponse(emptyList()))
+            coEvery { mockApiService.getAuxiliaryModels() } returns
+                Response.success(
+                    AuxiliaryModelsResponse(
+                        tasks = emptyList(),
+                        main = MainModelAssignment("tinfoil-oauth", "deepseek-v4-1-flash"),
+                    ),
+                )
+
+            val provider =
+                ModelProvider(
+                    slug = "tinfoil-oauth",
+                    name = "Tinfoil OAuth",
+                    models = listOf("deepseek-v4-1-flash"),
+                    capabilities =
+                        mapOf(
+                            "deepseek-v4-1-flash" to
+                                ModelCapabilities(
+                                    reasoning = true,
+                                    reasoning_efforts = listOf("low", "medium", "high"),
+                                ),
+                        ),
+                )
+            val store =
+                ModelCatalogStore(
+                    repository =
+                        ModelOptionsRepository(
+                            connected = { false },
+                            rest = { _, _, _ ->
+                                NetworkResult.Success(ModelOptionsResponse(providers = listOf(provider)))
+                            },
+                        ),
+                    getCurrentScope = { scope },
+                    scope = this,
+                )
+            val viewModel = ModelViewModel(catalogStore = store)
+            store.ensureLoaded()
+            advanceUntilIdle()
+            assertEquals(listOf(provider), viewModel.uiState.value.providers)
+
+            viewModel.setMainModel("tinfoil-oauth", "deepseek-v4-1-flash", "high")
+            // setMainModel runs the REST call on Dispatchers.IO; wait for the real thread to finish.
+            val deadline = System.currentTimeMillis() + 5_000
+            while (saved.isEmpty() && System.currentTimeMillis() < deadline) {
+                Thread.sleep(20)
+                advanceUntilIdle()
+            }
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(ModelRoute("deepseek-v4-1-flash", "tinfoil-oauth") to "high"),
+                saved,
+            )
+            assertTrue(
+                viewModel.uiState.value.toastMessage
+                    .orEmpty()
+                    .contains("reasoning high"),
+            )
         }
 }

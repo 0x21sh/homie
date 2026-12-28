@@ -56,6 +56,8 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
+import com.m57.hermescontrol.data.model.profileReasoningChoicesFor
+import com.m57.hermescontrol.data.model.resolveProfileReasoning
 import com.m57.hermescontrol.theme.Motion
 import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.common.HermesTooltip
@@ -102,6 +104,18 @@ fun ModelPickerDialog(
     daybreakPending: Boolean = false,
     onDaybreakToggle: ((Boolean) -> Unit)? = null,
     currentModel: String? = null,
+    // Fork (homie): inline reasoning picker for the main-model sheet. The model's server ladder
+    // sits directly above the provider list and the chosen level is handed back with the pick.
+    showReasoningSelector: Boolean = false,
+    initialReasoning: String? = null,
+    onSelectWithReasoning: (
+        (
+            provider: String,
+            model: String,
+            reasoning: String?,
+            fellBackFrom: String?,
+        ) -> Unit
+    )? = null,
     onSelect: (provider: String, model: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -111,6 +125,34 @@ fun ModelPickerDialog(
     }
     val animationsEnabled = rememberAnimationsEnabled()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    // Fork (homie): the inline ladder follows the model's reported levels; the selected level
+    // survives a provider switch and falls back to a valid one when the target does not offer it.
+    val currentCapabilities = remember(currentModel, providers) { capabilitiesForModel(currentModel, providers) }
+    val initialChoices = remember(currentCapabilities) { profileReasoningChoicesFor(currentCapabilities) }
+    val initialResolution =
+        remember(initialReasoning, initialChoices) { resolveProfileReasoning(initialReasoning, initialChoices) }
+    var reasoningChoices by remember(initialChoices) { mutableStateOf(initialChoices) }
+    var reasoningEffort by remember(initialResolution) { mutableStateOf(initialResolution.effort) }
+    var reasoningFallbackFrom by remember(initialResolution) { mutableStateOf(initialResolution.fellBackFrom) }
+
+    fun chooseModel(
+        provider: String,
+        model: String,
+    ) {
+        if (!showReasoningSelector) {
+            onSelect(provider, model)
+            return
+        }
+        val capabilities = providers.firstOrNull { it.slug == provider }?.capabilities?.get(model)
+        val choices = profileReasoningChoicesFor(capabilities)
+        val resolution = resolveProfileReasoning(reasoningEffort, choices)
+        reasoningChoices = choices
+        reasoningEffort = resolution.effort
+        reasoningFallbackFrom = resolution.fellBackFrom
+        onSelectWithReasoning?.invoke(provider, model, resolution.effort, resolution.fellBackFrom)
+            ?: onSelect(provider, model)
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -143,6 +185,19 @@ fun ModelPickerDialog(
             }
 
             val providerBySlug = remember(providers) { providers.associateBy { it.slug } }
+
+            if (showReasoningSelector) {
+                ReasoningEffortSelector(
+                    choices = reasoningChoices,
+                    selected = reasoningEffort,
+                    fellBackFrom = reasoningFallbackFrom,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                    onSelect = { effort ->
+                        reasoningEffort = effort
+                        reasoningFallbackFrom = null
+                    },
+                )
+            }
 
             // #1697: pinned rows have no provider header to lean on, so
             // search also matches the provider label shown on the row.
@@ -225,7 +280,7 @@ fun ModelPickerDialog(
                             shape = groupShape(index, filteredPinned.size),
                             onPinToggle =
                                 onPinToggle?.let { toggle -> { toggle(pinned.providerSlug, pinned.modelName) } },
-                            onClick = { onSelect(pinned.providerSlug, pinned.modelName) },
+                            onClick = { chooseModel(pinned.providerSlug, pinned.modelName) },
                             capabilities = caps,
                             providerLabel = pinnedProviderLabel(pinned, providerBySlug),
                             daybreakEnabled = daybreakEnabled,
@@ -267,7 +322,7 @@ fun ModelPickerDialog(
                                 isCurrent = isCurrentModel(currentModel, provider.slug, model),
                                 shape = groupShape(index + 1, models.size + 1),
                                 onPinToggle = onPinToggle?.let { toggle -> { toggle(provider.slug, model) } },
-                                onClick = { onSelect(provider.slug, model) },
+                                onClick = { chooseModel(provider.slug, model) },
                                 capabilities = provider.capabilities?.get(model),
                                 daybreakEnabled = daybreakEnabled,
                                 daybreakPending = daybreakPending,
@@ -280,6 +335,20 @@ fun ModelPickerDialog(
             }
         }
     }
+}
+
+/** Fork (homie): capabilities of the model named by [current] ("provider/model" or bare id). */
+private fun capabilitiesForModel(
+    current: String?,
+    providers: List<ModelProvider>,
+): ModelCapabilities? {
+    if (current.isNullOrBlank()) return null
+    providers.forEach { provider ->
+        val model =
+            provider.models.orEmpty().firstOrNull { isCurrentModel(current, provider.slug, it) } ?: return@forEach
+        return provider.capabilities?.get(model)
+    }
+    return null
 }
 
 /**
