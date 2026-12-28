@@ -229,6 +229,10 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
             ModelScreen(onBack = onBack)
         }
 
+        BotSettingsPage.SPEECH -> {
+            SpeechProvidersScreen(onBack = onBack)
+        }
+
         BotSettingsPage.MEMORY -> {
             MemoryScreen(onBack = onBack)
         }

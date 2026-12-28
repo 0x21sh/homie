@@ -133,6 +133,7 @@ von dort direkt zu „Chats“. Über das Menü oben rechts kannst du den Bot l�
 | Gruppenchats (`group_list_title`) | Gruppe „Chats“ | Gruppenchats dieses Bots. | – |
 | Profil (`bot_settings_profile`) | Gruppe „Bot konfigurieren“ | Öffnet das Profil dieses Bots. | – |
 | Modell (`profile_page_model`) | Gruppe „Bot konfigurieren“ | Wählt das Modell dieses Bots. | – |
+| Sprach-Provider (`homie_speech_providers_title`) | Gruppe „Bot konfigurieren“, direkt unter „Modell“ | Unterseite mit zwei Auswahlfeldern pro Profil: **TTS-Provider** (`tts.provider`, Sprachausgabe) und **Voice-Live-Provider** (`voice.voice_chat_mode`, Live-Voice-Chat). Die Listen kommen aus dem Schema des Gateways (`/api/config/schema`), gespeichert wird im Profil. Ohne Auswahl gilt weiter die Voreinstellung („Standard“). | – |
 | Routinen (`bot_settings_routines`) | Gruppe „Bot konfigurieren“ | Öffnet die Cron-Jobs dieses Bots. | – |
 | Speicher (`screen_memory`) | Gruppe „Bot konfigurieren“ | Öffnet den Speicher. | – |
 | Projekte (`screen_projects`) | Gruppe „Bot konfigurieren“ | Öffnet die Projekte. | – |
