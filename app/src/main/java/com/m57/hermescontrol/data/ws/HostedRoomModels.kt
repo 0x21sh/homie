@@ -247,6 +247,19 @@ data class HostedDriverStatus(
     @SerialName("last_error") val lastError: String? = null,
     @SerialName("max_rounds") val maxRounds: Int? = null,
     @SerialName("member_activity") val memberActivity: List<HostedMemberActivity>? = null,
+    @SerialName("peer_routes") val peerRoutes: List<PeerRouteStatus>? = null,
+)
+
+/** Route to one peer member. Older gateways and RoomLink addresses omit most fields. */
+@Serializable
+data class PeerRouteStatus(
+    @SerialName("room_id") val roomId: String? = null,
+    @SerialName("member_id") val memberId: String? = null,
+    @SerialName("status") val status: String? = null,
+    @SerialName("reason") val reason: String? = null,
+    @SerialName("connection_id") val connectionId: String? = null,
+    @SerialName("since") val since: Double? = null,
+    @SerialName("queued") val queued: Int? = null,
 )
 
 /** One live room member task/activity entry. */

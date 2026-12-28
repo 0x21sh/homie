@@ -1848,6 +1848,21 @@
         <item quantity="one">%1$d approval waiting</item>
         <item quantity="other">%1$d approvals waiting</item>
     </plurals>
+    <string name="hosted_peer_offline">offline</string>
+    <string name="hosted_peer_connecting">connecting…</string>
+    <string name="hosted_peer_needs_attention">needs attention</string>
+    <string name="hosted_peer_unavailable">not reachable</string>
+    <string name="hosted_peer_access_expired">access expired</string>
+    <plurals name="hosted_peer_queued">
+        <item quantity="one">%1$d waiting turn</item>
+        <item quantity="other">%1$d waiting turns</item>
+    </plurals>
+    <string name="hosted_peer_reason_asleep">Its computer is asleep.</string>
+    <string name="hosted_peer_reason_sign_in">The group’s computer has to sign in to its computer again.</string>
+    <string name="hosted_peer_reason_machine_removed">Its computer is no longer saved on the group’s computer.</string>
+    <string name="hosted_peer_reason_update">Update Hermes on its computer.</string>
+    <string name="hosted_peer_reason_access">Its access to this group has ended.</string>
+    <string name="hosted_peer_reason_check">Check Hermes on its computer.</string>
     <plurals name="hosted_target_retries">
         <item quantity="one">%1$d task needs attention</item>
         <item quantity="other">%1$d tasks need attention</item>

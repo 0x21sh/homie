@@ -1718,6 +1718,21 @@
         <item quantity="one">%1$d Genehmigung ausstehend</item>
         <item quantity="other">%1$d Genehmigungen ausstehend</item>
     </plurals>
+    <string name="hosted_peer_offline">offline</string>
+    <string name="hosted_peer_connecting">verbindet…</string>
+    <string name="hosted_peer_needs_attention">Eingreifen nötig</string>
+    <string name="hosted_peer_unavailable">nicht erreichbar</string>
+    <string name="hosted_peer_access_expired">Zugriff abgelaufen</string>
+    <plurals name="hosted_peer_queued">
+        <item quantity="one">%1$d wartender Turn</item>
+        <item quantity="other">%1$d wartende Turns</item>
+    </plurals>
+    <string name="hosted_peer_reason_asleep">Der Rechner des Mitglieds schläft.</string>
+    <string name="hosted_peer_reason_sign_in">Der Gruppen-Rechner muss sich am Rechner des Mitglieds neu anmelden.</string>
+    <string name="hosted_peer_reason_machine_removed">Der Rechner ist auf dem Gruppen-Rechner nicht mehr gespeichert.</string>
+    <string name="hosted_peer_reason_update">Hermes auf dem Rechner des Mitglieds aktualisieren.</string>
+    <string name="hosted_peer_reason_access">Der Zugriff auf diese Gruppe ist beendet.</string>
+    <string name="hosted_peer_reason_check">Hermes auf dem Rechner des Mitglieds prüfen.</string>
     <plurals name="hosted_target_retries">
         <item quantity="one">%1$d Aufgabe erfordert Aufmerksamkeit</item>
         <item quantity="other">%1$d Aufgaben erfordern Aufmerksamkeit</item>

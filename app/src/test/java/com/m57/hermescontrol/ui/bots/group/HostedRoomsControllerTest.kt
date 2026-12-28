@@ -20,6 +20,7 @@ import com.m57.hermescontrol.data.ws.HostedRoomMember
 import com.m57.hermescontrol.data.ws.HostedRoomSnapshot
 import com.m57.hermescontrol.data.ws.HostedRoomsSource
 import com.m57.hermescontrol.data.ws.HostedTask
+import com.m57.hermescontrol.data.ws.PeerRouteStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -1889,6 +1890,7 @@ class HostedRoomsControllerTest {
                             HostedDriverStatus(
                                 running = true,
                                 memberActivity = listOf(HostedMemberActivity("bot", "running")),
+                                peerRoutes = listOf(PeerRouteStatus(memberId = "bot", status = "offline")),
                             ),
                         )
                 }
@@ -1903,6 +1905,11 @@ class HostedRoomsControllerTest {
                 controller.state.value.snapshot
                     ?.driverStatus
                     ?.memberActivity,
+            )
+            assertNull(
+                controller.state.value.snapshot
+                    ?.driverStatus
+                    ?.peerRoutes,
             )
             source.snapshots["r1"] = HostedRoomSnapshot(HostedRoom("r1", "Room"), HostedDriverStatus(running = true))
             controller.refresh()

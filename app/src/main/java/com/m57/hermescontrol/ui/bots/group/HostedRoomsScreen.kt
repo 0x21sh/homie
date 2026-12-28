@@ -467,6 +467,7 @@ internal fun HostedRoomsContent(
                 error = membersSaveError ?: state.membersError,
                 loadError = membersLoadError,
                 roomBusy = !state.roomIdle,
+                peerRoutes = state.snapshot?.driverStatus?.peerRoutes,
                 onDismiss = { if (!membersSaving) membersEditorOpen = false },
                 onReload = loadMembers,
                 onSave = { expectedRevision, members, retry ->
