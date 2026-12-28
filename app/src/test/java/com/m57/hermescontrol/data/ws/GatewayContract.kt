@@ -228,6 +228,9 @@ object GatewayContract {
 object GatewayContractAllowlist {
     private const val LEGACY = "legacy fallback for gateways before srq request frames (#1119)"
 
+    private const val PEER_SAVED =
+        "gateway 1.1.2 (tui_gateway/contracts/groups_bot_relay.py), newer than the vendored snapshot"
+
     val entries: Map<String, String> =
         mapOf(
             "gateway.ping" to "handled inline by the WS transport itself (tui_gateway/ws.py), not a contract method",
@@ -236,5 +239,7 @@ object GatewayContractAllowlist {
             "vault.unlock.respond" to LEGACY,
             "vault.code.respond" to LEGACY,
             "vault.save_login.respond" to LEGACY,
+            "groups.peer.reachable" to PEER_SAVED,
+            "groups.peer.seat" to PEER_SAVED,
         )
 }

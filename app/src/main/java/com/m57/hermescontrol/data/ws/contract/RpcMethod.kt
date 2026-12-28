@@ -12,6 +12,8 @@ import com.m57.hermescontrol.data.ws.HostedCreateReceipt
 import com.m57.hermescontrol.data.ws.HostedDisbandReceipt
 import com.m57.hermescontrol.data.ws.HostedLogPage
 import com.m57.hermescontrol.data.ws.HostedMembersUpdateReceipt
+import com.m57.hermescontrol.data.ws.HostedPeerMachine
+import com.m57.hermescontrol.data.ws.HostedPeerSeatReceipt
 import com.m57.hermescontrol.data.ws.HostedRenameReceipt
 import com.m57.hermescontrol.data.ws.HostedRetryReceipt
 import com.m57.hermescontrol.data.ws.HostedRoomList
@@ -20,6 +22,8 @@ import com.m57.hermescontrol.data.ws.HostedSendReceipt
 import com.m57.hermescontrol.data.ws.HostedStopReceipt
 import com.m57.hermescontrol.data.ws.WsMethods
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 
 class RpcMethod<P, R>(
@@ -804,6 +808,20 @@ object RpcMethods {
             HostedApproveReceipt.serializer(),
         )
 
+    val GROUPS_PEER_REACHABLE: RpcMethod<HostedPeerReachableParams, Map<String, HostedPeerMachine>> =
+        RpcMethod(
+            WsMethods.GROUPS_PEER_REACHABLE,
+            HostedPeerReachableParams.serializer(),
+            MapSerializer(String.serializer(), HostedPeerMachine.serializer()),
+        )
+
+    val GROUPS_PEER_SEAT: RpcMethod<HostedPeerSeatParams, HostedPeerSeatReceipt> =
+        RpcMethod(
+            WsMethods.GROUPS_PEER_SEAT,
+            HostedPeerSeatParams.serializer(),
+            HostedPeerSeatReceipt.serializer(),
+        )
+
     // ── Cron Inbox (board #1145) ────────────────────────────────────────
     val INBOX_LIST: RpcMethod<InboxListParams, InboxListResult> =
         RpcMethod(
@@ -934,6 +952,8 @@ object RpcMethods {
             GROUPS_STOP,
             GROUPS_RETRY,
             GROUPS_APPROVE,
+            GROUPS_PEER_REACHABLE,
+            GROUPS_PEER_SEAT,
             INBOX_LIST,
             INBOX_READ,
             IMAGE_ATTACH,

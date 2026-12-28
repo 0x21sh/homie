@@ -312,8 +312,14 @@ class GatewayRouteContractTest {
         const val SESSION = "s1"
 
         /** `method|route` pairs that mismatch by design, each with the reason it cannot reach the gateway. */
+        private const val PEER_SAVED = "newer than the vendored snapshot; see GatewayContractAllowlist"
+
         val KNOWN_GAPS =
             mapOf(
+                "groups.peer.reachable|legacy" to PEER_SAVED,
+                "groups.peer.reachable|authority" to PEER_SAVED,
+                "groups.peer.seat|legacy" to PEER_SAVED,
+                "groups.peer.seat|authority" to PEER_SAVED,
                 "prompt.submit|legacy" to
                     "clarify_batch is only sent on the authority route with the capability (see GatewayContractFramesTest)",
                 "approval.respond|authority" to

@@ -14,6 +14,8 @@ import com.m57.hermescontrol.data.ws.contract.HostedDisbandParams
 import com.m57.hermescontrol.data.ws.contract.HostedListParams
 import com.m57.hermescontrol.data.ws.contract.HostedLogParams
 import com.m57.hermescontrol.data.ws.contract.HostedMembersUpdateParams
+import com.m57.hermescontrol.data.ws.contract.HostedPeerReachableParams
+import com.m57.hermescontrol.data.ws.contract.HostedPeerSeatParams
 import com.m57.hermescontrol.data.ws.contract.HostedRenameParams
 import com.m57.hermescontrol.data.ws.contract.HostedRetryParams
 import com.m57.hermescontrol.data.ws.contract.HostedRoomMemberInput
@@ -36,6 +38,9 @@ import kotlinx.serialization.json.put
  * Guards against queuing RPCs while offline so offline calls immediately fail fast.
  */
 object HostedRoomsRpcCaller : TypedRpcCaller {
+    /** The home may first wake a sleeping machine; its own limits are just under this. */
+    private val SLOW_METHOD_TIMEOUTS_MS = mapOf(RpcMethods.GROUPS_PEER_SEAT.name to 250_000L)
+
     override suspend fun <P, R> call(
         method: RpcMethod<P, R>,
         params: P,
@@ -43,7 +48,8 @@ object HostedRoomsRpcCaller : TypedRpcCaller {
         if (HermesWsClient.connectionStatus.value != ConnectionStatus.CONNECTED) {
             throw HermesWsClient.HermesRpcException("WebSocket not connected")
         }
-        return HermesWsClient.call(method, params, suppressErrorEvent = true)
+        val timeoutMs = SLOW_METHOD_TIMEOUTS_MS[method.name] ?: HermesWsClient.REQUEST_TIMEOUT_MS
+        return HermesWsClient.call(method, params, timeoutMs = timeoutMs, suppressErrorEvent = true)
     }
 }
 
@@ -173,6 +179,22 @@ interface HostedRoomsSource {
         throw UnsupportedOperationException("groups.attachment.download is not supported by this source")
 
     suspend fun listProfiles(): List<ProfileInfo> = emptyList()
+
+    /** One row per asked connection id of the gateway's saved machines. */
+    suspend fun peerReachable(
+        profile: String,
+        connectionIds: List<String>,
+        profiles: Map<String, List<String>>? = null,
+    ): Map<String, HostedPeerMachine> =
+        throw UnsupportedOperationException("groups.peer.reachable is not supported by this source")
+
+    /** Seats an existing `peer` member over a saved machine. A refusal throws with the gateway's reason. */
+    suspend fun peerSeat(
+        profile: String,
+        roomId: String,
+        memberId: String,
+        connectionId: String,
+    ): HostedPeerSeatReceipt = throw UnsupportedOperationException("groups.peer.seat is not supported by this source")
 }
 
 class HermesHostedRoomsSource(
@@ -202,6 +224,9 @@ class HermesHostedRoomsSource(
                 listAllSupported = RpcMethods.GROUPS_LIST_ALL.name in wire.methods,
                 seatableProfiles = wire.seatableProfiles,
                 idempotentSendSupported = IDEMPOTENT_SEND_FEATURE in wire.features,
+                peerSeatSupported =
+                    RpcMethods.GROUPS_PEER_REACHABLE.name in wire.methods &&
+                        RpcMethods.GROUPS_PEER_SEAT.name in wire.methods,
             )
         } catch (e: CancellationException) {
             throw e
@@ -387,6 +412,27 @@ class HermesHostedRoomsSource(
                 expectedRevision = expectedRevision,
                 members = members,
             ),
+        )
+
+    override suspend fun peerReachable(
+        profile: String,
+        connectionIds: List<String>,
+        profiles: Map<String, List<String>>?,
+    ): Map<String, HostedPeerMachine> =
+        caller.call(
+            RpcMethods.GROUPS_PEER_REACHABLE,
+            HostedPeerReachableParams(profile = profile, connectionIds = connectionIds, profiles = profiles),
+        )
+
+    override suspend fun peerSeat(
+        profile: String,
+        roomId: String,
+        memberId: String,
+        connectionId: String,
+    ): HostedPeerSeatReceipt =
+        caller.call(
+            RpcMethods.GROUPS_PEER_SEAT,
+            HostedPeerSeatParams(profile = profile, roomId = roomId, memberId = memberId, connectionId = connectionId),
         )
 
     override suspend fun create(
