@@ -104,6 +104,7 @@ fun MemoryScreen(
                         items = pending,
                         error = state.pendingError,
                         goneCount = state.pendingGone,
+                        reviewCount = state.reviewCount,
                         enabled = !state.reviewing,
                         onReview = viewModel::review,
                         onReviewAll = viewModel::reviewAll,

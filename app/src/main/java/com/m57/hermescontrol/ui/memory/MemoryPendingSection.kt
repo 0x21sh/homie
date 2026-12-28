@@ -6,14 +6,18 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -36,6 +40,7 @@ internal fun MemoryPendingSection(
     items: List<PendingMemoryItem>,
     error: String?,
     goneCount: Int,
+    reviewCount: Int,
     enabled: Boolean,
     onReview: (MemoryReview, String) -> Unit,
     onReviewAll: (MemoryReview, List<String>) -> Unit,
@@ -79,11 +84,17 @@ internal fun MemoryPendingSection(
                 goneCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.memory_pending_gone, it, it) },
             )
         if (messages.isNotEmpty()) {
+            // The tapped card can be far below, so each answered review scrolls to its message.
+            val message = remember { BringIntoViewRequester() }
+            LaunchedEffect(reviewCount, messages) {
+                withFrameNanos {} // A message that just appeared has no position yet.
+                message.bringIntoView()
+            }
             Text(
                 text = messages.joinToString("\n"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.testTag("memory_pending_error"),
+                modifier = Modifier.bringIntoViewRequester(message).testTag("memory_pending_error"),
             )
         }
         if (items.size > 1) {

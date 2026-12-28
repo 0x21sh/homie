@@ -154,12 +154,18 @@ class MemoryPendingReviewTest {
         vm.await { !it.reviewing && it.pendingError != null }
 
         assertEquals("bbbbbbbb: entry changed", vm.uiState.value.pendingError)
+        assertEquals(1, vm.uiState.value.reviewCount)
         assertEquals(
             2,
             vm.uiState.value.pending!!
                 .size,
         )
         assertEquals(0, vm.uiState.value.pendingGone)
+
+        // The same refusal again must still count as a new answer, or it is not scrolled to.
+        vm.review(MemoryReview.APPROVE, "bbbbbbbb")
+        vm.await { !it.reviewing && it.reviewCount == 2 }
+        assertEquals("bbbbbbbb: entry changed", vm.uiState.value.pendingError)
     }
 
     @Test

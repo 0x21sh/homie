@@ -43,6 +43,8 @@ data class MemoryUiState(
     val pendingError: String? = null,
     /** How many of the reviewed changes the server no longer had. */
     val pendingGone: Int = 0,
+    /** Answered reviews, so that a message repeating the last one is still shown again. */
+    val reviewCount: Int = 0,
     val reviewing: Boolean = false,
 )
 
@@ -184,12 +186,15 @@ class MemoryViewModel :
                         it.copy(
                             pendingError = refused.joinToString("\n").ifEmpty { null },
                             pendingGone = gone.coerceAtLeast(0),
+                            reviewCount = it.reviewCount + 1,
                         )
                     }
                 }
 
                 is NetworkResult.Failure -> {
-                    _uiState.update { it.copy(pendingError = result.error.message) }
+                    _uiState.update {
+                        it.copy(pendingError = result.error.message, reviewCount = it.reviewCount + 1)
+                    }
                 }
             }
             // Buttons stay off until the list reflects this review.
