@@ -1,6 +1,8 @@
 package com.m57.hermescontrol.ui.chat.components
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -43,6 +45,7 @@ internal fun ChatSessionActions(
     sessionId: String?,
     expanded: Boolean,
     onDismiss: () -> Unit,
+    onGoHome: () -> Unit,
     canCloseSession: Boolean,
     snackbar: SnackbarHostState,
     onRenamed: (DataScope, String, String) -> Unit,
@@ -121,9 +124,20 @@ internal fun ChatSessionActions(
 
     if (owner == null || sessionId == null) return
     val loaded = target
+    val homeAction: @Composable () -> Unit = {
+        SheetRow(
+            label = stringResource(R.string.chat_session_go_home),
+            icon = Icons.Filled.Home,
+            onClick = {
+                onDismiss()
+                onGoHome()
+            },
+        )
+    }
     SessionActionMenu(expanded = expanded, onDismiss = onDismiss) {
         when {
             isBusy || !didLoad -> {
+                homeAction()
                 val status =
                     if (isBusy) R.string.chat_session_actions_updating else R.string.chat_session_actions_loading
                 Text(
@@ -134,6 +148,7 @@ internal fun ChatSessionActions(
             }
 
             loaded == null -> {
+                homeAction()
                 Text(
                     text = stringResource(R.string.chat_session_actions_unavailable),
                     modifier = Modifier.padding(LocalSpacing.current.lg),
@@ -145,6 +160,7 @@ internal fun ChatSessionActions(
             else -> {
                 SessionActionItems(
                     title = loaded.title.orEmpty(),
+                    leadingActions = homeAction,
                     onDismiss = onDismiss,
                     isDeleting = false,
                     onRename = {

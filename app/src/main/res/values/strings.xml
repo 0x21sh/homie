@@ -230,6 +230,7 @@
 
     <!-- Chat Screen & Bubble -->
     <string name="chat_action_search">Search</string>
+    <string name="chat_session_go_home">Go to home</string>
     <string name="chat_session_actions_open">Manage chat</string>
     <string name="chat_session_actions_loading">Loading chat actions…</string>
     <string name="chat_session_actions_updating">Updating chat…</string>

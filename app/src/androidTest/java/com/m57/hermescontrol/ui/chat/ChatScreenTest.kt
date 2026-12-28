@@ -8,24 +8,42 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import androidx.test.platform.app.InstrumentationRegistry
+import com.m57.hermescontrol.BotHomeScreen
+import com.m57.hermescontrol.HistoryScreen
+import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.VoiceLiveStatusResponse
+import com.m57.hermescontrol.data.remote.HermesApiService
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptUiState
 import com.m57.hermescontrol.ui.common.HermesUpdateController
+import com.m57.hermescontrol.ui.sessions.SessionsViewModel
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +56,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import retrofit2.Response
 
 /**
  * Instrumented Compose UI tests for ChatScreen composable (TEST-09, issue #292).
@@ -218,12 +237,67 @@ class ChatScreenTest {
         assertEquals("rejected send must keep the keyboard open", 0, keyboard.hideCount)
     }
 
-    private fun chatViewModel(sendResult: Boolean): ChatViewModel {
-        val uiState =
+    @Test
+    fun titleMenu_goHomeDismissesSheetAndBypassesHistory() {
+        val scope = DataScope("local", "https://example.invalid", "work")
+        val chat =
             ChatUiState(
                 connectionStatus = ConnectionStatus.CONNECTED,
                 isSessionReady = true,
+                currentSessionId = "saved",
+                messages = listOf(ChatMessage(role = MessageRole.USER, content = "Hello")),
             )
+        val chatModel = chatViewModel(sendResult = false, uiState = chat)
+        val api = mockk<HermesApiService>()
+        coEvery { api.getSessionInfo("saved", "work") } returns Response.success(SessionInfo("saved", "Saved chat"))
+        val previousStack = NavigationController.backStack
+        val stack = NavBackStack<NavKey>(HistoryScreen)
+        mockkObject(AuthManager)
+        try {
+            every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
+            NavigationController.backStack = stack
+            NavigationController.openChatSession("saved", scope = scope)
+            NavigationController.consumePendingChatNavigation()
+            assertEquals(HistoryScreen, NavigationController.chatReturnScreen)
+            composeTestRule.setContent {
+                viewModel(key = "chatSessionActions") {
+                    SessionsViewModel(
+                        currentActionScope = { scope },
+                        actionServiceFactory = { api },
+                        actionsOnly = true,
+                    )
+                }
+                ChatScreen(viewModel = chatModel)
+            }
+
+            composeTestRule.onNodeWithTag("chat_bot_settings").performTouchInput { longClick() }
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val home = composeTestRule.onNodeWithText(context.getString(R.string.chat_session_go_home))
+            val rename = composeTestRule.onNodeWithTag("session_action_rename")
+            composeTestRule.waitUntil(5_000) {
+                composeTestRule.onAllNodesWithTag("session_action_rename").fetchSemanticsNodes().isNotEmpty()
+            }
+            assertTrue(home.fetchSemanticsNode().boundsInRoot.top < rename.fetchSemanticsNode().boundsInRoot.top)
+            home.performClick()
+            composeTestRule.onNodeWithTag("session_action_menu").assertDoesNotExist()
+            assertEquals(BotHomeScreen, stack.single())
+            assertEquals(null, NavigationController.chatReturnScreen)
+            verify(exactly = 0) { chatModel.createNewSession() }
+        } finally {
+            NavigationController.consumeChatReturnScreen()
+            NavigationController.backStack = previousStack
+            unmockkObject(AuthManager)
+        }
+    }
+
+    private fun chatViewModel(
+        sendResult: Boolean,
+        uiState: ChatUiState =
+            ChatUiState(
+                connectionStatus = ConnectionStatus.CONNECTED,
+                isSessionReady = true,
+            ),
+    ): ChatViewModel {
         val mockViewModel = mockk<ChatViewModel>(relaxed = true)
         every { mockViewModel.uiState } returns MutableStateFlow(uiState).asStateFlow()
         every { mockViewModel.streamingState } returns MutableStateFlow(StreamingState()).asStateFlow()
