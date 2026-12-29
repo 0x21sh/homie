@@ -866,6 +866,10 @@
     <string name="sessions_action_unpin">Unpin</string>
     <string name="sessions_action_archive">Archive</string>
     <string name="sessions_action_unarchive">Unarchive</string>
+    <string name="sessions_selected_n">%1$d selected</string>
+    <string name="sessions_select_chat">Select chat</string>
+    <string name="sessions_feedback_pinned_many">Sessions pinned</string>
+    <string name="bot_chat_actions">Chat actions</string>
     <string name="sessions_archived_empty_title">No archived sessions</string>
     <string name="sessions_archived_empty_desc">Sessions you archive will show up here.</string>
     <string name="sessions_show_hidden">Show hidden sessions</string>

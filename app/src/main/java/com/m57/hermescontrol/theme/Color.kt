@@ -153,6 +153,11 @@ val HomeLightSecondary = Color(0xFF4A6367)
 val HomeLightOutline = Color(0xFF6F797B)
 val HomeLightOnAccent = Color(0xFFFFFFFF)
 
+// Fork (homie): bot chats list redesign — unread card surface from the approved mockup
+// (homie-mockups/bot-chats-redesign); dark value is the mockup's, light follows the HomeLight* steps.
+val HomeUnreadChatCard = Color(0xFF20293A)
+val HomeLightUnreadChatCard = Color(0xFFE1ECFC)
+
 // Tertiary accent (teal) and the text on it.
 val HomeTertiary = Color(0xFF80D5D2)
 val HomeOnTertiary = DarkCanvasLowest

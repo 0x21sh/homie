@@ -751,6 +751,10 @@
     <string name="sessions_action_unpin">Lösen</string>
     <string name="sessions_action_archive">Archivieren</string>
     <string name="sessions_action_unarchive">Aus Archiv holen</string>
+    <string name="sessions_selected_n">%1$d ausgewählt</string>
+    <string name="sessions_select_chat">Chat auswählen</string>
+    <string name="sessions_feedback_pinned_many">Sessions angeheftet</string>
+    <string name="bot_chat_actions">Chat-Aktionen</string>
     <string name="sessions_archived_empty_title">Keine archivierten Sessions</string>
     <string name="sessions_archived_empty_desc">Von dir archivierte Sessions erscheinen hier.</string>
     <string name="sessions_show_hidden">Ausgeblendete Sessions anzeigen</string>
