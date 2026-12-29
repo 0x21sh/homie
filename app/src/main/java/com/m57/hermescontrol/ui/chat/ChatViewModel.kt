@@ -4598,11 +4598,11 @@ class ChatViewModel(
                 row.sessionId != state.currentSessionId ->
                     "session mismatch (receipt=${row.sessionId}, current=${state.currentSessionId})" to
                         R.string.chat_pending_retry_other_chat
+                wsClient.connectionStatus.value != ConnectionStatus.CONNECTED ->
+                    "not connected (${wsClient.connectionStatus.value})" to R.string.chat_pending_retry_offline
                 sessionRuntimeId == null || !state.isSessionReady ->
                     "session not ready (runtime=${sessionRuntimeId != null}, ready=${state.isSessionReady})" to
                         R.string.chat_pending_retry_not_ready
-                wsClient.connectionStatus.value != ConnectionStatus.CONNECTED ->
-                    "not connected (${wsClient.connectionStatus.value})" to R.string.chat_pending_retry_offline
                 row.state !in
                     setOf(
                         PendingSendState.QUEUED,
