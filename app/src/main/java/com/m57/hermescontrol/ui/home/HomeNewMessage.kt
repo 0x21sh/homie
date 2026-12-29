@@ -111,6 +111,7 @@ internal fun HomeNewMessageSheet(
     existingGroupNames: List<String> = emptyList(),
     creatingGroup: Boolean = false,
     remoteBotSource: RemoteBotSource? = null,
+    allowGroupChat: Boolean = true,
     onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit = { _, _, _ -> },
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -124,6 +125,7 @@ internal fun HomeNewMessageSheet(
             existingGroupNames,
             creatingGroup,
             remoteBotSource,
+            allowGroupChat,
             onCreateGroup,
         )
     }
@@ -139,14 +141,16 @@ private fun ColumnScope.HomeNewMessageContent(
     existingGroupNames: List<String>,
     creatingGroup: Boolean,
     remoteBotSource: RemoteBotSource?,
+    allowGroupChat: Boolean,
     onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit,
 ) {
-    var groupMode by remember { mutableStateOf(false) }
+    // A picker that only starts a call never creates a group, so its group state stays off.
+    var groupMode by remember(allowGroupChat) { mutableStateOf(false) }
     var selectedBots by remember { mutableStateOf(emptySet<String>()) }
     var groupName by remember { mutableStateOf("") }
     val scheme = MaterialTheme.colorScheme
     // With a single bot of its own, another machine's is what makes a group possible.
-    val picker = rememberRemoteBotPicker(remoteBotSource, load = groupMode || profiles.size < 2)
+    val picker = rememberRemoteBotPicker(remoteBotSource, load = allowGroupChat && (groupMode || profiles.size < 2))
     val canGroup = profiles.size >= 2 || picker?.machines?.isNotEmpty() == true
 
     SheetHeader(
@@ -154,7 +158,7 @@ private fun ColumnScope.HomeNewMessageContent(
         onClose = onDismiss,
         // A group needs two bots, so with a single one there is nothing to switch to.
         actions = {
-            if (canGroup) {
+            if (allowGroupChat && canGroup) {
                 HomeGroupModeButton(active = groupMode, enabled = !creatingGroup) {
                     groupMode = !groupMode
                 }
