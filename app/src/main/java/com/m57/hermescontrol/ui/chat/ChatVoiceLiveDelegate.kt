@@ -29,6 +29,7 @@ import com.m57.hermescontrol.voice.live.VoiceLiveReplyLedger
 import com.m57.hermescontrol.voice.live.VoiceLiveTransport
 import com.m57.hermescontrol.voice.live.VoiceLiveTransportFactory
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
+import com.m57.hermescontrol.voice.live.VoiceLiveVoices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -338,6 +339,27 @@ class ChatVoiceLiveDelegate(
 
     fun selectAudioRoute(route: CallAudioRoute) {
         activeAudioRouter?.selectRoute(route)
+    }
+
+    /**
+     * Pick a voice for the running call. Engines whose live route accepts a voice choice
+     * (`gemini-live`, `grok-live`) switch live; any other engine ignores the pick.
+     */
+    fun setVoice(voice: String) {
+        val state = _uiState.value
+        if (!state.isActive) return
+        val engine = state.engine ?: return
+        if (voice !in VoiceLiveVoices.forEngine(engine)) return
+        if (voice == state.voice) return
+        val transport = activeTransport ?: return
+        transport.setVoice(voice)
+        _uiState.update { it.copy(voice = voice) }
+    }
+
+    /** Show or hide the in-call transcript; display only, captions keep arriving as before. */
+    fun setTranscriptVisible(visible: Boolean) {
+        if (!_uiState.value.isActive) return
+        _uiState.update { it.copy(showTranscript = visible) }
     }
 
     fun dismissError() {

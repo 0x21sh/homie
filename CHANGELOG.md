@@ -27,6 +27,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
   in the bot chat), and a home-screen widget plus a quick-settings tile start a live call for a bot.
 - Chat composer: messages typed while an answer is still running are queued, shown above the
   composer and sent one after another instead of being lost.
+- Live call: a "Voice output" sheet picks the call voice where the engine has one (Gemini Live,
+  Grok Live), and a "Show transcript" switch keeps the spoken lines running under the avatar. With
+  gpt-live the voice section stays hidden with a quiet note that the model does not offer it.
 
 ### Fixed
 

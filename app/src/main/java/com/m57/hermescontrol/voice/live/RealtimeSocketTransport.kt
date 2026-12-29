@@ -238,6 +238,22 @@ class RealtimeSocketTransport(
         audioEngine.setMuted(muted)
     }
 
+    /**
+     * Switch the voice of the running call. Only Grok Voice accepts a voice change after the
+     * session opened: its realtime session carries `session.voice`, so a partial `session.update`
+     * re-voices the remaining turns. ElevenLabs locks the voice into the agent session.
+     */
+    override fun setVoice(voice: String) {
+        val next = voice.trim()
+        if (engine != VoiceLiveMode.GROK_LIVE || next.isEmpty() || finalized.get() || socket == null) return
+        sendJson(
+            buildJsonObject {
+                put("type", "session.update")
+                put("session", buildJsonObject { put("voice", next) })
+            },
+        )
+    }
+
     override fun close() {
         finish("close_requested")
     }

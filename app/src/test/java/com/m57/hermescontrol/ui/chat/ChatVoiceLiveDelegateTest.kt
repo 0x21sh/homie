@@ -954,6 +954,80 @@ class ChatVoiceLiveDelegateTest {
             delegate.endCall()
         }
 
+    @Test
+    fun `voice pick switches the running call and transcript toggle only touches the UI state`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            assertEquals("Kore", delegate.uiState.value.voice)
+
+            // A voice from the live route's Gemini list applies to the running call.
+            delegate.setVoice("Puck")
+            advanceUntilIdle()
+            assertEquals(listOf("Puck"), transport.voiceChanges)
+            assertEquals("Puck", delegate.uiState.value.voice)
+
+            // A word outside the provider list is not a voice and is ignored.
+            delegate.setVoice("Warm")
+            advanceUntilIdle()
+            assertEquals(listOf("Puck"), transport.voiceChanges)
+            assertEquals("Puck", delegate.uiState.value.voice)
+
+            // Transcript toggle is display-only: the call and its transport stay untouched.
+            assertTrue(delegate.uiState.value.showTranscript)
+            delegate.setTranscriptVisible(false)
+            advanceUntilIdle()
+            assertFalse(delegate.uiState.value.showTranscript)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            assertFalse(transport.closed)
+            delegate.endCall()
+        }
+
+    @Test
+    fun `gpt-live running call ignores voice choices`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val status =
+                VoiceLiveStatusResponse(
+                    ok = true,
+                    mode = "gpt-live",
+                    selected = "gpt-live",
+                    available = true,
+                    engines =
+                        mapOf(
+                            "gpt-live" to
+                                LiveEngineStatus(available = true, model = "gpt-live-1.1", voice = "alloy"),
+                        ),
+                )
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(status) },
+                    transport = transport,
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            delegate.setVoice("Puck")
+            advanceUntilIdle()
+            assertTrue(transport.voiceChanges.isEmpty())
+            assertEquals("alloy", delegate.uiState.value.voice)
+            delegate.endCall()
+        }
+
     private fun buildDelegate(
         testScope: TestScope,
         fetchStatus: suspend (DataScope) -> NetworkResult<VoiceLiveStatusResponse>,
@@ -998,6 +1072,7 @@ class ChatVoiceLiveDelegateTest {
         val spokenLines = mutableListOf<Pair<String?, String>>()
         val instructions = mutableListOf<String>()
         val finished = mutableListOf<String>()
+        val voiceChanges = mutableListOf<String>()
         var droppedQueuedCount = 0
         var closed = false
         override var connected: Boolean = false
@@ -1043,6 +1118,10 @@ class ChatVoiceLiveDelegateTest {
         }
 
         override fun setMuted(muted: Boolean) {}
+
+        override fun setVoice(voice: String) {
+            voiceChanges += voice
+        }
 
         override fun dropQueuedSpeech() {
             droppedQueuedCount += 1

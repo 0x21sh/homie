@@ -2078,6 +2078,12 @@
     <string name="voice_live_keep_screen_on">Keep screen on during call</string>
     <string name="voice_live_keep_screen_state_on">On</string>
     <string name="voice_live_keep_screen_state_off">Off</string>
+    <string name="voice_live_audio_settings">Voice output</string>
+    <string name="voice_live_audio_settings_for_call">Applies to this call</string>
+    <string name="voice_live_voice_section">Voice</string>
+    <string name="voice_live_voice_unavailable">Not available with this model</string>
+    <string name="voice_live_transcript">Show transcript</string>
+    <string name="voice_live_transcript_desc">Follow along during the call</string>
     <string name="session_control_sheet_title">Session control</string>
     <string name="session_control_refresh">Refresh session control</string>
     <string name="session_control_dismiss">Dismiss</string>
