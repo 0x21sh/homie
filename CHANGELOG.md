@@ -8,6 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.8] - 2026-12-29
+
+### Fixed
+
+- Fixed a crash on startup after the 1.6.7 update.
+
 ## [1.6.7] - 2026-12-29
 
 ### Changed
