@@ -14,6 +14,7 @@ internal val HOME_APPS_DEFAULT_VISIBLE: List<String> =
     listOf(
         "screen_settings",
         "home_apps_profile_settings",
+        "screen_activity",
         "screen_kanban",
     )
 

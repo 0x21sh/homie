@@ -69,8 +69,8 @@ Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Dat
 ## Apps entdecken
 
 Das Fenster „Apps entdecken“ (`HomeAppsSheet`, `ui/home/HomeSheets.kt`) öffnest du über das
-Raster-Symbol unten links auf der Startseite. Es enthält Einstellungen, Profil-Einstellungen und
-Kanban.
+Raster-Symbol unten links auf der Startseite. Es enthält Einstellungen, Profil-Einstellungen,
+Aktivität und Kanban.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ Spalte „Wo/Icon“ nennt das Symbol und den Weg dorthin.
 | --- | --- | --- | --- |
 | Chat (`screen_chat`, `ChatScreen`, `ui/chat/ChatScreen.kt`) | Sprechblase. Erreichbar über einen Bot auf der Startseite oder „Neue Nachricht“. | Die eigentliche Unterhaltung mit dem Bot: Nachrichten schreiben oder diktieren und Antworten lesen. Über „Chat verwalten“ (`chat_session_actions_open`) kannst du den Chat z. B. in ein Projekt verschieben. Auch einen Modellwechsel nur für diesen Chat (`chat_switch_model_title`) und das Zurückspulen der letzten Züge (`chat_undo_confirm_title`) bietet die App hier an. | Was der Chat an Details zeigt, legst du unter Einstellungen → Chat fest. |
 | Verlauf (`screen_history`, `HistoryScreen`, `ui/sessions/SessionsScreen.kt`) | Uhr mit Pfeil. Erreichbar über die Bot-Einstellungen → Chats → Verlauf, die Chat-Liste und App-Verknüpfungen. | Liste aller Sitzungen mit den Reitern „Unterhaltungen“, „Automatisierungen“ und „Archiviert“. Du kannst Sessions durchsuchen, „Nach Projekt gruppieren“ und „Ausgeblendete Sessions anzeigen“. Leere Sessions lassen sich gesammelt löschen, und „Alte Sessions bereinigen“ löscht Sessions ab einer bestimmten Zahl von Tagen, auf Wunsch auch archivierte. Ein Tipp öffnet die Sitzung. | Mehrfachlöschen und Bereinigen lassen sich nicht rückgängig machen. |
+| Aktivität (`screen_activity`, `ActivityScreen`, `ui/activity/ActivityScreen.kt`) | Kreispfeile. „Apps entdecken“ | Ein Ort für alle Bots: „Wartet auf dich“ mit Freigabe-Karte (Erlauben, Ablehnen, Details), „Läuft“ mit laufender Zeit und „Heute erledigt“. Filterchips Alle, Läuft, Wartet und Fertig. Ein Tipp auf eine Zeile öffnet den Chat. | Läuft- und Wartet-Zustand kommen vom Gateway (`session.active_list`, `approval.pending`); ist es nicht erreichbar, erscheint ein Fehlerzustand mit Wiederholen. |
 | Projekte (`screen_projects`, `ui/projects/ProjectsScreen.kt`) | Bot-Einstellungen → Projekte | Zeigt die Projekte des Bots. Ein Tipp wählt das aktive Projekt (Häkchen), ein zweiter Tipp hebt die Wahl auf. | Anlegen und Verwalten: Desktop- oder Web-App. |
 | Profil (`bot_settings_profile`, `ui/profiles/ProfilesScreen.kt`) | Bot-Einstellungen → Profil | Das Profil dieses Bots: Pfad, [Charakter](#charakter-eines-bots), Beschreibung, Agentenname, Einrichtungsbefehl, Klonen, Aktivieren, Ausblenden und Löschen. | Neue Bots legst du auf der Startseite an. Beim Umbenennen bleibt das Profil geöffnet. Beim Löschen kehrst du zu den Einstellungen des Standardbots zurück. Das Standardprofil selbst lässt sich nicht umbenennen oder löschen. |
 | Cron (`screen_cron`, `CronJobsScreen`, `ui/cron/CronJobsScreen.kt`) | Uhr. Bot-Einstellungen → Routinen, Cron-Benachrichtigungen | Geplante Aufgaben des Bots. Die Liste zeigt nächsten und letzten Lauf, einen Schalter sowie Aktionen zum Ausführen, Bearbeiten und Löschen. Der Editor fragt „Was? Wann? Wohin?“; nicht darstellbare Zeitpläne und nicht sichtbare Desktop-Felder bleiben beim Bearbeiten erhalten. | |

@@ -25,6 +25,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object HistoryScreen : NavKey
 
+/** Fork (homie): activity view with running turns, pending approvals and today's finished runs. */
+@Serializable data object ActivityScreen : NavKey
+
 @Serializable
 internal enum class BotSettingsPage {
     OVERVIEW,

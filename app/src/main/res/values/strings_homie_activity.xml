@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_activity">Activity</string>
+    <string name="activity_filter_all">All</string>
+    <string name="activity_filter_running">Running</string>
+    <string name="activity_filter_waiting">Waiting</string>
+    <string name="activity_filter_done">Done</string>
+    <string name="activity_section_waiting">Waiting for you</string>
+    <string name="activity_section_running">Running</string>
+    <string name="activity_section_done">Done today</string>
+    <string name="activity_approval_tag">Approval</string>
+    <string name="activity_action_allow">Allow</string>
+    <string name="activity_action_deny">Deny</string>
+    <string name="activity_action_details">Details</string>
+    <string name="activity_since">since %1$s</string>
+    <string name="activity_empty_title">No activity</string>
+    <string name="activity_empty_subtitle">Nothing is running, waiting for you or finished today.</string>
+    <string name="activity_empty_filter_running">Nothing is running right now</string>
+    <string name="activity_empty_filter_waiting">Nothing waits for you</string>
+    <string name="activity_empty_filter_done">Nothing finished today yet</string>
+    <string name="activity_unreachable">Server not reachable</string>
+    <string name="activity_fallback_run">Untitled</string>
+    <string name="activity_fallback_approval">Approval needed</string>
+    <string name="activity_approval_failed">Could not answer the request</string>
+    <string name="activity_open_failed">Could not open the chat</string>
+    <string name="activity_source_routine">Routine</string>
+    <string name="activity_source_script">Script</string>
+    <string name="activity_source_subagent">Subagent</string>
+    <string name="activity_source_kanban">Kanban</string>
+    <string name="activity_source_tool">Tool</string>
+</resources>
