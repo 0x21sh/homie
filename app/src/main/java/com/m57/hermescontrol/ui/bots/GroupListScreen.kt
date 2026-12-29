@@ -2,6 +2,10 @@ package com.m57.hermescontrol.ui.bots
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,12 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.m57.hermescontrol.GroupChatKey
 import com.m57.hermescontrol.GroupListKey
 import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.NavigationController
@@ -57,74 +62,112 @@ internal fun GroupListScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val data = state.takeIf { it.connectionOwner == scope.connectionOwner() }
-    val groups = data?.allGroups.orEmpty()
     var creating by remember(scope, botName) { mutableStateOf(false) }
-    var disbanding by remember(scope, botName) { mutableStateOf<GroupInfo?>(null) }
+    var createError by remember(scope, botName) { mutableStateOf<String?>(null) }
     var disbandingRoom by remember(scope, botName) { mutableStateOf<HostedRoom?>(null) }
+    var disbandError by remember(scope, botName) { mutableStateOf<Pair<HostedRoom, String>?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val retryLabel = stringResource(R.string.action_retry)
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadBots() }
     LaunchedEffect(viewModel) {
         ChangeEventHub.groupsChanged.collect { viewModel.refreshHostedRooms() }
     }
+    LaunchedEffect(disbandError) {
+        val entry = disbandError ?: return@LaunchedEffect
+        val result =
+            snackbarHostState.showSnackbar(
+                message = entry.second,
+                actionLabel = retryLabel,
+                duration = SnackbarDuration.Long,
+            )
+        disbandError = null
+        val room = entry.first
+        if (result == SnackbarResult.ActionPerformed && AuthManager.currentDataScope() == scope) {
+            viewModel.disbandHostedRoom(
+                roomId = room.roomId,
+                onSuccess = {},
+                onFailure = { msg -> disbandError = room to msg },
+            )
+        }
+    }
     ToastEffect(toastMessage = data?.toastMessage, onClearToast = viewModel::clearToast)
 
     if (creating && data != null) {
-        var submitting by remember { mutableStateOf(false) }
-        CreateGroupChatDialog(
+        CreateHostedRoomDialog(
             availableBots = data.profiles,
-            onDismiss = { creating = false },
-            onCreateGroup = { name, members, remoteBots ->
-                // Seating a Bot of another machine takes a while; a second tap must not create twice.
-                if (!submitting && AuthManager.currentDataScope() == scope) {
-                    submitting = true
-                    viewModel.createGroupChat(name, members, remoteBots, { submitting = false }) { creating = false }
+            onDismiss = {
+                if (!data.creatingHostedRoom) {
+                    creating = false
+                    createError = null
                 }
             },
-            creating = submitting,
-            remoteBotSource = remember(data.hostedCapabilities) { viewModel.remoteBotSource() },
+            onCreateRoom = { name, members, remoteBots ->
+                if (!data.creatingHostedRoom && AuthManager.currentDataScope() == scope) {
+                    createError = null
+                    viewModel.createHostedRoom(
+                        roomName = name,
+                        botNames = members,
+                        remoteBots = remoteBots,
+                        onFailure = { msg -> createError = msg },
+                    ) {
+                        creating = false
+                        createError = null
+                    }
+                }
+            },
             initialBot = botName,
-            existingGroupNames = groups.map { it.name },
+            existingRoomNames = data.activeHostedRooms.map { it.name },
+            seatableProfiles = data.hostedCapabilities?.seatableProfiles?.toSet(),
+            remoteBotSource = remember(data.hostedCapabilities) { viewModel.remoteBotSource() },
+            creating = data.creatingHostedRoom,
+            error = createError,
         )
     }
 
     data?.peerJoinFailure?.let { PeerJoinNoticeDialog(it, onDismiss = viewModel::dismissPeerJoinFailure) }
 
-    disbanding?.let { group ->
-        DisbandGroupDialog(
-            groupName = group.name,
-            onDismiss = { disbanding = null },
-            onConfirm = {
-                if (AuthManager.currentDataScope() == scope) {
-                    viewModel.disbandGroupChat(group.name) { disbanding = null }
-                }
-            },
-        )
-    }
-
     disbandingRoom?.let { room ->
         DisbandGroupDialog(
             groupName = room.name,
-            onDismiss = { disbandingRoom = null },
+            onDismiss = { if (room.roomId !in data?.disbandingRoomIds.orEmpty()) disbandingRoom = null },
             onConfirm = {
                 if (AuthManager.currentDataScope() == scope) {
-                    viewModel.disbandHostedRoom(room.roomId) { disbandingRoom = null }
+                    viewModel.disbandHostedRoom(
+                        roomId = room.roomId,
+                        onSuccess = { disbandingRoom = null },
+                        onFailure = { msg ->
+                            disbandingRoom = null
+                            disbandError = room to msg
+                        },
+                    )
                 }
             },
+            disbanding = room.roomId in data?.disbandingRoomIds.orEmpty(),
         )
     }
 
+    val canCreate = data?.canCreateHostedRooms == true
+    val caps = data?.hostedCapabilities
     HermesScaffold(
         title = { Text(stringResource(R.string.group_list_title)) },
         navigationIcon = NavIcon.Back(onBack),
         isRefreshing = data?.isRefreshing == true,
         onRefresh = { viewModel.loadBots(isRefresh = true) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         actions = {
-            HermesIconButton(
-                imageVector = Icons.Filled.GroupAdd,
-                label = stringResource(R.string.bots_action_create_group),
-                onClick = { creating = true },
-                enabled = data != null && data.profiles.size >= 2,
-            )
+            if (data != null && caps?.supported == true) {
+                HermesIconButton(
+                    imageVector = Icons.Filled.GroupAdd,
+                    label = stringResource(R.string.bots_action_create_group),
+                    onClick = {
+                        createError = null
+                        creating = true
+                    },
+                    enabled = canCreate && !data.creatingHostedRoom,
+                    modifier = Modifier.testTag("hosted_room_create_button"),
+                )
+            }
         },
     ) {
         val error = state.errorMessage
@@ -141,19 +184,12 @@ internal fun GroupListScreen(
                 GroupListContent(
                     state = data,
                     botName = botName,
-                    onOpenGroup = { group ->
-                        if (group.members.isNotEmpty() && AuthManager.currentDataScope() == scope) {
-                            NavigationController.navigateTo(GroupChatKey(group.name))
-                        }
-                    },
-                    onDisbandGroup = { disbanding = it },
                     onOpenRoom = { room ->
                         if (AuthManager.currentDataScope() == scope) {
                             NavigationController.navigateTo(HostedRoomsKey(roomId = room.roomId))
                         }
                     },
                     onDisbandRoom = { disbandingRoom = it },
-                    onRetryGroups = { viewModel.loadBots(isRefresh = true) },
                     onRetryRooms = viewModel::refreshHostedRooms,
                 )
             }

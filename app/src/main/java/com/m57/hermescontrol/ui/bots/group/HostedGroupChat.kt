@@ -105,7 +105,7 @@ internal fun HostedEvent.toChatMessage(
     )
 }
 
-/** Fork (homie): a room hosted by the gateway, shown as a plain group chat like [GroupChatScreen]. */
+/** Fork (homie): a room hosted by the gateway, shown as the app's group chat. */
 @Composable
 internal fun HostedGroupChatContent(
     state: HostedRoomsState,

@@ -12,9 +12,6 @@ import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.BotRosterMeta
 import com.m57.hermescontrol.data.model.CreateProfileRequest
-import com.m57.hermescontrol.data.model.GroupChatRoomMeta
-import com.m57.hermescontrol.data.model.GroupChatSyncLogEntry
-import com.m57.hermescontrol.data.model.GroupChatSyncSnapshot
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.model.PinnedModel
@@ -74,20 +71,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 
 enum class BotsTab {
     BOTS,
     GROUPS,
 }
-
-data class GroupInfo(
-    val name: String,
-    val members: List<ProfileInfo>,
-    val lastActivity: Long = 0L,
-    val log: List<GroupChatSyncLogEntry> = emptyList(),
-)
 
 /** Marker returned by a photo lookup that failed (as opposed to "this bot has no photo"); compared by identity. */
 private val AVATAR_FETCH_FAILED: String = String(charArrayOf('!'))
@@ -197,6 +186,8 @@ data class BotsUiState(
     val hostedRooms: List<HostedRoom> = emptyList(),
     val hostedRoomsLoading: Boolean = false,
     val hostedRoomsError: String? = null,
+    val creatingHostedRoom: Boolean = false,
+    val disbandingRoomIds: Set<String> = emptySet(),
     val errorMessage: String? = null,
     val toastMessage: String? = null,
     /** Fork (homie): a created group whose Bots of other machines did not all join. */
@@ -263,136 +254,13 @@ data class BotsUiState(
         }
 
     val totalGroupsCount: Int
-        get() = activeHostedRooms.size + allGroups.size
+        get() = activeHostedRooms.size
 
     val canCreateHostedRooms: Boolean
         get() = hostedCapabilities?.supported == true && hostedCapabilities.createSupported
 
     val canDisbandHostedRooms: Boolean
         get() = hostedCapabilities?.supported == true && hostedCapabilities.disbandSupported
-
-    val allGroups: List<GroupInfo>
-        get() {
-            val defaultProfile =
-                profiles.find { it.is_default == true || it.name == "default" }
-                    ?: profiles.firstOrNull()
-            val syncSnapshot = defaultProfile?.groupChatSyncSnapshot()
-            val deletedKeys =
-                syncSnapshot
-                    ?.deleted
-                    ?.keys
-                    .orEmpty()
-                    .map { it.lowercase() }
-
-            val groupNameMap = linkedMapOf<String, String>()
-
-            // 1. Collect from bot metadata (both `groups` array and `group` scalar)
-            for (profile in profiles) {
-                for (g in profile.botMeta()?.allGroups.orEmpty()) {
-                    val trimmed = g.trim()
-                    if (trimmed.isNotBlank()) {
-                        val lower = trimmed.lowercase()
-                        if (!groupNameMap.containsKey(lower)) {
-                            groupNameMap[lower] = trimmed
-                        }
-                    }
-                }
-            }
-
-            // 2. Collect from cross-device snapshot rooms (Desktop parity)
-            val snapshotRooms = syncSnapshot?.rooms.orEmpty()
-            for ((key, room) in snapshotRooms) {
-                if (room.tombstone == true) continue
-                val roomKeyLower = key.lowercase()
-                if (deletedKeys.contains(roomKeyLower) ||
-                    deletedKeys.contains("name:${room.name?.lowercase()}") ||
-                    deletedKeys.contains("id:${room.roomId?.lowercase()}")
-                ) {
-                    continue
-                }
-                val roomName =
-                    room.name?.trim()?.takeIf { it.isNotBlank() }
-                        ?: key.removePrefix("name:").removePrefix("id:").trim()
-                if (roomName.isNotBlank()) {
-                    val lower = roomName.lowercase()
-                    if (!groupNameMap.containsKey(lower)) {
-                        groupNameMap[lower] = roomName
-                    }
-                }
-            }
-
-            return groupNameMap.values
-                .map { gName ->
-                    val lower = gName.lowercase()
-                    val matchingRoom =
-                        snapshotRooms[gName]
-                            ?: snapshotRooms["name:$gName"]
-                            ?: snapshotRooms["id:$gName"]
-                            ?: snapshotRooms.values.find { it.name.equals(gName, ignoreCase = true) }
-
-                    val roomMemberNames = matchingRoom?.memberNames.orEmpty().map { it.lowercase() }
-
-                    val matchedProfiles =
-                        profiles
-                            .filter { profile ->
-                                val botGroups = profile.botMeta()?.allGroups.orEmpty()
-                                botGroups.any { it.equals(gName, ignoreCase = true) } ||
-                                    roomMemberNames.contains(profile.name.lowercase()) ||
-                                    roomMemberNames.contains(profile.effectiveTitle.lowercase())
-                            }.toMutableList()
-
-                    // If room listed members (e.g. remote bots or bots not in local profiles), ensure they are seated
-                    if (matchingRoom != null && roomMemberNames.isNotEmpty()) {
-                        for (mName in matchingRoom.memberNames) {
-                            val exists =
-                                matchedProfiles.any {
-                                    it.name.equals(mName, ignoreCase = true) ||
-                                        it.effectiveTitle.equals(mName, ignoreCase = true)
-                                }
-                            if (!exists) {
-                                val local = profiles.find { it.name.equals(mName, ignoreCase = true) }
-                                matchedProfiles.add(local ?: ProfileInfo(name = mName))
-                            }
-                        }
-                    }
-
-                    var groupMembers: List<ProfileInfo> = matchedProfiles
-
-                    // Fallback: If group name was composed from bot names (e.g. "default, scoutbot")
-                    if (groupMembers.isEmpty() && gName.contains(",")) {
-                        val targetNames = gName.split(",").map { it.trim().lowercase() }
-                        groupMembers = profiles.filter { targetNames.contains(it.name.lowercase()) }
-                    }
-
-                    val lastAt =
-                        matchingRoom?.log?.lastOrNull()?.at
-                            ?: matchingRoom?.updatedAt
-                            ?: 0L
-
-                    GroupInfo(
-                        name = gName,
-                        members = groupMembers,
-                        lastActivity = lastAt,
-                        log = matchingRoom?.log.orEmpty(),
-                    )
-                }.sortedWith(
-                    compareByDescending<GroupInfo> { it.lastActivity }
-                        .thenBy { it.name },
-                )
-        }
-
-    val displayGroups: List<GroupInfo>
-        get() {
-            val query = searchQuery.trim().lowercase()
-            return allGroups.filter { group ->
-                if (query.isBlank()) return@filter true
-                group.name.lowercase().contains(query) ||
-                    group.members.any {
-                        it.name.lowercase().contains(query) ||
-                            it.effectiveTitle.lowercase().contains(query)
-                    }
-            }
-        }
 
     val activeNowBots: List<ProfileInfo>
         get() {
@@ -475,6 +343,8 @@ class BotsViewModel(
                     val connection = owner?.connectionOwner()
                     if (connection != _uiState.value.connectionOwner) {
                         pendingCreate = null
+                        pendingHostedCreate = null
+                        disbandCancelIds.clear()
                         _uiState.update { state ->
                             state.copy(
                                 connectionOwner = connection,
@@ -1214,163 +1084,136 @@ class BotsViewModel(
         _uiState.update { it.copy(peerJoinFailure = null) }
     }
 
-    fun createGroupChat(
-        groupName: String,
+    private data class PendingHostedCreate(
+        val key: String,
+        val roomId: String,
+    )
+
+    private var pendingHostedCreate: PendingHostedCreate? = null
+    private val disbandCancelIds = mutableMapOf<String, String>()
+
+    fun createHostedRoom(
+        roomName: String,
         botNames: List<String>,
         remoteBots: List<RemoteBot> = emptyList(),
-        onFailure: () -> Unit = {},
+        onFailure: (String?) -> Unit = {},
         onSuccess: (createdHostedRoomId: String?) -> Unit,
     ) {
+        if (_uiState.value.creatingHostedRoom) return
+        _uiState.update { it.copy(creatingHostedRoom = true, errorMessage = null, toastMessage = null) }
         viewModelScope.launch(ioDispatcher) {
-            val trimmedName = groupName.trim()
-            if (trimmedName.isBlank()) return@launch
-            val currentProfiles = _uiState.value.profiles
-            val profile = currentHostedProfile()
-            val caps =
-                _uiState.value.hostedCapabilities
-                    ?: try {
-                        hostedRoomsSource.capabilities(profile).also { probed ->
-                            _uiState.update { it.copy(hostedCapabilities = probed) }
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        null
-                    }
-
-            if (caps?.supported == true && caps.createSupported) {
-                try {
-                    // The gateway roster check requires member_id, profile and handle for every row;
-                    // build them the same way the member editor does.
-                    val localMembers =
-                        botNames.map { botName ->
-                            val bot = currentProfiles.find { it.name == botName }
-                            canonicalLocalHostedMember(
-                                profileName = bot?.name ?: botName,
-                                displayName = bot?.effectiveTitle?.takeIf { it.isNotBlank() },
-                            )
-                        }
-                    // Fork (homie): ask the machines again, so nothing is created around a Bot that left.
-                    val peers =
-                        when (val check = hostedRoomsSource.checkRemoteBots(profile, remoteBots)) {
-                            is RemoteBotsCheck.Ready -> {
-                                peerRosterMembers(localMembers, check.bots)
-                            }
-
-                            is RemoteBotsCheck.Refused -> {
-                                val notice =
-                                    PeerJoinNotice(null, listOf(PeerJoinFailure(check.bot.label, check.reason)))
-                                _uiState.update { it.copy(peerJoinFailure = notice) }
-                                withContext(Dispatchers.Main) { onFailure() }
-                                return@launch
-                            }
-                        }
-                    val receipt =
-                        hostedRoomsSource.create(
-                            profile = profile,
-                            roomId = hostedRoomIdFactory(),
-                            name = trimmedName,
-                            members = (localMembers + peers.map { it.second }).map { it.toInput() },
-                        )
-                    val created = receipt.room
-                    val unjoined = hostedRoomsSource.seatRemoteBots(profile, created.roomId, peers)
-                    if (unjoined.isNotEmpty()) {
-                        _uiState.update { it.copy(peerJoinFailure = PeerJoinNotice(created.roomId, unjoined)) }
-                    }
-                    _uiState.update { state ->
-                        val updated =
-                            listOf(created) + state.hostedRooms.filterNot { it.roomId == created.roomId }
-                        state.copy(hostedRooms = updated, hostedRoomsError = null)
-                    }
-                    refreshHostedRooms()
-                    withContext(Dispatchers.Main) {
-                        onSuccess(created.roomId)
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    val msg = e.message ?: "Failed to create hosted room"
-                    _uiState.update { it.copy(errorMessage = msg, toastMessage = msg) }
-                    withContext(Dispatchers.Main) { onFailure() }
-                }
-                return@launch
-            }
-
-            // Fork (homie): only hosted rooms can hold a Bot of another machine.
-            if (remoteBots.isNotEmpty()) {
-                withContext(Dispatchers.Main) { onFailure() }
-                return@launch
-            }
-
-            // Legacy fallback for pre-1.0 gateways without groups.create
-            // 1. Update bot metadata on each member bot
-            for (name in botNames) {
-                val bot = currentProfiles.find { it.name == name } ?: continue
-                val existingGroups = bot.botMeta()?.allGroups.orEmpty()
-                if (!existingGroups.any { it.equals(trimmedName, ignoreCase = true) }) {
-                    val updatedMeta =
-                        (bot.botMeta() ?: BotRosterMeta()).copy(
-                            groups = existingGroups + trimmedName,
-                            group = existingGroups.firstOrNull() ?: trimmedName,
-                        )
-                    try {
-                        wsClientConfigureBot(name, updatedMeta)
-                    } catch (_: Exception) {
-                    }
-                }
-            }
-
-            // 2. Also register room in hermes-bots-groups sync snapshot on default profile
             try {
-                val defaultProfile =
-                    currentProfiles.find { it.is_default == true || it.name == "default" }
-                        ?: currentProfiles.firstOrNull()
-                if (defaultProfile != null) {
-                    val existingSnapshot =
-                        defaultProfile.groupChatSyncSnapshot()
-                            ?: GroupChatSyncSnapshot(version = 3, rooms = emptyMap())
-                    val roomKey = "name:$trimmedName"
-                    val newRoom =
-                        GroupChatRoomMeta(
-                            name = trimmedName,
-                            members = botNames.map { JsonPrimitive(it) },
-                            updatedAt = System.currentTimeMillis(),
-                            createdAt = System.currentTimeMillis(),
-                        )
-                    val updatedRooms = existingSnapshot.rooms.orEmpty() + (roomKey to newRoom)
-                    val updatedDeleted =
-                        existingSnapshot.deleted.orEmpty().filterKeys {
-                            !it.equals(roomKey, ignoreCase = true) && !it.equals(trimmedName, ignoreCase = true)
+                val trimmedName = roomName.trim()
+                if (trimmedName.isBlank()) return@launch
+                val currentProfiles = _uiState.value.profiles
+                val profile = currentHostedProfile()
+                val caps =
+                    _uiState.value.hostedCapabilities
+                        ?: try {
+                            hostedRoomsSource.capabilities(profile).also { probed ->
+                                _uiState.update { it.copy(hostedCapabilities = probed) }
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            null
                         }
-                    val newSnapshot =
-                        existingSnapshot.copy(
-                            version = 3,
-                            updatedAt = System.currentTimeMillis(),
-                            rooms = updatedRooms,
-                            deleted = updatedDeleted,
-                        )
-                    HermesWsClient.call(
-                        RpcMethods.PROFILES_CONFIGURE,
-                        ProfilesConfigureParams(
-                            name = defaultProfile.name,
-                            uiMeta = mapOf("hermes-bots-groups" to newSnapshot.toMap()).toJsonObject(),
-                        ),
-                    )
-                }
-            } catch (_: Exception) {
-            }
 
-            loadBots()
-            withContext(Dispatchers.Main) {
-                onSuccess(null)
+                if (caps?.supported != true || !caps.createSupported) {
+                    val msg = "This gateway cannot create hosted rooms"
+                    _uiState.update { it.copy(toastMessage = msg) }
+                    withContext(Dispatchers.Main) { onFailure(msg) }
+                    return@launch
+                }
+
+                // One room id per attempt: a retry after an uncertain failure reuses it, so the gateway's
+                // idempotent groups.create either returns the existing room or refuses without creating twice.
+                val attemptKey =
+                    listOf(
+                        profile,
+                        trimmedName,
+                        botNames.joinToString(","),
+                        remoteBots.joinToString(",") { it.key },
+                    ).joinToString("|")
+                val roomId =
+                    pendingHostedCreate?.takeIf { it.key == attemptKey }?.roomId
+                        ?: hostedRoomIdFactory().also { pendingHostedCreate = PendingHostedCreate(attemptKey, it) }
+
+                // The gateway roster check requires member_id, profile and handle for every row;
+                // build them the same way the member editor does.
+                val localMembers =
+                    botNames.map { botName ->
+                        val bot = currentProfiles.find { it.name == botName }
+                        canonicalLocalHostedMember(
+                            profileName = bot?.name ?: botName,
+                            displayName = bot?.effectiveTitle?.takeIf { it.isNotBlank() },
+                        )
+                    }
+                // Fork (homie): ask the machines again, so nothing is created around a Bot that left.
+                val peers =
+                    when (val check = hostedRoomsSource.checkRemoteBots(profile, remoteBots)) {
+                        is RemoteBotsCheck.Ready -> {
+                            peerRosterMembers(localMembers, check.bots)
+                        }
+
+                        is RemoteBotsCheck.Refused -> {
+                            pendingHostedCreate = null
+                            val notice =
+                                PeerJoinNotice(null, listOf(PeerJoinFailure(check.bot.label, check.reason)))
+                            _uiState.update { it.copy(peerJoinFailure = notice) }
+                            withContext(Dispatchers.Main) { onFailure(null) }
+                            return@launch
+                        }
+                    }
+                val receipt =
+                    hostedRoomsSource.create(
+                        profile = profile,
+                        roomId = roomId,
+                        name = trimmedName,
+                        members = (localMembers + peers.map { it.second }).map { it.toInput() },
+                    )
+                pendingHostedCreate = null
+                val created = receipt.room
+                val unjoined = hostedRoomsSource.seatRemoteBots(profile, created.roomId, peers)
+                if (unjoined.isNotEmpty()) {
+                    _uiState.update { it.copy(peerJoinFailure = PeerJoinNotice(created.roomId, unjoined)) }
+                }
+                _uiState.update { state ->
+                    val updated =
+                        listOf(created) + state.hostedRooms.filterNot { it.roomId == created.roomId }
+                    state.copy(hostedRooms = updated, hostedRoomsError = null)
+                }
+                refreshHostedRooms()
+                withContext(Dispatchers.Main) {
+                    onSuccess(created.roomId)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A deterministic refusal from the gateway cannot have created a room.
+                if (e is HermesWsClient.HermesRpcException && e.code != 0) pendingHostedCreate = null
+                val msg = e.message ?: "Failed to create hosted room"
+                _uiState.update { it.copy(errorMessage = msg, toastMessage = msg) }
+                withContext(Dispatchers.Main) { onFailure(msg) }
+            } finally {
+                _uiState.update { it.copy(creatingHostedRoom = false) }
             }
         }
     }
 
     fun disbandHostedRoom(
         roomId: String,
+        onFailure: (String) -> Unit = {},
         onSuccess: () -> Unit,
     ) {
+        if (roomId in _uiState.value.disbandingRoomIds) return
+        if (_uiState.value.hostedCapabilities?.disbandSupported == false) {
+            val msg = "This gateway cannot delete hosted rooms"
+            _uiState.update { it.copy(toastMessage = msg) }
+            onFailure(msg)
+            return
+        }
+        _uiState.update { it.copy(disbandingRoomIds = it.disbandingRoomIds + roomId) }
         viewModelScope.launch(ioDispatcher) {
             try {
                 val targetProfile =
@@ -1379,11 +1222,13 @@ class BotsViewModel(
                         ?.profile
                         ?.takeIf { it.isNotBlank() }
                         ?: currentHostedProfile()
+                val cancelId = disbandCancelIds.getOrPut(roomId) { hostedRoomIdFactory() }
                 hostedRoomsSource.disband(
                     profile = targetProfile,
                     roomId = roomId,
-                    cancelId = hostedRoomIdFactory(),
+                    cancelId = cancelId,
                 )
+                disbandCancelIds.remove(roomId)
                 _uiState.update { state ->
                     state.copy(
                         hostedRooms = state.hostedRooms.filterNot { it.roomId == roomId },
@@ -1398,73 +1243,11 @@ class BotsViewModel(
                 throw e
             } catch (e: Exception) {
                 val msg = e.message ?: "Failed to disband hosted room"
-                _uiState.update { it.copy(errorMessage = msg, toastMessage = msg) }
+                _uiState.update { it.copy(toastMessage = msg) }
+                withContext(Dispatchers.Main) { onFailure(msg) }
+            } finally {
+                _uiState.update { it.copy(disbandingRoomIds = it.disbandingRoomIds - roomId) }
             }
-        }
-    }
-
-    fun disbandGroupChat(
-        groupName: String,
-        onSuccess: () -> Unit,
-    ) {
-        viewModelScope.launch(ioDispatcher) {
-            val currentProfiles = _uiState.value.profiles
-            // 1. Remove from all member bots' metadata
-            for (bot in currentProfiles) {
-                val existingGroups = bot.botMeta()?.allGroups.orEmpty()
-                if (existingGroups.any { it.equals(groupName, ignoreCase = true) }) {
-                    val filtered = existingGroups.filterNot { it.equals(groupName, ignoreCase = true) }
-                    val updatedMeta =
-                        (bot.botMeta() ?: BotRosterMeta()).copy(
-                            groups = filtered,
-                            group = filtered.firstOrNull(),
-                        )
-                    try {
-                        wsClientConfigureBot(bot.name, updatedMeta)
-                    } catch (_: Exception) {
-                    }
-                }
-            }
-
-            // 2. Remove room from hermes-bots-groups snapshot and register tombstone in deleted map
-            try {
-                val defaultProfile =
-                    currentProfiles.find { it.is_default == true || it.name == "default" }
-                        ?: currentProfiles.firstOrNull()
-                if (defaultProfile != null) {
-                    val existingSnapshot = defaultProfile.groupChatSyncSnapshot()
-                    if (existingSnapshot != null) {
-                        val updatedRooms =
-                            existingSnapshot.rooms.orEmpty().filterKeys { key ->
-                                val room = existingSnapshot.rooms?.get(key)
-                                !key.equals(groupName, ignoreCase = true) &&
-                                    !key.equals("name:$groupName", ignoreCase = true) &&
-                                    !key.equals("id:$groupName", ignoreCase = true) &&
-                                    !(room?.name.equals(groupName, ignoreCase = true))
-                            }
-                        val deletedMap =
-                            existingSnapshot.deleted.orEmpty() + ("name:$groupName" to System.currentTimeMillis())
-                        val newSnapshot =
-                            existingSnapshot.copy(
-                                version = 3,
-                                updatedAt = System.currentTimeMillis(),
-                                rooms = updatedRooms,
-                                deleted = deletedMap,
-                            )
-                        HermesWsClient.call(
-                            RpcMethods.PROFILES_CONFIGURE,
-                            ProfilesConfigureParams(
-                                name = defaultProfile.name,
-                                uiMeta = mapOf("hermes-bots-groups" to newSnapshot.toMap()).toJsonObject(),
-                            ),
-                        )
-                    }
-                }
-            } catch (_: Exception) {
-            }
-
-            loadBots()
-            onSuccess()
         }
     }
 
@@ -1509,9 +1292,6 @@ class BotsViewModel(
                         },
                     )
                     put("imageKind", if (hasImage) "photo" else "shape")
-                }
-                if (!meta.groups.isNullOrEmpty()) {
-                    put("groups", meta.groups)
                 }
             }
 

@@ -1,8 +1,6 @@
 package com.m57.hermescontrol.ui.home
 
 import com.m57.hermescontrol.data.local.DataScope
-import com.m57.hermescontrol.data.model.GroupChatSyncFrom
-import com.m57.hermescontrol.data.model.GroupChatSyncLogEntry
 import com.m57.hermescontrol.data.session.GroupReadMarker
 import com.m57.hermescontrol.data.session.groupReadKey
 import com.m57.hermescontrol.data.ws.HostedEvent
@@ -96,29 +94,6 @@ class HomeGroupUnreadTest {
             assertEquals(0, scan(events, readUpTo = 3, previous = counted).count)
             assertEquals(1, scan(events, readUpTo = 2, previous = counted).count)
         }
-
-    private fun entry(
-        id: String,
-        kind: String,
-        at: Long,
-    ) = GroupChatSyncLogEntry(id = id, from = GroupChatSyncFrom(kind = kind), text = "hi", at = at)
-
-    @Test
-    fun `a profile group follows the same rule on its synced log`() {
-        val log =
-            listOf(
-                entry("a", "member", 1_000),
-                entry("b", "user", 2_000),
-                entry("c", "member", 3_000),
-                entry("d", "member", 4_000),
-                entry("d", "member", 4_000),
-            )
-        assertEquals(HomeGroupUnread(2, 4_000), profileGroupUnread(log, readUpTo = null, trackedSince = 0.0))
-        assertEquals(1, profileGroupUnread(log, readUpTo = null, trackedSince = 3.0).count)
-        assertEquals(1, profileGroupUnread(log, readUpTo = 3_000, trackedSince = 0.0).count)
-        assertEquals(0, profileGroupUnread(log, readUpTo = 4_000, trackedSince = 0.0).count)
-        assertEquals(HomeGroupUnread(), profileGroupUnread(emptyList(), readUpTo = null, trackedSince = 0.0))
-    }
 
     @Test
     fun `the read position is saved, published at once and never moves back`() {

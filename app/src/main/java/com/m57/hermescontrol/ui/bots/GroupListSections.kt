@@ -45,60 +45,38 @@ internal fun BotsUiState.hostedRoomsStatus(rooms: List<HostedRoom>): HostedRooms
         else -> HostedRoomsStatus.EMPTY
     }
 
-/** Group chats and hosted rooms on one page; each section reports its own loading, error and empty state. */
+/** Groups are hosted rooms only; the page reports its own loading, error and empty state. */
 @Composable
 internal fun GroupListContent(
     state: BotsUiState,
     botName: String?,
-    onOpenGroup: (GroupInfo) -> Unit,
-    onDisbandGroup: (GroupInfo) -> Unit,
     onOpenRoom: (HostedRoom) -> Unit,
     onDisbandRoom: (HostedRoom) -> Unit,
-    onRetryGroups: () -> Unit,
     onRetryRooms: () -> Unit,
 ) {
     val spacing = LocalSpacing.current
-    val groups =
-        remember(state.profiles, botName) {
-            state.allGroups.filter { group -> botName == null || group.members.any { it.name == botName } }
-        }
     val rooms = state.hostedRoomsFor(botName)
     val roomsStatus = state.hostedRoomsStatus(rooms)
     val profilesByName = remember(state.profiles) { state.profiles.associateBy { it.name.lowercase() } }
+    val capabilities = state.hostedCapabilities
+    val createUnavailable = capabilities?.supported == true && !state.canCreateHostedRooms
+    val disbandUnavailable = capabilities?.supported == true && !state.canDisbandHostedRooms
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
-        item(key = "section_groups") { TonalSectionLabel(stringResource(R.string.group_list_title)) }
-        if (state.errorMessage != null) {
-            item(key = "groups_error") { SectionError(state.errorMessage, onRetryGroups) }
-        } else if (groups.isEmpty()) {
-            item(key = "groups_placeholder") {
-                if (state.isLoading) {
-                    SectionLoading()
-                } else {
-                    SectionHint(
-                        text = stringResource(R.string.bots_groups_empty_title),
-                        detail = stringResource(R.string.bots_groups_empty_desc),
-                    )
-                }
-            }
-        }
-        items(groups, key = { "group_${it.name}" }) { group ->
-            GroupCard(
-                group = group,
-                onClick = { onOpenGroup(group) },
-                onDisbandClick = { onDisbandGroup(group) },
-            )
-        }
-
         item(key = "section_hosted_rooms") {
             TonalSectionLabel(
                 text = stringResource(R.string.hosted_rooms_title),
-                modifier = Modifier.padding(top = spacing.sm),
+                modifier = Modifier.testTag("hosted_rooms_section"),
             )
+        }
+        if (createUnavailable) {
+            item(key = "hosted_create_unavailable") {
+                SectionHint(stringResource(R.string.hosted_create_unavailable))
+            }
         }
         when (roomsStatus) {
             HostedRoomsStatus.LOADING -> {
@@ -118,11 +96,17 @@ internal fun GroupListContent(
                 state.hostedRoomsError?.let { error ->
                     item(key = "hosted_error") { SectionError(error, onRetryRooms) }
                 }
+                if (disbandUnavailable && rooms.isNotEmpty()) {
+                    item(key = "hosted_disband_unavailable") {
+                        SectionHint(stringResource(R.string.hosted_disband_unavailable))
+                    }
+                }
                 items(rooms, key = { "hosted_${it.roomId}" }) { room ->
                     HostedRoomCard(
                         room = room,
                         profilesByName = profilesByName,
                         canDisband = state.canDisbandHostedRooms,
+                        disbanding = room.roomId in state.disbandingRoomIds,
                         onClick = { onOpenRoom(room) },
                         onDisbandClick = { onDisbandRoom(room) },
                     )
