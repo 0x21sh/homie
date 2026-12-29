@@ -67,7 +67,6 @@ class HermesControlApp :
         AgentDisplayName.init(this)
         AgentBubbleStyle.init(this)
         ComposerKeyboardBehavior.init(this)
-        com.m57.hermescontrol.ui.chat.components.VoiceCallLog.init(this)
         com.m57.hermescontrol.data.local.ContextRowDisplay
             .init(this)
         com.m57.hermescontrol.data.local.HomeChatPreviewDisplay

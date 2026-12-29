@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Removed
+
+- The "continue the last live call" banner ("Weiter, wo ihr aufgehört habt") is gone again: after a live
+  call ends, only the `Sprachchat · MM:SS` chip stays in the transcript.
+
 ## [1.6.5] - 2026-12-29
 
 ### Added

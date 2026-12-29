@@ -2132,10 +2132,6 @@
     <string name="voice_live_pill_label">Voice chat %1$s</string>
     <string name="voice_live_pill_settings">Call settings</string>
     <string name="voice_call_entry">Voice chat · %1$s</string>
-    <string name="voice_call_resume_title">Pick up where you left off</string>
-    <string name="voice_call_resume_body">Your last live call lasted %1$s. Continue the conversation or start fresh.</string>
-    <string name="voice_call_resume_continue">Continue conversation</string>
-    <string name="voice_call_resume_restart">Start fresh</string>
     <string name="chat_agent_status_working">Checking the messages</string>
     <string name="chat_voice_send">Send voice message</string>
     <string name="home_apps_profile_settings">Profile settings</string>
