@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.cron
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -34,6 +33,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.DeliveryTarget
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.common.ConfirmDialog
+import com.m57.hermescontrol.ui.common.HapticBackHandler
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
@@ -82,7 +82,7 @@ internal fun RoutineEditor(
                     )
             }
     val leave = { if (changed) showDiscard = true else onDismiss() }
-    BackHandler(onBack = leave)
+    HapticBackHandler(onBack = leave)
 
     HermesScaffold(
         title = {

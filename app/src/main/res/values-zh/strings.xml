@@ -1564,7 +1564,7 @@
     <string name="home_ask_bot">询问 %1$s</string>
     <string name="home_play">播放</string>
     <string name="settings_haptic_feedback_title">触感反馈</string>
-    <string name="settings_haptic_feedback_desc">点按返回、打开聊天菜单或点按机器人时短暂振动</string>
+    <string name="settings_haptic_feedback_desc">点按、长按和返回手势时短暂振动</string>
     <string name="cron_inbox_title">收件箱</string>
     <string name="cron_inbox_attention_title">需要你的回复</string>
     <string name="cron_inbox_deliveries_title">例程结果</string>

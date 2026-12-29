@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.common
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.util.LocaleContextWrapper
+import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
 
 /**
  * Supported languages as (code, display label) pairs. Add a new language

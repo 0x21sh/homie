@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -54,6 +53,7 @@ import kotlinx.serialization.json.put
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.ui.common.HapticCheckbox as Checkbox
 
 /** Mount once per editor opening, after a fresh groups.state and profiles load. */
 @Composable

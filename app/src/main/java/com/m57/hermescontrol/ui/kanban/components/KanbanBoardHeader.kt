@@ -17,8 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +46,10 @@ import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.model.KanbanBoard
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.Spacing
+import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.kanban.KanbanStreamState
+import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
+import com.m57.hermescontrol.ui.common.HapticFilterChip as FilterChip
 
 /** A board column as shown by the chips; [count] is null while the server has not delivered it. */
 data class KanbanStatusTab(
@@ -86,9 +87,13 @@ internal fun KanbanBoardPicker(
     var expanded by remember { mutableStateOf(false) }
     val name = selected?.displayName.orEmpty()
     val description = stringResource(R.string.kanban_choose_board, name)
+    val haptic = rememberHapticClick()
     Box(modifier) {
         Surface(
-            onClick = { expanded = true },
+            onClick = {
+                haptic()
+                expanded = true
+            },
             shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,

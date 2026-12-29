@@ -9,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,6 +24,7 @@ import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.MobileBotIcon
 import com.m57.hermescontrol.ui.common.botIconLabel
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.ui.common.HapticRadioButton as RadioButton
 
 @Composable
 internal fun BotIconPickerDialog(

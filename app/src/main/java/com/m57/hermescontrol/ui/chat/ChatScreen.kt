@@ -189,7 +189,6 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.HermesUpdateConfirmationDialog
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.ReadableContentMaxWidth
-import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
 import com.m57.hermescontrol.ui.settings.SettingsViewModel
@@ -813,7 +812,6 @@ fun ChatScreen(
             null
         }
     val agentName by AgentDisplayName.current.collectAsStateWithLifecycle()
-    val haptic = rememberHapticClick()
     // Shared by the bot name and the chats button in the header, so both guard the scope the same way.
     val openBotSettings: ((BotSettingsPage) -> Unit)? =
         dataScope?.let { scope ->
@@ -908,10 +906,7 @@ fun ChatScreen(
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                                 onClick =
                                     openBotSettings?.let { open ->
-                                        {
-                                            haptic()
-                                            open(BotSettingsPage.OVERVIEW)
-                                        }
+                                        { open(BotSettingsPage.OVERVIEW) }
                                     },
                                 onLongClickLabel = stringResource(R.string.chat_session_actions_open),
                                 onLongClick = if (savedSessionId == null) null else ({ showTitleActions = true }),
@@ -992,20 +987,14 @@ fun ChatScreen(
                     FloatingCircleButton(
                         imageVector = Icons.AutoMirrored.Outlined.Chat,
                         label = stringResource(R.string.bot_settings_chats),
-                        onClick = {
-                            haptic()
-                            open(BotSettingsPage.CHATS)
-                        },
+                        onClick = { open(BotSettingsPage.CHATS) },
                         modifier = Modifier.testTag("chat_open_chats_button"),
                     )
                 }
                 FloatingCircleButton(
                     imageVector = Icons.Filled.Add,
                     label = stringResource(R.string.content_desc_new_chat),
-                    onClick = {
-                        haptic()
-                        viewModel.createNewSession()
-                    },
+                    onClick = { viewModel.createNewSession() },
                     modifier = Modifier.testTag("chat_new_chat_button"),
                 )
             },

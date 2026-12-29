@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +46,7 @@ import com.m57.hermescontrol.ui.common.statusBadgeColors
 import com.m57.hermescontrol.ui.sessions.cleanSearchSnippet
 import com.m57.hermescontrol.ui.sessions.formatPlayedAt
 import com.m57.hermescontrol.ui.sessions.highlightSearchText
+import com.m57.hermescontrol.ui.common.HapticCheckbox as Checkbox
 
 /**
  * Search-result card with a separate title and matched excerpt. Legacy responses

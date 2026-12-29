@@ -221,8 +221,12 @@ private fun InboxMessageRow(
             item.running -> stringResource(R.string.cron_inbox_running_hint)
             else -> item.preview.ifBlank { stringResource(R.string.cron_inbox_no_preview) }
         }
+    val haptic = rememberHapticClick()
     ListItem(
-        onClick = onClick,
+        onClick = {
+            haptic()
+            onClick()
+        },
         onLongClick = onLongClick,
         onLongClickLabel = stringResource(R.string.inbox_message_menu),
         modifier = Modifier.testTag("inbox_message_${item.sessionId}"),
@@ -249,8 +253,12 @@ private fun WaitingRow(
 ) {
     val label =
         if (item.approvalId != null) R.string.cron_inbox_attention_approval else R.string.cron_inbox_attention_waiting
+    val haptic = rememberHapticClick()
     ListItem(
-        onClick = onClick,
+        onClick = {
+            haptic()
+            onClick()
+        },
         enabled = enabled,
         content = { Text(stringResource(label, item.profile.title)) },
         supportingContent =

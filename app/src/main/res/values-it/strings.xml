@@ -1577,7 +1577,7 @@
     <string name="home_ask_bot">Chiedi a %1$s</string>
     <string name="home_play">Gioca</string>
     <string name="settings_haptic_feedback_title">Feedback aptico</string>
-    <string name="settings_haptic_feedback_desc">Breve vibrazione quando tocchi indietro, apri il menu della chat o tocchi il bot</string>
+    <string name="settings_haptic_feedback_desc">Breve vibrazione su tocchi, pressioni lunghe e gesto indietro</string>
     <string name="cron_inbox_title">Posta in arrivo</string>
     <string name="cron_inbox_attention_title">Serve la tua risposta</string>
     <string name="cron_inbox_deliveries_title">Risultati delle routine</string>

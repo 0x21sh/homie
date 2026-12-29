@@ -1752,7 +1752,7 @@
     <string name="home_ask_bot">Спросить %1$s</string>
     <string name="home_play">Играть</string>
     <string name="settings_haptic_feedback_title">Тактильный отклик</string>
-    <string name="settings_haptic_feedback_desc">Короткая вибрация при нажатии «Назад», открытии меню чата или касании бота</string>
+    <string name="settings_haptic_feedback_desc">Короткая вибрация при касании, долгом нажатии и жесте «Назад»</string>
     <string name="cron_inbox_title">Входящие</string>
     <string name="cron_inbox_attention_title">Нужен ваш ответ</string>
     <string name="cron_inbox_deliveries_title">Результаты рутин</string>

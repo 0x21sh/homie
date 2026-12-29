@@ -237,7 +237,7 @@ Die Einstellungen (`SettingsScreen`, `ui/settings/SettingsScreen.kt`) sind in Gr
 | Automatisch neu verbinden (`settings_item_auto_reconnect`) | Schalter | Verbindet sich nach einem Abbruch selbst neu. | – |
 | Im Hintergrund verbunden bleiben (`settings_keep_connected_in_background_title`) | Schalter | Bleibt mit Hermes verbunden, während du andere Apps nutzt. | Dauerhafte Benachrichtigung, mehr Akku. Nötig für Hinweise im Hintergrund. |
 | Letzte Sitzung wiederherstellen (`settings_item_restore_session`) | Schalter | Öffnet beim Start den zuletzt benutzten Chat. | – |
-| Haptisches Feedback (`settings_haptic_feedback_title`) | Schalter | Kurzes Vibrieren beim Tipp auf Zurück, auf das Chat-Menü oder auf einen Bot. | – |
+| Haptisches Feedback (`settings_haptic_feedback_title`) | Schalter | Kurzes Vibrieren beim Tippen, langen Drücken und bei der Zurück-Geste. | – |
 
 ### Verbindung
 

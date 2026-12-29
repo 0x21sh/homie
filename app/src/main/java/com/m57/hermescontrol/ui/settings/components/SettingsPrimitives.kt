@@ -33,6 +33,7 @@ import com.m57.hermescontrol.ui.common.TonalCard
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.TonalSectionLabel
+import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 
 /** True inside a [SettingsGroup]: rows draw flat with hairlines instead of their own card. */
@@ -86,8 +87,12 @@ internal fun SettingsSegmentedCard(
         }
     }
     if (onClick != null) {
+        val haptic = rememberHapticClick()
         Surface(
-            onClick = onClick,
+            onClick = {
+                haptic()
+                onClick()
+            },
             modifier = modifier.fillMaxWidth(),
             shape = shape,
             color = color,
@@ -176,10 +181,14 @@ internal fun SettingsSegmentedSwitchItem(
     switchContentDescription: String? = null,
 ) {
     val inGroup = LocalInTonalGroup.current
+    val haptic = rememberHapticClick()
     if (inGroup && index > 0) TonalDivider()
     ListItem(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange = {
+            haptic()
+            onCheckedChange(it)
+        },
         enabled = enabled,
         modifier =
             modifier

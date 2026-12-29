@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +58,7 @@ import com.m57.hermescontrol.voice.live.VoiceLivePhase
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 import kotlin.math.PI
 import kotlin.math.sin
+import com.m57.hermescontrol.ui.common.HapticFilledIconButton as FilledIconButton
 
 /**
  * GrokBot-style live-call pill floating directly below the chat top bar while the call sheet is

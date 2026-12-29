@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,6 +76,7 @@ import com.m57.hermescontrol.ui.sessions.activityEpochSeconds
 import com.m57.hermescontrol.ui.sessions.sessionAge
 import java.time.Instant
 import java.time.ZoneId
+import com.m57.hermescontrol.ui.common.HapticCheckbox as Checkbox
 
 @Composable
 fun BranchRow(

@@ -2,7 +2,6 @@ package com.m57.hermescontrol
 
 import android.app.Activity
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -40,6 +39,7 @@ import com.m57.hermescontrol.data.ws.isInboxMethodUnsupported
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.shortcuts.LauncherShortcutNavigationEffect
 import com.m57.hermescontrol.ui.bots.ShareBotPickerEffect
+import com.m57.hermescontrol.ui.common.HapticBackHandler
 import com.m57.hermescontrol.ui.common.WhatsNewDialog
 import com.m57.hermescontrol.ui.common.fastNavTransition
 import com.m57.hermescontrol.ui.common.rememberHapticClick
@@ -256,7 +256,9 @@ fun MainNavigation(sessionId: String? = null) {
     // Double-back to exit on root ChatScreen — unless the chat was opened from
     // a list (History, Bots): then the first back returns to that list (Telegram
     // chat-list parity) and only a further double-back exits.
-    BackHandler(enabled = (currentScreen == ChatScreen || currentScreen == BotHomeScreen) && backStack.size == 1) {
+    HapticBackHandler(
+        enabled = (currentScreen == ChatScreen || currentScreen == BotHomeScreen) && backStack.size == 1,
+    ) {
         val pendingReturn = NavigationController.chatReturnScreen
         if (pendingReturn != null) {
             NavigationController.consumeChatReturnScreen()
@@ -273,7 +275,7 @@ fun MainNavigation(sessionId: String? = null) {
     }
 
     // Safety fallback: if a non-chat screen somehow sits alone on stack, swipe back returns to ChatScreen
-    BackHandler(
+    HapticBackHandler(
         enabled =
             currentScreen != ChatScreen &&
                 currentScreen != LandingScreen &&

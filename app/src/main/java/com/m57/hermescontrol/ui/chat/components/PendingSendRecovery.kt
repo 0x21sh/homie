@@ -52,6 +52,7 @@ import com.m57.hermescontrol.ui.chat.needsRecovery
 import com.m57.hermescontrol.ui.chat.pendingSendActivityWarning
 import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -120,8 +121,10 @@ fun PendingSendRecovery(
     var removeSnapshot by remember { mutableStateOf<PendingSend?>(null) }
     val keyboard = LocalSoftwareKeyboardController.current
     val submissionInFlight = sends.any { it.state == PendingSendState.SENDING }
+    val haptic = rememberHapticClick()
     Surface(
         onClick = {
+            haptic()
             keyboard?.hide()
             open = true
         },

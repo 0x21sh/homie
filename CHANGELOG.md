@@ -8,6 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+
+- Haptic feedback (Settings → General) now applies app-wide: every tap, button, row, chip, tab, menu,
+  sheet, long-press and the back gesture vibrates while the switch is on, and nothing vibrates while
+  it is off. Toggling takes effect immediately without a restart.
+
 ## [1.6.3] - 2026-12-28
 
 ### Changed

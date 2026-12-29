@@ -24,8 +24,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.PhoneInTalk
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +49,8 @@ import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.voice.audio.CallAudioRoute
 import com.m57.hermescontrol.voice.live.VoiceLivePhase
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
+import com.m57.hermescontrol.ui.common.HapticFilledIconButton as FilledIconButton
+import com.m57.hermescontrol.ui.common.HapticFilledTonalIconButton as FilledTonalIconButton
 
 /** Pure visibility rule for the dedicated composer Live Call trigger button. */
 fun shouldShowLiveCallButton(
