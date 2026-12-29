@@ -2064,6 +2064,9 @@
     <string name="voice_live_mute">Mute microphone</string>
     <string name="voice_live_unmute">Unmute microphone</string>
     <string name="voice_live_hang_up">Hang up</string>
+    <string name="voice_live_keep_screen_on">Keep screen on during call</string>
+    <string name="voice_live_keep_screen_state_on">On</string>
+    <string name="voice_live_keep_screen_state_off">Off</string>
     <string name="session_control_sheet_title">Session control</string>
     <string name="session_control_refresh">Refresh session control</string>
     <string name="session_control_dismiss">Dismiss</string>

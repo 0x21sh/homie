@@ -81,6 +81,14 @@ class VoiceLiveSheetStateTest {
     }
 
     @Test
+    fun `keep screen on defaults to off for every live call state`() {
+        assertFalse(VoiceLiveUiState().keepScreenOn)
+        assertFalse(VoiceLiveUiState(phase = VoiceLivePhase.LISTENING).keepScreenOn)
+        assertFalse(VoiceLiveUiState(phase = VoiceLivePhase.ERROR, errorMessage = "x").keepScreenOn)
+        assertTrue(VoiceLiveUiState(phase = VoiceLivePhase.LISTENING, keepScreenOn = true).keepScreenOn)
+    }
+
+    @Test
     fun `expand and collapse preserve active call while switching sheet and pill visibility`() {
         val expanded = VoiceLiveUiState(phase = VoiceLivePhase.LISTENING, isExpanded = true)
         val collapsed = expanded.copy(isExpanded = false)

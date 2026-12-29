@@ -469,6 +469,57 @@ class ChatVoiceLiveDelegateTest {
         }
 
     @Test
+    fun `keep screen on starts off, toggles only during a call, and resets on every call end`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                )
+
+            // Outside a call the toggle does nothing and the default stays off.
+            assertFalse(delegate.uiState.value.keepScreenOn)
+            delegate.toggleKeepScreenOn()
+            assertFalse(delegate.uiState.value.keepScreenOn)
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            assertFalse(delegate.uiState.value.keepScreenOn)
+            delegate.toggleKeepScreenOn()
+            assertTrue(delegate.uiState.value.keepScreenOn)
+
+            // Hanging up drops the flag with the call state.
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertEquals(VoiceLivePhase.IDLE, delegate.uiState.value.phase)
+            assertFalse(delegate.uiState.value.keepScreenOn)
+
+            // A stop phrase ends the call the same way.
+            delegate.startCall()
+            advanceUntilIdle()
+            delegate.toggleKeepScreenOn()
+            assertTrue(delegate.uiState.value.keepScreenOn)
+            delegate.endCall("stop_phrase")
+            advanceUntilIdle()
+            assertEquals(VoiceLivePhase.IDLE, delegate.uiState.value.phase)
+            assertFalse(delegate.uiState.value.keepScreenOn)
+
+            // A fatal transport error tears the call down and resets the flag too.
+            delegate.startCall()
+            advanceUntilIdle()
+            delegate.toggleKeepScreenOn()
+            assertTrue(delegate.uiState.value.keepScreenOn)
+            transport.handlers!!.onError("Connection lost", fatal = true)
+            advanceUntilIdle()
+            assertEquals(VoiceLivePhase.ERROR, delegate.uiState.value.phase)
+            assertFalse(delegate.uiState.value.keepScreenOn)
+        }
+
+    @Test
     fun `audio focus loss and scope switch tear down call and stop foreground service`() =
         runTest {
             val transport = FakeVoiceLiveTransport()

@@ -742,6 +742,8 @@ class ChatViewModel(
 
     fun setLiveCallExpanded(expanded: Boolean) = voiceLiveDelegate.setExpanded(expanded)
 
+    fun toggleLiveCallKeepScreenOn() = voiceLiveDelegate.toggleKeepScreenOn()
+
     fun selectLiveCallAudioRoute(route: CallAudioRoute) = voiceLiveDelegate.selectAudioRoute(route)
 
     fun dismissLiveCallError() = voiceLiveDelegate.dismissError()

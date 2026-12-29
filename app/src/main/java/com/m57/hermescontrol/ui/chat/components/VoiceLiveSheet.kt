@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.PhoneInTalk
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -100,6 +102,7 @@ fun VoiceLiveSheet(
     onCollapse: () -> Unit,
     onToggleMute: () -> Unit,
     onSelectAudioRoute: (CallAudioRoute) -> Unit,
+    onToggleKeepScreenOn: () -> Unit,
     onHangUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -158,16 +161,55 @@ fun VoiceLiveSheet(
                     }
                 }
 
-                val collapseDesc = stringResource(R.string.voice_live_collapse)
-                HermesTooltip(collapseDesc) {
-                    FilledTonalIconButton(
-                        onClick = onCollapse,
-                        modifier = Modifier.testTag("voice_live_collapse_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = collapseDesc,
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val keepAwakeDesc = stringResource(R.string.voice_live_keep_screen_on)
+                    val keepAwakeState =
+                        stringResource(
+                            if (state.keepScreenOn) {
+                                R.string.voice_live_keep_screen_state_on
+                            } else {
+                                R.string.voice_live_keep_screen_state_off
+                            },
                         )
+                    HermesTooltip(keepAwakeDesc) {
+                        FilledTonalIconButton(
+                            onClick = onToggleKeepScreenOn,
+                            colors =
+                                if (state.keepScreenOn) {
+                                    IconButtonDefaults.filledTonalIconButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    )
+                                } else {
+                                    IconButtonDefaults.filledTonalIconButtonColors()
+                                },
+                            modifier =
+                                Modifier
+                                    .semantics {
+                                        contentDescription = keepAwakeDesc
+                                        stateDescription = keepAwakeState
+                                    }.testTag("voice_live_keep_screen_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LightMode,
+                                contentDescription = null,
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.width(8.dp))
+
+                    val collapseDesc = stringResource(R.string.voice_live_collapse)
+                    HermesTooltip(collapseDesc) {
+                        FilledTonalIconButton(
+                            onClick = onCollapse,
+                            modifier = Modifier.testTag("voice_live_collapse_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = collapseDesc,
+                            )
+                        }
                     }
                 }
             }
@@ -341,6 +383,7 @@ fun VoiceLiveSheetPreview() {
             onCollapse = {},
             onToggleMute = {},
             onSelectAudioRoute = {},
+            onToggleKeepScreenOn = {},
             onHangUp = {},
         )
     }

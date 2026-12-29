@@ -247,7 +247,6 @@ fun ChatScreen(
     val sessionControlState by viewModel.sessionControlState.collectAsStateWithLifecycle()
     val settingsViewModel: SettingsViewModel = viewModel()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
-    ChatKeepScreenAwakeEffect(enabled = settingsState.keepScreenAwake)
     androidx.lifecycle.compose.LifecycleResumeEffect(settingsViewModel) {
         settingsViewModel.refreshKeepScreenAwake()
         onPauseOrDispose { }
@@ -586,6 +585,15 @@ fun ChatScreen(
 
     val voiceLiveStatus by viewModel.voiceLiveStatus.collectAsStateWithLifecycle()
     val voiceLiveState by viewModel.voiceLiveState.collectAsStateWithLifecycle()
+    // The live call's keep-screen toggle lives in the call state; it turns off with every call teardown.
+    ChatKeepScreenAwakeEffect(
+        enabled =
+            keepChatScreenOnEnabled(
+                keepScreenAwakeSetting = settingsState.keepScreenAwake,
+                liveCallActive = voiceLiveState.isActive,
+                liveCallKeepScreenOn = voiceLiveState.keepScreenOn,
+            ),
+    )
     LaunchedEffect(voiceLiveState.isActive, speechController) {
         if (voiceLiveState.isActive) {
             speechController.stop()
@@ -1814,6 +1822,7 @@ fun ChatScreen(
                 onCollapse = { viewModel.setLiveCallExpanded(false) },
                 onToggleMute = viewModel::toggleLiveCallMute,
                 onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
+                onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
                 onHangUp = viewModel::endLiveCall,
             )
         }

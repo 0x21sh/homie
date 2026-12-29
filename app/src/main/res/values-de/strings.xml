@@ -2071,6 +2071,9 @@
     <string name="voice_live_mute">Mikrofon stummschalten</string>
     <string name="voice_live_unmute">Mikrofon einschalten</string>
     <string name="voice_live_hang_up">Auflegen</string>
+    <string name="voice_live_keep_screen_on">Bildschirm während des Anrufs an lassen</string>
+    <string name="voice_live_keep_screen_state_on">An</string>
+    <string name="voice_live_keep_screen_state_off">Aus</string>
     <string name="session_control_sheet_title">Sitzungssteuerung</string>
     <string name="session_control_refresh">Sitzungssteuerung aktualisieren</string>
     <string name="session_control_dismiss">Ausblenden</string>

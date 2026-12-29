@@ -33,6 +33,7 @@ data class VoiceLiveUiState(
     val voice: String = "",
     val isMuted: Boolean = false,
     val isExpanded: Boolean = true,
+    val keepScreenOn: Boolean = false,
     val audioRoute: CallAudioRoute = CallAudioRoute.EARPIECE,
     val availableRoutes: Set<CallAudioRoute> = setOf(CallAudioRoute.EARPIECE, CallAudioRoute.SPEAKER),
     val elapsedSeconds: Long = 0L,
