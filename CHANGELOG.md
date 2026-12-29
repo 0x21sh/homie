@@ -8,6 +8,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.6] - 2026-12-29
+
+### Changed
+
+- Chat composer: the live-call button between the model picker and the microphone now shows the same
+  phone handset icon as the call button on the home screen.
+- Home: the phone button next to the compose button no longer offers a group chat - its bot picker
+  has no group switch, since it only starts a live call with a single bot.
+
 ### Removed
 
 - The "continue the last live call" banner ("Weiter, wo ihr aufgehört habt") is gone again: after a live
