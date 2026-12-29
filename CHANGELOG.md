@@ -8,6 +8,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.4] - 2026-12-29
+
+### Added
+
+- App drawer → Projects: projects can now be managed in the app. Create and edit a project with name,
+  description and color, add, remove and mark its primary folders, and archive or restore it.
+
+### Changed
+
+- Bot profile: the projects row is gone from the bot profile page; projects stay reachable from the app drawer.
+
 ### Fixed
 
 - Haptic feedback (Settings → General) now applies app-wide: every tap, button, row, chip, tab, menu,
