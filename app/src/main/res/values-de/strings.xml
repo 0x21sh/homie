@@ -1867,6 +1867,12 @@
     <string name="chat_session_actions_updating">Chat wird aktualisiert…</string>
     <string name="chat_session_actions_unavailable">Chat-Aktionen konnten nicht geladen werden.</string>
     <string name="chat_session_actions_turn_busy">Warte auf die aktuelle Antwort, bevor du archivierst oder löschst.</string>
+    <string name="chat_side_chat_main">Haupt</string>
+    <string name="chat_side_chat_new">+ Neu</string>
+    <string name="chat_side_chat_untitled">Side-Chat</string>
+    <string name="chat_side_chat_remove">Side-Chat entfernen</string>
+    <string name="chat_side_chat_remove_busy">Warte auf die aktuelle Antwort, bevor du diesen Chat entfernst.</string>
+    <string name="chat_side_chat_remove_failed">Side-Chat konnte nicht entfernt werden.</string>
     <string name="chat_prompt_suggestion_cd">Vorschlag für die Eingabe: %1$s. Tippen zum Übernehmen.</string>
     <string name="chat_prompt_suggestion_dismiss">Vorschlag ausblenden</string>
     <string name="settings_voice_input_title">Spracheingabe</string>

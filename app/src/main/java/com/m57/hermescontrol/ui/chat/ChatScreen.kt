@@ -152,6 +152,7 @@ import com.m57.hermescontrol.ui.chat.components.SearchBarRow
 import com.m57.hermescontrol.ui.chat.components.SessionControlSheet
 import com.m57.hermescontrol.ui.chat.components.SessionControlStrip
 import com.m57.hermescontrol.ui.chat.components.SessionIntegrationsSheet
+import com.m57.hermescontrol.ui.chat.components.SideChatTabStrip
 import com.m57.hermescontrol.ui.chat.components.SideQuestionSheet
 import com.m57.hermescontrol.ui.chat.components.SpeechRequest
 import com.m57.hermescontrol.ui.chat.components.SpeechText
@@ -191,6 +192,7 @@ import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.ReadableContentMaxWidth
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
+import com.m57.hermescontrol.ui.sessions.components.DeleteSessionDialog
 import com.m57.hermescontrol.ui.settings.SettingsViewModel
 import com.m57.hermescontrol.util.ConnectorUrlValidator
 import kotlinx.coroutines.delay
@@ -502,6 +504,7 @@ fun ChatScreen(
     var showSubagentInspectionSheet by rememberSaveable { mutableStateOf(false) }
     var showSessionControlSheet by rememberSaveable { mutableStateOf(false) }
     var showConnectionSwitcher by rememberSaveable { mutableStateOf(false) }
+    var sideChatToRemove by remember { mutableStateOf<SideChatTab?>(null) }
     LaunchedEffect(showSubagentInspectionSheet) {
         if (showSubagentInspectionSheet) {
             viewModel.hydrateSubagents()
@@ -1083,6 +1086,25 @@ fun ChatScreen(
             ) {
                 // Banners float under the top bar so the transcript can scroll beneath both.
                 val topBanners: @Composable ColumnScope.() -> Unit = {
+                    // Fork (homie, Gap 8): side chats as a tab strip under the app bar.
+                    val sideTabs = state.sideChats
+                    if (state.currentSessionId != null &&
+                        sideTabs.rootSessionId != null &&
+                        !timelineState.isHistorical
+                    ) {
+                        SideChatTabStrip(
+                            tabs = sideTabs,
+                            currentSessionId = state.currentSessionId,
+                            canCreate = state.isConnected && state.isSessionReady && !sideTabs.isCreating,
+                            onSelect = { id ->
+                                if (id != state.currentSessionId) viewModel.switchSession(id)
+                            },
+                            onNew = viewModel::createSideChat,
+                            onRemove = { sideChatToRemove = it },
+                            modifier = Modifier.testTag("chat_side_chat_strip"),
+                        )
+                    }
+
                     ChatConnectionBanner(
                         connectionStatus = state.connectionStatus,
                         onReconnect = viewModel::reconnect,
@@ -1559,6 +1581,17 @@ fun ChatScreen(
                 onLoadMore = viewModel::loadMoreTimeline,
                 onRetry = viewModel::retryTimeline,
             )
+
+            sideChatToRemove?.let { target ->
+                DeleteSessionDialog(
+                    title = target.title,
+                    onConfirm = {
+                        sideChatToRemove = null
+                        viewModel.removeSideChat(target.id)
+                    },
+                    onDismiss = { sideChatToRemove = null },
+                )
+            }
 
             if (reloginState.visible) {
                 ReloginDialog(
