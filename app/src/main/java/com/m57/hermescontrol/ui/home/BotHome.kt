@@ -141,12 +141,14 @@ fun BotHome(
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
     var showNewMessage by remember { mutableStateOf(false) }
+    var showInboxMenu by remember { mutableStateOf(false) }
     // Fork (homie): the phone button opens the same picker and starts a live call after the pick.
     var startCallOnPick by remember { mutableStateOf(false) }
     var creatingGroup by remember(state.connectionOwner) { mutableStateOf(false) }
     var groupsExpanded by rememberSaveable { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val openError = stringResource(R.string.bots_open_profile_failed)
+    val markInboxReadError = stringResource(R.string.home_inbox_mark_all_read_failed)
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
     val avatarMotion = rememberHomeBotAvatarMotion()
     val center =
@@ -336,6 +338,13 @@ fun BotHome(
                 HomeInboxButton(
                     hasUnread = anyInboxUnread || !rememberInboxAttention(dataScope)?.items.isNullOrEmpty(),
                     onClick = { NavigationController.navigateTo(InboxOverviewScreen) },
+                    onLongClick = { showInboxMenu = true },
+                )
+                HomeInboxMenu(
+                    expanded = showInboxMenu,
+                    onDismiss = { showInboxMenu = false },
+                    hasUnread = anyInboxUnread,
+                    onMarkAllRead = { markHomeInboxRead(viewModel, inboxProfiles, markInboxReadError) },
                 )
                 Spacer(Modifier.weight(1f))
                 if (state.hasHiddenBots) {

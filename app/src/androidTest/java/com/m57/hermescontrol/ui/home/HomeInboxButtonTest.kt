@@ -11,9 +11,11 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -131,6 +133,14 @@ class HomeInboxButtonTest {
         rule.onNodeWithTag("home_inbox_button").performClick()
         rule.waitForIdle()
         assertEquals(InboxOverviewScreen, stack.last())
+    }
+
+    @Test
+    fun longPressOnInboxButton_opensMarkAllAsRead() {
+        showHome(codyUnread = 1)
+        rule.onNodeWithTag("home_inbox_button").performTouchInput { longClick() }
+        rule.waitForIdle()
+        rule.onNodeWithTag("home_inbox_menu_mark_all_read").assertIsDisplayed()
     }
 
     @Test

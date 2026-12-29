@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Home: a long press on the inbox icon opens the "Mark all as read" action (same wording as in the
+  chats menu), which marks every unread inbox message of all bots as read.
+
 ## [1.6.6] - 2026-12-29
 
 ### Changed
