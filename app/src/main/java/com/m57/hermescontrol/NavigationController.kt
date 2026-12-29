@@ -38,6 +38,8 @@ data class PendingNewChatNavigation(
     val project: ProjectInfo? = null,
     val fromTile: Boolean = false,
     val scope: DataScope? = null,
+    // Fork (homie): the home phone button starts a live call in the new chat once it is open.
+    val startLiveCall: Boolean = false,
 ) {
     val protectsDraft: Boolean get() = fromTile || scope != null
 }
@@ -253,6 +255,7 @@ object NavigationController {
         project: ProjectInfo? = null,
         returnToList: Boolean = false,
         scope: DataScope? = null,
+        startLiveCall: Boolean = false,
     ) {
         pendingChatNavigation = null
         val returnScreen =
@@ -268,6 +271,7 @@ object NavigationController {
                 requestId = ++nextNewChatNavigationRequestId,
                 project = project,
                 scope = scope,
+                startLiveCall = startLiveCall,
             )
         navigateTo(ChatScreen)
         chatReturnScreen = returnScreen

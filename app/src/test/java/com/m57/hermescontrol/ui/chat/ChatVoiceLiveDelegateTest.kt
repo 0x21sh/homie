@@ -183,6 +183,38 @@ class ChatVoiceLiveDelegateTest {
         }
 
     @Test
+    fun `startCall after a profile switch fetches the new profile status and then starts`() =
+        runTest {
+            var currentScope = scopeA
+            val fetchedScopes = mutableListOf<DataScope>()
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = {
+                        fetchedScopes += it
+                        NetworkResult.Success(geminiAvailableStatus())
+                    },
+                    transport = transport,
+                    scopeProvider = { currentScope },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            assertEquals(listOf(scopeA), fetchedScopes)
+
+            // The home phone button picked another bot: its status is not loaded yet.
+            currentScope = scopeB
+            delegate.startCall()
+            advanceUntilIdle()
+
+            assertEquals(listOf(scopeA, scopeB), fetchedScopes)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            assertTrue(transport.connected)
+            delegate.endCall()
+        }
+
+    @Test
     fun `delegation submits voice-live prompt, forwards tool notes and reply sentences, and returns to Listening`() =
         runTest {
             val transport = FakeVoiceLiveTransport()
@@ -888,6 +920,7 @@ class ChatVoiceLiveDelegateTest {
             VoiceLiveSubmitResult(accepted = true)
         },
         persistFinalTranscript: suspend (String) -> Unit = {},
+        scopeProvider: () -> DataScope? = { scopeA },
     ): ChatVoiceLiveDelegate =
         ChatVoiceLiveDelegate(
             fetchStatus = fetchStatus,
@@ -899,7 +932,7 @@ class ChatVoiceLiveDelegateTest {
                 },
             audioRouterFactory = { onFocusLost -> CallAudioRouter(audioPlatform, onFocusLost) },
             serviceController = serviceController,
-            scopeProvider = { scopeA },
+            scopeProvider = scopeProvider,
             historyProvider = { history },
             submitDelegatedPrompt = submitPrompt,
             persistFinalTranscript = persistFinalTranscript,

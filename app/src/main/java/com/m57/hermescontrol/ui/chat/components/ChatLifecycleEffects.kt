@@ -64,6 +64,8 @@ fun ChatLifecycleEffects(
     deferTileNavigation: Boolean = false,
     onClearDraft: () -> Unit = {},
     onOpenAttention: (PendingChatNavigation) -> Unit = {},
+    // Fork (homie): a new-chat request from the home phone button starts the live call here.
+    onStartLiveCall: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -87,6 +89,7 @@ fun ChatLifecycleEffects(
                     if (canStart(request)) {
                         onClearDraft()
                         viewModel.startNewChat(request.project)
+                        if (request.startLiveCall) onStartLiveCall()
                     }
                 }
             },
@@ -110,6 +113,7 @@ fun ChatLifecycleEffects(
             if (!canStart(newChatRequest)) return@LaunchedEffect
             if (newChatRequest.protectsDraft) onClearDraft()
             viewModel.startNewChat(newChatRequest.project)
+            if (newChatRequest.startLiveCall) onStartLiveCall()
             return@LaunchedEffect
         }
         // A shortcut may have waited for the socket while its server/profile was switched (#1602).

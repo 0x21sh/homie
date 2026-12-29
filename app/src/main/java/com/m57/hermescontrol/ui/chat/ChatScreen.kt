@@ -791,6 +791,7 @@ fun ChatScreen(
                 state.isTranscribingVoiceNote,
         onClearDraft = { inputState.replaceComposerDraft("") },
         onOpenAttention = { attentionJump = it },
+        onStartLiveCall = requestStartLiveCall,
     )
 
     val savedSessionId =
