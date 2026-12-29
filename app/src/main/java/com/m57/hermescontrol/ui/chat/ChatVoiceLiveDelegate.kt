@@ -161,11 +161,17 @@ class ChatVoiceLiveDelegate(
     val currentDelegationGeneration: Long
         get() = delegationGen.get()
 
+    private val mutableStatusOwner = MutableStateFlow<DataScope?>(null)
+    internal val statusOwner = mutableStatusOwner.asStateFlow()
+
     /** Fetch live engine status for [scope] and prewarm if the resolved engine is prewarmable. */
     fun refreshStatus(scope: DataScope? = scopeProvider()) {
+        mutableStatusOwner.value = null
         val targetScope = scope ?: return
         coroutineScope.launch {
-            when (val result = fetchStatus(targetScope)) {
+            val result = fetchStatus(targetScope)
+            if (scopeProvider() != targetScope) return@launch
+            when (result) {
                 is NetworkResult.Success -> {
                     val normalized = result.data.normalized()
                     _status.value = normalized
@@ -187,6 +193,7 @@ class ChatVoiceLiveDelegate(
                     if (targetScope == scopeProvider()) startPendingStatus = false
                 }
             }
+            mutableStatusOwner.value = targetScope
         }
     }
 

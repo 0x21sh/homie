@@ -78,8 +78,18 @@ internal fun needsSavedSessionLanGate(
     url: String,
 ): Boolean = (gatedMode || !token.isNullOrBlank()) && requiresLocalNetworkPermission(sdkInt, url)
 
-class MainActivity : ComponentActivity() {
+open class MainActivity : ComponentActivity() {
+    // Widget configuration uses the same auth, app lock and local-network admission as the app.
+    @Composable
+    protected open fun AdmittedContent() {
+        MainNavigation()
+    }
+
+    private val foregroundToken = Any()
+
     companion object {
+        private var foregroundOwner: Any? = null
+
         /**
          * Action that identifies notification-driven "open this chat" intents.
          * [ChatNotificationService] stamps it on the content intent; the
@@ -368,7 +378,7 @@ class MainActivity : ComponentActivity() {
             }
 
             StartupLanState.Ready -> {
-                MainNavigation()
+                AdmittedContent()
             }
 
             StartupLanState.Checking, StartupLanState.Request -> {
@@ -433,6 +443,7 @@ class MainActivity : ComponentActivity() {
         }
         ShortcutRefreshEvents.refresh()
         HermesWsClient.setCanAlert(NotificationManagerCompat.from(this).areNotificationsEnabled())
+        foregroundOwner = foregroundToken
         NotificationHelper.setAppForeground(this, true)
         ExternalActivityLifecycleGuard.onHostResumed()
         NotificationHelper.stop(this)
@@ -461,7 +472,11 @@ class MainActivity : ComponentActivity() {
         // isChangingConfigurations is reliable here, not during onPause.
         // Keep the shared socket alive across recreation, but still release an
         // idle connection when the user really leaves the app or locks the phone.
-        if (!isChangingConfigurations) NotificationHelper.setAppForeground(this, false)
+        // Widget configuration and chat can overlap. A late stop must not close the new host's socket.
+        if (foregroundOwner === foregroundToken) {
+            foregroundOwner = null
+            if (!isChangingConfigurations) NotificationHelper.setAppForeground(this, false)
+        }
         super.onStop()
     }
 

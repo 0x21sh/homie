@@ -36,6 +36,7 @@ import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.WsCronInboxSource
 import com.m57.hermescontrol.data.ws.cronInboxRefreshes
 import com.m57.hermescontrol.data.ws.isInboxMethodUnsupported
+import com.m57.hermescontrol.livecall.LiveCallNavigationEffect
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.shortcuts.LauncherShortcutNavigationEffect
 import com.m57.hermescontrol.ui.bots.ShareBotPickerEffect
@@ -208,6 +209,7 @@ fun MainNavigation(sessionId: String? = null) {
     val backStack = remember(startScreen) { NavBackStack(startScreen) }
     NavigationController.backStack = backStack
     LauncherShortcutNavigationEffect(hasToken)
+    LiveCallNavigationEffect(hasToken, backStack.lastOrNull() == ChatScreen)
     CronInboxBadgeEffect(hasToken)
 
     val pendingNewChat = NavigationController.pendingNewChatNavigation

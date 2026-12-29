@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -18,6 +17,8 @@ import com.m57.hermescontrol.MainActivity
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.ws.HermesWsClient
+import com.m57.hermescontrol.livecall.LocalChatSocket
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -46,14 +47,22 @@ class ShareDeliveryTest {
     @Test
     fun warmShareWithClipboardTextShowsTheBotPickerOnHome() {
         MockWebServer().use { server ->
+            val roster = """{"profiles":[{"name":"default","display_name":"Share Test Bot"}]}"""
+            val socket = LocalChatSocket(roster)
             server.dispatcher =
                 object : Dispatcher() {
                     override fun dispatch(request: RecordedRequest): MockResponse =
                         when (request.requestUrl?.encodedPath) {
                             "/api/profiles" -> {
-                                MockResponse().setBody(
-                                    """{"profiles":[{"name":"default","display_name":"Share Test Bot"}]}""",
-                                )
+                                MockResponse().setBody(roster)
+                            }
+
+                            "/api/auth/ws-ticket" -> {
+                                MockResponse().setBody("""{"ticket":"share-fixture"}""")
+                            }
+
+                            "/api/ws" -> {
+                                MockResponse().withWebSocketUpgrade(socket)
                             }
 
                             "/api/sessions" -> {
@@ -109,11 +118,17 @@ class ShareDeliveryTest {
                 assertEquals("https://example.test/clip-share", ShareInbox.pending?.text)
                 compose.waitUntil(12_000) { compose.onAllNodes(hasText(chooseBot)).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithText(chooseBot).assertIsDisplayed()
-                // The center bot is opened by its avatar; the name below it is just a label.
-                compose.onNode(hasContentDescription("Share Test Bot") and hasClickAction()).performClick()
-                compose.waitUntil(12_000) { ShareInbox.destination?.activeProfileId == "default" }
+                // Sharing shows all destinations as tappable rows, even in the hero layout.
+                compose.onNode(hasText("Share Test Bot") and hasClickAction()).performClick()
+                val draft = hasText("https://example.test/clip-share") and hasTestTag("chat_input")
+                compose.waitUntil(15_000) {
+                    compose.onAllNodes(draft).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+                }
+                compose.onNode(draft).assertIsDisplayed()
+                assertEquals(0, socket.prompts.get())
                 assertEquals(ChatScreen, NavigationController.backStack?.lastOrNull())
             } finally {
+                HermesWsClient.disconnect(clearPendingMessages = true)
                 AuthManager.setToken(null)
             }
         }

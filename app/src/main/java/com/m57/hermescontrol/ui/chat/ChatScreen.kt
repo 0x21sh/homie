@@ -94,6 +94,7 @@ import com.m57.hermescontrol.PendingChatNavigation
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.SettingsConnection
 import com.m57.hermescontrol.applock.AlertDialog
+import com.m57.hermescontrol.applock.LocalAppLockController
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.ComposerKeyboardBehavior
@@ -644,11 +645,20 @@ fun ChatScreen(
         snackbarHostState.showSnackbar(err)
         viewModel.dismissLiveCallError()
     }
+    // A profile change or a new conversation while the permission dialog is up cancels this tap.
+    val appLock = LocalAppLockController.current
+    var micTarget by remember { mutableStateOf<String?>(null) }
     val liveCallPermissionLauncher =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestMultiplePermissions(),
         ) { results ->
-            if (results[Manifest.permission.RECORD_AUDIO] == true) {
+            val target = micTarget
+            micTarget = null
+            val latest = viewModel.uiState.value
+            if (results[Manifest.permission.RECORD_AUDIO] == true && target != null &&
+                target == latest.dictationTargetKey() && latest.composerScope == AuthManager.currentDataScope() &&
+                appLock?.session?.policy?.blocked != true && !viewModel.timelineState.value.isHistorical
+            ) {
                 viewModel.startLiveCall()
             }
         }
@@ -666,6 +676,7 @@ fun ChatScreen(
                         add(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }
+            micTarget = viewModel.uiState.value.dictationTargetKey()
             liveCallPermissionLauncher.launch(perms.toTypedArray())
         }
     }
@@ -774,6 +785,12 @@ fun ChatScreen(
             }
 
     // Lifecycle effects, permissions, session switching, auto-scroll, errors
+    com.m57.hermescontrol.livecall.StartRequestedCall(
+        viewModel,
+        chatNavigationPending,
+        mediaLaunchers.isRecordingVoice || mediaLaunchers.isListening,
+        requestStartLiveCall,
+    )
     ChatLifecycleEffects(
         sessionId = sessionId,
         connectionStatus = state.connectionStatus,
@@ -793,7 +810,9 @@ fun ChatScreen(
         hasUnsentWork =
             inputState.text.isNotEmpty() || state.pendingAttachments.isNotEmpty() ||
                 state.pendingSends.isNotEmpty() || state.pendingPrefillText != null ||
-                state.pendingSharedText != null || state.composerTextToRestore != null || shareDestination != null,
+                state.pendingSharedText != null || state.composerTextToRestore != null ||
+                // The share addressed to this new chat is incoming, not work it would discard.
+                (shareDestination != null && shareDestination != NavigationController.pendingNewChatNavigation?.scope),
         deferTileNavigation =
             state.isLoading || mediaLaunchers.isListening || mediaLaunchers.isRecordingVoice ||
                 state.isTranscribingVoiceNote,

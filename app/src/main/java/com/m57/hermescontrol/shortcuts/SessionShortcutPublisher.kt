@@ -25,8 +25,8 @@ internal class SessionShortcutPublisher(
         val service = manager ?: return
         val activity = launcherIcons.activeComponent ?: ComponentName(context, MainActivity::class.java)
         // The shortcut service may still be rescanning the package after an icon switch.
-        // Reserve the two static slots even if that asynchronous refresh has not finished.
-        val staticCount = service.manifestShortcuts.size.coerceAtLeast(if (launcherIcons.available) 2 else 0)
+        // Reserve all three static slots even if that asynchronous refresh has not finished.
+        val staticCount = service.manifestShortcuts.size.coerceAtLeast(if (launcherIcons.available) 3 else 0)
         val capacity = (service.maxShortcutCountPerActivity - staticCount).coerceAtLeast(0)
         val selected = selectShortcutSessions(sessions, capacity)
         val desiredIds = selected.map { sessionShortcutId(scope, it.id) }.toSet()

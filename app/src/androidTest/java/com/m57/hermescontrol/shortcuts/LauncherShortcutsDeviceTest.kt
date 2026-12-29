@@ -11,6 +11,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.SessionInfo
+import com.m57.hermescontrol.livecall.LiveCallEntryActivity
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -34,13 +35,15 @@ class LauncherShortcutsDeviceTest {
         for ((id, action, label) in listOf(
             Triple("new_chat", LauncherShortcuts.ACTION_NEW_CHAT, R.string.content_desc_new_chat),
             Triple("history", LauncherShortcuts.ACTION_HISTORY, R.string.screen_history),
+            Triple("live_call", LiveCallEntryActivity.ACTION, R.string.shortcut_live_call),
         )) {
             val shortcut = requireNotNull(actions[id])
             assertTrue(shortcut.isEnabled)
             assertEquals(context.getString(label), shortcut.shortLabel.toString())
             val intent = requireNotNull(shortcut.intent)
             assertEquals(action, intent.action)
-            assertEquals(ComponentName(context, MainActivity::class.java), intent.component)
+            val target = if (id == "live_call") LiveCallEntryActivity::class.java else MainActivity::class.java
+            assertEquals(ComponentName(context, target), intent.component)
             assertNotNull(context.packageManager.resolveActivity(intent, 0))
         }
     }
@@ -103,7 +106,7 @@ class LauncherShortcutsDeviceTest {
             assertTrue(manager.dynamicShortcuts.none { it.id == sessionShortcutId(scope, "fixture-0") })
             publisher.clear()
             assertTrue(manager.dynamicShortcuts.isEmpty())
-            assertEquals(setOf("new_chat", "history"), manager.manifestShortcuts.map { it.id }.toSet())
+            assertEquals(setOf("new_chat", "history", "live_call"), manager.manifestShortcuts.map { it.id }.toSet())
         } finally {
             publisher.clear()
         }
