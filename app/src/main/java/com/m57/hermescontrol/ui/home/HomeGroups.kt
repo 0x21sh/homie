@@ -39,16 +39,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.NavKey
-import com.m57.hermescontrol.GroupChatKey
 import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
-import com.m57.hermescontrol.data.model.GroupChatSyncLogEntry
 import com.m57.hermescontrol.data.session.GroupReadMarker
 import com.m57.hermescontrol.data.session.groupReadKey
 import com.m57.hermescontrol.data.session.hostedRoomGroupKey
-import com.m57.hermescontrol.data.session.profileGroupReadKey
 import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
@@ -65,37 +62,29 @@ import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.TonalSectionLabel
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 
-/** Fork (homie): one group row on home; [roomId] is set for a room hosted by the gateway. */
+/** Fork (homie): one hosted room row on home; rooms are addressed by id, never by name. */
 internal data class HomeGroup(
     val name: String,
     val memberCount: Int,
     val lastActivity: Double,
-    val roomId: String? = null,
+    val roomId: String,
     /** Profile that serves the room, and the newest entry of its log. */
     val profile: String? = null,
     val latestSeq: Long? = null,
-    /** Synced messages of a profile group; a room keeps its log on the gateway. */
-    val log: List<GroupChatSyncLogEntry> = emptyList(),
 ) {
-    val key: String get() = if (roomId != null) hostedRoomGroupKey(roomId) else "group_$name"
+    val key: String get() = hostedRoomGroupKey(roomId)
 
     /** What [GroupReadMarker] files this group under. */
-    val readKey: String get() = if (roomId != null) hostedRoomGroupKey(roomId) else profileGroupReadKey(name)
+    val readKey: String get() = hostedRoomGroupKey(roomId)
 }
 
-/** Both kinds of group open as a chat; a hosted room keeps its own log, so it is addressed by id, not by name. */
-internal fun HomeGroup.chatKey(): NavKey? =
-    when {
-        roomId != null -> HostedRoomsKey(roomId = roomId, asChat = true)
-        memberCount > 0 -> GroupChatKey(name)
-        else -> null
-    }
+/** A hosted room opens as a chat; its log lives on the gateway, so it is addressed by id. */
+internal fun HomeGroup.chatKey(): NavKey = HostedRoomsKey(roomId = roomId, asChat = true)
 
-/** Profile groups and hosted rooms as one list, latest activity (epoch seconds) first. */
-internal fun BotsUiState.homeGroups(): List<HomeGroup> {
-    val groups = allGroups.map { HomeGroup(it.name, it.members.size, it.lastActivity / 1000.0, log = it.log) }
-    val rooms =
-        activeHostedRooms.map {
+/** Hosted rooms, latest activity (epoch seconds) first. */
+internal fun BotsUiState.homeGroups(): List<HomeGroup> =
+    activeHostedRooms
+        .map {
             HomeGroup(
                 name = it.name,
                 memberCount = it.members.size,
@@ -104,9 +93,7 @@ internal fun BotsUiState.homeGroups(): List<HomeGroup> {
                 profile = it.profile,
                 latestSeq = it.latestSeq,
             )
-        }
-    return (rooms + groups).sortedWith(compareByDescending<HomeGroup> { it.lastActivity }.thenBy { it.name })
-}
+        }.sortedWith(compareByDescending<HomeGroup> { it.lastActivity }.thenBy { it.name })
 
 /** Fork (homie): the group chats below the bots, behind a hairline header that folds them away. */
 @Composable
@@ -117,6 +104,7 @@ internal fun HomeGroupsSection(
     expanded: Boolean,
     onToggle: () -> Unit,
     canDeleteHosted: Boolean,
+    disbandingRoomIds: Set<String>,
     viewModel: BotsViewModel,
 ) {
     val haptic = rememberHapticClick()
@@ -127,7 +115,7 @@ internal fun HomeGroupsSection(
     menuFor?.let { group ->
         HomeGroupContextMenu(
             group = group,
-            canDelete = group.roomId == null || canDeleteHosted,
+            canDelete = canDeleteHosted,
             hasUnread = (unread[group.key]?.count ?: 0) > 0,
             onDismiss = { menuFor = null },
             onOpen = { openHomeGroup(group) },
@@ -143,20 +131,22 @@ internal fun HomeGroupsSection(
         )
     }
     deleting?.let { group ->
+        val disbanding = group.roomId in disbandingRoomIds
         DisbandGroupDialog(
             groupName = group.name,
-            onDismiss = { deleting = null },
+            onDismiss = { if (!disbanding) deleting = null },
             onConfirm = {
                 val sameConnection =
                     AuthManager.currentDataScope()?.connectionOwner() == viewModel.uiState.value.connectionOwner
-                if (sameConnection) {
-                    if (group.roomId != null) {
-                        viewModel.disbandHostedRoom(group.roomId) { deleting = null }
-                    } else {
-                        viewModel.disbandGroupChat(group.name) { deleting = null }
-                    }
+                if (sameConnection && !disbanding) {
+                    viewModel.disbandHostedRoom(
+                        roomId = group.roomId,
+                        onFailure = { deleting = null },
+                        onSuccess = { deleting = null },
+                    )
                 }
             },
+            disbanding = disbanding,
         )
     }
 
@@ -253,7 +243,7 @@ private fun HomeGroupRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(HomeBotRowAvatarSlot), contentAlignment = Alignment.Center) {
-            GroupLeadingIcon(hosted = group.roomId != null)
+            GroupLeadingIcon()
         }
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(

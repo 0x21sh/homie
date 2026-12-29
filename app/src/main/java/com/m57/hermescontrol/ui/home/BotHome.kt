@@ -239,14 +239,15 @@ fun BotHome(
                 showNewMessage = false
                 startCallOnPick = false
             },
-            existingGroupNames = remember(state.profiles) { state.allGroups.map { it.name } },
+            existingGroupNames = remember(state.hostedRooms) { state.activeHostedRooms.map { it.name } },
             creatingGroup = creatingGroup,
             remoteBotSource = remember(state.hostedCapabilities) { viewModel.remoteBotSource() },
-            allowGroupChat = !startCallOnPick,
+            allowGroupChat = !startCallOnPick && state.canCreateHostedRooms,
+            seatableProfiles = state.hostedCapabilities?.seatableProfiles?.toSet(),
             onCreateGroup = { name, members, remoteBots ->
                 if (!creatingGroup && state.connectionOwner == connectionOwner) {
                     creatingGroup = true
-                    viewModel.createGroupChat(name, members, remoteBots, { creatingGroup = false }) { roomId ->
+                    viewModel.createHostedRoom(name, members, remoteBots, { creatingGroup = false }) { roomId ->
                         creatingGroup = false
                         groupsExpanded = true
                         // Closed in the meantime: the user moved on, so do not pull them into the room.
@@ -540,6 +541,7 @@ fun BotHome(
                                         expanded = groupsExpanded,
                                         onToggle = { groupsExpanded = !groupsExpanded },
                                         canDeleteHosted = state.canDisbandHostedRooms,
+                                        disbandingRoomIds = state.disbandingRoomIds,
                                         viewModel = viewModel,
                                     )
                                 }

@@ -8,9 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,29 +22,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.ui.bots.group.HOSTED_ROOM_MAX_MEMBERS
+import com.m57.hermescontrol.ui.bots.group.HOSTED_ROOM_MIN_MEMBERS
 import com.m57.hermescontrol.ui.bots.group.RemoteBot
 import com.m57.hermescontrol.ui.bots.group.RemoteBotSource
 import com.m57.hermescontrol.ui.bots.group.components.RemoteBotsSection
 import com.m57.hermescontrol.ui.bots.group.components.rememberRemoteBotPicker
 import com.m57.hermescontrol.ui.common.BotAvatar
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
+import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 import com.m57.hermescontrol.ui.common.HapticCheckbox as Checkbox
 
-/** What a group form would create; shared by [CreateGroupChatDialog] and the home sheet. */
+/** What a hosted room form would create; shared by [CreateHostedRoomDialog] and the home sheet. */
 internal data class GroupDraft(
     val name: String,
     val duplicateName: Boolean,
     val isValid: Boolean,
 )
 
-/** A blank name falls back to the member names; a group needs two bots and an unused name. */
+/** A blank name falls back to the member names; a room needs two bots and an unused name. */
 internal fun groupDraft(
     input: String,
     selectedBots: Set<String>,
@@ -54,22 +59,37 @@ internal fun groupDraft(
     return GroupDraft(name, duplicate, isValid = selectedBots.size >= 2 && name.isNotBlank() && !duplicate)
 }
 
+/** Creates a hosted room with the members the gateway can seat; no local group fallback exists. */
 @Composable
-fun CreateGroupChatDialog(
+fun CreateHostedRoomDialog(
     availableBots: List<ProfileInfo>,
     onDismiss: () -> Unit,
-    onCreateGroup: (groupName: String, selectedBotNames: List<String>, remoteBots: List<RemoteBot>) -> Unit,
+    onCreateRoom: (roomName: String, selectedBotNames: List<String>, remoteBots: List<RemoteBot>) -> Unit,
     initialBot: String? = null,
-    existingGroupNames: List<String> = emptyList(),
+    existingRoomNames: List<String> = emptyList(),
+    seatableProfiles: Set<String>? = null,
     remoteBotSource: RemoteBotSource? = null,
     creating: Boolean = false,
+    error: String? = null,
 ) {
-    var groupName by remember { mutableStateOf("") }
-    var selectedBots by remember(initialBot) { mutableStateOf(setOfNotNull(initialBot)) }
+    val seatableBots =
+        remember(availableBots, seatableProfiles) {
+            if (seatableProfiles == null) {
+                availableBots
+            } else {
+                availableBots.filter { it.name in seatableProfiles }
+            }
+        }
+    val canSelectInitial = initialBot != null && (seatableProfiles == null || initialBot in seatableProfiles)
+    var roomName by remember { mutableStateOf("") }
+    var selectedBots by remember(initialBot, seatableProfiles) {
+        mutableStateOf(if (canSelectInitial) setOfNotNull(initialBot) else emptySet())
+    }
 
     val picker = rememberRemoteBotPicker(remoteBotSource, load = true)
     val remoteBots = picker?.selected.orEmpty()
     val memberNames = selectedBots + remoteBots.map { it.label }
+    val atLimit = memberNames.size >= HOSTED_ROOM_MAX_MEMBERS
 
     val defaultPlaceholder =
         if (memberNames.isNotEmpty()) {
@@ -78,12 +98,12 @@ fun CreateGroupChatDialog(
             stringResource(R.string.bots_create_group_name_placeholder)
         }
 
-    val draft = groupDraft(groupName, memberNames, existingGroupNames)
+    val draft = groupDraft(roomName, memberNames, existingRoomNames)
     val duplicateName = draft.duplicateName
-    val isValid = draft.isValid
+    val isValid = draft.isValid && memberNames.size in HOSTED_ROOM_MIN_MEMBERS..HOSTED_ROOM_MAX_MEMBERS
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!creating) onDismiss() },
         title = {
             Text(
                 text = stringResource(R.string.bots_create_group_title),
@@ -94,8 +114,9 @@ fun CreateGroupChatDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
-                    value = groupName,
-                    onValueChange = { groupName = it },
+                    value = roomName,
+                    onValueChange = { roomName = it },
+                    enabled = !creating,
                     label = { Text(stringResource(R.string.bots_create_group_name_label)) },
                     placeholder = { Text(defaultPlaceholder) },
                     singleLine = true,
@@ -106,7 +127,7 @@ fun CreateGroupChatDialog(
                         } else {
                             null
                         },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("hosted_room_name_field"),
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -117,33 +138,45 @@ fun CreateGroupChatDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
+                if (seatableProfiles != null && seatableBots.isEmpty() && picker?.machines.isNullOrEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.hosted_create_no_seatable_bots),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(4.dp))
 
-                LazyColumn(
+                Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(max = if (picker?.expanded == true) 420.dp else 240.dp),
+                            .height(if (picker?.expanded == true) 420.dp else 240.dp)
+                            .verticalScroll(rememberScrollState()),
                 ) {
-                    items(availableBots, key = { it.name }) { bot ->
+                    seatableBots.forEach { bot ->
                         val isChecked = selectedBots.contains(bot.name)
+                        val locked = bot.name == initialBot && canSelectInitial
                         Row(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .clickable(enabled = bot.name != initialBot) {
+                                    .clickable(enabled = !creating && !locked && (isChecked || !atLimit)) {
                                         selectedBots =
                                             if (isChecked) {
                                                 selectedBots - bot.name
                                             } else {
                                                 selectedBots + bot.name
                                             }
-                                    }.padding(vertical = 4.dp),
+                                    }.padding(vertical = 4.dp)
+                                    .testTag("hosted_room_member_${bot.name}"),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Checkbox(
                                 checked = isChecked,
-                                enabled = bot.name != initialBot,
+                                enabled = !creating && !locked && (isChecked || !atLimit),
                                 onCheckedChange = { checked ->
                                     selectedBots =
                                         if (checked) {
@@ -176,25 +209,41 @@ fun CreateGroupChatDialog(
                         }
                     }
                     if (picker != null && picker.machines.isNotEmpty()) {
-                        item(key = "remote_bots") { RemoteBotsSection(picker) }
+                        RemoteBotsSection(picker, enabled = !creating)
                     }
+                }
+                if (error != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("hosted_room_create_error"),
+                    )
                 }
             }
         },
         confirmButton = {
             Button(
                 onClick = {
-                    if (isValid) {
-                        onCreateGroup(draft.name, selectedBots.toList(), remoteBots)
+                    if (isValid && !creating) {
+                        onCreateRoom(draft.name, selectedBots.toList(), remoteBots)
                     }
                 },
                 enabled = isValid && !creating,
+                modifier = Modifier.testTag("hosted_room_create_confirm"),
             ) {
+                if (creating) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.padding(end = 8.dp).size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
                 Text(stringResource(R.string.bots_create_group_button))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, enabled = !creating) {
                 Text(stringResource(R.string.action_cancel))
             }
         },

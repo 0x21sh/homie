@@ -179,14 +179,6 @@ private fun appEntryProvider(sessionId: String?) =
             )
         }
 
-        // ── Multi-Agent Group Chat Room ─────────────────────────────────────
-        entry<GroupChatKey> { key ->
-            com.m57.hermescontrol.ui.bots.group.GroupChatScreen(
-                groupName = key.groupName,
-                onBack = { NavigationController.goBack() },
-            )
-        }
-
         // ── Kanban Task Detail ─────────────────────────────────────────────
         entry<KanbanTaskDetailKey> { key ->
             com.m57.hermescontrol.ui.kanban.KanbanTaskScreen(

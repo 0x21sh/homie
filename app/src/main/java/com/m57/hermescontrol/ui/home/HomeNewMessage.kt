@@ -49,6 +49,7 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.ui.bots.group.HOSTED_ROOM_MAX_MEMBERS
 import com.m57.hermescontrol.ui.bots.group.RemoteBot
 import com.m57.hermescontrol.ui.bots.group.RemoteBotSource
 import com.m57.hermescontrol.ui.bots.group.components.RemoteBotsSection
@@ -112,6 +113,7 @@ internal fun HomeNewMessageSheet(
     creatingGroup: Boolean = false,
     remoteBotSource: RemoteBotSource? = null,
     allowGroupChat: Boolean = true,
+    seatableProfiles: Set<String>? = null,
     onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit = { _, _, _ -> },
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -126,6 +128,7 @@ internal fun HomeNewMessageSheet(
             creatingGroup,
             remoteBotSource,
             allowGroupChat,
+            seatableProfiles,
             onCreateGroup,
         )
     }
@@ -142,6 +145,7 @@ private fun ColumnScope.HomeNewMessageContent(
     creatingGroup: Boolean,
     remoteBotSource: RemoteBotSource?,
     allowGroupChat: Boolean,
+    seatableProfiles: Set<String>?,
     onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit,
 ) {
     // A picker that only starts a call never creates a group, so its group state stays off.
@@ -149,9 +153,19 @@ private fun ColumnScope.HomeNewMessageContent(
     var selectedBots by remember { mutableStateOf(emptySet<String>()) }
     var groupName by remember { mutableStateOf("") }
     val scheme = MaterialTheme.colorScheme
+    val groupCandidates =
+        remember(profiles, seatableProfiles) {
+            if (seatableProfiles == null) profiles else profiles.filter { it.name in seatableProfiles }
+        }
     // With a single bot of its own, another machine's is what makes a group possible.
-    val picker = rememberRemoteBotPicker(remoteBotSource, load = allowGroupChat && (groupMode || profiles.size < 2))
-    val canGroup = profiles.size >= 2 || picker?.machines?.isNotEmpty() == true
+    val picker =
+        rememberRemoteBotPicker(
+            remoteBotSource,
+            load =
+                allowGroupChat && (groupMode || groupCandidates.size < 2),
+        )
+    val canGroup = groupCandidates.size >= 2 || picker?.machines?.isNotEmpty() == true
+    val shownProfiles = if (groupMode) groupCandidates else profiles
 
     SheetHeader(
         title = stringResource(if (groupMode) R.string.home_new_group else R.string.home_new_message),
@@ -169,16 +183,27 @@ private fun ColumnScope.HomeNewMessageContent(
         modifier = Modifier.fillMaxWidth().weight(1f, fill = false).testTag("home_new_message_sheet"),
         contentPadding = PaddingValues(bottom = if (groupMode) 8.dp else 24.dp),
     ) {
-        items(profiles, key = { it.name }) { profile ->
+        items(shownProfiles, key = { it.name }) { profile ->
             val isSelected = groupMode && profile.name in selectedBots
             SheetRow(
                 label = profile.effectiveTitle,
                 enabled = !creatingGroup,
                 onClick = {
                     when {
-                        !groupMode -> onPick(profile)
-                        isSelected -> selectedBots -= profile.name
-                        else -> selectedBots += profile.name
+                        !groupMode -> {
+                            onPick(profile)
+                        }
+
+                        isSelected -> {
+                            selectedBots -= profile.name
+                        }
+
+                        else -> {
+                            val remoteCount = picker?.selected.orEmpty().size
+                            if (selectedBots.size + remoteCount < HOSTED_ROOM_MAX_MEMBERS) {
+                                selectedBots += profile.name
+                            }
+                        }
                     }
                 },
                 modifier =
@@ -211,7 +236,7 @@ private fun ColumnScope.HomeNewMessageContent(
     }
     if (groupMode) {
         // Hidden or removed bots must not stay members just because they were tapped earlier.
-        val members = selectedBots.filterTo(LinkedHashSet()) { name -> profiles.any { it.name == name } }
+        val members = selectedBots.filterTo(LinkedHashSet()) { name -> groupCandidates.any { it.name == name } }
         HomeGroupForm(
             name = groupName,
             onNameChange = { groupName = it },
@@ -288,7 +313,7 @@ private fun HomeGroupForm(
         )
         ExpressiveButton(
             onClick = { onCreate(draft.name, members.toList(), remoteBots) },
-            enabled = draft.isValid && !creating,
+            enabled = draft.isValid && !creating && members.size + remoteBots.size <= HOSTED_ROOM_MAX_MEMBERS,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("home_group_create"),
         ) {
             Text(stringResource(R.string.bots_create_group_button))

@@ -58,6 +58,7 @@ import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
+import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
 import com.m57.hermescontrol.ui.common.HapticRadioButton as RadioButton
@@ -218,9 +219,10 @@ internal fun DisbandGroupDialog(
     groupName: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
+    disbanding: Boolean = false,
 ) {
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!disbanding) onDismiss() },
         title = {
             Text(
                 text = stringResource(R.string.bots_group_disband_confirm_title, groupName),
@@ -232,18 +234,26 @@ internal fun DisbandGroupDialog(
         },
         confirmButton = {
             Button(
-                onClick = onConfirm,
+                onClick = { if (!disbanding) onConfirm() },
+                enabled = !disbanding,
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
                     ),
+                modifier = Modifier.testTag("hosted_room_disband_confirm"),
             ) {
+                if (disbanding) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.padding(end = 8.dp).size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
                 Text(stringResource(R.string.bots_group_disband))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, enabled = !disbanding) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
@@ -251,30 +261,17 @@ internal fun DisbandGroupDialog(
 }
 
 @Composable
-internal fun GroupLeadingIcon(
-    hosted: Boolean,
-    modifier: Modifier = Modifier,
-) {
+internal fun GroupLeadingIcon(modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color =
-            if (hosted) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            },
+        color = MaterialTheme.colorScheme.primaryContainer,
         modifier = modifier.size(42.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = Icons.Filled.Group,
                 contentDescription = null,
-                tint =
-                    if (hosted) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -386,59 +383,6 @@ private fun GroupCardMenu(
 }
 
 @Composable
-internal fun GroupCard(
-    group: GroupInfo,
-    onClick: () -> Unit,
-    onDisbandClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var menuOpen by remember { mutableStateOf(false) }
-    Card(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(TonalDefaults.CardShape)
-                .clickable(onClick = onClick)
-                .testTag("group_card_${group.name}"),
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GroupLeadingIcon(hosted = false)
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = group.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = stringResource(R.string.bots_group_members_count, group.members.size),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (group.members.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    MemberAvatarRow(
-                        entries = group.members.map { it.name to it.displayAvatarMeta },
-                    )
-                }
-            }
-            GroupCardMenu(
-                expanded = menuOpen,
-                onExpandedChange = { menuOpen = it },
-                onDisbandClick = onDisbandClick,
-                testTag = "group_disband_button_${group.name}",
-            )
-        }
-    }
-}
-
-@Composable
 internal fun HostedRoomCard(
     room: HostedRoom,
     profilesByName: Map<String, ProfileInfo>,
@@ -446,6 +390,7 @@ internal fun HostedRoomCard(
     onClick: () -> Unit,
     onDisbandClick: () -> Unit,
     modifier: Modifier = Modifier,
+    disbanding: Boolean = false,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Card(
@@ -460,7 +405,7 @@ internal fun HostedRoomCard(
             modifier = Modifier.padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            GroupLeadingIcon(hosted = true)
+            GroupLeadingIcon()
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -493,7 +438,12 @@ internal fun HostedRoomCard(
                     )
                 }
             }
-            if (canDisband) {
+            if (canDisband && disbanding) {
+                CircularProgressIndicator(
+                    modifier = Modifier.padding(horizontal = 14.dp).size(24.dp),
+                    strokeWidth = 2.dp,
+                )
+            } else if (canDisband) {
                 GroupCardMenu(
                     expanded = menuOpen,
                     onExpandedChange = { menuOpen = it },

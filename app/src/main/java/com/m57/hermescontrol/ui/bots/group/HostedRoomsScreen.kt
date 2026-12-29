@@ -696,7 +696,6 @@ internal fun HostedRoomsContent(
                 state.unsupported -> {
                     EmptyState(
                         title = stringResource(R.string.hosted_unavailable),
-                        subtitle = stringResource(R.string.hosted_legacy_unchanged),
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
