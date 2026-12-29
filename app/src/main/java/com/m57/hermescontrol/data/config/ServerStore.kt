@@ -58,6 +58,9 @@ object ServerStoreSerializer : Serializer<ServerStoreState> {
     // Stores written while 1.2 was the default left the value out, even when the user had picked it.
     private const val OMITTED_CHAT_FONT_SCALE = 1.2f
 
+    // Stores written while "on" was the default left the value out, even when the user had opted in.
+    private const val OMITTED_NOTIFY_KANBAN_ALERTS = true
+
     private val json =
         Json {
             ignoreUnknownKeys = true
@@ -70,8 +73,12 @@ object ServerStoreSerializer : Serializer<ServerStoreState> {
     override suspend fun readFrom(input: InputStream): ServerStoreState =
         try {
             val stored = json.parseToJsonElement(input.readBytes().decodeToString()).jsonObject
-            val state = json.decodeFromJsonElement(ServerStoreState.serializer(), stored)
-            if ("chatFontScale" in stored) state else state.copy(chatFontScale = OMITTED_CHAT_FONT_SCALE)
+            var state = json.decodeFromJsonElement(ServerStoreState.serializer(), stored)
+            if ("chatFontScale" !in stored) state = state.copy(chatFontScale = OMITTED_CHAT_FONT_SCALE)
+            if ("notifyKanbanAlerts" !in stored) {
+                state = state.copy(notifyKanbanAlerts = OMITTED_NOTIFY_KANBAN_ALERTS)
+            }
+            state
         } catch (e: Exception) {
             defaultValue
         }

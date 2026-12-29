@@ -22,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
@@ -34,6 +35,7 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AppLockSettingsSection
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.notification.push.ConnectorPushManager
 import com.m57.hermescontrol.notification.push.ConnectorPushUiStatus
 import com.m57.hermescontrol.notification.push.HomiePushPairing
@@ -48,12 +50,14 @@ import com.m57.hermescontrol.ui.settings.components.ConnectionSection
 import com.m57.hermescontrol.ui.settings.components.ConnectorPushSection
 import com.m57.hermescontrol.ui.settings.components.LanguageSection
 import com.m57.hermescontrol.ui.settings.components.LauncherIconSection
+import com.m57.hermescontrol.ui.settings.components.LiveConnectionStatusBlock
 import com.m57.hermescontrol.ui.settings.components.NotificationsSection
 import com.m57.hermescontrol.ui.settings.components.ServerTrustSection
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.TestConnectionButton
 import com.m57.hermescontrol.ui.settings.components.TestResultCard
+import com.m57.hermescontrol.ui.settings.components.isLiveConnectionActive
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 
@@ -290,6 +294,9 @@ internal fun SettingsNotificationsPage(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val statusTick by ConnectorPushManager.statusChanges.collectAsStateWithLifecycle()
+    val connectionStatus by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
+    val preview = LocalInspectionMode.current
+    val liveConnected = if (preview) true else isLiveConnectionActive(connectionStatus)
     val dataScope = AuthManager.currentDataScope()
     val profileName = dataScope?.activeProfileId ?: AuthManager.DEFAULT_PROFILE_ID
     var connectorStatus by remember { mutableStateOf(ConnectorPushUiStatus()) }
@@ -320,6 +327,10 @@ internal fun SettingsNotificationsPage(
         navigationIcon = NavIcon.Back(onBack),
     ) {
         SettingsPageColumn {
+            LiveConnectionStatusBlock(
+                connected = liveConnected,
+                onReconnect = viewModel::reconnectLiveConnection,
+            )
             Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_alerts))
                 NotificationsSection(

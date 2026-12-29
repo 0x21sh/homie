@@ -1526,6 +1526,12 @@
     <string name="settings_notification_open_android">Android-Benachrichtigungseinstellungen öffnen</string>
     <string name="settings_notification_kanban_needs_connection">Kanban-Benachrichtigungen im Hintergrund erfordern „Im Hintergrund verbunden bleiben“ oder einen anderen Hinweis, der die Verbindung offen hält.</string>
     <string name="settings_notification_gateway_disconnected">Gateway getrennt. Hinweise, die eine aktive Verbindung erfordern, kommen möglicherweise erst an, wenn Hermes wieder verbunden ist.</string>
+    <string name="settings_notifications_live_connection_active_title">Live-Verbindung aktiv</string>
+    <string name="settings_notifications_live_connection_active_desc">Neue Benachrichtigungen erscheinen in Echtzeit.</string>
+    <string name="settings_notifications_live_connection_disconnected_title">Live-Verbindung getrennt</string>
+    <string name="settings_notifications_live_connection_disconnected_desc">Echtzeit-Benachrichtigungen pausieren, bis die Verbindung zurück ist.</string>
+    <string name="settings_notifications_live_connection_reconnect">Erneut verbinden</string>
+    <string name="settings_notifications_live_connection_disconnected_hint">Verbindung getrennt. Benachrichtigungen, die eine offene Verbindung brauchen, kommen erst nach dem Wiederverbinden an.</string>
     <string name="settings_item_chat_pinch_zoom">Zum Zoomen zusammenziehen</string>
     <string name="settings_desc_chat_pinch_zoom">Chat mit zwei Fingern auf- oder zuziehen, um durch die Textgrößen zu wechseln</string>
     <string name="settings_privacy_policy">Datenschutzerklärung</string>
