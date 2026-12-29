@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.5] - 2026-12-29
+
 ### Added
 
 - Activity view (home app drawer → Activity): one place for runs that are running now, approvals
