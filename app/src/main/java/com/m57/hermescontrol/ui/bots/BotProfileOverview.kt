@@ -125,10 +125,6 @@ internal fun BotProfileOverview(
             rows = listOf(row(R.string.grouped_profile, Icons.Outlined.Person, BotSettingsPage.PROFILE_MENU)),
         )
 
-        GroupedCard(
-            rows = listOf(row(R.string.screen_projects, Icons.Outlined.Folder, BotSettingsPage.PROJECTS)),
-        )
-
         val notificationRow: @Composable () -> Unit = {
             GroupedSwitchRow(
                 title = stringResource(R.string.grouped_notifications),

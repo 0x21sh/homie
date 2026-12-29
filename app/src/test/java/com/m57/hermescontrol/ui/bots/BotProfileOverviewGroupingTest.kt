@@ -92,7 +92,6 @@ class BotProfileOverviewGroupingTest {
                 hasText(s(R.string.group_list_title)),
                 hasText(s(R.string.grouped_provider)),
                 hasText(s(R.string.grouped_profile)),
-                hasText(s(R.string.screen_projects)),
                 hasText(s(R.string.grouped_notifications)),
             )
         val tops = order.map(::topOf)
@@ -110,6 +109,7 @@ class BotProfileOverviewGroupingTest {
                 R.string.bot_settings_routines,
                 R.string.screen_skills,
                 R.string.screen_memory,
+                R.string.screen_projects,
                 R.string.bot_settings_personality,
             )
         for (id in absent) {
@@ -128,7 +128,6 @@ class BotProfileOverviewGroupingTest {
                 hasText(s(R.string.group_list_title)) to BotSettingsPage.GROUPS,
                 hasText(s(R.string.grouped_provider)) to BotSettingsPage.PROVIDER_MENU,
                 hasText(s(R.string.grouped_profile)) to BotSettingsPage.PROFILE_MENU,
-                hasText(s(R.string.screen_projects)) to BotSettingsPage.PROJECTS,
             )
         for ((matcher, page) in taps) {
             opened.clear()
