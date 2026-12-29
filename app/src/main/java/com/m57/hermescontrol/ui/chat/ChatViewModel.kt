@@ -681,6 +681,7 @@ class ChatViewModel(
             persistFinalTranscript = ::persistVoiceLiveFinalTranscript,
             coroutineScope = viewModelScope,
         )
+    internal val voiceLiveStatusOwner = voiceLiveDelegate.statusOwner
     val voiceLiveStatus: StateFlow<VoiceLiveStatusResponse?> = voiceLiveDelegate.status
     val voiceLiveState: StateFlow<VoiceLiveUiState> = voiceLiveDelegate.uiState
 

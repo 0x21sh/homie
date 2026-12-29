@@ -31,6 +31,7 @@ import com.m57.hermescontrol.PendingNewChatNavigation
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.ws.ConnectionStatus
+import com.m57.hermescontrol.livecall.CallRequest
 import com.m57.hermescontrol.notification.DetachedReplyAdmissions
 import com.m57.hermescontrol.notification.ReplyNotificationTracker
 import com.m57.hermescontrol.notification.replyNotificationScopeId
@@ -90,7 +91,11 @@ fun ChatLifecycleEffects(
                     }
                 }
             },
-            onCancel = { NavigationController.consumePendingNewChatNavigation() },
+            onCancel = {
+                val cancelled = NavigationController.consumePendingNewChatNavigation()
+                val call = CallRequest.pending
+                if (call != null && cancelled?.scope != null && cancelled.scope == call.target?.owner) call.consume()
+            },
         )
     LaunchedEffect(
         sessionId,

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_live_call">Live Call</string>
+    <string name="shortcut_live_call_long">Start a Live Call</string>
+    <string name="quick_tile_live_call_label">Homie Live Call</string>
+    <string name="widget_live_call_label">Live Call</string>
+    <string name="widget_live_call_description">Start a Live Call with a bot</string>
+    <string name="widget_live_call_content_description">Start a Live Call with %1$s</string>
+    <string name="widget_live_call_title_prefix">Live Call with</string>
+    <string name="widget_live_call_hint">Tap to start the call</string>
+    <string name="widget_configure_title">Choose a bot</string>
+    <string name="widget_configure_subtitle">Tap the widget to start a Live Call with this bot.</string>
+    <string name="widget_configure_empty">No bots found. Open Homie and sign in first.</string>
+    <string name="live_call_unavailable">Could not open this bot. Check the connection and bot selection.</string>
+    <string name="voice_live_unavailable">Live Call is unavailable for this bot.</string>
+</resources>

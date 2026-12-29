@@ -157,7 +157,7 @@ fun BotHome(
         }
     // Fork (homie): "Layout der Startseite" (Darstellung); minimal lists the default bot as the first row.
     val homeLayout by HomeLayoutStore.layout.collectAsStateWithLifecycle()
-    val minimalLayout = homeLayout == HomeLayout.MINIMAL
+    val minimalLayout = choosingShareBot || homeLayout == HomeLayout.MINIMAL
     val listedBots = if (minimalLayout) listOfNotNull(center) + others else others
     val profilesOnHome =
         remember(center, others) {
@@ -757,8 +757,14 @@ private fun BotRow(
     // Fork (homie): "Chat-Vorschau auf der Startseite" (Darstellung) switches this line off.
     val previewEnabled by HomeChatPreviewDisplay.visible
         .collectAsStateWithLifecycle()
-    val preview = homeRowPreviewText(previewEnabled, recentSession?.preview, profile.effectiveDescription)
-    val stamp = formatBotTime(recentSession?.lastActivity ?: 0.0)
+    val sharing = ShareInbox.pending != null && ShareInbox.destination == null
+    val preview =
+        if (sharing) {
+            stringResource(R.string.action_progress_open_chat)
+        } else {
+            homeRowPreviewText(previewEnabled, recentSession?.preview, profile.effectiveDescription)
+        }
+    val stamp = if (sharing) "" else formatBotTime(recentSession?.lastActivity ?: 0.0)
     val statusDescription =
         listOfNotNull(
             if (isWorking) stringResource(R.string.bots_status_working) else null,
