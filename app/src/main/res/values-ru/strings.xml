@@ -1753,6 +1753,8 @@
     <string name="home_play">Играть</string>
     <string name="settings_haptic_feedback_title">Тактильный отклик</string>
     <string name="settings_haptic_feedback_desc">Короткая вибрация при касании, долгом нажатии и жесте «Назад»</string>
+    <string name="settings_auto_rotate_screen_title">Автоповорот экрана</string>
+    <string name="settings_auto_rotate_screen_desc">Следовать ориентации устройства; выключено — фиксация в портретной ориентации</string>
     <string name="cron_inbox_title">Входящие</string>
     <string name="cron_inbox_attention_title">Нужен ваш ответ</string>
     <string name="cron_inbox_deliveries_title">Результаты рутин</string>

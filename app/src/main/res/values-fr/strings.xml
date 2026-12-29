@@ -1572,6 +1572,8 @@
     <string name="home_play">Jouer</string>
     <string name="settings_haptic_feedback_title">Retour haptique</string>
     <string name="settings_haptic_feedback_desc">Courte vibration lors des appuis, des appuis longs et du geste de retour</string>
+    <string name="settings_auto_rotate_screen_title">Rotation automatique de l’écran</string>
+    <string name="settings_auto_rotate_screen_desc">Suit la rotation de l’appareil ; désactivé verrouille l’app en portrait</string>
     <string name="cron_inbox_title">Boîte de réception</string>
     <string name="cron_inbox_attention_title">Votre réponse est attendue</string>
     <string name="cron_inbox_deliveries_title">Résultats des routines</string>

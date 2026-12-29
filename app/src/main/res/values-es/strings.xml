@@ -1710,6 +1710,8 @@
     <string name="home_play">Jugar</string>
     <string name="settings_haptic_feedback_title">Respuesta háptica</string>
     <string name="settings_haptic_feedback_desc">Vibración corta al tocar, mantener pulsado o deslizar atrás</string>
+    <string name="settings_auto_rotate_screen_title">Girar pantalla automáticamente</string>
+    <string name="settings_auto_rotate_screen_desc">Sigue la rotación del dispositivo; desactivado fija la app en vertical</string>
     <string name="cron_inbox_title">Bandeja de entrada</string>
     <string name="cron_inbox_attention_title">Necesita tu respuesta</string>
     <string name="cron_inbox_deliveries_title">Resultados de rutinas</string>

@@ -1655,6 +1655,8 @@
     <string name="home_play">재생</string>
     <string name="settings_haptic_feedback_title">햅틱 피드백</string>
     <string name="settings_haptic_feedback_desc">탭, 길게 누르기, 뒤로 가기 제스처 시 짧게 진동합니다</string>
+    <string name="settings_auto_rotate_screen_title">화면 자동 회전</string>
+    <string name="settings_auto_rotate_screen_desc">기기 방향에 맞춰 회전합니다. 끄면 세로로 고정됩니다</string>
     <string name="cron_inbox_title">받은편지함</string>
     <string name="cron_inbox_attention_title">답장이 필요합니다</string>
     <string name="cron_inbox_deliveries_title">루틴 결과</string>

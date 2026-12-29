@@ -46,6 +46,8 @@ data class ServerStoreState(
     val chatPinchZoomEnabled: Boolean = false,
     // Short, firm vibration on taps, long presses and the back gesture. On by default.
     val hapticFeedbackEnabled: Boolean = true,
+    // Follow device rotation. Off (default) locks the activity to portrait.
+    val autoRotateScreenEnabled: Boolean = false,
     val messageStatsEnabled: Boolean = false,
     val showUserMessageTokens: Boolean = true,
     val showAssistantMessageTokens: Boolean = true,

@@ -1548,6 +1548,8 @@
     <string name="home_play">Putar</string>
     <string name="settings_haptic_feedback_title">Umpan balik haptik</string>
     <string name="settings_haptic_feedback_desc">Getaran singkat saat mengetuk, menekan lama, atau menggeser kembali</string>
+    <string name="settings_auto_rotate_screen_title">Putar layar secara otomatis</string>
+    <string name="settings_auto_rotate_screen_desc">Ikuti rotasi perangkat; nonaktif mengunci aplikasi ke potret</string>
     <string name="cron_inbox_title">Kotak masuk</string>
     <string name="cron_inbox_attention_title">Perlu balasan Anda</string>
     <string name="cron_inbox_deliveries_title">Hasil rutinitas</string>

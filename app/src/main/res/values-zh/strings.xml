@@ -1565,6 +1565,8 @@
     <string name="home_play">播放</string>
     <string name="settings_haptic_feedback_title">触感反馈</string>
     <string name="settings_haptic_feedback_desc">点按、长按和返回手势时短暂振动</string>
+    <string name="settings_auto_rotate_screen_title">自动旋转屏幕</string>
+    <string name="settings_auto_rotate_screen_desc">跟随设备方向旋转；关闭时固定为竖屏</string>
     <string name="cron_inbox_title">收件箱</string>
     <string name="cron_inbox_attention_title">需要你的回复</string>
     <string name="cron_inbox_deliveries_title">例程结果</string>

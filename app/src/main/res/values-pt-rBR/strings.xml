@@ -1572,6 +1572,8 @@
     <string name="home_play">Jogar</string>
     <string name="settings_haptic_feedback_title">Resposta tátil</string>
     <string name="settings_haptic_feedback_desc">Vibração curta ao tocar, pressionar e ao gesto de voltar</string>
+    <string name="settings_auto_rotate_screen_title">Girar tela automaticamente</string>
+    <string name="settings_auto_rotate_screen_desc">Acompanha a rotação do dispositivo; desligado trava o app em retrato</string>
     <string name="cron_inbox_title">Caixa de entrada</string>
     <string name="cron_inbox_attention_title">Precisa da sua resposta</string>
     <string name="cron_inbox_deliveries_title">Resultados das rotinas</string>

@@ -93,6 +93,8 @@ class SettingsViewModelTest {
         every { AuthManager.getChatFontScale() } returns 1.0f
         every { AuthManager.isChatPinchZoomEnabled() } returns false
         every { AuthManager.isHapticFeedbackEnabled() } returns true
+        every { AuthManager.isAutoRotateScreenEnabled() } returns false
+        every { AuthManager.setAutoRotateScreenEnabled(any()) } returns Unit
         every { AuthManager.isMessageStatsEnabled() } returns false
         every { AuthManager.isUserMessageTokensEnabled() } returns true
         every { AuthManager.isAssistantMessageTokensEnabled() } returns true

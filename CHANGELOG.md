@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Settings → General: new switch „Bildschirm automatisch drehen" (off by default). Off keeps the app
+  locked to portrait; on follows device rotation immediately, without a restart.
+
 ## [1.6.4] - 2026-12-29
 
 ### Added
