@@ -242,6 +242,7 @@ fun BotHome(
             existingGroupNames = remember(state.profiles) { state.allGroups.map { it.name } },
             creatingGroup = creatingGroup,
             remoteBotSource = remember(state.hostedCapabilities) { viewModel.remoteBotSource() },
+            allowGroupChat = !startCallOnPick,
             onCreateGroup = { name, members, remoteBots ->
                 if (!creatingGroup && state.connectionOwner == connectionOwner) {
                     creatingGroup = true
