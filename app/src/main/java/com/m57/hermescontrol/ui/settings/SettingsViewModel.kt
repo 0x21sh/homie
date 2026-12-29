@@ -76,7 +76,7 @@ data class SettingsUiState(
     val notifySessionCompletions: Boolean = false,
     val notifyCronCompletions: Boolean = false,
     val notifyCronAcrossConnections: Boolean = false,
-    val notifyKanbanAlerts: Boolean = true,
+    val notifyKanbanAlerts: Boolean = false,
     val profiles: List<ConnectionProfile> = emptyList(),
     val selectedProfileId: String? = null,
     val renameProfileName: String = "",
@@ -545,6 +545,14 @@ class SettingsViewModel(
     fun onNotifyKanbanAlertsChange(enabled: Boolean) {
         _uiState.update { it.copy(notifyKanbanAlerts = enabled) }
         AuthManager.setNotifyKanbanAlerts(enabled)
+    }
+
+    /** Force-reconnect the live connection from the notifications status block. */
+    fun reconnectLiveConnection() {
+        viewModelScope.launch(ioDispatcher) {
+            HermesWsClient.disconnect()
+            HermesWsClient.connect()
+        }
     }
 
     /** Reconcile the chat shortcut with changes made through Settings or another screen. */

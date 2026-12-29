@@ -15,6 +15,7 @@ import com.m57.hermescontrol.data.local.NotificationCheckpointEntity
 import com.m57.hermescontrol.data.local.NotificationDeliveryDao
 import com.m57.hermescontrol.data.local.NotificationDeliveryEntity
 import com.m57.hermescontrol.data.local.NotificationDeliveryState
+import com.m57.hermescontrol.data.model.KanbanBoard
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.KanbanRepository
 import com.m57.hermescontrol.data.repository.KanbanRepositoryImpl
@@ -78,11 +79,37 @@ internal fun selectKanbanAlertBoards(ids: List<String>): List<String> =
         .distinct()
         .take(MAX_MONITORED_BOARDS)
 
+/**
+ * Whether [boards] indicates real Kanban usage worth holding a background connection for.
+ *
+ * Hermes always creates an unarchived `default` board even on gateways where Kanban is never
+ * used (`total == 0`, empty `counts`), so a lone empty `default` board does not count as active.
+ */
+internal fun hasActiveKanbanBoards(boards: List<KanbanBoard>): Boolean =
+    boards.any { board ->
+        if (board.archived) return@any false
+        val taskCount = board.total ?: board.counts.values.sum()
+        taskCount > 0 || board.id != "default"
+    }
+
 /** Board discovery uses the Kanban screen's authenticated REST client (token and cookie modes). */
 internal suspend fun loadKanbanAlertBoards(repository: KanbanRepository): List<String> =
     when (val result = repository.getBoards(includeArchived = false)) {
-        is NetworkResult.Success -> selectKanbanAlertBoards(result.data.boards.map { it.id })
-        is NetworkResult.Failure -> emptyList()
+        is NetworkResult.Success -> {
+            if (!hasActiveKanbanBoards(result.data.boards)) {
+                emptyList()
+            } else {
+                selectKanbanAlertBoards(
+                    result.data.boards
+                        .filterNot { it.archived }
+                        .map { it.id },
+                )
+            }
+        }
+
+        is NetworkResult.Failure -> {
+            emptyList()
+        }
     }
 
 /**

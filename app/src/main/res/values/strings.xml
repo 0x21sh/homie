@@ -390,6 +390,12 @@
     <string name="settings_notification_open_android">Open Android notification settings</string>
     <string name="settings_notification_kanban_needs_connection">Background Kanban alerts need Stay connected in background or another alert that keeps the connection open.</string>
     <string name="settings_notification_gateway_disconnected">Gateway disconnected. Alerts that require a live connection may not arrive until Hermes reconnects.</string>
+    <string name="settings_notifications_live_connection_active_title">Live connection active</string>
+    <string name="settings_notifications_live_connection_active_desc">New notifications arrive in real time.</string>
+    <string name="settings_notifications_live_connection_disconnected_title">Live connection disconnected</string>
+    <string name="settings_notifications_live_connection_disconnected_desc">Real-time notifications pause until the connection returns.</string>
+    <string name="settings_notifications_live_connection_reconnect">Reconnect</string>
+    <string name="settings_notifications_live_connection_disconnected_hint">Connection lost. Notifications that need an open connection arrive only after reconnecting.</string>
     <string name="settings_notify_kanban_alerts_title">Kanban alerts</string>
     <string name="settings_notify_kanban_alerts_desc">Alert when tasks finish or need attention on up to %1$d active boards. Catch-up needs a gateway that reports a board event cursor.</string>
     <string name="settings_item_restore_session">Restore Last Session</string>
