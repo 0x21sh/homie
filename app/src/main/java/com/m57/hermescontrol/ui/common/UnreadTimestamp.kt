@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
@@ -26,19 +27,22 @@ internal fun UnreadTimestamp(
     unread: Boolean,
     color: Color,
     modifier: Modifier = Modifier,
+    style: TextStyle? = null,
+    showInlineMarker: Boolean = true,
 ) {
     val indicatorColor = MaterialTheme.colorScheme.primary
+    val marker = unread && showInlineMarker
     Text(
         text =
             buildAnnotatedString {
-                if (unread) {
+                if (marker) {
                     withStyle(SpanStyle(color = indicatorColor)) { appendInlineContent(UNREAD_MARKER_ID, "•") }
                     append('\u00A0')
                 }
                 append(timestamp)
             },
         inlineContent =
-            if (unread) {
+            if (marker) {
                 mapOf(
                     UNREAD_MARKER_ID to
                         InlineTextContent(
@@ -56,7 +60,7 @@ internal fun UnreadTimestamp(
             },
         modifier = modifier,
         color = if (unread) indicatorColor else color,
-        style = MaterialTheme.typography.labelMedium,
+        style = style ?: MaterialTheme.typography.labelMedium,
         maxLines = 1,
     )
 }

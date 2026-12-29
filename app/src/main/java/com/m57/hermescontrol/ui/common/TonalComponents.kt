@@ -30,10 +30,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -50,6 +54,12 @@ import androidx.compose.ui.unit.sp
 import com.m57.hermescontrol.R
 
 private const val DISABLED_ALPHA = 0.38f
+
+/**
+ * Fork (homie): bot chats action sheet — sheet on `surfaceVariant` (DarkCanvasLow) with card rows.
+ * Provide `true` around [ActionSheet] content; default `false` keeps every other sheet unchanged.
+ */
+val LocalActionSheetCards = compositionLocalOf { false }
 
 /**
  * Fork (homie): building blocks of design system variant C ("Google Tonal Cards",
@@ -132,6 +142,7 @@ fun TonalCard(
 /** Hairline between rows of one group (never a doubled border). */
 @Composable
 fun TonalDivider(modifier: Modifier = Modifier) {
+    if (LocalActionSheetCards.current) return
     HorizontalDivider(
         modifier = modifier,
         thickness = TonalDefaults.Hairline,
@@ -250,6 +261,31 @@ fun SheetHeader(
     contentPadding: PaddingValues = PaddingValues(start = 20.dp, end = 8.dp, bottom = 4.dp),
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
+    if (LocalActionSheetCards.current) {
+        Row(
+            modifier = modifier.fillMaxWidth().padding(start = 2.dp, end = 0.dp, top = 6.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                modifier = Modifier.weight(1f).semantics { heading() },
+                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            actions?.invoke(this)
+            if (onClose != null) {
+                HermesIconButton(
+                    imageVector = Icons.Filled.Close,
+                    label = closeContentDescription ?: stringResource(R.string.action_close),
+                    onClick = onClose,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        return
+    }
     Row(
         modifier = modifier.fillMaxWidth().padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -293,6 +329,10 @@ fun SheetRow(
     enabled: Boolean = true,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
+    if (LocalActionSheetCards.current) {
+        CardSheetRow(label, onClick, modifier, icon, leading, supporting, destructive, enabled, trailing)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     val tint: Color =
         when {
@@ -357,6 +397,75 @@ fun SheetRow(
                 tint = scheme.onPrimaryContainer,
             )
         }
+    }
+}
+
+/** Fork (homie): card-styled sheet row for the bot chats action sheet — 14dp card, 14/16 padding. */
+@Composable
+private fun CardSheetRow(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    icon: ImageVector?,
+    leading: (@Composable () -> Unit)?,
+    supporting: String?,
+    destructive: Boolean,
+    enabled: Boolean,
+    trailing: (@Composable RowScope.() -> Unit)?,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(14.dp)
+    val tint = if (destructive) scheme.error else scheme.onSurface
+    val highlight = scheme.onSurface.copy(alpha = 0.05f)
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(scheme.surfaceContainerHigh)
+                .border(1.dp, scheme.outlineVariant, shape)
+                .drawBehind {
+                    drawRect(highlight, topLeft = Offset.Zero, size = Size(size.width, 1.dp.toPx()))
+                }.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .alpha(if (enabled) 1f else DISABLED_ALPHA)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        when {
+            leading != null -> {
+                leading()
+                Spacer(Modifier.width(14.dp))
+            }
+
+            icon != null -> {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(19.dp),
+                    tint = if (destructive) scheme.error else scheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(14.dp))
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = TextStyle(fontSize = 15.sp),
+                color = tint,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (supporting != null) {
+                Text(
+                    text = supporting,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        trailing?.invoke(this)
     }
 }
 

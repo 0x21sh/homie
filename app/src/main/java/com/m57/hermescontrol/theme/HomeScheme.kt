@@ -143,6 +143,13 @@ private val HomeLightScheme =
         onTertiaryFixedVariant = HomeOnTertiary,
     )
 
+// Fork (homie): bot chats list redesign — card surface of an unread chat row.
+private val ColorScheme.isLightHomeSurface: Boolean
+    get() = background.luminance() >= 0.5f
+
+val ColorScheme.unreadChatCard: Color
+    get() = if (isLightHomeSurface) HomeLightUnreadChatCard else HomeUnreadChatCard
+
 /** The app's only color scheme, in dark or light mode. */
 internal fun homeColorScheme(dark: Boolean): ColorScheme = if (dark) HomeDarkScheme else HomeLightScheme
 

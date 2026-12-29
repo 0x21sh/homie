@@ -26,4 +26,20 @@ class BotRecentChatsTest {
         assertEquals("Latest version", choices[1].title)
         assertEquals("chat-7", choices.last().id)
     }
+
+    @Test
+    fun `pinned chats come first and keep recency order among themselves`() {
+        val chats =
+            listOf(
+                SessionInfo("new", last_active = 300.0),
+                SessionInfo("pinned-old", last_active = 100.0, pinned = true),
+                SessionInfo("old", last_active = 50.0),
+                SessionInfo("pinned-new", last_active = 200.0, pinned = true),
+            )
+
+        assertEquals(
+            listOf("pinned-new", "pinned-old", "new", "old"),
+            pinnedFirstRecentChats(chats).map { it.id },
+        )
+    }
 }

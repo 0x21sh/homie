@@ -1,12 +1,15 @@
 package com.m57.hermescontrol.ui.common
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -25,6 +28,7 @@ internal fun ActionSheet(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val cardStyle = LocalActionSheetCards.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState =
@@ -32,13 +36,25 @@ internal fun ActionSheet(
                 initialValue = SheetValue.Hidden,
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
+        shape = if (cardStyle) RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp) else TonalDefaults.SheetShape,
+        containerColor =
+            if (cardStyle) {
+                MaterialTheme.colorScheme.surfaceVariant
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
     ) {
         Column(
             modifier =
                 modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = 16.dp),
+                    .padding(
+                        start = if (cardStyle) 16.dp else 0.dp,
+                        end = if (cardStyle) 16.dp else 0.dp,
+                        bottom = if (cardStyle) 22.dp else 16.dp,
+                    ),
+            verticalArrangement = if (cardStyle) Arrangement.spacedBy(10.dp) else Arrangement.Top,
             content = content,
         )
     }
