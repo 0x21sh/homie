@@ -141,6 +141,8 @@ fun BotHome(
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
     var showNewMessage by remember { mutableStateOf(false) }
+    // Fork (homie): the phone button opens the same picker and starts a live call after the pick.
+    var startCallOnPick by remember { mutableStateOf(false) }
     var creatingGroup by remember(state.connectionOwner) { mutableStateOf(false) }
     var groupsExpanded by rememberSaveable { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
@@ -220,10 +222,23 @@ fun BotHome(
             avatarFor = { it.resolvedBotAvatar(state.avatarDataUrls) },
             iconFor = { state.iconFor(it.name) },
             onPick = { profile ->
+                val startCall = startCallOnPick
                 showNewMessage = false
-                openBot(scope, viewModel, profile, openError, focusComposer = true, newChat = true)
+                startCallOnPick = false
+                openBot(
+                    scope,
+                    viewModel,
+                    profile,
+                    openError,
+                    focusComposer = !startCall,
+                    newChat = true,
+                    startLiveCall = startCall,
+                )
             },
-            onDismiss = { showNewMessage = false },
+            onDismiss = {
+                showNewMessage = false
+                startCallOnPick = false
+            },
             existingGroupNames = remember(state.profiles) { state.allGroups.map { it.name } },
             creatingGroup = creatingGroup,
             remoteBotSource = remember(state.hostedCapabilities) { viewModel.remoteBotSource() },
@@ -239,6 +254,7 @@ fun BotHome(
                             NavigationController.navigateTo(HostedRoomsKey(roomId = roomId))
                         }
                         showNewMessage = false
+                        startCallOnPick = false
                     }
                 }
             },
@@ -606,8 +622,17 @@ fun BotHome(
             )
             // Fork (homie): the pencil sits beside the search, mirroring the apps button on the left.
             if (!choosingShareBot && profilesOnHome.isNotEmpty()) {
+                HomeCallButton(
+                    onClick = {
+                        startCallOnPick = true
+                        showNewMessage = true
+                    },
+                )
                 HomeNewMessageButton(
-                    onClick = { showNewMessage = true },
+                    onClick = {
+                        startCallOnPick = false
+                        showNewMessage = true
+                    },
                 )
             }
         }
@@ -854,13 +879,14 @@ private fun openBot(
     openError: String,
     focusComposer: Boolean = false,
     newChat: Boolean = false,
+    startLiveCall: Boolean = false,
 ) {
     // Fork (homie): the new-message picker opens the chat ready to type; armed right before navigating.
     val openChat = { owner: com.m57.hermescontrol.data.local.DataScope ->
         if (focusComposer) ComposerFocusRequest.request()
         // Fork (homie): the pencil always starts a fresh chat; a bot tap resumes its last one.
         if (newChat) {
-            NavigationController.openNewChat(returnToList = true, scope = owner)
+            NavigationController.openNewChat(returnToList = true, scope = owner, startLiveCall = startLiveCall)
         } else {
             openBotChat(owner, profile)
         }

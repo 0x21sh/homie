@@ -112,6 +112,14 @@ class ChatVoiceLiveDelegate(
     private val _status = MutableStateFlow<VoiceLiveStatusResponse?>(null)
     val status: StateFlow<VoiceLiveStatusResponse?> = _status.asStateFlow()
 
+    /** The scope the current [_status] snapshot was fetched for; null until the first fetch. */
+    @Volatile
+    private var statusScope: DataScope? = null
+
+    /** A startCall that waited for the profile's engine status; runs once the fetch lands. */
+    @Volatile
+    private var startPendingStatus = false
+
     private val _uiState = MutableStateFlow(VoiceLiveUiState())
     val uiState: StateFlow<VoiceLiveUiState> = _uiState.asStateFlow()
 
@@ -161,15 +169,22 @@ class ChatVoiceLiveDelegate(
                 is NetworkResult.Success -> {
                     val normalized = result.data.normalized()
                     _status.value = normalized
+                    statusScope = targetScope
                     val resolved = normalized.resolvedMode
                     if (resolved in VoiceLiveMode.PREWARMABLE && normalized.statusOf(resolved)?.available == true) {
                         grantCache.prewarm(targetScope, resolved, historyProvider(), coroutineScope)
+                    }
+                    if (startPendingStatus && targetScope == scopeProvider()) {
+                        startPendingStatus = false
+                        startCall()
                     }
                 }
 
                 is NetworkResult.Failure -> {
                     // Older gateways without /api/audio/voice-live/status simply hide the live trigger.
                     _status.value = null
+                    statusScope = targetScope
+                    if (targetScope == scopeProvider()) startPendingStatus = false
                 }
             }
         }
@@ -180,6 +195,7 @@ class ChatVoiceLiveDelegate(
         if (activeTransport != null && activeCallScope != newScope) {
             endCall("scope_changed")
         }
+        startPendingStatus = false
         grantCache.clear()
         refreshStatus(newScope)
     }
@@ -195,6 +211,12 @@ class ChatVoiceLiveDelegate(
         if (_uiState.value.isActive) return
         val scope = scopeProvider() ?: return
         val statusSnapshot = _status.value
+        if (engineOverride == null && statusScope != scope) {
+            // The profile switched (home phone button picks a bot) and no status was fetched for it yet.
+            startPendingStatus = true
+            refreshStatus(scope)
+            return
+        }
         val engine =
             engineOverride
                 ?: statusSnapshot?.activeLiveEngine

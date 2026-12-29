@@ -270,6 +270,7 @@
     <string name="home_apps_title">Discover apps</string>
     <string name="home_new_group">New group</string>
     <string name="home_new_message">New message</string>
+    <string name="home_call_bot">Call bot</string>
     <string name="home_search_minimum">Enter at least two characters</string>
     <string name="home_search_unavailable">Chat search unavailable</string>
     <string name="home_search_partial">Some agents could not be searched. Retry</string>

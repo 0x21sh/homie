@@ -1066,6 +1066,29 @@ class ChatViewModelTest {
             assertEquals("session-voice" to "remember the milk", sends.single().let { it.first to it.second })
         }
 
+    @Test
+    fun phoneButtonNewChatLiveCallTargetsTheFreshSessionNotThePreviousChat() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, previous) = createViewModelWithSession()
+            assertEquals("session-123", previous)
+
+            // Home phone button picked a bot: new chat opens and the live call starts in it.
+            viewModel.startNewChat(null)
+            viewModel.startLiveCall()
+
+            val done = async { viewModel.persistVoiceLiveFinalTranscript("call me back") }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(createRequestId(), mapOf("session_id" to "session-new-call")))
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.single().third, mapOf("status" to "streaming")))
+            runCurrent()
+            done.await()
+
+            assertEquals("session-new-call" to "call me back", sends.single().let { it.first to it.second })
+            assertEquals("session-new-call", viewModel.uiState.value.currentSessionId)
+        }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     /** Create a ViewModel with the fake repo injected directly. */

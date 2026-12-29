@@ -64,7 +64,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
 /** Fork (homie): the tonal "new message" button, as tall as the apps button beside the search. */
 internal val HomeNewMessageButtonSize = 48.dp
-private val HomeNewMessageButtonShape = RoundedCornerShape(14.dp)
+internal val HomeNewMessageButtonShape = RoundedCornerShape(14.dp)
 
 /**
  * Fork (homie): tonal pencil button right of the home search field. Opens the bot picker;

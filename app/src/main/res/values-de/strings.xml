@@ -229,6 +229,7 @@
     <string name="home_apps_title">Apps entdecken</string>
     <string name="home_new_group">Neue Gruppe</string>
     <string name="home_new_message">Neue Nachricht</string>
+    <string name="home_call_bot">Bot anrufen</string>
     <string name="home_search_minimum">Gib mindestens zwei Zeichen ein</string>
     <string name="home_search_unavailable">Chat-Suche nicht verfügbar</string>
     <string name="home_search_partial">Einige Agenten konnten nicht durchsucht werden. Erneut versuchen</string>
