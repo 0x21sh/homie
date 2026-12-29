@@ -162,6 +162,13 @@
     <string name="projects_suggestions_title">Aus deinen Sitzungen</string>
     <string name="projects_delete_title">%1$s löschen?</string>
     <string name="projects_delete_message">Das Projekt und seine Ordnerliste werden entfernt. Chats bleiben erhalten und erscheinen im Verlauf unter ihrem Ordnernamen.</string>
+    <string name="projects_action_edit">Bearbeiten</string>
+    <string name="projects_archive_title">%1$s archivieren?</string>
+    <string name="projects_archive_message">Das Projekt wandert ins Archiv, seine Chats bleiben unverändert. Du kannst es jederzeit wiederherstellen.</string>
+    <string name="projects_restore_title">%1$s wiederherstellen?</string>
+    <string name="projects_restore_message">Das Projekt erscheint wieder in der aktiven Liste und seine Ordner stehen für neue Chats bereit.</string>
+    <string name="projects_error_not_found">Projekt nicht gefunden. Die Liste wurde aktualisiert.</string>
+    <string name="projects_error_generic">Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen.</string>
     <plurals name="projects_folder_count">
         <item quantity="one">%d Ordner</item>
         <item quantity="other">%d Ordner</item>

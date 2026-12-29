@@ -175,6 +175,13 @@
     <string name="projects_suggestions_title">From your sessions</string>
     <string name="projects_delete_title">Delete %1$s?</string>
     <string name="projects_delete_message">The project and its folder list are removed. Chats are kept and fall back to their folder name in History.</string>
+    <string name="projects_action_edit">Edit</string>
+    <string name="projects_archive_title">Archive %1$s?</string>
+    <string name="projects_archive_message">The project moves to the archive and its chats stay untouched. You can restore it at any time.</string>
+    <string name="projects_restore_title">Restore %1$s?</string>
+    <string name="projects_restore_message">The project becomes active in the list again and its folders are offered for new chats.</string>
+    <string name="projects_error_not_found">Project not found. The list was refreshed.</string>
+    <string name="projects_error_generic">The request failed. Please try again.</string>
     <string name="projects_action_browse_folder">Browse folders</string>
     <string name="projects_picker_title">Select folder</string>
     <string name="projects_picker_select_folder">Select this folder</string>
