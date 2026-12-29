@@ -131,6 +131,11 @@ class MainActivity : ComponentActivity() {
         // A recreated activity (rotation, process restore) still holds the original intent.
         if (savedInstanceState == null) consumeShareIntent(intent)
 
+        lifecycleScope.launch {
+            AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
+            AuthManager.autoRotateScreenEnabledFlow.collect { enabled -> applyScreenOrientation(enabled) }
+        }
+
         if (!BuildConfig.PLAY_DISTRIBUTION) {
             lifecycleScope.launch {
                 AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
@@ -156,6 +161,16 @@ class MainActivity : ComponentActivity() {
             // Fork (homie): app-wide simple/advanced view for every screen.
             ThemedContent()
         }
+    }
+
+    /**
+     * Fork (homie): Settings → General → „Bildschirm automatisch drehen".
+     * Default off keeps the activity in portrait; on hands orientation to the
+     * system. Applied live, so toggling takes effect without a restart.
+     */
+    private fun applyScreenOrientation(autoRotate: Boolean) {
+        val desired = screenOrientationFor(autoRotate)
+        if (requestedOrientation != desired) requestedOrientation = desired
     }
 
     @Composable

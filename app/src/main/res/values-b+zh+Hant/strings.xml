@@ -1548,6 +1548,8 @@
     <string name="home_play">播放</string>
     <string name="settings_haptic_feedback_title">觸覺回饋</string>
     <string name="settings_haptic_feedback_desc">輕點、長按與返回手勢時短暫震動</string>
+    <string name="settings_auto_rotate_screen_title">自動旋轉螢幕</string>
+    <string name="settings_auto_rotate_screen_desc">跟隨裝置方向旋轉；關閉時鎖定為直向</string>
     <string name="cron_inbox_title">收件匣</string>
     <string name="cron_inbox_attention_title">需要你的回覆</string>
     <string name="cron_inbox_deliveries_title">例行程序結果</string>

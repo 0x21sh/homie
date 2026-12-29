@@ -1442,6 +1442,8 @@
     <string name="home_play">遊ぶ</string>
     <string name="settings_haptic_feedback_title">触覚フィードバック</string>
     <string name="settings_haptic_feedback_desc">タップ、長押し、戻るジェスチャーで短く振動します</string>
+    <string name="settings_auto_rotate_screen_title">画面を自動回転</string>
+    <string name="settings_auto_rotate_screen_desc">端末の向きに合わせて回転。オフで縦向きに固定</string>
     <string name="cron_inbox_title">受信トレイ</string>
     <string name="cron_inbox_attention_title">返信が必要です</string>
     <string name="cron_inbox_deliveries_title">ルーティンの結果</string>

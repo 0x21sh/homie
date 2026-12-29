@@ -438,6 +438,8 @@ internal fun SettingsBehaviorPage(
                     onRestoreLastSessionChange = viewModel::onRestoreLastSessionChange,
                     hapticFeedbackEnabled = state.hapticFeedbackEnabled,
                     onHapticFeedbackEnabledChange = viewModel::onHapticFeedbackEnabledChange,
+                    autoRotateScreenEnabled = state.autoRotateScreenEnabled,
+                    onAutoRotateScreenEnabledChange = viewModel::onAutoRotateScreenEnabledChange,
                 )
             }
         }

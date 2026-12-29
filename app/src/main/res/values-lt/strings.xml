@@ -1620,6 +1620,8 @@
     <string name="home_play">Žaisti</string>
     <string name="settings_haptic_feedback_title">Haptinis atsakas</string>
     <string name="settings_haptic_feedback_desc">Trumpas virpesys palietus, palaikius ar naudojantis grįžimo gestu</string>
+    <string name="settings_auto_rotate_screen_title">Automatiškai pasukti ekraną</string>
+    <string name="settings_auto_rotate_screen_desc">Seks pasenusį ekrano pasukimą; išjungta – programa užfiksuojama vertikaliai</string>
     <string name="cron_inbox_title">Gautieji</string>
     <string name="cron_inbox_attention_title">Reikia jūsų atsakymo</string>
     <string name="cron_inbox_deliveries_title">Rutinų rezultatai</string>

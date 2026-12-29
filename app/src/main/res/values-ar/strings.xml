@@ -1686,6 +1686,8 @@
     <string name="home_play">تشغيل</string>
     <string name="settings_haptic_feedback_title">الاستجابة اللمسية</string>
     <string name="settings_haptic_feedback_desc">اهتزاز قصير عند النقر أو الضغط المطوّل أو إيماءة الرجوع</string>
+    <string name="settings_auto_rotate_screen_title">تدوير الشاشة تلقائيًا</string>
+    <string name="settings_auto_rotate_screen_desc">اتبع دوران الجهاز؛ عند الإيقاف يُقفل التطبيق في الوضع العمودي</string>
     <string name="cron_inbox_title">صندوق الوارد</string>
     <string name="cron_inbox_attention_title">يحتاج إلى ردك</string>
     <string name="cron_inbox_deliveries_title">نتائج الروتينات</string>

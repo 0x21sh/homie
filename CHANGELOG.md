@@ -13,6 +13,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Activity view (home app drawer → Activity): one place for runs that are running now, approvals
   waiting for you and runs finished today, with Allow/Deny directly on the approval card and filter
   chips for all/running/waiting/done.
+- Settings → General: new switch „Bildschirm automatisch drehen" (off by default). Off keeps the app
+  locked to portrait; on follows device rotation immediately, without a restart.
 
 ## [1.6.4] - 2026-12-29
 

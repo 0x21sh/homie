@@ -62,6 +62,7 @@ data class SettingsUiState(
     val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     val chatPinchZoomEnabled: Boolean = false,
     val hapticFeedbackEnabled: Boolean = true,
+    val autoRotateScreenEnabled: Boolean = false,
     val messageStatsEnabled: Boolean = false,
     val showUserMessageTokens: Boolean = true,
     val showAssistantMessageTokens: Boolean = true,
@@ -160,6 +161,7 @@ class SettingsViewModel(
         val chatFontScale = AuthManager.getChatFontScale()
         val chatPinchZoomEnabled = AuthManager.isChatPinchZoomEnabled()
         val hapticFeedbackEnabled = AuthManager.isHapticFeedbackEnabled()
+        val autoRotateScreenEnabled = AuthManager.isAutoRotateScreenEnabled()
         val messageStatsEnabled = AuthManager.isMessageStatsEnabled()
         val showUserMessageTokens = AuthManager.isUserMessageTokensEnabled()
         val showAssistantMessageTokens = AuthManager.isAssistantMessageTokensEnabled()
@@ -198,6 +200,7 @@ class SettingsViewModel(
                 chatFontScale = chatFontScale,
                 chatPinchZoomEnabled = chatPinchZoomEnabled,
                 hapticFeedbackEnabled = hapticFeedbackEnabled,
+                autoRotateScreenEnabled = autoRotateScreenEnabled,
                 messageStatsEnabled = messageStatsEnabled,
                 showUserMessageTokens = showUserMessageTokens,
                 showAssistantMessageTokens = showAssistantMessageTokens,
@@ -461,6 +464,11 @@ class SettingsViewModel(
     fun onHapticFeedbackEnabledChange(enabled: Boolean) {
         _uiState.update { it.copy(hapticFeedbackEnabled = enabled, isSaved = false) }
         AuthManager.setHapticFeedbackEnabled(enabled)
+    }
+
+    fun onAutoRotateScreenEnabledChange(enabled: Boolean) {
+        _uiState.update { it.copy(autoRotateScreenEnabled = enabled, isSaved = false) }
+        AuthManager.setAutoRotateScreenEnabled(enabled)
     }
 
     fun onMessageStatsEnabledChange(enabled: Boolean) {

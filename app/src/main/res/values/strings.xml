@@ -384,6 +384,8 @@
     <string name="settings_desc_restore_session">Reopen the most recent chat session on startup</string>
     <string name="settings_haptic_feedback_title">Haptic feedback</string>
     <string name="settings_haptic_feedback_desc">Short vibration on taps, long presses and the back gesture</string>
+    <string name="settings_auto_rotate_screen_title">Rotate screen automatically</string>
+    <string name="settings_auto_rotate_screen_desc">Follow device rotation; off locks the app to portrait</string>
     <string name="settings_sec_appearance">Appearance</string>
     <string name="settings_item_theme">Theme</string>
     <string name="settings_sec_chat">Chat</string>

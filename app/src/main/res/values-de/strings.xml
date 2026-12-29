@@ -308,6 +308,8 @@
     <string name="settings_desc_restore_session">Beim Start die zuletzt verwendete Chat-Sitzung wieder öffnen</string>
     <string name="settings_haptic_feedback_title">Haptisches Feedback</string>
     <string name="settings_haptic_feedback_desc">Kurzes Vibrieren beim Tippen, langen Drücken und bei der Zurück-Geste</string>
+    <string name="settings_auto_rotate_screen_title">Bildschirm automatisch drehen</string>
+    <string name="settings_auto_rotate_screen_desc">Der Geräteausrichtung folgen; aus sperrt die App im Hochformat</string>
     <string name="settings_sec_appearance">Darstellung</string>
     <string name="settings_item_theme">Design</string>
     <string name="settings_sec_chat">Chat</string>
