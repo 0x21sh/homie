@@ -68,8 +68,9 @@ interface ChatAttachmentStager {
 
 /**
  * OkHttp refuses any WebSocket message above 16 MiB, so the inline `data_url` path cannot
- * reach the gateway's own limits. Large files are streamed to `/api/files/upload-stream`
- * and large images to `/api/chat/image-upload`; the gateway enforces its caps there.
+ * reach the gateway's own limits. Large files and large images are streamed to
+ * `/api/files/upload-stream` (the image route, when the gateway still has it, is tried first
+ * and falls back to it); the gateway enforces its caps there.
  */
 class HttpChatAttachmentStager(
     private val api: () -> HermesApiService = { ApiClient.hermesApi },
@@ -152,7 +153,12 @@ class HttpChatAttachmentStager(
             }
 
             is NetworkResult.Failure -> {
-                upload.error.toStageResult()
+                val mapped = upload.error.toStageResult()
+                if (mapped is GatewayStageResult.Unsupported) {
+                    stageFile(attachment, open)
+                } else {
+                    mapped
+                }
             }
         }
     }
