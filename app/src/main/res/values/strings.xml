@@ -308,6 +308,11 @@
     <string name="settings_auto_speak_desc">Automatically start speaking when a new reply finishes.</string>
     <string name="chat_busy_interrupt_warning">Hard interrupt can stop child agents. Queue and guide let current work continue.</string>
     <string name="chat_pending_sends">Pending messages</string>
+    <string name="chat_queue_chip">Queued next: “%1$s”</string>
+    <string name="chat_queue_chip_parked">Paused: “%1$s”</string>
+    <string name="chat_queue_chip_rejected">Not accepted: “%1$s”</string>
+    <string name="chat_queue_attachment_only">Attachment</string>
+    <string name="chat_queue_more">+%1$d more</string>
     <string name="chat_pending_sheet_hint">Waiting on this device. Send one now or dismiss it.</string>
     <string name="chat_pending_offline_hint">Reconnect to send</string>
     <string name="chat_send_accepted">Accepted by server</string>

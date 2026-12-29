@@ -31,7 +31,7 @@ data class ServerStoreState(
     val wsAuthParam: String = "token",
     val typingEffectEnabled: Boolean = true,
     val promptSuggestionsEnabled: Boolean = true,
-    val busySendMode: BusySendMode = BusySendMode.CORRECT,
+    val busySendMode: BusySendMode = BusySendMode.QUEUE,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,

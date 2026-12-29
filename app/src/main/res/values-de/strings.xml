@@ -253,6 +253,11 @@
     <string name="chat_busy_interrupt">Hart unterbrechen, dann senden</string>
     <string name="chat_busy_interrupt_warning">Hartes Unterbrechen kann Sub-Agents stoppen. Einreihen und Lenken lassen die aktuelle Arbeit weiterlaufen.</string>
     <string name="chat_pending_sends">Ausstehende Nachrichten</string>
+    <string name="chat_queue_chip">Wird nachgereicht: „%1$s“</string>
+    <string name="chat_queue_chip_parked">Angehalten: „%1$s“</string>
+    <string name="chat_queue_chip_rejected">Nicht übernommen: „%1$s“</string>
+    <string name="chat_queue_attachment_only">Anhang</string>
+    <string name="chat_queue_more">+%1$d weitere</string>
     <string name="chat_send_accepted">Vom Server akzeptiert</string>
     <plurals name="chat_pending_count">
         <item quantity="one">%d ausstehende Nachricht</item>
