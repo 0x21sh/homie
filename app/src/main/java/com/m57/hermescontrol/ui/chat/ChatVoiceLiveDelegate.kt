@@ -301,6 +301,12 @@ class ChatVoiceLiveDelegate(
         _uiState.update { it.copy(isExpanded = expanded) }
     }
 
+    /** Toggle keeping the display awake for the rest of this call; every teardown resets it to off. */
+    fun toggleKeepScreenOn() {
+        if (!_uiState.value.isActive) return
+        _uiState.update { it.copy(keepScreenOn = !it.keepScreenOn) }
+    }
+
     fun selectAudioRoute(route: CallAudioRoute) {
         activeAudioRouter?.selectRoute(route)
     }

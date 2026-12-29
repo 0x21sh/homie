@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Live call: a button at the top of the full-screen call view keeps the screen on for the rest of the call.
+  It is off by default and turns off again automatically when the call ends.
+
 ## [1.6.4] - 2026-12-29
 
 ### Added
