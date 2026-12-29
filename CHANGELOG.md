@@ -12,6 +12,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - The "continue the last live call" banner ("Weiter, wo ihr aufgehört habt") is gone again: after a live
   call ends, only the `Sprachchat · MM:SS` chip stays in the transcript.
+- Side chats as a tab strip in the bot chat are removed again: the chat shows one conversation per
+  bot as before, with no branch tabs, no "+ New" and no side-chat cleanup. Existing side sessions
+  (session.branch) stay on the server and remain reachable through the normal session list.
 
 ## [1.6.5] - 2026-12-29
 
