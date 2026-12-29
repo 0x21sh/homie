@@ -164,6 +164,33 @@ class HttpChatAttachmentStagerTest {
         }
 
     @Test
+    fun missingImageUploadRouteFallsBackToManagedFileStaging() =
+        runTest {
+            coEvery { api.uploadChatImage("work", any()) } returns Response.error(404, "{}".toResponseBody())
+            coEvery { api.listManagedFiles(null) } returns Response.success(ManagedFilesListResponse(path = "/home/u"))
+            coEvery { api.uploadManagedFileStream(any(), any(), any()) } returns
+                Response.success(
+                    ManagedFileActionResponse(
+                        ok = true,
+                        path = "/home/u/.hermes-mobile-uploads/u1/pic.png",
+                        entry = ManagedFileEntry(path = "/home/u/.hermes-mobile-uploads/u1/pic.png"),
+                    ),
+                )
+
+            val result = stager.stage(Attachment("content://x", "pic.png", "image/png")) { bytes.inputStream() }
+
+            assertEquals(
+                GatewayStageResult.Staged(
+                    GatewayStagedAttachment(
+                        path = "/home/u/.hermes-mobile-uploads/u1/pic.png",
+                        cleanupPath = "/home/u/.hermes-mobile-uploads/u1",
+                    ),
+                ),
+                result,
+            )
+        }
+
+    @Test
     fun largeMediaIsUploadedAsAStreamedDataUrlForTheActiveProfile() =
         runTest {
             val body = slot<RequestBody>()
