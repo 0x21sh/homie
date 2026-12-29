@@ -4406,27 +4406,61 @@ class ChatViewModel(
         val generation = sessionGeneration
         val refusal =
             when {
-                snapshot.state != PendingSendState.UNKNOWN -> "state ${snapshot.state}"
-                snapshot.userOrderingReleased -> "already acknowledged"
-                snapshot.scope != sendScope() -> "scope mismatch"
-                snapshot.sessionId != state.currentSessionId -> "session mismatch"
-                !isCurrentSessionRequest(snapshot.sessionId, generation) -> "stale session request"
-                runtimeSessionId == null || !state.isSessionReady -> "session not ready"
-                wsClient.connectionStatus.value != ConnectionStatus.CONNECTED ->
+                snapshot.state != PendingSendState.UNKNOWN -> {
+                    "state ${snapshot.state}"
+                }
+
+                snapshot.userOrderingReleased -> {
+                    "already acknowledged"
+                }
+
+                snapshot.scope != sendScope() -> {
+                    "scope mismatch"
+                }
+
+                snapshot.sessionId != state.currentSessionId -> {
+                    "session mismatch"
+                }
+
+                !isCurrentSessionRequest(snapshot.sessionId, generation) -> {
+                    "stale session request"
+                }
+
+                runtimeSessionId == null || !state.isSessionReady -> {
+                    "session not ready"
+                }
+
+                wsClient.connectionStatus.value != ConnectionStatus.CONNECTED -> {
                     "not connected (${wsClient.connectionStatus.value})"
-                mainTurnBusy -> "main turn busy"
-                queueDrainJob?.isActive == true -> "queue drain active"
+                }
+
+                mainTurnBusy -> {
+                    "main turn busy"
+                }
+
+                queueDrainJob?.isActive == true -> {
+                    "queue drain active"
+                }
+
                 sendStore.all().any {
                     it.scope == snapshot.scope &&
                         it.sessionId == snapshot.sessionId &&
                         it.state == PendingSendState.SENDING
-                } -> "another send is SENDING"
+                } -> {
+                    "another send is SENDING"
+                }
+
                 synchronized(pendingSendReservationLock) {
                     pendingSendReservations.any {
                         it.scope == snapshot.scope && it.storageSessionId == snapshot.sessionId
                     }
-                } -> "reservation active"
-                else -> null
+                } -> {
+                    "reservation active"
+                }
+
+                else -> {
+                    null
+                }
             }
         if (refusal != null) {
             Log.w(TAG, "acknowledgePendingSend($id) refused: $refusal")
@@ -4592,17 +4626,25 @@ class ChatViewModel(
         val unknownRow = row.state == PendingSendState.UNKNOWN
         val refusal: Pair<String, Int>? =
             when {
-                row.scope != sendScope() ->
+                row.scope != sendScope() -> {
                     "scope mismatch (receipt belongs to another account or server)" to
                         R.string.chat_pending_retry_other_chat
-                row.sessionId != state.currentSessionId ->
+                }
+
+                row.sessionId != state.currentSessionId -> {
                     "session mismatch (receipt=${row.sessionId}, current=${state.currentSessionId})" to
                         R.string.chat_pending_retry_other_chat
-                wsClient.connectionStatus.value != ConnectionStatus.CONNECTED ->
+                }
+
+                wsClient.connectionStatus.value != ConnectionStatus.CONNECTED -> {
                     "not connected (${wsClient.connectionStatus.value})" to R.string.chat_pending_retry_offline
-                sessionRuntimeId == null || !state.isSessionReady ->
+                }
+
+                sessionRuntimeId == null || !state.isSessionReady -> {
                     "session not ready (runtime=${sessionRuntimeId != null}, ready=${state.isSessionReady})" to
                         R.string.chat_pending_retry_not_ready
+                }
+
                 row.state !in
                     setOf(
                         PendingSendState.QUEUED,
@@ -4610,19 +4652,27 @@ class ChatViewModel(
                         PendingSendState.REJECTED,
                         PendingSendState.UNKNOWN,
                         PendingSendState.ACCEPTED,
-                    ) ->
+                    ) -> {
                     "state ${row.state} is not retryable" to R.string.chat_pending_retry_state
-                queueDrainJob?.isActive == true || reserved ->
+                }
+
+                queueDrainJob?.isActive == true || reserved -> {
                     "another send is in flight (drain=${queueDrainJob?.isActive == true}, reserved=$reserved)" to
                         R.string.chat_pending_retry_busy
+                }
+
                 sendStore.all().any {
                     it.id != id &&
                         it.scope == row.scope &&
                         it.sessionId == row.sessionId &&
                         it.state == PendingSendState.SENDING
-                } ->
+                } -> {
                     "another send is SENDING (${row.sessionId})" to R.string.chat_pending_retry_busy
-                else -> null
+                }
+
+                else -> {
+                    null
+                }
             }
         if (refusal != null) {
             refuseQueuedRetry(id, refusal.first, refusal.second, unknownRow)
