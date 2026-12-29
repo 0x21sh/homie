@@ -320,6 +320,16 @@ class BotsViewModel(
         val metadataSynced: Boolean = false,
     )
 
+    private data class PendingHostedCreate(
+        val key: String,
+        val roomId: String,
+    )
+
+    // Declared before init: the combine collector launched there runs inline on Main.immediate
+    // and may touch these fields before later property initializers have executed.
+    private var pendingHostedCreate: PendingHostedCreate? = null
+    private val disbandCancelIds = mutableMapOf<String, String>()
+
     init {
         _uiState.update {
             it.copy(
@@ -1083,14 +1093,6 @@ class BotsViewModel(
     fun dismissPeerJoinFailure() {
         _uiState.update { it.copy(peerJoinFailure = null) }
     }
-
-    private data class PendingHostedCreate(
-        val key: String,
-        val roomId: String,
-    )
-
-    private var pendingHostedCreate: PendingHostedCreate? = null
-    private val disbandCancelIds = mutableMapOf<String, String>()
 
     fun createHostedRoom(
         roomName: String,

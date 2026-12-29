@@ -53,6 +53,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -1058,4 +1059,28 @@ class BotsViewModelTest {
             )
         assertEquals(listOf("a"), state.hostedRoomsFor("lead").map { it.roomId })
     }
+
+    @Test
+    fun initCollectWithImmediateMainSeesInitializedDisbandMap() =
+        runTest(testDispatcher) {
+            // Dispatchers.Main is Main.immediate on device: viewModelScope.launch in init runs
+            // inline, so the collect body can execute before fields declared below init are set.
+            mockIconGateway { emptyList() }
+            every { AuthManager.dataScopeFlow } returns MutableStateFlow<DataScope?>(owner)
+            every { HermesWsClient.connectionStatus } returns MutableStateFlow(ConnectionStatus.CONNECTED)
+            every { HermesWsClient.events } returns MutableSharedFlow<WsEvent>()
+            val immediate = UnconfinedTestDispatcher(testScheduler)
+            Dispatchers.setMain(immediate)
+            val vm =
+                try {
+                    BotsViewModel(ioDispatcher = immediate)
+                } finally {
+                    Dispatchers.setMain(testDispatcher)
+                }
+            try {
+                assertEquals(owner.connectionOwner(), vm.uiState.value.connectionOwner)
+            } finally {
+                vm.viewModelScope.cancel()
+            }
+        }
 }
