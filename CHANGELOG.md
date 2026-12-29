@@ -20,6 +20,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Chat: after a live call ended less than 30 minutes ago, a banner above the transcript offers to
   continue the conversation ("Weiter, wo ihr aufgehört habt") with the call's duration and the
   buttons "Gespräch fortsetzen" and "Neu starten". The call state survives an app restart.
+- Chat: side chats now open as a tab strip inside the bot chat - each branch of a conversation
+  (session.branch) gets its own tab, so parallel threads stay one tap away.
+- Home: a phone button next to the compose button picks a bot and starts a live call in a new chat.
+- Android integration: Homie is a share-sheet target for text, links and images (arriving as a draft
+  in the bot chat), and a home-screen widget plus a quick-settings tile start a live call for a bot.
+- Chat composer: messages typed while an answer is still running are queued, shown above the
+  composer and sent one after another instead of being lost.
+
+### Fixed
+
+- Notifications: an empty default Kanban board no longer triggers an alert, and the notification
+  settings now show the live connection status.
+- Chat: when the server has no image-upload route, an image attachment falls back to the managed
+  file staging instead of failing.
 
 ## [1.6.4] - 2026-12-29
 
