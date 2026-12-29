@@ -53,6 +53,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -160,6 +161,7 @@ import com.m57.hermescontrol.ui.chat.components.SpeechText
 import com.m57.hermescontrol.ui.chat.components.SubagentInspectionSheet
 import com.m57.hermescontrol.ui.chat.components.TaskProgressChip
 import com.m57.hermescontrol.ui.chat.components.VoiceCallLog
+import com.m57.hermescontrol.ui.chat.components.VoiceCallResumeBanner
 import com.m57.hermescontrol.ui.chat.components.VoiceLiveFloatingPill
 import com.m57.hermescontrol.ui.chat.components.VoiceLiveSheet
 import com.m57.hermescontrol.ui.chat.components.appendSharedComposerDraft
@@ -174,6 +176,7 @@ import com.m57.hermescontrol.ui.chat.components.rememberChatTimelineListState
 import com.m57.hermescontrol.ui.chat.components.rememberPersistentComposerDraft
 import com.m57.hermescontrol.ui.chat.components.replaceComposerDraft
 import com.m57.hermescontrol.ui.chat.components.restoreRejectedComposerDraft
+import com.m57.hermescontrol.ui.chat.components.resumeBannerEntry
 import com.m57.hermescontrol.ui.chat.components.shouldShowLiveCallButton
 import com.m57.hermescontrol.ui.chat.components.shouldShowProgressChip
 import com.m57.hermescontrol.ui.chat.components.tailContentKey
@@ -617,6 +620,38 @@ fun ChatScreen(
         }
     }
     val voiceCallEntries by VoiceCallLog.entries.collectAsStateWithLifecycle()
+    // Fork (homie): a new call supersedes the "fortsetzen" banner of the previous one.
+    LaunchedEffect(voiceLiveState.isActive) {
+        if (voiceLiveState.isActive) {
+            VoiceCallLog.dismissResumeBanner(currentSpeechScopeKey)
+        }
+    }
+    // Fork (homie): "Weiter, wo ihr aufgehört habt" — the banner expires 30 minutes after the call.
+    var voiceCallBannerNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(currentSpeechScopeKey) {
+        while (true) {
+            voiceCallBannerNow = System.currentTimeMillis()
+            delay(30_000L)
+        }
+    }
+    val voiceCallResumeEntry =
+        remember(
+            voiceCallEntries,
+            currentSpeechScopeKey,
+            voiceCallBannerNow,
+            voiceLiveState.isActive,
+            timelineState.isHistorical,
+        ) {
+            if (voiceLiveState.isActive || timelineState.isHistorical) {
+                null
+            } else {
+                resumeBannerEntry(
+                    entries = voiceCallEntries,
+                    sessionKey = currentSpeechScopeKey,
+                    nowMillis = voiceCallBannerNow,
+                )
+            }
+        }
     LaunchedEffect(viewModel, speechController, lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             viewModel.autoSpeakEvents.collect { event ->
@@ -1209,6 +1244,20 @@ fun ChatScreen(
                                 viewModel.returnToLatestMessages()
                                 scrollController.jumpToBottom()
                             },
+                        )
+                    }
+
+                    // Fork (homie): banner to continue the last live call of this chat.
+                    val resumableCall = voiceCallResumeEntry
+                    if (resumableCall != null) {
+                        val answerResumeBanner = {
+                            VoiceCallLog.dismissResumeBanner(currentSpeechScopeKey)
+                            requestStartLiveCall()
+                        }
+                        VoiceCallResumeBanner(
+                            entry = resumableCall,
+                            onResume = answerResumeBanner,
+                            onRestart = answerResumeBanner,
                         )
                     }
                 }

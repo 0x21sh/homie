@@ -1835,6 +1835,10 @@
     <string name="voice_live_pill_label">Sprachchat %1$s</string>
     <string name="voice_live_pill_settings">Anrufeinstellungen</string>
     <string name="voice_call_entry">Sprachchat · %1$s</string>
+    <string name="voice_call_resume_title">Weiter, wo ihr aufgehört habt</string>
+    <string name="voice_call_resume_body">Dein letzter Live-Call dauerte %1$s. Setz das Gespräch fort oder starte neu.</string>
+    <string name="voice_call_resume_continue">Gespräch fortsetzen</string>
+    <string name="voice_call_resume_restart">Neu starten</string>
     <string name="chat_agent_status_working">Prüft die Nachrichten</string>
     <string name="chat_voice_send">Sprachnachricht senden</string>
     <string name="home_apps_profile_settings">Profil-Einstellungen</string>

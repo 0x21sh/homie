@@ -17,6 +17,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
   locked to portrait; on follows device rotation immediately, without a restart.
 - Live call: a button at the top of the full-screen call view keeps the screen on for the rest of the call.
   It is off by default and turns off again automatically when the call ends.
+- Chat: after a live call ended less than 30 minutes ago, a banner above the transcript offers to
+  continue the conversation ("Weiter, wo ihr aufgehört habt") with the call's duration and the
+  buttons "Gespräch fortsetzen" and "Neu starten". The call state survives an app restart.
 
 ## [1.6.4] - 2026-12-29
 
