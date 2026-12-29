@@ -8,6 +8,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.7] - 2026-12-29
+
+### Changed
+
+- Setting a main model opens a redesigned sheet: the reasoning level is a card with a five-step dial
+  (with stop marks, a value pill and a short explanation, plus an info card when the model has only
+  one level or none), and providers and models are cards with a monogram, a model-count pill and an
+  "Active" marker. Tapping a provider expands its group with hairline separators and a highlighted
+  row with a check mark for the current model; the search field is a pill, and the pinned and
+  "use default" entries are cards of their own.
+- Bot chats list: chats are shown as cards with a tile, a two-line message preview, a pin icon, an
+  accent history pill and an unread card with a dot. Long-pressing a chat opens an action sheet in
+  the same card look (rename, pin, select, delete); selecting one switches to a selection mode with
+  checkboxes and a bar to select all, pin or delete several chats at once.
+
+### Removed
+
+- Local group chats are gone — the Groups screen and the home screen now show hosted rooms only.
+  Creating a room asks for a room name and 2–6 bots (including seats for a remote host);
+  deleting a room asks for confirmation and removes it permanently.
+
 ## [1.6.6] - 2026-12-29
 
 ### Changed
