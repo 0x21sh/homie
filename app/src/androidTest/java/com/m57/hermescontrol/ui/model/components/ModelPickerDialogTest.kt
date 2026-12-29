@@ -65,7 +65,7 @@ class ModelPickerDialogTest {
 
         composeTestRule.onNodeWithText("gpt-4").assertDoesNotExist()
         composeTestRule.onNodeWithText("claude-3").assertDoesNotExist()
-        composeTestRule.onAllNodesWithText("1 model").assertCountEquals(2)
+        composeTestRule.onAllNodesWithContentDescription("1 model").assertCountEquals(2)
         composeTestRule.onNodeWithContentDescription("Expand OpenAI models").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Expand Anthropic models").assertIsDisplayed()
 
@@ -111,9 +111,9 @@ class ModelPickerDialogTest {
             }
         }
 
-        composeTestRule.onNodeWithText("2 models").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("2 models").assertIsDisplayed()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("gpt-4")
-        composeTestRule.onNodeWithText("1 model").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("1 model").assertIsDisplayed()
         composeTestRule.onNodeWithText("embedding-3").assertDoesNotExist()
         composeTestRule.onAllNodesWithText("gpt-4").assertCountEquals(1)
 
@@ -159,7 +159,7 @@ class ModelPickerDialogTest {
         }
 
         composeTestRule.onNodeWithText("gpt-4").assertIsDisplayed()
-        composeTestRule.onNodeWithText("no reasoning").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No reasoning").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Unpin model").performClick()
         composeTestRule.onNodeWithText("gpt-4").performClick()
 

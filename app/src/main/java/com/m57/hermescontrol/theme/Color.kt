@@ -153,6 +153,19 @@ val HomeLightSecondary = Color(0xFF4A6367)
 val HomeLightOutline = Color(0xFF6F797B)
 val HomeLightOnAccent = Color(0xFFFFFFFF)
 
+// Fork (homie): model sheet (Model-Sheet redesign) — values from the approved mockup
+// (homie-mockups/model-sheet-redesign). Dark values are the mockup's, light values follow the HomeLight* steps.
+val HomeAccentDeep = Color(0xFF3F6CB8)
+val HomeSheetField = Color(0xFF15161B)
+val HomeSheetInset = Color(0xFF1B1D24)
+val HomeSheetStop = Color(0xFF2A2C34)
+val HomeSheetActiveCard = Color(0xFF20293A)
+val HomeLightAccentDeep = Color(0xFF0E4BA8)
+val HomeLightSheetField = Color(0xFFECEFF5)
+val HomeLightSheetInset = Color(0xFFF2F4F9)
+val HomeLightSheetStop = Color(0xFFC6CDDA)
+val HomeLightSheetActiveCard = Color(0xFFE1ECFC)
+
 // Tertiary accent (teal) and the text on it.
 val HomeTertiary = Color(0xFF80D5D2)
 val HomeOnTertiary = DarkCanvasLowest

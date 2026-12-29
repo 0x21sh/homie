@@ -16,9 +16,28 @@ private const val ERROR_FILL_ALPHA = 0.16f
 // 16% would leave the red text at 4.47:1 on white; 12% clears WCAG AA (4.75:1).
 private const val ERROR_FILL_ALPHA_LIGHT = 0.12f
 
-/** Timestamps, chevrons and metadata (design token `onSurfaceSubtle`, not an M3 role). */
+/** Timestamps, chevrons and metadata (design token `onSurfaceSubtle`, not a M3 role). */
 val ColorScheme.onSurfaceSubtle: Color
     get() = if (background.luminance() >= 0.5f) HomeLightSubtle else HomeSubtle
+
+private val ColorScheme.isLightTheme: Boolean
+    get() = background.luminance() >= 0.5f
+
+// Fork (homie): model sheet tokens, dark/light pair resolved from the current scheme.
+val ColorScheme.modelSheetField: Color
+    get() = if (isLightTheme) HomeLightSheetField else HomeSheetField
+
+val ColorScheme.modelSheetInset: Color
+    get() = if (isLightTheme) HomeLightSheetInset else HomeSheetInset
+
+val ColorScheme.modelSheetStop: Color
+    get() = if (isLightTheme) HomeLightSheetStop else HomeSheetStop
+
+val ColorScheme.modelSheetActiveCard: Color
+    get() = if (isLightTheme) HomeLightSheetActiveCard else HomeSheetActiveCard
+
+val ColorScheme.modelAccentDeep: Color
+    get() = if (isLightTheme) HomeLightAccentDeep else HomeAccentDeep
 
 private val HomeDarkScheme =
     darkColorScheme(

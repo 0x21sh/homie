@@ -1,8 +1,6 @@
 package com.m57.hermescontrol.ui.model.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,16 +9,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.outlined.PushPin
@@ -39,37 +35,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.profileReasoningChoicesFor
+import com.m57.hermescontrol.data.model.reasoningSupport
 import com.m57.hermescontrol.data.model.resolveProfileReasoning
-import com.m57.hermescontrol.theme.Motion
+import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.theme.rememberAnimationsEnabled
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.LoadingState
-import com.m57.hermescontrol.ui.common.SearchBar
 import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
-
-private val GroupOuterCorner = TonalDefaults.CardRadius
-private val GroupInnerCorner = 6.dp
 
 /**
  * Reusable model picker used by both the global model screen and the
@@ -77,15 +72,17 @@ private val GroupInnerCorner = 6.dp
  * invokes [onSelect]; the consumer decides what to do with it (global
  * `config.yaml` assignment vs. a session-scoped `/model` slash command).
  *
- * Fork (homie): rendered as a modal bottom sheet in the redesign style
- * (grouped rounded cards per provider, highlighted active model) instead of
- * the upstream AlertDialog. The API is unchanged apart from [currentModel].
+ * Fork (homie): rendered as a modal bottom sheet in the model-sheet redesign
+ * (provider cards on the sheet tone, accent-contoured card for the provider holding
+ * the current model, gradient-tinted row for the current model). The API is unchanged
+ * apart from [currentModel], the reasoning parameters and [compact].
  *
  * [pinnedModels] renders a pinned section at the top (mirrors the global model
  * screen's pin section) so frequently-used models are one tap away.
  * [onPinToggle] allows pinning and unpinning models directly inside the picker.
  * [currentModel] ("provider/model" or bare model id) marks the active row and
- * opens its provider group.
+ * opens its provider group. [compact] keeps the same cards with tighter spacing for
+ * the small inline pickers.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,6 +113,8 @@ fun ModelPickerDialog(
             fellBackFrom: String?,
         ) -> Unit
     )? = null,
+    // Fork (homie): tighter spacing for the inline pickers (kanban override, bot model card).
+    compact: Boolean = false,
     onSelect: (provider: String, model: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -157,6 +156,8 @@ fun ModelPickerDialog(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
             modifier =
@@ -191,7 +192,8 @@ fun ModelPickerDialog(
                     choices = reasoningChoices,
                     selected = reasoningEffort,
                     fellBackFrom = reasoningFallbackFrom,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                    capabilities = currentCapabilities,
+                    modifier = Modifier.padding(top = 6.dp, bottom = if (compact) 10.dp else 12.dp),
                     onSelect = { effort ->
                         reasoningEffort = effort
                         reasoningFallbackFrom = null
@@ -243,16 +245,17 @@ fun ModelPickerDialog(
                 }
             }
 
-            SearchBar(
+            ModelSearchField(
                 query = pickerQuery,
                 onQueryChange = { pickerQuery = it },
                 placeholder = stringResource(R.string.model_picker_search),
+                modifier = Modifier.padding(top = if (compact) 2.dp else 4.dp),
             )
 
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
-                contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                contentPadding = PaddingValues(top = if (compact) 8.dp else 12.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp),
             ) {
                 if (showUseDefaultOption && onUseDefault != null && pickerQuery.isBlank()) {
                     item(key = "use-default-model-row") {
@@ -260,77 +263,77 @@ fun ModelPickerDialog(
                     }
                 }
 
-                // ── Pinned section ──
+                // ── Pinned section: one card, hairline between the rows ──
                 if (filteredPinned.isNotEmpty()) {
                     item(key = "pinned-header") {
-                        SectionLabel(
-                            text = stringResource(R.string.model_section_pinned),
-                            icon = true,
-                        )
+                        SectionLabel(text = stringResource(R.string.model_section_pinned))
                     }
-                    itemsIndexed(
-                        filteredPinned,
-                        key = { _, it -> "pinned:${it.providerSlug}:${it.modelName}" },
-                    ) { index, pinned ->
-                        val caps = providerBySlug[pinned.providerSlug]?.capabilities?.get(pinned.modelName)
-                        ModelItemCard(
-                            modelName = pinned.modelName,
-                            isPinned = true,
-                            isCurrent = isCurrentModel(currentModel, pinned.providerSlug, pinned.modelName),
-                            shape = groupShape(index, filteredPinned.size),
-                            onPinToggle =
-                                onPinToggle?.let { toggle -> { toggle(pinned.providerSlug, pinned.modelName) } },
-                            onClick = { chooseModel(pinned.providerSlug, pinned.modelName) },
-                            capabilities = caps,
-                            providerLabel = pinnedProviderLabel(pinned, providerBySlug),
-                            daybreakEnabled = daybreakEnabled,
-                            daybreakPending = daybreakPending,
-                            onDaybreakToggle = onDaybreakToggle,
-                        )
-                    }
-                    item(key = "pinned-spacer") { Box(Modifier.padding(top = 8.dp)) }
-                }
-
-                // ── Providers: one rounded group per provider, models inside when expanded ──
-                filteredProvidersWithModels.forEach { (provider, models) ->
-                    val isExpanded = expandedProviderSlug == provider.slug
-                    val hasCurrent = models.any { isCurrentModel(currentModel, provider.slug, it) }
-                    item(key = "header:${provider.slug}") {
-                        ProviderHeader(
-                            provider = provider,
-                            modelCount = models.size,
-                            isExpanded = isExpanded,
-                            hasCurrent = hasCurrent,
-                            animationsEnabled = animationsEnabled,
-                            shape =
-                                if (isExpanded) {
-                                    groupShape(0, models.size + 1)
-                                } else {
-                                    RoundedCornerShape(GroupOuterCorner)
-                                },
-                            onClick = { expandedProviderSlug = if (isExpanded) null else provider.slug },
-                        )
-                    }
-                    if (isExpanded) {
-                        itemsIndexed(
-                            items = models,
-                            key = { _, model -> "${provider.slug}:$model" },
-                        ) { index, model ->
-                            ModelItemCard(
-                                modelName = model,
-                                isPinned = "${provider.slug}:$model" in pinnedSet,
-                                isCurrent = isCurrentModel(currentModel, provider.slug, model),
-                                shape = groupShape(index + 1, models.size + 1),
-                                onPinToggle = onPinToggle?.let { toggle -> { toggle(provider.slug, model) } },
-                                onClick = { chooseModel(provider.slug, model) },
-                                capabilities = provider.capabilities?.get(model),
-                                daybreakEnabled = daybreakEnabled,
-                                daybreakPending = daybreakPending,
-                                onDaybreakToggle = onDaybreakToggle,
-                            )
+                    item(key = "pinned-group") {
+                        ProviderCardContainer(active = false) {
+                            filteredPinned.forEachIndexed { index, pinned ->
+                                if (index > 0) TonalDivider()
+                                val caps = providerBySlug[pinned.providerSlug]?.capabilities?.get(pinned.modelName)
+                                ModelItemRow(
+                                    modelName = pinned.modelName,
+                                    modifier =
+                                        Modifier.testTag("model_item_${pinned.providerSlug}_${pinned.modelName}"),
+                                    isPinned = true,
+                                    isCurrent = isCurrentModel(currentModel, pinned.providerSlug, pinned.modelName),
+                                    compact = compact,
+                                    onPinToggle =
+                                        onPinToggle?.let { toggle ->
+                                            { toggle(pinned.providerSlug, pinned.modelName) }
+                                        },
+                                    onClick = { chooseModel(pinned.providerSlug, pinned.modelName) },
+                                    capabilities = caps,
+                                    providerLabel = pinnedProviderLabel(pinned, providerBySlug),
+                                    daybreakEnabled = daybreakEnabled,
+                                    daybreakPending = daybreakPending,
+                                    onDaybreakToggle = onDaybreakToggle,
+                                )
+                            }
                         }
                     }
-                    item(key = "gap:${provider.slug}") { Box(Modifier.padding(top = 6.dp)) }
+                }
+
+                // ── Providers: one card per provider; its models open inside the same card ──
+                filteredProvidersWithModels.forEach { (provider, models) ->
+                    val isExpanded = expandedProviderSlug == provider.slug
+                    val currentModelName = models.firstOrNull { isCurrentModel(currentModel, provider.slug, it) }
+                    val hasCurrent = currentModelName != null
+                    item(key = "provider:${provider.slug}") {
+                        ProviderCardContainer(active = hasCurrent) {
+                            ProviderHeaderRow(
+                                provider = provider,
+                                modelCount = models.size,
+                                isExpanded = isExpanded,
+                                active = hasCurrent,
+                                currentModelName = currentModelName,
+                                animationsEnabled = animationsEnabled,
+                                compact = compact,
+                                onClick = { expandedProviderSlug = if (isExpanded) null else provider.slug },
+                            )
+                            if (isExpanded) {
+                                models.forEachIndexed { _, model ->
+                                    TonalDivider()
+                                    ModelItemRow(
+                                        modelName = model,
+                                        modifier = Modifier.testTag("model_item_${provider.slug}_$model"),
+                                        isPinned = "${provider.slug}:$model" in pinnedSet,
+                                        isCurrent = isCurrentModel(currentModel, provider.slug, model),
+                                        compact = compact,
+                                        onPinToggle =
+                                            onPinToggle?.let { toggle -> { toggle(provider.slug, model) } },
+                                        onClick = { chooseModel(provider.slug, model) },
+                                        capabilities = provider.capabilities?.get(model),
+                                        daybreakEnabled = daybreakEnabled,
+                                        daybreakPending = daybreakPending,
+                                        onDaybreakToggle = onDaybreakToggle,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -376,125 +379,55 @@ internal fun currentProviderSlug(
         ?: providers.firstOrNull { p -> p.models.orEmpty().any { current.equals(it, true) } }?.slug
 }
 
-/** Segmented card shape: outer corners round, inner corners tight (settings group style). */
-private fun groupShape(
-    index: Int,
-    count: Int,
-): Shape {
-    val top = if (index == 0) GroupOuterCorner else GroupInnerCorner
-    val bottom = if (index == count - 1) GroupOuterCorner else GroupInnerCorner
-    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
-}
-
+/** Fork (homie): section label — uppercase, letter-spaced, with a hairline running to the right edge. */
 @Composable
-private fun SectionLabel(
-    text: String,
-    icon: Boolean = false,
-) {
+private fun SectionLabel(text: String) {
+    val scheme = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 6.dp).semantics { heading() },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier =
+            Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 2.dp).semantics {
+                heading()
+            },
     ) {
-        if (icon) {
-            Icon(
-                imageVector = Icons.Filled.PushPin,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp),
-            )
-        }
         Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
+            text = text.uppercase(),
+            style =
+                MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.5.sp,
+                    letterSpacing = 0.6.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
+            color = scheme.onSurfaceSubtle,
+            maxLines = 1,
+            softWrap = false,
+        )
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(top = 1.dp)
+                    .height(1.dp)
+                    .background(scheme.outlineVariant)
+                    .testTag("model_section_hairline"),
         )
     }
 }
 
+/**
+ * Fork (homie): one model row inside a provider or pinned card. Monospace name, capability chips,
+ * provider label / "current" marker; the current model carries the accent gradient and a check.
+ */
 @Composable
-private fun ProviderHeader(
-    provider: ModelProvider,
-    modelCount: Int,
-    isExpanded: Boolean,
-    hasCurrent: Boolean,
-    animationsEnabled: Boolean,
-    shape: Shape,
-    onClick: () -> Unit,
-) {
-    val rotation by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = if (animationsEnabled) tween(Motion.DURATION_SHORT_MS, easing = Motion.Standard) else snap(),
-        label = "provider-chevron",
-    )
-    Surface(
-        modifier = Modifier.fillMaxWidth().clip(shape).clickable(onClick = onClick),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = provider.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    if (hasCurrent) {
-                        // Dot marks the group that holds the active model while it is collapsed.
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
-                        )
-                    }
-                }
-                ProviderUsageChip(provider)
-            }
-            Text(
-                text = pluralStringResource(R.plurals.model_provider_count, modelCount, modelCount),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Icon(
-                imageVector = Icons.Filled.KeyboardArrowDown,
-                contentDescription =
-                    stringResource(
-                        if (isExpanded) {
-                            R.string.content_desc_collapse_provider
-                        } else {
-                            R.string.content_desc_expand_provider
-                        },
-                        provider.name,
-                    ),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp).rotate(rotation),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ModelItemCard(
+private fun ModelItemRow(
     modelName: String,
     isPinned: Boolean,
     onPinToggle: (() -> Unit)?,
     onClick: () -> Unit,
-    shape: Shape,
     modifier: Modifier = Modifier,
     isCurrent: Boolean = false,
+    compact: Boolean = false,
     capabilities: ModelCapabilities? = null,
     // Only set where no provider header gives context (pinned rows, #1697).
     providerLabel: String? = null,
@@ -502,49 +435,53 @@ private fun ModelItemCard(
     daybreakPending: Boolean = false,
     onDaybreakToggle: ((Boolean) -> Unit)? = null,
 ) {
+    val scheme = MaterialTheme.colorScheme
     val currentLabel = stringResource(R.string.model_picker_current)
-    val container =
-        if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-    val onContainer =
-        if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-    val onContainerVariant =
-        if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-    Surface(
+    val gradient =
+        if (isCurrent) {
+            Brush.horizontalGradient(
+                colors = listOf(scheme.primary.copy(alpha = 0.14f), scheme.primary.copy(alpha = 0.05f)),
+            )
+        } else {
+            null
+        }
+    Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 52.dp)
-                .clip(shape)
+                .then(if (gradient != null) Modifier.background(gradient) else Modifier)
                 .clickable(onClick = onClick)
                 .semantics {
                     selected = isCurrent
                     if (isCurrent) stateDescription = currentLabel
-                },
-        shape = shape,
-        color = container,
-        contentColor = onContainer,
+                }.padding(
+                    start = 14.dp,
+                    end = 4.dp,
+                    top = if (compact) 8.dp else 10.dp,
+                    bottom = if (compact) 8.dp else 10.dp,
+                ),
     ) {
-        Row(
-            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     text = modelName,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style =
+                        MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 13.5.sp,
+                            lineHeight = 18.sp,
+                        ),
                     fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
-                    color = onContainer,
-                    // No maxLines/ellipsis: a long model name wraps so the full
-                    // name stays readable while the pin button keeps its spot.
+                    color = if (isCurrent) scheme.primary else scheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                if (providerLabel != null) {
-                    Text(
-                        text = providerLabel,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = onContainerVariant,
-                    )
-                }
-                ModelCapabilitySummary(capabilities)
+                ModelRowMeta(
+                    capabilities = capabilities,
+                    isCurrent = isCurrent,
+                    providerLabel = providerLabel,
+                    currentLabel = currentLabel,
+                )
                 if (capabilities?.daybreak == true && onDaybreakToggle != null) {
                     DaybreakToggleRow(
                         enabled = daybreakEnabled,
@@ -557,8 +494,8 @@ private fun ModelItemCard(
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,
-                    tint = onContainer,
-                    modifier = Modifier.padding(horizontal = 4.dp).size(20.dp),
+                    tint = scheme.primary,
+                    modifier = Modifier.size(18.dp),
                 )
             }
             if (onPinToggle != null) {
@@ -569,17 +506,85 @@ private fun ModelItemCard(
                         Icon(
                             imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
                             contentDescription = pinLabel,
-                            tint =
-                                when {
-                                    isPinned && isCurrent -> onContainer
-                                    isPinned -> MaterialTheme.colorScheme.primary
-                                    else -> onContainerVariant.copy(alpha = 0.5f)
-                                },
-                            modifier = Modifier.size(18.dp),
+                            tint = if (isPinned) scheme.primary else scheme.onSurfaceSubtle,
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                 }
             }
+        }
+    }
+}
+
+/** Fork (homie): chips + labels under a model name (Reasoning / Tools / Vision, provider, "current"). */
+@Composable
+private fun ModelRowMeta(
+    capabilities: ModelCapabilities?,
+    isCurrent: Boolean,
+    providerLabel: String?,
+    currentLabel: String,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val caps = capabilities
+    val meta =
+        buildList {
+            caps?.context_window?.let { add("${it / 1000}K ctx") }
+            caps?.max_output_tokens?.let { add("${it / 1000}K output") }
+            caps?.model_family?.takeIf { it.isNotBlank() }?.let { add(it) }
+        }
+    val hasReasoning = caps?.reasoningSupport == true
+    val alwaysOn = caps?.can_disable_reasoning == false
+    if (!hasReasoning && !alwaysOn && meta.isEmpty() && providerLabel == null && !isCurrent) return
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (hasReasoning) {
+            if (isCurrent) {
+                AccentPill(text = stringResource(R.string.model_cap_reasoning))
+            } else {
+                NeutralChip(text = stringResource(R.string.model_cap_reasoning))
+            }
+        }
+        if (caps != null && caps.reasoningSupport == false) {
+            NeutralChip(text = stringResource(R.string.model_cap_no_reasoning))
+        }
+        if (alwaysOn) {
+            NeutralChip(text = stringResource(R.string.chat_reasoning_always_on))
+        }
+        if (caps?.supports_tools == true) {
+            NeutralChip(text = stringResource(R.string.model_cap_tools))
+        }
+        if (caps?.supports_vision == true) {
+            NeutralChip(text = stringResource(R.string.model_cap_vision))
+        }
+        if (providerLabel != null) {
+            Text(
+                text = providerLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (isCurrent) {
+            Text(
+                text = currentLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+        if (meta.isNotEmpty()) {
+            Text(
+                text = meta.joinToString(" · "),
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceSubtle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -642,25 +647,26 @@ private fun UseDefaultModelRow(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
     val tint =
         if (enabled) {
-            MaterialTheme.colorScheme.primary
+            scheme.primary
         } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            scheme.onSurface.copy(alpha = 0.38f)
         }
     Surface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp)
                 .heightIn(min = 52.dp)
-                .clip(RoundedCornerShape(GroupOuterCorner))
+                .clip(SheetCardShape)
                 .clickable(enabled = enabled, onClick = onClick),
-        shape = RoundedCornerShape(GroupOuterCorner),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = SheetCardShape,
+        color = scheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, scheme.outlineVariant),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
