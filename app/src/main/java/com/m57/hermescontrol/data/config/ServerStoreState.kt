@@ -40,7 +40,7 @@ data class ServerStoreState(
     // Always written, so a later change of the default cannot alter a stored choice.
     @EncodeDefault val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     // App-wide font family id (see theme/AppFont); unknown ids fall back to AppFont.DEFAULT.
-    val appFontId: String = "sans-serif",
+    val appFontId: String = "Inter",
     // Two-finger pinch on the transcript steps through the same text-size
     // presets as Settings → Chat. Opt-in: off by default.
     val chatPinchZoomEnabled: Boolean = false,

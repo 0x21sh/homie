@@ -11,10 +11,10 @@ import com.m57.hermescontrol.R
  * Font-family names exposed to the UI / persisted settings:
  *  - "standard"   -> Inter for UI and chat (design variant C); Literata stays selectable
  *  - "monospace"  -> platform generic monospace ([FontFamily.Monospace])
- *  - "sans-serif" -> platform generic sans-serif ([FontFamily.SansSerif]), the default
+ *  - "sans-serif" -> platform generic sans-serif ([FontFamily.SansSerif])
  *  - "Manrope"    -> bundled Manrope static weights (res/font/manrope_*.ttf)
  *  - "Nunito"     -> bundled Nunito static weights (res/font/nunito_*.ttf)
- *  - "Inter"      -> bundled Inter static weights (res/font/inter_*.ttf)
+ *  - "Inter"      -> bundled Inter static weights (res/font/inter_*.ttf), the default
  *  - "Literata"   -> bundled Literata static weights (res/font/literata_*.ttf)
  *
  * The bundled families are local assets (no runtime network request), licensed
@@ -37,7 +37,7 @@ enum class AppFont(
     ;
 
     companion object {
-        val DEFAULT: AppFont = SANS_SERIF
+        val DEFAULT: AppFont = INTER
         private val byId = entries.associateBy { it.id }
 
         /** Resolves a persisted/selected family name; falls back to [DEFAULT]. */

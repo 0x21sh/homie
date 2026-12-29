@@ -8,6 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+
+- New defaults: the bot accent colour is `#314B92` instead of `#263B50`, the app font is Inter instead of the
+  system sans serif, and chat text starts at 100 % (1.0×) instead of 1.15×. Bots without a stored colour and
+  stores without a stored font move to the new defaults; a stored chat text size stays as it is.
+
 ## [1.6.6] - 2026-12-29
 
 ### Changed
