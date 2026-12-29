@@ -217,7 +217,7 @@ class SideChatStripViewModelTest {
             assertEquals("session.branch_whole", method)
             assertEquals(kotlinx.serialization.json.JsonPrimitive("runtime-123"), params["session_id"])
             assertEquals(kotlinx.serialization.json.JsonPrimitive("Side-Chat 1"), params["name"])
-            assertTrue(vm.sideChats.value.isCreating)
+            assertTrue(vm.uiState.value.sideChats.isCreating)
 
             mockEventsFlow.emit(
                 WsEvent.RpcResult(
@@ -233,7 +233,7 @@ class SideChatStripViewModelTest {
             advanceUntilIdle()
 
             assertEquals("side-1", vm.uiState.value.currentSessionId)
-            assertFalse(vm.sideChats.value.isCreating)
+            assertFalse(vm.uiState.value.sideChats.isCreating)
         }
 
     @Test
@@ -245,7 +245,7 @@ class SideChatStripViewModelTest {
             advanceUntilIdle()
             assertEquals(
                 listOf("side-1"),
-                vm.sideChats.value.sideChats
+                vm.uiState.value.sideChats.sideChats
                     .map { it.id },
             )
             sent.clear()
@@ -273,7 +273,7 @@ class SideChatStripViewModelTest {
             vm.refreshSideChats()
             advanceUntilIdle()
 
-            val tabs = vm.sideChats.value
+            val tabs = vm.uiState.value.sideChats
             assertEquals("history-456", tabs.rootSessionId)
             assertEquals(listOf("side-3", "side-2", "side-1"), tabs.sideChats.map { it.id })
             assertTrue(tabs.isFull)
@@ -297,7 +297,7 @@ class SideChatStripViewModelTest {
             val vm = createViewModelWithSession(sessionSource = source, deletedIds = deleted)
             vm.refreshSideChats()
             advanceUntilIdle()
-            assertEquals(2, vm.sideChats.value.sideChats.size)
+            assertEquals(2, vm.uiState.value.sideChats.sideChats.size)
 
             vm.removeSideChat("side-1")
             advanceUntilIdle()
@@ -305,7 +305,7 @@ class SideChatStripViewModelTest {
             assertEquals(listOf("side-1"), deleted)
             assertEquals(
                 listOf("side-2"),
-                vm.sideChats.value.sideChats
+                vm.uiState.value.sideChats.sideChats
                     .map { it.id },
             )
             assertEquals("history-456", vm.uiState.value.currentSessionId)
@@ -328,7 +328,7 @@ class SideChatStripViewModelTest {
             assertEquals(listOf("side-1"), deleted)
             assertEquals("history-456", vm.uiState.value.currentSessionId)
             assertTrue(
-                vm.sideChats.value.sideChats
+                vm.uiState.value.sideChats.sideChats
                     .isEmpty(),
             )
         }

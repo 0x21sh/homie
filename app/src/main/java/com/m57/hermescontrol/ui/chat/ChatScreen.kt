@@ -245,7 +245,6 @@ fun ChatScreen(
     val updateConfirmation by viewModel.serverUpdate.confirmation.collectAsStateWithLifecycle()
     val connectionOperationState by viewModel.connectionOperationState.collectAsStateWithLifecycle()
     val sessionControlState by viewModel.sessionControlState.collectAsStateWithLifecycle()
-    val sideChatsState by viewModel.sideChats.collectAsStateWithLifecycle()
     val settingsViewModel: SettingsViewModel = viewModel()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     ChatKeepScreenAwakeEffect(enabled = settingsState.keepScreenAwake)
@@ -1088,7 +1087,7 @@ fun ChatScreen(
                 // Banners float under the top bar so the transcript can scroll beneath both.
                 val topBanners: @Composable ColumnScope.() -> Unit = {
                     // Fork (homie, Gap 8): side chats as a tab strip under the app bar.
-                    val sideTabs = sideChatsState
+                    val sideTabs = state.sideChats
                     if (state.currentSessionId != null &&
                         sideTabs.rootSessionId != null &&
                         !timelineState.isHistorical

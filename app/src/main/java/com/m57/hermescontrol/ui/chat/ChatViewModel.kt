@@ -442,6 +442,8 @@ data class ChatUiState(
     val pendingSharedText: String? = null,
     /** Tap-to-fill composer prompt suggestion for the latest finished turn. */
     val promptSuggestion: String? = null,
+    /** Fork (homie, Gap 8): tab strip state for the side chats of this bot chat. */
+    val sideChats: SideChatsUi = SideChatsUi(),
     val replyTarget: com.m57.hermescontrol.data.model.ReplyToTarget? = null,
 ) {
     /** Convenience — derived from [connectionStatus]. */
@@ -662,8 +664,6 @@ class ChatViewModel(
     private var localTranscriptPersistenceTail: Job? = null
 
     // ── Side-chat strip (homie fork, Gap 8) ──────────────────────────────
-    private val _sideChats = MutableStateFlow(SideChatsUi())
-    val sideChats: StateFlow<SideChatsUi> = _sideChats.asStateFlow()
     private var sideChatsJob: Job? = null
 
     /** Guarded by localTranscriptAppendLock; advanced only after the RPC replacement commits. */
@@ -3194,7 +3194,7 @@ class ChatViewModel(
                 resumedGeneration = generation
                 ActiveSessionHolder.set(runtimeId, storageId)
                 sessionGoneRecoveryInFlight = false
-                _sideChats.update { it.copy(isCreating = false) }
+                _uiState.update { it.copy(sideChats = it.sideChats.copy(isCreating = false)) }
                 addSystemMessage("Session branched", persist = true)
                 if (resultMap["branched_session_id"] is String) {
                     // #541: the authority creates a stored child, not a subscription for this socket.
@@ -3735,7 +3735,7 @@ class ChatViewModel(
         }
 
         if (method == WsMethods.SESSION_BRANCH_WHOLE || method == WsMethods.SESSION_BRANCH) {
-            _sideChats.update { it.copy(isCreating = false) }
+            _uiState.update { it.copy(sideChats = it.sideChats.copy(isCreating = false)) }
         }
 
         // Surface error in UI (these are server-pushed RpcError for
@@ -8477,16 +8477,16 @@ class ChatViewModel(
         val currentId = _uiState.value.currentSessionId
         if (currentId.isNullOrBlank()) {
             sideChatsJob?.cancel()
-            _sideChats.value = SideChatsUi()
+            _uiState.update { it.copy(sideChats = SideChatsUi()) }
             return
         }
-        val previous = _sideChats.value
+        val previous = _uiState.value.sideChats
         if (previous.rootSessionId != null &&
             previous.rootSessionId != currentId &&
             previous.sideChats.none { it.id == currentId }
         ) {
             // Switched to a different chat family: drop stale chips until the REST scan lands.
-            _sideChats.value = SideChatsUi(rootSessionId = currentId)
+            _uiState.update { it.copy(sideChats = SideChatsUi(rootSessionId = currentId)) }
         }
         val scope = runCatching { AuthManager.currentDataScope() }.getOrNull()
         val generation = sessionGeneration
@@ -8496,11 +8496,12 @@ class ChatViewModel(
                 val sessions = fetchSideChatSessions() ?: return@launch
                 if (generation != sessionGeneration) return@launch
                 if (runCatching { AuthManager.currentDataScope() }.getOrNull() != scope) return@launch
-                if (_uiState.value.currentSessionId != currentId) return@launch
+                val state = _uiState.value
+                if (state.currentSessionId != currentId) return@launch
                 val fallback = getApplication<Application>().getString(R.string.chat_side_chat_untitled)
                 val built = SideChatTree.build(sessions, currentId, fallback)
-                val wasCreating = _sideChats.value.isCreating && _sideChats.value.rootSessionId == built.rootSessionId
-                _sideChats.value = built.copy(isCreating = wasCreating)
+                val wasCreating = state.sideChats.isCreating && state.sideChats.rootSessionId == built.rootSessionId
+                _uiState.update { it.copy(sideChats = built.copy(isCreating = wasCreating)) }
             }
     }
 
@@ -8525,7 +8526,7 @@ class ChatViewModel(
      */
     fun createSideChat() {
         val state = uiState.value
-        val tabs = _sideChats.value
+        val tabs = _uiState.value.sideChats
         if (tabs.isFull || tabs.isCreating) return
         if (!state.isConnected || !state.isSessionReady) return
         val runtimeId = runtimeSessionId ?: return
@@ -8540,7 +8541,7 @@ class ChatViewModel(
         }
         val params = SessionBranchWholeParams(sessionId = runtimeId, name = name)
         val generation = sessionGeneration
-        _sideChats.update { it.copy(isCreating = true) }
+        _uiState.update { it.copy(sideChats = it.sideChats.copy(isCreating = true)) }
         viewModelScope.launch(ioDispatcher) {
             wsClient.send(
                 RpcMethods.SESSION_BRANCH_WHOLE,
@@ -8564,7 +8565,7 @@ class ChatViewModel(
             _uiState.update { it.copy(errorMessage = app.getString(R.string.chat_side_chat_remove_busy)) }
             return
         }
-        val rootId = _sideChats.value.rootSessionId
+        val rootId = _uiState.value.sideChats.rootSessionId
         val scope = runCatching { AuthManager.currentDataScope() }.getOrNull()
         viewModelScope.launch {
             val deleted = runCatching { deleteSideChatSession(sessionId) }
@@ -8582,8 +8583,13 @@ class ChatViewModel(
                 if (!rootId.isNullOrBlank() && rootId != sessionId) switchSession(rootId) else createNewSession()
             }
             DeletedSessionEvents.emit(setOf(sessionId))
-            _sideChats.update { current ->
-                current.copy(sideChats = current.sideChats.filterNot { it.id == sessionId })
+            _uiState.update { current ->
+                current.copy(
+                    sideChats =
+                        current.sideChats.copy(
+                            sideChats = current.sideChats.sideChats.filterNot { it.id == sessionId },
+                        ),
+                )
             }
             refreshSideChats()
         }
@@ -9244,7 +9250,7 @@ class ChatViewModel(
         isReadOnlyTranscript: Boolean = false,
         preserveDetachedMint: Boolean = true,
     ): Long {
-        if (sessionId == null) _sideChats.value = SideChatsUi()
+        if (sessionId == null) _uiState.update { it.copy(sideChats = SideChatsUi()) }
         val previousGeneration = sessionGeneration
         val departingPrompt = pendingInitialPrompt
         if (preserveDetachedMint &&
