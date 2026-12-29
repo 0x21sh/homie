@@ -419,10 +419,6 @@ internal fun SettingsBehaviorPage(
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    androidx.lifecycle.compose.LifecycleResumeEffect(viewModel) {
-        viewModel.refreshKeepScreenAwake()
-        onPauseOrDispose { }
-    }
 
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_general)) },
@@ -439,8 +435,6 @@ internal fun SettingsBehaviorPage(
             Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_behavior_group_session))
                 BehaviorSection(
-                    keepScreenAwake = state.keepScreenAwake,
-                    onKeepScreenAwakeChange = viewModel::onKeepScreenAwakeChange,
                     autoReconnect = state.autoReconnect,
                     onAutoReconnectChange = viewModel::onAutoReconnectChange,
                     keepConnectedInBackground = state.keepConnectedInBackground,

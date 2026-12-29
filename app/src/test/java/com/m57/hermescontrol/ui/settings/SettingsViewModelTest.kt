@@ -103,8 +103,6 @@ class SettingsViewModelTest {
         every { AuthManager.isGroupConsecutiveTools() } returns false
         every { AuthManager.isCompactChatActivityEnabled() } returns false
         every { AuthManager.isAutoSendDictationEnabled() } returns false
-        every { AuthManager.isKeepScreenAwake() } returns false
-        every { AuthManager.setKeepScreenAwake(any()) } returns Unit
         every { AuthManager.isKeepConnectedInBackground() } returns false
         every { AuthManager.isNotifyKanbanAlerts() } returns true
         every { AuthManager.setNotifyKanbanAlerts(any()) } returns Unit

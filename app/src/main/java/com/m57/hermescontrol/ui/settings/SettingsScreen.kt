@@ -241,7 +241,6 @@ private fun behaviorSummary(state: SettingsUiState): String {
     val lang = languageLabel(state.appLanguage)
     val activeCount =
         listOf(
-            state.keepScreenAwake,
             state.autoReconnect,
             state.keepConnectedInBackground,
             state.restoreLastSession,

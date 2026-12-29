@@ -1398,8 +1398,6 @@
     <string name="trust_user_cas_restart_required">Reinicie o processo do aplicativo para aplicar esta mudança.</string>
     <string name="shortcut_unavailable">Este atalho de conversa não está mais disponível. Abra o Histórico para escolher um bate-papo.</string>
     <string name="chat_draft_storage_error">Não foi possível acessar os rascunhos salvos. Mantenha uma cópia da sua mensagem inacabada.</string>
-    <string name="settings_keep_screen_awake_title">Manter a tela ativa</string>
-    <string name="settings_keep_screen_awake_desc">Impedir o tempo limite da tela enquanto o bate-papo estiver visível. Usa mais bateria.</string>
     <string name="sessions_undo_action">Desfazer</string>
     <string name="sessions_feedback_pinned">Sessão  fixada</string>
     <string name="sessions_feedback_unpinned">Sessão  desafixada</string>

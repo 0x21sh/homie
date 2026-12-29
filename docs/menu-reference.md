@@ -234,7 +234,6 @@ Die Einstellungen (`SettingsScreen`, `ui/settings/SettingsScreen.kt`) sind in Gr
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
 | Sprache (`settings_item_language`) | Gruppe „Sprache“ | Sprache der App. | Die App startet die Ansicht dafür neu. |
-| Bildschirm eingeschaltet lassen (`settings_keep_screen_awake_title`) | Gruppe „Sitzung & Konnektivität“, Schalter | Das Display geht nicht aus, solange der Chat zu sehen ist. | Kostet mehr Akku. |
 | Automatisch neu verbinden (`settings_item_auto_reconnect`) | Schalter | Verbindet sich nach einem Abbruch selbst neu. | – |
 | Im Hintergrund verbunden bleiben (`settings_keep_connected_in_background_title`) | Schalter | Bleibt mit Hermes verbunden, während du andere Apps nutzt. | Dauerhafte Benachrichtigung, mehr Akku. Nötig für Hinweise im Hintergrund. |
 | Letzte Sitzung wiederherstellen (`settings_item_restore_session`) | Schalter | Öffnet beim Start den zuletzt benutzten Chat. | – |

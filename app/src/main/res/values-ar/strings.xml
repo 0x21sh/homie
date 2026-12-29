@@ -1302,8 +1302,6 @@
     <string name="sessions_undo_changed">تغيرت الجلسة. خيار التراجع لم يعد متاحًا.</string>
     <string name="sessions_undo_done">تم التراجع عن التغيير</string>
     <string name="sessions_undo_failed">فشل التراجع. حدّث السجل للتحقق من الحالة الحالية.</string>
-    <string name="settings_keep_screen_awake_desc">منع إيقاف الشاشة أثناء ظهور المحادثة. يستهلك المزيد من البطارية.</string>
-    <string name="settings_keep_screen_awake_title">إبقاء الشاشة قيد التشغيل</string>
     <string name="settings_notify_kanban_alerts_desc">إظهار إشعارات عند انتهاء مهام كانبان أو عندما تتطلب الانتباه</string>
     <string name="settings_notify_kanban_alerts_title">تنبيهات كانبان</string>
     <string name="subagent_control_error">تعذّر تأكيد الإجراء. تحقق من الاتصال وحاول مجددًا.</string>

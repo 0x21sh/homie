@@ -1238,8 +1238,6 @@
     <string name="sessions_undo_changed">会话已更改。撤销功能已不再可用。</string>
     <string name="sessions_undo_done">已撤销更改</string>
     <string name="sessions_undo_failed">撤销失败。请刷新历史记录以检查当前状态。</string>
-    <string name="settings_keep_screen_awake_desc">聊天界面可见时保持屏幕常亮。这会消耗更多电量。</string>
-    <string name="settings_keep_screen_awake_title">保持屏幕常亮</string>
     <string name="settings_notify_kanban_alerts_desc">当看板任务完成或需要关注时显示通知</string>
     <string name="settings_notify_kanban_alerts_title">看板通知</string>
     <string name="subagent_control_error">无法确认此操作。请检查连接后重试。</string>

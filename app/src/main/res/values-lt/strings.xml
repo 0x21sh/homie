@@ -1312,8 +1312,6 @@
     <string name="trust_user_cas_restart_required">Kad pakeitimas įsigaliotų, paleiskite programėlės procesą iš naujo.</string>
     <string name="shortcut_unavailable">Ši pokalbio nuoroda nebepasiekiama. Atverkite skiltį „Istorija“ ir pasirinkite pokalbį.</string>
     <string name="chat_draft_storage_error">Nepavyko pasiekti išsaugotų juodraščių. Išsaugokite nebaigtos žinutės kopiją.</string>
-    <string name="settings_keep_screen_awake_title">Neleisti ekranui užgesti</string>
-    <string name="settings_keep_screen_awake_desc">Kol rodomas pokalbis, ekranas automatiškai neišsijungia. Naudojama daugiau akumuliatoriaus energijos.</string>
     <string name="sessions_undo_action">Atšaukti</string>
     <string name="sessions_feedback_pinned">Seansas prisegtas</string>
     <string name="sessions_feedback_unpinned">Seansas atsegtas</string>

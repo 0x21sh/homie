@@ -71,7 +71,6 @@ data class SettingsUiState(
     val groupConsecutiveTools: Boolean = false,
     val compactChatActivity: Boolean = false,
     val autoSendDictation: Boolean = false,
-    val keepScreenAwake: Boolean = false,
     val keepConnectedInBackground: Boolean = false,
     val notifySessionCompletions: Boolean = false,
     val notifyCronCompletions: Boolean = false,
@@ -168,7 +167,6 @@ class SettingsViewModel(
         val showTokensPerSecond = AuthManager.isTokensPerSecondEnabled()
         val showModelProvider = AuthManager.isModelProviderShown()
         val groupConsecutiveTools = AuthManager.isGroupConsecutiveTools()
-        val keepScreenAwake = AuthManager.isKeepScreenAwake()
         val keepConnectedInBackground = AuthManager.isKeepConnectedInBackground()
         val notifySessionCompletions = AuthManager.isNotifySessionCompletions()
         val notifyCronCompletions = AuthManager.isNotifyCronCompletions()
@@ -209,7 +207,6 @@ class SettingsViewModel(
                 groupConsecutiveTools = groupConsecutiveTools,
                 compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
                 autoSendDictation = AuthManager.isAutoSendDictationEnabled(),
-                keepScreenAwake = keepScreenAwake,
                 keepConnectedInBackground = keepConnectedInBackground,
                 notifySessionCompletions = notifySessionCompletions,
                 notifyCronCompletions = notifyCronCompletions,
@@ -509,17 +506,6 @@ class SettingsViewModel(
     fun onGroupConsecutiveToolsChange(enabled: Boolean) {
         _uiState.update { it.copy(groupConsecutiveTools = enabled, isSaved = false) }
         AuthManager.setGroupConsecutiveTools(enabled)
-    }
-
-    fun onKeepScreenAwakeChange(enabled: Boolean) {
-        AuthManager.setKeepScreenAwake(enabled)
-        _uiState.update { it.copy(keepScreenAwake = enabled) }
-    }
-
-    /** Reconcile changes made through the other settings entry point. */
-    fun refreshKeepScreenAwake() {
-        val enabled = AuthManager.isKeepScreenAwake()
-        _uiState.update { it.copy(keepScreenAwake = enabled) }
     }
 
     fun onKeepConnectedInBackgroundChange(enabled: Boolean) {

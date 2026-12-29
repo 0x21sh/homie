@@ -317,8 +317,6 @@ private fun SettingsGeneralSubPagePreview() {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     SettingsGroupHeader(title = stringResource(R.string.settings_behavior_group_session))
                     BehaviorSection(
-                        keepScreenAwake = false,
-                        onKeepScreenAwakeChange = {},
                         autoReconnect = true,
                         onAutoReconnectChange = {},
                         keepConnectedInBackground = true,
