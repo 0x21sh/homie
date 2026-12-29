@@ -47,9 +47,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -134,9 +138,19 @@ fun BotHome(
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connectionOwner = dataScope?.connectionOwner()
     var searchText by rememberSaveable(connectionOwner?.inMemoryKey()) { mutableStateOf("") }
+    // Fork (homie): the magnifier opens the search field instead of showing it all the time.
+    var searchOpen by rememberSaveable(connectionOwner?.inMemoryKey()) { mutableStateOf(false) }
+    val searchFocus = remember { FocusRequester() }
     val choosingShareBot = ShareInbox.pending != null && ShareInbox.destination == null
     val searchQuery = if (choosingShareBot) "" else searchText.trim()
     val focusManager = LocalFocusManager.current
+    LaunchedEffect(searchOpen) {
+        if (searchOpen) {
+            // The field exists only while search is open; wait one frame before focusing it.
+            withFrameNanos { }
+            searchFocus.requestFocus()
+        }
+    }
     var openingSearchResult by remember { mutableStateOf(false) }
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
@@ -558,85 +572,129 @@ fun BotHome(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .clickable(role = Role.Button) { showAppsSheet = true }
-                        .testTag("home_apps_button"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
+            if (searchOpen) {
+                OutlinedTextField(
+                    value = searchText,
+                    onValueChange = { searchText = it },
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .focusRequester(searchFocus)
+                            .testTag("home_chat_search"),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    shape = CircleShape,
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.home_search),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    trailingIcon = {
+                        if (searchText.isNotEmpty()) {
+                            HermesIconButton(
+                                imageVector = Icons.Filled.Close,
+                                label = stringResource(R.string.chat_action_close_search),
+                                onClick = {
+                                    searchText = ""
+                                    focusManager.clearFocus()
+                                },
+                            )
+                        }
+                    },
+                    colors =
+                        OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                            cursorColor = MaterialTheme.colorScheme.primary,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                )
+                HomeCornerButton(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.chat_action_close_search),
+                    onClick = {
+                        searchText = ""
+                        searchOpen = false
+                        focusManager.clearFocus()
+                    },
+                    modifier = Modifier.testTag("home_search_close"),
+                )
+            } else {
+                HomeCornerButton(
                     imageVector = Icons.Outlined.GridView,
                     contentDescription = stringResource(R.string.home_apps_title),
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    onClick = { showAppsSheet = true },
+                    modifier = Modifier.testTag("home_apps_button"),
                 )
-            }
-            OutlinedTextField(
-                value = searchText,
-                onValueChange = { searchText = it },
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .testTag("home_chat_search"),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                shape = CircleShape,
-                placeholder = {
-                    Text(
-                        text = stringResource(R.string.home_search),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                leadingIcon = {
-                    Icon(
+                // Fork (homie): the magnifier sits right beside the apps button and opens the search.
+                // No search while a share is waiting for its bot: the query is forced empty there.
+                if (!choosingShareBot) {
+                    HomeCornerButton(
                         imageVector = Icons.Filled.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        contentDescription = stringResource(R.string.home_search),
+                        onClick = { searchOpen = true },
+                        modifier = Modifier.testTag("home_search_button"),
                     )
-                },
-                trailingIcon = {
-                    if (searchText.isNotEmpty()) {
-                        HermesIconButton(
-                            imageVector = Icons.Filled.Close,
-                            label = stringResource(R.string.chat_action_close_search),
-                            onClick = {
-                                searchText = ""
-                                focusManager.clearFocus()
-                            },
-                        )
-                    }
-                },
-                colors =
-                    OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                        cursorColor = MaterialTheme.colorScheme.primary,
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-            )
-            // Fork (homie): the pencil sits beside the search, mirroring the apps button on the left.
-            if (!choosingShareBot && profilesOnHome.isNotEmpty()) {
-                HomeCallButton(
-                    onClick = {
-                        startCallOnPick = true
-                        showNewMessage = true
-                    },
-                )
-                HomeNewMessageButton(
-                    onClick = {
-                        startCallOnPick = false
-                        showNewMessage = true
-                    },
-                )
+                }
+                Spacer(Modifier.weight(1f))
+                // Fork (homie): call and pencil stay on the right, opposite the apps and search buttons.
+                if (!choosingShareBot && profilesOnHome.isNotEmpty()) {
+                    HomeCallButton(
+                        onClick = {
+                            startCallOnPick = true
+                            showNewMessage = true
+                        },
+                    )
+                    HomeNewMessageButton(
+                        onClick = {
+                            startCallOnPick = false
+                            showNewMessage = true
+                        },
+                    )
+                }
             }
         }
+    }
+}
+
+/**
+ * Fork (homie): a round corner button on the home screen, like the apps button: 48 dp circle on
+ * the high container surface with an on-surface icon. Used for the apps drawer, the magnifier
+ * and closing the search.
+ */
+@Composable
+private fun HomeCornerButton(
+    imageVector: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier =
+            modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = imageVector,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 

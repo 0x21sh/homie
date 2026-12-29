@@ -8,6 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+
+- Home: the always-visible search bar at the bottom is gone. A magnifier button now sits right next
+  to the apps button in the bottom-left corner, in the same size and colours; tapping it opens the
+  search field (same behaviour as before) and a close button next to it closes it again.
+
 ## [1.6.6] - 2026-12-29
 
 ### Changed
