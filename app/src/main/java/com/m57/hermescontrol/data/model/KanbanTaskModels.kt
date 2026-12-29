@@ -91,6 +91,8 @@ data class KanbanTask(
     val workflowTemplateId: String? = null,
     val currentStepKey: String? = null,
     val currentRunStartedAt: Long? = null,
+    /** Stored id of the conversation that created the card (`tasks.session_id`); decomposer children inherit it. */
+    val sessionId: String? = null,
 ) {
     val description: String? get() = body
     val assignedTo: String? get() = assignee

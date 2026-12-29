@@ -62,6 +62,7 @@ import com.m57.hermescontrol.data.model.LiveWorkCounts
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.data.model.SessionTreeItem
+import com.m57.hermescontrol.data.ws.BoardLiveWork
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.theme.parseProjectColor
@@ -207,8 +208,10 @@ fun SessionCard(
     val spacing = LocalSpacing.current
     val statusColors = LocalHermesStatusColors.current
     val palette = sessionCardPalette()
-    val isUnread = liveStatus == SessionLiveStatus.DONE
-    val workStatus = liveStatus.takeUnless { isUnread }
+    // Fork (homie): a card waiting on the user reads "Needs input" and an open board card hides "done".
+    val shownStatus = BoardLiveWork.statusShownWith(liveStatus, liveWork)
+    val isUnread = shownStatus == SessionLiveStatus.DONE
+    val workStatus = shownStatus.takeUnless { isUnread }
     var menuExpanded by remember { mutableStateOf(false) }
     val cardShape = shape ?: TonalDefaults.CardShape
 

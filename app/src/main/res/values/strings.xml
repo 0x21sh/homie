@@ -1828,6 +1828,10 @@
         <item quantity="one">%1$d background process running</item>
         <item quantity="other">%1$d background processes running</item>
     </plurals>
+    <plurals name="sessions_live_work_board_desc">
+        <item quantity="one">%1$d board card open</item>
+        <item quantity="other">%1$d board cards open</item>
+    </plurals>
     <string name="hosted_rooms_title">Hosted rooms</string>
     <string name="hosted_offline">Connect to a gateway to open hosted rooms</string>
     <string name="hosted_unavailable">This gateway does not support hosted rooms</string>
