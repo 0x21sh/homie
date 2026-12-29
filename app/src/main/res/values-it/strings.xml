@@ -1215,8 +1215,6 @@
     <string name="sessions_undo_changed">Sessione modificata. La funzione Annulla non è più disponibile.</string>
     <string name="sessions_undo_done">Modifica annullata</string>
     <string name="sessions_undo_failed">Annullamento non riuscito. Aggiorna la cronologia per verificare lo stato corrente.</string>
-    <string name="settings_keep_screen_awake_desc">Impedisci lo spegnimento dello schermo mentre la chat è visibile. Consuma più batteria.</string>
-    <string name="settings_keep_screen_awake_title">Mantieni schermo attivo</string>
     <string name="settings_notify_kanban_alerts_desc">Mostra notifiche al completamento delle attività Kanban o quando richiedono attenzione</string>
     <string name="settings_notify_kanban_alerts_title">Avvisi Kanban</string>
     <string name="subagent_control_error">Impossibile confermare l\'azione. Controlla la connessione e riprova.</string>

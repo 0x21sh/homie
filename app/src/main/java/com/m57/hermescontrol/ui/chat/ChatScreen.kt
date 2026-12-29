@@ -251,10 +251,6 @@ fun ChatScreen(
     val sessionControlState by viewModel.sessionControlState.collectAsStateWithLifecycle()
     val settingsViewModel: SettingsViewModel = viewModel()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
-    androidx.lifecycle.compose.LifecycleResumeEffect(settingsViewModel) {
-        settingsViewModel.refreshKeepScreenAwake()
-        onPauseOrDispose { }
-    }
     // Issue #1642: the open session is "seen". Clear its Done/Failed mark and suppress new ones while it is
     // on screen; leaving Chat or backgrounding the app lets later completions mark it again.
     androidx.lifecycle.compose.LifecycleResumeEffect(state.currentSessionId) {
@@ -593,7 +589,6 @@ fun ChatScreen(
     ChatKeepScreenAwakeEffect(
         enabled =
             keepChatScreenOnEnabled(
-                keepScreenAwakeSetting = settingsState.keepScreenAwake,
                 liveCallActive = voiceLiveState.isActive,
                 liveCallKeepScreenOn = voiceLiveState.keepScreenOn,
             ),

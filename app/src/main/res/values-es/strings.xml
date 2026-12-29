@@ -1347,8 +1347,6 @@
     <string name="sessions_undo_changed">La sesión cambió. Deshacer ya no está disponible.</string>
     <string name="sessions_undo_done">Cambio deshecho</string>
     <string name="sessions_undo_failed">Error al deshacer. Actualiza el historial para verificar el estado actual.</string>
-    <string name="settings_keep_screen_awake_desc">Evita que la pantalla se apague mientras el chat está visible. Consume más batería.</string>
-    <string name="settings_keep_screen_awake_title">Mantener pantalla encendida</string>
     <string name="settings_notify_kanban_alerts_desc">Mostrar notificaciones cuando las tareas de Kanban finalicen o requieran atención</string>
     <string name="settings_notify_kanban_alerts_title">Alertas de Kanban</string>
     <string name="subagent_control_error">No se pudo confirmar la acción. Comprueba la conexión e inténtalo de nuevo.</string>

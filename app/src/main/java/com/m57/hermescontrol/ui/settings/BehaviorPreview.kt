@@ -31,8 +31,6 @@ private fun BehaviorSectionPreview() {
                 Column {
                     SettingsGroupHeader(title = stringResource(R.string.settings_behavior_group_session))
                     BehaviorSection(
-                        keepScreenAwake = false,
-                        onKeepScreenAwakeChange = {},
                         autoReconnect = true,
                         onAutoReconnectChange = {},
                         keepConnectedInBackground = false,

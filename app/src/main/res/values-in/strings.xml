@@ -1383,8 +1383,6 @@
     <string name="trust_user_cas_restart_required">Mulai ulang proses aplikasi untuk menerapkan perubahan ini.</string>
     <string name="shortcut_unavailable">Pintasan percakapan ini tidak lagi tersedia. Buka Riwayat untuk memilih obrolan.</string>
     <string name="chat_draft_storage_error">Tidak dapat mengakses draf yang disimpan. Simpan salinan pesan Anda yang belum selesai.</string>
-    <string name="settings_keep_screen_awake_title">Jaga layar tetap aktif</string>
-    <string name="settings_keep_screen_awake_desc">Mencegah batas waktu layar saat obrolan terlihat. Menggunakan lebih banyak baterai.</string>
     <string name="sessions_undo_action">Membatalkan</string>
     <string name="sessions_feedback_pinned">Sesi  disematkan</string>
     <string name="sessions_feedback_unpinned">Sesi  dilepas pinnya</string>

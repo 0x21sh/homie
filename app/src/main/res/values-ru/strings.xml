@@ -1402,8 +1402,6 @@
     <string name="trust_user_cas_restart_required">Перезапустите процесс приложения, чтобы применить изменение.</string>
     <string name="shortcut_unavailable">Этот ярлык беседы больше не доступен. Откройте историю, чтобы выбрать чат.</string>
     <string name="chat_draft_storage_error">Не удалось получить доступ к сохранённым черновикам. Сохраните копию незаконченного сообщения.</string>
-    <string name="settings_keep_screen_awake_title">Не выключать экран</string>
-    <string name="settings_keep_screen_awake_desc">Не давать экрану гаснуть, пока открыт чат. Расходует больше батареи.</string>
     <string name="sessions_undo_action">Отменить</string>
     <string name="sessions_feedback_pinned">Сессия закреплена</string>
     <string name="sessions_feedback_unpinned">Сессия откреплена</string>

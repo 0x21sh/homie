@@ -8,6 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Removed
+
+- Settings → General → Behavior: the global "Keep screen awake" switch is gone. Only the live
+  call's own button at the top of the full-screen call view keeps the screen on, and only for the
+  duration of that call; a new call starts with it off. The old stored value is ignored.
+
 ## [1.6.5] - 2026-12-29
 
 ### Added

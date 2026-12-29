@@ -1383,8 +1383,6 @@
     <string name="trust_user_cas_restart_required">重新啟動應用程式進程以套用此變更。</string>
     <string name="shortcut_unavailable">此對話捷徑不再可用。開啟歷史記錄選擇聊天記錄。</string>
     <string name="chat_draft_storage_error">無法存取已儲存的草稿。保留一份未完成的郵件的副本。</string>
-    <string name="settings_keep_screen_awake_title">保持螢幕喚醒</string>
-    <string name="settings_keep_screen_awake_desc">防止聊天可見時螢幕超時。使用更多電池。</string>
     <string name="sessions_undo_action">撤銷</string>
     <string name="sessions_feedback_pinned">會話已固定</string>
     <string name="sessions_feedback_unpinned">會話已取消固定</string>

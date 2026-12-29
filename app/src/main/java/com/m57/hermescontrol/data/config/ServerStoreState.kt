@@ -56,7 +56,6 @@ data class ServerStoreState(
     val groupConsecutiveTools: Boolean = true,
     val compactChatActivity: Boolean = true,
     val autoSendDictation: Boolean = false,
-    val keepScreenAwake: Boolean = false,
     val keepConnectedInBackground: Boolean = false,
     // Notify when a non-cron session finishes while the app is backgrounded.
     // Needs a live background connection, so it implies the keep-connected lease.

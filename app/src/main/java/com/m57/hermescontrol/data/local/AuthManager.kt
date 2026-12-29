@@ -1154,12 +1154,6 @@ object AuthManager {
         serverStore.update { it.copy(groupConsecutiveTools = enabled) }
     }
 
-    fun isKeepScreenAwake(): Boolean = serverStore.getLatestState().keepScreenAwake
-
-    fun setKeepScreenAwake(enabled: Boolean) {
-        serverStore.update { it.copy(keepScreenAwake = enabled) }
-    }
-
     fun isKeepConnectedInBackground(): Boolean = serverStore.getLatestState().keepConnectedInBackground
 
     fun setKeepConnectedInBackground(enabled: Boolean) {

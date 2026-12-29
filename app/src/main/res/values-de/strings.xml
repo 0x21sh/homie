@@ -1438,8 +1438,6 @@
     <string name="sessions_undo_changed">Sitzung geändert. Rückgängig ist nicht mehr verfügbar.</string>
     <string name="sessions_undo_done">Änderung rückgängig gemacht</string>
     <string name="sessions_undo_failed">Rückgängig fehlgeschlagen. Aktualisiere den Verlauf, um den aktuellen Status zu prüfen.</string>
-    <string name="settings_keep_screen_awake_desc">Display-Timeout verhindern, solange der Chat sichtbar ist. Verbraucht mehr Akku.</string>
-    <string name="settings_keep_screen_awake_title">Bildschirm eingeschaltet lassen</string>
     <string name="settings_notify_kanban_alerts_desc">Benachrichtigen, wenn Aufgaben auf bis zu %1$d aktiven Boards fertig werden oder Aufmerksamkeit brauchen. Nachholen setzt ein Gateway voraus, das einen Board-Event-Cursor meldet.</string>
     <string name="settings_notify_kanban_alerts_title">Kanban-Benachrichtigungen</string>
     <string name="subagent_control_error">Aktion konnte nicht bestätigt werden. Verbindung prüfen und erneut versuchen.</string>

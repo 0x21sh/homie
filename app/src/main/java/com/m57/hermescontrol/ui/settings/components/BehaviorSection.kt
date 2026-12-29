@@ -40,8 +40,6 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun BehaviorSection(
-    keepScreenAwake: Boolean,
-    onKeepScreenAwakeChange: (Boolean) -> Unit,
     autoReconnect: Boolean,
     onAutoReconnectChange: (Boolean) -> Unit,
     keepConnectedInBackground: Boolean,
@@ -53,40 +51,30 @@ internal fun BehaviorSection(
     autoRotateScreenEnabled: Boolean = false,
     onAutoRotateScreenEnabledChange: (Boolean) -> Unit = {},
 ) {
-    val keepAwakeLabel = stringResource(R.string.settings_keep_screen_awake_title)
     SettingsTonalBlock {
-        SettingsSegmentedSwitchItem(
-            title = keepAwakeLabel,
-            subtitle = stringResource(R.string.settings_keep_screen_awake_desc),
-            checked = keepScreenAwake,
-            onCheckedChange = onKeepScreenAwakeChange,
-            index = 0,
-            count = 6,
-            switchContentDescription = keepAwakeLabel,
-        )
         SettingsSegmentedSwitchItem(
             title = stringResource(R.string.settings_item_auto_reconnect),
             subtitle = stringResource(R.string.settings_desc_auto_reconnect),
             checked = autoReconnect,
             onCheckedChange = onAutoReconnectChange,
-            index = 1,
-            count = 6,
+            index = 0,
+            count = 5,
         )
         SettingsSegmentedSwitchItem(
             title = stringResource(R.string.settings_keep_connected_in_background_title),
             subtitle = stringResource(R.string.settings_keep_connected_in_background_desc),
             checked = keepConnectedInBackground,
             onCheckedChange = onKeepConnectedInBackgroundChange,
-            index = 2,
-            count = 6,
+            index = 1,
+            count = 5,
         )
         SettingsSegmentedSwitchItem(
             title = stringResource(R.string.settings_item_restore_session),
             subtitle = stringResource(R.string.settings_desc_restore_session),
             checked = restoreLastSession,
             onCheckedChange = onRestoreLastSessionChange,
-            index = 3,
-            count = 6,
+            index = 2,
+            count = 5,
         )
         val hapticLabel = stringResource(R.string.settings_haptic_feedback_title)
         SettingsSegmentedSwitchItem(
@@ -94,8 +82,8 @@ internal fun BehaviorSection(
             subtitle = stringResource(R.string.settings_haptic_feedback_desc),
             checked = hapticFeedbackEnabled,
             onCheckedChange = onHapticFeedbackEnabledChange,
-            index = 4,
-            count = 6,
+            index = 3,
+            count = 5,
             switchContentDescription = hapticLabel,
         )
         val autoRotateLabel = stringResource(R.string.settings_auto_rotate_screen_title)
@@ -104,8 +92,8 @@ internal fun BehaviorSection(
             subtitle = stringResource(R.string.settings_auto_rotate_screen_desc),
             checked = autoRotateScreenEnabled,
             onCheckedChange = onAutoRotateScreenEnabledChange,
-            index = 5,
-            count = 6,
+            index = 4,
+            count = 5,
             switchContentDescription = autoRotateLabel,
         )
     }

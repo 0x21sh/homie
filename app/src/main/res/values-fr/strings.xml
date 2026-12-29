@@ -1398,8 +1398,6 @@
     <string name="trust_user_cas_restart_required">Redémarrez le processus d\'application pour appliquer cette modification.</string>
     <string name="shortcut_unavailable">Ce raccourci de conversation n\'est plus disponible. Ouvrez l\'historique pour choisir une discussion.</string>
     <string name="chat_draft_storage_error">Impossible d\'accéder aux brouillons enregistrés. Conservez une copie de votre message inachevé.</string>
-    <string name="settings_keep_screen_awake_title">Garder l\'écran éveillé</string>
-    <string name="settings_keep_screen_awake_desc">Empêche l\'expiration de l\'écran lorsque le chat est visible. Utilise plus de batterie.</string>
     <string name="sessions_undo_action">Annuler</string>
     <string name="sessions_feedback_pinned">Session épinglée</string>
     <string name="sessions_feedback_unpinned">Session non épinglée</string>
