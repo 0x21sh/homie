@@ -22,6 +22,7 @@ import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.ProcessInfo
 import com.m57.hermescontrol.data.model.ProjectInfo
 import com.m57.hermescontrol.data.model.SessionCompressResponse
+import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionMessagesResponse
 import com.m57.hermescontrol.data.model.SessionTimelineEntry
 import com.m57.hermescontrol.data.model.TtsMode
@@ -50,7 +51,9 @@ import com.m57.hermescontrol.data.repository.VoiceLiveStatusInvalidation
 import com.m57.hermescontrol.data.repository.VoiceNoteRepository
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
 import com.m57.hermescontrol.data.session.DeletedSessionEvents
+import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
+import com.m57.hermescontrol.data.session.fetchSessionMutationFence
 import com.m57.hermescontrol.data.ws.ChangeEvents
 import com.m57.hermescontrol.data.ws.CommandBlocklist
 import com.m57.hermescontrol.data.ws.CommandCatalog
@@ -170,6 +173,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
@@ -178,6 +182,7 @@ private const val MESSAGE_PAGE_SIZE = 150
 private const val TIMELINE_PAGE_SIZE = 500
 private const val HISTORY_WINDOW_SIZE = 120
 private const val MAX_PENDING_RECEIPT_LOOKUPS = 8
+private const val SIDE_CHAT_SCAN_LIMIT = 50
 private const val PROMPT_HISTORY_LOCAL_CAP = 100
 private const val VOICE_NOTE_OFFLINE_MESSAGE = "Voice note not sent — not connected"
 private const val VOICE_NOTE_EMPTY_MESSAGE = "No speech detected in the voice note"
@@ -631,6 +636,9 @@ class ChatViewModel(
     private val projectsSource: ProjectsSource = HermesProjectsSource(),
     private val promptHistoryRepository: PromptHistoryRepository = PromptHistoryRepository(),
     private val attachmentStager: ChatAttachmentStager = HttpChatAttachmentStager(),
+    /** Fork (homie): test seams for the side-chat strip (REST session scan + session delete). */
+    private val sideChatsLoader: (suspend () -> List<SessionInfo>)? = null,
+    private val sideChatDeleter: (suspend (String) -> Unit)? = null,
 ) : AndroidViewModel(application) {
     constructor(application: Application) : this(application, startCleanup = true)
 
@@ -652,6 +660,11 @@ class ChatViewModel(
         MutableStateFlow(ChatUiState(composerScope = runCatching { AuthManager.currentDataScope() }.getOrNull()))
     private val localTranscriptAppendLock = Any()
     private var localTranscriptPersistenceTail: Job? = null
+
+    // ── Side-chat strip (homie fork, Gap 8) ──────────────────────────────
+    private val _sideChats = MutableStateFlow(SideChatsUi())
+    val sideChats: StateFlow<SideChatsUi> = _sideChats.asStateFlow()
+    private var sideChatsJob: Job? = null
 
     /** Guarded by localTranscriptAppendLock; advanced only after the RPC replacement commits. */
     private val compressedHistoryEpochs = mutableMapOf<String, Pair<Long, Long>>()
@@ -3181,6 +3194,7 @@ class ChatViewModel(
                 resumedGeneration = generation
                 ActiveSessionHolder.set(runtimeId, storageId)
                 sessionGoneRecoveryInFlight = false
+                _sideChats.update { it.copy(isCreating = false) }
                 addSystemMessage("Session branched", persist = true)
                 if (resultMap["branched_session_id"] is String) {
                     // #541: the authority creates a stored child, not a subscription for this socket.
@@ -3190,6 +3204,7 @@ class ChatViewModel(
                     loadSessionMessages(storageId, generation)
                 }
                 loadSessions()
+                refreshSideChats()
                 fetchContextUsage()
             }
 
@@ -3211,6 +3226,7 @@ class ChatViewModel(
                         chatTitle = newTitle ?: state.chatTitle,
                     )
                 }
+                refreshSideChats()
             }
 
             WsMethods.SESSION_RESUME -> {
@@ -3716,6 +3732,10 @@ class ChatViewModel(
                 }
                 return
             }
+        }
+
+        if (method == WsMethods.SESSION_BRANCH_WHOLE || method == WsMethods.SESSION_BRANCH) {
+            _sideChats.update { it.copy(isCreating = false) }
         }
 
         // Surface error in UI (these are server-pushed RpcError for
@@ -8449,6 +8469,148 @@ class ChatViewModel(
         }
     }
 
+    /**
+     * Fork (homie, Gap 8): refresh the side-chat strip from the gateway's stored session list.
+     * Branch children of the current chat's family become chips; the family root is "Haupt".
+     */
+    fun refreshSideChats() {
+        val currentId = _uiState.value.currentSessionId
+        if (currentId.isNullOrBlank()) {
+            sideChatsJob?.cancel()
+            _sideChats.value = SideChatsUi()
+            return
+        }
+        val previous = _sideChats.value
+        if (previous.rootSessionId != null &&
+            previous.rootSessionId != currentId &&
+            previous.sideChats.none { it.id == currentId }
+        ) {
+            // Switched to a different chat family: drop stale chips until the REST scan lands.
+            _sideChats.value = SideChatsUi(rootSessionId = currentId)
+        }
+        val scope = runCatching { AuthManager.currentDataScope() }.getOrNull()
+        val generation = sessionGeneration
+        sideChatsJob?.cancel()
+        sideChatsJob =
+            viewModelScope.launch(ioDispatcher) {
+                val sessions = fetchSideChatSessions() ?: return@launch
+                if (generation != sessionGeneration) return@launch
+                if (runCatching { AuthManager.currentDataScope() }.getOrNull() != scope) return@launch
+                if (_uiState.value.currentSessionId != currentId) return@launch
+                val fallback = getApplication<Application>().getString(R.string.chat_side_chat_untitled)
+                val built = SideChatTree.build(sessions, currentId, fallback)
+                val wasCreating = _sideChats.value.isCreating && _sideChats.value.rootSessionId == built.rootSessionId
+                _sideChats.value = built.copy(isCreating = wasCreating)
+            }
+    }
+
+    private suspend fun fetchSideChatSessions(): List<SessionInfo>? {
+        sideChatsLoader?.let { loader -> return runCatching { loader() }.getOrNull() }
+        if (isTestEnvironment()) return null
+        return runCatching {
+            val response =
+                ApiClient.hermesApi.getSessions(
+                    limit = SIDE_CHAT_SCAN_LIMIT,
+                    offset = 0,
+                    excludeSources = INTERNAL_RUN_SOURCES_QUERY,
+                )
+            if (!response.isSuccessful) error("HTTP ${response.code()}")
+            response.body()?.sessions.orEmpty()
+        }.getOrNull()
+    }
+
+    /**
+     * Fork (homie, Gap 8): "＋ Neu" branches the live chat via `session.branch_whole` and switches
+     * into the new side chat (same path as `/fork`; falls back to `session.branch` on -32601).
+     */
+    fun createSideChat() {
+        val state = uiState.value
+        val tabs = _sideChats.value
+        if (tabs.isFull || tabs.isCreating) return
+        if (!state.isConnected || !state.isSessionReady) return
+        val runtimeId = runtimeSessionId ?: return
+        val app = getApplication<Application>()
+        val baseName = app.getString(R.string.chat_side_chat_untitled)
+        val existing = tabs.sideChats.mapTo(HashSet()) { it.title }
+        var index = tabs.sideChats.size + 1
+        var name = "$baseName $index"
+        while (name in existing) {
+            index += 1
+            name = "$baseName $index"
+        }
+        val params = SessionBranchWholeParams(sessionId = runtimeId, name = name)
+        val generation = sessionGeneration
+        _sideChats.update { it.copy(isCreating = true) }
+        viewModelScope.launch(ioDispatcher) {
+            wsClient.send(
+                RpcMethods.SESSION_BRANCH_WHOLE,
+                params,
+                onSent = { id ->
+                    branchWholeRequests[id] = PendingBranchRequest(generation, params)
+                    trackSessionRequest(id, WsMethods.SESSION_BRANCH_WHOLE, generation)
+                },
+            )
+        }
+    }
+
+    /** Fork (homie, Gap 8): removes a side chat (long-press on its chip). */
+    fun removeSideChat(sessionId: String) {
+        if (sessionId.isBlank()) return
+        val app = getApplication<Application>()
+        val state = _uiState.value
+        if (state.currentSessionId == sessionId &&
+            (state.isMainTurnBusy || state.isAgentTyping || state.isSending)
+        ) {
+            _uiState.update { it.copy(errorMessage = app.getString(R.string.chat_side_chat_remove_busy)) }
+            return
+        }
+        val rootId = _sideChats.value.rootSessionId
+        val scope = runCatching { AuthManager.currentDataScope() }.getOrNull()
+        viewModelScope.launch {
+            val deleted = runCatching { deleteSideChatSession(sessionId) }
+            if (runCatching { AuthManager.currentDataScope() }.getOrNull() != scope) return@launch
+            if (deleted.isFailure) {
+                _uiState.update { it.copy(errorMessage = app.getString(R.string.chat_side_chat_remove_failed)) }
+                return@launch
+            }
+            if (AuthManager.getLastOpenedSessionId() == sessionId) {
+                AuthManager.clearLastOpenedSessionId()
+            }
+            if (_uiState.value.currentSessionId == sessionId) {
+                // Leave the deleted chat before announcing the deletion so this screen opens the
+                // main chat instead of the deleted-session handler minting a new empty session.
+                if (!rootId.isNullOrBlank() && rootId != sessionId) switchSession(rootId) else createNewSession()
+            }
+            DeletedSessionEvents.emit(setOf(sessionId))
+            _sideChats.update { current ->
+                current.copy(sideChats = current.sideChats.filterNot { it.id == sessionId })
+            }
+            refreshSideChats()
+        }
+    }
+
+    private suspend fun deleteSideChatSession(sessionId: String) {
+        sideChatDeleter?.let { deleter ->
+            deleter(sessionId)
+            return
+        }
+        check(!isTestEnvironment()) { "Side chat delete is not wired in tests" }
+        val api = ApiClient.hermesApi
+        val fence = fetchSessionMutationFence(api, sessionId)
+        val response =
+            if (fence == null) {
+                api.deleteSession(sessionId)
+            } else {
+                api.deleteSession(
+                    sessionId = sessionId,
+                    requestId = UUID.randomUUID().toString(),
+                    expectedRevision = fence.revision,
+                    expectedGeneration = fence.generation,
+                )
+            }
+        if (!response.isSuccessful) error("HTTP ${response.code()}")
+    }
+
     fun switchSession(
         sessionId: String,
         readOnly: Boolean = false,
@@ -8482,6 +8644,7 @@ class ChatViewModel(
                 readOnly = readOnly,
             )
         AuthManager.setLastOpenedSessionId(sessionId)
+        refreshSideChats()
         viewModelScope.launch {
             // Warm-cache fast-path (desktop parity): paint the cached Room
             // transcript immediately so the screen never sits blank, then load
@@ -9081,6 +9244,7 @@ class ChatViewModel(
         isReadOnlyTranscript: Boolean = false,
         preserveDetachedMint: Boolean = true,
     ): Long {
+        if (sessionId == null) _sideChats.value = SideChatsUi()
         val previousGeneration = sessionGeneration
         val departingPrompt = pendingInitialPrompt
         if (preserveDetachedMint &&
