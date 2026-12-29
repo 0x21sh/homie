@@ -12,4 +12,10 @@
     <string name="chat_pending_remove_confirm">Remove</string>
     <string name="chat_pending_remove_failed">Could not remove the pending entry. It has been kept; try again.</string>
     <string name="chat_pending_acknowledge_failed">Could not acknowledge the pending entry. It has been kept; try again.</string>
+    <string name="chat_pending_retry_not_ready">The chat is not ready yet. Try again in a moment.</string>
+    <string name="chat_pending_retry_offline">No connection to the server. Reconnect and try again.</string>
+    <string name="chat_pending_retry_other_chat">This message belongs to another chat or account. Open that chat to send it again.</string>
+    <string name="chat_pending_retry_busy">Another send is still in progress. Wait a moment and try again.</string>
+    <string name="chat_pending_retry_state">This message is already on its way.</string>
+    <string name="chat_pending_retry_escape_hint">You can also acknowledge it and remove it from Pending messages.</string>
 </resources>

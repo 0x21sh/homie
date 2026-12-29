@@ -1647,6 +1647,7 @@ class ChatViewModel(
                         .distinct()
                         .forEach { messageId ->
                             if (sendStore.all().any { it.id == messageId && it.state == PendingSendState.SENDING }) {
+                                Log.w(TAG, "receipt $messageId -> UNKNOWN: connection $status while send in flight")
                                 markPendingSend(messageId, PendingSendState.UNKNOWN)
                                 removeUnconfirmedBubble(messageId)
                             }
@@ -3048,6 +3049,7 @@ class ChatViewModel(
             hardInterruptRequestById.remove(id)?.let { tracked ->
                 val receipt = sendStore.all().firstOrNull { it.id == tracked.messageId }
                 if (receipt?.state == PendingSendState.SENDING) {
+                    Log.w(TAG, "receipt ${tracked.messageId} -> UNKNOWN: stale session.interrupt result")
                     markPendingSend(tracked.messageId, PendingSendState.UNKNOWN)
                 }
             }
@@ -3401,6 +3403,7 @@ class ChatViewModel(
                                 it.copy(state = PendingSendState.QUEUED, mode = BusySendMode.QUEUE)
                             }
                             publishPendingSends()
+                            drainPendingQueue()
                         }
 
                         status == "interrupted" -> {
@@ -3412,6 +3415,16 @@ class ChatViewModel(
                                         content = row.text,
                                         attachments = row.attachments,
                                     )
+                            // A late interrupt result (after the 30 s timeout marked the receipt UNKNOWN)
+                            // still submits the parked prompt once. Re-arm the receipt first so a manual retry
+                            // cannot submit the same prompt a second time while it is in flight.
+                            if (row.state != PendingSendState.SENDING) {
+                                Log.i(TAG, "late session.interrupt result re-arms receipt $messageId as SENDING")
+                                sendStore.update(messageId) {
+                                    it.copy(state = PendingSendState.SENDING, attempts = it.attempts + 1)
+                                }
+                                publishPendingSends()
+                            }
                             dispatchPrompt(
                                 text = row.text,
                                 attachments = row.attachments,
@@ -3436,6 +3449,10 @@ class ChatViewModel(
                         }
 
                         else -> {
+                            Log.w(
+                                TAG,
+                                "receipt $messageId -> UNKNOWN: session.interrupt result status=${status ?: "missing"}",
+                            )
                             markPendingSend(messageId, PendingSendState.UNKNOWN)
                             removeUnconfirmedBubble(messageId)
                         }
@@ -3665,6 +3682,7 @@ class ChatViewModel(
             }
         }
         hardInterruptRequestById.remove(id)?.let { tracked ->
+            Log.w(TAG, "receipt ${tracked.messageId} -> UNKNOWN: session.interrupt failed ($errorMsg)")
             markPendingSend(tracked.messageId, PendingSendState.UNKNOWN)
             removeUnconfirmedBubble(tracked.messageId)
         }
@@ -4132,6 +4150,9 @@ class ChatViewModel(
         val request = sessionRequestById[requestId] ?: return
         if (!ownsOutgoingReceipt(request, messageId)) return
         if (sendStore.all().any { it.id == messageId && it.state == PendingSendState.SENDING }) {
+            val pendingMethod =
+                if (hardInterruptRequestById[requestId] != null) "session.interrupt" else "prompt.submit"
+            Log.w(TAG, "receipt $messageId -> UNKNOWN: $pendingMethod request timed out")
             markPendingSend(messageId, PendingSendState.UNKNOWN)
             if (!isStaleSessionRequest(request)) removeUnconfirmedBubble(messageId)
         }
@@ -4376,28 +4397,41 @@ class ChatViewModel(
     /** Acknowledgment is local metadata, not a delivery receipt or a queue release barrier. */
     @Synchronized
     fun acknowledgePendingSend(id: String) {
-        val snapshot = sendStore.all().firstOrNull { it.id == id } ?: return
+        val snapshot = sendStore.all().firstOrNull { it.id == id }
+        if (snapshot == null) {
+            Log.w(TAG, "acknowledgePendingSend($id) refused: no receipt in store")
+            return
+        }
         val state = _uiState.value
         val generation = sessionGeneration
-        if (snapshot.state != PendingSendState.UNKNOWN ||
-            snapshot.userOrderingReleased ||
-            snapshot.scope != sendScope() ||
-            snapshot.sessionId != state.currentSessionId ||
-            !isCurrentSessionRequest(snapshot.sessionId, generation) ||
-            runtimeSessionId == null ||
-            !state.isSessionReady ||
-            wsClient.connectionStatus.value != ConnectionStatus.CONNECTED ||
-            mainTurnBusy ||
-            queueDrainJob?.isActive == true ||
-            sendStore.all().any {
-                it.scope == snapshot.scope &&
-                    it.sessionId == snapshot.sessionId &&
-                    it.state == PendingSendState.SENDING
-            } ||
-            synchronized(pendingSendReservationLock) {
-                pendingSendReservations.any { it.scope == snapshot.scope && it.storageSessionId == snapshot.sessionId }
+        val refusal =
+            when {
+                snapshot.state != PendingSendState.UNKNOWN -> "state ${snapshot.state}"
+                snapshot.userOrderingReleased -> "already acknowledged"
+                snapshot.scope != sendScope() -> "scope mismatch"
+                snapshot.sessionId != state.currentSessionId -> "session mismatch"
+                !isCurrentSessionRequest(snapshot.sessionId, generation) -> "stale session request"
+                runtimeSessionId == null || !state.isSessionReady -> "session not ready"
+                wsClient.connectionStatus.value != ConnectionStatus.CONNECTED ->
+                    "not connected (${wsClient.connectionStatus.value})"
+                mainTurnBusy -> "main turn busy"
+                queueDrainJob?.isActive == true -> "queue drain active"
+                sendStore.all().any {
+                    it.scope == snapshot.scope &&
+                        it.sessionId == snapshot.sessionId &&
+                        it.state == PendingSendState.SENDING
+                } -> "another send is SENDING"
+                synchronized(pendingSendReservationLock) {
+                    pendingSendReservations.any {
+                        it.scope == snapshot.scope && it.storageSessionId == snapshot.sessionId
+                    }
+                } -> "reservation active"
+                else -> null
             }
-        ) {
+        if (refusal != null) {
+            Log.w(TAG, "acknowledgePendingSend($id) refused: $refusal")
+            val message = getApplication<Application>().getString(R.string.chat_pending_acknowledge_failed)
+            _uiState.update { it.copy(errorMessage = message) }
             return
         }
         // Recheck the captured identity just before persisting; no REST/WS call or queue drain.
@@ -4529,43 +4563,69 @@ class ChatViewModel(
         }
     }
 
+    /** Every refused manual retry is logged and shown, never a silent no-op. */
+    private fun refuseQueuedRetry(
+        id: String,
+        reason: String,
+        messageRes: Int,
+        unknownRow: Boolean,
+    ) {
+        Log.w(TAG, "sendQueuedNow($id) refused: $reason")
+        val context = getApplication<Application>()
+        val message = context.getString(messageRes)
+        val hint = if (unknownRow) context.getString(R.string.chat_pending_retry_escape_hint) else null
+        _uiState.update { it.copy(errorMessage = listOfNotNull(message, hint).joinToString(" ")) }
+    }
+
     /** A manual promotion is the only path that may retry an uncertain send. */
     @Synchronized
     fun sendQueuedNow(id: String) {
-        val row = sendStore.all().firstOrNull { it.id == id } ?: return
-        if (row.scope != sendScope() ||
-            row.sessionId != _uiState.value.currentSessionId ||
-            runtimeSessionId == null ||
-            !_uiState.value.isSessionReady ||
-            wsClient.connectionStatus.value != ConnectionStatus.CONNECTED
-        ) {
+        val row = sendStore.all().firstOrNull { it.id == id }
+        if (row == null) {
+            Log.w(TAG, "sendQueuedNow($id) refused: no receipt in store")
             return
         }
-        if (row.state !in
-            setOf(
-                PendingSendState.QUEUED,
-                PendingSendState.PARKED,
-                PendingSendState.REJECTED,
-                PendingSendState.UNKNOWN,
-                PendingSendState.ACCEPTED,
-            )
-        ) {
-            return
-        }
-        if (queueDrainJob?.isActive == true ||
+        val state = _uiState.value
+        val sessionRuntimeId = runtimeSessionId
+        val reserved =
             synchronized(pendingSendReservationLock) { pendingSendReservations.any { it.pending.id == id } }
-        ) {
-            return
-        }
-        val others =
-            sendStore.all().any {
-                it.id != id &&
-                    it.scope == row.scope &&
-                    it.sessionId == row.sessionId &&
-                    it.state == PendingSendState.SENDING
+        val unknownRow = row.state == PendingSendState.UNKNOWN
+        val refusal: Pair<String, Int>? =
+            when {
+                row.scope != sendScope() ->
+                    "scope mismatch (receipt belongs to another account or server)" to
+                        R.string.chat_pending_retry_other_chat
+                row.sessionId != state.currentSessionId ->
+                    "session mismatch (receipt=${row.sessionId}, current=${state.currentSessionId})" to
+                        R.string.chat_pending_retry_other_chat
+                sessionRuntimeId == null || !state.isSessionReady ->
+                    "session not ready (runtime=${sessionRuntimeId != null}, ready=${state.isSessionReady})" to
+                        R.string.chat_pending_retry_not_ready
+                wsClient.connectionStatus.value != ConnectionStatus.CONNECTED ->
+                    "not connected (${wsClient.connectionStatus.value})" to R.string.chat_pending_retry_offline
+                row.state !in
+                    setOf(
+                        PendingSendState.QUEUED,
+                        PendingSendState.PARKED,
+                        PendingSendState.REJECTED,
+                        PendingSendState.UNKNOWN,
+                        PendingSendState.ACCEPTED,
+                    ) ->
+                    "state ${row.state} is not retryable" to R.string.chat_pending_retry_state
+                queueDrainJob?.isActive == true || reserved ->
+                    "another send is in flight (drain=${queueDrainJob?.isActive == true}, reserved=$reserved)" to
+                        R.string.chat_pending_retry_busy
+                sendStore.all().any {
+                    it.id != id &&
+                        it.scope == row.scope &&
+                        it.sessionId == row.sessionId &&
+                        it.state == PendingSendState.SENDING
+                } ->
+                    "another send is SENDING (${row.sessionId})" to R.string.chat_pending_retry_busy
+                else -> null
             }
-        if (others) {
-            _uiState.update { it.copy(errorMessage = "Wait for the current send to settle") }
+        if (refusal != null) {
+            refuseQueuedRetry(id, refusal.first, refusal.second, unknownRow)
             return
         }
         if (row.attachments.isNotEmpty()) {
@@ -5182,6 +5242,7 @@ class ChatViewModel(
                     }
                 if (value == null) {
                     if (outboundStarted) {
+                        Log.w(TAG, "send ${msgToPersist.id}: context changed before enqueue; receipt -> UNKNOWN")
                         sendStore.update(msgToPersist.id) { it.copy(state = PendingSendState.UNKNOWN) }
                         publishPendingSends()
                     }
@@ -5262,6 +5323,10 @@ class ChatViewModel(
                             rollbackReceipt,
                             deleteSnapshotOnRollback,
                         )
+                    } else {
+                        Log.w(TAG, "send ${msgToPersist.id}: context changed after outbound start; receipt -> UNKNOWN")
+                        sendStore.update(msgToPersist.id) { it.copy(state = PendingSendState.UNKNOWN) }
+                        publishPendingSends()
                     }
                     return@launch
                 }

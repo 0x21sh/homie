@@ -6070,6 +6070,118 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun queuedRetryRefusalIsVisibleWhenOffline() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            val scope =
+                listOf(
+                    AuthManager.getBaseUrl(),
+                    AuthManager.getSelectedProfileId() ?: AuthManager.DEFAULT_PROFILE_ID,
+                    AuthManager.activeProfileId.value ?: AuthManager.DEFAULT_PROFILE_ID,
+                ).joinToString("\u001f")
+            store.put(
+                PendingSend(
+                    id = "retry-offline",
+                    scope = scope,
+                    sessionId = session,
+                    text = "offline retry",
+                    mode = BusySendMode.INTERRUPT,
+                    state = PendingSendState.UNKNOWN,
+                ),
+            )
+            every { app.getString(com.m57.hermescontrol.R.string.chat_pending_retry_offline) } returns "offline reason"
+            every { app.getString(com.m57.hermescontrol.R.string.chat_pending_retry_escape_hint) } returns "escape hint"
+            mockConnectionStatus.value = ConnectionStatus.DISCONNECTED
+            advanceUntilIdle()
+
+            vm.sendQueuedNow("retry-offline")
+            advanceUntilIdle()
+
+            assertEquals("offline reason escape hint", vm.uiState.value.errorMessage)
+            assertEquals(PendingSendState.UNKNOWN, store.all().single().state)
+            verify(exactly = 0) { HermesWsClient.sendMessage(any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun queuedRetryRefusalNamesAnotherChat() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, _) = createViewModelWithSession(sendStore = store)
+            val scope =
+                listOf(
+                    AuthManager.getBaseUrl(),
+                    AuthManager.getSelectedProfileId() ?: AuthManager.DEFAULT_PROFILE_ID,
+                    AuthManager.activeProfileId.value ?: AuthManager.DEFAULT_PROFILE_ID,
+                ).joinToString("\u001f")
+            store.put(
+                PendingSend(
+                    id = "retry-other-chat",
+                    scope = scope,
+                    sessionId = "other-session",
+                    text = "other chat retry",
+                    mode = BusySendMode.INTERRUPT,
+                    state = PendingSendState.UNKNOWN,
+                ),
+            )
+            every { app.getString(com.m57.hermescontrol.R.string.chat_pending_retry_other_chat) } returns
+                "other chat reason"
+            every { app.getString(com.m57.hermescontrol.R.string.chat_pending_retry_escape_hint) } returns "escape hint"
+
+            vm.sendQueuedNow("retry-other-chat")
+            advanceUntilIdle()
+
+            assertEquals("other chat reason escape hint", vm.uiState.value.errorMessage)
+            assertEquals(PendingSendState.UNKNOWN, store.all().single().state)
+            verify(exactly = 0) { HermesWsClient.sendMessage(any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun lateInterruptedResultSubmitsUnsentPromptOnceAndBlocksSecondRetry() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            val scope =
+                listOf(
+                    AuthManager.getBaseUrl(),
+                    AuthManager.getSelectedProfileId() ?: AuthManager.DEFAULT_PROFILE_ID,
+                    AuthManager.activeProfileId.value ?: AuthManager.DEFAULT_PROFILE_ID,
+                ).joinToString("\u001f")
+            store.put(
+                PendingSend(
+                    id = "busy-late",
+                    scope = scope,
+                    sessionId = session,
+                    text = "busy late",
+                    mode = BusySendMode.QUEUE,
+                    state = PendingSendState.UNKNOWN,
+                ),
+            )
+            mockEventsFlow.emit(WsEvent.MessageStart(session))
+            advanceUntilIdle()
+            vm.sendQueuedNow("busy-late")
+            advanceUntilIdle()
+            val interruptId = sentRequestMethods.last { it.first == WsMethods.SESSION_INTERRUPT }.second
+            assertEquals(PendingSendState.SENDING, store.all().single().state)
+
+            // The interrupt result arrives after the request already timed out locally.
+            vm.expireOutgoingRequest(interruptId)
+            advanceUntilIdle()
+            assertEquals(PendingSendState.UNKNOWN, store.all().single().state)
+            mockEventsFlow.emit(WsEvent.RpcResult(interruptId, mapOf("status" to "interrupted")))
+            advanceUntilIdle()
+
+            verify(exactly = 1) { HermesWsClient.sendMessage(session, "busy late", any(), true) }
+            assertEquals(PendingSendState.SENDING, store.all().single().state)
+
+            // A second manual retry while that prompt is in flight must not submit it again.
+            vm.sendQueuedNow("busy-late")
+            advanceUntilIdle()
+            verify(exactly = 1) { HermesWsClient.sendMessage(any(), "busy late", any(), any()) }
+            assertEquals(PendingSendState.SENDING, store.all().single().state)
+        }
+
+    @Test
     fun acceptedReceiptCanBeRetriedOnlyByExplicitSendAgain() =
         runTest {
             val (viewModel, sessionId) = createViewModelWithSession()

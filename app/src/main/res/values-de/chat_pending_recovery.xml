@@ -12,4 +12,10 @@
     <string name="chat_pending_remove_confirm">Entfernen</string>
     <string name="chat_pending_remove_failed">Der ausstehende Eintrag konnte nicht entfernt werden. Er wurde beibehalten; versuche es erneut.</string>
     <string name="chat_pending_acknowledge_failed">Der ausstehende Eintrag konnte nicht quittiert werden. Er wurde beibehalten; versuche es erneut.</string>
+    <string name="chat_pending_retry_not_ready">Der Chat ist noch nicht bereit. Versuche es gleich noch einmal.</string>
+    <string name="chat_pending_retry_offline">Keine Verbindung zum Server. Verbinde neu und versuche es erneut.</string>
+    <string name="chat_pending_retry_other_chat">Diese Nachricht gehört zu einem anderen Chat oder Konto. Öffne diesen Chat, um sie erneut zu senden.</string>
+    <string name="chat_pending_retry_busy">Ein anderer Sendevorgang läuft noch. Warte kurz und versuche es erneut.</string>
+    <string name="chat_pending_retry_state">Diese Nachricht ist bereits unterwegs.</string>
+    <string name="chat_pending_retry_escape_hint">Du kannst sie auch quittieren und aus den ausstehenden Nachrichten entfernen.</string>
 </resources>
