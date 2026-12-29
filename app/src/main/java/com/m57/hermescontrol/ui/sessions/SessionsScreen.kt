@@ -32,9 +32,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -107,6 +105,8 @@ import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as Ci
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.ui.common.HapticCheckbox as Checkbox
+import com.m57.hermescontrol.ui.common.HapticFilterChip as FilterChip
 
 /**
  * Auto-load the next history page when the user scrolls to within this many

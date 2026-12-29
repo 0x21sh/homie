@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import com.m57.hermescontrol.ui.common.GroupedCardDefaults
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedSwitchItem
 import com.m57.hermescontrol.ui.settings.components.SettingsTonalBlock
+import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
 
 @Composable
 internal fun AppLockSettingsSection() {

@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +43,7 @@ import com.m57.hermescontrol.data.ws.ApprovalKind
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton as FilledTonalButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.ui.common.HapticCheckbox as Checkbox
 
 @Composable
 private fun SelfImprovementReviewCard(

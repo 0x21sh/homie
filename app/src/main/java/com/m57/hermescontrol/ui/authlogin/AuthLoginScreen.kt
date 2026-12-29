@@ -1,7 +1,6 @@
 package com.m57.hermescontrol.ui.authlogin
 
 import android.app.Application
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,7 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -65,6 +63,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.remote.ClientCertificates
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.ui.common.CustomHeadersButton
+import com.m57.hermescontrol.ui.common.HapticBackHandler
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.httpGatewayRequiringConfirmation
@@ -73,6 +72,7 @@ import okhttp3.HttpUrl
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
+import com.m57.hermescontrol.ui.common.HapticFilterChip as FilterChip
 
 @Composable
 fun AuthLoginScreen(
@@ -94,7 +94,7 @@ fun AuthLoginScreen(
         viewModel.clearConnectionState()
         onBack()
     }
-    BackHandler(enabled = addGateway, onBack = cancelAddGateway)
+    HapticBackHandler(enabled = addGateway, onBack = cancelAddGateway)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val confirmHttp = rememberHttpGatewayConfirmation(state.baseUrl)
     val context = LocalContext.current

@@ -22,10 +22,8 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +59,8 @@ import com.m57.hermescontrol.ui.common.extractInitials
 import com.m57.hermescontrol.ui.model.components.ModelPickerDialog
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
+import com.m57.hermescontrol.ui.common.HapticRadioButton as RadioButton
 
 @Composable
 internal fun BotEditorDialogs(

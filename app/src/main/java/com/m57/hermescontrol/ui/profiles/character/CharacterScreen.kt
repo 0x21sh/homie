@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.profiles.character
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -79,6 +78,7 @@ import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedRow
+import com.m57.hermescontrol.ui.common.HapticBackHandler
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
@@ -176,7 +176,7 @@ internal fun CharacterFlow(
         }
     }
     LaunchedEffect(viewModel) { viewModel.open() }
-    BackHandler(onBack = back)
+    HapticBackHandler(onBack = back)
 
     val undoHost = remember { SnackbarHostState() }
     val savedText = stringResource(R.string.character_saved)

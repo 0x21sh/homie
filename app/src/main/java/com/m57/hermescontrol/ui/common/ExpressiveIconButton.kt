@@ -26,6 +26,7 @@ fun ExpressiveIconButton(
     shape: Shape? = null,
     content: @Composable () -> Unit,
 ) {
+    val haptic = rememberHapticClick()
     val buttonShapes =
         if (shape != null) {
             IconButtonShapes(shape = shape, pressedShape = shape)
@@ -33,7 +34,10 @@ fun ExpressiveIconButton(
             IconButtonDefaults.shapes()
         }
     IconButton(
-        onClick = onClick,
+        onClick = {
+            haptic()
+            onClick()
+        },
         shapes = buttonShapes,
         modifier = modifier,
         enabled = enabled,

@@ -37,9 +37,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonColors
@@ -89,6 +87,8 @@ import com.m57.hermescontrol.theme.FadeMaskOpaque
 import kotlinx.coroutines.withTimeoutOrNull
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
+import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
+import com.m57.hermescontrol.ui.common.HapticFilledIconButton as FilledIconButton
 
 /**
  * Bottom controls row for the chat composer, rendered inside the composer card.

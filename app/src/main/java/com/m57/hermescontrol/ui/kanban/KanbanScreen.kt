@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.kanban
 
 import android.net.Uri
 import android.provider.OpenableColumns
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -33,7 +32,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -89,6 +87,7 @@ import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.theme.Spacing
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
+import com.m57.hermescontrol.ui.common.HapticBackHandler
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
@@ -124,6 +123,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
 
 /** The board opens on the running tasks, like the desktop's focus. */
 private const val START_STATUS = "running"
@@ -416,8 +416,8 @@ fun KanbanScreen(
         }
     }
 
-    BackHandler(enabled = showSearch && !isMultiSelectMode) { closeSearch() }
-    BackHandler(enabled = isMultiSelectMode) { endSelection() }
+    HapticBackHandler(enabled = showSearch && !isMultiSelectMode) { closeSearch() }
+    HapticBackHandler(enabled = isMultiSelectMode) { endSelection() }
 
     HermesScaffold(
         modifier = modifier,

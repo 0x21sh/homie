@@ -3,7 +3,6 @@ package com.m57.hermescontrol.ui.analytics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +25,7 @@ import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import java.util.Locale
+import com.m57.hermescontrol.ui.common.HapticFilterChip as FilterChip
 
 private const val TOP_MODELS = 5
 

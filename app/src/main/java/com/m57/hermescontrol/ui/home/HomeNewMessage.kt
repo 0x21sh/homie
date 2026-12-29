@@ -60,7 +60,6 @@ import com.m57.hermescontrol.ui.common.SheetHeader
 import com.m57.hermescontrol.ui.common.SheetRow
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
-import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
 /** Fork (homie): the tonal "new message" button, as tall as the apps button beside the search. */
@@ -146,7 +145,6 @@ private fun ColumnScope.HomeNewMessageContent(
     var selectedBots by remember { mutableStateOf(emptySet<String>()) }
     var groupName by remember { mutableStateOf("") }
     val scheme = MaterialTheme.colorScheme
-    val haptic = rememberHapticClick()
     // With a single bot of its own, another machine's is what makes a group possible.
     val picker = rememberRemoteBotPicker(remoteBotSource, load = groupMode || profiles.size < 2)
     val canGroup = profiles.size >= 2 || picker?.machines?.isNotEmpty() == true
@@ -158,7 +156,6 @@ private fun ColumnScope.HomeNewMessageContent(
         actions = {
             if (canGroup) {
                 HomeGroupModeButton(active = groupMode, enabled = !creatingGroup) {
-                    haptic()
                     groupMode = !groupMode
                 }
             }

@@ -111,7 +111,6 @@ import com.m57.hermescontrol.ui.common.TonalCard
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
-import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.cron.rememberInboxAttention
 import kotlinx.coroutines.launch
@@ -138,7 +137,6 @@ fun BotHome(
     val choosingShareBot = ShareInbox.pending != null && ShareInbox.destination == null
     val searchQuery = if (choosingShareBot) "" else searchText.trim()
     val focusManager = LocalFocusManager.current
-    val haptic = rememberHapticClick()
     var openingSearchResult by remember { mutableStateOf(false) }
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
@@ -222,7 +220,6 @@ fun BotHome(
             avatarFor = { it.resolvedBotAvatar(state.avatarDataUrls) },
             iconFor = { state.iconFor(it.name) },
             onPick = { profile ->
-                haptic()
                 showNewMessage = false
                 openBot(scope, viewModel, profile, openError, focusComposer = true, newChat = true)
             },
@@ -232,7 +229,6 @@ fun BotHome(
             remoteBotSource = remember(state.hostedCapabilities) { viewModel.remoteBotSource() },
             onCreateGroup = { name, members, remoteBots ->
                 if (!creatingGroup && state.connectionOwner == connectionOwner) {
-                    haptic()
                     creatingGroup = true
                     viewModel.createGroupChat(name, members, remoteBots, { creatingGroup = false }) { roomId ->
                         creatingGroup = false
@@ -322,10 +318,7 @@ fun BotHome(
             ) {
                 HomeInboxButton(
                     hasUnread = anyInboxUnread || !rememberInboxAttention(dataScope)?.items.isNullOrEmpty(),
-                    onClick = {
-                        haptic()
-                        NavigationController.navigateTo(InboxOverviewScreen)
-                    },
+                    onClick = { NavigationController.navigateTo(InboxOverviewScreen) },
                 )
                 Spacer(Modifier.weight(1f))
                 if (state.hasHiddenBots) {
@@ -349,10 +342,7 @@ fun BotHome(
                             .size(48.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .clickable(role = Role.Button) {
-                                haptic()
-                                showCreate = true
-                            },
+                            .clickable(role = Role.Button) { showCreate = true },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -400,15 +390,9 @@ fun BotHome(
                                         .clip(CircleShape)
                                         .combinedClickable(
                                             role = Role.Button,
-                                            onClick = {
-                                                haptic()
-                                                openBot(scope, viewModel, center, openError)
-                                            },
+                                            onClick = { openBot(scope, viewModel, center, openError) },
                                             onLongClickLabel = botMenuLabel,
-                                            onLongClick = {
-                                                haptic()
-                                                centerMenuOpen = true
-                                            },
+                                            onLongClick = { centerMenuOpen = true },
                                         ).semantics {
                                             contentDescription = center.effectiveTitle
                                             statusDescription?.let { stateDescription = it }
@@ -563,10 +547,8 @@ fun BotHome(
                         .size(48.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .clickable(role = Role.Button) {
-                            haptic()
-                            showAppsSheet = true
-                        }.testTag("home_apps_button"),
+                        .clickable(role = Role.Button) { showAppsSheet = true }
+                        .testTag("home_apps_button"),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -625,10 +607,7 @@ fun BotHome(
             // Fork (homie): the pencil sits beside the search, mirroring the apps button on the left.
             if (!choosingShareBot && profilesOnHome.isNotEmpty()) {
                 HomeNewMessageButton(
-                    onClick = {
-                        haptic()
-                        showNewMessage = true
-                    },
+                    onClick = { showNewMessage = true },
                 )
             }
         }
@@ -663,7 +642,6 @@ private fun HomeBotListRow(
     ringAngle: State<Float>?,
 ) {
     val scope = rememberCoroutineScope()
-    val haptic = rememberHapticClick()
     val openError = stringResource(R.string.bots_open_profile_failed)
     BotRow(
         profile = profile,
@@ -674,10 +652,7 @@ private fun HomeBotListRow(
         isWorking = profile.name in statuses.working,
         unreadChats = statuses.unreadChats[profile.name] ?: 0,
         ringAngle = ringAngle,
-        onClick = {
-            haptic()
-            openBot(scope, viewModel, profile, openError)
-        },
+        onClick = { openBot(scope, viewModel, profile, openError) },
         menu = { expanded, onDismiss ->
             HomeBotMenu(
                 expanded = expanded,
@@ -775,7 +750,6 @@ private fun BotRow(
     menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit = { _, _ -> },
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val longPressHaptic = rememberHapticClick()
     val menuLabel = stringResource(R.string.home_bot_menu_open)
     val scheme = MaterialTheme.colorScheme
     val hasUnread = unreadChats > 0
@@ -798,10 +772,7 @@ private fun BotRow(
                     role = Role.Button,
                     onClick = onClick,
                     onLongClickLabel = menuLabel,
-                    onLongClick = {
-                        longPressHaptic()
-                        menuOpen = true
-                    },
+                    onLongClick = { menuOpen = true },
                 ).semantics { statusDescription?.let { stateDescription = it } }
                 // The avatar slot carries 4dp for the work ring, so the picture itself starts at 16dp.
                 .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),

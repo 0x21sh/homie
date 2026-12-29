@@ -86,13 +86,15 @@ internal fun BehaviorSection(
             index = 3,
             count = 5,
         )
+        val hapticLabel = stringResource(R.string.settings_haptic_feedback_title)
         SettingsSegmentedSwitchItem(
-            title = stringResource(R.string.settings_haptic_feedback_title),
+            title = hapticLabel,
             subtitle = stringResource(R.string.settings_haptic_feedback_desc),
             checked = hapticFeedbackEnabled,
             onCheckedChange = onHapticFeedbackEnabledChange,
             index = 4,
             count = 5,
+            switchContentDescription = hapticLabel,
         )
     }
 }

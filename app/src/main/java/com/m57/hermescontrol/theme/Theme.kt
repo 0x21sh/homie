@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import com.m57.hermescontrol.ui.common.ProvideAppHaptics
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -46,7 +47,7 @@ fun HermesControlTheme(
             motionScheme = MotionScheme.expressive(),
             typography = remember(appFont) { typographyFor(appFont.family) },
             shapes = HermesShapes,
-            content = content,
+            content = { ProvideAppHaptics { content() } },
         )
     }
 }

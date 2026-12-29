@@ -62,7 +62,6 @@ internal fun FloatingTopBar(
     centerTitle: Boolean = false,
     titlePadding: PaddingValues = FloatingPillAvatarPadding,
 ) {
-    val haptic = rememberHapticClick()
     Row(
         modifier =
             modifier
@@ -76,10 +75,7 @@ internal fun FloatingTopBar(
                 FloatingCircleButton(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     label = stringResource(R.string.content_desc_back),
-                    onClick = {
-                        haptic()
-                        icon.onBack()
-                    },
+                    onClick = icon.onBack,
                     modifier = Modifier.testTag("back_button"),
                 )
             }
@@ -108,9 +104,13 @@ fun FloatingCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val haptic = rememberHapticClick()
     HermesTooltip(label) {
         Surface(
-            onClick = onClick,
+            onClick = {
+                haptic()
+                onClick()
+            },
             shape = CircleShape,
             color = floatingControlColor(),
             contentColor = MaterialTheme.colorScheme.onSurface,

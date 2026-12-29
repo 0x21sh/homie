@@ -1547,7 +1547,7 @@
     <string name="home_ask_bot">Tanya %1$s</string>
     <string name="home_play">Putar</string>
     <string name="settings_haptic_feedback_title">Umpan balik haptik</string>
-    <string name="settings_haptic_feedback_desc">Getaran singkat saat Anda mengetuk kembali, membuka menu obrolan, atau mengetuk bot</string>
+    <string name="settings_haptic_feedback_desc">Getaran singkat saat mengetuk, menekan lama, atau menggeser kembali</string>
     <string name="cron_inbox_title">Kotak masuk</string>
     <string name="cron_inbox_attention_title">Perlu balasan Anda</string>
     <string name="cron_inbox_deliveries_title">Hasil rutinitas</string>

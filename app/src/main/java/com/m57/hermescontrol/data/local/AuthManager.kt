@@ -1217,7 +1217,7 @@ object AuthManager {
         _chatPinchZoomEnabledFlow.value = enabled
     }
 
-    /** Whether taps such as back and the chat menu give a short vibration (Settings → General). */
+    /** Whether taps, long presses and the back gesture give a short vibration (Settings → General). */
     fun isHapticFeedbackEnabled(): Boolean = serverStore.getLatestState().hapticFeedbackEnabled
 
     fun setHapticFeedbackEnabled(enabled: Boolean) {

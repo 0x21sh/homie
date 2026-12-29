@@ -33,6 +33,7 @@ import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.TonalCardGroup
+import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.sessions.cleanSearchSnippet
 import com.m57.hermescontrol.ui.sessions.highlightSearchText
 import kotlinx.coroutines.delay
@@ -192,8 +193,12 @@ private fun HomeChatSearchRow(
 ) {
     val snippet = remember(hit.snippet) { hit.snippet?.let(::cleanSearchSnippet).orEmpty() }
     val colors = MaterialTheme.colorScheme
+    val haptic = rememberHapticClick()
     ListItem(
-        onClick = onClick,
+        onClick = {
+            haptic()
+            onClick()
+        },
         content = {
             Text(
                 text = hit.title?.takeIf(String::isNotBlank) ?: stringResource(R.string.home_search_untitled),

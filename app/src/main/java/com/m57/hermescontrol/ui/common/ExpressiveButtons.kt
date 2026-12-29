@@ -36,6 +36,7 @@ fun ExpressiveButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val haptic = rememberHapticClick()
     val buttonShapes =
         if (shape != null) {
             ButtonShapes(shape = shape, pressedShape = shape)
@@ -43,7 +44,10 @@ fun ExpressiveButton(
             ButtonDefaults.shapes()
         }
     Button(
-        onClick = onClick,
+        onClick = {
+            haptic()
+            onClick()
+        },
         shapes = buttonShapes,
         modifier = modifier,
         enabled = enabled,
@@ -75,6 +79,7 @@ fun ExpressiveFilledTonalButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val haptic = rememberHapticClick()
     val buttonShapes =
         if (shape != null) {
             ButtonShapes(shape = shape, pressedShape = shape)
@@ -82,7 +87,10 @@ fun ExpressiveFilledTonalButton(
             ButtonDefaults.shapes()
         }
     FilledTonalButton(
-        onClick = onClick,
+        onClick = {
+            haptic()
+            onClick()
+        },
         shapes = buttonShapes,
         modifier = modifier,
         enabled = enabled,
@@ -114,6 +122,7 @@ fun ExpressiveOutlinedButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val haptic = rememberHapticClick()
     val buttonShapes =
         if (shape != null) {
             ButtonShapes(shape = shape, pressedShape = shape)
@@ -121,7 +130,10 @@ fun ExpressiveOutlinedButton(
             ButtonDefaults.shapes()
         }
     OutlinedButton(
-        onClick = onClick,
+        onClick = {
+            haptic()
+            onClick()
+        },
         shapes = buttonShapes,
         modifier = modifier,
         enabled = enabled,
@@ -153,6 +165,7 @@ fun ExpressiveTextButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val haptic = rememberHapticClick()
     val buttonShapes =
         if (shape != null) {
             ButtonShapes(shape = shape, pressedShape = shape)
@@ -160,7 +173,10 @@ fun ExpressiveTextButton(
             ButtonDefaults.shapes()
         }
     TextButton(
-        onClick = onClick,
+        onClick = {
+            haptic()
+            onClick()
+        },
         shapes = buttonShapes,
         modifier = modifier,
         enabled = enabled,

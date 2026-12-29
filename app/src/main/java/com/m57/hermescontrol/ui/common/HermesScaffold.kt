@@ -105,7 +105,6 @@ fun HermesScaffold(
             TopAppBarDefaults.enterAlwaysScrollBehavior()
         }
 
-    val haptic = rememberHapticClick()
     val feedbackHostState = remember { SnackbarHostState() }
 
     CompositionLocalProvider(LocalActionFeedbackHost provides feedbackHostState) {
@@ -126,10 +125,7 @@ fun HermesScaffold(
                                     HermesIconButton(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                         label = stringResource(R.string.content_desc_back),
-                                        onClick = {
-                                            haptic()
-                                            icon.onBack()
-                                        },
+                                        onClick = icon.onBack,
                                         modifier = Modifier.testTag("back_button"),
                                     )
                                 }

@@ -63,6 +63,7 @@ fun ExpressiveChoiceRow(
     revealSelected: Boolean = false,
 ) {
     val scrollState = rememberScrollState()
+    val haptic = rememberHapticClick()
     var selectedBounds by remember { mutableStateOf<IntRange?>(null) }
     if (revealSelected) {
         LaunchedEffect(selectedIndex, selectedBounds != null) {
@@ -96,6 +97,7 @@ fun ExpressiveChoiceRow(
                         checked = isSelected,
                         onCheckedChange = { checked ->
                             if (checked && !isSelected) {
+                                haptic()
                                 onSelect(index)
                             }
                         },

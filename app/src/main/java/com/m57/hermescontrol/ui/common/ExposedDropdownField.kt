@@ -1,7 +1,6 @@
 package com.m57.hermescontrol.ui.common
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -15,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.m57.hermescontrol.applock.PrivateExposedDropdownMenu
+import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
 
 /** Dropdown field with a fixed list of options. */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -22,9 +22,16 @@ fun ExpressiveSwitch(
     colors: SwitchColors = SwitchDefaults.colors(),
     interactionSource: MutableInteractionSource? = null,
 ) {
+    val haptic = rememberHapticClick()
     Switch(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange =
+            onCheckedChange?.let { change ->
+                { checked ->
+                    haptic()
+                    change(checked)
+                }
+            },
         modifier = modifier,
         thumbContent =
             thumbContent ?: if (checked) {

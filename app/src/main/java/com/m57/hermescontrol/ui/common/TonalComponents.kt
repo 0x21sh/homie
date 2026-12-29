@@ -104,8 +104,12 @@ fun TonalCard(
     val border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
     val body: @Composable () -> Unit = { Column(Modifier.fillMaxWidth(), content = content) }
     if (onClick != null) {
+        val haptic = rememberHapticClick()
         Surface(
-            onClick = onClick,
+            onClick = {
+                haptic()
+                onClick()
+            },
             modifier = modifier.fillMaxWidth(),
             shape = TonalDefaults.CardShape,
             color = MaterialTheme.colorScheme.surfaceContainer,

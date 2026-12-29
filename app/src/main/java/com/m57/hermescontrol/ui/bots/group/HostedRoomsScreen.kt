@@ -3,7 +3,6 @@ package com.m57.hermescontrol.ui.bots.group
 import android.content.Intent
 import android.provider.OpenableColumns
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -46,7 +45,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
@@ -119,6 +117,7 @@ import com.m57.hermescontrol.ui.chat.components.rememberChatScrollController
 import com.m57.hermescontrol.ui.common.Card
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
+import com.m57.hermescontrol.ui.common.HapticBackHandler
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.HermesTooltip
@@ -143,6 +142,7 @@ import java.io.File
 import java.util.Base64
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+import com.m57.hermescontrol.ui.common.HapticFilledIconButton as FilledIconButton
 
 @Composable
 fun HostedRoomsScreen(
@@ -249,7 +249,7 @@ fun HostedRoomsScreen(
             else -> viewModel.select(null)
         }
     }
-    BackHandler(
+    HapticBackHandler(
         enabled = state.selectedRoomId != null && (initialRoomId == null || state.pendingSend != null),
         onBack = requestBack,
     )
