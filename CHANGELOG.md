@@ -13,6 +13,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Home: the always-visible search bar at the bottom is gone. A magnifier button now sits right next
   to the apps button in the bottom-left corner, in the same size and colours; tapping it opens the
   search field (same behaviour as before) and a close button next to it closes it again.
+- New defaults: the bot accent colour is `#314B92` instead of `#263B50`, the app font is Inter instead of the
+  system sans serif, and chat text starts at 100 % (1.0×) instead of 1.15×. Bots without a stored colour and
+  stores without a stored font move to the new defaults; a stored chat text size stays as it is.
 
 ## [1.6.8] - 2026-12-29
 

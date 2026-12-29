@@ -20,11 +20,11 @@ class AppFontPersistenceTest {
         }
 
     @Test
-    fun `new install and store without a font start with sans serif`() =
+    fun `new install and store without a font start with inter`() =
         runBlocking {
-            assertEquals(AppFont.SANS_SERIF, AppFont.fromId(ServerStoreSerializer.defaultValue.appFontId))
+            assertEquals(AppFont.INTER, AppFont.fromId(ServerStoreSerializer.defaultValue.appFontId))
             val read = ServerStoreSerializer.readFrom(ByteArrayInputStream("""{"baseUrl":"http://x"}""".toByteArray()))
-            assertEquals(AppFont.SANS_SERIF, AppFont.fromId(read.appFontId))
+            assertEquals(AppFont.INTER, AppFont.fromId(read.appFontId))
         }
 
     @Test

@@ -471,7 +471,7 @@ class BotsViewModelTest {
 
             vm.createBot("New-Bot", "", "", DEFAULT_BOT_ACCENT, null, null) {}
             advanceUntilIdle()
-            assertEquals("#263B50", storedColour())
+            assertEquals("#314B92", storedColour())
 
             vm.updateBotMeta(name = "new-bot", title = "", description = "", color = "#3366CC") {}
             advanceUntilIdle()

@@ -29,7 +29,7 @@ import com.m57.hermescontrol.theme.parseHexColor
 // Fork (homie): the profile accent colour, shared by the create sheet, the edit sheet and the chat.
 
 /** Accent of a new bot, and of every bot without a readable stored colour. */
-internal const val DEFAULT_BOT_ACCENT = "#263B50"
+internal const val DEFAULT_BOT_ACCENT = "#314B92"
 
 private val AccentPresets =
     listOf(
