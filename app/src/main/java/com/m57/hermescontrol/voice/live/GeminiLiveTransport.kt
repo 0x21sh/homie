@@ -303,6 +303,26 @@ class GeminiLiveTransport(
         }
     }
 
+    /**
+     * Pick a different voice mid-call. The voice is locked into the ephemeral token's setup, so
+     * the call rotates onto a freshly minted session for the new voice; the transcript carries
+     * over as history and the old session resumption handle is dropped (it would keep the voice).
+     */
+    override fun setVoice(voice: String) {
+        val next = voice.trim()
+        if (next.isEmpty() || next == this.voice || isAbandoned()) return
+        this.voice = next
+        if (phase != Phase.LIVE) return
+        coroutineScope.launch {
+            var waited = 0
+            while (reconnecting && !isAbandoned() && waited < VOICE_RECONNECT_WAIT_STEPS) {
+                delay(VOICE_RECONNECT_WAIT_MS)
+                waited += 1
+            }
+            reconnect("voice_changed", resume = false)
+        }
+    }
+
     override fun close() {
         if (finalized.get()) return
         closing.set(true)
@@ -1079,6 +1099,7 @@ class GeminiLiveTransport(
 
     private suspend fun reconnect(
         @Suppress("UNUSED_PARAMETER") reason: String,
+        resume: Boolean = true,
     ) {
         if (reconnecting || isAbandoned()) return
         reconnecting = true
@@ -1091,7 +1112,7 @@ class GeminiLiveTransport(
         try {
             for (attempt in 1..RECONNECT_ATTEMPTS) {
                 if (isAbandoned()) return
-                val handle = resumeHandle
+                val handle = if (resume) resumeHandle else ""
                 try {
                     connectSession(
                         history = if (handle.isBlank()) carryOverHistory() else null,
@@ -1221,6 +1242,8 @@ class GeminiLiveTransport(
     }
 
     companion object {
+        private const val VOICE_RECONNECT_WAIT_MS = 100L
+        private const val VOICE_RECONNECT_WAIT_STEPS = 50
         const val INPUT_SAMPLE_RATE = 16_000
         const val OUTPUT_SAMPLE_RATE = 24_000
         const val SETUP_TIMEOUT_MS = 15_000L

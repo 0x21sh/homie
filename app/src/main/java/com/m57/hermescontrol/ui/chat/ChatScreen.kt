@@ -1781,6 +1781,8 @@ fun ChatScreen(
                 onToggleMute = viewModel::toggleLiveCallMute,
                 onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
                 onHangUp = viewModel::endLiveCall,
+                onSelectVoice = viewModel::setLiveCallVoice,
+                onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
             )
         }
     }

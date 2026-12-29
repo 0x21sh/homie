@@ -2062,6 +2062,12 @@
     <string name="voice_live_mute">Mikrofon stummschalten</string>
     <string name="voice_live_unmute">Mikrofon einschalten</string>
     <string name="voice_live_hang_up">Auflegen</string>
+    <string name="voice_live_audio_settings">Sprachausgabe</string>
+    <string name="voice_live_audio_settings_for_call">Gilt für diesen Call</string>
+    <string name="voice_live_voice_section">Stimme</string>
+    <string name="voice_live_voice_unavailable">Mit diesem Modell nicht verfügbar</string>
+    <string name="voice_live_transcript">Transkript anzeigen</string>
+    <string name="voice_live_transcript_desc">Mitlesen während des Calls</string>
     <string name="session_control_sheet_title">Sitzungssteuerung</string>
     <string name="session_control_refresh">Sitzungssteuerung aktualisieren</string>
     <string name="session_control_dismiss">Ausblenden</string>

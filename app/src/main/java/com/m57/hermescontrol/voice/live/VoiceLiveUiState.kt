@@ -13,7 +13,7 @@ enum class VoiceLivePhase {
     ERROR,
 }
 
-/** One caption row kept internally for the live call; never rendered in the call UI. */
+/** One caption row kept for the live call; shown under the avatar while the transcript is on. */
 data class VoiceLiveCaption(
     val id: String,
     val speaker: LiveSpeaker,
@@ -24,13 +24,16 @@ data class VoiceLiveCaption(
 
 /**
  * Immutable UI snapshot of the active Live Voice session. The call sheet and floating pill show
- * phase, level and tool status only; transcript text is filed into chat when the call ends.
+ * phase, level and tool status; with [showTranscript] on, the latest lines the session delivers
+ * run under the avatar. [showTranscript] is display-only — the transcript is filed into chat when
+ * the call ends either way.
  */
 data class VoiceLiveUiState(
     val phase: VoiceLivePhase = VoiceLivePhase.IDLE,
     val engine: VoiceLiveMode? = null,
     val model: String = "",
     val voice: String = "",
+    val showTranscript: Boolean = true,
     val isMuted: Boolean = false,
     val isExpanded: Boolean = true,
     val audioRoute: CallAudioRoute = CallAudioRoute.EARPIECE,

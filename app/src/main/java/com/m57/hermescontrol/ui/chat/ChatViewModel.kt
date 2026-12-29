@@ -731,6 +731,10 @@ class ChatViewModel(
 
     fun selectLiveCallAudioRoute(route: CallAudioRoute) = voiceLiveDelegate.selectAudioRoute(route)
 
+    fun setLiveCallVoice(voice: String) = voiceLiveDelegate.setVoice(voice)
+
+    fun setLiveCallTranscriptVisible(visible: Boolean) = voiceLiveDelegate.setTranscriptVisible(visible)
+
     fun dismissLiveCallError() = voiceLiveDelegate.dismissError()
 
     private fun buildVoiceLiveSeedHistory(): List<VoiceLiveHistoryMessage> {

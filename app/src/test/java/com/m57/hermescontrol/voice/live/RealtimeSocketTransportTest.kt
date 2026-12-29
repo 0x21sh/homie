@@ -69,6 +69,53 @@ class RealtimeSocketTransportTest {
     }
 
     @Test
+    fun `grok setVoice re-voices the running session with a partial session update`() =
+        runBlocking {
+            val serverFrames = LinkedBlockingQueue<String>()
+            val serverSocket = CompletableDeferred<WebSocket>()
+            server.enqueue(wsUpgrade(serverFrames, serverSocket, subprotocol = "xai-client-secret.grok-tok"))
+            val wsUrl = server.url("/grok/realtime").toString().replace("http://", "ws://")
+            val transport =
+                RealtimeSocketTransport(
+                    engine = VoiceLiveMode.GROK_LIVE,
+                    scope = dataScope,
+                    grantCache = null,
+                    mintSession = {
+                        NetworkResult.Success(
+                            VoiceLiveSessionResponse(
+                                ok = true,
+                                engine = "grok-live",
+                                token = "grok-tok",
+                                url = wsUrl,
+                                sessionUpdate =
+                                    buildJsonObject {
+                                        put("type", "session.update")
+                                        put("session", buildJsonObject { put("voice", "ara") })
+                                    },
+                                greeting = "",
+                            ),
+                        )
+                    },
+                    audioEngine = FakeLiveAudioEngine(),
+                    handlers = RecordingHandlers(),
+                    okHttpClient = client,
+                    coroutineScope = scope,
+                )
+
+            transport.start(emptyList())
+            requireNotNull(serverFrames.poll(5, TimeUnit.SECONDS))
+            val sock = withTimeout(5_000) { serverSocket.await() }
+            sock.send("""{"type":"session.updated"}""")
+            waitUntil { transport.connected }
+
+            transport.setVoice("eve")
+            val update = json.parseToJsonElement(requireNotNull(serverFrames.poll(5, TimeUnit.SECONDS))).jsonObject
+            assertEquals("session.update", update["type"]!!.jsonPrimitive.content)
+            assertEquals("eve", update["session"]!!.jsonObject["voice"]!!.jsonPrimitive.content)
+            transport.close()
+        }
+
+    @Test
     fun `grok connects with xai subprotocol, streams 16k audio, force_message speak, and system think`() =
         runBlocking {
             val serverFrames = LinkedBlockingQueue<String>()
