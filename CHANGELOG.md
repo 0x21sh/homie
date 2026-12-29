@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.9] - 2026-12-29
+
 ### Added
 
 - Home: a long press on the inbox icon opens the "Mark all as read" action (same wording as in the
