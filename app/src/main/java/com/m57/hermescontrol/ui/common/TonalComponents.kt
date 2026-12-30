@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -48,10 +49,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 
 private const val DISABLED_ALPHA = 0.38f
 
@@ -67,22 +71,61 @@ val LocalActionSheetCards = compositionLocalOf { false }
  * Every color comes from [MaterialTheme.colorScheme]; the values live in theme/Color.kt.
  */
 object TonalDefaults {
-    val CardRadius = 20.dp
-    val CardShape = RoundedCornerShape(CardRadius)
-    val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    val DialogShape = RoundedCornerShape(28.dp)
+    private val ClassicCardShape = RoundedCornerShape(18.dp)
+    private val GrokCardShape = RoundedCornerShape(20.dp)
+    private val ClassicSheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    private val GrokSheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    private val ClassicDialogShape = RoundedCornerShape(24.dp)
+    private val ClassicChipShape = RoundedCornerShape(8.dp)
+
+    /** Card radius: 18dp in the Classic design, 20dp in the new designs. */
+    val CardRadius: Dp
+        @Composable get() = if (LocalAppDesign.current == AppDesign.CLASSIC) 18.dp else 20.dp
+    val CardShape: Shape
+        @Composable get() = if (LocalAppDesign.current == AppDesign.CLASSIC) ClassicCardShape else GrokCardShape
+    val SheetShape: Shape
+        @Composable get() = if (LocalAppDesign.current == AppDesign.CLASSIC) ClassicSheetShape else GrokSheetShape
+    val DialogShape: Shape
+        @Composable
+        get() = if (LocalAppDesign.current == AppDesign.CLASSIC) ClassicDialogShape else RoundedCornerShape(28.dp)
     val FieldShape = RoundedCornerShape(12.dp)
-    val ChipShape = RoundedCornerShape(12.dp)
+    val ChipShape: Shape
+        @Composable get() =
+            if (LocalAppDesign.current ==
+                AppDesign.CLASSIC
+            ) {
+                ClassicChipShape
+            } else {
+                RoundedCornerShape(12.dp)
+            }
     val SheetRowShape = RoundedCornerShape(12.dp)
     val PagePadding = 16.dp
     val GroupSpacing = 16.dp
     val SheetRowHeight = 48.dp
     val Hairline = 1.dp
 
-    /** Top-bar title: 20/26sp SemiBold per Grok × Gemini screen-title scale. Scales with font scale. */
-    val TopBarTitle =
-        TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.015).em)
-    val SectionLabel = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+    /** Top-bar title: 20/26sp SemiBold in the new designs, Classic's 20sp Medium. Scales with font scale. */
+    val TopBarTitle: TextStyle
+        @Composable
+        get() =
+            if (LocalAppDesign.current == AppDesign.CLASSIC) {
+                TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.01).em)
+            } else {
+                TextStyle(
+                    fontSize = 20.sp,
+                    lineHeight = 26.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = (-0.015).em,
+                )
+            }
+    val SectionLabel: TextStyle
+        @Composable
+        get() =
+            if (LocalAppDesign.current == AppDesign.CLASSIC) {
+                TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.02.em)
+            } else {
+                TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+            }
     val DialogTitle = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium)
     val SheetTitle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium)
 
@@ -101,7 +144,12 @@ fun TonalSectionLabel(
         text = text,
         modifier = modifier.padding(start = 4.dp, bottom = 6.dp).semantics { heading() },
         style = TonalDefaults.SectionLabel,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color =
+            if (LocalAppDesign.current == AppDesign.CLASSIC) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
     )
 }
 
@@ -117,6 +165,7 @@ fun TonalCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val border = BorderStroke(TonalDefaults.Hairline, borderColor ?: MaterialTheme.colorScheme.outlineVariant)
+    val cardShape = TonalDefaults.CardShape
     val body: @Composable () -> Unit = { Column(Modifier.fillMaxWidth(), content = content) }
     if (onClick != null) {
         val haptic = rememberHapticClick()
@@ -126,7 +175,7 @@ fun TonalCard(
                 onClick()
             },
             modifier = modifier.fillMaxWidth(),
-            shape = TonalDefaults.CardShape,
+            shape = cardShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
             border = border,
@@ -135,7 +184,7 @@ fun TonalCard(
     } else {
         Surface(
             modifier = modifier.fillMaxWidth(),
-            shape = TonalDefaults.CardShape,
+            shape = cardShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
             border = border,

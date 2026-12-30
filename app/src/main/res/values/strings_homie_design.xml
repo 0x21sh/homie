@@ -3,6 +3,7 @@
     <string name="settings_app_design_title">App design</string>
     <string name="app_design_grok_gemini">Grok × Gemini</string>
     <string name="app_design_orbit">Orbit</string>
+    <string name="app_design_classic">Classic</string>
     <string name="orbit_hero_eyebrow">Main agent</string>
     <string name="orbit_tab_agents">Agents</string>
     <string name="orbit_tab_activity">Activity</string>

@@ -65,7 +65,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.remote.ClientCertificates
 import com.m57.hermescontrol.data.remote.ServerEndpoint
+import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HomeInk
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.bots.botAccentColor
 import com.m57.hermescontrol.ui.common.CustomHeadersButton
 import com.m57.hermescontrol.ui.common.HapticBackHandler
@@ -256,30 +258,45 @@ internal fun AuthLoginContent(
             (state.authMode != DashboardAuthMode.BROWSER || state.browserSupported)
     val submitFromKeyboard = { if (canSubmit) onPrimaryAction() }
     val validUrl = remember(state.baseUrl) { runCatching { ServerEndpoint.parseForBuild(state.baseUrl) }.isSuccess }
+    val classic = LocalAppDesign.current == AppDesign.CLASSIC
 
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = if (addGateway) 12.dp else 24.dp),
+                .padding(
+                    horizontal = if (classic) 24.dp else 20.dp,
+                    vertical =
+                        if (addGateway) {
+                            12.dp
+                        } else if (classic) {
+                            32.dp
+                        } else {
+                            24.dp
+                        },
+                ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!addGateway) {
             Box(
                 modifier =
-                    Modifier
-                        .size(72.dp)
-                        .clip(CircleShape)
-                        .background(botAccentColor(null)),
+                    if (classic) {
+                        Modifier.size(64.dp)
+                    } else {
+                        Modifier
+                            .size(72.dp)
+                            .clip(CircleShape)
+                            .background(botAccentColor(null))
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Filled.Bolt,
                     contentDescription = null,
-                    tint = HomeInk,
-                    modifier = Modifier.size(40.dp),
+                    tint = if (classic) MaterialTheme.colorScheme.primary else HomeInk,
+                    modifier = Modifier.size(if (classic) 48.dp else 40.dp),
                 )
             }
 

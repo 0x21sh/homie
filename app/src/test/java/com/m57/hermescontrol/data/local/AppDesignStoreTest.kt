@@ -60,6 +60,11 @@ class AppDesignStoreTest {
         assertEquals(AppDesign.GROK_GEMINI, AppDesign.fromId("orbit-v2"))
         assertEquals(AppDesign.ORBIT, AppDesign.fromId("orbit"))
         assertEquals(AppDesign.GROK_GEMINI, AppDesign.fromId("grok_gemini"))
+        assertEquals(AppDesign.CLASSIC, AppDesign.fromId("classic"))
+        assertEquals(
+            listOf("grok_gemini", "orbit", "classic"),
+            AppDesign.entries.map { it.id },
+        )
         assertEquals(
             AppDesign.entries.size,
             AppDesign.entries

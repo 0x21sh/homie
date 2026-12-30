@@ -73,12 +73,15 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton
+import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.orbit.OrbitTileButton
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
+import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
-private val HomeSheetTileShape = TonalDefaults.CardShape
+private val HomeSheetTileShape: androidx.compose.ui.graphics.Shape
+    @Composable get() = TonalDefaults.CardShape
 
 private data class HomeAppTile(
     val id: Any,
@@ -181,6 +184,7 @@ internal fun HomeAppsContent(
         if (editing) HomeAppsSplit(tiles, emptyList()) else splitHomeApps(tiles, visibleIds, idOf)
     val orbit = LocalAppDesign.current == AppDesign.ORBIT
     val columns = if (orbit) 3 else homeAppsColumns(split.visible.size)
+    val classic = LocalAppDesign.current == AppDesign.CLASSIC
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
         modifier = modifier,
@@ -190,10 +194,16 @@ internal fun HomeAppsContent(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            HomeAppsSheetHeader(editing = editing, onToggleEdit = { editing = !editing })
+        if (!classic) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                HomeAppsSheetHeader(editing = editing, onToggleEdit = { editing = !editing })
+            }
         }
         if (editing) {
+            if (classic) {
+                // Classic: the pencil sits in the top left corner and closes the editor.
+                item(span = { GridItemSpan(maxLineSpan) }) { HomeAppsEditHeader(onDone = { editing = false }) }
+            }
             val available = tiles.map(idOf)
             items(tiles, key = { it.id.toString() }) { tile ->
                 val id = idOf(tile)
@@ -206,7 +216,48 @@ internal fun HomeAppsContent(
             if (split.folded.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) { HomeMoreApps(split.folded, columns) }
             }
+            if (classic) {
+                item(span = { GridItemSpan(maxLineSpan) }) { HomeAppsEditButton(onClick = { editing = true }) }
+            }
         }
+    }
+}
+
+/** Classic apps sheet: pencil bottom left opens the visible-apps editor. */
+@Composable
+private fun HomeAppsEditButton(onClick: () -> Unit) {
+    val description = stringResource(R.string.home_apps_edit_visible)
+    Row(Modifier.fillMaxWidth()) {
+        HermesTooltip(description) {
+            IconButton(
+                onClick = onClick,
+                modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_edit"),
+            ) {
+                Icon(Icons.Outlined.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** Classic editor header: the pencil moves to the top left corner and ends editing. */
+@Composable
+private fun HomeAppsEditHeader(onDone: () -> Unit) {
+    val description = stringResource(R.string.home_apps_edit_done)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        HermesTooltip(description) {
+            IconButton(
+                onClick = onDone,
+                modifier = Modifier.semantics { contentDescription = description }.testTag("home_apps_edit_done"),
+            ) {
+                Icon(Icons.Outlined.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+        Text(
+            text = stringResource(R.string.home_apps_edit_hint),
+            modifier = Modifier.weight(1f).padding(start = 4.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -339,6 +390,7 @@ private fun HomeAppTileCell(tile: HomeAppTile) {
         )
         return
     }
+    val classic = LocalAppDesign.current == AppDesign.CLASSIC
     Column(
         modifier =
             Modifier
@@ -346,8 +398,8 @@ private fun HomeAppTileCell(tile: HomeAppTile) {
                 .clip(HomeSheetTileShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(role = Role.Button, onClick = tile.onClick)
-                .heightIn(min = 96.dp)
-                .padding(horizontal = 8.dp, vertical = 14.dp)
+                .heightIn(min = if (classic) 88.dp else 96.dp)
+                .padding(horizontal = 8.dp, vertical = if (classic) 8.dp else 14.dp)
                 .testTag(tile.testTag),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -355,11 +407,15 @@ private fun HomeAppTileCell(tile: HomeAppTile) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
             Icon(tile.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
         }
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(if (classic) 6.dp else 8.dp))
         Text(
             text = stringResource(tile.label),
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
+            style =
+                if (classic) {
+                    MaterialTheme.typography.labelMedium
+                } else {
+                    MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
+                },
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,

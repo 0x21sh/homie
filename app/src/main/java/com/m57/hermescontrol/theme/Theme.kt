@@ -34,10 +34,23 @@ fun HermesControlTheme(
             ThemePreference.DARK -> true
         }
     val orbit = appDesign == AppDesign.ORBIT
+    val classic = appDesign == AppDesign.CLASSIC
     val colorScheme =
-        remember(appDesign, darkTheme) { if (orbit) orbitColorScheme(darkTheme) else homeColorScheme(darkTheme) }
+        remember(appDesign, darkTheme) {
+            when {
+                orbit -> orbitColorScheme(darkTheme)
+                classic -> classicColorScheme(darkTheme)
+                else -> homeColorScheme(darkTheme)
+            }
+        }
     val statusColors =
-        remember(appDesign, darkTheme) { if (orbit) orbitStatusColors(darkTheme) else homeStatusColors(darkTheme) }
+        remember(appDesign, darkTheme) {
+            when {
+                orbit -> orbitStatusColors(darkTheme)
+                classic -> classicStatusColors(darkTheme)
+                else -> homeStatusColors(darkTheme)
+            }
+        }
 
     CompositionLocalProvider(
         LocalAppDesign provides appDesign,
@@ -52,8 +65,22 @@ fun HermesControlTheme(
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
-            typography = remember(appDesign, appFont) { typographyForDesign(appDesign, appFont) },
-            shapes = remember(appDesign) { shapesForDesign(appDesign) },
+            typography =
+                remember(appDesign, appFont) {
+                    when (appDesign) {
+                        AppDesign.ORBIT -> orbitTypography(appFont.family)
+                        AppDesign.CLASSIC -> classicTypographyFor(appFont.family)
+                        else -> typographyForDesign(appDesign, appFont)
+                    }
+                },
+            shapes =
+                remember(appDesign) {
+                    when (appDesign) {
+                        AppDesign.ORBIT -> OrbitShapes
+                        AppDesign.CLASSIC -> ClassicShapes
+                        else -> shapesForDesign(appDesign)
+                    }
+                },
             content = { ProvideAppHaptics { content() } },
         )
     }

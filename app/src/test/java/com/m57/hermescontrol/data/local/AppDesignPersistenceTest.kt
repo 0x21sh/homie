@@ -25,8 +25,15 @@ class AppDesignPersistenceTest {
         prefs.edit().putString("app_design", "no-such-design").commit()
         assertEquals(AppDesign.GROK_GEMINI, persistence.load())
 
+        prefs.edit().putString("app_design", "classic").commit()
+        assertEquals(AppDesign.CLASSIC, persistence.load())
+
         persistence.save(AppDesign.ORBIT)
         assertEquals(AppDesign.ORBIT, SharedPreferencesAppDesignPersistence(context).load())
         assertEquals("orbit", prefs.getString("app_design", null))
+
+        persistence.save(AppDesign.CLASSIC)
+        assertEquals(AppDesign.CLASSIC, SharedPreferencesAppDesignPersistence(context).load())
+        assertEquals("classic", prefs.getString("app_design", null))
     }
 }

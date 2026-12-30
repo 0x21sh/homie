@@ -71,6 +71,16 @@ fun LandingScreen(
     modifier: Modifier = Modifier,
     onConnections: () -> Unit = {},
 ) {
+    if (LocalAppDesign.current == AppDesign.CLASSIC) {
+        ClassicLandingScreen(
+            onAuthLogin = onAuthLogin,
+            appLanguage = appLanguage,
+            onAppLanguageChange = onAppLanguageChange,
+            modifier = modifier,
+            onConnections = onConnections,
+        )
+        return
+    }
     Box(
         modifier =
             modifier

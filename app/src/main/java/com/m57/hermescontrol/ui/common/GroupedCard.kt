@@ -44,8 +44,10 @@ import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
  * divider, padding and toggle style so every settings surface reads the same.
  */
 object GroupedCardDefaults {
-    val Radius = TonalDefaults.CardRadius
-    val Shape = TonalDefaults.CardShape
+    val Radius: androidx.compose.ui.unit.Dp
+        @Composable get() = TonalDefaults.CardRadius
+    val Shape: androidx.compose.ui.graphics.Shape
+        @Composable get() = TonalDefaults.CardShape
     val RowMinHeight = 56.dp
     val HorizontalPadding = 16.dp
     val IconSlot = 22.dp

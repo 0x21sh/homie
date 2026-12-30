@@ -160,12 +160,26 @@ internal fun SettingsConnectionPage(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     // Grok × Gemini danger button: soft error container at 16dp, not a solid alarm block.
-                    shape = RoundedCornerShape(16.dp),
+                    // Classic keeps main's solid error fill.
+                    shape =
+                        if (com.m57.hermescontrol.theme.LocalAppDesign.current ==
+                            com.m57.hermescontrol.theme.AppDesign.CLASSIC
+                        ) {
+                            null
+                        } else {
+                            RoundedCornerShape(16.dp)
+                        },
                     colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        ),
+                        if (com.m57.hermescontrol.theme.LocalAppDesign.current ==
+                            com.m57.hermescontrol.theme.AppDesign.CLASSIC
+                        ) {
+                            ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                        } else {
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        },
                 ) {
                     Text(stringResource(R.string.settings_logout))
                 }

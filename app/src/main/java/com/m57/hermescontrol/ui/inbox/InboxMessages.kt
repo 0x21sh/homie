@@ -96,6 +96,10 @@ internal fun filterInboxMessages(
 /** Fork (homie): every inbox message of the active profile, laid out like the chat list of a bot. */
 @Composable
 fun InboxMessagesContent(viewModel: CronJobsViewModel = viewModel()) {
+    if (com.m57.hermescontrol.theme.LocalAppDesign.current == com.m57.hermescontrol.theme.AppDesign.CLASSIC) {
+        ClassicInboxMessagesContent(viewModel = viewModel)
+        return
+    }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val wsStatus by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()

@@ -220,17 +220,22 @@ internal fun BotProfileCarousel(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-        shown.role?.takeIf { it.isNotBlank() }?.let { role ->
-            Text(
-                text = role,
-                modifier = Modifier.padding(horizontal = 24.dp).testTag("bot_profile_role"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        shown.role
+            ?.takeIf {
+                it.isNotBlank() &&
+                    com.m57.hermescontrol.theme.LocalAppDesign.current !=
+                    com.m57.hermescontrol.theme.AppDesign.CLASSIC
+            }?.let { role ->
+                Text(
+                    text = role,
+                    modifier = Modifier.padding(horizontal = 24.dp).testTag("bot_profile_role"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         if (onEdit != null) {
             // The editor is a bottom sheet, which vibrates itself when it opens. It always edits the
             // active bot, so it waits until the shown one is active.

@@ -37,6 +37,7 @@ internal fun advancedEntryStroke(): BorderStroke =
 internal fun Modifier.advancedEntryOutline(marked: Boolean): Modifier {
     if (!marked) return this
     val stroke = advancedEntryStroke()
+    val radius = TonalDefaults.CardRadius
     return drawWithContent {
         drawContent()
         // Whole pixels, otherwise the thin line is smeared over two rows.
@@ -46,7 +47,7 @@ internal fun Modifier.advancedEntryOutline(marked: Boolean): Modifier {
             brush = stroke.brush,
             topLeft = Offset(offset, offset),
             size = Size(size.width - 2 * offset, size.height - 2 * offset),
-            cornerRadius = CornerRadius((TonalDefaults.CardRadius - OutlineInset).toPx() - width / 2),
+            cornerRadius = CornerRadius((radius - OutlineInset).toPx() - width / 2),
             style = Stroke(width),
         )
     }

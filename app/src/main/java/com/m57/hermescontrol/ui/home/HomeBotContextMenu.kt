@@ -117,7 +117,9 @@ internal fun HomeBotContextMenu(
         )
         SheetHeader(title = title, onClose = onDismiss)
         item(HomeBotMenuAction.NEW_SESSION, R.string.home_bot_menu_new_session, Icons.Filled.AddComment)
-        item(HomeBotMenuAction.LIVE_CALL, R.string.home_call_bot, Icons.Filled.Phone)
+        if (com.m57.hermescontrol.theme.LocalAppDesign.current != com.m57.hermescontrol.theme.AppDesign.CLASSIC) {
+            item(HomeBotMenuAction.LIVE_CALL, R.string.home_call_bot, Icons.Filled.Phone)
+        }
         item(HomeBotMenuAction.SESSIONS, R.string.home_bot_menu_sessions, Icons.AutoMirrored.Filled.Chat)
         item(
             HomeBotMenuAction.MARK_ALL_READ,

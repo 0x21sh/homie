@@ -9,26 +9,153 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CallEnd
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.model.VoiceLiveMode
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.rememberAnimationsEnabled
+import com.m57.hermescontrol.ui.common.HermesIconButton
+import com.m57.hermescontrol.ui.common.HermesTooltip
+import com.m57.hermescontrol.voice.live.VoiceLivePhase
+import com.m57.hermescontrol.voice.live.VoiceLiveUiState
 import kotlin.math.PI
 import kotlin.math.sin
+import com.m57.hermescontrol.ui.common.HapticFilledIconButton as FilledIconButton
+
+/**
+ * GrokBot-style live-call pill floating directly below the chat top bar while the call sheet is
+ * collapsed: bot avatar, animated waveform, settings (opens the full call sheet), mute and a red
+ * hang-up button.
+ *
+ * The waveform reads its animation phase only inside the draw lambda, so a running call redraws
+ * one small canvas per frame without recomposing the pill.
+ */
+@Composable
+fun VoiceLiveFloatingPill(
+    state: VoiceLiveUiState,
+    onExpand: () -> Unit,
+    onToggleMute: () -> Unit,
+    onHangUp: () -> Unit,
+    modifier: Modifier = Modifier,
+    avatar: @Composable () -> Unit = { DefaultCallAvatar() },
+) {
+    val level =
+        when {
+            state.phase == VoiceLivePhase.SPEAKING -> state.assistantLevel
+            state.isMuted -> 0f
+            else -> state.micLevel
+        }
+    val callLabel = stringResource(R.string.voice_live_pill_label, formatVoiceCallDuration(state.elapsedSeconds))
+
+    Surface(
+        modifier =
+            modifier
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .testTag("voice_live_floating_pill"),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 6.dp,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .clickable(onClick = onExpand)
+                    .semantics { contentDescription = callLabel }
+                    .padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) { avatar() }
+            Spacer(Modifier.width(10.dp))
+            VoiceWaveform(
+                level = level,
+                active = state.phase != VoiceLivePhase.CONNECTING,
+                modifier = Modifier.size(width = 72.dp, height = 24.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            HermesIconButton(
+                imageVector = Icons.Outlined.Settings,
+                label = stringResource(R.string.voice_live_pill_settings),
+                onClick = onExpand,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(38.dp).testTag("voice_live_pill_settings"),
+            )
+            HermesIconButton(
+                imageVector = if (state.isMuted) Icons.Default.MicOff else Icons.Default.Mic,
+                label = stringResource(if (state.isMuted) R.string.voice_live_unmute else R.string.voice_live_mute),
+                onClick = onToggleMute,
+                tint = if (state.isMuted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(38.dp).testTag("voice_live_pill_mute"),
+            )
+            Spacer(Modifier.width(2.dp))
+            val hangUpDesc = stringResource(R.string.voice_live_hang_up)
+            HermesTooltip(hangUpDesc) {
+                FilledIconButton(
+                    onClick = onHangUp,
+                    colors =
+                        IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
+                        ),
+                    modifier = Modifier.size(38.dp).testTag("voice_live_pill_hangup"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CallEnd,
+                        contentDescription = hangUpDesc,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DefaultCallAvatar() {
+    Box(
+        modifier =
+            Modifier
+                .size(32.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+    )
+}
 
 /**
  * Live waveform shared by the call surfaces (sheet, dock and voice-note strip): a travelling sine

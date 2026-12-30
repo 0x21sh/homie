@@ -33,6 +33,7 @@ internal fun AppDesignSection(
                         listOf(
                             stringResource(R.string.app_design_grok_gemini),
                             stringResource(R.string.app_design_orbit),
+                            stringResource(R.string.app_design_classic),
                         ),
                     selectedIndex = AppDesign.entries.indexOf(design),
                     onSelect = { onDesignChange(AppDesign.entries[it]) },

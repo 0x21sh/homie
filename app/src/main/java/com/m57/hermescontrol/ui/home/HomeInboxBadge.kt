@@ -32,6 +32,8 @@ import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.CronInboxBadgeState
 import com.m57.hermescontrol.data.ws.HomeCronInboxState
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.common.ActionSheet
@@ -84,13 +86,20 @@ internal fun HomeInboxButton(
     val unreadLabel = stringResource(R.string.bots_status_unread)
     val menuLabel = stringResource(R.string.home_inbox_menu_open)
     val scheme = MaterialTheme.colorScheme
+    val classic = LocalAppDesign.current == AppDesign.CLASSIC
     Box(contentAlignment = Alignment.TopEnd) {
         Box(
             modifier =
                 Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .combinedClickable(
+                    .then(
+                        if (classic) {
+                            Modifier.background(scheme.surfaceContainerHigh)
+                        } else {
+                            Modifier
+                        },
+                    ).combinedClickable(
                         role = Role.Button,
                         onClick = onClick,
                         onLongClickLabel = menuLabel,

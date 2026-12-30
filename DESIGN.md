@@ -231,11 +231,11 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
 - **DON'T** create multi-layer nested cards or unnecessary decorative borders.
 - **DON'T** use cycle buttons where a dropdown menu provides immediate option visibility.
 
-## Orbit as the second app design
+## Orbit and Classic as app designs
 
-- **One switch, two surfaces.** Einstellungen → Darstellung → App-Design offers exactly
-  Grok × Gemini (default) and Orbit (`theme/AppDesign.kt`, `data/local/AppDesignStore.kt`,
-  own SharedPreferences file `homie_app_design`). It is a layout/interaction choice, independent
+- **One switch, three surfaces.** Einstellungen → Darstellung → App-Design offers
+  Grok × Gemini (default), Orbit and Classic (`theme/AppDesign.kt`,
+  `data/local/AppDesignStore.kt`, own SharedPreferences file `homie_app_design`). It is a layout/interaction choice, independent
   of light/dark/system, simple/advanced view, app font, chat size and bot accent colours; switching
   is live through `LocalAppDesign` and never clears navigation, chats, profiles, drafts, approvals
   or voice state. Missing or unknown stored values fall back to Grok × Gemini; the default is
@@ -274,9 +274,18 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
   use these; sub-pages of the bot profile, inbox threads, login, groups and Kanban task details
   keep the Material structure with Orbit palette/typography/shapes. No animated work dots (working
   ring plus text carry the state).
-- `OrbitDesignTest`, `AppDesignStoreTest`/`AppDesignPersistenceTest` and
-  `OrbitProfileNeighboursTest` cover palette contrast, fallbacks, the forward/back switch and the
-  profile switcher's wrap-around.
+- **Classic** is the previous Homie look from main before the design branches, with id `classic`
+  and label „Klassisch“/„Classic“. Its frozen palette, type scale, shape scale and status colours
+  live in `theme/ClassicDesign.kt` (`classicColorScheme`, `classicStatusColors`,
+  `classicTypographyFor`, `ClassicShapes`) and never follow Grok × Gemini token changes. Classic
+  routes to main's original home (`ui/home/ClassicHome.kt` + `HomeCallButton.kt`), chat chrome
+  (round chats/new-chat buttons, title row, `VoiceLiveFloatingPill`, 24 dp composer card, 16 sp
+  reading size), landing, usage page, inbox list, Kanban header/cards and apps sheet; the new
+  designs keep their Grok × Gemini and Orbit layouts. `AppDesign` ids stay `grok_gemini`, `orbit`
+  and `classic`; `DEFAULT` remains `GROK_GEMINI` and unknown values fall back to it.
+- `OrbitDesignTest`, `ClassicDesignTest`, `AppDesignStoreTest`/`AppDesignPersistenceTest` and
+  `OrbitProfileNeighboursTest` cover palette contrast, fallbacks, the three design ids, the
+  forward/back switch and the profile switcher's wrap-around.
 
 ## Accessibility and verification requirements
 

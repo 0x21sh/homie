@@ -74,10 +74,11 @@ fun KanbanTaskCard(
     // Grok × Gemini board: task cards sit one surface step above the canvas (surface-2 = Karte 2).
     // Orbit (`.boardtask`): flat surface card, 16dp corners, no contour unless selected.
     val orbit = LocalAppDesign.current == AppDesign.ORBIT
+    val classic = LocalAppDesign.current == AppDesign.CLASSIC
     val container =
         when {
             isSelected -> scheme.primaryContainer
-            orbit -> scheme.surfaceContainer
+            orbit || classic -> scheme.surfaceContainer
             else -> scheme.surfaceContainerHigh
         }
     val content = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface
@@ -86,11 +87,11 @@ fun KanbanTaskCard(
     val warningText = readableOn(container, statusColors.warning, content)
     val status = task.status.lowercase()
     val arcState = KanbanRuntimeHelper.arcState(task, defaultAssignee, nowSeconds)
-    val shape = RoundedCornerShape(if (orbit) 16.dp else 14.dp)
+    val shape = if (classic) TonalDefaults.CardShape else RoundedCornerShape(if (orbit) 16.dp else 14.dp)
     val border =
         when {
             isSelected -> BorderStroke(TonalDefaults.Hairline, scheme.primary)
-            orbit -> null
+            orbit || classic -> null
             else -> BorderStroke(TonalDefaults.Hairline, scheme.outlineVariant)
         }
 

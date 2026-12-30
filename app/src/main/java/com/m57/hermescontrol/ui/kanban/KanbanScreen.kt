@@ -27,6 +27,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
@@ -84,6 +85,8 @@ import com.m57.hermescontrol.data.remote.GatewayFileClient
 import com.m57.hermescontrol.data.remote.GatewayFileResult
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.Spacing
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
@@ -440,20 +443,30 @@ fun KanbanScreen(
                         .testTag("kanban_search_toggle")
                         .then(if (showSearch) Modifier.background(scheme.primaryContainer, CircleShape) else Modifier),
             )
-            val toggleBackground =
-                if (isMultiSelectMode) {
-                    Modifier.background(scheme.primaryContainer, CircleShape)
-                } else {
-                    Modifier
-                }
-            HermesIconButton(
-                imageVector = Icons.Default.Checklist,
-                label = stringResource(R.string.kanban_select_multiple),
-                onClick = { if (isMultiSelectMode) endSelection() else isMultiSelectMode = true },
-                enabled = state.selectedBoard != null && state.tasks.isNotEmpty(),
-                tint = if (isMultiSelectMode) scheme.onPrimaryContainer else scheme.onSurface,
-                modifier = Modifier.testTag("kanban_multi_select_toggle").then(toggleBackground),
-            )
+            if (LocalAppDesign.current == com.m57.hermescontrol.theme.AppDesign.CLASSIC) {
+                HermesIconButton(
+                    imageVector = Icons.Default.Add,
+                    label = stringResource(R.string.kanban_new_task),
+                    onClick = { showAddTaskSheet = true },
+                    enabled = state.selectedBoard != null,
+                    modifier = Modifier.testTag("kanban_add_task"),
+                )
+            } else {
+                val toggleBackground =
+                    if (isMultiSelectMode) {
+                        Modifier.background(scheme.primaryContainer, CircleShape)
+                    } else {
+                        Modifier
+                    }
+                HermesIconButton(
+                    imageVector = Icons.Default.Checklist,
+                    label = stringResource(R.string.kanban_select_multiple),
+                    onClick = { if (isMultiSelectMode) endSelection() else isMultiSelectMode = true },
+                    enabled = state.selectedBoard != null && state.tasks.isNotEmpty(),
+                    tint = if (isMultiSelectMode) scheme.onPrimaryContainer else scheme.onSurface,
+                    modifier = Modifier.testTag("kanban_multi_select_toggle").then(toggleBackground),
+                )
+            }
         },
     ) { _ ->
         when {
@@ -613,28 +626,41 @@ fun KanbanScreen(
                                         state.selectedWorkflowTemplateId != null ||
                                         state.selectedCurrentStepKey != null
                                 val anyFilterActive = sheetFiltersActive || highPriorityOnly || query.isNotBlank()
-                                KanbanQuickFilterChips(
-                                    totalCount = state.tasks.size,
-                                    highPriorityOnly = highPriorityOnly,
-                                    sheetFiltersActive = sheetFiltersActive,
-                                    anyFilterActive = anyFilterActive,
-                                    canCreate = state.selectedBoard != null,
-                                    onShowAll = {
-                                        selectedAssignee = null
-                                        selectedTenant = null
-                                        highPriorityOnly = false
-                                        viewModel.setWorkflowFilters(null, null)
-                                        if (showSearch) closeSearch()
-                                    },
-                                    onToggleHighPriority = { highPriorityOnly = !highPriorityOnly },
-                                    onOpenFilters = { showFilterSheet = true },
-                                    onNewTask = { showAddTaskSheet = true },
-                                )
+                                val classic = LocalAppDesign.current == com.m57.hermescontrol.theme.AppDesign.CLASSIC
+                                if (!classic) {
+                                    KanbanQuickFilterChips(
+                                        totalCount = state.tasks.size,
+                                        highPriorityOnly = highPriorityOnly,
+                                        sheetFiltersActive = sheetFiltersActive,
+                                        anyFilterActive = anyFilterActive,
+                                        canCreate = state.selectedBoard != null,
+                                        onShowAll = {
+                                            selectedAssignee = null
+                                            selectedTenant = null
+                                            highPriorityOnly = false
+                                            viewModel.setWorkflowFilters(null, null)
+                                            if (showSearch) closeSearch()
+                                        },
+                                        onToggleHighPriority = { highPriorityOnly = !highPriorityOnly },
+                                        onOpenFilters = { showFilterSheet = true },
+                                        onNewTask = { showAddTaskSheet = true },
+                                    )
+                                }
                                 KanbanStatusChips(
                                     tabs = tabs,
                                     selectedIndex = pagerState.targetPage.coerceIn(tabs.indices),
                                     onSelect = { showStatus(tabs[it].status) },
                                 )
+                                if (classic && sheetFiltersActive) {
+                                    TextButton(
+                                        onClick = {
+                                            selectedAssignee = null
+                                            selectedTenant = null
+                                            viewModel.setWorkflowFilters(null, null)
+                                        },
+                                        modifier = Modifier.padding(horizontal = Spacing.sm).heightIn(min = 48.dp),
+                                    ) { Text(stringResource(R.string.kanban_reset_filters)) }
+                                }
                                 PullToRefreshBox(
                                     isRefreshing = state.isLoading,
                                     onRefresh = { viewModel.loadBoards(isRefresh = true) },

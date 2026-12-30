@@ -63,6 +63,10 @@ fun AnalyticsScreen(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
 ) {
+    if (com.m57.hermescontrol.theme.LocalAppDesign.current == com.m57.hermescontrol.theme.AppDesign.CLASSIC) {
+        ClassicAnalyticsScreen(modifier = modifier, onBack = onBack)
+        return
+    }
     val viewModel: AnalyticsViewModel = viewModel { AnalyticsViewModel() }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 

@@ -6,7 +6,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * Fork (homie): the app-wide design surface selected under Einstellungen → Darstellung → App-Design.
  *
  * [GROK_GEMINI] is the default floating-dock layout; [ORBIT] is the four-destination layout from
- * `docs/design/orbit`. Independent of light/dark, the simple/advanced view mode, fonts and bot colours.
+ * `docs/design/orbit`; [CLASSIC] keeps the previous Homie layout and styles from before the design
+ * branches. Independent of light/dark, the simple/advanced view mode, fonts and bot colours.
  * [id] is persisted; never rename an id.
  */
 enum class AppDesign(
@@ -14,6 +15,7 @@ enum class AppDesign(
 ) {
     GROK_GEMINI("grok_gemini"),
     ORBIT("orbit"),
+    CLASSIC("classic"),
     ;
 
     companion object {

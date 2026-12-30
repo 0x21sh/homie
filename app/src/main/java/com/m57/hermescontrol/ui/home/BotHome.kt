@@ -97,6 +97,10 @@ fun BotHome(
     modifier: Modifier = Modifier,
     viewModel: BotsViewModel = viewModel { BotsViewModel() },
 ) {
+    if (LocalAppDesign.current == AppDesign.CLASSIC) {
+        ClassicBotHome(modifier = modifier, viewModel = viewModel)
+        return
+    }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connectionOwner = dataScope?.connectionOwner()

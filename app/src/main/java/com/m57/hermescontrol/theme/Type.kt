@@ -8,6 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 /**
@@ -168,12 +169,13 @@ val ReadingLineHeight = 24.sp
 fun readingTypography(
     base: Typography,
     family: FontFamily,
+    readingSize: TextUnit = ReadingFontSize,
 ): Typography {
     val reading =
         base.bodyLarge.copy(
             fontFamily = family,
             fontWeight = FontWeight.Normal,
-            fontSize = ReadingFontSize,
+            fontSize = readingSize,
             lineHeight = ReadingLineHeight,
             letterSpacing = 0.sp,
         )
@@ -185,10 +187,12 @@ fun readingTypography(
 fun ChatReadingTypography(content: @Composable () -> Unit) {
     val base = MaterialTheme.typography
     val family = LocalReadingFontFamily.current
+    // Classic keeps main's 16 sp reading size; the new designs read at 15.5 sp.
+    val readingSize = if (LocalAppDesign.current == AppDesign.CLASSIC) 16.sp else ReadingFontSize
     MaterialTheme(
         colorScheme = MaterialTheme.colorScheme,
         shapes = MaterialTheme.shapes,
-        typography = remember(base, family) { readingTypography(base, family) },
+        typography = remember(base, family, readingSize) { readingTypography(base, family, readingSize) },
         content = content,
     )
 }
