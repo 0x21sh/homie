@@ -8,6 +8,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.10] - 2026-12-30
+
+### Fixed
+
+- Retrying a pending chat message now says why it was refused instead of doing nothing; a late
+  interrupt acknowledgement no longer leaves the message stuck as undelivered.
+
 ## [1.6.9] - 2026-12-29
 
 ### Added
