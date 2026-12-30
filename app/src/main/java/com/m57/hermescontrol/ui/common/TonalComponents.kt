@@ -50,6 +50,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -104,34 +105,54 @@ object TonalDefaults {
     val SheetRowHeight = 48.dp
     val Hairline = 1.dp
 
+    /**
+     * Tonal text style: size/weight/spacing are the caller's, the family is always the app font
+     * from [MaterialTheme.typography] (a bare [TextStyle] would fall back to the platform font).
+     */
+    @Composable
+    private fun tonalTextStyle(
+        size: TextUnit,
+        weight: FontWeight,
+        lineHeight: TextUnit = TextUnit.Unspecified,
+        letterSpacing: TextUnit = TextUnit.Unspecified,
+    ): TextStyle =
+        TextStyle(
+            fontFamily = MaterialTheme.typography.bodyMedium.fontFamily,
+            fontSize = size,
+            fontWeight = weight,
+            lineHeight = lineHeight,
+            letterSpacing = letterSpacing,
+        )
+
     /** Top-bar title: 20/26sp SemiBold in the new designs, Classic's 20sp Medium. Scales with font scale. */
     val TopBarTitle: TextStyle
         @Composable
         get() =
             if (LocalAppDesign.current == AppDesign.CLASSIC) {
-                TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.01).em)
+                tonalTextStyle(20.sp, FontWeight.Medium, letterSpacing = (-0.01).em)
             } else {
-                TextStyle(
-                    fontSize = 20.sp,
-                    lineHeight = 26.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = (-0.015).em,
-                )
+                tonalTextStyle(20.sp, FontWeight.SemiBold, lineHeight = 26.sp, letterSpacing = (-0.015).em)
             }
     val SectionLabel: TextStyle
         @Composable
         get() =
             if (LocalAppDesign.current == AppDesign.CLASSIC) {
-                TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.02.em)
+                tonalTextStyle(12.sp, FontWeight.Medium, letterSpacing = 0.02.em)
             } else {
-                TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+                tonalTextStyle(13.sp, FontWeight.SemiBold, lineHeight = 18.sp)
             }
-    val DialogTitle = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium)
-    val SheetTitle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium)
+    val DialogTitle: TextStyle
+        @Composable
+        get() = tonalTextStyle(18.sp, FontWeight.Medium, lineHeight = 24.sp)
+    val SheetTitle: TextStyle
+        @Composable
+        get() = tonalTextStyle(16.sp, FontWeight.Medium)
 
     /** [SheetHeader] padding inside a column that already has the 16dp page padding. */
     val InsetSheetHeader = PaddingValues(start = 4.dp, bottom = 4.dp)
-    val Meta = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
+    val Meta: TextStyle
+        @Composable
+        get() = tonalTextStyle(11.5.sp, FontWeight.Medium)
 }
 
 /** Section label above a [TonalCardGroup]: 13/18sp SemiBold in the secondary ink token. */
@@ -240,7 +261,12 @@ fun StatusPill(
                 .clip(CircleShape)
                 .background(container)
                 .padding(horizontal = 10.dp, vertical = 3.dp),
-        style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+        style =
+            TextStyle(
+                fontFamily = MaterialTheme.typography.bodyMedium.fontFamily,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+            ),
         color = content,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -323,7 +349,12 @@ fun SheetHeader(
             Text(
                 text = title,
                 modifier = Modifier.weight(1f).semantics { heading() },
-                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                style =
+                    TextStyle(
+                        fontFamily = MaterialTheme.typography.bodyMedium.fontFamily,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -504,7 +535,11 @@ private fun CardSheetRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = label,
-                style = TextStyle(fontSize = 15.sp),
+                style =
+                    TextStyle(
+                        fontFamily = MaterialTheme.typography.bodyMedium.fontFamily,
+                        fontSize = 15.sp,
+                    ),
                 color = tint,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
