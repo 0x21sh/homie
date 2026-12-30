@@ -8,8 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.11] - 2026-12-30
+
 ### Added
 
+- Settings → Darstellung → App-Design lets you pick the app's look: **Halo** (default, the
+  Grok × Gemini layout), **Orbit** and **Classic**. Switching is live without a restart.
 - Settings → Darstellung → App-Design offers a third option, **Classic** („Klassisch“): the
   Homie look from before the design branches, alongside Halo (default) and Orbit. Switching is
   live without a restart; the saved id is `classic`.
@@ -18,16 +22,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - Settings → Darstellung → App-Design: the default design is now called **Halo** instead of
   "Grok × Gemini". Its persisted id `grok_gemini` and the default selection are unchanged.
+- Orbit: the top bar no longer shows the brand mark and name; the new-message action moved
+  into the top bar, and the row clocks are centred.
 - Chat: the model pill is gone from the chat header in both designs (Grok × Gemini and Orbit);
   avatar and bot name get the freed room. Model and reasoning stay selectable in the composer
   toolbar's model · reasoning pill.
+- Chat: the overflow menu now starts with Home, Chats and History.
+- Chat: a follow-up message sent while the bot is still working is steered directly into the
+  running turn instead of waiting in the queue.
+- Model picker: provider groups open collapsed and the active provider is marked in blue.
 - Home: the section heading above the other bots is gone in both designs; the agent list
-  now starts directly below the main agent. Orbit's new-message action moved into its top bar.
+  now starts directly below the main agent.
+- Home: the "All bots" heading in the minimal layout is gone in both designs.
+- Home: while a bot is working, only its work ring is shown — the "Working…" label is gone.
+- Home: headings, hero and list styles on the start page now follow the chosen app font.
+- Orbit: the keep-screen toggle on the live call is now visibly on and off.
 
 ### Fixed
 
 - Orbit: the live-call buttons (audio route, mute, hang up) form one centred group at the bottom
   of the call screen with equal outer margins and even gaps.
+- Chat: interrupting a busy bot with a queued message no longer loses that message; the send
+  still submits after the interrupt acknowledgement.
 
 ## [1.6.10] - 2026-12-30
 

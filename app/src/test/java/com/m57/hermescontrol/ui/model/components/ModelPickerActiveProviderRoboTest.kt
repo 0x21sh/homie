@@ -22,6 +22,7 @@ import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
+import com.m57.hermescontrol.theme.classicColorScheme
 import com.m57.hermescontrol.theme.homeColorScheme
 import com.m57.hermescontrol.theme.orbitColorScheme
 import org.junit.Assert.assertEquals
@@ -33,7 +34,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Fork (homie): the model sheet opens with every provider collapsed, marks the active provider
- * blue (card, outline, name) in both designs and light/dark, and expands only on tap.
+ * blue (card, outline, name) in every design and light/dark, and expands only on tap.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(application = android.app.Application::class)
@@ -140,10 +141,10 @@ class ModelPickerActiveProviderRoboTest {
                 theme = nextTheme
                 rule.waitForIdle()
                 val scheme =
-                    if (nextDesign == AppDesign.ORBIT) {
-                        orbitColorScheme(nextTheme == ThemePreference.DARK)
-                    } else {
-                        homeColorScheme(nextTheme == ThemePreference.DARK)
+                    when (nextDesign) {
+                        AppDesign.CLASSIC -> classicColorScheme(nextTheme == ThemePreference.DARK)
+                        AppDesign.ORBIT -> orbitColorScheme(nextTheme == ThemePreference.DARK)
+                        AppDesign.GROK_GEMINI -> homeColorScheme(nextTheme == ThemePreference.DARK)
                     }
                 val image = rule.onNodeWithTag("model_provider_card_openai").captureToImage()
                 val borderPixel = image.toPixelMap()[image.width / 2, 1]
