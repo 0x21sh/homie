@@ -290,6 +290,60 @@ class ChatScreenTest {
         }
     }
 
+    @Test
+    fun titleMenu_ordersHomeThenChatsThenHistoryBeforeSessionActions() {
+        val scope = DataScope("local", "https://example.invalid", "work")
+        val chat =
+            ChatUiState(
+                connectionStatus = ConnectionStatus.CONNECTED,
+                isSessionReady = true,
+                currentSessionId = "saved",
+                messages = listOf(ChatMessage(role = MessageRole.USER, content = "Hello")),
+            )
+        val chatModel = chatViewModel(sendResult = false, uiState = chat)
+        val api = mockk<HermesApiService>()
+        coEvery { api.getSessionInfo("saved", "work") } returns Response.success(SessionInfo("saved", "Saved chat"))
+        val previousStack = NavigationController.backStack
+        val stack = NavBackStack<NavKey>(BotHomeScreen)
+        mockkObject(AuthManager)
+        try {
+            every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
+            NavigationController.backStack = stack
+            NavigationController.openChatSession("saved", scope = scope)
+            NavigationController.consumePendingChatNavigation()
+            composeTestRule.setContent {
+                viewModel(key = "chatSessionActions") {
+                    SessionsViewModel(
+                        currentActionScope = { scope },
+                        actionServiceFactory = { api },
+                        actionsOnly = true,
+                    )
+                }
+                ChatScreen(viewModel = chatModel)
+            }
+
+            composeTestRule.onNodeWithTag("chat_bot_settings").performTouchInput { longClick() }
+            composeTestRule.waitUntil(5_000) {
+                composeTestRule.onAllNodesWithTag("session_action_rename").fetchSemanticsNodes().isNotEmpty()
+            }
+            val home = composeTestRule.onNodeWithTag("chat_action_home").fetchSemanticsNode().boundsInRoot
+            val chats = composeTestRule.onNodeWithTag("chat_action_chats").fetchSemanticsNode().boundsInRoot
+            val history = composeTestRule.onNodeWithTag("chat_action_history").fetchSemanticsNode().boundsInRoot
+            val rename = composeTestRule.onNodeWithTag("session_action_rename").fetchSemanticsNode().boundsInRoot
+            assertTrue(home.top < chats.top)
+            assertTrue(chats.top < history.top)
+            assertTrue(history.top < rename.top)
+
+            composeTestRule.onNodeWithTag("chat_action_history").performClick()
+            composeTestRule.onNodeWithTag("session_action_menu").assertDoesNotExist()
+            assertEquals(HistoryScreen, stack.last())
+        } finally {
+            NavigationController.consumeChatReturnScreen()
+            NavigationController.backStack = previousStack
+            unmockkObject(AuthManager)
+        }
+    }
+
     private fun chatViewModel(
         sendResult: Boolean,
         uiState: ChatUiState =
