@@ -1,6 +1,9 @@
 package com.m57.hermescontrol.ui.home
 
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -29,6 +32,8 @@ import com.m57.hermescontrol.data.local.HomeLayout
 import com.m57.hermescontrol.data.local.HomeLayoutStore
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.HostedRoom
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
@@ -80,7 +85,7 @@ class HomeLayoutTest {
         AuthManager.setActiveProfileId(prevActive)
     }
 
-    private fun showHome() {
+    private fun showHome(design: AppDesign = AppDesign.DEFAULT) {
         rule.waitUntil(TIMEOUT_MS) {
             AuthManager.currentDataScope().let { it != null && it == AuthManager.dataScopeFlow.value }
         }
@@ -99,9 +104,19 @@ class HomeLayoutTest {
                 every { refreshHostedRooms() } just runs
                 coEvery { selectBot(any()) } returns scope
             }
-        rule.setContent { BotHome(viewModel = bots) }
+        rule.setContent {
+            CompositionLocalProvider(LocalAppDesign provides design) {
+                BotHome(viewModel = bots)
+            }
+        }
         rule.waitForIdle()
     }
+
+    private fun listHeading() =
+        rule.onNode(
+            hasAnyAncestor(hasTestTag("home_bot_list")) and
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading),
+        )
 
     private fun row(title: String): SemanticsNodeInteraction =
         rule.onNode(hasText(title) and hasAnyAncestor(hasTestTag("home_bot_list")))
@@ -115,6 +130,7 @@ class HomeLayoutTest {
         hero().assertExists()
         row("Zero").assertDoesNotExist()
         row("Cody").assertIsDisplayed()
+        listHeading().assertDoesNotExist()
     }
 
     @Test
@@ -122,6 +138,7 @@ class HomeLayoutTest {
         HomeLayoutStore.setLayout(HomeLayout.MINIMAL)
         showHome()
         hero().assertDoesNotExist()
+        listHeading().assertDoesNotExist()
         val first = row("Zero").assertIsDisplayed().getUnclippedBoundsInRoot()
         val second = row("Cody").assertIsDisplayed().getUnclippedBoundsInRoot()
         val groups = rule.onNodeWithTag("home_groups").assertIsDisplayed().getUnclippedBoundsInRoot()
@@ -130,6 +147,16 @@ class HomeLayoutTest {
 
         row("Zero").performTouchInput { longClick() }
         rule.onNodeWithTag("home_bot_menu").assertIsDisplayed()
+    }
+
+    @Test
+    fun minimal_orbitShowsNoHeadingButKeepsTheComposeEntry() {
+        HomeLayoutStore.setLayout(HomeLayout.MINIMAL)
+        showHome(design = AppDesign.ORBIT)
+        listHeading().assertDoesNotExist()
+        rule.onNodeWithTag("orbit_new_message").assertIsDisplayed()
+        row("Zero").assertIsDisplayed()
+        row("Cody").assertIsDisplayed()
     }
 
     @Test

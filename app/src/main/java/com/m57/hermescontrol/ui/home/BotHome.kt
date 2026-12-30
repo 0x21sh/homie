@@ -408,11 +408,6 @@ fun BotHome(
                                                 if (listedBots.isNotEmpty()) {
                                                     item(key = "bots") {
                                                         Column(Modifier.testTag("home_bot_list")) {
-                                                            if (minimalLayout) {
-                                                                HomeListSectionLabel(
-                                                                    stringResource(R.string.home_all_bots),
-                                                                )
-                                                            }
                                                             TonalCard {
                                                                 listedBots.forEachIndexed { index, profile ->
                                                                     key(profile.name) {
@@ -637,11 +632,6 @@ fun BotHome(
                                 if (listedBots.isNotEmpty()) {
                                     item(key = "bots") {
                                         Column(Modifier.testTag("home_bot_list")) {
-                                            if (minimalLayout) {
-                                                HomeListSectionLabel(
-                                                    stringResource(R.string.home_all_bots),
-                                                )
-                                            }
                                             TonalCard {
                                                 listedBots.forEachIndexed { index, profile ->
                                                     key(profile.name) {
