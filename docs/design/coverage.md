@@ -93,7 +93,8 @@ mit `HermesScaffold` (Titel, Zurück, Aktionen) und den Bausteinen aus
   Hell `#F7F9FD`, Blau `#A1C7FF` dunkel / `#1456AD` hell, Manrope-Überschriften, Inter-Fließtext
   (bzw. gewählte App-Schrift), 16sp Chat. Keine Hex-Literale in Composables.
 - Startseite (`BotHome.kt` + `OrbitHome.kt`): vier dauerhafte Ziele Agenten · Aktivität · Eingang ·
-  Apps; „Neu“ ist Aktion (Composer-Kopfzeile), kein Ziel. Hero als thematische **Fokus-Karte**
+  Apps; „Neu“ ist Aktion in der Top-Bar neben „+“, kein Ziel; die Agentenliste beginnt in beiden
+  Designs ohne Überschrift direkt unter dem Hauptagenten. Hero als thematische **Fokus-Karte**
   ohne Grafik: Verlauf von `primaryContainer` zu `surfaceContainerHigh`, 1dp-Akzentkontur,
   „Hauptagent“-Kapsel in `primary/onPrimary`, Avatar 96dp in einer runden `primaryContainer`-Platte.
   Kein Bild, kein Wellenform-/Anruf-Button: Tipp öffnet den Chat, Langdruck das Kontextmenü (inkl.
@@ -181,7 +182,7 @@ App-Sprache `de-DE`) gegen ein lokales Mock-Gateway (REST + WebSocket-JSON-RPC m
 - Beim Geräte-Durchlauf gefunden und behoben: der damalige Orbit-Hero war mit `fillMaxSize()`
   auf dem Hintergrundbild auf die volle Resthöhe gewachsen. Später wurde das Bild vollständig
   durch die obige Fokus-Karte ersetzt. Der Hero bleibt bei `HeroHeight` (156 dp mindestens) und
-  „Deine Agenten“ ist sichtbar.
+  die Agentenliste ist direkt darunter sichtbar.
 - Screenshots der Prüfung liegen unter `docs/screenshots/design-08/`.
 
 Bekannte Grenzen des Durchlaufs: Mock liefert keine echten Live-Sprach-/WebRTC-Sessions
