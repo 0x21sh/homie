@@ -87,7 +87,7 @@ independent animation loops.
   redundant controls, alter the B4 scaffold, or replace the composer gesture owner.
 
 ## Colors
-Grok × Gemini is the default design. [Specification, §2](https://github.com/0x21sh/homie/blob/c105838b9a271af7d2fc5f8c3a3bd24a8babdefe/docs/design/grok-gemini-redesign/DESIGN_SPEC.md) defines its palette and scale. The user's System/Light/Dark setting is independent of the design. Keep the existing app font, chat scale and per-bot preferences; do not derive colors from the wallpaper.
+Halo is the default design. [Specification, §2](https://github.com/0x21sh/homie/blob/c105838b9a271af7d2fc5f8c3a3bd24a8babdefe/docs/design/grok-gemini-redesign/DESIGN_SPEC.md) defines its palette and scale. The user's System/Light/Dark setting is independent of the design. Keep the existing app font, chat scale and per-bot preferences; do not derive colors from the wallpaper.
 
 Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` and `surfaceContainerHighest` for cards, inset controls and pressed surfaces. The accent is not always suitable for small text: use contrast-checked foregrounds, especially on tinted surfaces. For example, light error containers need a deeper red than the status mark.
 
@@ -99,7 +99,7 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
    - Primary accent is reserved for interactive controls, user bubbles, and active tabs.
 3. **Semantic Status Colors (`HermesStatusColors`)**:
    - Access semantic status colors through `LocalHermesStatusColors.current`. Do not substitute Material accent colors for success/warning/error/info.
-   - Pair status colors with icons or labels; color alone is insufficient. Grok × Gemini uses green for success, blue for information, amber for warnings and red for errors.
+   - Pair status colors with icons or labels; color alone is insufficient. Halo uses green for success, blue for information, amber for warnings and red for errors.
    - Both modes must define `onErrorContainer`. Apply the accessibility contrast requirements below to the actual foreground/background pair.
 
 ## Typography
@@ -146,7 +146,7 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
 
 ## Components
 - **Top App Bar**: Flat surface; reuse `HermesScaffold` and its supported slots instead of duplicating dimensions or controls.
-- **Grouped cards, sheets and sub-pages (Grok × Gemini)** — the shared adapters live in
+- **Grouped cards, sheets and sub-pages (Halo)** — the shared adapters live in
   `ui/common/TonalComponents.kt` (`TonalDefaults`, `TonalCard`, `TonalCardGroup`, `TonalSectionLabel`,
   `TonalFilterChip`, `SheetRow`) and `ui/common/GroupedCard.kt` (`GroupedCard`, `GroupedRow`,
   `GroupedSwitchRow`); screens compose these instead of choosing their own radius or colors:
@@ -188,7 +188,7 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
   - **User Bubbles**: Right-aligned, solid primary fill, high-contrast text (`onPrimary`).
   - **Assistant Content**: Preserve the active renderer's layout. Full-bleed prose renders on the chat background; do not force every assistant message into a filled card. Reuse the existing Markdown renderer.
   - **Tool Bubbles**: Expandable rows with tool vector icon, execution state indicator, parameter summary, and full payload bottom sheet.
-- **Chat Chrome (Grok × Gemini)** — the fork's default chat layout lives in
+- **Chat Chrome (Halo)** — the fork's default chat layout lives in
   `ui/chat/grok/GrokGeminiChat.kt`; each piece takes state through a holder and emits callbacks, so
   Orbit can swap the layout without touching `ChatScreen`'s view-model wiring:
   - **Header**: the centred floating pill holds the bot avatar, the bot name (opens the bot) and a
@@ -234,18 +234,18 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
 ## Orbit and Classic as app designs
 
 - **One switch, three surfaces.** Einstellungen → Darstellung → App-Design offers
-  Grok × Gemini (default), Orbit and Classic (`theme/AppDesign.kt`,
+  Halo (default), Orbit and Classic (`theme/AppDesign.kt`,
   `data/local/AppDesignStore.kt`, own SharedPreferences file `homie_app_design`). It is a layout/interaction choice, independent
   of light/dark/system, simple/advanced view, app font, chat size and bot accent colours; switching
   is live through `LocalAppDesign` and never clears navigation, chats, profiles, drafts, approvals
-  or voice state. Missing or unknown stored values fall back to Grok × Gemini; the default is
+  or voice state. Missing or unknown stored values fall back to Halo; the default is
   never written on start.
 - **Orbit tokens** live in `theme/OrbitDesign.kt`: dark canvas `#101216`, light `#F7F9FD`,
   brand blue `#A1C7FF` dark / `#1456AD` light, Manrope headings and the selected app font for body
   text (16 sp chat), shape set `OrbitShapes` (cards 22 dp, hero/dialog 28 dp, sheet 30 dp top,
   composer 27 dp, find pill 30 dp, bubbles 23 dp with 6 dp tail). Use `OrbitColors`,
   `OrbitShapeTokens`, `OrbitSizeTokens`; no hex literals in composables. The Orbit palette never
-  replaces `homeColorScheme` for Grok × Gemini, and `OrbitDesignTest` guards the same WCAG floor
+  replaces `homeColorScheme` for Halo, and `OrbitDesignTest` guards the same WCAG floor
   in both modes.
 - **Orbit home** (`BotHome.kt` + `OrbitHome.kt`) has four permanent destinations — Agenten ·
   Aktivität · Eingang · Apps; „Neu“ is an action, not a destination. The hero card carries the
@@ -255,7 +255,7 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
   and exactly one status indicator at the right (blue count badge = waiting for you, blue dot =
   unread). No separate „Chat öffnen“ button, no ⋮, no gesture hint label. Activity and Inbox
   embed their existing content and back (UI and system) returns to Agenten; Apps reuses
-  `HomeAppsContent`. The Grok × Gemini floating dock is unaffected by Orbit.
+  `HomeAppsContent`. The Halo floating dock is unaffected by Orbit.
 - **Orbit chat** (`ui/chat/grok/OrbitChat.kt`) replaces the centered pill with a left-aligned
   header (bot name, model as quiet secondary line opening the model picker with a 48 dp target
   and TalkBack label) and draws the composer as a flat 27 dp island with a hairline. Actions,
@@ -277,11 +277,12 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
 - **Classic** is the previous Homie look from main before the design branches, with id `classic`
   and label „Klassisch“/„Classic“. Its frozen palette, type scale, shape scale and status colours
   live in `theme/ClassicDesign.kt` (`classicColorScheme`, `classicStatusColors`,
-  `classicTypographyFor`, `ClassicShapes`) and never follow Grok × Gemini token changes. Classic
+  `classicTypographyFor`, `ClassicShapes`) and never follow Halo token changes. Classic
   routes to main's original home (`ui/home/ClassicHome.kt` + `HomeCallButton.kt`), chat chrome
   (round chats/new-chat buttons, title row, `VoiceLiveFloatingPill`, 24 dp composer card, 16 sp
-  reading size), landing, usage page, inbox list, Kanban header/cards and apps sheet; the new
-  designs keep their Grok × Gemini and Orbit layouts. `AppDesign` ids stay `grok_gemini`, `orbit`
+  reading size), login, landing, usage page, inbox list, Kanban header/cards and apps sheet, plus
+  Classic's shared `TonalDefaults` radii and title styles; the new
+  designs keep their Halo and Orbit layouts. `AppDesign` ids stay `grok_gemini`, `orbit`
   and `classic`; `DEFAULT` remains `GROK_GEMINI` and unknown values fall back to it.
 - `OrbitDesignTest`, `ClassicDesignTest`, `AppDesignStoreTest`/`AppDesignPersistenceTest` and
   `OrbitProfileNeighboursTest` cover palette contrast, fallbacks, the three design ids, the

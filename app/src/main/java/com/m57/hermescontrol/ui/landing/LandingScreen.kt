@@ -49,7 +49,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
-/** Hero title of the onboarding screen: 28/34sp Bold, slightly tightened per the Grok × Gemini spec. */
+/** Hero title of the onboarding screen: 28/34sp Bold, slightly tightened per the Halo spec. */
 private val LandingTitleStyle =
     TextStyle(
         fontSize = 28.sp,
@@ -59,7 +59,7 @@ private val LandingTitleStyle =
     )
 
 /**
- * Fork (homie): Grok × Gemini onboarding. Centered hero avatar on the canvas, the claim
+ * Fork (homie): Halo onboarding. Centered hero avatar on the canvas, the claim
  * „Your bots. Your Homies.“, then one tonal card with the sign-in action and the saved
  * connections below it. Language choice stays reachable before the first sign-in.
  */

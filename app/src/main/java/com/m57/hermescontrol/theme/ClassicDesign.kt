@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 /**
  * Fork (homie): the Classic app design — the previous main look before the design branches.
  * These values are frozen copies of the palette, type scale and shape scale that main used; do not
- * retune them when the Grok × Gemini or Orbit tokens change.
+ * retune them when the Halo or Orbit tokens change.
  */
 private object ClassicColors {
     val DarkCanvasBase = Color(0xFF121318)

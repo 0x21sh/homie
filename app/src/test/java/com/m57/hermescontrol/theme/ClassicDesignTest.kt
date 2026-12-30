@@ -9,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
-/** Fork (homie): the Classic design keeps main's tokens next to the new Grok × Gemini ones. */
+/** Fork (homie): the Classic design keeps main's tokens next to the new Halo ones. */
 class ClassicDesignTest {
     @Test
     fun classicSchemeUsesMainPaletteInBothModes() {

@@ -71,7 +71,7 @@ fun KanbanTaskCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val statusColors = LocalHermesStatusColors.current
-    // Grok × Gemini board: task cards sit one surface step above the canvas (surface-2 = Karte 2).
+    // Halo board: task cards sit one surface step above the canvas (surface-2 = Karte 2).
     // Orbit (`.boardtask`): flat surface card, 16dp corners, no contour unless selected.
     val orbit = LocalAppDesign.current == AppDesign.ORBIT
     val classic = LocalAppDesign.current == AppDesign.CLASSIC

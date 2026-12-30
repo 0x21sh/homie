@@ -14,8 +14,9 @@ import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
 
 /**
- * Fork (homie): „App-Design" — Grok × Gemini (floating dock) or Orbit (four destinations).
- * A layout and interaction choice, independent of light/dark, simple/advanced, fonts and bot colours.
+ * Fork (homie): „App-Design" — Halo (floating dock), Orbit (four destinations) or Classic (the
+ * previous Homie look). A layout and interaction choice, independent of light/dark,
+ * simple/advanced, fonts and bot colours.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

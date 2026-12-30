@@ -1,4 +1,4 @@
-# Grok × Gemini: Abgleich aller Routen und Bot-Einstellungsseiten mit der Umsetzung
+# Halo: Abgleich aller Routen und Bot-Einstellungsseiten mit der Umsetzung
 
 Abgleich der Navigationsflächen gegen `origin/feat/homie-design-05-surfaces`
 (Phase 1 der Design-Umstellung). Quelle des Inventars ist der Code:
@@ -41,7 +41,7 @@ Fläche fehlt noch oder nutzt noch eigene Radien/Farben.
 | `KanbanScreen` | Kanban-Board | `ui/kanban/KanbanScreen.kt`, `components/KanbanBoardHeader.kt`, `KanbanTaskCard.kt`, `KanbanFilterSheet.kt`, `KanbanCreateTaskSheet.kt`, `KanbanBoardSettingsDialog.kt`, `KanbanOrchestrationDialog.kt`, `KanbanTaskSheet.kt` | umgesetzt (5): Schnellfilter-Zeile „Alle (N) / Hoch / Filter / + Neue Aufgabe“, Mehrfachauswahl-Schalter in der Top-Bar, Aufgabenkarten auf `surfaceContainerHigh` mit 14dp, Filter-Sheet und Mehrfachauswahl unverändert |
 | `KanbanTaskDetailKey` | Aufgabendetail | `ui/kanban/KanbanTaskScreen.kt` | umgesetzt (5): Titel in der Top-Bar-Pille (`TopBarTitle` 20/26sp SemiBold) mit Board-/ID-Unterzeile, 5 Tabs, Karten in `TonalCard` |
 | `SettingsScreen` | Einstellungen (Hub) | `ui/settings/SettingsScreen.kt`, `components/SettingsPrimitives.kt` | umgesetzt (1): `GroupedCard`-Listen mit Title-Case-Abschnitten, erweiterter Bereich eingeklappt |
-| `SettingsAppearance` | Darstellung | `ui/settings/SettingsSubPages.kt` (`SettingsAppearancePage`), `components/AppearanceSection.kt`, `AppDesignSection.kt`, `LauncherIconSection` | umgesetzt (1); App-Design ab 6: Grok × Gemini / Orbit, persistiert in eigener Prefs-Datei, live ohne Activity-Neustart |
+| `SettingsAppearance` | Darstellung | `ui/settings/SettingsSubPages.kt` (`SettingsAppearancePage`), `components/AppearanceSection.kt`, `AppDesignSection.kt`, `LauncherIconSection` | umgesetzt (1); App-Design ab 6: Halo / Orbit, persistiert in eigener Prefs-Datei, live ohne Activity-Neustart |
 | `SettingsChat` | Chat | `SettingsChatPage`, `ChatSection` | umgesetzt (1) |
 | `SettingsNotifications` | Benachrichtigungen | `SettingsNotificationsPage`, `ConnectorPushSection` | umgesetzt (1): inkl. UnifiedPush/Connector-Push, Relay ohne Vorgabewert |
 | `SettingsBehavior` | Allgemein & Verhalten | `SettingsBehaviorPage` | umgesetzt (1) |
@@ -82,10 +82,10 @@ mit `HermesScaffold` (Titel, Zurück, Aktionen) und den Bausteinen aus
 
 ## Orbit als zweite App-Gestaltung (Phase 6)
 
-- Umschalter: Einstellungen → Darstellung → **App-Design** mit genau Grok × Gemini und Orbit
+- Umschalter: Einstellungen → Darstellung → **App-Design** mit genau Halo und Orbit
   (`AppDesignSection.kt`, `AppDesignStore.kt`, eigenes SharedPreferences-File `homie_app_design`).
   Unabhängig von Hell/Dunkel/System, Einfach-/Erweitert-Ansicht, Schriftfamilie und Bot-Farben.
-  Fehlende oder unbekannte Werte fallen auf Grok × Gemini (Default) zurück; der Default wird beim
+  Fehlende oder unbekannte Werte fallen auf Halo (Default) zurück; der Default wird beim
   Start nie geschrieben. Der Wechsel läuft über `LocalAppDesign` live, ohne Activity-Neustart und
   ohne Navigation, Gespräche, Profile, Drafts, Freigaben oder Voice anzufassen.
 - Tokens: `theme/OrbitDesign.kt` (`OrbitColors`, `OrbitShapes`, `OrbitSizeTokens`,
@@ -173,11 +173,11 @@ Auf einem isolierten Emulator (Android 15 / API 35, `google_apis`, 1080×2280 @ 
 App-Sprache `de-DE`) gegen ein lokales Mock-Gateway (REST + WebSocket-JSON-RPC mit
 `gateway.ready`, `session.active_list`, `inbox.list`) durchgespielt:
 
-- Beide Designs (Grok × Gemini als Default, Orbit) in Hell/Dunkel, schmal (297 dp),
+- Beide Designs (Halo als Default, Orbit) in Hell/Dunkel, schmal (297 dp),
   großer Schrift (1.5×), App-Ansichten (Start, Apps, Einstellungen, Darstellung,
   Aktivität, Eingang, Kanban, Bot-Profil, Chat mit Entwurf), Langdruck-Kontextmenü.
 - Umschalten unter Darstellung → App-Design wirkt sofort; die Wahl und der Chat-Entwurf
-  überstehen einen Prozessneustart, der Rückwechsel zu Grok × Gemini ebenfalls.
+  überstehen einen Prozessneustart, der Rückwechsel zu Halo ebenfalls.
 - Beim Geräte-Durchlauf gefunden und behoben: der damalige Orbit-Hero war mit `fillMaxSize()`
   auf dem Hintergrundbild auf die volle Resthöhe gewachsen. Später wurde das Bild vollständig
   durch die obige Fokus-Karte ersetzt. Der Hero bleibt bei `HeroHeight` (156 dp mindestens) und

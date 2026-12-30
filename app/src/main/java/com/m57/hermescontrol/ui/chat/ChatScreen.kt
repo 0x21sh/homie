@@ -1727,7 +1727,7 @@ fun ChatScreen(
                         )
                     }
                 } else {
-                    // Fork (homie): Grok × Gemini live-call dock — copyable dialog + pill above the composer.
+                    // Fork (homie): Halo live-call dock — copyable dialog + pill above the composer.
                     if (LocalAppDesign.current != AppDesign.CLASSIC &&
                         voiceLiveState.isActive &&
                         !voiceLiveState.isExpanded

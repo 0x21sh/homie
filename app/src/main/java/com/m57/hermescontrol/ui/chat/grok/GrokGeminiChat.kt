@@ -54,7 +54,7 @@ import com.m57.hermescontrol.voice.live.transcriptLines
 import com.m57.hermescontrol.ui.common.HapticFilledIconButton as FilledIconButton
 
 /**
- * Fork (homie): the Grok × Gemini chat chrome — the centred bot/model header pill, the composer
+ * Fork (homie): the Halo chat chrome — the centred bot/model header pill, the composer
  * island frame and the floating live-voice dock (transcript card, voice choice, glow).
  *
  * Every value arrives through a small state holder and every action through a callback, so a

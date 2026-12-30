@@ -65,7 +65,7 @@ import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.TonalDefaults
 
 /**
- * Fork (homie): the Grok × Gemini home layout. Every value comes in through the small state
+ * Fork (homie): the Halo home layout. Every value comes in through the small state
  * holders below and every action through a callback, so a second layout (Orbit) can reuse the
  * same screen data without touching [BotHome]'s data flow.
  */

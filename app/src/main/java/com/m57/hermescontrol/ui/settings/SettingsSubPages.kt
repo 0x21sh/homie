@@ -159,7 +159,7 @@ internal fun SettingsConnectionPage(
                         onLogout()
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    // Grok × Gemini danger button: soft error container at 16dp, not a solid alarm block.
+                    // Halo danger button: soft error container at 16dp, not a solid alarm block.
                     // Classic keeps main's solid error fill.
                     shape =
                         if (com.m57.hermescontrol.theme.LocalAppDesign.current ==

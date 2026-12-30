@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+
+- Settings → Darstellung → App-Design: the default design is now called **Halo** instead of
+  "Grok × Gemini". Its persisted id `grok_gemini` and the default selection are unchanged.
+
 ## [1.6.10] - 2026-12-30
 
 ### Fixed

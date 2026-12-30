@@ -116,7 +116,7 @@ class OrbitDesignTest {
             AppFont.DEFAULT.family,
             typographyForDesign(AppDesign.GROK_GEMINI, AppFont.DEFAULT).titleMedium.fontFamily,
         )
-        // Back to the default design keeps the Grok × Gemini token set.
+        // Back to the default design keeps the Halo token set.
         assertEquals(AppDesign.GROK_GEMINI, AppDesign.fromId("grok_gemini"))
         assertEquals(homeColorScheme(true).primary, homeColorScheme(true).primary)
         assertEquals(HermesShapes, shapesForDesign(AppDesign.fromId("grok_gemini")))

@@ -42,7 +42,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Fork (homie): the Grok × Gemini home — 84dp hero, one indicator per row, no overflow buttons. */
+/** Fork (homie): the Halo home — 84dp hero, one indicator per row, no overflow buttons. */
 @RunWith(AndroidJUnit4::class)
 class HomeGrokGeminiHomeTest {
     @get:Rule

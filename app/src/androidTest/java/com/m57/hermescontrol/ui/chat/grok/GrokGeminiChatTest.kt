@@ -21,7 +21,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Fork (homie): Grok × Gemini chat chrome — header pill and the floating live-voice dock. */
+/** Fork (homie): Halo chat chrome — header pill and the floating live-voice dock. */
 @RunWith(AndroidJUnit4::class)
 class GrokGeminiChatTest {
     @get:Rule

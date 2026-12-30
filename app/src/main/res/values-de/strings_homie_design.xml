@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_app_design_title">App-Design</string>
-    <string name="app_design_grok_gemini">Grok × Gemini</string>
+    <string name="app_design_grok_gemini">Halo</string>
     <string name="app_design_orbit">Orbit</string>
     <string name="app_design_classic">Klassisch</string>
     <string name="orbit_hero_eyebrow">Hauptagent</string>

@@ -99,7 +99,7 @@ fun parseProjectColor(raw: String?): Color? {
 /** Pure white glyph for filled accent controls (composer action button) when it is legible on the primary. */
 val GlyphWhite = Color(0xFFFFFFFF)
 
-// Grok × Gemini, DESIGN_SPEC §2: neutral canvas and three raised surfaces.
+// Halo, DESIGN_SPEC §2: neutral canvas and three raised surfaces.
 val DarkCanvasBase = Color(0xFF0E0F12)
 val DarkCanvasLowest = Color(0xFF0D0E13)
 val DarkCanvasLow = Color(0xFF16181D)
