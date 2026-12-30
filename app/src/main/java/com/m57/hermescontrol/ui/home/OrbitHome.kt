@@ -342,27 +342,35 @@ internal fun OrbitHeroSection(
     }
 }
 
-/** „Deine Agenten" with the one compose entry — no extra chat button or overflow on the rows. */
+/**
+ * „Deine Agenten" with the one compose entry — no extra chat button or overflow on the rows.
+ * A null [title] keeps the compose entry without a section heading (minimal home layout).
+ */
 @Composable
 internal fun OrbitAgentsHeader(
-    title: String,
+    title: String?,
     showCompose: Boolean,
     onNewMessage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (title == null && !showCompose) return
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 8.dp, top = 10.dp, bottom = 4.dp),
+                .padding(start = if (title == null) 0.dp else 18.dp, end = 8.dp, top = 10.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = title,
-            modifier = Modifier.weight(1f).semantics { heading() },
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (title != null) {
+            Text(
+                text = title,
+                modifier = Modifier.weight(1f).semantics { heading() },
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
         if (showCompose) {
             HermesIconButton(
                 imageVector = Icons.Outlined.PostAdd,

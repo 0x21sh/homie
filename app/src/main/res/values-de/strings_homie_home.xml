@@ -4,7 +4,6 @@
     <string name="home_search_chats">Chats durchsuchen</string>
     <string name="home_search_clear">Suche leeren</string>
     <string name="home_more_bots">Weitere Bots</string>
-    <string name="home_all_bots">Alle Bots</string>
     <string name="bots_status_waiting">Wartet auf dich</string>
     <plurals name="home_status_unread_chats">
         <item quantity="one">Neue Nachricht</item>
