@@ -60,7 +60,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
@@ -102,7 +101,7 @@ internal enum class OrbitTab(
     APPS("apps", R.string.orbit_tab_apps, Icons.Outlined.GridView),
 }
 
-/** Brand mark, search toggle, hidden toggle and create — the orbit top bar directly on the canvas. */
+/** Brand mark, search, hidden toggle, new message and create — the orbit top bar directly on the canvas. */
 @Composable
 internal fun OrbitTopBar(
     searchActive: Boolean,
@@ -110,6 +109,8 @@ internal fun OrbitTopBar(
     hasHiddenBots: Boolean,
     showHidden: Boolean,
     onToggleHidden: () -> Unit,
+    showCompose: Boolean,
+    onNewMessage: () -> Unit,
     onCreate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -146,6 +147,14 @@ internal fun OrbitTopBar(
                 label = stringResource(if (showHidden) R.string.bots_hide_hidden else R.string.bots_show_hidden),
                 onClick = onToggleHidden,
                 modifier = Modifier.testTag("home_hidden_button"),
+            )
+        }
+        if (showCompose) {
+            HermesIconButton(
+                imageVector = Icons.Outlined.PostAdd,
+                label = stringResource(R.string.home_new_message),
+                onClick = onNewMessage,
+                modifier = Modifier.testTag("orbit_new_message"),
             )
         }
         HermesIconButton(
@@ -340,38 +349,6 @@ internal fun OrbitHeroSection(
             }
         }
         menu(menuOpen) { menuOpen = false }
-    }
-}
-
-/** „Deine Agenten" with the one compose entry — no extra chat button or overflow on the rows. */
-@Composable
-internal fun OrbitAgentsHeader(
-    title: String,
-    showCompose: Boolean,
-    onNewMessage: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 8.dp, top = 10.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            modifier = Modifier.weight(1f).semantics { heading() },
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (showCompose) {
-            HermesIconButton(
-                imageVector = Icons.Outlined.PostAdd,
-                label = stringResource(R.string.home_new_message),
-                onClick = onNewMessage,
-                modifier = Modifier.testTag("orbit_new_message"),
-            )
-        }
     }
 }
 

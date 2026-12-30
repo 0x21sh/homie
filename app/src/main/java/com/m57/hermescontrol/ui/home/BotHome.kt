@@ -270,6 +270,8 @@ fun BotHome(
                                 hasHiddenBots = state.hasHiddenBots,
                                 showHidden = state.showHidden,
                                 onToggleHidden = viewModel::toggleShowHidden,
+                                showCompose = !choosingShareBot && profilesOnHome.isNotEmpty(),
+                                onNewMessage = { showNewMessage = true },
                                 onCreate = { showCreate = true },
                             )
                             if (orbitSearchActive) {
@@ -406,19 +408,11 @@ fun BotHome(
                                                 if (listedBots.isNotEmpty()) {
                                                     item(key = "bots") {
                                                         Column(Modifier.testTag("home_bot_list")) {
-                                                            OrbitAgentsHeader(
-                                                                title =
-                                                                    stringResource(
-                                                                        if (minimalLayout) {
-                                                                            R.string.home_all_bots
-                                                                        } else {
-                                                                            R.string.orbit_agents_section
-                                                                        },
-                                                                    ),
-                                                                showCompose =
-                                                                    !choosingShareBot && profilesOnHome.isNotEmpty(),
-                                                                onNewMessage = { showNewMessage = true },
-                                                            )
+                                                            if (minimalLayout) {
+                                                                HomeListSectionLabel(
+                                                                    stringResource(R.string.home_all_bots),
+                                                                )
+                                                            }
                                                             TonalCard {
                                                                 listedBots.forEachIndexed { index, profile ->
                                                                     key(profile.name) {
@@ -642,15 +636,11 @@ fun BotHome(
                                 if (listedBots.isNotEmpty()) {
                                     item(key = "bots") {
                                         Column(Modifier.testTag("home_bot_list")) {
-                                            HomeListSectionLabel(
-                                                stringResource(
-                                                    if (minimalLayout) {
-                                                        R.string.home_all_bots
-                                                    } else {
-                                                        R.string.home_more_bots
-                                                    },
-                                                ),
-                                            )
+                                            if (minimalLayout) {
+                                                HomeListSectionLabel(
+                                                    stringResource(R.string.home_all_bots),
+                                                )
+                                            }
                                             TonalCard {
                                                 listedBots.forEachIndexed { index, profile ->
                                                     key(profile.name) {
