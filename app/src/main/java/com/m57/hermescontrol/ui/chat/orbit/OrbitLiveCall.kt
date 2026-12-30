@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.PhoneInTalk
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +51,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -179,35 +177,11 @@ internal fun OrbitLiveCall(
                     )
 
                     val keepAwakeDesc = stringResource(R.string.voice_live_keep_screen_on)
-                    val keepAwakeState =
-                        stringResource(
-                            if (state.keepScreenOn) {
-                                R.string.voice_live_keep_screen_state_on
-                            } else {
-                                R.string.voice_live_keep_screen_state_off
-                            },
-                        )
                     HermesTooltip(keepAwakeDesc) {
-                        FilledTonalIconButton(
-                            onClick = onToggleKeepScreenOn,
-                            colors =
-                                if (state.keepScreenOn) {
-                                    IconButtonDefaults.filledTonalIconButtonColors(
-                                        containerColor = scheme.primaryContainer,
-                                        contentColor = scheme.primary,
-                                    )
-                                } else {
-                                    IconButtonDefaults.filledTonalIconButtonColors()
-                                },
-                            modifier =
-                                Modifier
-                                    .semantics {
-                                        contentDescription = keepAwakeDesc
-                                        stateDescription = keepAwakeState
-                                    }.testTag("voice_live_keep_screen_button"),
-                        ) {
-                            Icon(imageVector = Icons.Outlined.LightMode, contentDescription = null)
-                        }
+                        OrbitKeepScreenToggle(
+                            checked = state.keepScreenOn,
+                            onToggle = onToggleKeepScreenOn,
+                        )
                     }
 
                     val audioSettingsDesc = stringResource(R.string.voice_live_audio_settings)
