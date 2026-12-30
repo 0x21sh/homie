@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -89,11 +88,14 @@ class ModelPickerReasoningTest {
         compose.onNodeWithTag("model_reasoning_value").assertIsDisplayed()
         compose.onAllNodesWithText(string(R.string.kanban_effort_high)).assertCountEquals(2)
 
+        // The active provider opens collapsed; its model appears on the first tap.
+        compose.onNodeWithTag("model_item_openai_gpt-4").assertDoesNotExist()
+        compose.onNodeWithTag("model_provider_header_openai").performClick()
         compose.onNodeWithTag("model_item_openai_gpt-4").performClick()
         assertEquals(Triple("openai", "gpt-4", "high"), picked)
 
         // The second provider keeps the selected level; it is still offered by the new model.
-        compose.onNodeWithContentDescription(string(R.string.content_desc_expand_provider, "Anthropic")).performClick()
+        compose.onNodeWithTag("model_provider_header_anthropic").performClick()
         compose.onNodeWithTag("model_reasoning_high").assertIsSelected()
         compose.onNodeWithTag("model_item_anthropic_claude-3").performClick()
         assertEquals(Triple("anthropic", "claude-3", "high"), picked)
@@ -151,7 +153,7 @@ class ModelPickerReasoningTest {
             }
         }
 
-        compose.onNodeWithContentDescription(string(R.string.content_desc_expand_provider, "Provider B")).performClick()
+        compose.onNodeWithTag("model_provider_header_b").performClick()
         compose.onNodeWithTag("model_item_b_model-b").performClick()
         assertEquals(Triple("b", "model-b", "minimal"), picked)
         assertEquals("high", fellBackFrom)

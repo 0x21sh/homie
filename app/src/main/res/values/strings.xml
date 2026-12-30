@@ -1454,6 +1454,9 @@
     <string name="model_reasoning_desc_high_title">High.</string>
     <string name="model_reasoning_desc_high">Maximum depth — slower, uses more tokens.</string>
     <string name="model_provider_active">● Active</string>
+    <string name="model_provider_active_state">Active</string>
+    <string name="model_provider_expanded_state">Expanded</string>
+    <string name="model_provider_collapsed_state">Collapsed</string>
     <string name="model_provider_subscription">Subscription</string>
     <string name="model_provider_api_key">API key</string>
     <string name="model_cap_reasoning">Reasoning</string>
