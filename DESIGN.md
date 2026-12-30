@@ -150,6 +150,22 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
   - **User Bubbles**: Right-aligned, solid primary fill, high-contrast text (`onPrimary`).
   - **Assistant Content**: Preserve the active renderer's layout. Full-bleed prose renders on the chat background; do not force every assistant message into a filled card. Reuse the existing Markdown renderer.
   - **Tool Bubbles**: Expandable rows with tool vector icon, execution state indicator, parameter summary, and full payload bottom sheet.
+- **Chat Chrome (Grok × Gemini)** — the fork's default chat layout lives in
+  `ui/chat/grok/GrokGeminiChat.kt`; each piece takes state through a holder and emits callbacks, so
+  Orbit can swap the layout without touching `ChatScreen`'s view-model wiring:
+  - **Header**: the centred floating pill holds the bot avatar, the bot name (opens the bot) and a
+    model chevron chip (`surfaceContainerHighest`, `labelSmall`, max `118dp`, `48dp` hit target) that
+    opens the model picker. The right actions are `⋯` (chat management: chats/history, rename, pin,
+    archive, delete) and `+` (new chat). The model picker stays in the composer toolbar as well.
+  - **Composer island**: `GrokComposerIsland` — `surfaceContainer` fill, 1dp contour at
+    `outline` 34% alpha, `26dp` radius, `2dp` shadow; actions keep `48dp` targets and the
+    expressive voice/send/stop morph.
+  - **Live call**: while a call runs collapsed, `GrokLiveVoiceDock` sits above the composer — the
+    running dialog as a plain-text card (last three lines, assistant `bodyLarge`, user `bodyMedium`
+    muted) with a copy action, and a pill with waveform, status label, voice choice (cycles the
+    engine's voices, hidden when the engine ignores voice), mute and error-coloured hang-up. A
+    radial accent aura at 18% alpha behind the pill is the only permitted gradient and exists only
+    while a call is active. The composer stays composed underneath so drafts and IME state survive.
 - **Action & Filter Chips**:
   - Must represent real system state (e.g., active model, selected profile, filter criteria).
   - Active chips: `primaryContainer` fill with `onPrimaryContainer` text/icon.

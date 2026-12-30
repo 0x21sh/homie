@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.chat.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -52,6 +53,7 @@ internal fun ChatSessionActions(
     onArchived: (DataScope, String) -> Unit,
     directAction: ChatSessionDirectAction? = null,
     onDirectActionHandled: () -> Unit = {},
+    onOpenChats: (() -> Unit)? = null,
 ) {
     val actions: SessionsViewModel = viewModel(key = "chatSessionActions", factory = sessionActionsFactory)
     val state by actions.uiState.collectAsStateWithLifecycle()
@@ -122,7 +124,24 @@ internal fun ChatSessionActions(
         }
     }
 
-    if (owner == null || sessionId == null) return
+    val openChatsAction: @Composable () -> Unit = {
+        onOpenChats?.let { open ->
+            SheetRow(
+                label = stringResource(R.string.chat_manage_open_chats),
+                icon = Icons.AutoMirrored.Outlined.Chat,
+                onClick = {
+                    onDismiss()
+                    open()
+                },
+            )
+        }
+    }
+    if (owner == null || sessionId == null) {
+        if (expanded && onOpenChats != null) {
+            SessionActionMenu(expanded = expanded, onDismiss = onDismiss) { openChatsAction() }
+        }
+        return
+    }
     val loaded = target
     val homeAction: @Composable () -> Unit = {
         SheetRow(
@@ -160,7 +179,10 @@ internal fun ChatSessionActions(
             else -> {
                 SessionActionItems(
                     title = loaded.title.orEmpty(),
-                    leadingActions = homeAction,
+                    leadingActions = {
+                        openChatsAction()
+                        homeAction()
+                    },
                     onDismiss = onDismiss,
                     isDeleting = false,
                     onRename = {
