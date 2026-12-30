@@ -8,6 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Settings → Darstellung → App-Design offers a third option, **Classic** („Klassisch“): the
+  Homie look from before the design branches, alongside Halo (default) and Orbit. Switching is
+  live without a restart; the saved id is `classic`.
+
 ### Changed
 
 - Settings → Darstellung → App-Design: the default design is now called **Halo** instead of
