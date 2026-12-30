@@ -164,3 +164,25 @@ Zustand. Gerendert wurde nicht auf einem Gerät (kein Screenshot in diesem Lauf)
   Status-/Zuweisungs-Schips auf der Karte.
 - `BotProfileOverview` behält seine Untermenüs (siehe `DESIGN.md`), weiterhin
   kein eigener Abschnittstitel über den Karten.
+
+## Integration und Geräteprüfung (Phase 8)
+
+Auf einem isolierten Emulator (Android 15 / API 35, `google_apis`, 1080×2280 @ 420 dpi,
+App-Sprache `de-DE`) gegen ein lokales Mock-Gateway (REST + WebSocket-JSON-RPC mit
+`gateway.ready`, `session.active_list`, `inbox.list`) durchgespielt:
+
+- Beide Designs (Grok × Gemini als Default, Orbit) in Hell/Dunkel, schmal (297 dp),
+  großer Schrift (1.5×), App-Ansichten (Start, Apps, Einstellungen, Darstellung,
+  Aktivität, Eingang, Kanban, Bot-Profil, Chat mit Entwurf), Langdruck-Kontextmenü.
+- Umschalten unter Darstellung → App-Design wirkt sofort; die Wahl und der Chat-Entwurf
+  überstehen einen Prozessneustart, der Rückwechsel zu Grok × Gemini ebenfalls.
+- Beim Geräte-Durchlauf gefunden und behoben: der Orbit-Hero (`OrbitHeroSection`) war
+  mit `fillMaxSize()` auf dem Hintergrundbild auf die volle Resthöhe gewachsen und
+  drückte die Agentenliste aus dem Bild. Das Bild nutzt jetzt `matchParentSize()`;
+  der Hero bleibt bei `HeroHeightTall` (168 dp) und „Deine Agenten“ ist sichtbar.
+- Screenshots der Prüfung liegen unter `docs/screenshots/design-08/`.
+
+Bekannte Grenzen des Durchlaufs: Mock liefert keine echten Live-Sprach-/WebRTC-Sessions
+und keine vollständige Session-Resume-Antwort (Chat zeigt deshalb den Resume-Hinweis);
+die Android-Instrumentationstests liefen gezielt, nicht als vollständiger Geräte-Shard.
+
