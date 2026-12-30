@@ -22,6 +22,7 @@ Fläche fehlt noch oder nutzt noch eigene Radien/Farben.
 | 4 Apps/Eingang/Profil | `feat/homie-design-04-profiles` (5023fd6d) | Apps-Sheet, Eingang, Bot-Profil, Unterseiten, Nutzung, Skills |
 | 5 Flächen | `feat/homie-design-05-surfaces` | Kanban, Einstellungen, Onboarding/Login, Coverage |
 | 6 Orbit | `feat/homie-design-06-orbit-switch` | App-Design-Wechsel, Orbit-Startseite (vier Ziele), Orbit-Chat-Chrome, Palettes/Typo/Shapes |
+| 7 Orbit · Flächen | `feat/homie-design-07-orbit-layouts` | Orbit-Live-Anruf, Chat-Thread (Autorzeile, Blasen), Aktivität, Eingang, Apps, Profil, Einstellungen, Kanban-Karten, Willkommen |
 
 ## NavigationKeys → Ist-Umsetzung
 
@@ -108,6 +109,35 @@ mit `HermesScaffold` (Titel, Zurück, Aktionen) und den Bausteinen aus
   Orbit-Sonderlayouts; der Prototyp ist ein Gestaltungsvorschlag, kein neuer Standard.
   Arbeitsring am Avatar ergänzt die Textmeldung „Arbeitet…“; die im Web animierten Punkte
   entfallen (reduzierte Bewegung, keine zusätzliche Animation).
+
+## Orbit auf den restlichen Flächen (Phase 7)
+
+Quelle: `docs/design/orbit/Homie-Orbit.html` (Route `live`/`audio`, `.bubble`/`.mine`/`.author`,
+`.chips`, `.group`/`.row`, `.tiles`, `.boardtask`, `profile`, `landing`) und
+`docs/design/orbit/README.md`. Gemeinsame Bausteine in `ui/orbit/OrbitBlocks.kt`
+(`OrbitSectionHead`, `OrbitGroup`, `OrbitRow` 61dp, `OrbitChoiceChips` 44dp/14dp,
+`OrbitPrimaryAction`/`OrbitSecondaryAction` 32dp-Kapseln, `OrbitTileButton` 62×58/21dp, `OrbitTag`);
+Palette, Typografie und Shapes kommen weiter aus `theme/OrbitDesign.kt`.
+
+| Fläche | Umsetzung | Ort |
+|---|---|---|
+| Live-Anruf | Top-Bar (einklappen, „Live“, Bildschirm-anlassen-Sonne, Audio-Regler), Bot-Name + Status („Hört zu · 02:14“ / „Stummgeschaltet“), Orb mit 11 Akzent-Ringen um Avatar 105dp (Rotation pausiert bei Stumm/„Bewegung entfernen“), letzte Transkriptzeile in Anführungszeichen, Zeile „Lautsprecher · Kore“, drei 62dp-Rundaktionen (Route / Stumm / Auflegen `#CC3E48`), vorhandenes `VoiceLiveAudioSheet` | `ui/chat/orbit/OrbitLiveCall.kt`, gewählt in `ChatScreen.kt` |
+| Chat-Thread | Assistenten-Antwort mit Autorzeile (Avatar 26, Name, Uhrzeit) über `LocalOrbitChatAuthor`; Blasen 23dp mit 6dp-Schwanz (Agent unten links, eigene unten rechts), Agent-Blase randlos | `ui/chat/grok/OrbitChat.kt`, `FullBleedAgentMessage.kt`, `AgentBubble.kt`, `UserBubble.kt` |
+| Aktivität | Filter als `OrbitChoiceChips` (Tags `activity_filter_*` erhalten), Freigabe-Karte mit Tag „Freigabe nötig“ und Kapseln Ablehnen / Erlauben, „Läuft“-Gruppe mit Fortschrittsring, „Heute erledigt“-Zeilen, leerer Zustand „Alles erledigt“ | `ui/orbit/OrbitActivity.kt`, `ActivityScreen.kt` |
+| Eingang | „Alle Profile“-Überschrift, Zeilen mit Avatar 38, Statuszeile („Braucht deine Antwort“ / „Keine offenen Anfragen“), rechts Tag „N offen“ oder Ungelesen-Punkt | `InboxOverview.kt` |
+| Apps | 3-Spalten-Raster aus `OrbitTileButton` (Icon-Platte 62×58, 12sp Label), Kopf „Apps“ mit Icon-Stift/Check, vorhandene Sichtbarkeits-/Editor-Logik | `HomeSheets.kt` |
+| Bot-Profil | Porträt-Kopf mit Vor/Zurück-Avataren (zyklisch, `orbitProfileNeighbours`), Avatar 98, Name, Beschreibung, „Bearbeiten ›“; Zeilen in `OrbitGroup` inkl. Benachrichtigungs-Schalter | `ui/bots/OrbitBotProfileHeader.kt`, `BotProfileOverview.kt`, `BotSettingsScreen.kt` |
+| Einstellungen | Abschnitts-Überschriften (14sp gedämpft) + `OrbitRow`-Zeilen in einer Karte, auch für den eingeklappten Erweitert-Abschnitt (Tag `settings_more_collapsible` bleibt) | `SettingsScreen.kt` |
+| Kanban | Aufgabenkarte flach auf `surfaceContainer`, 16dp-Radius, Kontur nur bei Auswahl; Schnellfilter als Orbit-Chips (44dp, 14dp, Häkchen) | `KanbanTaskCard.kt`, `KanbanBoardHeader.kt` |
+| Willkommen | Marken-Zeichen 127dp auf `primaryContainer`, „Homie“, Claim, Kapsel „Mit Hermes verbinden“ (Pfeil) und „Verbindungen“, Sprachen-Picker als Icon | `LandingScreen.kt` |
+
+Bewusst offen in Phase 7: Kanban-Board-Kopf (Board-Wechsel-Titel und Lane-Faltung), die
+Detailseiten unter dem Profil (Provider-/Profil-Untermenüs, Chats, Gruppen, Erinnerungen,
+Projekte, Analyse), Inbox-Thread-Ansicht, Onboarding-Anmeldung (`LoginScreen`), Gruppen sowie die
+Kanban-Aufgabendetails behalten die Grok-×-Gemini-Struktur mit Orbit-Palette, -Typografie und
+-Shapes. Die Orbit-„Sichtbare Apps“-Ansicht nutzt weiter das vorhandene Raster statt einer eigenen
+Toggle-Liste. Arbeits-Animationen im Orb ruhen bei „Bewegung entfernen“ und im stummgeschalteten
+Zustand. Gerendert wurde nicht auf einem Gerät (kein Screenshot in diesem Lauf).
 
 ## Lücken, die dieses Ticket schließt
 

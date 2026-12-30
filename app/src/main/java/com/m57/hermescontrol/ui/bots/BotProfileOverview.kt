@@ -38,11 +38,15 @@ import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedCardDefaults
 import com.m57.hermescontrol.ui.common.GroupedCircleButton
 import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.GroupedSwitchRow
+import com.m57.hermescontrol.ui.orbit.OrbitGroup
+import com.m57.hermescontrol.ui.orbit.OrbitRow
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -91,6 +95,69 @@ internal fun BotProfileOverview(
     extraContent: @Composable () -> Unit = {},
 ) {
     var notify by remember { mutableStateOf(AuthManager.isNotifySessionCompletions()) }
+    if (LocalAppDesign.current == AppDesign.ORBIT) {
+        // Orbit: portrait header plus 61dp rows in 22dp surfaceContainer groups.
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .testTag("bot_profile_overview")
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            header()
+            OrbitGroup {
+                OrbitRow(
+                    title = stringResource(R.string.bot_settings_chats),
+                    icon = Icons.AutoMirrored.Outlined.Chat,
+                    onClick = { onOpenPage(BotSettingsPage.CHATS) },
+                )
+                OrbitRow(
+                    title = stringResource(R.string.group_list_title),
+                    icon = Icons.Outlined.Group,
+                    onClick = { onOpenPage(BotSettingsPage.GROUPS) },
+                )
+            }
+            OrbitGroup {
+                OrbitRow(
+                    title = stringResource(R.string.grouped_provider),
+                    icon = Icons.Outlined.Tune,
+                    onClick = { onOpenPage(BotSettingsPage.PROVIDER_MENU) },
+                )
+            }
+            OrbitGroup {
+                OrbitRow(
+                    title = stringResource(R.string.grouped_profile),
+                    icon = Icons.Outlined.Person,
+                    onClick = { onOpenPage(BotSettingsPage.PROFILE_MENU) },
+                )
+            }
+            OrbitGroup {
+                OrbitRow(
+                    title = stringResource(R.string.grouped_notifications),
+                    subtitle = stringResource(R.string.grouped_bot_notifications_help),
+                    icon = Icons.Outlined.Notifications,
+                    showChevron = false,
+                    divider = false,
+                    end = {
+                        com.m57.hermescontrol.ui.common.ExpressiveSwitch(
+                            checked = notify,
+                            onCheckedChange = {
+                                notify = it
+                                AuthManager.setNotifySessionCompletions(it)
+                            },
+                            modifier = Modifier.testTag("bot_profile_notifications_switch"),
+                        )
+                    },
+                )
+            }
+            extraContent()
+        }
+        return
+    }
     Column(
         modifier =
             Modifier

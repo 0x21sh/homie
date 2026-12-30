@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.chat.grok
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,18 +15,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.OrbitShapeTokens
+import com.m57.hermescontrol.ui.chat.formatTimestamp
 
 /**
  * Fork (homie): Orbit chat chrome from `docs/design/orbit/Homie-Orbit.html` — left-aligned bot header
@@ -130,5 +135,63 @@ internal fun ChatComposerIsland(
         OrbitComposerIsland(modifier = modifier, content = content)
     } else {
         GrokComposerIsland(modifier = modifier, content = content)
+    }
+}
+
+/**
+ * Fork (homie): Orbit message bubbles (`.bubble` / `.mine`): 23dp corners with a single 6dp tail
+ * corner — bottom-start on the agent reply, bottom-end on the user's own bubble.
+ */
+internal val OrbitUserBubbleShape =
+    RoundedCornerShape(
+        topStart = OrbitShapeTokens.BubbleCorner,
+        topEnd = OrbitShapeTokens.BubbleCorner,
+        bottomEnd = OrbitShapeTokens.BubbleTailCorner,
+        bottomStart = OrbitShapeTokens.BubbleCorner,
+    )
+
+internal val OrbitAgentBubbleShape =
+    RoundedCornerShape(
+        topStart = OrbitShapeTokens.BubbleCorner,
+        topEnd = OrbitShapeTokens.BubbleCorner,
+        bottomEnd = OrbitShapeTokens.BubbleCorner,
+        bottomStart = OrbitShapeTokens.BubbleTailCorner,
+    )
+
+/** The chat partner an Orbit reply is attributed to (`.author`: avatar, name, time). */
+internal data class OrbitChatAuthor(
+    val name: String,
+    val avatar: @Composable (Dp) -> Unit,
+)
+
+internal val LocalOrbitChatAuthor = compositionLocalOf<OrbitChatAuthor?> { null }
+
+/** `.author` line above an Orbit reply: small avatar, bold name, muted clock. */
+@Composable
+internal fun OrbitAuthorRow(
+    author: OrbitChatAuthor,
+    timestamp: Long,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier.fillMaxWidth().padding(bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        author.avatar(26.dp)
+        Text(
+            text = author.name,
+            style = MaterialTheme.typography.titleSmall,
+            color = scheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Text(
+            text = formatTimestamp(timestamp, DateFormat.is24HourFormat(LocalContext.current)),
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onSurfaceVariant,
+        )
     }
 }

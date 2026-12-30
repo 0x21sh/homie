@@ -46,6 +46,8 @@ import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.isSessionUnread
 import com.m57.hermescontrol.share.IncomingShare
 import com.m57.hermescontrol.share.ShareInbox
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -102,7 +104,6 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
         }
         return
     }
-
     when (destination.page) {
         BotSettingsPage.OVERVIEW -> {
             val botsViewModel: BotsViewModel =
@@ -188,14 +189,24 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 BotProfileOverview(
                     onOpenPage = openPage,
                     header = {
-                        BotProfileCarousel(
-                            items = items,
-                            activeName = scope.activeProfileId,
-                            switching = switching != null,
-                            finishedSwitches = finishedSwitches,
-                            onSelect = switchTo,
-                            onEdit = bot?.let { { showEditor = true } },
-                        )
+                        if (LocalAppDesign.current == AppDesign.ORBIT) {
+                            OrbitBotProfileHeader(
+                                items = items,
+                                activeName = scope.activeProfileId,
+                                switching = switching != null,
+                                onSelect = switchTo,
+                                onEdit = bot?.let { { showEditor = true } },
+                            )
+                        } else {
+                            BotProfileCarousel(
+                                items = items,
+                                activeName = scope.activeProfileId,
+                                switching = switching != null,
+                                finishedSwitches = finishedSwitches,
+                                onSelect = switchTo,
+                                onEdit = bot?.let { { showEditor = true } },
+                            )
+                        }
                     },
                 )
             }

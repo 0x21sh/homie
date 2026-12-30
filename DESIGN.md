@@ -260,12 +260,23 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
   header (bot name, model as quiet secondary line opening the model picker with a 48 dp target
   and TalkBack label) and draws the composer as a flat 27 dp island with a hairline. Actions,
   data flow, drafts and Voice-Live stay shared with the default design.
-- **Deliberate scope:** sub-pages (Kanban, bot profile, settings) keep the Material/Grok × Gemini
-  structure and inherit Orbit palette, typography and shapes; the HTML prototype's animated work
-  dots are not added (existing reduced-motion rule; the working ring plus text message carry the
-  state).
-- `OrbitDesignTest` and `AppDesignStoreTest`/`AppDesignPersistenceTest` cover palette contrast,
-  fallbacks and the forward/back switch.
+- **Orbit surfaces** (`ui/orbit/OrbitBlocks.kt` + `ui/orbit/OrbitActivity.kt`,
+  `ui/chat/orbit/OrbitLiveCall.kt`, `ui/bots/OrbitBotProfileHeader.kt`) share one set of building
+  blocks: 14 sp muted section heads, `OrbitGroup` cards (22 dp `surfaceContainer`, inset 1 dp
+  `background` dividers), `OrbitRow` (61 dp, 15 dp padding, 21 dp muted icon, chevron),
+  `OrbitChoiceChips` (44 dp, 14 dp corners, soft accent + check when selected), capsule
+  `OrbitPrimaryAction`/`OrbitSecondaryAction` (32 dp corners, 48 dp), `OrbitTileButton`
+  (62×58 dp plate, 21 dp corners) and `OrbitTag` (26 dp). Orbit chat replies carry an author row
+  (avatar 26, name, clock) and bubbles with 23 dp corners and one 6 dp tail corner; the Orbit live
+  call draws the 11-ring orb around the avatar, status, quoted transcript line, `route · voice`
+  and three 62 dp round actions (hang-up uses `OrbitColors.LiveHang`), resting when animations are
+  off or muted. Activities, inbox, apps, bot profile, settings, Kanban cards and the welcome screen
+  use these; sub-pages of the bot profile, inbox threads, login, groups and Kanban task details
+  keep the Material structure with Orbit palette/typography/shapes. No animated work dots (working
+  ring plus text carry the state).
+- `OrbitDesignTest`, `AppDesignStoreTest`/`AppDesignPersistenceTest` and
+  `OrbitProfileNeighboursTest` cover palette contrast, fallbacks, the forward/back switch and the
+  profile switcher's wrap-around.
 
 ## Accessibility and verification requirements
 

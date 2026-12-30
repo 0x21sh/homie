@@ -41,6 +41,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.KanbanTask
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.Spacing
 import com.m57.hermescontrol.ui.common.Card
@@ -70,19 +72,32 @@ fun KanbanTaskCard(
     val scheme = MaterialTheme.colorScheme
     val statusColors = LocalHermesStatusColors.current
     // Grok × Gemini board: task cards sit one surface step above the canvas (surface-2 = Karte 2).
-    val container = if (isSelected) scheme.primaryContainer else scheme.surfaceContainerHigh
+    // Orbit (`.boardtask`): flat surface card, 16dp corners, no contour unless selected.
+    val orbit = LocalAppDesign.current == AppDesign.ORBIT
+    val container =
+        when {
+            isSelected -> scheme.primaryContainer
+            orbit -> scheme.surfaceContainer
+            else -> scheme.surfaceContainerHigh
+        }
     val content = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface
     val muted = if (isSelected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
     val errorText = readableOn(container, statusColors.error, scheme.error, content)
     val warningText = readableOn(container, statusColors.warning, content)
     val status = task.status.lowercase()
     val arcState = KanbanRuntimeHelper.arcState(task, defaultAssignee, nowSeconds)
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(if (orbit) 16.dp else 14.dp)
+    val border =
+        when {
+            isSelected -> BorderStroke(TonalDefaults.Hairline, scheme.primary)
+            orbit -> null
+            else -> BorderStroke(TonalDefaults.Hairline, scheme.outlineVariant)
+        }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
         shape = shape,
-        border = BorderStroke(TonalDefaults.Hairline, if (isSelected) scheme.primary else scheme.outlineVariant),
+        border = border,
         modifier =
             modifier
                 .fillMaxWidth()

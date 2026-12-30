@@ -189,6 +189,9 @@ import com.m57.hermescontrol.ui.chat.fullbleed.LocalBotSenderLook
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptActions
 import com.m57.hermescontrol.ui.chat.grok.ChatHeaderPillForDesign
 import com.m57.hermescontrol.ui.chat.grok.GrokLiveVoiceDock
+import com.m57.hermescontrol.ui.chat.grok.LocalOrbitChatAuthor
+import com.m57.hermescontrol.ui.chat.grok.OrbitChatAuthor
+import com.m57.hermescontrol.ui.chat.orbit.OrbitLiveCall
 import com.m57.hermescontrol.ui.common.ActionProgressDialog
 import com.m57.hermescontrol.ui.common.AutoScrollingTitleText
 import com.m57.hermescontrol.ui.common.BotAvatar
@@ -1347,9 +1350,32 @@ fun ChatScreen(
 
                     // Full-bleed chat renderer (issue #866) — the single chat
                     // surface since the bubble renderer was removed.
+                    val orbitAuthor =
+                        headerBot?.let { bot ->
+                            OrbitChatAuthor(
+                                name = bot.effectiveTitle,
+                                avatar = { size ->
+                                    BotAvatar(
+                                        name = bot.effectiveTitle,
+                                        avatar =
+                                            bot
+                                                .resolvedBotAvatar(
+                                                    botsState.avatarDataUrls,
+                                                )?.copy(shape = "circle"),
+                                        mobileIcon = botsState.iconFor(bot.name),
+                                        defaultLogo = botsState.usesDefaultLogo(bot.name),
+                                        size = size,
+                                        showPresence = false,
+                                        animateImage = false,
+                                        backgroundColor = MaterialTheme.colorScheme.background,
+                                    )
+                                },
+                            )
+                        }
                     CompositionLocalProvider(
                         LocalMessageMenuActions provides messageMenuActions,
                         LocalBotSenderLook provides botSenderLook,
+                        LocalOrbitChatAuthor provides orbitAuthor,
                     ) {
                         FullBleedChatList(
                             transcript = transcriptForList,
@@ -1808,16 +1834,44 @@ fun ChatScreen(
         }
 
         if (voiceLiveState.isActive && voiceLiveState.isExpanded) {
-            VoiceLiveSheet(
-                state = voiceLiveState,
-                onCollapse = { viewModel.setLiveCallExpanded(false) },
-                onToggleMute = viewModel::toggleLiveCallMute,
-                onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
-                onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
-                onHangUp = viewModel::endLiveCall,
-                onSelectVoice = viewModel::setLiveCallVoice,
-                onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
-            )
+            if (LocalAppDesign.current == AppDesign.ORBIT) {
+                OrbitLiveCall(
+                    state = voiceLiveState,
+                    botName = headerBot?.effectiveTitle ?: agentName,
+                    avatar = { size ->
+                        if (headerBot != null) {
+                            BotAvatar(
+                                name = headerBot.effectiveTitle,
+                                avatar = headerBot.resolvedBotAvatar(botsState.avatarDataUrls)?.copy(shape = "circle"),
+                                mobileIcon = botsState.iconFor(headerBot.name),
+                                defaultLogo = botsState.usesDefaultLogo(headerBot.name),
+                                size = size,
+                                showPresence = false,
+                                animateImage = false,
+                                backgroundColor = MaterialTheme.colorScheme.background,
+                            )
+                        }
+                    },
+                    onCollapse = { viewModel.setLiveCallExpanded(false) },
+                    onToggleMute = viewModel::toggleLiveCallMute,
+                    onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
+                    onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
+                    onHangUp = viewModel::endLiveCall,
+                    onSelectVoice = viewModel::setLiveCallVoice,
+                    onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
+                )
+            } else {
+                VoiceLiveSheet(
+                    state = voiceLiveState,
+                    onCollapse = { viewModel.setLiveCallExpanded(false) },
+                    onToggleMute = viewModel::toggleLiveCallMute,
+                    onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
+                    onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
+                    onHangUp = viewModel::endLiveCall,
+                    onSelectVoice = viewModel::setLiveCallVoice,
+                    onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
+                )
+            }
         }
     }
 }

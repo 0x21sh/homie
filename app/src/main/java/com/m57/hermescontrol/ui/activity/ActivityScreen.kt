@@ -46,6 +46,8 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
@@ -64,6 +66,7 @@ import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.TonalFilterChip
 import com.m57.hermescontrol.ui.common.TonalSectionLabel
 import com.m57.hermescontrol.ui.common.rememberHapticClick
+import com.m57.hermescontrol.ui.orbit.OrbitChoiceChips
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -209,21 +212,27 @@ fun ActivityScreenContent(
                     )
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         if (!hasVisible) {
-                            val emptyTitle =
+                            val orbit = LocalAppDesign.current == AppDesign.ORBIT
+                            val allDoneTitle =
                                 stringResource(
-                                    when (filter) {
-                                        ActivityFilter.ALL -> R.string.activity_empty_title
-                                        ActivityFilter.RUNNING -> R.string.activity_empty_filter_running
-                                        ActivityFilter.WAITING -> R.string.activity_empty_filter_waiting
-                                        ActivityFilter.DONE -> R.string.activity_empty_filter_done
+                                    if (orbit) R.string.orbit_activity_all_done else R.string.activity_empty_title,
+                                )
+                            val allDoneSubtitle =
+                                stringResource(
+                                    if (orbit) {
+                                        R.string.orbit_activity_all_done_body
+                                    } else {
+                                        R.string.activity_empty_subtitle
                                     },
                                 )
-                            val emptySubtitle =
-                                if (filter == ActivityFilter.ALL) {
-                                    stringResource(R.string.activity_empty_subtitle)
-                                } else {
-                                    null
+                            val emptyTitle =
+                                when (filter) {
+                                    ActivityFilter.ALL -> allDoneTitle
+                                    ActivityFilter.RUNNING -> stringResource(R.string.activity_empty_filter_running)
+                                    ActivityFilter.WAITING -> stringResource(R.string.activity_empty_filter_waiting)
+                                    ActivityFilter.DONE -> stringResource(R.string.activity_empty_filter_done)
                                 }
+                            val emptySubtitle = if (filter == ActivityFilter.ALL) allDoneSubtitle else null
                             EmptyState(
                                 title = emptyTitle,
                                 subtitle = emptySubtitle,
@@ -265,6 +274,29 @@ private fun ActivityFilterRow(
         label: String,
         count: Int,
     ): String = if (count > 0) "$label $count" else label
+    val allLabel = stringResource(R.string.activity_filter_all)
+    val runningLabel = stringResource(R.string.activity_filter_running)
+    val waitingLabel = stringResource(R.string.activity_filter_waiting)
+    val doneLabel = stringResource(R.string.activity_filter_done)
+    if (LocalAppDesign.current == AppDesign.ORBIT) {
+        OrbitChoiceChips(
+            options = listOf(allLabel, runningLabel, waitingLabel, doneLabel),
+            selectedIndex = filter.ordinal,
+            onSelect = { index ->
+                haptic()
+                onSelect(ActivityFilter.entries[index])
+            },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            testTags =
+                listOf(
+                    "activity_filter_all",
+                    "activity_filter_running",
+                    "activity_filter_waiting",
+                    "activity_filter_done",
+                ),
+        )
+        return
+    }
     Row(
         modifier =
             Modifier
@@ -274,10 +306,6 @@ private fun ActivityFilterRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val allLabel = stringResource(R.string.activity_filter_all)
-        val runningLabel = stringResource(R.string.activity_filter_running)
-        val waitingLabel = stringResource(R.string.activity_filter_waiting)
-        val doneLabel = stringResource(R.string.activity_filter_done)
         TonalFilterChip(
             label = allLabel,
             selected = filter == ActivityFilter.ALL,
@@ -330,6 +358,21 @@ internal fun ActivityList(
     onOpenRun: (ActivityRun) -> Unit,
     onOpenDone: (ActivityDone) -> Unit,
 ) {
+    if (LocalAppDesign.current == AppDesign.ORBIT) {
+        OrbitActivityList(
+            approvals = approvals,
+            runs = runs,
+            done = done,
+            nowSeconds = nowSeconds,
+            busyKey = busyKey,
+            onAllow = onAllow,
+            onDeny = onDeny,
+            onDetails = onDetails,
+            onOpenRun = onOpenRun,
+            onOpenDone = onOpenDone,
+        )
+        return
+    }
     val spacing = LocalSpacing.current
     val doneGroups = remember(done) { groupActivityDone(done) }
     LazyColumn(

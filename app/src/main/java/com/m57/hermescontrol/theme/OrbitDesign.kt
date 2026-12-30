@@ -57,6 +57,10 @@ object OrbitColors {
     val HeroEyebrow = Color(0xFFD8E7FF)
     val HeroButtonScrim = Color(0xCC192A49)
     val HeroButtonBorder = Color(0x8CDCEAFF)
+
+    // Orbit live call: the hang-up circle keeps its prototype red in both modes (`.live .hang`).
+    val LiveHang = Color(0xFFCC3E48)
+    val LiveHangOn = Color(0xFFFFFFFF)
 }
 
 /** Shape tokens from the Orbit stylesheet (`--card`, `.sheet`, `.dialog`, `.compose`, `.find`). */

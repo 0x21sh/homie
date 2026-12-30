@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -69,8 +70,11 @@ import com.m57.hermescontrol.ScreenRegistry
 import com.m57.hermescontrol.SettingsScreen
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton
 import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.orbit.OrbitTileButton
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 
 /** Fork (homie): shared radius of the home sheets' tiles and rows (GrokBot-style redesign). */
@@ -175,7 +179,8 @@ internal fun HomeAppsContent(
     var editing by rememberSaveable { mutableStateOf(false) }
     val split =
         if (editing) HomeAppsSplit(tiles, emptyList()) else splitHomeApps(tiles, visibleIds, idOf)
-    val columns = homeAppsColumns(split.visible.size)
+    val orbit = LocalAppDesign.current == AppDesign.ORBIT
+    val columns = if (orbit) 3 else homeAppsColumns(split.visible.size)
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
         modifier = modifier,
@@ -212,6 +217,33 @@ private fun HomeAppsSheetHeader(
     onToggleEdit: () -> Unit,
 ) {
     val description = stringResource(if (editing) R.string.home_apps_edit_done else R.string.home_apps_edit_visible)
+    if (LocalAppDesign.current == AppDesign.ORBIT) {
+        Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.home_apps_title),
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                com.m57.hermescontrol.ui.common.HermesIconButton(
+                    imageVector = if (editing) Icons.Outlined.Check else Icons.Outlined.Edit,
+                    label = description,
+                    onClick = onToggleEdit,
+                    modifier = Modifier.testTag(if (editing) "home_apps_edit_done" else "home_apps_edit"),
+                )
+            }
+            if (editing) {
+                Text(
+                    text = stringResource(R.string.home_apps_edit_hint),
+                    modifier = Modifier.padding(top = 4.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -296,6 +328,17 @@ private val HomeAppsPinned: List<Any> =
 
 @Composable
 private fun HomeAppTileCell(tile: HomeAppTile) {
+    if (LocalAppDesign.current == AppDesign.ORBIT) {
+        // Orbit `.tiles`: 62×58dp icon plate with a 12sp label, no card background.
+        OrbitTileButton(
+            icon = tile.icon,
+            label = stringResource(tile.label),
+            onClick = tile.onClick,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp),
+            testTag = tile.testTag,
+        )
+        return
+    }
     Column(
         modifier =
             Modifier

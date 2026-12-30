@@ -38,7 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.ChatReadingTypography
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ImageViewerModel
@@ -52,6 +54,8 @@ import com.m57.hermescontrol.ui.chat.components.MessageTapMenu
 import com.m57.hermescontrol.ui.chat.components.ReasoningCard
 import com.m57.hermescontrol.ui.chat.components.SpeechPlaybackButton
 import com.m57.hermescontrol.ui.chat.components.rememberCopyFeedback
+import com.m57.hermescontrol.ui.chat.grok.LocalOrbitChatAuthor
+import com.m57.hermescontrol.ui.chat.grok.OrbitAuthorRow
 import com.m57.hermescontrol.ui.chat.splitByMedia
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -124,6 +128,10 @@ internal fun FullBleedAgentMessage(
             remember(message.content, message.attachments) {
                 splitByMedia(message.content, message.attachments)
             }
+        val orbitAuthor = if (LocalAppDesign.current == AppDesign.ORBIT) LocalOrbitChatAuthor.current else null
+        if (orbitAuthor != null && message.content.isNotBlank()) {
+            OrbitAuthorRow(author = orbitAuthor, timestamp = message.timestamp)
+        }
         AgentBubbleContainer {
             segments.forEach { segment ->
                 when (segment) {
