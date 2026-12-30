@@ -455,16 +455,13 @@ aside .find {
   letter-spacing: -1.6px;
   max-width: 60%;
 }
-.hero .actions {
-  gap: 8px;
-  z-index: 1;
+[data-hold] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.hero .primary {
-  background: #f4f7ff;
-  color: #122138;
-  min-height: 44px;
-  font-size: 14px;
-  padding: 0 17px;
+.hero .actions {
+  z-index: 1;
 }
 .hero .ib {
   width: 44px;
@@ -544,15 +541,6 @@ aside .find {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.agent .ib {
-  color: var(--muted);
-  width: 44px;
-  min-width: 44px;
-  margin-right: -10px;
-}
-.agent .ib svg {
-  width: 19px;
 }
 .accent,
 .agent .accent {
@@ -676,8 +664,7 @@ aside .find {
 .foot > * {
   flex: 1;
 }
-.actions .ib,
-.hero .actions > * {
+.actions .ib {
   flex: none;
 }
 .primary svg,
@@ -1272,9 +1259,6 @@ code {
     background-color: var(--accent);
     filter: brightness(0.93);
   }
-  .hero .primary:hover {
-    background: white;
-  }
   .hero .hit:hover {
     background: none;
   }
@@ -1436,9 +1420,6 @@ code {
 b {
   min-width: 0;
 }
-.hero .actions .primary {
-  padding: 0 15px;
-}
 .agent:has(.avatars) > button {
   padding-right: 65px;
 }
@@ -1482,9 +1463,6 @@ b {
   }
 }
 @media (max-width: 345px) {
-  .hero .primary {
-    padding: 0 11px !important;
-  }
   .hero .actions .ib {
     background: #1b3355;
   }
@@ -1494,9 +1472,6 @@ b {
   }
   .agent > button:first-child {
     gap: 10px;
-  }
-  .agent .ib {
-    margin-right: -12px;
   }
   .agent time {
     font-size: 11px;
@@ -2275,23 +2250,6 @@ b {
   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
   <polyline points="7 10 12 15 17 10" />
   <line x1="12" x2="12" y1="15" y2="3" />
-</symbol>
-<symbol id="i-ellipsis-vertical" viewBox="0 0 24 24">
-<svg
-  class="lucide lucide-ellipsis-vertical"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <circle cx="12" cy="12" r="1" />
-  <circle cx="12" cy="5" r="1" />
-  <circle cx="12" cy="19" r="1" />
 </symbol>
 <symbol id="i-ellipsis" viewBox="0 0 24 24">
 <svg
@@ -4269,7 +4227,7 @@ const reg = (id, name, body, opts = {}) => {
 const agentRow = (n) => {
   let [nm, id, desc, snip, time] = agent(n),
     working = n === 1 && !st.stopped;
-  return `<div class="agent" data-hold="menu:${n}">${B('open:' + n, A(id, 44, working ? 'working' : '') + `<span class="sp"><span class="between"><b>${name(n)}${st.unread.includes(n) ? dot : ''}</b><time>${time}</time></span><span class="sub ${working ? 'accent' : ''}">${working ? dots : ''}${esc(working ? snip : st.stopped && n === 1 ? 'Recherche gestoppt' : snip)}</span></span>`)}${ib('menu:' + n, 'ellipsis-vertical', name(n) + ' verwalten')}</div>`;
+  return `<div class="agent" data-hold="menu:${n}">${B('open:' + n, A(id, 44, working ? 'working' : '') + `<span class="sp"><span class="between"><b>${name(n)}${st.unread.includes(n) ? dot : ''}</b><time>${time}</time></span><span class="sub ${working ? 'accent' : ''}">${working ? dots : ''}${esc(working ? snip : st.stopped && n === 1 ? 'Recherche gestoppt' : snip)}</span></span>`)}</div>`;
 };
 const appList = [
   ['settings', 'settings-2', 'Einstellungen'],
@@ -4291,7 +4249,7 @@ reg(
   'home',
   'Agenten',
   () =>
-    `<header class="bar"><div class="brand">${mark}Homie</div>${gap}${ib('search', 'search', 'Chats durchsuchen')}${plus('create')}${more('homeMenu')}</header><div class="scroll home">${st.offline ? row('reconnect', 'wifi-off', 'Verbindung unterbrochen', 'Neu verbinden') : ''}${st.layout === 'Normal' ? `<div class="hero"><button class="hit" data-a="open:0" aria-label="${name(0)} öffnen"></button>${A(agent(0)[1], 0)}<span class="eyebrow">${I('sparkles')}Hauptagent</span><h1>${name(0)}</h1><div class="actions">${B('open:0', 'Chat öffnen', 'primary')}${ib('call:0', 'audio-lines', 'Live mit ' + name(0))}</div></div>` : ''}${head('Deine Agenten', line(ib('callpick', 'phone', 'Agenten anrufen'), ib('new', 'square-pen', 'Neue Nachricht', 'compactCompose')))}${[
+    `<header class="bar"><div class="brand">${mark}Homie</div>${gap}${ib('search', 'search', 'Chats durchsuchen')}${plus('create')}${ib('homeMenu', 'menu', 'Startmenü')}</header><div class="scroll home">${st.offline ? row('reconnect', 'wifi-off', 'Verbindung unterbrochen', 'Neu verbinden') : ''}${st.layout === 'Normal' ? `<div class="hero"><button class="hit" data-a="open:0" data-hold="menu:0" aria-label="Chat mit ${name(0)} öffnen"></button>${A(agent(0)[1], 0)}<span class="eyebrow">${I('sparkles')}Hauptagent</span><h1>${name(0)}</h1><div class="actions">${ib('call:0', 'audio-lines', 'Live mit ' + name(0))}</div></div>` : ''}${head('Deine Agenten', line(ib('callpick', 'phone', 'Agenten anrufen'), ib('new', 'square-pen', 'Neue Nachricht', 'compactCompose')))}${[
       ...new Set([...st.pinned, ...visible(), ...(st.showHidden ? st.hidden : [])]),
     ]
       .filter((n) => (n !== 0 || st.layout !== 'Normal') && (!st.hidden.includes(n) || st.showHidden))
@@ -4322,8 +4280,10 @@ sheet(
       ['recent', 'messages-square', 'Chats'],
       ['readbot', 'check-check', 'Alle als gelesen markieren'],
       ['profile', 'user-round', 'Profil'],
-      ['pin', 'pin', st.pinned.includes(st.bot) ? 'Lösen' : 'Anheften'],
-      ['hide', 'eye-off', st.hidden.includes(st.bot) ? 'Einblenden' : 'Ausblenden'],
+      ...(st.bot || st.layout !== 'Normal'
+        ? [['pin', 'pin', st.pinned.includes(st.bot) ? 'Lösen' : 'Anheften']]
+        : []),
+      ...(st.bot ? [['hide', 'eye-off', st.hidden.includes(st.bot) ? 'Einblenden' : 'Ausblenden']] : []),
     ),
 );
 sheet(
@@ -4485,7 +4445,7 @@ const author = (n) => `<div class="author">${av(n, 26)}${name(n)} ${sub('09:41')
   mine = (t) => `<div class="bubble mine">${esc(t)}</div>`,
   reply = (n, t) =>
     author(n) +
-    `<div class="${isOn('Bubble-Chat') ? 'bubble' : 'reply'}" data-hold="msg">${t}</div><div class="mini">${ib('copy', 'copy', 'Kopieren') + ib('speak', 'volume-2', 'Vorlesen') + ib('respond', 'reply', 'Antworten') + more('msg')}</div>`,
+    `<div class="${isOn('Bubble-Chat') ? 'bubble' : 'reply'}" data-hold="msg" tabindex="0">${t}</div><div class="mini">${ib('copy', 'copy', 'Kopieren') + ib('speak', 'volume-2', 'Vorlesen') + ib('respond', 'reply', 'Antworten')}</div>`,
   compose = (room = false) =>
     `<div class="compose">${st.note ? B('clear', I('x') + esc(st.note), 'topnote') : ''}<textarea rows="1" data-k="draft" aria-label="Nachricht" placeholder="${room ? 'Nachricht an die Gruppe' : 'Frag ' + name() + ' …'}">${esc(st.saved.draft)}</textarea><div class="line">${ib('attach', 'plus', 'Anhängen')}${room ? link('mention', '@alle') : B('chatmodels', esc(st.chatmodel) + I('chevron-down'), 'model')}${gap}${room ? '' : ib('dictate', 'mic', 'Diktieren')}<span id="sendSlot">${sendBtn(room)}</span></div></div>`,
   sendBtn = (room) =>
@@ -4973,7 +4933,7 @@ const sessions = () =>
   group(
     ...st.sessions.map(
       (t, i) =>
-        `<div class="between" data-hold="session:${i}">${row('chat', i === 0 ? 'pin' : 'message-circle', esc(t), ['Heute · 09:40', 'Gestern · 18:02', 'Montag · 09:04', 'Freitag · 12:44'][i] || 'Gestern', '')}${more('session:' + i)}</div>`,
+        `<div class="between" data-hold="session:${i}">${row('chat', i === 0 ? 'pin' : 'message-circle', esc(t), ['Heute · 09:40', 'Gestern · 18:02', 'Montag · 09:04', 'Freitag · 12:44'][i] || 'Gestern', '')}</div>`,
     ),
   );
 reg('recent', 'Chats', () =>
@@ -6165,6 +6125,12 @@ function show(keep = false) {
     box.scrollTop = active.offsetTop - box.offsetTop - box.clientHeight / 2;
   if (st.route.startsWith('task') && /^task\d$/.test(st.route)) st.tab = tabs[Number(st.route.at(-1))];
   app.innerHTML = `<div class="status" data-a="focusOff" title="Zurück zur Auswahl">09:41${gap + I('wifi') + I('signal') + I('battery-full')}</div><div class="page">${routes[st.route].body()}</div>`;
+  all('#app [data-hold]').forEach((el) => {
+    const target = el.querySelector('button') || el;
+    target.setAttribute('aria-description', 'Für weitere Aktionen gedrückt halten.');
+    target.setAttribute('aria-keyshortcuts', 'Shift+F10');
+    target.setAttribute('aria-haspopup', 'dialog');
+  });
   app.inert = !!r.parent;
   layer.innerHTML = r.parent
     ? `<div class="veil"><section role="dialog" aria-modal="true" aria-label="${names[id]}" class="sheet ${r.dialog ? 'dialog' : ''}" tabindex="-1"><div class="between"><h2>${names[id]}</h2>${ib('back', 'x', 'Schließen')}</div>${r.body()}</section></div>`
@@ -6799,7 +6765,7 @@ document.addEventListener('pointerdown', (e) => {
   held = false;
   start = [e.clientX, e.clientY];
   let h = e.target.closest('[data-hold]');
-  if (h)
+  if (h && e.button === 0)
     press = setTimeout(() => {
       held = true;
       act(h.dataset.hold);
@@ -6823,9 +6789,18 @@ document.addEventListener('pointerup', (e) => {
 });
 const idProfile = () => current() === 'profile';
 document.addEventListener('contextmenu', (e) => {
-  if (e.target.closest('[data-hold]')) e.preventDefault();
+  const h = e.target.closest('[data-hold]');
+  if (!h) return;
+  e.preventDefault();
+  if (e.button === 2 && e.pointerType !== 'touch') act(h.dataset.hold);
 });
 document.addEventListener('keydown', (e) => {
+  const h = e.target.closest('[data-hold]');
+  if (h && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) {
+    e.preventDefault();
+    held = false;
+    return act(h.dataset.hold);
+  }
   if (e.key === 'Tab' && st.sheets.length) {
     let f = all(
       '.sheet button,.sheet [tabindex="0"],.sheet input:not(:disabled),.sheet select,.sheet textarea,.sheet summary',
