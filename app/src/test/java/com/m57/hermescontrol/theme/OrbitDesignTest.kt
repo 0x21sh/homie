@@ -1,8 +1,12 @@
 package com.m57.hermescontrol.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -111,7 +115,10 @@ class OrbitDesignTest {
     fun designSelectionSwitchesTypographyShapesAndReturns() {
         assertEquals(OrbitShapes, shapesForDesign(AppDesign.ORBIT))
         assertEquals(HermesShapes, shapesForDesign(AppDesign.GROK_GEMINI))
-        assertEquals(ManropeFontFamily, typographyForDesign(AppDesign.ORBIT, AppFont.DEFAULT).titleMedium.fontFamily)
+        assertEquals(
+            AppFont.DEFAULT.family,
+            typographyForDesign(AppDesign.ORBIT, AppFont.DEFAULT).titleMedium.fontFamily,
+        )
         assertEquals(
             AppFont.DEFAULT.family,
             typographyForDesign(AppDesign.GROK_GEMINI, AppFont.DEFAULT).titleMedium.fontFamily,
@@ -120,5 +127,68 @@ class OrbitDesignTest {
         assertEquals(AppDesign.GROK_GEMINI, AppDesign.fromId("grok_gemini"))
         assertEquals(homeColorScheme(true).primary, homeColorScheme(true).primary)
         assertEquals(HermesShapes, shapesForDesign(AppDesign.fromId("grok_gemini")))
+    }
+
+    private fun roles(typography: Typography): List<TextStyle> =
+        listOf(
+            typography.displayLarge,
+            typography.displayMedium,
+            typography.displaySmall,
+            typography.headlineLarge,
+            typography.headlineMedium,
+            typography.headlineSmall,
+            typography.titleLarge,
+            typography.titleMedium,
+            typography.titleSmall,
+            typography.bodyLarge,
+            typography.bodyMedium,
+            typography.bodySmall,
+            typography.labelLarge,
+            typography.labelMedium,
+            typography.labelSmall,
+        )
+
+    @Test
+    fun orbitTypographyPutsTheAppFontOnEveryRole() {
+        for (font in listOf(AppFont.MANROPE, AppFont.LITERATA, AppFont.INTER)) {
+            val typography = orbitTypography(font.family)
+            val wrong = roles(typography).filter { it.fontFamily != font.family }
+            assertTrue("${font.displayName}: ${wrong.size} Rolle(n) nicht in der App-Schrift", wrong.isEmpty())
+        }
+    }
+
+    @Test
+    fun orbitTypographyKeepsSizesWeightsAndTracking() {
+        val typography = orbitTypography(AppFont.MANROPE.family)
+        assertEquals(FontWeight.Bold, typography.displayLarge.fontWeight)
+        assertEquals(44.sp, typography.displayLarge.fontSize)
+        assertEquals(48.sp, typography.displayLarge.lineHeight)
+        assertEquals((-0.5).sp, typography.displayLarge.letterSpacing)
+        assertEquals(FontWeight.Bold, typography.titleLarge.fontWeight)
+        assertEquals(21.sp, typography.titleLarge.fontSize)
+        assertEquals(27.sp, typography.titleLarge.lineHeight)
+        assertEquals((-0.2).sp, typography.titleLarge.letterSpacing)
+        assertEquals(FontWeight.Bold, typography.titleMedium.fontWeight)
+        assertEquals(17.sp, typography.titleMedium.fontSize)
+        assertEquals(22.sp, typography.titleMedium.lineHeight)
+        assertEquals(FontWeight.Bold, typography.titleSmall.fontWeight)
+        assertEquals(14.sp, typography.titleSmall.fontSize)
+        assertEquals(19.sp, typography.titleSmall.lineHeight)
+        assertEquals(FontWeight.Normal, typography.bodyLarge.fontWeight)
+        assertEquals(16.sp, typography.bodyLarge.fontSize)
+        assertEquals(FontWeight.Medium, typography.labelSmall.fontWeight)
+        assertEquals(12.sp, typography.labelSmall.fontSize)
+    }
+
+    @Test
+    fun orbitHeroStyleUsesTheAppFontAndKeeps34spBold() {
+        for (font in listOf(AppFont.MANROPE, AppFont.LITERATA)) {
+            val hero = orbitHeroTextStyle(font.family)
+            assertEquals(font.family, hero.fontFamily)
+            assertEquals(FontWeight.Bold, hero.fontWeight)
+            assertEquals(34.sp, hero.fontSize)
+            assertEquals(38.sp, hero.lineHeight)
+            assertEquals((-0.4).sp, hero.letterSpacing)
+        }
     }
 }

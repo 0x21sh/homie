@@ -2,10 +2,12 @@ package com.m57.hermescontrol.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.TextStyle
@@ -218,26 +220,25 @@ internal fun orbitStatusColors(dark: Boolean): HermesStatusColors {
     )
 }
 
-/** Manrope headings, body and labels in the user's app font (Inter by default) — mockup default. */
-fun orbitTypography(bodyFamily: FontFamily): Typography {
-    val heading = ManropeFontFamily
+/** Orbit type roles: sizes, weights and tracking are Orbit's, the family is always the user's app font. */
+fun orbitTypography(family: FontFamily): Typography {
     val bold = FontWeight.Bold
     return Typography(
-        displayLarge = orbitStyle(heading, bold, 44, 48, -0.5),
-        displayMedium = orbitStyle(heading, bold, 36, 40, -0.25),
-        displaySmall = orbitStyle(heading, bold, 30, 36, 0.0),
-        headlineLarge = orbitStyle(heading, bold, 30, 36, -0.4),
-        headlineMedium = orbitStyle(heading, bold, 26, 32, -0.3),
-        headlineSmall = orbitStyle(heading, bold, 24, 30, -0.3),
-        titleLarge = orbitStyle(heading, bold, 21, 27, -0.2),
-        titleMedium = orbitStyle(heading, bold, 17, 22, 0.0),
-        titleSmall = orbitStyle(heading, bold, 14, 19, 0.0),
-        bodyLarge = orbitStyle(bodyFamily, FontWeight.Normal, 16, 25, 0.0),
-        bodyMedium = orbitStyle(bodyFamily, FontWeight.Normal, 15, 22, 0.0),
-        bodySmall = orbitStyle(bodyFamily, FontWeight.Medium, 13, 18, 0.0),
-        labelLarge = orbitStyle(bodyFamily, FontWeight.Medium, 14, 20, 0.0),
-        labelMedium = orbitStyle(bodyFamily, FontWeight.Medium, 13, 17, 0.0),
-        labelSmall = orbitStyle(bodyFamily, FontWeight.Medium, 12, 16, 0.0),
+        displayLarge = orbitStyle(family, bold, 44, 48, -0.5),
+        displayMedium = orbitStyle(family, bold, 36, 40, -0.25),
+        displaySmall = orbitStyle(family, bold, 30, 36, 0.0),
+        headlineLarge = orbitStyle(family, bold, 30, 36, -0.4),
+        headlineMedium = orbitStyle(family, bold, 26, 32, -0.3),
+        headlineSmall = orbitStyle(family, bold, 24, 30, -0.3),
+        titleLarge = orbitStyle(family, bold, 21, 27, -0.2),
+        titleMedium = orbitStyle(family, bold, 17, 22, 0.0),
+        titleSmall = orbitStyle(family, bold, 14, 19, 0.0),
+        bodyLarge = orbitStyle(family, FontWeight.Normal, 16, 25, 0.0),
+        bodyMedium = orbitStyle(family, FontWeight.Normal, 15, 22, 0.0),
+        bodySmall = orbitStyle(family, FontWeight.Medium, 13, 18, 0.0),
+        labelLarge = orbitStyle(family, FontWeight.Medium, 14, 20, 0.0),
+        labelMedium = orbitStyle(family, FontWeight.Medium, 13, 17, 0.0),
+        labelSmall = orbitStyle(family, FontWeight.Medium, 12, 16, 0.0),
     )
 }
 
@@ -256,15 +257,20 @@ private fun orbitStyle(
         letterSpacing = tracking.sp,
     )
 
-/** Orbit hero name: Manrope Bold 34 sp, 1.1 line height (README: scalable sp, never fixed px). */
-val OrbitHeroTextStyle =
+/** Orbit hero name: Bold 34 sp, 1.1 line height, in the user's app font (README: scalable sp, never fixed px). */
+internal fun orbitHeroTextStyle(family: FontFamily): TextStyle =
     TextStyle(
-        fontFamily = ManropeFontFamily,
+        fontFamily = family,
         fontWeight = FontWeight.Bold,
         fontSize = 34.sp,
         lineHeight = 38.sp,
         letterSpacing = (-0.4).sp,
     )
+
+/** Orbit hero name in the current app font, taken from the theme typography. */
+val OrbitHeroTextStyle: TextStyle
+    @Composable
+    get() = orbitHeroTextStyle(MaterialTheme.typography.titleLarge.fontFamily ?: FontFamily.Default)
 
 /** Typography for [design], keeping the user's app font for body text. */
 internal fun typographyForDesign(
