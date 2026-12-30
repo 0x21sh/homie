@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+
+- Orbit: the live-call buttons (audio route, mute, hang up) form one centred group at the bottom
+  of the call screen with equal outer margins and even gaps.
+
 ## [1.6.10] - 2026-12-30
 
 ### Fixed
