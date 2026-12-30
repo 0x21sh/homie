@@ -250,7 +250,7 @@ internal fun KanbanStatusChips(
 }
 
 /**
- * Grok × Gemini quick-filter row above the status tabs: "Alle (N)", the "Hoch" priority toggle,
+ * Halo quick-filter row above the status tabs: "Alle (N)", the "Hoch" priority toggle,
  * the filter sheet and "+ Aufgabe". Every chip is a real state, no mockup-only label.
  */
 @Composable

@@ -79,7 +79,7 @@ object TonalDefaults {
     val SheetRowHeight = 48.dp
     val Hairline = 1.dp
 
-    /** Top-bar title: 20/26sp SemiBold per Grok × Gemini screen-title scale. Scales with font scale. */
+    /** Top-bar title: 20/26sp SemiBold per Halo screen-title scale. Scales with font scale. */
     val TopBarTitle =
         TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.015).em)
     val SectionLabel = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)

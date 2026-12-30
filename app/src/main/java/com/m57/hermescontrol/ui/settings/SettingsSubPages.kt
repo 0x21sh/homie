@@ -159,7 +159,7 @@ internal fun SettingsConnectionPage(
                         onLogout()
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    // Grok × Gemini danger button: soft error container at 16dp, not a solid alarm block.
+                    // Halo danger button: soft error container at 16dp, not a solid alarm block.
                     shape = RoundedCornerShape(16.dp),
                     colors =
                         ButtonDefaults.buttonColors(

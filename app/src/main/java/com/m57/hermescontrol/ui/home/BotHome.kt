@@ -88,7 +88,7 @@ import java.time.format.DateTimeFormatter
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
- * Bot home in the Grok × Gemini standard: floating top chrome, the 84dp default bot in the
+ * Bot home in the Halo standard: floating top chrome, the 84dp default bot in the
  * centre, a list of the other bots with one status indicator each, the group chats below and a
  * floating dock with the always visible chat search. The layout lives in `GrokGeminiHome.kt`.
  */
@@ -845,7 +845,7 @@ internal fun openBot(
     }
 }
 
-/** Shared chat search results of the Grok × Gemini and Orbit home layouts. */
+/** Shared chat search results of the Halo and Orbit home layouts. */
 @Composable
 private fun HomeSearchBlock(
     searchScope: DataScope?,

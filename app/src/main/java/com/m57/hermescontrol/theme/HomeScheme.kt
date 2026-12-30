@@ -150,7 +150,7 @@ private val ColorScheme.isLightHomeSurface: Boolean
 val ColorScheme.unreadChatCard: Color
     get() = if (isLightHomeSurface) HomeLightUnreadChatCard else HomeUnreadChatCard
 
-/** Grok × Gemini: the default home palette, independent of the selected light/dark mode. */
+/** Halo: the default home palette, independent of the selected light/dark mode. */
 internal fun homeColorScheme(dark: Boolean): ColorScheme = if (dark) HomeDarkScheme else HomeLightScheme
 
 /** Keep the informational accent distinct from a successful operation. */

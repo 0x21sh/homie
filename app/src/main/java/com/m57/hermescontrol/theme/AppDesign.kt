@@ -17,7 +17,7 @@ enum class AppDesign(
     ;
 
     companion object {
-        /** A fresh install and any missing or unknown stored value use Grok × Gemini. */
+        /** A fresh install and any missing or unknown stored value use Halo. */
         val DEFAULT = GROK_GEMINI
 
         fun fromId(id: String?): AppDesign = entries.firstOrNull { it.id == id } ?: DEFAULT
