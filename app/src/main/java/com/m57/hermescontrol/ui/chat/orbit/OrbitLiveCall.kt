@@ -278,7 +278,7 @@ internal fun OrbitLiveCall(
                         Spacer(Modifier.height(12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val routeIcon =
@@ -295,8 +295,7 @@ internal fun OrbitLiveCall(
                                     },
                                     modifier =
                                         Modifier
-                                            .weight(1f)
-                                            .height(62.dp)
+                                            .size(62.dp)
                                             .semantics { contentDescription = routeDesc }
                                             .testTag("voice_live_route_button"),
                                 ) {
@@ -322,8 +321,7 @@ internal fun OrbitLiveCall(
                                         },
                                     modifier =
                                         Modifier
-                                            .weight(1f)
-                                            .height(62.dp)
+                                            .size(62.dp)
                                             .semantics { contentDescription = muteDesc }
                                             .testTag("voice_live_mute_button"),
                                 ) {
@@ -346,8 +344,7 @@ internal fun OrbitLiveCall(
                                         ),
                                     modifier =
                                         Modifier
-                                            .weight(1f)
-                                            .height(62.dp)
+                                            .size(62.dp)
                                             .semantics { contentDescription = hangUpDesc }
                                             .testTag("voice_live_hangup_button"),
                                 ) {
