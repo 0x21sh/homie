@@ -2,10 +2,8 @@ package com.m57.hermescontrol.ui.chat.grok
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,65 +11,37 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.OrbitShapeTokens
 import com.m57.hermescontrol.ui.chat.formatTimestamp
 
 /**
  * Fork (homie): Orbit chat chrome from `docs/design/orbit/Homie-Orbit.html` — left-aligned bot header
- * with the model as quiet secondary text (tap opens the model picker) and a flat 27dp composer island
- * with a hairline. Data flow and actions stay in `ChatScreen`.
+ * with avatar and name (the model picker lives in the composer toolbar, not in this header) and a
+ * flat 27dp composer island with a hairline. Data flow and actions stay in `ChatScreen`.
  */
 @Composable
 internal fun OrbitChatHeader(
-    modelLabel: String,
-    onModelTap: () -> Unit,
     modifier: Modifier = Modifier,
     avatar: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
     name: @Composable () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
-    val description = stringResource(R.string.chat_header_model_pill_desc, modelLabel)
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         avatar()
-        Column(modifier = Modifier.weight(1f, fill = false)) {
-            Box(Modifier.fillMaxWidth()) { name() }
-            if (modelLabel.isNotBlank()) {
-                Text(
-                    text = modelLabel,
-                    modifier =
-                        Modifier
-                            .minimumInteractiveComponentSize()
-                            .clickable(role = Role.Button, onClick = onModelTap)
-                            .semantics { contentDescription = description }
-                            .testTag("chat_header_model_pill"),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        Box(modifier = Modifier.weight(1f, fill = false)) { name() }
         trailing()
     }
 }
@@ -96,8 +66,6 @@ internal fun OrbitComposerIsland(
 @Composable
 internal fun ChatHeaderPillForDesign(
     design: AppDesign,
-    modelLabel: String,
-    onModelTap: () -> Unit,
     modifier: Modifier = Modifier,
     avatar: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
@@ -105,8 +73,6 @@ internal fun ChatHeaderPillForDesign(
 ) {
     if (design == AppDesign.ORBIT) {
         OrbitChatHeader(
-            modelLabel = modelLabel,
-            onModelTap = onModelTap,
             modifier = modifier,
             avatar = avatar,
             trailing = trailing,
@@ -114,8 +80,6 @@ internal fun ChatHeaderPillForDesign(
         )
     } else {
         GrokChatHeaderPill(
-            modelLabel = modelLabel,
-            onModelTap = onModelTap,
             modifier = modifier,
             avatar = avatar,
             trailing = trailing,

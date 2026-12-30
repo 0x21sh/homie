@@ -8,6 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+
+- Chat: the model pill is gone from the chat header in both designs (Grok × Gemini and Orbit);
+  avatar and bot name get the freed room. Model and reasoning stay selectable in the composer
+  toolbar's model · reasoning pill.
+
 ## [1.6.10] - 2026-12-30
 
 ### Fixed

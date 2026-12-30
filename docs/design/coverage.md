@@ -32,7 +32,7 @@ Fläche fehlt noch oder nutzt noch eigene Radien/Farben.
 | `AuthLoginScreen` | Anmeldung | `ui/authlogin/AuthLoginScreen.kt` | umgesetzt (5): 72dp-Hero, 20dp-Rand, Felder in `TonalDefaults.FieldShape`, Profil-Buttons über `ExpressiveOutlinedButton`; Provider-Chips, OAuth-Browser-Wartestatus und Fehlermeldungen unverändert |
 | `AddGatewayScreen` | weiteres Gateway | `ui/authlogin/AuthLoginScreen.kt` (`addGateway = true`), `AddGatewayForm.kt`, `AuthProviders.kt` | umgesetzt (5): gleiche Feldform und Abstände; Formularlogik unverändert |
 | `BotHomeScreen` | Startseite | `ui/home/BotHome.kt`, `ui/home/GrokGeminiHome.kt`, `ui/home/OrbitHome.kt` | umgesetzt (2); Orbit-Fassung ab 6: vier Ziele Agenten · Aktivität · Eingang · Apps, Hero mit Berg-/Sternenhimmel-Grafik und separatem Figuren-Layer, Zeilen mit einem Statusindikator rechts, Langdruck-Menü |
-| `ChatScreen` | 1:1-Chat | `ui/chat/ChatScreen.kt`, `ui/chat/grok/{GrokGeminiChat,OrbitChat}.kt` | umgesetzt (3); Orbit-Fassung ab 6: linksbündiger Header mit Bot-Name und Modell als Zweitzeile (öffnet Modell-Picker), flache Composer-Insel (27dp, Hairline) |
+| `ChatScreen` | 1:1-Chat | `ui/chat/ChatScreen.kt`, `ui/chat/grok/{GrokGeminiChat,OrbitChat}.kt` | umgesetzt (3); Orbit-Fassung ab 6: linksbündiger Header mit Bot-Icon und Bot-Name (ohne Modellzeile; Modell/Reasoning über die Composer-Leiste), flache Composer-Insel (27dp, Hairline) |
 | `BotSettingsKey` (OVERVIEW) | Bot-Einstellungen | `ui/bots/BotSettingsScreen.kt`, `BotProfileCarousel.kt`, `BotProfileOverview.kt` | umgesetzt (4) |
 | `BotSettingsKey` (übrige Seiten) | Unterseiten | siehe Tabelle BotSettingsPage | umgesetzt (4) |
 | `CharacterKey` | Charakter-Assistent | `ui/profiles/character/CharacterScreen.kt` | umgesetzt (1): nutzt `TonalDefaults`/`HermesScaffold` |
@@ -103,9 +103,10 @@ mit `HermesScaffold` (Titel, Zurück, Aktionen) und den Bausteinen aus
   „Chat öffnen“, kein ⋮, kein Hinweistext. Eingang/Aktivität sind eingebettet, ihr Zurück wechselt
   auf Agenten, System-Zurück ebenso; Apps nutzt das vorhandene `HomeAppsContent`. Das
   Grok-Dock bleibt unverändert unabhängig.
-- Chat: `OrbitChat.kt` (linksbündiger Header, Modell als Zweitzeile mit 48dp-Ziel und
-  TalkBack-Label, flache 27dp-Composer-Insel) über `ChatHeaderPillForDesign`/`ChatComposerIsland`
-  gewählt; Aktionen, Datenfluss und Voice-Live bleiben unverändert.
+- Chat: `OrbitChat.kt` (linksbündiger Header mit Bot-Icon und Bot-Name, ohne Modellzeile –
+  Modell/Reasoning wählt man in der Composer-Leiste beider Designs, flache 27dp-Composer-Insel)
+  über `ChatHeaderPillForDesign`/`ChatComposerIsland` gewählt; Aktionen, Datenfluss und
+  Voice-Live bleiben unverändert.
 - Bewusst offen/abweichend: Kanban-, Profil- und Einstellungs-Unterseiten behalten die
   Grok-×-Gemini-/Material-Formensprache mit Orbit-Palette und -Typografie, keine
   Orbit-Sonderlayouts; der Prototyp ist ein Gestaltungsvorschlag, kein neuer Standard.

@@ -85,14 +85,12 @@ internal fun GrokComposerIsland(
 }
 
 /**
- * Centred header pill content: avatar, bot name (opens the bot) and the model chevron chip
- * (opens the model picker for this chat). [name] is a slot, because the caller owns the title
- * widget with its own click/long-click and test tag.
+ * Centred header pill content: avatar, bot name (opens the bot) and the trailing status slots.
+ * [name] is a slot, because the caller owns the title widget with its own click/long-click and
+ * test tag. The model picker lives in the composer toolbar, never in this header.
  */
 @Composable
 internal fun GrokChatHeaderPill(
-    modelLabel: String,
-    onModelTap: () -> Unit,
     modifier: Modifier = Modifier,
     avatar: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
@@ -106,48 +104,6 @@ internal fun GrokChatHeaderPill(
         avatar()
         Box(modifier = Modifier.weight(1f, fill = false)) { name() }
         trailing()
-        if (modelLabel.isNotBlank()) {
-            GrokHeaderModelChip(modelLabel = modelLabel, onClick = onModelTap)
-        }
-    }
-}
-
-@Composable
-private fun GrokHeaderModelChip(
-    modelLabel: String,
-    onClick: () -> Unit,
-) {
-    val description = stringResource(R.string.chat_header_model_pill_desc, modelLabel)
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier =
-            Modifier
-                .minimumInteractiveComponentSize()
-                .widthIn(max = 118.dp)
-                .testTag("chat_header_model_pill")
-                .semantics { contentDescription = description },
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = modelLabel,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            Icon(
-                imageVector = Icons.Filled.KeyboardArrowDown,
-                contentDescription = null,
-                modifier = Modifier.size(14.dp),
-            )
-        }
     }
 }
 
