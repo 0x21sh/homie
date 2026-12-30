@@ -43,6 +43,8 @@
     <string name="kanban_undo">Rückgängig</string>
     <string name="kanban_notice_created">Aufgabe hinzugefügt</string>
     <string name="kanban_more_actions">Weitere Aktionen</string>
+    <string name="kanban_filters_quick">Filter</string>
+    <string name="kanban_filter_all">Alle (%1$d)</string>
     <plurals name="kanban_chip_description">
         <item quantity="one">%1$s, %2$d Aufgabe</item>
         <item quantity="other">%1$s, %2$d Aufgaben</item>

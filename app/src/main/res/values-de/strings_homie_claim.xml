@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): app claim shown on onboarding and in the About card. -->
+<resources>
+    <string name="homie_claim">Deine Bots. Deine Homies.</string>
+</resources>

@@ -165,6 +165,23 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
     muted subtitle; the edit action stays a tonal pill.
   - **Skills (`SkillsScreen.kt`)**: grouped tonal cards with a 16/12dp inset and a two-line
     description in the secondary ink token.
+  - **Kanban (`ui/kanban/`)**: board chrome is one single-row chip bar above the status tabs —
+    „Alle (N)“ (clears every filter), „Hoch“ (priority ≥ 2), „Filter“ (opens the real filter sheet,
+    selected while a sheet filter is set) and „+ Neue Aufgabe“ (replaces the top-bar plus; tag
+    `kanban_add_task`). Multi-select is a top-bar toggle (`kanban_multi_select_toggle`, tinted
+    `primaryContainer` while active) instead of a hidden menu item. Task cards sit on
+    `surfaceContainerHigh` (Karte 2) with a `14dp` radius; the selected card keeps
+    `primaryContainer`. The task detail title uses the shared `TopBarTitle` (`20/26sp` SemiBold).
+    Every status column stays a real backend status; loading, empty and filtered states unchanged.
+  - **Onboarding & sign-in (`ui/landing/LandingScreen.kt`, `ui/authlogin/AuthLoginScreen.kt`)**:
+    centred hero disc (84dp landing / 72dp login) in the bot accent with a light bolt, the claim
+    `homie_claim` („Your bots. Your Homies.“) under the landing title, one primary button
+    („Connect & sign in“ / „Verbinden & Anmelden“) above the tonal connections action. Login fields
+    use `TonalDefaults.FieldShape`; the language menu stays reachable before the first sign-in.
+    About repeats the claim under the app name.
+  - **Settings (`ui/settings/`)**: the hub and its seven sub-pages keep `GroupedCard` / `SettingsSegmentedCard`;
+    the logout action is a soft `errorContainer`/`onErrorContainer` button at `16dp`, not a solid
+    error block. Route-by-route inventory: [docs/design/coverage.md](docs/design/coverage.md).
   - Lists keep their real loading, empty and error branches (`SkeletonListState`, `ErrorState`,
     `EmptyState`); a design change must not replace them with mock content.
 - **Chat Timeline**:

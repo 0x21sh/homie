@@ -8,6 +8,7 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -45,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -62,10 +65,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.remote.ClientCertificates
 import com.m57.hermescontrol.data.remote.ServerEndpoint
+import com.m57.hermescontrol.theme.HomeInk
+import com.m57.hermescontrol.ui.bots.botAccentColor
 import com.m57.hermescontrol.ui.common.CustomHeadersButton
 import com.m57.hermescontrol.ui.common.HapticBackHandler
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.httpGatewayRequiringConfirmation
 import com.m57.hermescontrol.ui.common.rememberHttpGatewayConfirmation
 import okhttp3.HttpUrl
@@ -256,20 +262,24 @@ internal fun AuthLoginContent(
             modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = if (addGateway) 12.dp else 32.dp),
+                .padding(horizontal = 20.dp, vertical = if (addGateway) 12.dp else 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!addGateway) {
             Box(
-                modifier = Modifier.size(64.dp),
+                modifier =
+                    Modifier
+                        .size(72.dp)
+                        .clip(CircleShape)
+                        .background(botAccentColor(null)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Filled.Bolt,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(48.dp),
+                    tint = HomeInk,
+                    modifier = Modifier.size(40.dp),
                 )
             }
 
@@ -298,7 +308,7 @@ internal fun AuthLoginContent(
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 state.loggedInProfiles.forEach { profile ->
-                    androidx.compose.material3.OutlinedButton(
+                    OutlinedButton(
                         onClick = { onExistingProfileClick(profile.id) },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -358,6 +368,7 @@ internal fun AuthLoginContent(
                 } else {
                     KeyboardActions.Default
                 },
+            shape = TonalDefaults.FieldShape,
             enabled = addGateway || (!busy && state.authMode == null),
         )
 
@@ -451,6 +462,7 @@ internal fun AuthLoginContent(
                 singleLine = true,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
+                shape = TonalDefaults.FieldShape,
                 keyboardOptions =
                     KeyboardOptions(
                         keyboardType = if (addGateway) KeyboardType.Password else KeyboardType.Text,
@@ -504,6 +516,7 @@ internal fun AuthLoginContent(
                 singleLine = true,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
+                shape = TonalDefaults.FieldShape,
                 keyboardOptions =
                     if (addGateway) {
                         KeyboardOptions(
@@ -532,6 +545,7 @@ internal fun AuthLoginContent(
                 singleLine = true,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
+                shape = TonalDefaults.FieldShape,
                 visualTransformation =
                     if (addGateway && passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions =

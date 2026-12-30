@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.ButtonDefaults
@@ -158,9 +159,12 @@ internal fun SettingsConnectionPage(
                         onLogout()
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    // Grok × Gemini danger button: soft error container at 16dp, not a solid alarm block.
+                    shape = RoundedCornerShape(16.dp),
                     colors =
                         ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
                         ),
                 ) {
                     Text(stringResource(R.string.settings_logout))

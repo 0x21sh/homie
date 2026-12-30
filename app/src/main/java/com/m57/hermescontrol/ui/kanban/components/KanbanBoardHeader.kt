@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +47,7 @@ import com.m57.hermescontrol.applock.DropdownMenu
 import com.m57.hermescontrol.data.model.KanbanBoard
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.Spacing
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.rememberHapticClick
 import com.m57.hermescontrol.ui.kanban.KanbanStreamState
 import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
@@ -237,6 +239,94 @@ internal fun KanbanStatusChips(
             )
         }
     }
+}
+
+/**
+ * Grok × Gemini quick-filter row above the status tabs: "Alle (N)", the "Hoch" priority toggle,
+ * the filter sheet and "+ Aufgabe". Every chip is a real state, no mockup-only label.
+ */
+@Composable
+internal fun KanbanQuickFilterChips(
+    totalCount: Int,
+    highPriorityOnly: Boolean,
+    sheetFiltersActive: Boolean,
+    anyFilterActive: Boolean,
+    canCreate: Boolean,
+    onShowAll: () -> Unit,
+    onToggleHighPriority: () -> Unit,
+    onOpenFilters: () -> Unit,
+    onNewTask: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        contentPadding = PaddingValues(horizontal = Spacing.lg),
+        modifier = modifier.fillMaxWidth().testTag("kanban_quick_filters"),
+    ) {
+        item {
+            KanbanQuickChip(
+                label = stringResource(R.string.kanban_filter_all, totalCount),
+                selected = !anyFilterActive,
+                onClick = onShowAll,
+                modifier = Modifier.testTag("kanban_quick_all"),
+            )
+        }
+        item {
+            KanbanQuickChip(
+                label = stringResource(R.string.kanban_prio_high),
+                selected = highPriorityOnly,
+                onClick = onToggleHighPriority,
+                modifier = Modifier.testTag("kanban_quick_high"),
+            )
+        }
+        item {
+            KanbanQuickChip(
+                label = stringResource(R.string.kanban_filters_quick),
+                selected = sheetFiltersActive,
+                onClick = onOpenFilters,
+                leading = { Icon(Icons.Filled.Tune, contentDescription = null, Modifier.size(18.dp)) },
+                modifier = Modifier.testTag("kanban_quick_filter_open"),
+            )
+        }
+        item {
+            KanbanQuickChip(
+                label = "+ ${stringResource(R.string.kanban_new_task)}",
+                selected = false,
+                enabled = canCreate,
+                onClick = onNewTask,
+                modifier = Modifier.testTag("kanban_add_task"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun KanbanQuickChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    leading: (@Composable () -> Unit)? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        enabled = enabled,
+        shape = TonalDefaults.ChipShape,
+        label = { Text(label, maxLines = 1) },
+        leadingIcon = leading,
+        colors =
+            FilterChipDefaults.filterChipColors(
+                labelColor = scheme.onSurface,
+                iconColor = scheme.onSurface,
+                selectedContainerColor = scheme.primaryContainer,
+                selectedLabelColor = scheme.onPrimaryContainer,
+                selectedLeadingIconColor = scheme.onPrimaryContainer,
+            ),
+        modifier = modifier,
+    )
 }
 
 @Composable

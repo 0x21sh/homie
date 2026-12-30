@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -68,21 +69,24 @@ fun KanbanTaskCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val statusColors = LocalHermesStatusColors.current
-    val container = if (isSelected) scheme.primaryContainer else scheme.surfaceContainer
+    // Grok × Gemini board: task cards sit one surface step above the canvas (surface-2 = Karte 2).
+    val container = if (isSelected) scheme.primaryContainer else scheme.surfaceContainerHigh
     val content = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface
     val muted = if (isSelected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
     val errorText = readableOn(container, statusColors.error, scheme.error, content)
     val warningText = readableOn(container, statusColors.warning, content)
     val status = task.status.lowercase()
     val arcState = KanbanRuntimeHelper.arcState(task, defaultAssignee, nowSeconds)
+    val shape = RoundedCornerShape(14.dp)
 
     Card(
         colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
-        border = if (isSelected) BorderStroke(TonalDefaults.Hairline, scheme.primary) else null,
+        shape = shape,
+        border = BorderStroke(TonalDefaults.Hairline, if (isSelected) scheme.primary else scheme.outlineVariant),
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(TonalDefaults.CardShape)
+                .clip(shape)
                 .semantics { if (selectionMode) selected = isSelected }
                 .combinedClickable(
                     onClickLabel =

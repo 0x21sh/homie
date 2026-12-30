@@ -48,6 +48,14 @@ internal fun AboutSection(
                     ),
             )
         }
+        Text(
+            text = stringResource(R.string.homie_claim),
+            modifier = Modifier.padding(top = 2.dp),
+            style =
+                MaterialTheme.typography.bodySmall.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
