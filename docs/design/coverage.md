@@ -109,7 +109,8 @@ mit `HermesScaffold` (Titel, Zurück, Aktionen) und den Bausteinen aus
 - Bewusst offen/abweichend: Kanban-, Profil- und Einstellungs-Unterseiten behalten die
   Grok-×-Gemini-/Material-Formensprache mit Orbit-Palette und -Typografie, keine
   Orbit-Sonderlayouts; der Prototyp ist ein Gestaltungsvorschlag, kein neuer Standard.
-  Arbeitsring am Avatar ergänzt die Textmeldung „Arbeitet…“; die im Web animierten Punkte
+  Arbeitsring am Avatar ist der einzige visuelle Arbeitsindikator; der Text „Arbeitet…“ entfällt,
+  für Screenreader steht der Status weiter in `stateDescription`. Die im Web animierten Punkte
   entfallen (reduzierte Bewegung, keine zusätzliche Animation).
 
 ## Orbit auf den restlichen Flächen (Phase 7)

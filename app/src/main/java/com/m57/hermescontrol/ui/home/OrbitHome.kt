@@ -63,7 +63,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -230,6 +229,7 @@ internal fun OrbitFindField(
 @Composable
 internal fun OrbitHeroSection(
     state: HomeHeroState,
+    ringAngle: State<Float>?,
     menuLabel: String,
     onClick: () -> Unit,
     menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit,
@@ -320,7 +320,7 @@ internal fun OrbitHeroSection(
                         text = state.statusText,
                         modifier = Modifier.testTag("home_hero_status"),
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (state.isWorking) scheme.primary else scheme.onSurfaceVariant,
+                        color = scheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -332,7 +332,8 @@ internal fun OrbitHeroSection(
                         .size(96.dp)
                         .clip(CircleShape)
                         .background(scheme.primaryContainer)
-                        .border(1.dp, scheme.primary.copy(alpha = 0.24f), CircleShape),
+                        .border(1.dp, scheme.primary.copy(alpha = 0.24f), CircleShape)
+                        .homeWorkRing(state.isWorking, ringAngle, scheme.primary, stroke = 2.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 avatar()
@@ -426,16 +427,7 @@ internal fun OrbitAgentRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (state.isWorking) {
-                Text(
-                    text = stringResource(R.string.orbit_agent_working),
-                    color = scheme.primary,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else if (state.preview.isNotBlank()) {
+            if (state.preview.isNotBlank()) {
                 Text(
                     text = state.preview,
                     color = if (hasUnread) scheme.onSurface else scheme.onSurfaceVariant,

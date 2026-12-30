@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_status_working">Working…</string>
     <string name="home_search_chats">Search chats</string>
     <string name="home_search_clear">Clear search</string>
     <string name="home_more_bots">More bots</string>

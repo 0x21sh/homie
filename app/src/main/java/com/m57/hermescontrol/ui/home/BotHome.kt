@@ -296,7 +296,6 @@ fun BotHome(
                                                 unreadChats = centerUnreadChats,
                                                 statusText =
                                                     homeHeroStatusText(
-                                                        isWorking = centerIsWorking,
                                                         waitingChats = centerWaitingChats,
                                                         unreadChats = centerUnreadChats,
                                                         description =
@@ -310,6 +309,7 @@ fun BotHome(
                                                                 },
                                                     ),
                                             ),
+                                        ringAngle = ringAngle,
                                         menuLabel = botMenuLabel,
                                         onClick = { openBot(scope, viewModel, center, openError) },
                                         menu = { expanded, onDismiss ->
@@ -539,7 +539,6 @@ fun BotHome(
                                 unreadChats = centerUnreadChats,
                                 statusText =
                                     homeHeroStatusText(
-                                        isWorking = centerIsWorking,
                                         waitingChats = centerWaitingChats,
                                         unreadChats = centerUnreadChats,
                                         description =
