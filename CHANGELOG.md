@@ -18,6 +18,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - Settings → Darstellung → App-Design: the default design is now called **Halo** instead of
   "Grok × Gemini". Its persisted id `grok_gemini` and the default selection are unchanged.
+- Chat: the model pill is gone from the chat header in both designs (Grok × Gemini and Orbit);
+  avatar and bot name get the freed room. Model and reasoning stay selectable in the composer
+  toolbar's model · reasoning pill.
 
 ## [1.6.10] - 2026-12-30
 

@@ -191,10 +191,12 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
 - **Chat Chrome (Halo)** — the fork's default chat layout lives in
   `ui/chat/grok/GrokGeminiChat.kt`; each piece takes state through a holder and emits callbacks, so
   Orbit can swap the layout without touching `ChatScreen`'s view-model wiring:
-  - **Header**: the centred floating pill holds the bot avatar, the bot name (opens the bot) and a
-    model chevron chip (`surfaceContainerHighest`, `labelSmall`, max `118dp`, `48dp` hit target) that
-    opens the model picker. The right actions are `⋯` (chat management: chats/history, rename, pin,
-    archive, delete) and `+` (new chat). The model picker stays in the composer toolbar as well.
+  - **Header**: the centred floating pill holds only the bot avatar and the bot name (opens the
+    bot); the freed width belongs to the name, which wraps/ellipsizes late instead of early. No
+    model pill or model name in the header. The right actions are `⋯` (chat management:
+    chats/history, rename, pin, archive, delete) and `+` (new chat). Model and reasoning stay
+    reachable through the composer toolbar's model · reasoning pill (opens the model picker and
+    the reasoning menu).
   - **Composer island**: `GrokComposerIsland` — `surfaceContainer` fill, 1dp contour at
     `outline` 34% alpha, `26dp` radius, `2dp` shadow; actions keep `48dp` targets and the
     expressive voice/send/stop morph.
@@ -257,9 +259,9 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
   embed their existing content and back (UI and system) returns to Agenten; Apps reuses
   `HomeAppsContent`. The Halo floating dock is unaffected by Orbit.
 - **Orbit chat** (`ui/chat/grok/OrbitChat.kt`) replaces the centered pill with a left-aligned
-  header (bot name, model as quiet secondary line opening the model picker with a 48 dp target
-  and TalkBack label) and draws the composer as a flat 27 dp island with a hairline. Actions,
-  data flow, drafts and Voice-Live stay shared with the default design.
+  header (bot avatar and name only — no model line in the header; model and reasoning are chosen
+  through the composer toolbar's pill) and draws the composer as a flat 27 dp island with a
+  hairline. Actions, data flow, drafts and Voice-Live stay shared with the default design.
 - **Orbit surfaces** (`ui/orbit/OrbitBlocks.kt` + `ui/orbit/OrbitActivity.kt`,
   `ui/chat/orbit/OrbitLiveCall.kt`, `ui/bots/OrbitBotProfileHeader.kt`) share one set of building
   blocks: 14 sp muted section heads, `OrbitGroup` cards (22 dp `surfaceContainer`, inset 1 dp

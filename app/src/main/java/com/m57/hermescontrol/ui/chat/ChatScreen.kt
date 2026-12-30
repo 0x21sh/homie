@@ -170,7 +170,6 @@ import com.m57.hermescontrol.ui.chat.components.VoiceLiveFloatingPill
 import com.m57.hermescontrol.ui.chat.components.VoiceLiveSheet
 import com.m57.hermescontrol.ui.chat.components.appendSharedComposerDraft
 import com.m57.hermescontrol.ui.chat.components.appendSpeechComposerDraft
-import com.m57.hermescontrol.ui.chat.components.composerModelLabel
 import com.m57.hermescontrol.ui.chat.components.dictationTargetKey
 import com.m57.hermescontrol.ui.chat.components.pinchToChatFontScale
 import com.m57.hermescontrol.ui.chat.components.rememberChatImagePaste
@@ -1005,12 +1004,6 @@ fun ChatScreen(
                 } else {
                     ChatHeaderPillForDesign(
                         design = LocalAppDesign.current,
-                        modelLabel =
-                            composerModelLabel(
-                                state.currentSessionModel.orEmpty(),
-                                state.showModelProvider,
-                            ),
-                        onModelTap = { viewModel.openModelPicker() },
                         avatar = {
                             // #1747: an untitled chat shows the active profile's agent name.
                             // The header shows the bot icon and name only, never the chat title or summary.
