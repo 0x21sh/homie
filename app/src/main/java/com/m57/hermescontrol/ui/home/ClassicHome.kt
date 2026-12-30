@@ -832,7 +832,7 @@ private fun HomeHeroStatus(
 ) {
     val text =
         listOfNotNull(
-            if (isWorking) stringResource(R.string.home_status_working) else null,
+            if (isWorking) stringResource(R.string.bots_status_working) else null,
             if (unreadChats > 0) {
                 pluralStringResource(R.plurals.home_status_unread_chats, unreadChats, unreadChats)
             } else {
@@ -939,7 +939,7 @@ private fun BotRow(
             )
             if (isWorking) {
                 // The ring shows the work; only screen readers still get the label, in place of the preview.
-                val workingLabel = stringResource(R.string.home_status_working)
+                val workingLabel = stringResource(R.string.bots_status_working)
                 Spacer(Modifier.semantics { text = AnnotatedString(workingLabel) })
             }
             if (preview.isNotBlank()) {
