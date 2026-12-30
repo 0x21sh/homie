@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.chat
 
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.config.ServerStoreState
 import com.m57.hermescontrol.data.model.BusySendMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -63,6 +64,15 @@ class ChatQueuePresentationTest {
         val messages = listOf(other, message)
         assertSame(messages, messagesWithoutUnsentQueue(messages, emptyList()))
         assertEquals(listOf(other), messagesWithoutUnsentQueue(messages, listOf(pending(PendingSendState.QUEUED))))
+    }
+
+    @Test
+    fun acceptedGuideSendDuringActiveTurnIsNeitherHeldNorWarned() {
+        // The stored default is GUIDE; a steered message accepted by the gateway is a normal transcript row.
+        assertEquals(BusySendMode.GUIDE, ServerStoreState().busySendMode)
+        val guided = pending(PendingSendState.ACCEPTED).copy(mode = BusySendMode.GUIDE)
+        assertEquals(listOf(message), messagesWithoutUnsentQueue(listOf(message), listOf(guided)))
+        assertNull(pendingSendActivityWarning(true, listOf(guided)))
     }
 
     @Test

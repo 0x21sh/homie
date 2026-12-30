@@ -241,6 +241,26 @@ class PendingSendRecoveryTest {
     }
 
     @Test
+    fun acceptedGuideSendFromQueueFallbackShowsBubbleWithoutQueuedChip() {
+        val accepted = uncertain.copy(mode = BusySendMode.GUIDE, state = PendingSendState.ACCEPTED)
+        compose.setContent {
+            MaterialTheme {
+                androidx.compose.foundation.layout.Column {
+                    UserBubble(
+                        ChatMessage(accepted.id, MessageRole.USER, accepted.text),
+                        pendingSendState = accepted.state,
+                    )
+                    PendingSendRecovery(listOf(accepted), true, true, {}, {}, {}, {})
+                }
+            }
+        }
+        compose.onNodeWithText(accepted.text).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Accepted by server").assertIsDisplayed()
+        compose.onNodeWithTag("queued_send_chip_${accepted.id}").assertDoesNotExist()
+        compose.onNodeWithTag("pending_send_recovery").assertDoesNotExist()
+    }
+
+    @Test
     fun recoveryIdentifiesImagesAndFilesAndCanOpenAnImage() {
         val image = imageAttachment()
         val file = Attachment("file:///private/note", "note.txt", "text/plain", 4)

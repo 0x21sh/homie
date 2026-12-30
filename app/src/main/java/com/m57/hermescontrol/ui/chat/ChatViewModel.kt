@@ -262,7 +262,7 @@ data class ChatUiState(
     val isAgentTyping: Boolean = false,
     val isMainTurnBusy: Boolean = false,
     val isSending: Boolean = false,
-    val busySendMode: BusySendMode = BusySendMode.CORRECT,
+    val busySendMode: BusySendMode = BusySendMode.GUIDE,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,
@@ -4875,16 +4875,9 @@ class ChatViewModel(
                     BusySendMode.QUEUE
                 }
 
-                selectedMode == BusySendMode.INTERRUPT && !wasStreaming && hasOutstandingDelivery -> {
-                    BusySendMode.QUEUE
-                }
-
-                busy &&
-                    selectedMode != BusySendMode.INTERRUPT &&
-                    !wasStreaming -> {
-                    BusySendMode.QUEUE
-                }
-
+                // Explicitly selected QUEUE still queues; any other mode (including the GUIDE default) is kept.
+                // An in-flight delivery or a not-yet-observed stream event is a detection detail of the UI
+                // state and must never silently turn a steer into a local queue entry.
                 else -> {
                     selectedMode
                 }

@@ -4351,9 +4351,10 @@ class ChatViewModelTest {
             assertEquals(listOf("First attachment", "Later text"), store.all().map { it.text })
             assertTrue(store.all().zipWithNext().all { (a, b) -> a.createdAt < b.createdAt })
             assertEquals(PendingSendState.SENDING, store.all()[0].state)
-            assertEquals(PendingSendState.QUEUED, store.all()[1].state)
+            // A later message waits behind the slow receipt in the reservation queue, not as a local QUEUED chip.
+            assertEquals(PendingSendState.SENDING, store.all()[1].state)
             verify(exactly = 1) { HermesWsClient.sendMessage(sessionId, "First attachment", any(), false) }
-            verify(exactly = 0) { HermesWsClient.sendMessage(any(), "Later text", any(), any()) }
+            verify(exactly = 1) { HermesWsClient.sendMessage(sessionId, "Later text", any(), false) }
         }
 
     @Test
@@ -12062,6 +12063,129 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun guideDefaultSendsSecondMessageDuringActiveTurnAsSteerWithoutQueueChip() =
+        runTest {
+            val store = ChatSendStore()
+            every { AuthManager.getBusySendMode() } returns BusySendMode.GUIDE
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            assertEquals(BusySendMode.GUIDE, vm.uiState.value.busySendMode)
+
+            assertTrue(vm.sendMessage("First message"))
+            advanceUntilIdle()
+            mockEventsFlow.emit(WsEvent.MessageStart(session))
+            mockEventsFlow.emit(WsEvent.MessageToken("Working", session))
+            advanceUntilIdle()
+
+            assertTrue(vm.sendMessage("Second message"))
+            advanceUntilIdle()
+
+            verify(exactly = 1) { HermesWsClient.send(WsMethods.SESSION_STEER, any(), any()) }
+            verify(exactly = 0) { HermesWsClient.send(WsMethods.SESSION_INTERRUPT, any(), any()) }
+            verify(exactly = 1) { HermesWsClient.sendMessage(session, "First message", any(), any()) }
+            verify(exactly = 0) { HermesWsClient.sendMessage(any(), "Second message", any(), any()) }
+            assertFalse(
+                "The steered message must not be held in the local queue",
+                store.all().any { it.text == "Second message" && it.state == PendingSendState.QUEUED } ||
+                    vm.uiState.value.pendingSends.any {
+                        it.text == "Second message" &&
+                            it.state == PendingSendState.QUEUED
+                    },
+            )
+            assertEquals(
+                1,
+                vm.uiState.value.messages
+                    .count { it.content == "Second message" },
+            )
+            val steer = sentRequestMethods.last { it.first == WsMethods.SESSION_STEER }.second
+            mockEventsFlow.emit(WsEvent.RpcResult(steer, mapOf("status" to "queued", "submission_id" to "steer-1")))
+            advanceUntilIdle()
+            assertEquals(
+                1,
+                vm.uiState.value.messages
+                    .count { it.content == "Second message" },
+            )
+        }
+
+    @Test
+    fun inFlightDeliveryDoesNotTurnGuideIntoQueue() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            assertTrue(vm.sendMessage("First"))
+            advanceUntilIdle()
+            assertEquals(PendingSendState.SENDING, store.all().single { it.text == "First" }.state)
+
+            assertTrue(vm.sendMessage("Second", BusySendMode.GUIDE))
+            advanceUntilIdle()
+
+            assertFalse(
+                store.all().any { it.text == "Second" && it.state == PendingSendState.QUEUED } ||
+                    vm.uiState.value.pendingSends
+                        .any { it.text == "Second" && it.state == PendingSendState.QUEUED },
+            )
+            assertEquals(
+                1,
+                vm.uiState.value.messages
+                    .count { it.content == "Second" },
+            )
+            verify(exactly = 1) { HermesWsClient.sendMessage(session, "Second", any(), false) }
+        }
+
+    @Test
+    fun queuedSteerFallbackStaysAcceptedAndRunsAsNextTurnWithoutResending() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            mockEventsFlow.emit(WsEvent.MessageStart(session))
+            advanceUntilIdle()
+
+            assertTrue(vm.sendMessage("Compress and then answer", BusySendMode.GUIDE))
+            advanceUntilIdle()
+            val steerId = sentRequestMethods.last { it.first == WsMethods.SESSION_STEER }.second
+            mockEventsFlow.emit(WsEvent.RpcResult(steerId, mapOf("status" to "queued", "user_row_id" to 41)))
+            advanceUntilIdle()
+            assertEquals(PendingSendState.ACCEPTED, store.all().single().state)
+
+            mockEventsFlow.emit(WsEvent.MessageComplete("First turn done", session))
+            advanceUntilIdle()
+            assertEquals(
+                "A queued steer belongs to the next turn and stays accepted after the current one ends",
+                PendingSendState.ACCEPTED,
+                store.all().single().state,
+            )
+            assertEquals(
+                1,
+                vm.transcriptState.value.messages
+                    .count { it.content == "Compress and then answer" },
+            )
+
+            mockEventsFlow.emit(WsEvent.MessageStart(session))
+            mockEventsFlow.emit(WsEvent.MessageToken("Answer with the steer in mind", session))
+            mockEventsFlow.emit(
+                WsEvent.MessageComplete(
+                    "Answer with the steer in mind",
+                    session,
+                    rawPayload =
+                        mapOf(
+                            "persisted_turn" to
+                                mapOf("row_ids" to listOf(41, 42), "complete" to true, "user_row_id" to 41),
+                        ),
+                ),
+            )
+            advanceUntilIdle()
+
+            assertTrue("The queued steer receipt retires with its own turn", store.all().isEmpty())
+            assertEquals(
+                1,
+                vm.transcriptState.value.messages
+                    .count { it.content == "Compress and then answer" },
+            )
+            verify(exactly = 1) { HermesWsClient.send(WsMethods.SESSION_STEER, any(), any()) }
+            verify(exactly = 0) { HermesWsClient.sendMessage(any(), "Compress and then answer", any(), any()) }
+            verify(exactly = 0) { HermesWsClient.send(WsMethods.SESSION_INTERRUPT, any(), any()) }
+        }
+
+    @Test
     fun changedReceiptIdentityDoesNotBlockNewPromptsOrFalselyConfirmDelivery() =
         runTest {
             val store = ChatSendStore()
@@ -12371,7 +12495,7 @@ class ChatViewModelTest {
             }
             assertTrue(vm.sendMessage("uncertain-first"))
             advanceUntilIdle()
-            assertTrue(vm.sendMessage("queued-second"))
+            assertTrue(vm.sendMessage("queued-second", BusySendMode.QUEUE))
             advanceUntilIdle()
             assertEquals(PendingSendState.QUEUED, store.all().single { it.text == "queued-second" }.state)
             vm.expireOutgoingRequest("uncertain-submit")

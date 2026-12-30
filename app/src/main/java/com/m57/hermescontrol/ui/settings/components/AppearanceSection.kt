@@ -154,7 +154,7 @@ internal fun ChatSection(
     onCompactChatActivityChange: (Boolean) -> Unit = {},
     autoSendDictation: Boolean = false,
     onAutoSendDictationChange: (Boolean) -> Unit = {},
-    busySendMode: BusySendMode = BusySendMode.QUEUE,
+    busySendMode: BusySendMode = BusySendMode.GUIDE,
     onBusySendModeChange: (BusySendMode) -> Unit = {},
     voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     onVoiceInputModeChange: (VoiceInputMode) -> Unit = {},

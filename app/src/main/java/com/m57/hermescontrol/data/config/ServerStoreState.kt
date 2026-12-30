@@ -31,7 +31,9 @@ data class ServerStoreState(
     val wsAuthParam: String = "token",
     val typingEffectEnabled: Boolean = true,
     val promptSuggestionsEnabled: Boolean = true,
-    val busySendMode: BusySendMode = BusySendMode.QUEUE,
+    // Guide at the next safe point (session.steer): a message sent while the agent works
+    // joins the running turn instead of waiting in the local queue.
+    val busySendMode: BusySendMode = BusySendMode.GUIDE,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,
