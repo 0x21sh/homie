@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.chat.components
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -16,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -47,6 +49,7 @@ internal fun ChatSessionActions(
     expanded: Boolean,
     onDismiss: () -> Unit,
     onGoHome: () -> Unit,
+    onOpenHistory: () -> Unit,
     canCloseSession: Boolean,
     snackbar: SnackbarHostState,
     onRenamed: (DataScope, String, String) -> Unit,
@@ -124,6 +127,17 @@ internal fun ChatSessionActions(
         }
     }
 
+    val homeAction: @Composable () -> Unit = {
+        SheetRow(
+            label = stringResource(R.string.chat_session_go_home),
+            icon = Icons.Filled.Home,
+            onClick = {
+                onDismiss()
+                onGoHome()
+            },
+            modifier = Modifier.testTag("chat_action_home"),
+        )
+    }
     val openChatsAction: @Composable () -> Unit = {
         onOpenChats?.let { open ->
             SheetRow(
@@ -133,30 +147,37 @@ internal fun ChatSessionActions(
                     onDismiss()
                     open()
                 },
+                modifier = Modifier.testTag("chat_action_chats"),
             )
         }
     }
+    val historyAction: @Composable () -> Unit = {
+        SheetRow(
+            label = stringResource(R.string.screen_history),
+            icon = Icons.Filled.History,
+            onClick = {
+                onDismiss()
+                onOpenHistory()
+            },
+            modifier = Modifier.testTag("chat_action_history"),
+        )
+    }
+    val leadingActions: @Composable () -> Unit = {
+        homeAction()
+        openChatsAction()
+        historyAction()
+    }
     if (owner == null || sessionId == null) {
-        if (expanded && onOpenChats != null) {
-            SessionActionMenu(expanded = expanded, onDismiss = onDismiss) { openChatsAction() }
+        if (expanded) {
+            SessionActionMenu(expanded = expanded, onDismiss = onDismiss) { leadingActions() }
         }
         return
     }
     val loaded = target
-    val homeAction: @Composable () -> Unit = {
-        SheetRow(
-            label = stringResource(R.string.chat_session_go_home),
-            icon = Icons.Filled.Home,
-            onClick = {
-                onDismiss()
-                onGoHome()
-            },
-        )
-    }
     SessionActionMenu(expanded = expanded, onDismiss = onDismiss) {
         when {
             isBusy || !didLoad -> {
-                homeAction()
+                leadingActions()
                 val status =
                     if (isBusy) R.string.chat_session_actions_updating else R.string.chat_session_actions_loading
                 Text(
@@ -167,7 +188,7 @@ internal fun ChatSessionActions(
             }
 
             loaded == null -> {
-                homeAction()
+                leadingActions()
                 Text(
                     text = stringResource(R.string.chat_session_actions_unavailable),
                     modifier = Modifier.padding(LocalSpacing.current.lg),
@@ -179,10 +200,7 @@ internal fun ChatSessionActions(
             else -> {
                 SessionActionItems(
                     title = loaded.title.orEmpty(),
-                    leadingActions = {
-                        openChatsAction()
-                        homeAction()
-                    },
+                    leadingActions = leadingActions,
                     onDismiss = onDismiss,
                     isDeleting = false,
                     onRename = {

@@ -2,7 +2,7 @@
 <resources>
     <string name="chat_header_model_pill_desc">Modell wechseln: %1$s</string>
     <string name="chat_manage_button">Chat verwalten</string>
-    <string name="chat_manage_open_chats">Chats &amp; Verlauf</string>
+    <string name="chat_manage_open_chats">Chats</string>
     <string name="chat_manage_new_session">Neue Session</string>
     <string name="chat_live_listening">Hört zu…</string>
     <string name="chat_live_muted">Stummgeschaltet</string>

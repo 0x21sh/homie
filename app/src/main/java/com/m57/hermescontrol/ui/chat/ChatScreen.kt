@@ -996,6 +996,7 @@ fun ChatScreen(
                                 expanded = showTitleActions,
                                 onDismiss = { showTitleActions = false },
                                 onGoHome = { NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen) },
+                                onOpenHistory = { NavigationController.navigateTo(HistoryScreen) },
                                 canCloseSession = canCloseSession,
                                 snackbar = snackbarHostState,
                                 onRenamed = viewModel::onChatTitleRenamed,

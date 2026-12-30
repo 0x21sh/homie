@@ -2,7 +2,7 @@
 <resources>
     <string name="chat_header_model_pill_desc">Change model: %1$s</string>
     <string name="chat_manage_button">Manage chat</string>
-    <string name="chat_manage_open_chats">Chats &amp; history</string>
+    <string name="chat_manage_open_chats">Chats</string>
     <string name="chat_manage_new_session">New session</string>
     <string name="chat_live_listening">Listening…</string>
     <string name="chat_live_muted">Muted</string>
