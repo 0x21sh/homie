@@ -231,6 +231,42 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
 - **DON'T** create multi-layer nested cards or unnecessary decorative borders.
 - **DON'T** use cycle buttons where a dropdown menu provides immediate option visibility.
 
+## Orbit as the second app design
+
+- **One switch, two surfaces.** Einstellungen → Darstellung → App-Design offers exactly
+  Grok × Gemini (default) and Orbit (`theme/AppDesign.kt`, `data/local/AppDesignStore.kt`,
+  own SharedPreferences file `homie_app_design`). It is a layout/interaction choice, independent
+  of light/dark/system, simple/advanced view, app font, chat size and bot accent colours; switching
+  is live through `LocalAppDesign` and never clears navigation, chats, profiles, drafts, approvals
+  or voice state. Missing or unknown stored values fall back to Grok × Gemini; the default is
+  never written on start.
+- **Orbit tokens** live in `theme/OrbitDesign.kt`: dark canvas `#101216`, light `#F7F9FD`,
+  brand blue `#A1C7FF` dark / `#1456AD` light, Manrope headings and the selected app font for body
+  text (16 sp chat), shape set `OrbitShapes` (cards 22 dp, hero/dialog 28 dp, sheet 30 dp top,
+  composer 27 dp, find pill 30 dp, bubbles 23 dp with 6 dp tail). Use `OrbitColors`,
+  `OrbitShapeTokens`, `OrbitSizeTokens`; no hex literals in composables. The Orbit palette never
+  replaces `homeColorScheme` for Grok × Gemini, and `OrbitDesignTest` guards the same WCAG floor
+  in both modes.
+- **Orbit home** (`BotHome.kt` + `OrbitHome.kt`) has four permanent destinations — Agenten ·
+  Aktivität · Eingang · Apps; „Neu“ is an action, not a destination. The hero card carries the
+  local mountain/night artwork (`drawable-nodpi/orbit_hero_bg.webp`) with the bot figure in a
+  separate layer and a waveform button for the live call; tap opens chat, long press opens the
+  existing context menu. Agent rows show a 44 dp avatar with the working ring, name/time, preview
+  and exactly one status indicator at the right (blue count badge = waiting for you, blue dot =
+  unread). No separate „Chat öffnen“ button, no ⋮, no gesture hint label. Activity and Inbox
+  embed their existing content and back (UI and system) returns to Agenten; Apps reuses
+  `HomeAppsContent`. The Grok × Gemini floating dock is unaffected by Orbit.
+- **Orbit chat** (`ui/chat/grok/OrbitChat.kt`) replaces the centered pill with a left-aligned
+  header (bot name, model as quiet secondary line opening the model picker with a 48 dp target
+  and TalkBack label) and draws the composer as a flat 27 dp island with a hairline. Actions,
+  data flow, drafts and Voice-Live stay shared with the default design.
+- **Deliberate scope:** sub-pages (Kanban, bot profile, settings) keep the Material/Grok × Gemini
+  structure and inherit Orbit palette, typography and shapes; the HTML prototype's animated work
+  dots are not added (existing reduced-motion rule; the working ring plus text message carry the
+  state).
+- `OrbitDesignTest` and `AppDesignStoreTest`/`AppDesignPersistenceTest` cover palette contrast,
+  fallbacks and the forward/back switch.
+
 ## Accessibility and verification requirements
 
 These are requirements for UI work, not a declaration that the entire app has

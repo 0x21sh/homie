@@ -116,6 +116,8 @@ import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.launchExternalActivityWithLease
 import com.m57.hermescontrol.share.ShareInbox
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatFontScale
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
@@ -185,7 +187,7 @@ import com.m57.hermescontrol.ui.chat.fullbleed.BotSenderLook
 import com.m57.hermescontrol.ui.chat.fullbleed.FullBleedChatList
 import com.m57.hermescontrol.ui.chat.fullbleed.LocalBotSenderLook
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptActions
-import com.m57.hermescontrol.ui.chat.grok.GrokChatHeaderPill
+import com.m57.hermescontrol.ui.chat.grok.ChatHeaderPillForDesign
 import com.m57.hermescontrol.ui.chat.grok.GrokLiveVoiceDock
 import com.m57.hermescontrol.ui.common.ActionProgressDialog
 import com.m57.hermescontrol.ui.common.AutoScrollingTitleText
@@ -904,10 +906,11 @@ fun ChatScreen(
             modifier = modifier,
             // Floating controls over the chat: content scrolls beneath them.
             floatingTopBar = true,
-            centerFloatingTitle = true,
+            centerFloatingTitle = LocalAppDesign.current != AppDesign.ORBIT,
             floatingTitlePadding = PaddingValues(start = 4.dp, end = 4.dp),
             title = {
-                GrokChatHeaderPill(
+                ChatHeaderPillForDesign(
+                    design = LocalAppDesign.current,
                     modelLabel =
                         composerModelLabel(
                             state.currentSessionModel.orEmpty(),

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_design_title">App design</string>
+    <string name="app_design_grok_gemini">Grok × Gemini</string>
+    <string name="app_design_orbit">Orbit</string>
+    <string name="orbit_hero_eyebrow">Main agent</string>
+    <string name="orbit_live_with">Live with %1$s</string>
+    <string name="orbit_tab_agents">Agents</string>
+    <string name="orbit_tab_activity">Activity</string>
+    <string name="orbit_tab_inbox">Inbox</string>
+    <string name="orbit_tab_apps">Apps</string>
+    <string name="orbit_brand_mark">Homie</string>
+    <string name="orbit_agents_section">Your agents</string>
+    <string name="orbit_agent_working">Working…</string>
+    <string name="orbit_activity_badge">Waiting for you</string>
+</resources>

@@ -189,11 +189,14 @@ open class MainActivity : ComponentActivity() {
         val chatBubbleStyle by AuthManager.chatBubbleStyleFlow.collectAsState()
         val chatFontScale by AuthManager.chatFontScaleFlow.collectAsState()
         val appFont by AppFontStore.font.collectAsState()
+        val appDesign by com.m57.hermescontrol.data.local.AppDesignStore.design
+            .collectAsState()
         HermesControlTheme(
             themePreference = themePreference,
             chatFontScale = chatFontScale,
             chatBubbleStyle = chatBubbleStyle,
             appFont = appFont,
+            appDesign = appDesign,
         ) {
             com.m57.hermescontrol.ui.viewmode.ProvideAppViewMode {
                 AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {

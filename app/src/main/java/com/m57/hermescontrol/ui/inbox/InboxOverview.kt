@@ -61,7 +61,10 @@ internal fun inboxProfileOrder(profiles: List<ProfileInfo>): List<ProfileInfo> =
  * dot on home counts them all, so each one has to be reachable here.
  */
 @Composable
-fun InboxOverviewContent(viewModel: BotsViewModel = viewModel { BotsViewModel() }) {
+fun InboxOverviewContent(
+    viewModel: BotsViewModel = viewModel { BotsViewModel() },
+    onBack: () -> Unit = { NavigationController.goBack() },
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
@@ -95,7 +98,7 @@ fun InboxOverviewContent(viewModel: BotsViewModel = viewModel { BotsViewModel() 
 
     HermesScaffold(
         title = { Text(stringResource(R.string.cron_inbox_title)) },
-        navigationIcon = NavIcon.Back { NavigationController.goBack() },
+        navigationIcon = NavIcon.Back { onBack() },
     ) {
         val error = state.errorMessage
         when {

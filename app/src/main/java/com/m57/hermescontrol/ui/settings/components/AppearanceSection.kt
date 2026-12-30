@@ -36,12 +36,15 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.DropdownMenu
+import com.m57.hermescontrol.data.local.AppDesignStore
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
+import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.chat.label
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
@@ -62,11 +65,15 @@ internal fun AppearanceSection(
     onBubbleStyleChange: (ChatBubbleStyle) -> Unit = {},
     fontFamily: AppFont = AppFont.DEFAULT,
     onFontFamilyChange: (AppFont) -> Unit = {},
+    appDesign: AppDesign = LocalAppDesign.current,
+    onAppDesignChange: (AppDesign) -> Unit = AppDesignStore::setDesign,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        AppDesignSection(design = appDesign, onDesignChange = onAppDesignChange)
+
         Column(modifier = Modifier.fillMaxWidth()) {
             SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_theme))
             SettingsTonalBlock {

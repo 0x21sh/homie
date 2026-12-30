@@ -93,6 +93,23 @@ private data class HomeAppTile(
 @Composable
 internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        HomeAppsContent(
+            onDismiss = onDismiss,
+            modifier = Modifier.fillMaxWidth().testTag("home_apps_sheet"),
+        )
+    }
+}
+
+/** The apps grid on its own, reused by the sheet and the Orbit Apps destination. */
+@Composable
+internal fun HomeAppsContent(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val allTiles = rememberHomeAppTiles(onDismiss)
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     // Same target as the profile name in the chat header: Bot Settings of the active profile.
@@ -159,35 +176,30 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
     val split =
         if (editing) HomeAppsSplit(tiles, emptyList()) else splitHomeApps(tiles, visibleIds, idOf)
     val columns = homeAppsColumns(split.visible.size)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(columns),
+        modifier = modifier,
+        contentPadding =
+            androidx.compose.foundation.layout
+                .PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
-            modifier = Modifier.fillMaxWidth().testTag("home_apps_sheet"),
-            contentPadding =
-                androidx.compose.foundation.layout
-                    .PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                HomeAppsSheetHeader(editing = editing, onToggleEdit = { editing = !editing })
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            HomeAppsSheetHeader(editing = editing, onToggleEdit = { editing = !editing })
+        }
+        if (editing) {
+            val available = tiles.map(idOf)
+            items(tiles, key = { it.id.toString() }) { tile ->
+                val id = idOf(tile)
+                HomeAppEditCell(tile, shown = id in visibleIds) { HomeAppsVisibilityStore.toggle(id, available) }
             }
-            if (editing) {
-                val available = tiles.map(idOf)
-                items(tiles, key = { it.id.toString() }) { tile ->
-                    val id = idOf(tile)
-                    HomeAppEditCell(tile, shown = id in visibleIds) { HomeAppsVisibilityStore.toggle(id, available) }
-                }
-            } else {
-                items(split.visible, key = { it.id.toString() }) { tile ->
-                    HomeAppTileCell(tile)
-                }
-                if (split.folded.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { HomeMoreApps(split.folded, columns) }
-                }
+        } else {
+            items(split.visible, key = { it.id.toString() }) { tile ->
+                HomeAppTileCell(tile)
+            }
+            if (split.folded.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) { HomeMoreApps(split.folded, columns) }
             }
         }
     }

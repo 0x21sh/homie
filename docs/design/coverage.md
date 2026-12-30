@@ -21,6 +21,7 @@ Fläche fehlt noch oder nutzt noch eigene Radien/Farben.
 | 3 Chat | `feat/homie-design-03-chat` (3757f450) | Header-Pille, Composer-Insel, Live-Dock |
 | 4 Apps/Eingang/Profil | `feat/homie-design-04-profiles` (5023fd6d) | Apps-Sheet, Eingang, Bot-Profil, Unterseiten, Nutzung, Skills |
 | 5 Flächen | `feat/homie-design-05-surfaces` | Kanban, Einstellungen, Onboarding/Login, Coverage |
+| 6 Orbit | `feat/homie-design-06-orbit-switch` | App-Design-Wechsel, Orbit-Startseite (vier Ziele), Orbit-Chat-Chrome, Palettes/Typo/Shapes |
 
 ## NavigationKeys → Ist-Umsetzung
 
@@ -29,8 +30,8 @@ Fläche fehlt noch oder nutzt noch eigene Radien/Farben.
 | `LandingScreen` | Onboarding | `ui/landing/LandingScreen.kt` | umgesetzt (5): 84dp-Hero auf Akzentfarbe, Claim „Your bots. Your Homies.“, ein Primär-Button, Verbindungen darunter; Sprache bleibt vor der Anmeldung wählbar |
 | `AuthLoginScreen` | Anmeldung | `ui/authlogin/AuthLoginScreen.kt` | umgesetzt (5): 72dp-Hero, 20dp-Rand, Felder in `TonalDefaults.FieldShape`, Profil-Buttons über `ExpressiveOutlinedButton`; Provider-Chips, OAuth-Browser-Wartestatus und Fehlermeldungen unverändert |
 | `AddGatewayScreen` | weiteres Gateway | `ui/authlogin/AuthLoginScreen.kt` (`addGateway = true`), `AddGatewayForm.kt`, `AuthProviders.kt` | umgesetzt (5): gleiche Feldform und Abstände; Formularlogik unverändert |
-| `BotHomeScreen` | Startseite | `ui/home/BotHome.kt`, `ui/home/GrokGeminiHome.kt` | umgesetzt (2) |
-| `ChatScreen` | 1:1-Chat | `ui/chat/ChatScreen.kt`, `ui/chat/grok/GrokGeminiChat.kt` | umgesetzt (3) |
+| `BotHomeScreen` | Startseite | `ui/home/BotHome.kt`, `ui/home/GrokGeminiHome.kt`, `ui/home/OrbitHome.kt` | umgesetzt (2); Orbit-Fassung ab 6: vier Ziele Agenten · Aktivität · Eingang · Apps, Hero mit Berg-/Sternenhimmel-Grafik und separatem Figuren-Layer, Zeilen mit einem Statusindikator rechts, Langdruck-Menü |
+| `ChatScreen` | 1:1-Chat | `ui/chat/ChatScreen.kt`, `ui/chat/grok/{GrokGeminiChat,OrbitChat}.kt` | umgesetzt (3); Orbit-Fassung ab 6: linksbündiger Header mit Bot-Name und Modell als Zweitzeile (öffnet Modell-Picker), flache Composer-Insel (27dp, Hairline) |
 | `BotSettingsKey` (OVERVIEW) | Bot-Einstellungen | `ui/bots/BotSettingsScreen.kt`, `BotProfileCarousel.kt`, `BotProfileOverview.kt` | umgesetzt (4) |
 | `BotSettingsKey` (übrige Seiten) | Unterseiten | siehe Tabelle BotSettingsPage | umgesetzt (4) |
 | `CharacterKey` | Charakter-Assistent | `ui/profiles/character/CharacterScreen.kt` | umgesetzt (1): nutzt `TonalDefaults`/`HermesScaffold` |
@@ -39,7 +40,7 @@ Fläche fehlt noch oder nutzt noch eigene Radien/Farben.
 | `KanbanScreen` | Kanban-Board | `ui/kanban/KanbanScreen.kt`, `components/KanbanBoardHeader.kt`, `KanbanTaskCard.kt`, `KanbanFilterSheet.kt`, `KanbanCreateTaskSheet.kt`, `KanbanBoardSettingsDialog.kt`, `KanbanOrchestrationDialog.kt`, `KanbanTaskSheet.kt` | umgesetzt (5): Schnellfilter-Zeile „Alle (N) / Hoch / Filter / + Neue Aufgabe“, Mehrfachauswahl-Schalter in der Top-Bar, Aufgabenkarten auf `surfaceContainerHigh` mit 14dp, Filter-Sheet und Mehrfachauswahl unverändert |
 | `KanbanTaskDetailKey` | Aufgabendetail | `ui/kanban/KanbanTaskScreen.kt` | umgesetzt (5): Titel in der Top-Bar-Pille (`TopBarTitle` 20/26sp SemiBold) mit Board-/ID-Unterzeile, 5 Tabs, Karten in `TonalCard` |
 | `SettingsScreen` | Einstellungen (Hub) | `ui/settings/SettingsScreen.kt`, `components/SettingsPrimitives.kt` | umgesetzt (1): `GroupedCard`-Listen mit Title-Case-Abschnitten, erweiterter Bereich eingeklappt |
-| `SettingsAppearance` | Darstellung | `ui/settings/SettingsSubPages.kt` (`SettingsAppearancePage`), `components/AppearanceSection.kt`, `LauncherIconSection` | umgesetzt (1): Ansichtsmodus, Darstellung, App-Symbol; Schriftfamilie und Chat-Größe bleiben Nutzer-Einstellung |
+| `SettingsAppearance` | Darstellung | `ui/settings/SettingsSubPages.kt` (`SettingsAppearancePage`), `components/AppearanceSection.kt`, `AppDesignSection.kt`, `LauncherIconSection` | umgesetzt (1); App-Design ab 6: Grok × Gemini / Orbit, persistiert in eigener Prefs-Datei, live ohne Activity-Neustart |
 | `SettingsChat` | Chat | `SettingsChatPage`, `ChatSection` | umgesetzt (1) |
 | `SettingsNotifications` | Benachrichtigungen | `SettingsNotificationsPage`, `ConnectorPushSection` | umgesetzt (1): inkl. UnifiedPush/Connector-Push, Relay ohne Vorgabewert |
 | `SettingsBehavior` | Allgemein & Verhalten | `SettingsBehaviorPage` | umgesetzt (1) |
@@ -77,6 +78,36 @@ mit `HermesScaffold` (Titel, Zurück, Aktionen) und den Bausteinen aus
 | `SKILLS` | Skills | `BotSkillsPage` (`ui/bots/BotSkillsPage.kt`) | umgesetzt (4): Karten mit 16/12dp-Inset |
 | `PROVIDER_MENU` | Provider-Untermenü | `BotProfileProviderMenu` (`ui/bots/BotProfileOverview.kt`) | umgesetzt (4) |
 | `PROFILE_MENU` | Profil-Untermenü | `BotProfileProfileMenu` (`ui/bots/BotProfileOverview.kt`) | umgesetzt (4) |
+
+## Orbit als zweite App-Gestaltung (Phase 6)
+
+- Umschalter: Einstellungen → Darstellung → **App-Design** mit genau Grok × Gemini und Orbit
+  (`AppDesignSection.kt`, `AppDesignStore.kt`, eigenes SharedPreferences-File `homie_app_design`).
+  Unabhängig von Hell/Dunkel/System, Einfach-/Erweitert-Ansicht, Schriftfamilie und Bot-Farben.
+  Fehlende oder unbekannte Werte fallen auf Grok × Gemini (Default) zurück; der Default wird beim
+  Start nie geschrieben. Der Wechsel läuft über `LocalAppDesign` live, ohne Activity-Neustart und
+  ohne Navigation, Gespräche, Profile, Drafts, Freigaben oder Voice anzufassen.
+- Tokens: `theme/OrbitDesign.kt` (`OrbitColors`, `OrbitShapes`, `OrbitSizeTokens`,
+  `OrbitShapeTokens`, `orbitTypography`, `orbitColorScheme`, `orbitStatusColors`), Dunkel `#101216`,
+  Hell `#F7F9FD`, Blau `#A1C7FF` dunkel / `#1456AD` hell, Manrope-Überschriften, Inter-Fließtext
+  (bzw. gewählte App-Schrift), 16sp Chat. Keine Hex-Literale in Composables.
+- Startseite (`BotHome.kt` + `OrbitHome.kt`): vier dauerhafte Ziele Agenten · Aktivität · Eingang ·
+  Apps; „Neu“ ist Aktion (Composer-Kopfzeile), kein Ziel. Hero mit eingebetteter lokaler
+  Berg-/Sternenhimmel-Grafik (`drawable-nodpi/orbit_hero_bg.webp`) und separatem Figuren-Layer,
+  Waveform-Button startet den Live-Anruf. Agentenzeile: Avatar 44dp mit Arbeitsring, Name, Vorschau,
+  Zeit und **ein** Statusindikator rechts (blauer Zähler = wartet auf dich, blauer Punkt =
+  ungelesen). Tipp öffnet den Chat, Langdruck das vorhandene Kontextmenü – kein extra
+  „Chat öffnen“, kein ⋮, kein Hinweistext. Eingang/Aktivität sind eingebettet, ihr Zurück wechselt
+  auf Agenten, System-Zurück ebenso; Apps nutzt das vorhandene `HomeAppsContent`. Das
+  Grok-Dock bleibt unverändert unabhängig.
+- Chat: `OrbitChat.kt` (linksbündiger Header, Modell als Zweitzeile mit 48dp-Ziel und
+  TalkBack-Label, flache 27dp-Composer-Insel) über `ChatHeaderPillForDesign`/`ChatComposerIsland`
+  gewählt; Aktionen, Datenfluss und Voice-Live bleiben unverändert.
+- Bewusst offen/abweichend: Kanban-, Profil- und Einstellungs-Unterseiten behalten die
+  Grok-×-Gemini-/Material-Formensprache mit Orbit-Palette und -Typografie, keine
+  Orbit-Sonderlayouts; der Prototyp ist ein Gestaltungsvorschlag, kein neuer Standard.
+  Arbeitsring am Avatar ergänzt die Textmeldung „Arbeitet…“; die im Web animierten Punkte
+  entfallen (reduzierte Bewegung, keine zusätzliche Animation).
 
 ## Lücken, die dieses Ticket schließt
 

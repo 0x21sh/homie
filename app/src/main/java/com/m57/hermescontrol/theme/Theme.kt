@@ -24,6 +24,7 @@ fun HermesControlTheme(
     chatFontScale: Float = LocalChatFontScale.current,
     chatBubbleStyle: ChatBubbleStyle = ChatBubbleStyle.SOLID,
     appFont: AppFont = AppFont.DEFAULT,
+    appDesign: AppDesign = LocalAppDesign.current,
     content: @Composable () -> Unit,
 ) {
     val darkTheme =
@@ -32,21 +33,27 @@ fun HermesControlTheme(
             ThemePreference.LIGHT -> false
             ThemePreference.DARK -> true
         }
+    val orbit = appDesign == AppDesign.ORBIT
+    val colorScheme =
+        remember(appDesign, darkTheme) { if (orbit) orbitColorScheme(darkTheme) else homeColorScheme(darkTheme) }
+    val statusColors =
+        remember(appDesign, darkTheme) { if (orbit) orbitStatusColors(darkTheme) else homeStatusColors(darkTheme) }
 
     CompositionLocalProvider(
+        LocalAppDesign provides appDesign,
         LocalThemePreference provides themePreference,
         LocalChatFontScale provides chatFontScale,
         LocalReadingFontFamily provides appFont.readingFamily,
         LocalChatBubbleStyle provides chatBubbleStyle,
-        LocalHermesStatusColors provides remember(darkTheme) { homeStatusColors(darkTheme) },
+        LocalHermesStatusColors provides statusColors,
         LocalSpacing provides SpacingDefaults,
         LocalMotion provides MotionDefaults,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = homeColorScheme(darkTheme),
+            colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
-            typography = remember(appFont) { typographyFor(appFont.family) },
-            shapes = HermesShapes,
+            typography = remember(appDesign, appFont) { typographyForDesign(appDesign, appFont) },
+            shapes = remember(appDesign) { shapesForDesign(appDesign) },
             content = { ProvideAppHaptics { content() } },
         )
     }
