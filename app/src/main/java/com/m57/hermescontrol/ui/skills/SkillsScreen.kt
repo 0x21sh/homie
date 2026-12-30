@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
@@ -84,13 +85,22 @@ fun SkillsBody(
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(spacing.sm),
+                                modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.md),
                             ) {
                                 Column(
-                                    Modifier.weight(1f).clickable { details = skill.name }.padding(spacing.sm),
+                                    Modifier.weight(1f).clickable { details = skill.name },
                                 ) {
                                     Text(skill.name, style = MaterialTheme.typography.titleMedium)
-                                    skill.description?.let { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                                    skill.description?.let {
+                                        Text(
+                                            text = it,
+                                            modifier = Modifier.padding(top = 2.dp),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                 }
                                 ExpressiveSwitch(
                                     checked = skill.enabled,

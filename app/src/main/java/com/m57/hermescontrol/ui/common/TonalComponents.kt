@@ -67,21 +67,22 @@ val LocalActionSheetCards = compositionLocalOf { false }
  * Every color comes from [MaterialTheme.colorScheme]; the values live in theme/Color.kt.
  */
 object TonalDefaults {
-    val CardRadius = 18.dp
+    val CardRadius = 20.dp
     val CardShape = RoundedCornerShape(CardRadius)
-    val SheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    val DialogShape = RoundedCornerShape(24.dp)
+    val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    val DialogShape = RoundedCornerShape(28.dp)
     val FieldShape = RoundedCornerShape(12.dp)
-    val ChipShape = RoundedCornerShape(8.dp)
+    val ChipShape = RoundedCornerShape(12.dp)
     val SheetRowShape = RoundedCornerShape(12.dp)
     val PagePadding = 16.dp
     val GroupSpacing = 16.dp
     val SheetRowHeight = 48.dp
     val Hairline = 1.dp
 
-    /** Top-bar title: 20sp Medium, slightly tightened. Size scales with the user's font scale. */
-    val TopBarTitle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.01).em)
-    val SectionLabel = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.02.em)
+    /** Top-bar title: 20/26sp SemiBold per Grok × Gemini screen-title scale. Scales with font scale. */
+    val TopBarTitle =
+        TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.015).em)
+    val SectionLabel = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
     val DialogTitle = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium)
     val SheetTitle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium)
 
@@ -90,7 +91,7 @@ object TonalDefaults {
     val Meta = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
 }
 
-/** Section label above a [TonalCardGroup]: 12sp Medium in `primary`. */
+/** Section label above a [TonalCardGroup]: 13/18sp SemiBold in the secondary ink token. */
 @Composable
 fun TonalSectionLabel(
     text: String,
@@ -100,18 +101,22 @@ fun TonalSectionLabel(
         text = text,
         modifier = modifier.padding(start = 4.dp, bottom = 6.dp).semantics { heading() },
         style = TonalDefaults.SectionLabel,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
-/** The tonal card container: `surfaceContainer`, 18dp radius, 1dp `outlineVariant` contour. */
+/**
+ * The tonal card container: `surfaceContainer`, 20dp radius, 1dp `outlineVariant` contour.
+ * [borderColor] overrides the contour when the card carries a state (e.g. an attention card).
+ */
 @Composable
 fun TonalCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    borderColor: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
+    val border = BorderStroke(TonalDefaults.Hairline, borderColor ?: MaterialTheme.colorScheme.outlineVariant)
     val body: @Composable () -> Unit = { Column(Modifier.fillMaxWidth(), content = content) }
     if (onClick != null) {
         val haptic = rememberHapticClick()

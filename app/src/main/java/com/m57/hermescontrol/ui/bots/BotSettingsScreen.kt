@@ -180,6 +180,7 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                                     avatar = it.resolvedBotAvatar(bots.avatarDataUrls),
                                     icon = bots.iconFor(it.name),
                                     defaultLogo = bots.usesDefaultLogo(it.name),
+                                    role = it.description,
                                 )
                             }
                         }

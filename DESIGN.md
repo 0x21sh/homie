@@ -146,6 +146,27 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
 
 ## Components
 - **Top App Bar**: Flat surface; reuse `HermesScaffold` and its supported slots instead of duplicating dimensions or controls.
+- **Grouped cards, sheets and sub-pages (Grok × Gemini)** — the shared adapters live in
+  `ui/common/TonalComponents.kt` (`TonalDefaults`, `TonalCard`, `TonalCardGroup`, `TonalSectionLabel`,
+  `TonalFilterChip`, `SheetRow`) and `ui/common/GroupedCard.kt` (`GroupedCard`, `GroupedRow`,
+  `GroupedSwitchRow`); screens compose these instead of choosing their own radius or colors:
+  - **Radii**: grouped tonal cards `20dp`, bottom sheets `28dp` top, dialogs `28dp`, chips `12dp`.
+  - **Section headers**: `13/18sp` SemiBold, Title-Case, in the secondary ink token
+    (`onSurfaceVariant`); top-bar titles `20/26sp` SemiBold.
+  - **Apps sheet (`HomeSheets.kt`)**: sheet header with the title left and one tonal „Bearbeiten“ /
+    „Fertig“ pill right, which toggles the visibility editor; the tile grid (`surfaceContainerHigh`,
+    `20dp`) stays borderless. Editing spans every app, folded apps stay under „Weitere Apps“.
+  - **Inbox messages (`ui/inbox/InboxMessages.kt`)**: single-row filter chips (Alle / Ungelesen /
+    Laufend, each reading a real `InboxItem` field), the „Braucht deine Antwort“ card carries a
+    `primary`-tinted contour (34 % alpha), and messages sit in one grouped tonal card.
+  - **Usage (`AnalyticsScreen.kt`)**: four KPI cards in a 2×2 grid (tokens, estimated cost in the
+    accent, sessions, API calls) and a „Top models“ card with each model's share bar.
+  - **Bot profile (`BotProfileCarousel.kt`)**: active avatar, name and the profile description as a
+    muted subtitle; the edit action stays a tonal pill.
+  - **Skills (`SkillsScreen.kt`)**: grouped tonal cards with a 16/12dp inset and a two-line
+    description in the secondary ink token.
+  - Lists keep their real loading, empty and error branches (`SkeletonListState`, `ErrorState`,
+    `EmptyState`); a design change must not replace them with mock content.
 - **Chat Timeline**:
   - **User Bubbles**: Right-aligned, solid primary fill, high-contrast text (`onPrimary`).
   - **Assistant Content**: Preserve the active renderer's layout. Full-bleed prose renders on the chat background; do not force every assistant message into a filled card. Reuse the existing Markdown renderer.
