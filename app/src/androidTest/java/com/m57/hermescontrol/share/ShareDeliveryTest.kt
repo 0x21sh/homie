@@ -3,6 +3,9 @@ package com.m57.hermescontrol.share
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
@@ -100,8 +103,11 @@ class ShareDeliveryTest {
                     20_000,
                 ) { compose.onAllNodes(hasText("Share Test Bot")).fetchSemanticsNodes().isNotEmpty() }
                 val working =
-                    hasTestTag("home_hero_status") and
-                        hasText(context.getString(R.string.home_status_working), substring = true)
+                    SemanticsMatcher("hero announces the working state") { node ->
+                        node.config
+                            .getOrNull(SemanticsProperties.StateDescription)
+                            ?.contains(context.getString(R.string.bots_status_working)) == true
+                    }
                 compose.waitUntil(12_000) {
                     compose.onAllNodes(working, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
                 }

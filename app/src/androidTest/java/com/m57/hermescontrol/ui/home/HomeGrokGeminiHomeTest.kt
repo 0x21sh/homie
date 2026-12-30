@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
@@ -36,6 +38,7 @@ import io.mockk.runs
 import io.mockk.spyk
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -109,6 +112,46 @@ class HomeGrokGeminiHomeTest {
         assertTrue("hero height ${hero.height}", kotlin.math.abs((hero.height - 84.dp).value) < 1f)
         rule.onNodeWithTag("home_hero_status", useUnmergedTree = true).assertIsDisplayed()
         rule.onNodeWithText("Zero").assertIsDisplayed()
+    }
+
+    @Test
+    fun workingRow_showsThePreviewInsteadOfAWorkingLabel() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        rule.setContent {
+            HomeBotRow(
+                state =
+                    HomeBotRowState(
+                        title = "Cody",
+                        preview = "Letzte Antwort",
+                        clock = "12:00",
+                        isWorking = true,
+                        waitingChats = 0,
+                        unreadChats = 0,
+                    ),
+                menuLabel = "Menü",
+                ringAngle = null,
+                avatar = {},
+                onClick = {},
+            )
+        }
+        rule.onNode(hasText("…", substring = true)).assertDoesNotExist()
+        rule.onNodeWithText("Letzte Antwort").assertIsDisplayed()
+        rule
+            .onNode(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.StateDescription,
+                    context.getString(R.string.bots_status_working),
+                ),
+            ).assertExists()
+    }
+
+    @Test
+    fun heroStatusText_whileWorking_keepsTheDescription() {
+        var statusText = ""
+        rule.setContent {
+            statusText = homeHeroStatusText(waitingChats = 0, unreadChats = 0, description = "Main bot")
+        }
+        assertEquals("Main bot", statusText)
     }
 
     @Test

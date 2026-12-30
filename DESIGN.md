@@ -274,8 +274,9 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
   and three 62 dp round actions (hang-up uses `OrbitColors.LiveHang`), resting when animations are
   off or muted. Activities, inbox, apps, bot profile, settings, Kanban cards and the welcome screen
   use these; sub-pages of the bot profile, inbox threads, login, groups and Kanban task details
-  keep the Material structure with Orbit palette/typography/shapes. No animated work dots (working
-  ring plus text carry the state).
+  keep the Material structure with Orbit palette/typography/shapes. No animated work dots: the
+  working ring around the bot icon is the only visual working indicator in both designs, and the
+  working state is announced to screen readers through `stateDescription`, never as visible text.
 - **Classic** is the previous Homie look from main before the design branches, with id `classic`
   and label „Klassisch“/„Classic“. Its frozen palette, type scale, shape scale and status colours
   live in `theme/ClassicDesign.kt` (`classicColorScheme`, `classicStatusColors`,

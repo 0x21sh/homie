@@ -227,7 +227,7 @@ internal fun HomeHeroSection(
         Text(
             text = state.title,
             modifier = Modifier.padding(horizontal = 16.dp),
-            color = if (state.isWorking) scheme.primary else scheme.onSurface,
+            color = scheme.onSurface,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -378,16 +378,7 @@ internal fun HomeBotRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (state.isWorking) {
-                Text(
-                    text = stringResource(R.string.home_status_working),
-                    color = scheme.primary,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else if (state.preview.isNotBlank()) {
+            if (state.preview.isNotBlank()) {
                 Text(
                     text = state.preview,
                     color = if (hasUnread) scheme.onSurface else scheme.onSurfaceVariant,
@@ -535,16 +526,17 @@ internal fun HomeDockPillButton(
     }
 }
 
-/** The hero name and its quiet status text, resolved from the live state. */
+/**
+ * The hero's quiet status text, resolved from the live state. Working is not a text state: the
+ * work ring on the avatar carries it, the screenreader status comes from `stateDescription`.
+ */
 @Composable
 internal fun homeHeroStatusText(
-    isWorking: Boolean,
     waitingChats: Int,
     unreadChats: Int,
     description: String?,
 ): String =
     when {
-        isWorking -> stringResource(R.string.home_status_working)
         waitingChats > 0 -> stringResource(R.string.bots_status_waiting)
         unreadChats > 0 -> pluralStringResource(R.plurals.home_status_unread_chats, unreadChats, unreadChats)
         else -> description.orEmpty()
