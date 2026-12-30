@@ -67,44 +67,44 @@ fun typographyFor(family: FontFamily): Typography =
         headlineSmall =
             TextStyle(
                 fontFamily = family,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
-                lineHeight = 32.sp,
-                letterSpacing = 0.sp,
+                lineHeight = 30.sp,
+                letterSpacing = (-0.48).sp,
             ),
         // Title — TopAppBar, card headings
         titleLarge =
             TextStyle(
                 fontFamily = family,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 22.sp,
-                lineHeight = 28.sp,
-                letterSpacing = 0.1.sp,
+                fontSize = 20.sp,
+                lineHeight = 26.sp,
+                letterSpacing = (-0.3).sp,
             ),
         titleMedium =
             TextStyle(
                 fontFamily = family,
-                fontWeight = FontWeight.Medium,
-                fontSize = 16.sp,
-                lineHeight = 22.sp,
-                letterSpacing = 0.15.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+                letterSpacing = 0.sp,
             ),
         titleSmall =
             TextStyle(
                 fontFamily = family,
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-                letterSpacing = 0.1.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                letterSpacing = 0.sp,
             ),
         // Body — primary reading
         bodyLarge =
             TextStyle(
                 fontFamily = family,
                 fontWeight = FontWeight.Normal,
-                fontSize = 16.sp,
+                fontSize = 15.5.sp,
                 lineHeight = 24.sp,
-                letterSpacing = 0.25.sp,
+                letterSpacing = 0.sp,
             ),
         bodyMedium =
             TextStyle(
@@ -117,10 +117,10 @@ fun typographyFor(family: FontFamily): Typography =
         bodySmall =
             TextStyle(
                 fontFamily = family,
-                fontWeight = FontWeight.Normal,
-                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.5.sp,
                 lineHeight = 16.sp,
-                letterSpacing = 0.4.sp,
+                letterSpacing = 0.sp,
             ),
         // Label — buttons, chips, captions
         labelLarge =
@@ -135,9 +135,9 @@ fun typographyFor(family: FontFamily): Typography =
             TextStyle(
                 fontFamily = family,
                 fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
+                fontSize = 12.5.sp,
                 lineHeight = 16.sp,
-                letterSpacing = 0.5.sp,
+                letterSpacing = 0.sp,
             ),
         labelSmall =
             TextStyle(
@@ -156,13 +156,13 @@ val LocalReadingFontFamily = staticCompositionLocalOf<FontFamily> { FontFamily.D
 val ReadingEmphasisWeight = FontWeight.Medium
 
 /** Minimum size of chat reading text before the chat scale slider multiplies it. */
-val ReadingFontSize = 16.sp
+val ReadingFontSize = 15.5.sp
 
 /** ~1.5 line height for chat reading text. */
 val ReadingLineHeight = 24.sp
 
 /**
- * [base] with the body styles turned into chat reading styles: [family], 16 sp, 24 sp line height,
+ * [base] with the body styles turned into chat reading styles: [family], 15.5 sp, 24 sp line height,
  * Regular 400. Labels, titles and bodySmall (dates, status lines) keep the UI family.
  */
 fun readingTypography(

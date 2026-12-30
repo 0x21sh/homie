@@ -11,11 +11,11 @@ class ReadingTypographyTest {
     private val ui = typographyFor(InterFontFamily)
 
     @Test
-    fun `chat body styles use the reading family at 16sp with 1_5 line height and weight 400`() {
+    fun `chat body styles use the reading family at 15_5sp with 24sp line height and weight 400`() {
         val reading = readingTypography(ui, LiterataFontFamily)
         listOf(reading.bodyLarge, reading.bodyMedium).forEach { style ->
             assertEquals(LiterataFontFamily, style.fontFamily)
-            assertEquals(16.sp, style.fontSize)
+            assertEquals(15.5.sp, style.fontSize)
             assertEquals(24.sp, style.lineHeight)
             assertEquals(FontWeight.Normal, style.fontWeight)
         }

@@ -13,7 +13,7 @@ val LocalBotBubbleColor = compositionLocalOf<Color?> { null }
 
 private const val ERROR_FILL_ALPHA = 0.16f
 
-// 16% would leave the red text at 4.47:1 on white; 12% clears WCAG AA (4.75:1).
+// Use a darker content role on the tinted light error container for small text.
 private const val ERROR_FILL_ALPHA_LIGHT = 0.12f
 
 /** Timestamps, chevrons and metadata (design token `onSurfaceSubtle`, not a M3 role). */
@@ -118,7 +118,7 @@ private val HomeLightScheme =
         error = HomeLightError,
         onError = HomeLightOnError,
         errorContainer = HomeLightError.copy(alpha = ERROR_FILL_ALPHA_LIGHT).compositeOver(HomeLightField),
-        onErrorContainer = HomeLightError,
+        onErrorContainer = HomeLightOnErrorContainer,
         outline = HomeLightOutline,
         outlineVariant = HomeLightHairline,
         scrim = Color.Black,
@@ -150,16 +150,17 @@ private val ColorScheme.isLightHomeSurface: Boolean
 val ColorScheme.unreadChatCard: Color
     get() = if (isLightHomeSurface) HomeLightUnreadChatCard else HomeUnreadChatCard
 
-/** The app's only color scheme, in dark or light mode. */
+/** Grok × Gemini: the default home palette, independent of the selected light/dark mode. */
 internal fun homeColorScheme(dark: Boolean): ColorScheme = if (dark) HomeDarkScheme else HomeLightScheme
 
-/** The app has a single accent: "good" and "info" use it, only warnings and errors keep a colour of their own. */
+/** Keep the informational accent distinct from a successful operation. */
 internal fun homeStatusColors(dark: Boolean): HermesStatusColors {
     val scheme = homeColorScheme(dark)
+    val success = if (dark) HomeSuccess else HomeLightSuccess
     return HermesStatusColors(
-        success = scheme.primary,
-        successContainer = scheme.primaryContainer,
-        onSuccess = scheme.onPrimary,
+        success = success,
+        successContainer = success.copy(alpha = if (dark) 0.14f else 0.10f).compositeOver(scheme.surfaceContainer),
+        onSuccess = if (dark) HomeCanvas else accentOnColor(success),
         warning = if (dark) HomeWarning else HomeLightWarning,
         warningContainer = if (dark) HomeWarningContainer else HomeLightWarningContainer,
         onWarning = if (dark) HomeOnWarning else HomeLightOnWarning,

@@ -87,7 +87,9 @@ independent animation loops.
   redundant controls, alter the B4 scaffold, or replace the composer gesture owner.
 
 ## Colors
-The app has one theme with a light and a dark mode (System, Light, Dark). There are no presets, no own app accent or background and no wallpaper colors.
+Grok × Gemini is the default design. [Specification, §2](https://github.com/0x21sh/homie/blob/c105838b9a271af7d2fc5f8c3a3bd24a8babdefe/docs/design/grok-gemini-redesign/DESIGN_SPEC.md) defines its palette and scale. The user's System/Light/Dark setting is independent of the design. Keep the existing app font, chat scale and per-bot preferences; do not derive colors from the wallpaper.
+
+Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` and `surfaceContainerHighest` for cards, inset controls and pressed surfaces. The accent is not always suitable for small text: use contrast-checked foregrounds, especially on tinted surfaces. For example, light error containers need a deeper red than the status mark.
 
 1. **Surfaces**:
    - `MaterialTheme.colorScheme.background`: Main canvas and full-bleed chat background.
@@ -97,18 +99,17 @@ The app has one theme with a light and a dark mode (System, Light, Dark). There 
    - Primary accent is reserved for interactive controls, user bubbles, and active tabs.
 3. **Semantic Status Colors (`HermesStatusColors`)**:
    - Access semantic status colors through `LocalHermesStatusColors.current`. Do not substitute Material accent colors for success/warning/error/info.
-   - Pair status colors with icons or labels; color alone is insufficient. Success and info use the accent; only warnings and errors have their own color.
-     Background changes the screen and main surface, not raised cards or status colors. Use one inline color editor at a time, keep both mode previews available, and identify which colors were adjusted for contrast in each.
+   - Pair status colors with icons or labels; color alone is insufficient. Grok × Gemini uses green for success, blue for information, amber for warnings and red for errors.
    - Both modes must define `onErrorContainer`. Apply the accessibility contrast requirements below to the actual foreground/background pair.
 
 ## Typography
-- **UI Fonts**: `FontFamily.Default`, using Material typography roles. Do not assume a particular system font on every device.
+- **UI Fonts**: use the selected `AppFont` (default: Inter) through Material typography roles. Do not assume a particular system font on every device.
 - **Code & Logs**: `FontFamily.Monospace`; do not promise JetBrains Mono or another named face without a bundled font and explicit wiring.
 - **Scale Discipline (`Type.kt`)**:
-  - Screen titles: `20sp` (`title-large`) with 0.1sp tracking.
-  - Card headings: `16sp` (`title-medium`) with 0.15sp tracking.
-  - Chat content: `16sp` (`body-large`) with 24sp line-height for readability.
-  - Metadata & Subtitles: `14sp` (`body-medium`) or `12sp` (`body-small` / `label-medium`).
+  - Hero: `24/30sp` (`headline-small`); screen titles: `20/26sp` (`title-large`).
+  - List titles: `15/20sp` (`title-medium`); section headers: `13/18sp` (`title-small`).
+  - Chat content: `15.5sp` (`body-large`) with 24sp line-height for readability.
+  - Metadata & Subtitles: `14sp` (`body-medium`) or `12.5sp` (`body-small` / `label-medium`).
   - Hero stats & Display numbers: `44sp` (`display-large`) down to `30sp` (`display-small`).
 
 ## Layout
@@ -118,11 +119,11 @@ The app has one theme with a light and a dark mode (System, Light, Dark). There 
   - **Scaffold Padding Rule**: Do not reapply the supplied `paddingValues` inside the content lambda — the scaffold already handles insets. This includes loading, error, and empty branches. Content-specific spacing is separate from scaffold insets.
 - **Spacing Scale (`Spacing.kt`)**:
   - `xs: 2dp`: Hairline gaps, micro dividers.
-  - `sm: 6dp`: Default inner padding, icon-to-text gap.
-  - `md: 12dp`: Card content, screen edge, section gaps.
-  - `lg: 18dp`: Hero spacing, between major sections.
+  - `sm: 8dp`: Default inner padding, icon-to-text gap.
+  - `md: 12dp`: Card content and section gaps.
+  - `lg: 16dp`: Screen edge, hero spacing, between major sections.
   - `xl: 24dp`: Full-feature spacing, large section break.
-  - `xxl: 36dp`: Maximum outer margin.
+  - `xxl: 32dp`: Maximum outer margin.
 - **Controls & Navigation**:
   - Horizontal chip bars must be single-row with `horizontalScroll()`. Never stack chips vertically into multi-row wraps.
   - Dropdown pickers take precedence over cycle buttons to ensure all options are discoverable in one tap.
@@ -139,7 +140,7 @@ The app has one theme with a light and a dark mode (System, Light, Dark). There 
   - `MaterialTheme.shapes.extraSmall`: `4dp`.
   - `MaterialTheme.shapes.small`: `8dp`.
   - `MaterialTheme.shapes.medium`: `12dp`.
-  - `MaterialTheme.shapes.large`: `16dp`.
+  - `MaterialTheme.shapes.large`: `20dp` for grouped tonal cards.
   - `MaterialTheme.shapes.extraLarge`: `28dp`.
   - Use the existing component's shape contract. Square and circular shapes are component choices, not additional `HermesShapes` tokens.
 
