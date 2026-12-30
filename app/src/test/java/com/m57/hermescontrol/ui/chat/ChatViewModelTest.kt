@@ -4988,6 +4988,83 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun canonicalHardInterruptHandleDispatchesQueuedPromptAndSettlesReceipt() =
+        runTest {
+            val store = ChatSendStore()
+            val (viewModel, sessionId) = createViewModelWithSession(sendStore = store)
+            every { HermesWsClient.sessionAuthority } returns true
+            every {
+                HermesWsClient.sendMessage(sessionId, "Canonical interrupt", any(), true, any(), any())
+            } answers {
+                val id = "canonical-submit"
+                arg<((String) -> Unit)?>(2)?.invoke(id)
+                id
+            }
+            mockEventsFlow.emit(WsEvent.MessageStart(sessionId))
+            advanceUntilIdle()
+
+            viewModel.sendMessage("Canonical interrupt", BusySendMode.INTERRUPT)
+            advanceUntilIdle()
+            val interruptId = sentRequestMethods.last { it.first == WsMethods.SESSION_INTERRUPT }.second
+            // The session-authority route answers with a canonical SessionHandle (no legacy "status").
+            mockEventsFlow.emit(
+                WsEvent.RpcResult(
+                    interruptId,
+                    mapOf(
+                        "ref" to mapOf("profile_id" to "default", "session_id" to sessionId),
+                        "instance_id" to "owner-1",
+                        "authority_epoch" to 1,
+                        "revision" to 12,
+                        "execution_generation" to 3,
+                        "execution_state" to "idle",
+                    ),
+                ),
+            )
+            advanceUntilIdle()
+
+            verify(exactly = 1) {
+                HermesWsClient.sendMessage(sessionId, "Canonical interrupt", any(), true, any(), any())
+            }
+            assertFalse(viewModel.uiState.value.isMainTurnBusy)
+            assertEquals(PendingSendState.SENDING, store.all().single().state)
+
+            mockEventsFlow.emit(
+                WsEvent.RpcResult(
+                    "canonical-submit",
+                    mapOf(
+                        "admission_id" to "admission-1",
+                        "ref" to mapOf("profile_id" to "default", "session_id" to sessionId),
+                        "sequence" to 40,
+                        "status" to "queued",
+                        "outcome" to null,
+                        "authority_epoch" to 1,
+                        "execution_generation" to null,
+                    ),
+                ),
+            )
+            advanceUntilIdle()
+            assertEquals(PendingSendState.ACCEPTED, store.all().single().state)
+        }
+
+    @Test
+    fun canonicalStartedPromptAckIsAccepted() =
+        runTest {
+            val store = ChatSendStore()
+            val (viewModel, sessionId) = createViewModelWithSession(sendStore = store)
+            every { HermesWsClient.sendMessage(sessionId, "Started prompt", any(), any()) } answers {
+                arg<((String) -> Unit)?>(2)?.invoke("started-submit")
+                "started-submit"
+            }
+
+            viewModel.sendMessage("Started prompt")
+            advanceUntilIdle()
+            mockEventsFlow.emit(WsEvent.RpcResult("started-submit", mapOf("status" to "started")))
+            advanceUntilIdle()
+
+            assertEquals(PendingSendState.ACCEPTED, store.all().single().state)
+        }
+
+    @Test
     fun notInterruptedQueuesKnownUnsentReplacementAndSubmitsExactlyOnce() =
         runTest {
             val (viewModel, sessionId) = createViewModelWithSession()

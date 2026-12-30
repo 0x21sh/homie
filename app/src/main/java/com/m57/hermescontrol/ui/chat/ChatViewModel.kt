@@ -2863,9 +2863,22 @@ class ChatViewModel(
         when (method) {
             WsMethods.SESSION_REDIRECT -> status == "redirected" || status == "queued"
             WsMethods.SESSION_STEER -> status == "queued" || status == "steered"
-            WsMethods.PROMPT_SUBMIT -> status in setOf("streaming", "queued", "redirected", "steered")
+            WsMethods.PROMPT_SUBMIT -> status in setOf("streaming", "queued", "started", "redirected", "steered")
             else -> false
         }
+
+    /**
+     * The outcome of a `session.interrupt`: the legacy gateway answers `{"status": "interrupted"|"not_interrupted"}`,
+     * while the session-authority route answers with its canonical handle (`execution_state`,
+     * `execution_generation`, `revision`, ...) and no `status`. A canonical handle means the stop was accepted, so the
+     * follow-up prompt submits as a queued admission the owner's FIFO runs after this turn; never park the receipt as
+     * UNKNOWN just because the legacy key is absent.
+     */
+    private fun interruptResultStatus(resultMap: Map<*, *>?): String? {
+        (resultMap?.get("status") as? String)?.let { return it }
+        val state = resultMap?.get("execution_state") as? String ?: return null
+        return if (state in setOf("idle", "running", "waiting", "terminal", "unknown")) "interrupted" else null
+    }
 
     /** A stale UI generation does not invalidate an exact ACK for its original receipt. */
     private fun ownsOutgoingReceipt(
@@ -3361,7 +3374,7 @@ class ChatViewModel(
                 val held = holdInterruptById.remove(id)
                 val hardInterrupt = hardInterruptRequestById.remove(id)
                 val resultMap = rpcResultMap(result)
-                val status = resultMap?.get("status")
+                val status = interruptResultStatus(resultMap)
                 val targetsCurrentTurn = hardInterrupt == null || hardInterrupt.mainTurnEpoch == mainTurnEpoch
                 if (targetsCurrentTurn && status in setOf("interrupted", "not_interrupted")) {
                     // Never let a late result for an older same-session turn
