@@ -58,6 +58,25 @@ class OrbitDesignTest {
     }
 
     @Test
+    fun orbitTonalHeroStaysReadableAtBothWashStops() {
+        val failures =
+            modes.flatMap { (name, dark) ->
+                val scheme = orbitColorScheme(dark)
+                listOf("washStart" to scheme.primaryContainer, "washEnd" to scheme.surfaceContainerHigh)
+                    .flatMap { (stopName, stop) ->
+                        listOf(
+                            Triple("onSurface", ratio(scheme.onSurface, stop), 4.5f),
+                            Triple("onSurfaceVariant", ratio(scheme.onSurfaceVariant, stop), 4.5f),
+                            Triple("primary", ratio(scheme.primary, stop), 4.5f),
+                            Triple("onPrimary/primary", ratio(scheme.onPrimary, scheme.primary), 4.5f),
+                        ).filter { it.second < it.third }
+                            .map { "$name $stopName ${it.first}=${"%.2f".format(it.second)}" }
+                    }
+            }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test
     fun orbitStatusMarksStayVisibleOnTheirCanvas() {
         val failures =
             modes.flatMap { (name, dark) ->

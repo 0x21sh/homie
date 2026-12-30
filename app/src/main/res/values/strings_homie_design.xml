@@ -4,7 +4,6 @@
     <string name="app_design_grok_gemini">Grok × Gemini</string>
     <string name="app_design_orbit">Orbit</string>
     <string name="orbit_hero_eyebrow">Main agent</string>
-    <string name="orbit_live_with">Live with %1$s</string>
     <string name="orbit_tab_agents">Agents</string>
     <string name="orbit_tab_activity">Activity</string>
     <string name="orbit_tab_inbox">Inbox</string>

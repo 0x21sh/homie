@@ -4,7 +4,6 @@ import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SmartToy
@@ -51,10 +49,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -89,7 +88,7 @@ import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 
 /**
  * Fork (homie): Orbit home pieces — four permanent destinations (Agenten · Aktivität · Eingang · Apps),
- * hero card with local mountain artwork and a separate figure layer, agent rows with one status
+ * tonal focus-card hero (no artwork) with a separate avatar well, agent rows with one status
  * indicator and the bottom tab bar. Data and dialogs stay in [BotHome]. No second "open chat" button
  * and no overflow: a tap opens the chat, a long press opens [HomeBotMenu].
  */
@@ -222,23 +221,25 @@ internal fun OrbitFindField(
 }
 
 /**
- * The Orbit hero: local mountain/night artwork as background, the bot's figure in a separate layer on
- * the right, eyebrow, agent name and the waveform live entry. Tap opens the chat, long press the menu.
+ * The Orbit hero is a universal tonal focus card, not an illustrated banner. A soft wash from the
+ * theme's accent container into the raised surface carries the agent; the role badge and avatar give
+ * it a clear anchor in both light and dark mode. There is no artwork and no direct call button: tap
+ * opens the chat, long press opens the menu that already offers the bot call.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun OrbitHeroSection(
     state: HomeHeroState,
     menuLabel: String,
-    liveDescription: String,
     onClick: () -> Unit,
-    onLiveCall: () -> Unit,
     menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit,
     avatar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(OrbitShapeTokens.HeroCorner)
+    val roleShape = RoundedCornerShape(50)
     val statusDescription =
         listOfNotNull(
             if (state.isWorking) stringResource(R.string.bots_status_working) else null,
@@ -250,9 +251,20 @@ internal fun OrbitHeroSection(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = OrbitSizeTokens.PagePadding, vertical = 8.dp)
-                .heightIn(min = OrbitSizeTokens.HeroHeightTall)
+                .heightIn(min = OrbitSizeTokens.HeroHeight)
                 .clip(shape)
-                .background(OrbitColors.HeroBackground)
+                .background(
+                    Brush.linearGradient(
+                        colors =
+                            listOf(
+                                scheme.primaryContainer,
+                                scheme.surfaceContainerHigh,
+                                scheme.surfaceContainerHigh,
+                            ),
+                        start = Offset.Zero,
+                        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+                    ),
+                ).border(1.dp, scheme.primary.copy(alpha = 0.24f), shape)
                 .combinedClickable(
                     role = Role.Button,
                     onClick = onClick,
@@ -263,78 +275,68 @@ internal fun OrbitHeroSection(
                     statusDescription?.let { stateDescription = it }
                 }.testTag("orbit_hero"),
     ) {
-        androidx.compose.foundation.Image(
-            painter = painterResource(R.drawable.orbit_hero_bg),
-            contentDescription = null,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.Crop,
-        )
-        Box(
+        Row(
             modifier =
                 Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = 6.dp)
-                    .size(HomeHeroSize),
-            contentAlignment = Alignment.BottomCenter,
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            avatar()
-        }
-        Column(
-            modifier =
-                Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 18.dp, top = 16.dp, bottom = 16.dp, end = 136.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.orbit_hero_eyebrow),
-                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                color = OrbitColors.HeroEyebrow,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = state.title,
-                    modifier = Modifier.weight(1f, fill = false),
-                    style = OrbitHeroTextStyle,
-                    color = OrbitColors.HeroText,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (state.waitingChats > 0 || state.unreadChats > 0) {
-                    Spacer(Modifier.width(8.dp))
-                    HomeStatusIndicator(waiting = state.waitingChats, unreadChats = state.unreadChats)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .clip(roleShape)
+                            .background(scheme.primary)
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.orbit_hero_eyebrow),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onPrimary,
+                        maxLines = 1,
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = state.title,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = OrbitHeroTextStyle,
+                        color = scheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (state.waitingChats > 0 || state.unreadChats > 0) {
+                        Spacer(Modifier.width(8.dp))
+                        HomeStatusIndicator(waiting = state.waitingChats, unreadChats = state.unreadChats)
+                    }
+                }
+                if (state.statusText.isNotBlank()) {
+                    Text(
+                        text = state.statusText,
+                        modifier = Modifier.testTag("home_hero_status"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (state.isWorking) scheme.primary else scheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
-            if (state.statusText.isNotBlank()) {
-                Text(
-                    text = state.statusText,
-                    modifier = Modifier.testTag("home_hero_status"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = OrbitColors.HeroEyebrow,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            Box(
+                modifier =
+                    Modifier
+                        .size(96.dp)
+                        .clip(CircleShape)
+                        .background(scheme.primaryContainer)
+                        .border(1.dp, scheme.primary.copy(alpha = 0.24f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                avatar()
             }
-        }
-        Box(
-            modifier =
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(12.dp)
-                    .size(OrbitSizeTokens.MiniButtonSize)
-                    .clip(CircleShape)
-                    .background(OrbitColors.HeroButtonScrim)
-                    .border(1.dp, OrbitColors.HeroButtonBorder, CircleShape)
-                    .clickable(role = Role.Button, onClick = onLiveCall)
-                    .semantics { contentDescription = liveDescription }
-                    .testTag("orbit_hero_live"),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Filled.GraphicEq,
-                contentDescription = null,
-                tint = OrbitColors.HeroText,
-            )
         }
         menu(menuOpen) { menuOpen = false }
     }

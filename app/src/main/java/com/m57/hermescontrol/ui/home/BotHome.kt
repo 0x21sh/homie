@@ -311,21 +311,7 @@ fun BotHome(
                                                     ),
                                             ),
                                         menuLabel = botMenuLabel,
-                                        liveDescription =
-                                            stringResource(
-                                                R.string.orbit_live_with,
-                                                center.effectiveTitle,
-                                            ),
                                         onClick = { openBot(scope, viewModel, center, openError) },
-                                        onLiveCall = {
-                                            openBotTarget(
-                                                scope,
-                                                viewModel,
-                                                center,
-                                                openError,
-                                                HomeBotMenuAction.LIVE_CALL,
-                                            )
-                                        },
                                         menu = { expanded, onDismiss ->
                                             HomeBotMenu(
                                                 expanded = expanded,
@@ -344,7 +330,7 @@ fun BotHome(
                                                     size = HomeHeroSize,
                                                     showPresence = false,
                                                     animateImage = false,
-                                                    backgroundColor = OrbitColors.HeroBackground,
+                                                    backgroundColor = MaterialTheme.colorScheme.primaryContainer,
                                                 )
                                             } else if (center.name !in state.avatarResolved) {
                                                 Spacer(Modifier.size(HomeHeroSize))
@@ -358,7 +344,7 @@ fun BotHome(
                                                     mobileIconDescription = center.effectiveTitle,
                                                     animateImage = false,
                                                     packIconSize = homePackIconSize(HomeHeroSize),
-                                                    backgroundColor = OrbitColors.HeroBackground,
+                                                    backgroundColor = MaterialTheme.colorScheme.primaryContainer,
                                                 )
                                             } else {
                                                 HoodieBotLogo(

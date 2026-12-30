@@ -51,13 +51,6 @@ object OrbitColors {
     val LightWarning = Color(0xFF8A5A00)
     val LightOnErrorContainer = Color(0xFF8C1D26)
 
-    // Hero card: the local mountain/night artwork sits under these overlay tokens.
-    val HeroBackground = Color(0xFF17284B)
-    val HeroText = Color(0xFFFFFFFF)
-    val HeroEyebrow = Color(0xFFD8E7FF)
-    val HeroButtonScrim = Color(0xCC192A49)
-    val HeroButtonBorder = Color(0x8CDCEAFF)
-
     // Orbit live call: the hang-up circle keeps its prototype red in both modes (`.live .hang`).
     val LiveHang = Color(0xFFCC3E48)
     val LiveHangOn = Color(0xFFFFFFFF)
@@ -76,11 +69,10 @@ object OrbitShapeTokens {
     val PlateCorner = 21.dp
 }
 
-/** Size tokens for the Orbit hero, list rows, controls and navigation (README Android port notes). */
+/** Size tokens for the Orbit tonal hero card, list rows, controls and navigation (README Android port notes). */
 object OrbitSizeTokens {
     val PagePadding = 16.dp
-    val HeroHeight = 154.dp
-    val HeroHeightTall = 168.dp
+    val HeroHeight = 156.dp
     val RowMinHeight = 67.dp
     val NavHeight = 60.dp
     val AvatarSize = 44.dp

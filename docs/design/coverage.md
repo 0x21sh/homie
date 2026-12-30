@@ -93,9 +93,11 @@ mit `HermesScaffold` (Titel, Zurück, Aktionen) und den Bausteinen aus
   Hell `#F7F9FD`, Blau `#A1C7FF` dunkel / `#1456AD` hell, Manrope-Überschriften, Inter-Fließtext
   (bzw. gewählte App-Schrift), 16sp Chat. Keine Hex-Literale in Composables.
 - Startseite (`BotHome.kt` + `OrbitHome.kt`): vier dauerhafte Ziele Agenten · Aktivität · Eingang ·
-  Apps; „Neu“ ist Aktion (Composer-Kopfzeile), kein Ziel. Hero mit eingebetteter lokaler
-  Berg-/Sternenhimmel-Grafik (`drawable-nodpi/orbit_hero_bg.webp`) und separatem Figuren-Layer,
-  Waveform-Button startet den Live-Anruf. Agentenzeile: Avatar 44dp mit Arbeitsring, Name, Vorschau,
+  Apps; „Neu“ ist Aktion (Composer-Kopfzeile), kein Ziel. Hero als thematische **Fokus-Karte**
+  ohne Grafik: Verlauf von `primaryContainer` zu `surfaceContainerHigh`, 1dp-Akzentkontur,
+  „Hauptagent“-Kapsel in `primary/onPrimary`, Avatar 96dp in einer runden `primaryContainer`-Platte.
+  Kein Bild, kein Wellenform-/Anruf-Button: Tipp öffnet den Chat, Langdruck das Kontextmenü (inkl.
+  Anruf). Agentenzeile: Avatar 44dp mit Arbeitsring, Name, Vorschau,
   Zeit und **ein** Statusindikator rechts (blauer Zähler = wartet auf dich, blauer Punkt =
   ungelesen). Tipp öffnet den Chat, Langdruck das vorhandene Kontextmenü – kein extra
   „Chat öffnen“, kein ⋮, kein Hinweistext. Eingang/Aktivität sind eingebettet, ihr Zurück wechselt
@@ -176,10 +178,10 @@ App-Sprache `de-DE`) gegen ein lokales Mock-Gateway (REST + WebSocket-JSON-RPC m
   Aktivität, Eingang, Kanban, Bot-Profil, Chat mit Entwurf), Langdruck-Kontextmenü.
 - Umschalten unter Darstellung → App-Design wirkt sofort; die Wahl und der Chat-Entwurf
   überstehen einen Prozessneustart, der Rückwechsel zu Grok × Gemini ebenfalls.
-- Beim Geräte-Durchlauf gefunden und behoben: der Orbit-Hero (`OrbitHeroSection`) war
-  mit `fillMaxSize()` auf dem Hintergrundbild auf die volle Resthöhe gewachsen und
-  drückte die Agentenliste aus dem Bild. Das Bild nutzt jetzt `matchParentSize()`;
-  der Hero bleibt bei `HeroHeightTall` (168 dp) und „Deine Agenten“ ist sichtbar.
+- Beim Geräte-Durchlauf gefunden und behoben: der damalige Orbit-Hero war mit `fillMaxSize()`
+  auf dem Hintergrundbild auf die volle Resthöhe gewachsen. Später wurde das Bild vollständig
+  durch die obige Fokus-Karte ersetzt. Der Hero bleibt bei `HeroHeight` (156 dp mindestens) und
+  „Deine Agenten“ ist sichtbar.
 - Screenshots der Prüfung liegen unter `docs/screenshots/design-08/`.
 
 Bekannte Grenzen des Durchlaufs: Mock liefert keine echten Live-Sprach-/WebRTC-Sessions
