@@ -97,8 +97,10 @@ mit `HermesScaffold` (Titel, Zurück, Aktionen) und den Bausteinen aus
   ohne Grafik: Verlauf von `primaryContainer` zu `surfaceContainerHigh`, 1dp-Akzentkontur,
   „Hauptagent“-Kapsel in `primary/onPrimary`, Avatar 96dp in einer runden `primaryContainer`-Platte.
   Kein Bild, kein Wellenform-/Anruf-Button: Tipp öffnet den Chat, Langdruck das Kontextmenü (inkl.
-  Anruf). Agentenzeile: Avatar 44dp mit Arbeitsring, Name, Vorschau,
-  Zeit und **ein** Statusindikator rechts (blauer Zähler = wartet auf dich, blauer Punkt =
+  Anruf). Kopfzeile ohne Logo/Schriftzug: die Suche steht ganz links (48dp-Ziel), rechts nur
+  Ausblenden-Filter und „Neu“. Agentenzeile: Avatar 44dp mit Arbeitsring, Name, Vorschau,
+  Zeit auf der Zeilenmitte und **ein** Statusindikator rechts daneben (blauer Zähler = wartet
+  auf dich, blauer Punkt =
   ungelesen). Tipp öffnet den Chat, Langdruck das vorhandene Kontextmenü – kein extra
   „Chat öffnen“, kein ⋮, kein Hinweistext. Eingang/Aktivität sind eingebettet, ihr Zurück wechselt
   auf Agenten, System-Zurück ebenso; Apps nutzt das vorhandene `HomeAppsContent`. Das
