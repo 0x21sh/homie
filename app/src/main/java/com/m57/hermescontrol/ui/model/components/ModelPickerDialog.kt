@@ -81,8 +81,8 @@ import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
  * screen's pin section) so frequently-used models are one tap away.
  * [onPinToggle] allows pinning and unpinning models directly inside the picker.
  * [currentModel] ("provider/model" or bare model id) marks the active row and
- * opens its provider group. [compact] keeps the same cards with tighter spacing for
- * the small inline pickers.
+ * the active provider card; every provider still starts collapsed and opens on tap. [compact]
+ * keeps the same cards with tighter spacing for the small inline pickers.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -119,9 +119,10 @@ fun ModelPickerDialog(
     onDismiss: () -> Unit,
 ) {
     var pickerQuery by remember { mutableStateOf("") }
-    var expandedProviderSlug by remember(providers.isEmpty(), currentModel) {
-        mutableStateOf(currentProviderSlug(currentModel, providers))
-    }
+    // Fork (homie): every provider opens collapsed; the active one is marked on its card and a tap
+    // expands its model list.
+    var expandedProviderSlug by remember { mutableStateOf<String?>(null) }
+    val activeProviderSlug = remember(currentModel, providers) { currentProviderSlug(currentModel, providers) }
     val animationsEnabled = rememberAnimationsEnabled()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -299,10 +300,18 @@ fun ModelPickerDialog(
                 // ── Providers: one card per provider; its models open inside the same card ──
                 filteredProvidersWithModels.forEach { (provider, models) ->
                     val isExpanded = expandedProviderSlug == provider.slug
-                    val currentModelName = models.firstOrNull { isCurrentModel(currentModel, provider.slug, it) }
-                    val hasCurrent = currentModelName != null
+                    val hasCurrent = provider.slug == activeProviderSlug
+                    val currentModelName =
+                        if (hasCurrent) {
+                            models.firstOrNull { isCurrentModel(currentModel, provider.slug, it) }
+                        } else {
+                            null
+                        }
                     item(key = "provider:${provider.slug}") {
-                        ProviderCardContainer(active = hasCurrent) {
+                        ProviderCardContainer(
+                            active = hasCurrent,
+                            modifier = Modifier.testTag("model_provider_card_${provider.slug}"),
+                        ) {
                             ProviderHeaderRow(
                                 provider = provider,
                                 modelCount = models.size,

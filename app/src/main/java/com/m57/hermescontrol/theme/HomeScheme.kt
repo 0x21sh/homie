@@ -36,6 +36,10 @@ val ColorScheme.modelSheetStop: Color
 val ColorScheme.modelSheetActiveCard: Color
     get() = if (isLightTheme) HomeLightSheetActiveCard else HomeSheetActiveCard
 
+/** Text and icon accent on the active provider card: primary in dark, deep accent blue in light (4.5:1). */
+val ColorScheme.modelSheetActiveInk: Color
+    get() = if (isLightTheme) modelAccentDeep else primary
+
 val ColorScheme.modelAccentDeep: Color
     get() = if (isLightTheme) HomeLightAccentDeep else HomeAccentDeep
 

@@ -40,8 +40,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +55,7 @@ import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.usageStatus
 import com.m57.hermescontrol.theme.Motion
 import com.m57.hermescontrol.theme.modelSheetActiveCard
+import com.m57.hermescontrol.theme.modelSheetActiveInk
 import com.m57.hermescontrol.theme.modelSheetField
 import com.m57.hermescontrol.theme.modelSheetInset
 import com.m57.hermescontrol.theme.onSurfaceSubtle
@@ -145,10 +149,11 @@ internal fun ProviderCardContainer(
         shape = SheetCardShape,
         color = if (active) scheme.modelSheetActiveCard else scheme.surfaceContainerHigh,
         contentColor = scheme.onSurface,
+        // Fork (homie): the active provider carries a full-strength accent outline (3:1 in both modes).
         border =
             BorderStroke(
-                1.dp,
-                if (active) scheme.primary.copy(alpha = 0.55f) else scheme.outlineVariant,
+                width = if (active) 1.5.dp else 1.dp,
+                color = if (active) scheme.primary else scheme.outlineVariant,
             ),
     ) {
         Column(modifier = Modifier.fillMaxWidth().sheetTopHighlight(), content = content)
@@ -183,12 +188,22 @@ internal fun ProviderHeaderRow(
                 },
             label = "provider-chevron",
         )
+    val activeState = stringResource(R.string.model_provider_active_state)
+    val expandState =
+        stringResource(
+            if (isExpanded) R.string.model_provider_expanded_state else R.string.model_provider_collapsed_state,
+        )
+    val selectionState = if (active) "$activeState, $expandState" else expandState
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = if (compact) 10.dp else 12.dp),
+                .testTag("model_provider_header_${provider.slug}")
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics {
+                    selected = active
+                    stateDescription = selectionState
+                }.padding(horizontal = 14.dp, vertical = if (compact) 10.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -196,8 +211,12 @@ internal fun ProviderHeaderRow(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = provider.name,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
-                color = scheme.onSurface,
+                style =
+                    MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 15.sp,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                    ),
+                color = if (active) scheme.modelSheetActiveInk else scheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -206,16 +225,8 @@ internal fun ProviderHeaderRow(
         ModelCountPill(count = modelCount)
         Icon(
             imageVector = Icons.Filled.KeyboardArrowDown,
-            contentDescription =
-                stringResource(
-                    if (isExpanded) {
-                        R.string.content_desc_collapse_provider
-                    } else {
-                        R.string.content_desc_expand_provider
-                    },
-                    provider.name,
-                ),
-            tint = scheme.onSurfaceVariant,
+            contentDescription = null,
+            tint = if (active) scheme.primary else scheme.onSurfaceVariant,
             modifier = Modifier.size(22.dp).rotate(rotation),
         )
     }
@@ -298,7 +309,7 @@ private fun ProviderMonogram(
                 .size(38.dp)
                 .clip(shape)
                 .background(if (active) scheme.primaryContainer else scheme.surfaceContainerHighest)
-                .border(1.dp, scheme.outlineVariant, shape),
+                .border(1.dp, if (active) scheme.primary.copy(alpha = 0.55f) else scheme.outlineVariant, shape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -344,8 +355,8 @@ internal fun AccentPill(
         modifier = modifier,
         shape = pill,
         color = scheme.primaryContainer,
-        contentColor = scheme.primary,
-        border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.35f)),
+        contentColor = scheme.modelSheetActiveInk,
+        border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.55f)),
     ) {
         Text(
             text = text,

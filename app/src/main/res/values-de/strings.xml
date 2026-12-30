@@ -1171,6 +1171,9 @@
     <string name="model_reasoning_desc_high_title">Hoch.</string>
     <string name="model_reasoning_desc_high">Maximale Tiefe – langsamer, mehr Tokens.</string>
     <string name="model_provider_active">● Aktiv</string>
+    <string name="model_provider_active_state">Aktiv</string>
+    <string name="model_provider_expanded_state">Aufgeklappt</string>
+    <string name="model_provider_collapsed_state">Eingeklappt</string>
     <string name="model_provider_subscription">Abo</string>
     <string name="model_provider_api_key">API-Schlüssel</string>
     <string name="model_cap_reasoning">Reasoning</string>

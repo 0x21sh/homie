@@ -74,4 +74,24 @@ class ThemeContrastTest {
         assertTrue(dark.background == HomeCanvas && light.background == HomeLightCanvas)
         assertTrue(dark.tertiary != dark.primary && light.tertiary != light.primary)
     }
+
+    @Test
+    fun activeProviderCardMeetsContrastInBothDesignsAndModes() {
+        val schemes = listOf("grok" to ::homeColorScheme, "orbit" to ::orbitColorScheme)
+        val failures =
+            modes.flatMap { (name, dark) ->
+                schemes.flatMap { (design, factory) ->
+                    val scheme = factory(dark)
+                    val card = scheme.modelSheetActiveCard
+                    val ink = scheme.modelSheetActiveInk
+                    listOf(
+                        Triple("activeInk/activeCard", ratio(ink, card), 4.5f),
+                        Triple("activeInk/primaryContainer", ratio(ink, scheme.primaryContainer), 4.5f),
+                        Triple("activeOutline/sheetSurface", ratio(scheme.primary, scheme.surfaceVariant), 3f),
+                    ).filter { it.second < it.third }
+                        .map { "$name/$design ${it.first}=${"%.2f".format(it.second)}" }
+                }
+            }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
 }
