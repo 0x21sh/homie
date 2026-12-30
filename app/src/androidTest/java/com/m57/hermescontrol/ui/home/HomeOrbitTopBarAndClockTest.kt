@@ -39,6 +39,8 @@ class HomeOrbitTopBarAndClockTest {
                         hasHiddenBots = true,
                         showHidden = false,
                         onToggleHidden = {},
+                        showCompose = false,
+                        onNewMessage = {},
                         onCreate = {},
                     )
                 }
