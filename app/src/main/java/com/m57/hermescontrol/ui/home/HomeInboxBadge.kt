@@ -90,7 +90,6 @@ internal fun HomeInboxButton(
                 Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(scheme.surfaceContainerHigh)
                     .combinedClickable(
                         role = Role.Button,
                         onClick = onClick,

@@ -63,37 +63,21 @@ import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
-/** Fork (homie): the tonal "new message" button, as tall as the apps button beside the search. */
-internal val HomeNewMessageButtonSize = 48.dp
-internal val HomeNewMessageButtonShape = RoundedCornerShape(14.dp)
-
 /**
- * Fork (homie): tonal pencil button right of the home search field. Opens the bot picker;
- * hidden by the caller when there is no bot to write to.
+ * Fork (homie): round pencil pill at the right end of the home dock, built like the apps button.
+ * Opens the bot picker; hidden by the caller when there is no bot to write to.
  */
 @Composable
 internal fun HomeNewMessageButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val label = stringResource(R.string.home_new_message)
-    Box(
-        modifier =
-            modifier
-                .size(HomeNewMessageButtonSize)
-                .clip(HomeNewMessageButtonShape)
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
-                .semantics { contentDescription = label }
-                .testTag("home_new_message"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Edit,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-    }
+    HomeDockPillButton(
+        imageVector = Icons.Filled.Edit,
+        contentDescription = stringResource(R.string.home_new_message),
+        onClick = onClick,
+        modifier = modifier.testTag("home_new_message"),
+    )
 }
 
 /**

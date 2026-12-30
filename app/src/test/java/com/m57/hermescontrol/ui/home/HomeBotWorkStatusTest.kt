@@ -128,17 +128,34 @@ class HomeBotWorkStatusTest {
             val result =
                 fetchHomeBotStatuses(listOf("alfred", "cody", "licht", "idle")) { profile ->
                     when (profile) {
-                        "alfred" -> true to 0
-                        "cody" -> false to 1
-                        "licht" -> true to 3
-                        else -> false to 0
+                        "alfred" -> HomeBotProbe(working = true)
+                        "cody" -> HomeBotProbe(unread = 1)
+                        "licht" -> HomeBotProbe(working = true, unread = 3, waiting = 2)
+                        else -> HomeBotProbe()
                     }
                 }
 
             assertEquals(setOf("alfred", "licht"), result.working)
             assertEquals(setOf("cody", "licht"), result.unread)
             assertEquals(mapOf("cody" to 1, "licht" to 3), result.unreadChats)
+            assertEquals(mapOf("licht" to 2), result.waitingChats)
         }
+
+    @Test
+    fun countWaitingSessionsCountsOnlyBlockedChatsFromTheSnapshot() {
+        val chats = listOf(SessionInfo("blocked"), SessionInfo("approval"), SessionInfo("busy"), SessionInfo("idle"))
+        val snap =
+            snapshot(
+                "blocked" to SessionLiveStatus.WAITING,
+                "approval" to SessionLiveStatus.WAITING_APPROVAL,
+                "busy" to SessionLiveStatus.WORKING,
+            )
+
+        assertEquals(2, countWaitingSessions(chats, snap))
+        // A blocked session outside this profile's chat page must not count, and no snapshot means no count.
+        assertEquals(0, countWaitingSessions(listOf(SessionInfo("elsewhere")), snap))
+        assertEquals(0, countWaitingSessions(chats, null))
+    }
 
     /**
      * Verification scenarios A–D: the main profile socket receives the process-wide

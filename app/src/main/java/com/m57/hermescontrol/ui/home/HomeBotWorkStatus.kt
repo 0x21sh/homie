@@ -57,9 +57,18 @@ internal data class HomeBotStatus(
     val working: Set<String> = emptySet(),
     /** Unread chats per profile; profiles without any are absent. */
     val unreadChats: Map<String, Int> = emptyMap(),
+    /** Chats of a profile blocked on the user (open approval or question); absent when none. */
+    val waitingChats: Map<String, Int> = emptyMap(),
 ) {
     val unread: Set<String> get() = unreadChats.keys
 }
+
+/** One profile's poll result: working, finished-and-unread, blocked-on-the-user. */
+internal data class HomeBotProbe(
+    val working: Boolean = false,
+    val unread: Int = 0,
+    val waiting: Int = 0,
+)
 
 @Composable
 internal fun rememberHomeBotStatuses(
@@ -131,7 +140,11 @@ internal fun rememberHomeBotStatuses(
                             withoutInternalRuns(sharedSessions, BOT_STATUS_SESSION_LIMIT) {
                                 readSharedBotSessions(scope, profile, INTERNAL_RUN_SOURCES_QUERY)
                             }
-                        isWorking to countSharedUnread(chats, readsSnapshot, untrackedSince = untrackedSince)
+                        HomeBotProbe(
+                            working = isWorking,
+                            unread = countSharedUnread(chats, readsSnapshot, untrackedSince = untrackedSince),
+                            waiting = countWaitingSessions(chats, snapshot),
+                        )
                     }
                 if (AuthManager.currentDataScope() == scope &&
                     (!haveSocket || HermesWsClient.connectionGeneration == generation)
@@ -147,12 +160,13 @@ internal fun rememberHomeBotStatuses(
 /** Resolves each profile to "is working" and its number of unread chats. */
 internal suspend fun fetchHomeBotStatuses(
     profiles: List<String>,
-    resolve: suspend (profile: String) -> Pair<Boolean, Int>,
+    resolve: suspend (profile: String) -> HomeBotProbe,
 ): HomeBotStatus =
     coroutineScope {
         val requests = Semaphore(4)
         val working = mutableSetOf<String>()
         val unreadChats = mutableMapOf<String, Int>()
+        val waitingChats = mutableMapOf<String, Int>()
         profiles
             .map { profile ->
                 async {
@@ -160,12 +174,21 @@ internal suspend fun fetchHomeBotStatuses(
                 }
             }.awaitAll()
             .forEach { (profile, result) ->
-                val (isWorking, unread) = result
-                if (isWorking) working.add(profile)
-                if (unread > 0) unreadChats[profile] = unread
+                if (result.working) working.add(profile)
+                if (result.unread > 0) unreadChats[profile] = result.unread
+                if (result.waiting > 0) waitingChats[profile] = result.waiting
             }
-        HomeBotStatus(working = working, unreadChats = unreadChats)
+        HomeBotStatus(working = working, unreadChats = unreadChats, waitingChats = waitingChats)
     }
+
+/** Chats whose live session is blocked on the user (approval or question). No snapshot, no count. */
+internal fun countWaitingSessions(
+    sessions: List<SessionInfo>,
+    snapshot: LiveSessionSnapshot?,
+): Int {
+    val statuses = snapshot?.statusByStoredId ?: return 0
+    return sessions.count { session -> statuses[session.id]?.isWaiting == true }
+}
 
 /** One live turn is enough to mark its owning profile as working, even in an older chat. */
 internal suspend fun fetchWorkingHomeBots(

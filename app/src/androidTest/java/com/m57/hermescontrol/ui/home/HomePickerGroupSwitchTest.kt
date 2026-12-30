@@ -1,8 +1,14 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -11,11 +17,13 @@ import com.m57.hermescontrol.ChatScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.data.ws.HostedCapabilities
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.common.ComposerFocusRequest
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.just
 import io.mockk.runs
@@ -31,8 +39,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Fork (homie): the phone button opens the bot picker that starts a live call, so it never offers
- * the group switch; the pencil keeps it. Picking a bot keeps both paths apart.
+ * Fork (homie): the live call sits in the bot's long-press sheet and opens a new chat without the
+ * group switch; the pencil picker keeps the group switch and its form. Both paths stay apart.
  */
 @RunWith(AndroidJUnit4::class)
 class HomePickerGroupSwitchTest {
@@ -76,11 +84,20 @@ class HomePickerGroupSwitchTest {
                 profiles = listOf(def, cody, licht),
                 avatarResolved = setOf(def.name, cody.name, licht.name),
                 connectionOwner = AuthManager.currentDataScope()!!.connectionOwner(),
+                hostedCapabilities =
+                    HostedCapabilities(
+                        supported = true,
+                        driver = true,
+                        maxLogLimit = 100,
+                        createSupported = true,
+                    ),
             )
+        val scope = AuthManager.currentDataScope()!!
         val bots =
             spyk(BotsViewModel(autoLoad = false)) {
                 every { uiState } returns MutableStateFlow(state)
                 every { loadBots(any()) } just runs
+                coEvery { selectBot(any()) } returns scope
             }
         rule.setContent {
             HermesControlTheme {
@@ -92,36 +109,51 @@ class HomePickerGroupSwitchTest {
 
     private fun openPicker(buttonTag: String) {
         rule.onNodeWithTag(buttonTag).performClick()
+        rule.waitUntil(TIMEOUT_MS) {
+            rule.onAllNodesWithTag("home_new_message_sheet").fetchSemanticsNodes().isNotEmpty()
+        }
         rule.waitForIdle()
         rule.onNodeWithTag("home_new_message_sheet").assertExists()
     }
 
     @Test
-    fun phonePicker_hasNoGroupSwitch_evenWithSeveralBots() {
+    fun botContextMenu_offersTheLiveCall_withoutTheGroupSwitch() {
         showHome()
-        openPicker("home_call_button")
-
+        val row = rule.onNode(hasText("Cody") and hasAnyAncestor(hasTestTag("home_bot_list")))
+        row.performTouchInput { longClick() }
+        rule.waitForIdle()
+        rule.onNodeWithTag("home_bot_menu").assertExists()
+        rule.onNodeWithTag("home_bot_menu_live_call").assertExists()
+        // One entry, no extra open-chat button and no group switch inside the bot sheet.
         rule.onNodeWithTag("home_group_mode").assertDoesNotExist()
-        rule.onNodeWithTag("home_new_message_bot_cody").assertExists()
     }
 
     @Test
     fun penPicker_keepsGroupSwitch_andOpensTheGroupForm() {
         showHome()
         openPicker("home_new_message")
+        rule.waitUntil(TIMEOUT_MS) {
+            rule.onAllNodesWithTag("home_group_mode").fetchSemanticsNodes().isNotEmpty()
+        }
 
         rule.onNodeWithTag("home_group_mode").performClick()
-        rule.waitForIdle()
+        rule.waitUntil(TIMEOUT_MS) {
+            rule.onAllNodesWithTag("home_group_name").fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNodeWithTag("home_group_name").assertExists()
     }
 
     @Test
-    fun phonePicker_pick_startsALiveCallInANewChat() {
+    fun contextMenuLiveCall_startsALiveCallInANewChat() {
         showHome()
-        openPicker("home_call_button")
-
-        rule.onNodeWithTag("home_new_message_bot_default").performClick()
+        val row = rule.onNode(hasText("Cody") and hasAnyAncestor(hasTestTag("home_bot_list")))
+        row.performTouchInput { longClick() }
         rule.waitForIdle()
+        rule.waitUntil(TIMEOUT_MS) {
+            rule.onAllNodesWithTag("home_bot_menu_live_call").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("home_bot_menu_live_call").performClick()
+        rule.waitUntil(TIMEOUT_MS) { stack.lastOrNull() == ChatScreen }
 
         assertEquals(ChatScreen, stack.lastOrNull())
         assertTrue(NavigationController.pendingNewChatNavigation?.startLiveCall == true)

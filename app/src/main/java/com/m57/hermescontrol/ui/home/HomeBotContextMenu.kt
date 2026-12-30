@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.MarkChatRead
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -32,7 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** Entries of the long-press menu on a home bot row. */
-internal enum class HomeBotMenuAction { NEW_SESSION, SESSIONS, MARK_ALL_READ, PROFILE, PIN, HIDE }
+internal enum class HomeBotMenuAction { NEW_SESSION, LIVE_CALL, SESSIONS, MARK_ALL_READ, PROFILE, PIN, HIDE }
 
 /** Fork (homie): the long-press sheet of [profile] with its actions, shared by the big default bot and the rows. */
 @Composable
@@ -116,6 +117,7 @@ internal fun HomeBotContextMenu(
         )
         SheetHeader(title = title, onClose = onDismiss)
         item(HomeBotMenuAction.NEW_SESSION, R.string.home_bot_menu_new_session, Icons.Filled.AddComment)
+        item(HomeBotMenuAction.LIVE_CALL, R.string.home_call_bot, Icons.Filled.Phone)
         item(HomeBotMenuAction.SESSIONS, R.string.home_bot_menu_sessions, Icons.AutoMirrored.Filled.Chat)
         item(
             HomeBotMenuAction.MARK_ALL_READ,
@@ -155,6 +157,10 @@ internal fun openBotTarget(
         when (action) {
             HomeBotMenuAction.NEW_SESSION -> {
                 NavigationController.openNewChat(returnToList = true, scope = owner)
+            }
+
+            HomeBotMenuAction.LIVE_CALL -> {
+                NavigationController.openNewChat(returnToList = true, scope = owner, startLiveCall = true)
             }
 
             HomeBotMenuAction.SESSIONS -> {
