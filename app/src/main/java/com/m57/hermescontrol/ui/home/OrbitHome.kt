@@ -56,7 +56,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -101,7 +100,7 @@ internal enum class OrbitTab(
     APPS("apps", R.string.orbit_tab_apps, Icons.Outlined.GridView),
 }
 
-/** Brand mark, search, hidden toggle, new message and create — the orbit top bar directly on the canvas. */
+/** Search toggle, hidden toggle and create — the orbit top bar directly on the canvas. */
 @Composable
 internal fun OrbitTopBar(
     searchActive: Boolean,
@@ -114,33 +113,21 @@ internal fun OrbitTopBar(
     onCreate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scheme = MaterialTheme.colorScheme
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                // 4dp + the icon button's 12dp inner padding puts the search glyph on the 16dp page edge.
+                .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_orbit_brand),
-            contentDescription = stringResource(R.string.orbit_brand_mark),
-            tint = scheme.primary,
-            modifier = Modifier.size(30.dp),
-        )
-        Spacer(Modifier.width(9.dp))
-        Text(
-            text = stringResource(R.string.orbit_brand_mark),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.titleLarge,
-            color = scheme.onSurface,
-        )
         HermesIconButton(
             imageVector = if (searchActive) Icons.Filled.Close else Icons.Filled.Search,
             label = stringResource(R.string.home_search_chats),
             onClick = { onSearchActiveChange(!searchActive) },
             modifier = Modifier.testTag("orbit_search_button"),
         )
+        Spacer(Modifier.weight(1f))
         if (hasHiddenBots) {
             HermesIconButton(
                 imageVector = if (showHidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
@@ -383,6 +370,7 @@ internal fun OrbitAgentRow(
                     onLongClickLabel = menuLabel,
                     onLongClick = { menuOpen = true },
                 ).semantics { statusDescription?.let { stateDescription = it } }
+                .testTag("orbit_agent_row")
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -414,9 +402,9 @@ internal fun OrbitAgentRow(
                 )
             }
         }
-        Column(
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (state.clock.isNotEmpty()) {
                 Text(
@@ -424,11 +412,10 @@ internal fun OrbitAgentRow(
                     color = if (hasUnread) scheme.primary else scheme.onSurfaceSubtle,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
+                    softWrap = false,
                 )
             }
-            Box(Modifier.size(width = 24.dp, height = 22.dp), contentAlignment = Alignment.CenterEnd) {
-                HomeStatusIndicator(waiting = state.waitingChats, unreadChats = state.unreadChats)
-            }
+            HomeStatusIndicator(waiting = state.waitingChats, unreadChats = state.unreadChats)
         }
     }
 }

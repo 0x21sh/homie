@@ -442,6 +442,7 @@ fun BotHome(
                                                             canDeleteHosted = state.canDisbandHostedRooms,
                                                             disbandingRoomIds = state.disbandingRoomIds,
                                                             viewModel = viewModel,
+                                                            centerClock = true,
                                                         )
                                                     }
                                                 }

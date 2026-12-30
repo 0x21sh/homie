@@ -106,6 +106,7 @@ internal fun HomeGroupsSection(
     canDeleteHosted: Boolean,
     disbandingRoomIds: Set<String>,
     viewModel: BotsViewModel,
+    centerClock: Boolean = false,
 ) {
     val haptic = rememberHapticClick()
     val appContext = LocalContext.current.applicationContext
@@ -166,6 +167,7 @@ internal fun HomeGroupsSection(
                             HomeGroupRow(
                                 group = group,
                                 unreadMessages = unread[group.key]?.count ?: 0,
+                                centerClock = centerClock,
                                 onClick = {
                                     haptic()
                                     openHomeGroup(group)
@@ -221,6 +223,7 @@ private fun HomeGroupsHeader(
 private fun HomeGroupRow(
     group: HomeGroup,
     unreadMessages: Int,
+    centerClock: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
@@ -261,19 +264,38 @@ private fun HomeGroupRow(
                 maxLines = 1,
             )
         }
-        Column(
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (stamp.isNotEmpty()) {
-                Text(
-                    text = stamp,
-                    color = if (hasUnread) scheme.primary else scheme.onSurfaceSubtle,
-                    style = TonalDefaults.Meta,
-                    maxLines = 1,
-                )
+        if (centerClock) {
+            // Orbit: the clock sits on the row's centre line, the unread marker beside it.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (stamp.isNotEmpty()) {
+                    Text(
+                        text = stamp,
+                        color = if (hasUnread) scheme.primary else scheme.onSurfaceSubtle,
+                        style = TonalDefaults.Meta,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+                HomeUnreadBadge(unreadMessages)
             }
-            HomeUnreadBadge(unreadMessages)
+        } else {
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (stamp.isNotEmpty()) {
+                    Text(
+                        text = stamp,
+                        color = if (hasUnread) scheme.primary else scheme.onSurfaceSubtle,
+                        style = TonalDefaults.Meta,
+                        maxLines = 1,
+                    )
+                }
+                HomeUnreadBadge(unreadMessages)
+            }
         }
     }
 }
