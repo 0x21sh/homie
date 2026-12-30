@@ -997,6 +997,10 @@
     <string name="auth_login_error_username_required">Benutzername ist erforderlich</string>
     <string name="auth_login_error_password_required">Passwort ist erforderlich</string>
     <string name="auth_login_error_unreachable">Dashboard nicht erreichbar — prüfe IP und Port</string>
+    <string name="auth_login_error_certificate_untrusted">Serverzertifikat nicht vertraut. Wenn dein Server eine private CA nutzt, aktiviere „Vom Nutzer installierten CAs vertrauen“ unter Verbindung und starte die App neu.</string>
+    <string name="auth_login_error_certificate_restart">Serverzertifikat nicht vertraut. Starte die App neu, um „Vom Nutzer installierten CAs vertrauen“ anzuwenden.</string>
+    <string name="auth_login_error_certificate_failed">Serverzertifikat konnte nicht überprüft werden. Prüfe Serverzertifikat, Hostname oder installierte CA.</string>
+    <string name="auth_login_action_open_connections">Verbindung öffnen</string>
     <string name="auth_login_action_browser">Mit %1$s anmelden</string>
     <string name="auth_login_browser_desc">Dieses Dashboard meldet sich mit %1$s an. Für die Anmeldung öffnet sich ein Browser-Tab, danach geht es hier weiter.</string>
     <string name="auth_login_browser_waiting">Schließe die Anmeldung im Browser ab und kehre dann zu Homie zurück…</string>
