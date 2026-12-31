@@ -1408,8 +1408,6 @@
     <string name="bot_settings_usage">使用状況</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">ボット設定</string>
-    <string name="bot_settings_untitled_chat">無題のチャット</string>
-    <string name="bot_settings_chats">チャット</string>
     <string name="bot_settings_routines">ルーティン</string>
     <string name="bot_settings_scope_changed">このボットはもう有効ではありません。チャットに戻ってもう一度お試しください。</string>
     <string name="bots_open_profile_failed">このボットを開けませんでした。もう一度お試しください。</string>

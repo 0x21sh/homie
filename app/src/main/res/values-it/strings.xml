@@ -1544,8 +1544,6 @@
     <string name="bot_settings_usage">Utilizzo</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">Impostazioni del bot</string>
-    <string name="bot_settings_untitled_chat">Chat senza titolo</string>
-    <string name="bot_settings_chats">Chat</string>
     <string name="bot_settings_routines">Routine</string>
     <string name="bot_settings_scope_changed">Questo bot non è più attivo. Torna alla sua chat e riprova.</string>
     <string name="bots_open_profile_failed">Impossibile aprire questo bot. Riprova.</string>

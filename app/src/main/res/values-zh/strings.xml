@@ -1531,8 +1531,6 @@
     <string name="bot_settings_usage">用量</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">机器人设置</string>
-    <string name="bot_settings_untitled_chat">未命名聊天</string>
-    <string name="bot_settings_chats">聊天</string>
     <string name="bot_settings_routines">例程</string>
     <string name="bot_settings_scope_changed">此机器人已不再活跃。请返回其聊天后重试。</string>
     <string name="bots_open_profile_failed">无法打开此机器人。请重试。</string>

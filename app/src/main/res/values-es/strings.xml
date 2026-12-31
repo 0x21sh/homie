@@ -1676,8 +1676,6 @@
     <string name="bot_settings_usage">Uso</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">Ajustes del bot</string>
-    <string name="bot_settings_untitled_chat">Chat sin título</string>
-    <string name="bot_settings_chats">Chats</string>
     <string name="bot_settings_routines">Rutinas</string>
     <string name="bot_settings_scope_changed">Este bot ya no está activo. Vuelve a su chat e inténtalo de nuevo.</string>
     <string name="bots_open_profile_failed">No se pudo abrir este bot. Inténtalo de nuevo.</string>

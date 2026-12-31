@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="chat_manage_button">Manage chat</string>
-    <string name="chat_manage_open_chats">Chats</string>
     <string name="chat_manage_new_session">New session</string>
     <string name="chat_live_listening">Listening…</string>
     <string name="chat_live_muted">Muted</string>

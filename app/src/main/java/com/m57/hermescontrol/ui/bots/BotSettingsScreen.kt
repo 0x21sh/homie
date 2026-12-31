@@ -98,7 +98,7 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
     val inScope = scope != null && (scope.inMemoryKey() == destination.scopeKey || switching?.covers(scope) == true)
     if (scope == null || !inScope) {
         val title =
-            if (destination.page == BotSettingsPage.CHATS) R.string.bot_settings_chats else R.string.bot_settings_title
+            if (destination.page == BotSettingsPage.HISTORY) R.string.screen_history else R.string.bot_settings_title
         BotSettingsScaffold(title, onBack) {
             ErrorState(message = stringResource(R.string.bot_settings_scope_changed))
         }
@@ -269,12 +269,6 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 onOpenPage = { page -> NavigationController.navigateTo(destination.copy(page = page)) },
                 onBack = onBack,
             )
-        }
-
-        BotSettingsPage.CHATS -> {
-            BotRecentChats(scope = scope, onBack = onBack, onOpenHistory = {
-                NavigationController.navigateTo(destination.copy(page = BotSettingsPage.HISTORY))
-            })
         }
 
         BotSettingsPage.ROUTINES -> {

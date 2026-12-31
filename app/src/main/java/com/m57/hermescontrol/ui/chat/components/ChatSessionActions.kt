@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.chat.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +55,6 @@ internal fun ChatSessionActions(
     onArchived: (DataScope, String) -> Unit,
     directAction: ChatSessionDirectAction? = null,
     onDirectActionHandled: () -> Unit = {},
-    onOpenChats: (() -> Unit)? = null,
 ) {
     val actions: SessionsViewModel = viewModel(key = "chatSessionActions", factory = sessionActionsFactory)
     val state by actions.uiState.collectAsStateWithLifecycle()
@@ -138,19 +136,6 @@ internal fun ChatSessionActions(
             modifier = Modifier.testTag("chat_action_home"),
         )
     }
-    val openChatsAction: @Composable () -> Unit = {
-        onOpenChats?.let { open ->
-            SheetRow(
-                label = stringResource(R.string.chat_manage_open_chats),
-                icon = Icons.AutoMirrored.Outlined.Chat,
-                onClick = {
-                    onDismiss()
-                    open()
-                },
-                modifier = Modifier.testTag("chat_action_chats"),
-            )
-        }
-    }
     val historyAction: @Composable () -> Unit = {
         SheetRow(
             label = stringResource(R.string.screen_history),
@@ -164,7 +149,6 @@ internal fun ChatSessionActions(
     }
     val leadingActions: @Composable () -> Unit = {
         homeAction()
-        openChatsAction()
         historyAction()
     }
     if (owner == null || sessionId == null) {

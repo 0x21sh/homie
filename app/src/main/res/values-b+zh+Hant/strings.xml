@@ -1514,8 +1514,6 @@
     <string name="bot_settings_usage">用量</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">機器人設定</string>
-    <string name="bot_settings_untitled_chat">未命名聊天</string>
-    <string name="bot_settings_chats">聊天</string>
     <string name="bot_settings_routines">例行程序</string>
     <string name="bot_settings_scope_changed">此機器人已不再啟用。請返回其聊天後重試。</string>
     <string name="bots_open_profile_failed">無法開啟此機器人。請重試。</string>

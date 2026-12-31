@@ -1514,8 +1514,6 @@
     <string name="bot_settings_usage">Penggunaan</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">Pengaturan bot</string>
-    <string name="bot_settings_untitled_chat">Obrolan tanpa judul</string>
-    <string name="bot_settings_chats">Obrolan</string>
     <string name="bot_settings_routines">Rutinitas</string>
     <string name="bot_settings_scope_changed">Bot ini tidak aktif lagi. Kembali ke obrolannya dan coba lagi.</string>
     <string name="bots_open_profile_failed">Tidak dapat membuka bot ini. Coba lagi.</string>

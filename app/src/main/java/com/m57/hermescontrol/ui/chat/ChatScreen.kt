@@ -912,17 +912,20 @@ fun ChatScreen(
             expanded = showTitleActions,
             onDismiss = { showTitleActions = false },
             onGoHome = { NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen) },
-            onOpenHistory = { NavigationController.navigateTo(HistoryScreen) },
+            onOpenHistory = {
+                val open = openBotSettings
+                if (open == null) {
+                    NavigationController.navigateTo(HistoryScreen)
+                } else {
+                    open(BotSettingsPage.HISTORY)
+                }
+            },
             canCloseSession = canCloseSession,
             snackbar = snackbarHostState,
             onRenamed = viewModel::onChatTitleRenamed,
             onArchived = viewModel::onChatArchived,
             directAction = sessionDirectAction,
             onDirectActionHandled = { sessionDirectAction = null },
-            onOpenChats =
-                openBotSettings?.let { open ->
-                    { open(BotSettingsPage.CHATS) }
-                },
         )
     }
     CompositionLocalProvider(

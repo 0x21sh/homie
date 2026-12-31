@@ -180,25 +180,41 @@ class NavigationControllerTest {
     }
 
     @Test
-    fun `resuming a bot chat keeps its scope and restores the list and its settings parent on back`() {
+    fun `back from bot history opened at home reaches that bot's profile before home`() {
         val scope = DataScope("gateway", "https://gateway.example", "research")
         val settings = BotSettingsKey(scope.inMemoryKey())
-        val chats = settings.copy(page = BotSettingsPage.CHATS)
+        val stack = NavBackStack<NavKey>(BotHomeScreen)
+        NavigationController.backStack = stack
+
+        NavigationController.navigateTo(settings.copy(page = BotSettingsPage.HISTORY))
+        NavigationController.goBack()
+        assertEquals(listOf(BotHomeScreen, settings), stack.toList())
+        NavigationController.goBack()
+        assertEquals(listOf<NavKey>(BotHomeScreen), stack.toList())
+    }
+
+    @Test
+    fun `resuming a bot chat keeps its scope and restores history under its profile overview on back`() {
+        val scope = DataScope("gateway", "https://gateway.example", "research")
+        val settings = BotSettingsKey(scope.inMemoryKey())
+        val history = settings.copy(page = BotSettingsPage.HISTORY)
         val stack = NavBackStack<NavKey>(ChatScreen)
         NavigationController.backStack = stack
         NavigationController.navigateTo(settings)
-        NavigationController.navigateTo(chats)
-        NavigationController.navigateTo(chats)
-        assertEquals(listOf(ChatScreen, settings, chats), stack.toList())
+        NavigationController.navigateTo(history)
+        NavigationController.navigateTo(history)
+        assertEquals(listOf(ChatScreen, settings, history), stack.toList())
 
         NavigationController.openChatSession("older-session", scope = scope)
 
         assertEquals(scope, NavigationController.consumePendingChatNavigation()?.scope)
         assertEquals(listOf(ChatScreen), stack.toList())
         NavigationController.consumeChatReturnScreen()?.let(NavigationController::navigateTo)
-        assertEquals(listOf(ChatScreen, settings, chats), stack.toList())
+        assertEquals(listOf(ChatScreen, settings, history), stack.toList())
         NavigationController.goBack()
         assertEquals(listOf(ChatScreen, settings), stack.toList())
+        NavigationController.goBack()
+        assertEquals(listOf<NavKey>(ChatScreen), stack.toList())
     }
 
     @Test
@@ -250,14 +266,14 @@ class NavigationControllerTest {
     fun `an armed chat return target follows the swiped bot`() {
         val a = DataScope("gateway", "https://gateway.example", "a")
         val b = a.copy(activeProfileId = "b")
-        val chats = BotSettingsKey(a.inMemoryKey(), BotSettingsPage.CHATS)
-        NavigationController.backStack = NavBackStack<NavKey>(ChatScreen, BotSettingsKey(a.inMemoryKey()), chats)
+        val history = BotSettingsKey(a.inMemoryKey(), BotSettingsPage.HISTORY)
+        NavigationController.backStack = NavBackStack<NavKey>(ChatScreen, BotSettingsKey(a.inMemoryKey()), history)
         NavigationController.openChatSession("session", scope = a)
         NavigationController.navigateTo(BotSettingsKey(a.inMemoryKey()))
 
         NavigationController.retargetBotSettings(a, b)
 
-        assertEquals(chats.copy(scopeKey = b.inMemoryKey()), NavigationController.consumeChatReturnScreen())
+        assertEquals(history.copy(scopeKey = b.inMemoryKey()), NavigationController.consumeChatReturnScreen())
     }
 
     @Test

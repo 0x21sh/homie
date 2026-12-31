@@ -24,6 +24,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import androidx.test.platform.app.InstrumentationRegistry
 import com.m57.hermescontrol.BotHomeScreen
+import com.m57.hermescontrol.BotSettingsKey
+import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.HistoryScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
@@ -294,7 +296,7 @@ class ChatScreenTest {
     }
 
     @Test
-    fun titleMenu_ordersHomeThenChatsThenHistoryBeforeSessionActions() {
+    fun titleMenu_ordersHomeThenHistoryBeforeSessionActions() {
         val scope = DataScope("local", "https://example.invalid", "work")
         val chat =
             ChatUiState(
@@ -330,16 +332,14 @@ class ChatScreenTest {
                 composeTestRule.onAllNodesWithTag("session_action_rename").fetchSemanticsNodes().isNotEmpty()
             }
             val home = composeTestRule.onNodeWithTag("chat_action_home").fetchSemanticsNode().boundsInRoot
-            val chats = composeTestRule.onNodeWithTag("chat_action_chats").fetchSemanticsNode().boundsInRoot
             val history = composeTestRule.onNodeWithTag("chat_action_history").fetchSemanticsNode().boundsInRoot
             val rename = composeTestRule.onNodeWithTag("session_action_rename").fetchSemanticsNode().boundsInRoot
-            assertTrue(home.top < chats.top)
-            assertTrue(chats.top < history.top)
+            assertTrue(home.top < history.top)
             assertTrue(history.top < rename.top)
 
             composeTestRule.onNodeWithTag("chat_action_history").performClick()
             composeTestRule.onNodeWithTag("session_action_menu").assertDoesNotExist()
-            assertEquals(HistoryScreen, stack.last())
+            assertEquals(BotSettingsKey(scope.inMemoryKey(), BotSettingsPage.HISTORY), stack.last())
         } finally {
             NavigationController.consumeChatReturnScreen()
             NavigationController.backStack = previousStack
@@ -348,7 +348,7 @@ class ChatScreenTest {
     }
 
     @Test
-    fun titleMenu_classicOffersTheSameEntriesAsHalo() {
+    fun titleMenu_haloKeepsHistoryBeforeSessionActions() {
         val scope = DataScope("local", "https://example.invalid", "work")
         val chat =
             ChatUiState(
@@ -386,11 +386,9 @@ class ChatScreenTest {
                 composeTestRule.onAllNodesWithTag("session_action_rename").fetchSemanticsNodes().isNotEmpty()
             }
             val home = composeTestRule.onNodeWithTag("chat_action_home").fetchSemanticsNode().boundsInRoot
-            val chats = composeTestRule.onNodeWithTag("chat_action_chats").fetchSemanticsNode().boundsInRoot
             val history = composeTestRule.onNodeWithTag("chat_action_history").fetchSemanticsNode().boundsInRoot
             val rename = composeTestRule.onNodeWithTag("session_action_rename").fetchSemanticsNode().boundsInRoot
-            assertTrue(home.top < chats.top)
-            assertTrue(chats.top < history.top)
+            assertTrue(home.top < history.top)
             assertTrue(history.top < rename.top)
         } finally {
             NavigationController.consumeChatReturnScreen()
@@ -434,7 +432,7 @@ class ChatScreenTest {
             }
 
             composeTestRule.onNodeWithTag("chat_bot_settings").assertIsDisplayed()
-            composeTestRule.onNodeWithTag("chat_open_chats_button").assertDoesNotExist()
+            composeTestRule.onNodeWithTag("chat_action_chats").assertDoesNotExist()
             composeTestRule.onNodeWithTag("chat_new_chat_button").assertIsDisplayed().performClick()
             verify { chatModel.createNewSession() }
 

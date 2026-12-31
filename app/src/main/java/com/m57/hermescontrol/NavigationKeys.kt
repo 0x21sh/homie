@@ -31,7 +31,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal enum class BotSettingsPage {
     OVERVIEW,
-    CHATS,
     PROFILE,
     HISTORY,
     GROUPS,

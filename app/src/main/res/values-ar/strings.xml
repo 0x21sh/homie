@@ -1652,8 +1652,6 @@
     <string name="bot_settings_usage">الاستخدام</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">إعدادات الروبوت</string>
-    <string name="bot_settings_untitled_chat">محادثة بلا عنوان</string>
-    <string name="bot_settings_chats">المحادثات</string>
     <string name="bot_settings_routines">الروتينات</string>
     <string name="bot_settings_scope_changed">لم يعد هذا الروبوت نشطًا. ارجع إلى محادثته وحاول مرة أخرى.</string>
     <string name="bots_open_profile_failed">تعذّر فتح هذا الروبوت. حاول مرة أخرى.</string>
