@@ -95,6 +95,8 @@ internal fun SettingsConnectionPage(
                 }
             }
 
+            CertificatesAndTrustGroup()
+
             if (providerAuthHealth.isNotEmpty()) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     SettingsGroupHeader(title = stringResource(R.string.provider_auth_title))
@@ -202,16 +204,30 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
                 }
             }
 
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    ServerTrustSection()
-                }
-            }
+            CertificatesAndTrustGroup()
         }
+    }
+}
+
+@Composable
+private fun CertificatesAndTrustGroup() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
+        SettingsCategoryCard(
+            items =
+                listOf(
+                    SettingsRow(
+                        icon = Icons.Filled.VerifiedUser,
+                        label = stringResource(R.string.tls_mtls_title),
+                        summary = stringResource(R.string.settings_security_certs_summary),
+                        onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
+                    ),
+                ),
+        )
+        ServerTrustSection()
     }
 }
 

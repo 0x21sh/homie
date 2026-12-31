@@ -84,6 +84,9 @@ private fun appEntryProvider(sessionId: String?) =
                 onBack = {
                     NavigationController.goBack()
                 },
+                onOpenConnections = {
+                    NavigationController.navigateTo(ConnectionsScreen)
+                },
             )
         }
 

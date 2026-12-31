@@ -31,6 +31,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 
 internal const val MAX_MONITORED_BOARDS = 12
 private const val KANBAN_PENDING_TTL_MS = 24 * 60 * 60 * 1000L
@@ -91,6 +92,36 @@ internal fun hasActiveKanbanBoards(boards: List<KanbanBoard>): Boolean =
         val taskCount = board.total ?: board.counts.values.sum()
         taskCount > 0 || board.id != "default"
     }
+
+/**
+ * Per-scope cache of whether the gateway has at least one active (non-archived) Kanban board.
+ *
+ * [com.m57.hermescontrol.data.ws.readCurrentBoard] probes `GET /boards` once per scope and records the answer, so a
+ * gateway without Kanban costs one probe, not a failing board read per poll.
+ */
+internal object KanbanBoardPresenceCache {
+    private val presence = ConcurrentHashMap<String, Boolean>()
+
+    fun record(
+        owner: DataScope?,
+        hasActiveBoards: Boolean,
+    ) {
+        if (owner == null) return
+        presence[owner.persistentKey("kanban-presence")] = hasActiveBoards
+    }
+
+    fun hasActiveBoards(owner: DataScope?): Boolean {
+        if (owner == null) return false
+        return presence[owner.persistentKey("kanban-presence")] == true
+    }
+
+    /** Recorded presence for [owner], or null when nothing has checked this scope yet. */
+    fun knownFor(owner: DataScope?): Boolean? = owner?.let { presence[it.persistentKey("kanban-presence")] }
+
+    fun resetForTest() {
+        presence.clear()
+    }
+}
 
 /** Board discovery uses the Kanban screen's authenticated REST client (token and cookie modes). */
 internal suspend fun loadKanbanAlertBoards(repository: KanbanRepository): List<String> =
