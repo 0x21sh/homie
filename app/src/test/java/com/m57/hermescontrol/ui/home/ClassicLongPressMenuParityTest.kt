@@ -86,8 +86,8 @@ class ClassicLongPressMenuParityTest {
             .map { it.config[SemanticsProperties.TestTag] }
 
     @Test
-    fun botMenu_classicHasTheSameEntriesAndOrderAsHalo() {
-        var design by mutableStateOf(AppDesign.GROK_GEMINI)
+    fun botMenu_haloHasTheSameEntriesAndOrderAsOrbit() {
+        var design by mutableStateOf(AppDesign.ORBIT)
         rule.setContent {
             HermesControlTheme(themePreference = ThemePreference.DARK, appDesign = design) {
                 HomeBotContextMenu(
@@ -103,13 +103,13 @@ class ClassicLongPressMenuParityTest {
             }
         }
         rule.waitForIdle()
-        val halo = botMenuTags()
-        assertTrue("Halo must offer the live call entry", "home_bot_menu_live_call" in halo)
+        val orbit = botMenuTags()
+        assertTrue("Orbit must offer the live call entry", "home_bot_menu_live_call" in orbit)
 
         design = AppDesign.CLASSIC
         rule.waitForIdle()
-        val classic = botMenuTags()
-        assertEquals(halo, classic)
+        val halo = botMenuTags()
+        assertEquals(orbit, halo)
         assertEquals(
             listOf(
                 "home_bot_menu_new_session",
@@ -121,7 +121,7 @@ class ClassicLongPressMenuParityTest {
                 "home_bot_menu_pin",
                 "home_bot_menu_hide",
             ),
-            classic,
+            halo,
         )
     }
 

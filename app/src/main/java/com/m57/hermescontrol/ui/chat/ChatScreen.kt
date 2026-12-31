@@ -187,11 +187,11 @@ import com.m57.hermescontrol.ui.chat.fullbleed.BotSenderLook
 import com.m57.hermescontrol.ui.chat.fullbleed.FullBleedChatList
 import com.m57.hermescontrol.ui.chat.fullbleed.LocalBotSenderLook
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptActions
-import com.m57.hermescontrol.ui.chat.grok.ChatHeaderPillForDesign
-import com.m57.hermescontrol.ui.chat.grok.GrokLiveVoiceDock
-import com.m57.hermescontrol.ui.chat.grok.LocalOrbitChatAuthor
-import com.m57.hermescontrol.ui.chat.grok.OrbitChatAuthor
+import com.m57.hermescontrol.ui.chat.orbit.ChatHeaderPillForDesign
+import com.m57.hermescontrol.ui.chat.orbit.LocalOrbitChatAuthor
+import com.m57.hermescontrol.ui.chat.orbit.OrbitChatAuthor
 import com.m57.hermescontrol.ui.chat.orbit.OrbitLiveCall
+import com.m57.hermescontrol.ui.chat.orbit.OrbitLiveVoiceDock
 import com.m57.hermescontrol.ui.common.ActionProgressDialog
 import com.m57.hermescontrol.ui.common.AutoScrollingTitleText
 import com.m57.hermescontrol.ui.common.BotAvatar
@@ -903,7 +903,7 @@ fun ChatScreen(
     val liveTranscriptCopied = stringResource(R.string.chat_live_transcript_copied)
 
     // One menu source for the long-press on the chat header, in every design. The sheet is the
-    // same in Classic, Halo and Orbit.
+    // same in Halo and Orbit.
     @Composable
     fun HeaderSessionActions() {
         ChatSessionActions(
@@ -933,7 +933,7 @@ fun ChatScreen(
             modifier = modifier,
             // Floating controls over the chat: content scrolls beneath them.
             floatingTopBar = true,
-            centerFloatingTitle = LocalAppDesign.current != AppDesign.ORBIT,
+            centerFloatingTitle = LocalAppDesign.current == AppDesign.CLASSIC,
             floatingTitlePadding = PaddingValues(start = 4.dp, end = 4.dp),
             title = {
                 ChatHeaderPillForDesign(
@@ -1625,12 +1625,12 @@ fun ChatScreen(
                         )
                     }
                 } else {
-                    // Fork (homie): Halo live-call dock — copyable dialog + pill above the composer.
-                    if (LocalAppDesign.current != AppDesign.CLASSIC &&
+                    // Orbit keeps the copyable dialog and pill above the composer.
+                    if (LocalAppDesign.current == AppDesign.ORBIT &&
                         voiceLiveState.isActive &&
                         !voiceLiveState.isExpanded
                     ) {
-                        GrokLiveVoiceDock(
+                        OrbitLiveVoiceDock(
                             state = voiceLiveState,
                             onExpand = { viewModel.setLiveCallExpanded(true) },
                             onToggleMute = viewModel::toggleLiveCallMute,

@@ -11,8 +11,11 @@ import org.junit.Test
 /** Board text needs WCAG AA (4.5:1) in light and dark. */
 class KanbanContrastTest {
     private fun eachTheme(check: (String, ColorScheme, HermesStatusColors) -> Unit) {
-        listOf(true, false).forEach { dark ->
-            check(if (dark) "dark" else "light", homeColorScheme(dark), homeStatusColors(dark))
+        AppDesign.entries.forEach { design ->
+            listOf(true, false).forEach { dark ->
+                val mode = if (dark) "dark" else "light"
+                check("$design/$mode", colorSchemeForDesign(design, dark), statusColorsForDesign(design, dark))
+            }
         }
     }
 

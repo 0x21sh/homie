@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,8 +53,8 @@ import com.m57.hermescontrol.ui.chat.components.MessageTapMenu
 import com.m57.hermescontrol.ui.chat.components.ReasoningCard
 import com.m57.hermescontrol.ui.chat.components.SpeechPlaybackButton
 import com.m57.hermescontrol.ui.chat.components.rememberCopyFeedback
-import com.m57.hermescontrol.ui.chat.grok.LocalOrbitChatAuthor
-import com.m57.hermescontrol.ui.chat.grok.OrbitAuthorRow
+import com.m57.hermescontrol.ui.chat.orbit.LocalOrbitChatAuthor
+import com.m57.hermescontrol.ui.chat.orbit.OrbitAuthorRow
 import com.m57.hermescontrol.ui.chat.splitByMedia
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton

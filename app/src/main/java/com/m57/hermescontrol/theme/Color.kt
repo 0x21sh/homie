@@ -2,7 +2,7 @@ package com.m57.hermescontrol.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Color tokens of the app. HomeScheme.kt maps the Home* / HomeLight* tokens to the Material roles.
+// Color tokens of the app. The app palettes are in ClassicDesign.kt and OrbitDesign.kt.
 
 // Semantic status colors (always brand-defined).
 val StatusGreen = Color(0xFF3DDC84)
@@ -99,17 +99,13 @@ fun parseProjectColor(raw: String?): Color? {
 /** Pure white glyph for filled accent controls (composer action button) when it is legible on the primary. */
 val GlyphWhite = Color(0xFFFFFFFF)
 
-// Halo, DESIGN_SPEC §2: neutral canvas and three raised surfaces.
 val DarkCanvasBase = Color(0xFF0E0F12)
-val DarkCanvasLowest = Color(0xFF0D0E13)
 val DarkCanvasLow = Color(0xFF16181D)
 val DarkCanvasHigh = Color(0xFF1F2229)
 val DarkCanvasHighest = Color(0xFF2A2E37)
 
 val HomeCanvas = DarkCanvasBase
-val HomeChatCanvas = DarkCanvasBase
 val HomeInk = Color(0xFFF2F4F8)
-val HomeMuted = Color(0xFF9AA2B1)
 val HomeBubble = DarkCanvasHigh
 val HomeHighest = DarkCanvasHighest
 
@@ -117,38 +113,16 @@ val HomeHighest = DarkCanvasHighest
 val BotIconDisc = Color(0xFFEAEBEC)
 
 // Tonal fallback for raised accent containers; custom bot accents are independent.
-val HomeBubbleUser = Color(0xFF1E2D44)
-val HomeOnBubbleUser = Color(0xFFE8F0FE)
-val HomeChip = DarkCanvasLow
 val HomeField = DarkCanvasLow
-val HomeHairline = Color(0x12FFFFFF)
-
-// Outline of fields and outlined controls (non-text, 3:1); the hairline stays for dividers.
-val HomeOutline = Color(0xFF889294)
-val HomeAccent = Color(0xFF8AB4F8)
-val HomeOnAccent = Color(0xFF0B2242)
-val HomeError = Color(0xFFF28B82)
 
 // Timestamps, chevrons, metadata (design token onSurfaceSubtle).
 val HomeSubtle = Color(0xFF6B7382)
 val HomeLightSubtle = Color(0xFF7A8394)
-val HomeLightError = Color(0xFFD93025)
-val HomeLightHairline = Color(0x14111318)
-val HomeSecondary = Color(0xFFB2CBD0)
 
 // Light mode.
 val HomeLightCanvas = Color(0xFFF6F7F9)
-val HomeLightField = Color(0xFFFFFFFF)
 val HomeLightBubble = Color(0xFFEEF1F5)
 val HomeLightHighest = Color(0xFFE3E8EF)
-val HomeLightInk = Color(0xFF111318)
-val HomeLightMuted = Color(0xFF555D6E)
-val HomeLightAccent = Color(0xFF1A73E8)
-val HomeLightBubbleUser = Color(0xFFD2E3FC)
-val HomeLightOnBubbleUser = Color(0xFF0C2C59)
-val HomeLightSecondary = Color(0xFF4A6367)
-val HomeLightOutline = Color(0xFF6F797B)
-val HomeLightOnAccent = Color(0xFFFFFFFF)
 
 // Fork (homie): model sheet (Model-Sheet redesign) — values from the approved mockup
 // (homie-mockups/model-sheet-redesign). Dark values are the mockup's, light values follow the HomeLight* steps.
@@ -167,28 +141,6 @@ val HomeLightSheetActiveCard = Color(0xFFE1ECFC)
 // (homie-mockups/bot-chats-redesign); dark value is the mockup's, light follows the HomeLight* steps.
 val HomeUnreadChatCard = Color(0xFF20293A)
 val HomeLightUnreadChatCard = Color(0xFFE1ECFC)
-
-// Tertiary accent (teal) and the text on it.
-val HomeTertiary = Color(0xFF80D5D2)
-val HomeOnTertiary = DarkCanvasLowest
-val HomeLightTertiary = Color(0xFF006A68)
-val HomeLightOnTertiary = Color(0xFFF5FAFC)
-
-// Text on filled error controls.
-val HomeOnError = DarkCanvasLowest
-val HomeLightOnError = GlyphWhite
-
-// Success is intentionally distinct from informational blue in both modes.
-val HomeSuccess = Color(0xFF7BD88F)
-val HomeLightSuccess = Color(0xFF1E8E3E)
-val HomeLightOnErrorContainer = Color(0xFFAD2119)
-
-val HomeWarning = Color(0xFFF6C169)
-val HomeWarningContainer = DarkCanvasHigh
-val HomeOnWarning = DarkCanvasLowest
-val HomeLightWarning = Color(0xFFB06000)
-val HomeLightWarningContainer = Color(0xFFE3E8EA)
-val HomeLightOnWarning = GlyphWhite
 
 // Long-press overlay dim: always black so the focused message pops in light and dark themes.
 val LongPressScrim = Color.Black

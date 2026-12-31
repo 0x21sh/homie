@@ -13,11 +13,7 @@ import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
 
-/**
- * Fork (homie): „App-Design" — Halo (floating dock), Orbit (four destinations) or Classic (the
- * previous Homie look). A layout and interaction choice, independent of light/dark,
- * simple/advanced, fonts and bot colours.
- */
+/** App layout and interaction choice, independent of theme, view mode, fonts and bot colours. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AppDesignSection(
@@ -30,12 +26,7 @@ internal fun AppDesignSection(
         SettingsTonalBlock {
             SettingsSegmentedCard(index = 0, count = 1) {
                 ExpressiveChoiceRow(
-                    options =
-                        listOf(
-                            stringResource(R.string.app_design_grok_gemini),
-                            stringResource(R.string.app_design_orbit),
-                            stringResource(R.string.app_design_classic),
-                        ),
+                    options = AppDesign.entries.map { stringResource(it.labelRes()) },
                     selectedIndex = AppDesign.entries.indexOf(design),
                     onSelect = { onDesignChange(AppDesign.entries[it]) },
                     modifier = Modifier.fillMaxWidth().testTag("settings_app_design_selector"),
@@ -44,3 +35,9 @@ internal fun AppDesignSection(
         }
     }
 }
+
+private fun AppDesign.labelRes() =
+    when (this) {
+        AppDesign.CLASSIC -> R.string.app_design_classic
+        AppDesign.ORBIT -> R.string.app_design_orbit
+    }
