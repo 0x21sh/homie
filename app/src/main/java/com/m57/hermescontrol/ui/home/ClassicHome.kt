@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -28,7 +29,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.GridView
@@ -47,12 +47,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -142,19 +140,16 @@ fun ClassicBotHome(
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val connectionOwner = dataScope?.connectionOwner()
     var searchText by rememberSaveable(connectionOwner?.inMemoryKey()) { mutableStateOf("") }
-    // Fork (homie): the magnifier opens the search field instead of showing it all the time.
-    var searchOpen by rememberSaveable(connectionOwner?.inMemoryKey()) { mutableStateOf(false) }
-    val searchFocus = remember { FocusRequester() }
+    var searchFocused by remember { mutableStateOf(false) }
     val choosingShareBot = ShareInbox.pending != null && ShareInbox.destination == null
     val searchQuery = if (choosingShareBot) "" else searchText.trim()
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(searchOpen) {
-        if (searchOpen) {
-            // The field exists only while search is open; wait one frame before focusing it.
-            withFrameNanos { }
-            searchFocus.requestFocus()
-        }
+    val leaveSearch = {
+        searchText = ""
+        focusManager.clearFocus()
     }
+    // Fork (homie): back leaves the search before it leaves home. Not while the field is hidden.
+    BackHandler(enabled = !choosingShareBot && (searchFocused || searchText.isNotEmpty()), onBack = leaveSearch)
     var openingSearchResult by remember { mutableStateOf(false) }
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
@@ -604,14 +599,21 @@ fun ClassicBotHome(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (searchOpen) {
+            HomeCornerButton(
+                imageVector = Icons.Outlined.GridView,
+                contentDescription = stringResource(R.string.home_apps_title),
+                onClick = { showAppsSheet = true },
+                modifier = Modifier.testTag("home_apps_button"),
+            )
+            // No search while a share is waiting for its bot: the query is forced empty there.
+            if (!choosingShareBot) {
                 OutlinedTextField(
                     value = searchText,
                     onValueChange = { searchText = it },
                     modifier =
                         Modifier
                             .weight(1f)
-                            .focusRequester(searchFocus)
+                            .onFocusChanged { searchFocused = it.isFocused }
                             .testTag("home_chat_search"),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -621,27 +623,22 @@ fun ClassicBotHome(
                         Text(
                             text = stringResource(R.string.home_search),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchText.isNotEmpty()) {
-                            HermesIconButton(
-                                imageVector = Icons.Filled.Close,
-                                label = stringResource(R.string.chat_action_close_search),
-                                onClick = {
-                                    searchText = ""
-                                    focusManager.clearFocus()
-                                },
-                            )
-                        }
-                    },
+                    trailingIcon =
+                        if (searchText.isEmpty()) {
+                            null
+                        } else {
+                            {
+                                HermesIconButton(
+                                    imageVector = Icons.Filled.Close,
+                                    label = stringResource(R.string.chat_action_close_search),
+                                    onClick = leaveSearch,
+                                )
+                            }
+                        },
                     colors =
                         OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -653,45 +650,15 @@ fun ClassicBotHome(
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                         ),
                 )
-                HomeCornerButton(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.chat_action_close_search),
-                    onClick = {
-                        searchText = ""
-                        searchOpen = false
-                        focusManager.clearFocus()
-                    },
-                    modifier = Modifier.testTag("home_search_close"),
-                )
-            } else {
-                HomeCornerButton(
-                    imageVector = Icons.Outlined.GridView,
-                    contentDescription = stringResource(R.string.home_apps_title),
-                    onClick = { showAppsSheet = true },
-                    modifier = Modifier.testTag("home_apps_button"),
-                )
-                // Fork (homie): the magnifier sits right beside the apps button and opens the search.
-                // No search while a share is waiting for its bot: the query is forced empty there.
-                if (!choosingShareBot) {
-                    HomeCornerButton(
-                        imageVector = Icons.Filled.Search,
-                        contentDescription = stringResource(R.string.home_search),
-                        onClick = { searchOpen = true },
-                        modifier = Modifier.testTag("home_search_button"),
-                    )
-                }
-                Spacer(Modifier.weight(1f))
                 // Fork (homie): one button on the right opens the activity feed; chat and call
                 // moved into the bot's long-press menu.
-                if (!choosingShareBot) {
-                    HomeCornerButton(
-                        imageVector = HomeActivityFeedIcon,
-                        contentDescription = stringResource(R.string.orbit_tab_activity),
-                        onClick = { NavigationController.navigateTo(ActivityScreen) },
-                        showBadge = activityBadge,
-                        modifier = Modifier.testTag("home_activity_button"),
-                    )
-                }
+                HomeCornerButton(
+                    imageVector = HomeActivityFeedIcon,
+                    contentDescription = stringResource(R.string.orbit_tab_activity),
+                    onClick = { NavigationController.navigateTo(ActivityScreen) },
+                    showBadge = activityBadge,
+                    modifier = Modifier.testTag("home_activity_button"),
+                )
             }
         }
     }
@@ -699,8 +666,8 @@ fun ClassicBotHome(
 
 /**
  * Fork (homie): a round corner button on the home screen, like the apps button: 48 dp circle on
- * the high container surface with an on-surface icon. Used for the apps drawer, the magnifier
- * and closing the search.
+ * the high container surface with an on-surface icon. Used for the apps drawer and the
+ * activity feed.
  */
 @Composable
 private fun HomeCornerButton(

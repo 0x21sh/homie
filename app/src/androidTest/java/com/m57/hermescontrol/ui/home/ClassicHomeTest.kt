@@ -2,6 +2,8 @@ package com.m57.hermescontrol.ui.home
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
@@ -10,20 +12,28 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.m57.hermescontrol.ActivityScreen
 import com.m57.hermescontrol.BotHomeScreen
 import com.m57.hermescontrol.ChatScreen
 import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.NavigationController
+import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.HostedCapabilities
+import com.m57.hermescontrol.share.IncomingShare
+import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.bots.BotsUiState
@@ -47,8 +57,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Fork (homie): classic home keeps the apps and search buttons on the left, opens the activity feed
- * from its single right button, and carries chat, call and new group chat in a bot's long-press sheet.
+ * Fork (homie): classic home keeps the apps button on the left and the search field beside it, opens the
+ * activity feed from its single right button, and carries chat, call and new group chat in a bot's long-press sheet.
  */
 @RunWith(AndroidJUnit4::class)
 class ClassicHomeTest {
@@ -79,6 +89,7 @@ class ClassicHomeTest {
         NavigationController.backStack = null
         NavigationController.consumePendingNewChatNavigation()
         ComposerFocusRequest.clear()
+        ShareInbox.clear()
         AuthManager.setBaseUrl(prevBaseUrl.orEmpty())
         AuthManager.setActiveProfileId(prevActive)
     }
@@ -119,6 +130,9 @@ class ClassicHomeTest {
         rule.waitForIdle()
     }
 
+    private fun closeSearch(): String =
+        InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.chat_action_close_search)
+
     private fun longPressRow(title: String) {
         rule
             .onNode(hasText(title) and hasAnyAncestor(hasTestTag("home_bot_list")))
@@ -130,21 +144,65 @@ class ClassicHomeTest {
     }
 
     @Test
-    fun dock_keepsAppsAndSearch_andShowsOneActivityButtonOnTheRight() {
+    fun dock_showsTheSearchFieldBetweenAppsAndActivity() {
         showHome()
 
         rule.onNodeWithTag("home_apps_button").assertIsDisplayed()
-        rule.onNodeWithTag("home_search_button").assertIsDisplayed()
+        val search = rule.onNodeWithTag("home_chat_search").assertIsDisplayed().getUnclippedBoundsInRoot()
         val activity = rule.onNodeWithTag("home_activity_button").assertIsDisplayed().getUnclippedBoundsInRoot()
         val apps = rule.onNodeWithTag("home_apps_button").getUnclippedBoundsInRoot()
         rule.onNodeWithTag("home_call_button").assertDoesNotExist()
         rule.onNodeWithTag("home_new_message").assertDoesNotExist()
-        assertTrue("activity right ${activity.right} vs apps left ${apps.left}", activity.left > apps.right)
+        assertTrue("search ${search.left} vs apps ${apps.right}", search.left > apps.right)
+        assertTrue("search ${search.right} vs activity ${activity.left}", search.right < activity.left)
+        val gaps = (search.left - apps.right) + (activity.left - search.right)
+        assertTrue("field fills the space, gaps $gaps", gaps < 24.dp)
 
         rule.onNodeWithTag("home_activity_button").performClick()
         rule.waitForIdle()
         assertEquals(ActivityScreen, stack.lastOrNull())
         assertEquals(BotHomeScreen, stack.firstOrNull())
+    }
+
+    @Test
+    fun search_typesInPlace_andTheClearButtonLeavesIt() {
+        showHome()
+        rule.onNodeWithContentDescription(closeSearch()).assertDoesNotExist()
+
+        rule.onNodeWithTag("home_chat_search").performClick()
+        rule.onNodeWithTag("home_chat_search").assertIsFocused().performTextInput("a")
+        rule.onNodeWithTag("home_apps_button").assertIsDisplayed()
+        rule.onNodeWithTag("home_activity_button").assertIsDisplayed()
+        rule.onNodeWithTag("home_bot_list").assertDoesNotExist()
+
+        rule.onNodeWithContentDescription(closeSearch()).performClick()
+        rule.onNodeWithTag("home_chat_search").assertIsNotFocused()
+        rule.onNodeWithTag("home_bot_list").assertIsDisplayed()
+    }
+
+    @Test
+    fun search_backClearsTheQueryAndShowsTheBotsAgain() {
+        showHome()
+        rule.onNodeWithTag("home_chat_search").performClick()
+        rule.onNodeWithTag("home_chat_search").performTextInput("a")
+
+        Espresso.closeSoftKeyboard()
+        Espresso.pressBack()
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("home_chat_search").assertIsNotFocused()
+        rule.onNodeWithContentDescription(closeSearch()).assertDoesNotExist()
+        rule.onNodeWithTag("home_bot_list").assertIsDisplayed()
+    }
+
+    @Test
+    fun search_staysHiddenWhileASharedItemWaitsForABot() {
+        ShareInbox.offer(IncomingShare(text = "shared"))
+        showHome()
+
+        rule.onNodeWithTag("home_apps_button").assertIsDisplayed()
+        rule.onNodeWithTag("home_chat_search").assertDoesNotExist()
+        rule.onNodeWithTag("home_activity_button").assertDoesNotExist()
     }
 
     @Test
