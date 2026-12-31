@@ -65,8 +65,18 @@ internal fun FullBleedToolGroupHeader(
             modifier = Modifier.size(spacing.lg),
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            val label =
+                if (group.turnWide) {
+                    pluralStringResource(
+                        R.plurals.chat_tool_output_group_count,
+                        group.entries.size,
+                        group.entries.size,
+                    )
+                } else {
+                    pluralStringResource(R.plurals.chat_tool_group_calls, group.entries.size, group.entries.size)
+                }
             Text(
-                text = pluralStringResource(R.plurals.chat_tool_group_calls, group.entries.size, group.entries.size),
+                text = label,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )

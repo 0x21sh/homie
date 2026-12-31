@@ -1467,6 +1467,12 @@
     <string name="settings_item_compact_chat_activity">Kompakte Chat-Aktivität</string>
     <string name="settings_desc_compact_chat_activity">Blendet Denk- und Werkzeugschritte aus. Während der Agent arbeitet, zeigen drei Punkte seine Aktivität.</string>
     <string name="settings_item_group_consecutive_tools">Aufeinanderfolgende Tool-Aufrufe gruppieren</string>
+    <string name="settings_item_group_tool_outputs">Tool-Ausgaben gruppieren</string>
+    <string name="settings_desc_group_tool_outputs">Alle Tool-Ausgaben einer Antwort als eine Zeile zeigen. Ein Tipp öffnet die vollständige Liste mit Details.</string>
+    <plurals name="chat_tool_output_group_count">
+        <item quantity="one">%1$d Tool-Ausgabe</item>
+        <item quantity="other">%1$d Tool-Ausgaben</item>
+    </plurals>
     <plurals name="chat_tool_group_calls">
         <item quantity="one">%1$d Tool-Aufruf</item>
         <item quantity="other">%1$d Tool-Aufrufe</item>

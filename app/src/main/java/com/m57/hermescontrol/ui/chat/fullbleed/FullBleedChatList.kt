@@ -178,9 +178,10 @@ fun FullBleedChatList(
             }
         val toolMilestones = remember(renderedMessages) { toolCallMilestones(renderedMessages) }
         val groupConsecutiveTools = transcript.groupConsecutiveTools
+        val groupToolOutputs = transcript.groupToolOutputs
         val settledTurns =
-            remember(renderedMessages, groupConsecutiveTools) {
-                groupIntoTurns(renderedMessages, groupConsecutiveTools)
+            remember(renderedMessages, groupConsecutiveTools, groupToolOutputs) {
+                groupIntoTurns(renderedMessages, groupConsecutiveTools, groupToolOutputs)
             }
         val settledIds = remember(renderedMessages) { renderedMessages.mapTo(HashSet()) { it.id } }
         val turns =
@@ -640,7 +641,7 @@ fun FullBleedChatList(
                                         }
 
                                         is AgentEntry.ToolGroup -> {
-                                            if (entry.entries.size == 1) {
+                                            if (entry.entries.size == 1 && !entry.turnWide) {
                                                 toolRow(
                                                     entry.entries.single().message,
                                                     searchState,

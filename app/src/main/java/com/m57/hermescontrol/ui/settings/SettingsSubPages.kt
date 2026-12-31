@@ -294,6 +294,8 @@ internal fun SettingsChatPage(
                 onShowModelProviderChange = viewModel::onShowModelProviderChange,
                 groupConsecutiveTools = state.groupConsecutiveTools,
                 onGroupConsecutiveToolsChange = viewModel::onGroupConsecutiveToolsChange,
+                groupToolOutputs = state.groupToolOutputs,
+                onGroupToolOutputsChange = viewModel::onGroupToolOutputsChange,
                 compactChatActivity = state.compactChatActivity,
                 onCompactChatActivityChange = viewModel::onCompactChatActivityChange,
                 autoSendDictation = state.autoSendDictation,

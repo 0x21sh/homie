@@ -54,6 +54,8 @@ data class ServerStoreState(
     val showTokensPerSecond: Boolean = true,
     val showModelProvider: Boolean = false,
     val groupConsecutiveTools: Boolean = true,
+    // Fork (homie): all tool outputs of an agent turn collapse into one expandable line.
+    val groupToolOutputs: Boolean = false,
     val compactChatActivity: Boolean = true,
     val autoSendDictation: Boolean = false,
     val keepConnectedInBackground: Boolean = false,

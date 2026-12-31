@@ -1805,6 +1805,12 @@
     <string name="settings_desc_compact_chat_activity">Hide reasoning and tool details. Show a short activity indicator while the agent works.</string>
     <string name="settings_item_group_consecutive_tools">Group consecutive tool calls</string>
     <string name="settings_desc_group_consecutive_tools">Collapse back-to-back tool executions into an expandable header</string>
+    <string name="settings_item_group_tool_outputs">Group tool outputs</string>
+    <string name="settings_desc_group_tool_outputs">Show all tool outputs of a reply as a single line. Tap it to open the full list with details.</string>
+    <plurals name="chat_tool_output_group_count">
+        <item quantity="one">%1$d tool output</item>
+        <item quantity="other">%1$d tool outputs</item>
+    </plurals>
     <string name="db_unavailable_title">Local data unavailable</string>
     <string name="db_unavailable_message">The local chat database could not be opened. Your data has not been deleted. Retry, or move it aside to start fresh.</string>
     <string name="db_unavailable_retry">Retry</string>

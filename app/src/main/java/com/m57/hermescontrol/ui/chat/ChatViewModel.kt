@@ -321,6 +321,7 @@ data class ChatUiState(
     val showTokensPerSecond: Boolean = true,
     val showModelProvider: Boolean = false,
     val groupConsecutiveTools: Boolean = false,
+    val groupToolOutputs: Boolean = false,
     val compactChatActivity: Boolean = false,
     // Commands catalog
     val commandCatalog: CommandCatalog = CommandCatalog(),
@@ -8176,6 +8177,7 @@ class ChatViewModel(
                 showTokensPerSecond = AuthManager.isTokensPerSecondEnabled(),
                 showModelProvider = AuthManager.isModelProviderShown(),
                 groupConsecutiveTools = AuthManager.isGroupConsecutiveTools(),
+                groupToolOutputs = AuthManager.isGroupToolOutputs(),
                 compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
             )
         }

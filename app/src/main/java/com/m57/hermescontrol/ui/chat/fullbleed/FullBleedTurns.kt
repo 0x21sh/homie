@@ -39,6 +39,8 @@ sealed interface AgentEntry {
 
     data class ToolGroup(
         val entries: List<ToolRow>,
+        /** True when the setting groups every tool output of an agent turn, not just consecutive calls. */
+        val turnWide: Boolean = false,
     ) : AgentEntry {
         val id: String get() = entries.first().message.id
         val key: String get() = "toolgroup-$id"
@@ -121,13 +123,28 @@ internal fun ChatMessage.isTimelineMarker(): Boolean = displayKind != null && di
 fun groupIntoTurns(
     messages: List<ChatMessage>,
     groupConsecutiveTools: Boolean = false,
+    groupToolOutputs: Boolean = false,
 ): List<ChatTurn> {
     val turns = mutableListOf<ChatTurn>()
     val agentEntries = mutableListOf<AgentEntry>()
 
     val toolEntries = mutableListOf<AgentEntry.ToolRow>()
+    // With groupToolOutputs every tool row of the agent turn collects here and is
+    // emitted as one turn-wide group at the position of the turn's first tool row.
+    val turnToolEntries = mutableListOf<AgentEntry.ToolRow>()
+    var turnGroupIndex = -1
+
+    fun addToolRow(row: AgentEntry.ToolRow) {
+        if (groupToolOutputs) {
+            if (turnGroupIndex < 0) turnGroupIndex = agentEntries.size
+            turnToolEntries += row
+        } else {
+            toolEntries += row
+        }
+    }
 
     fun flushTools() {
+        if (groupToolOutputs) return
         when {
             toolEntries.isEmpty() -> Unit
             !groupConsecutiveTools || toolEntries.size == 1 -> agentEntries.addAll(toolEntries)
@@ -136,8 +153,18 @@ fun groupIntoTurns(
         toolEntries.clear()
     }
 
+    fun flushTurnTools() {
+        if (turnToolEntries.isNotEmpty()) {
+            val group = AgentEntry.ToolGroup(turnToolEntries.toList(), turnWide = true)
+            agentEntries.add(turnGroupIndex.coerceIn(0, agentEntries.size), group)
+            turnToolEntries.clear()
+            turnGroupIndex = -1
+        }
+    }
+
     fun flushAgent() {
         flushTools()
+        flushTurnTools()
         if (agentEntries.isNotEmpty()) {
             turns += ChatTurn.Agent(agentEntries.toList())
             agentEntries.clear()
@@ -190,7 +217,7 @@ fun groupIntoTurns(
             }
 
             MessageRole.TOOL == message.role -> {
-                toolEntries += AgentEntry.ToolRow(message)
+                addToolRow(AgentEntry.ToolRow(message))
             }
 
             MessageRole.SYSTEM == message.role -> {
@@ -217,9 +244,10 @@ fun groupIntoTurnsWithStreaming(
     messages: List<ChatMessage>,
     streamingMessage: ChatMessage?,
     groupConsecutiveTools: Boolean = false,
+    groupToolOutputs: Boolean = false,
 ): List<ChatTurn> =
     appendStreamingTurn(
-        groupIntoTurns(messages, groupConsecutiveTools),
+        groupIntoTurns(messages, groupConsecutiveTools, groupToolOutputs),
         messages.mapTo(HashSet()) { it.id },
         streamingMessage,
     )
@@ -330,7 +358,7 @@ internal fun fullBleedItemKeys(
                             }
 
                             is AgentEntry.ToolGroup -> {
-                                if (entry.entries.size == 1) {
+                                if (entry.entries.size == 1 && !entry.turnWide) {
                                     add("tool-${entry.id}")
                                 } else {
                                     add(entry.key)
