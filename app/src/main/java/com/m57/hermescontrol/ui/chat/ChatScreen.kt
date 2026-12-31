@@ -902,6 +902,30 @@ fun ChatScreen(
         }
     val chatClipboard = LocalClipboard.current
     val liveTranscriptCopied = stringResource(R.string.chat_live_transcript_copied)
+
+    // One menu source for the long-press on the chat header, in every design. The header layouts
+    // differ (Classic row vs. Halo/Orbit pill); the sheet itself must not.
+    @Composable
+    fun HeaderSessionActions() {
+        ChatSessionActions(
+            owner = dataScope,
+            sessionId = savedSessionId,
+            expanded = showTitleActions,
+            onDismiss = { showTitleActions = false },
+            onGoHome = { NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen) },
+            onOpenHistory = { NavigationController.navigateTo(HistoryScreen) },
+            canCloseSession = canCloseSession,
+            snackbar = snackbarHostState,
+            onRenamed = viewModel::onChatTitleRenamed,
+            onArchived = viewModel::onChatArchived,
+            directAction = sessionDirectAction,
+            onDirectActionHandled = { sessionDirectAction = null },
+            onOpenChats =
+                openBotSettings?.let { open ->
+                    { open(BotSettingsPage.CHATS) }
+                },
+        )
+    }
     CompositionLocalProvider(
         LocalBotBubbleColor provides headerBot?.let { botAccentColor(it.displayAvatarMeta?.color) },
     ) {
@@ -951,20 +975,7 @@ fun ChatScreen(
                                     onLongClick = if (savedSessionId == null) null else ({ showTitleActions = true }),
                                 )
                             }
-                            ChatSessionActions(
-                                owner = dataScope,
-                                sessionId = savedSessionId,
-                                expanded = showTitleActions,
-                                onDismiss = { showTitleActions = false },
-                                onGoHome = { NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen) },
-                                onOpenHistory = { NavigationController.navigateTo(HistoryScreen) },
-                                canCloseSession = canCloseSession,
-                                snackbar = snackbarHostState,
-                                onRenamed = viewModel::onChatTitleRenamed,
-                                onArchived = viewModel::onChatArchived,
-                                directAction = sessionDirectAction,
-                                onDirectActionHandled = { sessionDirectAction = null },
-                            )
+                            HeaderSessionActions()
                         }
                         // The model picker lives in the composer toolbar, between the
                         // attach (+) and voice-call buttons (issue #589).
@@ -1078,24 +1089,7 @@ fun ChatScreen(
                                     onLongClickLabel = stringResource(R.string.chat_session_actions_open),
                                     onLongClick = if (savedSessionId == null) null else ({ showTitleActions = true }),
                                 )
-                                ChatSessionActions(
-                                    owner = dataScope,
-                                    sessionId = savedSessionId,
-                                    expanded = showTitleActions,
-                                    onDismiss = { showTitleActions = false },
-                                    onGoHome = { NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen) },
-                                    onOpenHistory = { NavigationController.navigateTo(HistoryScreen) },
-                                    canCloseSession = canCloseSession,
-                                    snackbar = snackbarHostState,
-                                    onRenamed = viewModel::onChatTitleRenamed,
-                                    onArchived = viewModel::onChatArchived,
-                                    directAction = sessionDirectAction,
-                                    onDirectActionHandled = { sessionDirectAction = null },
-                                    onOpenChats =
-                                        openBotSettings?.let { open ->
-                                            { open(BotSettingsPage.CHATS) }
-                                        },
-                                )
+                                HeaderSessionActions()
                             }
                         },
                     )

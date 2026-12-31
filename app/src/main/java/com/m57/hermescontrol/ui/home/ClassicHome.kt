@@ -505,7 +505,8 @@ fun ClassicBotHome(
                             profile = center,
                             state = state,
                             viewModel = viewModel,
-                            hasUnread = centerUnreadChats > 0,
+                            hasUnread =
+                                centerUnreadChats > 0 || (botStatuses.waitingChats[center.name] ?: 0) > 0,
                             onNewGroup = { profile ->
                                 groupPreselect = profile.name
                                 showNewMessage = true
@@ -769,7 +770,9 @@ private fun HomeBotListRow(
                 profile = profile,
                 state = state,
                 viewModel = viewModel,
-                hasUnread = profile.name in statuses.unread,
+                hasUnread =
+                    (statuses.unreadChats[profile.name] ?: 0) > 0 ||
+                        (statuses.waitingChats[profile.name] ?: 0) > 0,
                 onNewGroup = onNewGroup,
             )
         },

@@ -125,6 +125,7 @@ internal fun HomeBotContextMenu(
         )
         SheetHeader(title = title, onClose = onDismiss)
         item(HomeBotMenuAction.NEW_SESSION, R.string.home_bot_menu_new_session, Icons.Filled.AddComment)
+        // Same menu in every design; only the sheet look follows the active design.
         item(HomeBotMenuAction.LIVE_CALL, R.string.home_bot_menu_call, Icons.Filled.Phone)
         if (showNewGroup) {
             item(HomeBotMenuAction.NEW_GROUP, R.string.home_bot_menu_new_group, Icons.Outlined.GroupAdd)
