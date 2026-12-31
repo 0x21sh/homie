@@ -8,10 +8,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.13] - 2026-12-31
+
 ### Added
 
 - Analytics shows the subscription usage limits (e.g. Claude, ChatGPT/Codex): one card per provider with each
   window's used share and reset countdown, per account for credential pools (#130).
+
+### Changed
+
+- Halo home: a permanent search field in the bottom bar replaces the magnifier button (#126).
+- Halo home: the bottom-right button is now a pencil that starts a new chat with a picked bot. The activity
+  feed stays reachable through the apps sheet (#131).
+- Home menus: "New group chat" is now just "Group chat" (#132).
+- New defaults: the app font is Nunito and chat text starts at 1.05×. A stored chat text size stays; installs
+  without a stored font, including those that had picked Inter, move to Nunito (#127).
 
 ## [1.6.12] - 2026-12-31
 
