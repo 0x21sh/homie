@@ -30,8 +30,8 @@ class ReadingTypographyTest {
     }
 
     @Test
-    fun `default font is inter, every pick applies to ui and reading`() {
-        assertEquals(AppFont.INTER, AppFont.DEFAULT)
+    fun `default font is nunito, every pick applies to ui and reading`() {
+        assertEquals(AppFont.NUNITO, AppFont.DEFAULT)
         assertEquals(InterFontFamily, AppFont.INTER.readingFamily)
         assertEquals(InterFontFamily, AppFont.STANDARD.family)
         assertEquals(InterFontFamily, AppFont.STANDARD.readingFamily)
