@@ -313,18 +313,21 @@ class ChatScreenTest {
         mockkObject(AuthManager)
         try {
             every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
+            every { AuthManager.currentDataScope() } returns scope
             NavigationController.backStack = stack
             NavigationController.openChatSession("saved", scope = scope)
             NavigationController.consumePendingChatNavigation()
             composeTestRule.setContent {
-                viewModel(key = "chatSessionActions") {
-                    SessionsViewModel(
-                        currentActionScope = { scope },
-                        actionServiceFactory = { api },
-                        actionsOnly = true,
-                    )
+                CompositionLocalProvider(LocalAppDesign provides AppDesign.ORBIT) {
+                    viewModel(key = "chatSessionActions") {
+                        SessionsViewModel(
+                            currentActionScope = { scope },
+                            actionServiceFactory = { api },
+                            actionsOnly = true,
+                        )
+                    }
+                    ChatScreen(viewModel = chatModel)
                 }
-                ChatScreen(viewModel = chatModel)
             }
 
             composeTestRule.onNodeWithTag("chat_bot_settings").performTouchInput { longClick() }
@@ -337,6 +340,7 @@ class ChatScreenTest {
             assertTrue(home.top < history.top)
             assertTrue(history.top < rename.top)
 
+            composeTestRule.onNodeWithTag("chat_action_chats").assertDoesNotExist()
             composeTestRule.onNodeWithTag("chat_action_history").performClick()
             composeTestRule.onNodeWithTag("session_action_menu").assertDoesNotExist()
             assertEquals(BotSettingsKey(scope.inMemoryKey(), BotSettingsPage.HISTORY), stack.last())
