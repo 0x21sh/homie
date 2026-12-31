@@ -356,6 +356,7 @@ internal fun HomeBotRow(
                     onLongClickLabel = menuLabel,
                     onLongClick = { menuOpen = true },
                 ).semantics { statusDescription?.let { stateDescription = it } }
+                .testTag("home_bot_row")
                 .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -388,9 +389,9 @@ internal fun HomeBotRow(
                 )
             }
         }
-        Column(
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (state.clock.isNotEmpty()) {
                 Text(
@@ -398,14 +399,13 @@ internal fun HomeBotRow(
                     color = if (hasUnread) scheme.primary else scheme.onSurfaceSubtle,
                     style = TonalDefaults.Meta,
                     maxLines = 1,
+                    softWrap = false,
                 )
             }
-            Box(Modifier.size(width = 24.dp, height = 22.dp), contentAlignment = Alignment.CenterEnd) {
-                HomeStatusIndicator(
-                    waiting = state.waitingChats,
-                    unreadChats = state.unreadChats,
-                )
-            }
+            HomeStatusIndicator(
+                waiting = state.waitingChats,
+                unreadChats = state.unreadChats,
+            )
         }
     }
 }

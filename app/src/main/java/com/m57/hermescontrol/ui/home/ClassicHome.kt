@@ -855,7 +855,7 @@ private fun HomeHeroStatus(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BotRow(
+internal fun BotRow(
     profile: ProfileInfo,
     avatar: BotAvatarMeta?,
     mobileIcon: BotIcon?,
@@ -898,6 +898,7 @@ private fun BotRow(
                     onLongClickLabel = menuLabel,
                     onLongClick = { menuOpen = true },
                 ).semantics { statusDescription?.let { stateDescription = it } }
+                .testTag("home_classic_bot_row")
                 // The avatar slot carries 4dp for the work ring, so the picture itself starts at 16dp.
                 .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -954,9 +955,9 @@ private fun BotRow(
                 )
             }
         }
-        Column(
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (stamp.isNotEmpty()) {
                 Text(
@@ -964,6 +965,7 @@ private fun BotRow(
                     color = if (hasUnread) scheme.primary else scheme.onSurfaceSubtle,
                     style = TonalDefaults.Meta,
                     maxLines = 1,
+                    softWrap = false,
                 )
             }
             HomeUnreadBadge(unreadChats)
