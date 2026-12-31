@@ -79,6 +79,7 @@ fun ClassicAnalyticsScreen(
                     val summary = usage.summary()
                     if (summary.tokens == 0L && usage.totals.total_sessions == 0) {
                         EmptyState(title = stringResource(R.string.analytics_empty_title))
+                        UsageLimits(state, classic = true)
                         return@SettingsPageColumn
                     }
                     val totals =
@@ -117,6 +118,7 @@ fun ClassicAnalyticsScreen(
                                 },
                         )
                     }
+                    UsageLimits(state, classic = true)
                 }
             }
         }

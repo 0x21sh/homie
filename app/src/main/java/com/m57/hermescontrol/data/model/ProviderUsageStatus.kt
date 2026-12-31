@@ -88,6 +88,18 @@ fun ModelProvider.usageStatus(now: Instant = Instant.now()): ProviderUsageStatus
     )
 }
 
+/** How urgent a window's used percentage is under the backend's usage policy (or the 20%/10% left fallback). */
+internal enum class UsageSeverity { Normal, Warning, Critical }
+
+internal fun ProviderUsage.severityOf(usedPercent: Double): UsageSeverity {
+    val percentLeft = Math.round((100.0 - usedPercent).coerceIn(0.0, 100.0)).toInt()
+    return when {
+        percentLeft <= criticalLeftPercent(this) -> UsageSeverity.Critical
+        percentLeft <= warnLeftPercent(this) -> UsageSeverity.Warning
+        else -> UsageSeverity.Normal
+    }
+}
+
 private fun warnLeftPercent(usage: ProviderUsage): Int =
     usage.warn_used_percent?.let { Math.round(100.0 - it).toInt() } ?: LOW_QUOTA_PERCENT
 

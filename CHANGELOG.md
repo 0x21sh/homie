@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Analytics shows the subscription usage limits (e.g. Claude, ChatGPT/Codex): one card per provider with each
+  window's used share and reset countdown, per account for credential pools (#130).
+
 ## [1.6.12] - 2026-12-31
 
 ### Added

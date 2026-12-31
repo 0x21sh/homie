@@ -1,11 +1,11 @@
 package com.m57.hermescontrol.ui.orbit
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
+import com.m57.hermescontrol.theme.IconMaskFill
 
 /**
  * Fork (homie): Orbit's Agenten tab icon, design variant A3 from
@@ -38,6 +38,6 @@ internal val OrbitAgentTabIcon: ImageVector by lazy {
         ).addPath(
             pathData = PathParser().parsePathString("$disc $eyes").toNodes(),
             pathFillType = PathFillType.EvenOdd,
-            fill = SolidColor(Color.Black),
+            fill = SolidColor(IconMaskFill),
         ).build()
 }
