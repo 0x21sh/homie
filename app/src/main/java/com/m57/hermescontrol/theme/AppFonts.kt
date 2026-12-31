@@ -17,8 +17,8 @@ val LocalAppFont = staticCompositionLocalOf { AppFont.DEFAULT }
  *  - "monospace"  -> platform generic monospace ([FontFamily.Monospace])
  *  - "sans-serif" -> platform generic sans-serif ([FontFamily.SansSerif])
  *  - "Manrope"    -> bundled Manrope static weights (res/font/manrope_*.ttf)
- *  - "Nunito"     -> bundled Nunito static weights (res/font/nunito_*.ttf)
- *  - "Inter"      -> bundled Inter static weights (res/font/inter_*.ttf), the default
+ *  - "Nunito"     -> bundled Nunito static weights (res/font/nunito_*.ttf), the default
+ *  - "Inter"      -> bundled Inter static weights (res/font/inter_*.ttf)
  *  - "Literata"   -> bundled Literata static weights (res/font/literata_*.ttf)
  *
  * The bundled families are local assets (no runtime network request), licensed
@@ -41,7 +41,7 @@ enum class AppFont(
     ;
 
     companion object {
-        val DEFAULT: AppFont = INTER
+        val DEFAULT: AppFont = NUNITO
         private val byId = entries.associateBy { it.id }
 
         /** Resolves a persisted/selected family name; falls back to [DEFAULT]. */

@@ -4,6 +4,7 @@ import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
+import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
@@ -42,7 +43,7 @@ data class ServerStoreState(
     // Always written, so a later change of the default cannot alter a stored choice.
     @EncodeDefault val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     // App-wide font family id (see theme/AppFont); unknown ids fall back to AppFont.DEFAULT.
-    val appFontId: String = "Inter",
+    @EncodeDefault val appFontId: String = AppFont.DEFAULT.id,
     // Two-finger pinch on the transcript steps through the same text-size
     // presets as Settings → Chat. Opt-in: off by default.
     val chatPinchZoomEnabled: Boolean = false,
