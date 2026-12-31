@@ -13,9 +13,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.applock.ModalBottomSheet
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 
 /**
  * Unified action sheet (design variant C): replaces the anchored pop-up menus. Opens fully, scrolls
@@ -28,7 +31,8 @@ internal fun ActionSheet(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val cardStyle = LocalActionSheetCards.current
+    // Classic keeps its own sheet shape, surface and row/list layout even inside the card-style sheet.
+    val cardStyle = LocalActionSheetCards.current && LocalAppDesign.current != AppDesign.CLASSIC
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState =
@@ -55,7 +59,10 @@ internal fun ActionSheet(
                         bottom = if (cardStyle) 22.dp else 16.dp,
                     ),
             verticalArrangement = if (cardStyle) Arrangement.spacedBy(10.dp) else Arrangement.Top,
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(LocalActionSheetCards provides cardStyle) {
+                content()
+            }
+        }
     }
 }
