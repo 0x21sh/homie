@@ -3,6 +3,7 @@ package com.m57.hermescontrol.theme
 import com.m57.hermescontrol.data.config.ServerStoreSerializer
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -20,11 +21,19 @@ class AppFontPersistenceTest {
         }
 
     @Test
-    fun `new install and store without a font start with inter`() =
+    fun `new install and store without a font start with nunito`() =
         runBlocking {
-            assertEquals(AppFont.INTER, AppFont.fromId(ServerStoreSerializer.defaultValue.appFontId))
+            assertEquals(AppFont.NUNITO, AppFont.fromId(ServerStoreSerializer.defaultValue.appFontId))
             val read = ServerStoreSerializer.readFrom(ByteArrayInputStream("""{"baseUrl":"http://x"}""".toByteArray()))
-            assertEquals(AppFont.INTER, AppFont.fromId(read.appFontId))
+            assertEquals(AppFont.NUNITO, AppFont.fromId(read.appFontId))
+        }
+
+    @Test
+    fun `the default font is written so a later default cannot replace it`() =
+        runBlocking {
+            val out = ByteArrayOutputStream()
+            ServerStoreSerializer.writeTo(ServerStoreSerializer.defaultValue, out)
+            assertTrue(out.toString().contains("\"appFontId\":\"Nunito\""))
         }
 
     @Test
