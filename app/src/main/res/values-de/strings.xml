@@ -1505,6 +1505,7 @@
     <string name="notif_site_access_needed">Webzugriff erforderlich</string>
     <string name="notif_schedule_approval_needed">Freigabe für geplante Aufgabe erforderlich</string>
     <string name="notif_schedule_edit_approval_needed">Freigabe für Änderung einer geplanten Aufgabe erforderlich</string>
+    <string name="notif_spend_approval_needed">Freigabe für kostenpflichtige Aktion erforderlich</string>
     <string name="notif_action_allow">Erlauben</string>
     <string name="notif_allow_sent">Erlauben an Hermes gesendet</string>
     <string name="approval_folder_title">Ordnerzugriff</string>

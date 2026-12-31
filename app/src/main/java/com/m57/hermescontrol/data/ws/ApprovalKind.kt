@@ -3,7 +3,8 @@ package com.m57.hermescontrol.data.ws
 /**
  * Approval request kind (`ApprovalRequestParams.kind`). Absent means [COMMAND]:
  * older gateways never send it. `access` and `network` come from a sandbox
- * plugin asking about a folder or a website.
+ * plugin asking about a folder or a website; `spend` asks permission for a
+ * paid action (server preview `main` 4a08fca7cf).
  */
 enum class ApprovalKind(
     val wire: String,
@@ -13,6 +14,7 @@ enum class ApprovalKind(
     NETWORK("network"),
     SCHEDULE("schedule"),
     SCHEDULE_EDIT("schedule_edit"),
+    SPEND("spend"),
     ;
 
     /** Folder and site cards outlive their turn: the sandbox still waits for the answer. */
