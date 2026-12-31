@@ -8,6 +8,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.14] - 2027-01-01
+
+### Changed
+
+- Halo home: the bottom-right new-message button shows a pencil instead of the add-post icon (#141).
+
 ## [1.6.13] - 2026-12-31
 
 ### Added
