@@ -44,6 +44,10 @@ data class KanbanTaskUiState(
     val toastMessage: String? = null,
     val isSubmittingComment: Boolean = false,
     val isSavingDescription: Boolean = false,
+    val isSavingTitle: Boolean = false,
+    val isSavingPriority: Boolean = false,
+    val isSavingOptions: Boolean = false,
+    val isUnlinking: Boolean = false,
     val isReclaiming: Boolean = false,
     val isReassigning: Boolean = false,
     val isUpdatingModel: Boolean = false,
@@ -57,6 +61,13 @@ data class KanbanTaskUiState(
     val runInspection: KanbanRunInspection? = null,
     val runStateType: String? = null,
     val runStateName: String? = null,
+)
+
+data class KanbanTaskOptions(
+    val workspaceKind: String = "scratch",
+    val workspacePath: String = "",
+    val skills: List<String> = emptyList(),
+    val goalMode: Boolean = false,
 )
 
 class KanbanTaskViewModel(
@@ -369,6 +380,181 @@ class KanbanTaskViewModel(
                             isSavingDescription = false,
                             toastMessage = "Failed to save: ${result.error.message}",
                         )
+                    }
+                }
+            }
+        }
+    }
+
+    fun updateTitle(
+        board: String,
+        taskId: String,
+        newTitle: String,
+    ) {
+        val trimmed = newTitle.trim()
+        if (trimmed.isEmpty() || _uiState.value.isSavingTitle) return
+        _uiState.update { it.copy(isSavingTitle = true) }
+        viewModelScope.launch {
+            val result =
+                repository.updateTask(
+                    taskId = taskId,
+                    board = board,
+                    body = UpdateTaskBody(title = trimmed),
+                )
+            when (result) {
+                is NetworkResult.Success -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            isSavingTitle = false,
+                            detail =
+                                state.detail?.let { d ->
+                                    d.copy(task = d.task.copy(title = trimmed))
+                                },
+                            toastMessage = "Title saved",
+                        )
+                    }
+                }
+
+                is NetworkResult.Failure -> {
+                    _uiState.update {
+                        it.copy(
+                            isSavingTitle = false,
+                            toastMessage = "Failed to save title: ${result.error.message}",
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun updatePriority(
+        board: String,
+        taskId: String,
+        priority: Int,
+    ) {
+        if (_uiState.value.isSavingPriority) return
+        _uiState.update { it.copy(isSavingPriority = true) }
+        viewModelScope.launch {
+            val result =
+                repository.updateTask(
+                    taskId = taskId,
+                    board = board,
+                    body = UpdateTaskBody(priority = priority),
+                )
+            when (result) {
+                is NetworkResult.Success -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            isSavingPriority = false,
+                            detail =
+                                state.detail?.let { d ->
+                                    d.copy(task = d.task.copy(priority = priority))
+                                },
+                            toastMessage = "Priority updated",
+                        )
+                    }
+                }
+
+                is NetworkResult.Failure -> {
+                    _uiState.update {
+                        it.copy(
+                            isSavingPriority = false,
+                            toastMessage = "Failed to save priority: ${result.error.message}",
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun updateTaskOptions(
+        board: String,
+        taskId: String,
+        options: KanbanTaskOptions,
+    ) {
+        if (_uiState.value.isSavingOptions) return
+        val kind = options.workspaceKind.trim().ifBlank { "scratch" }
+        val path = options.workspacePath.trim()
+        val fields = if (kind == "scratch") "" else path
+        _uiState.update { it.copy(isSavingOptions = true) }
+        viewModelScope.launch {
+            val result =
+                repository.updateTask(
+                    taskId = taskId,
+                    board = board,
+                    body =
+                        UpdateTaskBody(
+                            workspaceKind = kind,
+                            workspacePath = fields,
+                            skills = options.skills,
+                            goalMode = options.goalMode,
+                        ),
+                )
+            when (result) {
+                is NetworkResult.Success -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            isSavingOptions = false,
+                            detail =
+                                state.detail?.let { d ->
+                                    d.copy(
+                                        task =
+                                            d.task.copy(
+                                                workspaceKind = kind,
+                                                workspacePath = fields.ifBlank { null },
+                                                skills = options.skills,
+                                                goalMode = options.goalMode,
+                                            ),
+                                    )
+                                },
+                            toastMessage = "Options saved",
+                        )
+                    }
+                }
+
+                is NetworkResult.Failure -> {
+                    _uiState.update {
+                        it.copy(
+                            isSavingOptions = false,
+                            toastMessage = "Failed to save options: ${result.error.message}",
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun removeParentLink(
+        board: String,
+        taskId: String,
+        parentId: String,
+    ) {
+        if (parentId.isBlank() || _uiState.value.isUnlinking) return
+        _uiState.update { it.copy(isUnlinking = true) }
+        viewModelScope.launch {
+            when (val result = repository.deleteTaskLink(board, parentId.trim(), taskId)) {
+                is NetworkResult.Success -> {
+                    if (result.data.ok) {
+                        _uiState.update { state ->
+                            state.copy(
+                                isUnlinking = false,
+                                detail =
+                                    state.detail?.let { d ->
+                                        d.copy(links = d.links.copy(parents = d.links.parents - parentId))
+                                    },
+                                toastMessage = "Parent removed",
+                            )
+                        }
+                    } else {
+                        _uiState.update {
+                            it.copy(isUnlinking = false, toastMessage = "Parent link was not removed")
+                        }
+                    }
+                }
+
+                is NetworkResult.Failure -> {
+                    _uiState.update {
+                        it.copy(isUnlinking = false, toastMessage = result.error.message)
                     }
                 }
             }

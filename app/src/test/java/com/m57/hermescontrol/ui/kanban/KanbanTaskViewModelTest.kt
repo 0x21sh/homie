@@ -11,7 +11,10 @@ import com.m57.hermescontrol.data.model.KanbanTaskDetailResponse
 import com.m57.hermescontrol.data.model.KanbanTaskFull
 import com.m57.hermescontrol.data.model.SpecifyTaskResponse
 import com.m57.hermescontrol.data.model.TaskLinkResponse
+import com.m57.hermescontrol.data.model.TaskLinks
 import com.m57.hermescontrol.data.model.TerminateRunResponse
+import com.m57.hermescontrol.data.model.UpdateTaskBody
+import com.m57.hermescontrol.data.model.UpdateTaskResponse
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.KanbanRepository
@@ -455,6 +458,358 @@ class KanbanTaskViewModelTest {
             // Two concurrent triggers coalesce into exactly one reconciliation read.
             coVerify(exactly = 2) { mockRepository.getTask("t_1", "dev") }
             coVerify(exactly = 0) { mockRepository.listAttachments("t_1", "dev") }
+            vm.onCleared()
+        }
+
+    @Test
+    fun testUpdateTitleTrimsAndUpdatesTaskOnSuccess() =
+        runTest(testDispatcher) {
+            val task = KanbanTaskFull(id = "t_1", title = "Old", status = "todo")
+            val patchSlot = slot<UpdateTaskBody>()
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns
+                NetworkResult.Success(KanbanTaskDetailResponse(task = task))
+            coEvery { mockRepository.updateTask("t_1", "dev", capture(patchSlot)) } returns
+                NetworkResult.Success(UpdateTaskResponse(task = null))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.updateTitle("dev", "t_1", "  New title  ")
+            testDispatcher.scheduler.runCurrent()
+
+            assertEquals("New title", patchSlot.captured.title)
+            assertEquals(
+                "New title",
+                vm.uiState.value.detail
+                    ?.task
+                    ?.title,
+            )
+            assertTrue(!vm.uiState.value.isSavingTitle)
+            vm.onCleared()
+        }
+
+    @Test
+    fun testUpdateTitleRejectsBlankTitleWithoutRequest() =
+        runTest(testDispatcher) {
+            val task = KanbanTaskFull(id = "t_1", title = "Old", status = "todo")
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns
+                NetworkResult.Success(KanbanTaskDetailResponse(task = task))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.updateTitle("dev", "t_1", "   ")
+            testDispatcher.scheduler.runCurrent()
+
+            coVerify(exactly = 0) { mockRepository.updateTask(any(), any(), any()) }
+            assertEquals(
+                "Old",
+                vm.uiState.value.detail
+                    ?.task
+                    ?.title,
+            )
+            vm.onCleared()
+        }
+
+    @Test
+    fun testUpdateTitleFailureShowsToastAndKeepsTitle() =
+        runTest(testDispatcher) {
+            val task = KanbanTaskFull(id = "t_1", title = "Old", status = "todo")
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns
+                NetworkResult.Success(KanbanTaskDetailResponse(task = task))
+            coEvery { mockRepository.updateTask("t_1", "dev", any()) } returns
+                NetworkResult.Failure(NetworkError.Http(400, "title cannot be empty"))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.updateTitle("dev", "t_1", "New")
+            testDispatcher.scheduler.runCurrent()
+
+            assertTrue(
+                vm.uiState.value.toastMessage
+                    ?.contains("title cannot be empty") == true,
+            )
+            assertEquals(
+                "Old",
+                vm.uiState.value.detail
+                    ?.task
+                    ?.title,
+            )
+            assertTrue(!vm.uiState.value.isSavingTitle)
+            vm.onCleared()
+        }
+
+    @Test
+    fun testUpdatePriorityUpdatesTaskAndPatch() =
+        runTest(testDispatcher) {
+            val task = KanbanTaskFull(id = "t_1", title = "Task", status = "todo", priority = 0)
+            val patchSlot = slot<UpdateTaskBody>()
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns
+                NetworkResult.Success(KanbanTaskDetailResponse(task = task))
+            coEvery { mockRepository.updateTask("t_1", "dev", capture(patchSlot)) } returns
+                NetworkResult.Success(UpdateTaskResponse(task = null))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.updatePriority("dev", "t_1", 3)
+            testDispatcher.scheduler.runCurrent()
+
+            assertEquals(3, patchSlot.captured.priority)
+            assertEquals(null, patchSlot.captured.title)
+            assertEquals(
+                3,
+                vm.uiState.value.detail
+                    ?.task
+                    ?.priority,
+            )
+            vm.onCleared()
+        }
+
+    @Test
+    fun testUpdatePriorityFailureShowsToastAndKeepsPriority() =
+        runTest(testDispatcher) {
+            val task = KanbanTaskFull(id = "t_1", title = "Task", status = "todo", priority = 1)
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns
+                NetworkResult.Success(KanbanTaskDetailResponse(task = task))
+            coEvery { mockRepository.updateTask("t_1", "dev", any()) } returns
+                NetworkResult.Failure(NetworkError.Http(500, "boom"))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.updatePriority("dev", "t_1", 2)
+            testDispatcher.scheduler.runCurrent()
+
+            assertTrue(
+                vm.uiState.value.toastMessage
+                    ?.contains("Failed to save priority") == true,
+            )
+            assertEquals(
+                1,
+                vm.uiState.value.detail
+                    ?.task
+                    ?.priority,
+            )
+            vm.onCleared()
+        }
+
+    @Test
+    fun testUpdateTaskOptionsSendsWorkspaceSkillsAndGoalMode() =
+        runTest(testDispatcher) {
+            val task = KanbanTaskFull(id = "t_1", title = "Task", status = "todo", workspaceKind = "scratch")
+            val patchSlot = slot<UpdateTaskBody>()
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns
+                NetworkResult.Success(KanbanTaskDetailResponse(task = task))
+            coEvery { mockRepository.updateTask("t_1", "dev", capture(patchSlot)) } returns
+                NetworkResult.Success(UpdateTaskResponse(task = null))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.updateTaskOptions(
+                "dev",
+                "t_1",
+                KanbanTaskOptions(
+                    workspaceKind = "dir",
+                    workspacePath = " /srv/work ",
+                    skills = listOf("git", "tests"),
+                    goalMode = true,
+                ),
+            )
+            testDispatcher.scheduler.runCurrent()
+
+            val patch = patchSlot.captured
+            assertEquals("dir", patch.workspaceKind)
+            assertEquals("/srv/work", patch.workspacePath)
+            assertEquals(listOf("git", "tests"), patch.skills)
+            assertEquals(true, patch.goalMode)
+            assertEquals(
+                "dir",
+                vm.uiState.value.detail
+                    ?.task
+                    ?.workspaceKind,
+            )
+            assertEquals(
+                "/srv/work",
+                vm.uiState.value.detail
+                    ?.task
+                    ?.workspacePath,
+            )
+            assertEquals(
+                listOf("git", "tests"),
+                vm.uiState.value.detail
+                    ?.task
+                    ?.skills,
+            )
+            assertEquals(
+                true,
+                vm.uiState.value.detail
+                    ?.task
+                    ?.goalMode,
+            )
+            vm.onCleared()
+        }
+
+    @Test
+    fun testUpdateTaskOptionsScratchClearsPath() =
+        runTest(testDispatcher) {
+            val task =
+                KanbanTaskFull(
+                    id = "t_1",
+                    title = "Task",
+                    status = "todo",
+                    workspaceKind = "dir",
+                    workspacePath = "/srv/work",
+                )
+            val patchSlot = slot<UpdateTaskBody>()
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns
+                NetworkResult.Success(KanbanTaskDetailResponse(task = task))
+            coEvery { mockRepository.updateTask("t_1", "dev", capture(patchSlot)) } returns
+                NetworkResult.Success(UpdateTaskResponse(task = null))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.updateTaskOptions(
+                "dev",
+                "t_1",
+                KanbanTaskOptions(workspaceKind = "scratch", workspacePath = "/srv/work", skills = emptyList()),
+            )
+            testDispatcher.scheduler.runCurrent()
+
+            assertEquals("scratch", patchSlot.captured.workspaceKind)
+            assertEquals("", patchSlot.captured.workspacePath)
+            assertEquals(emptyList<String>(), patchSlot.captured.skills)
+            assertEquals(false, patchSlot.captured.goalMode)
+            assertEquals(
+                null,
+                vm.uiState.value.detail
+                    ?.task
+                    ?.workspacePath,
+            )
+            vm.onCleared()
+        }
+
+    @Test
+    fun testUpdateTaskOptionsFailureShowsToastAndKeepsState() =
+        runTest(testDispatcher) {
+            val task =
+                KanbanTaskFull(
+                    id = "t_1",
+                    title = "Task",
+                    status = "todo",
+                    workspaceKind = "scratch",
+                    goalMode = false,
+                )
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns
+                NetworkResult.Success(KanbanTaskDetailResponse(task = task))
+            coEvery { mockRepository.updateTask("t_1", "dev", any()) } returns
+                NetworkResult.Failure(NetworkError.Http(400, "bad workspace_kind"))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.updateTaskOptions("dev", "t_1", KanbanTaskOptions(workspaceKind = "dir", goalMode = true))
+            testDispatcher.scheduler.runCurrent()
+
+            assertTrue(
+                vm.uiState.value.toastMessage
+                    ?.contains("bad workspace_kind") == true,
+            )
+            assertEquals(
+                "scratch",
+                vm.uiState.value.detail
+                    ?.task
+                    ?.workspaceKind,
+            )
+            assertEquals(
+                false,
+                vm.uiState.value.detail
+                    ?.task
+                    ?.goalMode,
+            )
+            vm.onCleared()
+        }
+
+    @Test
+    fun testRemoveParentLinkRemovesParentOnSuccess() =
+        runTest(testDispatcher) {
+            val task = KanbanTaskFull(id = "t_1", title = "Child", status = "todo")
+            val detail =
+                KanbanTaskDetailResponse(task = task, links = TaskLinks(parents = listOf("t_parent", "t_other")))
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns NetworkResult.Success(detail)
+            coEvery { mockRepository.deleteTaskLink("dev", "t_parent", "t_1") } returns
+                NetworkResult.Success(TaskLinkResponse(ok = true))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.removeParentLink("dev", "t_1", "t_parent")
+            testDispatcher.scheduler.runCurrent()
+
+            assertEquals(
+                listOf("t_other"),
+                vm.uiState.value.detail
+                    ?.links
+                    ?.parents,
+            )
+            assertEquals("Parent removed", vm.uiState.value.toastMessage)
+            vm.onCleared()
+        }
+
+    @Test
+    fun testRemoveParentLinkFailureKeepsParentAndShowsToast() =
+        runTest(testDispatcher) {
+            val task = KanbanTaskFull(id = "t_1", title = "Child", status = "todo")
+            val detail = KanbanTaskDetailResponse(task = task, links = TaskLinks(parents = listOf("t_parent")))
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns NetworkResult.Success(detail)
+            coEvery { mockRepository.deleteTaskLink("dev", "t_parent", "t_1") } returns
+                NetworkResult.Failure(NetworkError.Http(500, "link delete failed"))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.removeParentLink("dev", "t_1", "t_parent")
+            testDispatcher.scheduler.runCurrent()
+
+            assertEquals(
+                listOf("t_parent"),
+                vm.uiState.value.detail
+                    ?.links
+                    ?.parents,
+            )
+            assertEquals("link delete failed", vm.uiState.value.toastMessage)
+            assertTrue(!vm.uiState.value.isUnlinking)
+            vm.onCleared()
+        }
+
+    @Test
+    fun testRemoveParentLinkNotOkKeepsParentAndShowsToast() =
+        runTest(testDispatcher) {
+            val task = KanbanTaskFull(id = "t_1", title = "Child", status = "todo")
+            val detail = KanbanTaskDetailResponse(task = task, links = TaskLinks(parents = listOf("t_parent")))
+            coEvery { mockRepository.getTask("t_1", "dev", any(), any()) } returns NetworkResult.Success(detail)
+            coEvery { mockRepository.deleteTaskLink("dev", "t_parent", "t_1") } returns
+                NetworkResult.Success(TaskLinkResponse(ok = false))
+
+            val vm = createViewModel()
+            vm.loadTask("dev", "t_1")
+            testDispatcher.scheduler.runCurrent()
+            vm.removeParentLink("dev", "t_1", "t_parent")
+            testDispatcher.scheduler.runCurrent()
+
+            assertEquals(
+                listOf("t_parent"),
+                vm.uiState.value.detail
+                    ?.links
+                    ?.parents,
+            )
+            assertTrue(
+                vm.uiState.value.toastMessage
+                    ?.contains("not removed") == true,
+            )
             vm.onCleared()
         }
 

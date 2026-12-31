@@ -4,7 +4,9 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,10 +27,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Warning
@@ -54,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -86,6 +93,7 @@ import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.kanban.components.KanbanModelOverrideEditor
+import com.m57.hermescontrol.ui.kanban.components.KanbanPriorityChips
 import com.m57.hermescontrol.ui.kanban.components.kanbanColumnLabel
 import com.m57.hermescontrol.util.StreamingUriRequestBody
 import kotlinx.coroutines.CancellationException
@@ -98,8 +106,10 @@ import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
+import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 import com.m57.hermescontrol.ui.common.HapticDropdownMenuItem as DropdownMenuItem
+import com.m57.hermescontrol.ui.common.HapticFilterChip as FilterChip
 import com.m57.hermescontrol.ui.common.HapticTab as Tab
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -122,27 +132,109 @@ fun KanbanTaskScreen(
             stringResource(R.string.kanban_tab_files),
         )
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var isEditingTitle by remember { mutableStateOf(false) }
+    var titleSaveRequested by remember { mutableStateOf(false) }
+    var titleDraft by remember { mutableStateOf("") }
     var runToTerminate by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(boardSlug, taskId) {
         viewModel.loadTask(boardSlug, taskId)
     }
 
+    LaunchedEffect(state.detail?.task?.title, titleSaveRequested) {
+        if (titleSaveRequested && state.detail?.task?.title == titleDraft.trim()) {
+            isEditingTitle = false
+            titleSaveRequested = false
+        }
+    }
+
     ToastEffect(toastMessage = state.toastMessage, onClearToast = viewModel::clearToast)
 
     HermesScaffold(
         title = {
-            Column {
-                Text(
-                    text = state.detail?.task?.title ?: stringResource(R.string.kanban_task_details),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = "#${taskId.removePrefix("t_").take(8)} • $boardSlug",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (isEditingTitle) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    OutlinedTextField(
+                        value = titleDraft,
+                        onValueChange = { titleDraft = it },
+                        singleLine = true,
+                        enabled = !state.isSavingTitle,
+                        textStyle = MaterialTheme.typography.titleMedium,
+                        placeholder = { Text(stringResource(R.string.kanban_task_title)) },
+                        modifier = Modifier.weight(1f).testTag("kanban_title_field"),
+                    )
+                    HermesTooltip(stringResource(R.string.action_save)) {
+                        IconButton(
+                            onClick = {
+                                if (titleDraft.isNotBlank()) {
+                                    titleSaveRequested = true
+                                    viewModel.updateTitle(boardSlug, taskId, titleDraft)
+                                }
+                            },
+                            enabled = titleDraft.isNotBlank() && !state.isSavingTitle,
+                            modifier = Modifier.testTag("kanban_title_save"),
+                        ) {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = stringResource(R.string.action_save),
+                            )
+                        }
+                    }
+                    HermesTooltip(stringResource(R.string.action_cancel)) {
+                        IconButton(
+                            onClick = {
+                                isEditingTitle = false
+                                titleSaveRequested = false
+                            },
+                            modifier = Modifier.testTag("kanban_title_cancel"),
+                        ) {
+                            Icon(
+                                Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.action_cancel),
+                            )
+                        }
+                    }
+                }
+            } else {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = state.detail?.task?.title ?: stringResource(R.string.kanban_task_details),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (state.detail != null) {
+                            HermesTooltip(stringResource(R.string.kanban_edit_title)) {
+                                IconButton(
+                                    onClick = {
+                                        titleDraft =
+                                            state.detail
+                                                ?.task
+                                                ?.title
+                                                .orEmpty()
+                                        isEditingTitle = true
+                                    },
+                                    modifier = Modifier.testTag("kanban_title_edit_button"),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Edit,
+                                        contentDescription = stringResource(R.string.kanban_edit_title),
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        text = "#${taskId.removePrefix("t_").take(8)} • $boardSlug",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
         navigationIcon = NavIcon.Back(onBack),
@@ -197,11 +289,21 @@ fun KanbanTaskScreen(
                                 pinnedModels = state.pinnedModels,
                                 estimate = state.estimate,
                                 isEstimating = state.isEstimating,
+                                isSavingOptions = state.isSavingOptions,
+                                isSavingPriority = state.isSavingPriority,
+                                isLinking = state.isLinking,
+                                isUnlinking = state.isUnlinking,
                                 onReassign = { newProfile ->
                                     viewModel.reassign(boardSlug, taskId, newProfile)
                                 },
                                 onUpdateModel = { override ->
                                     viewModel.updateModelOverride(boardSlug, taskId, override)
+                                },
+                                onUpdatePriority = { priority ->
+                                    viewModel.updatePriority(boardSlug, taskId, priority)
+                                },
+                                onSaveOptions = { options ->
+                                    viewModel.updateTaskOptions(boardSlug, taskId, options)
                                 },
                                 onEstimate = {
                                     viewModel.estimateTask(boardSlug, taskId)
@@ -218,9 +320,11 @@ fun KanbanTaskScreen(
                                     viewModel.reclaim(boardSlug, taskId)
                                 },
                                 isSpecifying = state.isSpecifying,
-                                isLinking = state.isLinking,
                                 onSpecify = { viewModel.specifyTask(boardSlug, taskId) },
                                 onAddParent = { viewModel.createParentLink(boardSlug, taskId, it) },
+                                onRemoveParent = { parentId ->
+                                    viewModel.removeParentLink(boardSlug, taskId, parentId)
+                                },
                             )
                         }
 
@@ -367,22 +471,29 @@ private fun TaskOverviewTab(
     pinnedModels: List<PinnedModel>,
     estimate: TaskEstimate?,
     isEstimating: Boolean,
+    isSavingOptions: Boolean,
+    isSavingPriority: Boolean,
+    isLinking: Boolean,
+    isUnlinking: Boolean,
     onReassign: (String?) -> Unit,
     onUpdateModel: (KanbanModelOverride) -> Unit,
+    onUpdatePriority: (Int) -> Unit,
+    onSaveOptions: (KanbanTaskOptions) -> Unit,
     onEstimate: () -> Unit,
     onNavigateToTask: (String) -> Unit,
     onSaveDescription: (String) -> Unit,
     onReclaim: () -> Unit,
     isSpecifying: Boolean,
-    isLinking: Boolean,
     onSpecify: () -> Unit,
     onAddParent: (String) -> Unit,
+    onRemoveParent: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var isEditingDescription by remember { mutableStateOf(false) }
     var descriptionDraft by remember(task.body) { mutableStateOf(task.body ?: "") }
     var assigneeMenuExpanded by remember { mutableStateOf(false) }
     var parentDraft by remember { mutableStateOf("") }
+    var parentToRemove by remember { mutableStateOf<String?>(null) }
     val statusColors = LocalHermesStatusColors.current
 
     val currentModelOverride =
@@ -391,7 +502,7 @@ private fun TaskOverviewTab(
         }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().testTag("kanban_task_overview_list"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -509,12 +620,19 @@ private fun TaskOverviewTab(
                         }
                     }
 
-                    task.priority?.let {
-                        MetaRow(
-                            label = stringResource(R.string.homie_kanban_meta_priority),
-                            value = it.toString(),
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.homie_kanban_meta_priority),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    KanbanPriorityChips(
+                        selected = task.priority ?: 0,
+                        onSelect = onUpdatePriority,
+                        enabled = !isSavingPriority,
+                        modifier = Modifier.testTag("kanban_detail_priority"),
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
                     task.tenant?.let { MetaRow(label = stringResource(R.string.homie_kanban_meta_tenant), value = it) }
                     task.workspaceKind?.let {
                         MetaRow(
@@ -554,6 +672,13 @@ private fun TaskOverviewTab(
                     )
                 }
             }
+
+            // Advanced options card: workspace, skills, goal mode (same fields as create sheet)
+            KanbanTaskOptionsCard(
+                task = task,
+                isSaving = isSavingOptions,
+                onSave = onSaveOptions,
+            )
 
             // Dependencies Section
             run {
@@ -601,7 +726,22 @@ private fun TaskOverviewTab(
                                 links.parents.forEach { parentId ->
                                     SuggestionChip(
                                         onClick = { onNavigateToTask(parentId) },
-                                        label = { Text("#${parentId.removePrefix("t_").take(6)}") },
+                                        label = {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text("#${parentId.removePrefix("t_").take(6)}")
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Icon(
+                                                    imageVector = Icons.Filled.Close,
+                                                    contentDescription = stringResource(R.string.kanban_remove_parent),
+                                                    modifier =
+                                                        Modifier
+                                                            .size(16.dp)
+                                                            .clickable(enabled = !isUnlinking) {
+                                                                parentToRemove = parentId
+                                                            }.testTag("kanban_remove_parent_$parentId"),
+                                                )
+                                            }
+                                        },
                                     )
                                 }
                             }
@@ -794,7 +934,168 @@ private fun TaskOverviewTab(
             }
         }
     }
+
+    parentToRemove?.let { parentId ->
+        AlertDialog(
+            onDismissRequest = { parentToRemove = null },
+            title = { Text(stringResource(R.string.kanban_remove_parent_title)) },
+            text = { Text(stringResource(R.string.kanban_remove_parent_confirm)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        parentToRemove = null
+                        onRemoveParent(parentId)
+                    },
+                    modifier = Modifier.testTag("kanban_remove_parent_confirm_button"),
+                ) { Text(stringResource(R.string.kanban_remove_parent)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { parentToRemove = null }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
 }
+
+@Composable
+private fun KanbanTaskOptionsCard(
+    task: KanbanTaskFull,
+    isSaving: Boolean,
+    onSave: (KanbanTaskOptions) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var workspaceKind by remember(task.workspaceKind) { mutableStateOf(task.workspaceKind ?: "scratch") }
+    var workspacePath by remember(task.workspacePath) { mutableStateOf(task.workspacePath ?: "") }
+    var skillsText by remember(task.skills) { mutableStateOf(task.skills.orEmpty().joinToString(", ")) }
+    var goalMode by remember(task.goalMode) { mutableStateOf(task.goalMode ?: false) }
+
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { expanded = !expanded }
+                        .testTag("kanban_detail_advanced_toggle")
+                        .padding(vertical = 4.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.kanban_advanced_options),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.kanban_workspace_kind),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .testTag("kanban_detail_workspace_kinds"),
+                    ) {
+                        listOf(
+                            "scratch" to stringResource(R.string.kanban_workspace_scratch),
+                            "worktree" to stringResource(R.string.kanban_workspace_worktree),
+                            "dir" to stringResource(R.string.kanban_workspace_dir),
+                        ).forEach { (kind, label) ->
+                            FilterChip(
+                                selected = workspaceKind == kind,
+                                onClick = { workspaceKind = kind },
+                                label = { Text(label) },
+                                enabled = !isSaving,
+                                modifier = Modifier.testTag("kanban_detail_workspace_kind_$kind"),
+                            )
+                        }
+                    }
+                    if (workspaceKind == "worktree" || workspaceKind == "dir") {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = workspacePath,
+                            onValueChange = { workspacePath = it },
+                            label = { Text(stringResource(R.string.kanban_workspace_path)) },
+                            placeholder = { Text(stringResource(R.string.kanban_workspace_path_hint)) },
+                            modifier = Modifier.fillMaxWidth().testTag("kanban_detail_workspace_path"),
+                            singleLine = true,
+                            enabled = !isSaving,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = skillsText,
+                        onValueChange = { skillsText = it },
+                        label = { Text(stringResource(R.string.kanban_skills)) },
+                        placeholder = { Text(stringResource(R.string.kanban_skills_placeholder)) },
+                        modifier = Modifier.fillMaxWidth().testTag("kanban_detail_skills"),
+                        singleLine = true,
+                        enabled = !isSaving,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.kanban_goal_mode),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(
+                                text = stringResource(R.string.kanban_goal_mode_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = goalMode,
+                            onCheckedChange = { goalMode = it },
+                            enabled = !isSaving,
+                            modifier = Modifier.testTag("kanban_detail_goal_mode"),
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            onSave(
+                                KanbanTaskOptions(
+                                    workspaceKind = workspaceKind,
+                                    workspacePath = workspacePath,
+                                    skills = parseKanbanSkills(skillsText),
+                                    goalMode = goalMode,
+                                ),
+                            )
+                        },
+                        enabled = !isSaving,
+                        modifier = Modifier.fillMaxWidth().testTag("kanban_detail_options_save"),
+                    ) { Text(stringResource(R.string.action_save)) }
+                }
+            }
+        }
+    }
+}
+
+internal fun parseKanbanSkills(text: String): List<String> =
+    text.split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
 @Composable
 private fun TaskDiscussionTab(
