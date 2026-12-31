@@ -8,11 +8,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReadingTypographyTest {
-    private val ui = typographyFor(InterFontFamily)
+    private val ui = orbitTypography(InterFontFamily)
 
     @Test
     fun `chat body styles use the reading family at 15_5sp with 24sp line height and weight 400`() {
-        val reading = readingTypography(ui, LiterataFontFamily)
+        val reading = readingTypography(ui, LiterataFontFamily, readingSizeForDesign(AppDesign.ORBIT))
         listOf(reading.bodyLarge, reading.bodyMedium).forEach { style ->
             assertEquals(LiterataFontFamily, style.fontFamily)
             assertEquals(15.5.sp, style.fontSize)
@@ -23,7 +23,7 @@ class ReadingTypographyTest {
 
     @Test
     fun `dates labels and titles keep the ui family`() {
-        val reading = readingTypography(ui, LiterataFontFamily)
+        val reading = readingTypography(ui, LiterataFontFamily, readingSizeForDesign(AppDesign.ORBIT))
         assertEquals(InterFontFamily, reading.bodySmall.fontFamily)
         assertEquals(InterFontFamily, reading.labelSmall.fontFamily)
         assertEquals(InterFontFamily, reading.titleMedium.fontFamily)

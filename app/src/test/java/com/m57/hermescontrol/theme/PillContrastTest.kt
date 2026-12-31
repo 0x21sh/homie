@@ -11,7 +11,11 @@ import org.junit.Test
 class PillContrastTest {
     @Test
     fun everyPillToneIsReadable() {
-        for (scheme in listOf(homeColorScheme(true), homeColorScheme(false))) {
+        val schemes =
+            AppDesign.entries.flatMap { design ->
+                listOf(false, true).map { dark -> colorSchemeForDesign(design, dark) }
+            }
+        for (scheme in schemes) {
             for (tone in PillTone.entries) {
                 val (fill, text) = tone.colors(scheme)
                 val a = fill.compositeOver(scheme.surfaceContainer).luminance() + 0.05f

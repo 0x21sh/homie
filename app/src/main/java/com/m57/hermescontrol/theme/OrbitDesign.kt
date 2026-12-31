@@ -271,11 +271,3 @@ internal fun orbitHeroTextStyle(family: FontFamily): TextStyle =
 val OrbitHeroTextStyle: TextStyle
     @Composable
     get() = orbitHeroTextStyle(MaterialTheme.typography.titleLarge.fontFamily ?: FontFamily.Default)
-
-/** Typography for [design], keeping the user's app font for body text. */
-internal fun typographyForDesign(
-    design: AppDesign,
-    appFont: AppFont,
-): Typography = if (design == AppDesign.ORBIT) orbitTypography(appFont.family) else typographyFor(appFont.family)
-
-internal fun shapesForDesign(design: AppDesign): Shapes = if (design == AppDesign.ORBIT) OrbitShapes else HermesShapes

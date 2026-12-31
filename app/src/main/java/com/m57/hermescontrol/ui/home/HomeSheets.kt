@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BarChart
@@ -55,7 +53,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,7 +69,6 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
-import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.orbit.OrbitTileButton
@@ -261,63 +257,27 @@ private fun HomeAppsEditHeader(onDone: () -> Unit) {
     }
 }
 
-/** Fork (homie): sheet header (title left, tonal „Bearbeiten“/„Fertig“ pill right) above the grid. */
+/** Fork (homie): sheet header (title left, edit action right) above the grid. */
 @Composable
 private fun HomeAppsSheetHeader(
     editing: Boolean,
     onToggleEdit: () -> Unit,
 ) {
     val description = stringResource(if (editing) R.string.home_apps_edit_done else R.string.home_apps_edit_visible)
-    if (LocalAppDesign.current == AppDesign.ORBIT) {
-        Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.home_apps_title),
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                com.m57.hermescontrol.ui.common.HermesIconButton(
-                    imageVector = if (editing) Icons.Outlined.Check else Icons.Outlined.Edit,
-                    label = description,
-                    onClick = onToggleEdit,
-                    modifier = Modifier.testTag(if (editing) "home_apps_edit_done" else "home_apps_edit"),
-                )
-            }
-            if (editing) {
-                Text(
-                    text = stringResource(R.string.home_apps_edit_hint),
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        return
-    }
     Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(R.string.home_apps_title),
                 modifier = Modifier.weight(1f).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            ExpressiveFilledTonalButton(
+            com.m57.hermescontrol.ui.common.HermesIconButton(
+                imageVector = if (editing) Icons.Outlined.Check else Icons.Outlined.Edit,
+                label = description,
                 onClick = onToggleEdit,
-                shape = CircleShape,
-                modifier =
-                    Modifier
-                        .semantics { contentDescription = description }
-                        .testTag(if (editing) "home_apps_edit_done" else "home_apps_edit"),
-            ) {
-                Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text(
-                    text = stringResource(if (editing) R.string.home_apps_edit_done else R.string.grouped_edit),
-                    modifier = Modifier.padding(start = 6.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
+                modifier = Modifier.testTag(if (editing) "home_apps_edit_done" else "home_apps_edit"),
+            )
         }
         if (editing) {
             Text(
@@ -390,7 +350,6 @@ private fun HomeAppTileCell(tile: HomeAppTile) {
         )
         return
     }
-    val classic = LocalAppDesign.current == AppDesign.CLASSIC
     Column(
         modifier =
             Modifier
@@ -398,8 +357,8 @@ private fun HomeAppTileCell(tile: HomeAppTile) {
                 .clip(HomeSheetTileShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(role = Role.Button, onClick = tile.onClick)
-                .heightIn(min = if (classic) 88.dp else 96.dp)
-                .padding(horizontal = 8.dp, vertical = if (classic) 8.dp else 14.dp)
+                .heightIn(min = 88.dp)
+                .padding(horizontal = 8.dp, vertical = 8.dp)
                 .testTag(tile.testTag),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -407,15 +366,10 @@ private fun HomeAppTileCell(tile: HomeAppTile) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
             Icon(tile.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
         }
-        Spacer(Modifier.size(if (classic) 6.dp else 8.dp))
+        Spacer(Modifier.size(6.dp))
         Text(
             text = stringResource(tile.label),
-            style =
-                if (classic) {
-                    MaterialTheme.typography.labelMedium
-                } else {
-                    MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
-                },
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,

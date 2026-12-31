@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.ui.chat.grok
+package com.m57.hermescontrol.ui.chat.orbit
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,60 +52,6 @@ import com.m57.hermescontrol.voice.live.VoiceLiveVoices
 import com.m57.hermescontrol.voice.live.transcriptLines
 import com.m57.hermescontrol.ui.common.HapticFilledIconButton as FilledIconButton
 
-/**
- * Fork (homie): the Halo chat chrome — the centred bot/model header pill, the composer
- * island frame and the floating live-voice dock (transcript card, voice choice, glow).
- *
- * Every value arrives through a small state holder and every action through a callback, so a
- * second layout (Orbit) can replace the chrome without touching [com.m57.hermescontrol.ui.chat.ChatScreen]'s
- * data flow or its view model wiring.
- */
-
-internal val GrokComposerIslandShape = RoundedCornerShape(26.dp)
-
-/**
- * Floating composer island: surface-1 fill, strong contour, 26dp radius and a restrained shadow,
- * so the input reads as one floating pill above the transcript.
- */
-@Composable
-internal fun GrokComposerIsland(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Surface(
-        modifier = modifier,
-        shape = GrokComposerIslandShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.34f)),
-        shadowElevation = 2.dp,
-    ) {
-        content()
-    }
-}
-
-/**
- * Centred header pill content: avatar, bot name (opens the bot) and the trailing status slots.
- * [name] is a slot, because the caller owns the title widget with its own click/long-click and
- * test tag. The model picker lives in the composer toolbar, never in this header.
- */
-@Composable
-internal fun GrokChatHeaderPill(
-    modifier: Modifier = Modifier,
-    avatar: @Composable () -> Unit = {},
-    trailing: @Composable () -> Unit = {},
-    name: @Composable () -> Unit,
-) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        avatar()
-        Box(modifier = Modifier.weight(1f, fill = false)) { name() }
-        trailing()
-    }
-}
-
 /** Speaker prefixes of the copyable live dialog. */
 internal fun formatLiveTranscript(
     lines: List<VoiceLiveTranscriptLine>,
@@ -134,7 +79,7 @@ internal fun nextLiveVoice(
  * waveform area opens the full call sheet.
  */
 @Composable
-internal fun GrokLiveVoiceDock(
+internal fun OrbitLiveVoiceDock(
     state: VoiceLiveUiState,
     onExpand: () -> Unit,
     onToggleMute: () -> Unit,
@@ -152,7 +97,7 @@ internal fun GrokLiveVoiceDock(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (lines.isNotEmpty()) {
-            GrokLiveTranscriptCard(
+            OrbitLiveTranscriptCard(
                 lines = lines,
                 onCopy = { onCopyTranscript(formatLiveTranscript(lines, youLabel, assistantLabel)) },
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -179,7 +124,7 @@ internal fun GrokLiveVoiceDock(
                             ),
                         ),
             )
-            GrokLiveVoicePill(
+            OrbitLiveVoicePill(
                 state = state,
                 voices = voices,
                 onExpand = onExpand,
@@ -193,7 +138,7 @@ internal fun GrokLiveVoiceDock(
 }
 
 @Composable
-private fun GrokLiveTranscriptCard(
+private fun OrbitLiveTranscriptCard(
     lines: List<VoiceLiveTranscriptLine>,
     onCopy: () -> Unit,
     modifier: Modifier = Modifier,
@@ -259,7 +204,7 @@ private fun GrokLiveTranscriptCard(
 }
 
 @Composable
-private fun GrokLiveVoicePill(
+private fun OrbitLiveVoicePill(
     state: VoiceLiveUiState,
     voices: List<String>,
     onExpand: () -> Unit,

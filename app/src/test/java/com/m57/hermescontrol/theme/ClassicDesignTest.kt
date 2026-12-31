@@ -6,10 +6,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
-/** Fork (homie): the Classic design keeps main's tokens next to the new Halo ones. */
+/** Fork (homie): the Classic design preserves the original layout tokens. */
 class ClassicDesignTest {
     @Test
     fun classicSchemeUsesMainPaletteInBothModes() {
@@ -22,8 +21,6 @@ class ClassicDesignTest {
         assertEquals(Color(0xFFF3F5F8), light.background)
         assertEquals(Color(0xFF1669D5), light.primary)
         assertEquals(Color(0xFFFFFFFF), light.surfaceContainer)
-        assertNotEquals(homeColorScheme(true), dark)
-        assertNotEquals(homeColorScheme(false), light)
     }
 
     @Test
@@ -50,12 +47,11 @@ class ClassicDesignTest {
             ),
             ClassicShapes,
         )
-        assertNotEquals(HermesShapes, ClassicShapes)
     }
 
     @Test
-    fun classicIsSelectableButNotDefault() {
-        assertEquals(AppDesign.GROK_GEMINI, AppDesign.DEFAULT)
+    fun classicRemainsSelectableUnderItsPersistedId() {
+        assertEquals(AppDesign.CLASSIC, AppDesign.DEFAULT)
         assertEquals("classic", AppDesign.CLASSIC.id)
         assertEquals(AppDesign.CLASSIC, AppDesign.fromId("classic"))
     }

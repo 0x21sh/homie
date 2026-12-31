@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.ui.chat.grok
+package com.m57.hermescontrol.ui.chat.orbit
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
@@ -62,32 +62,6 @@ internal fun OrbitComposerIsland(
     )
 }
 
-/** Chooses the chat header chrome for [design]; both share the same slots and callbacks. */
-@Composable
-internal fun ChatHeaderPillForDesign(
-    design: AppDesign,
-    modifier: Modifier = Modifier,
-    avatar: @Composable () -> Unit = {},
-    trailing: @Composable () -> Unit = {},
-    name: @Composable () -> Unit,
-) {
-    if (design == AppDesign.ORBIT) {
-        OrbitChatHeader(
-            modifier = modifier,
-            avatar = avatar,
-            trailing = trailing,
-            name = name,
-        )
-    } else {
-        GrokChatHeaderPill(
-            modifier = modifier,
-            avatar = avatar,
-            trailing = trailing,
-            name = name,
-        )
-    }
-}
-
 /** Chooses the composer island frame for [design]. */
 @Composable
 internal fun ChatComposerIsland(
@@ -110,10 +84,6 @@ internal fun ChatComposerIsland(
             ) {
                 content()
             }
-        }
-
-        else -> {
-            GrokComposerIsland(modifier = modifier, content = content)
         }
     }
 }

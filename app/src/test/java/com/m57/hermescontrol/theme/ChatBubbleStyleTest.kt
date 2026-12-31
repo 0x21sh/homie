@@ -9,6 +9,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChatBubbleStyleTest {
+    private val schemes =
+        AppDesign.entries.flatMap { design ->
+            listOf(false, true).map { dark -> colorSchemeForDesign(design, dark) }
+        }
+
     @Test
     fun solidKeepsThePrimaryFillButNeverUsesAnUnreadableForeground() {
         val pink = Color(0xFFEE86AC)
@@ -21,20 +26,18 @@ class ChatBubbleStyleTest {
 
     @Test
     fun allStylesAreReadableInBothModes() {
-        for (dark in listOf(false, true)) {
-            val scheme = homeColorScheme(dark)
+        for (scheme in schemes) {
             assertEquals(scheme.primary, userBubbleColors(scheme, ChatBubbleStyle.SOLID).container)
             assertEquals(scheme.surfaceContainerHighest, userBubbleColors(scheme, ChatBubbleStyle.NEUTRAL).container)
             for (style in ChatBubbleStyle.entries) {
-                assertReadable("dark=$dark style=$style", userBubbleColors(scheme, style))
+                assertReadable("style=$style", userBubbleColors(scheme, style))
             }
         }
     }
 
     @Test
     fun softKeepsTheAccentWhileNeutralIgnoresIt() {
-        for (dark in listOf(false, true)) {
-            val scheme = homeColorScheme(dark)
+        for (scheme in schemes) {
             val pink = scheme.copy(primary = Color(0xFFFFBBD6))
             val blue = scheme.copy(primary = Color(0xFF2868BC))
             val soft = userBubbleColors(pink, ChatBubbleStyle.SOFT)

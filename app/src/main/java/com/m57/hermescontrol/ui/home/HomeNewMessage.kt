@@ -1,8 +1,5 @@
 package com.m57.hermescontrol.ui.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,12 +9,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.GroupAdd
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,13 +27,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -64,24 +56,7 @@ import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
 /**
- * Fork (homie): round pencil pill at the right end of the home dock, built like the apps button.
- * Opens the bot picker; hidden by the caller when there is no bot to write to.
- */
-@Composable
-internal fun HomeNewMessageButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    HomeDockPillButton(
-        imageVector = Icons.Filled.Edit,
-        contentDescription = stringResource(R.string.home_new_message),
-        onClick = onClick,
-        modifier = modifier.testTag("home_new_message"),
-    )
-}
-
-/**
- * Fork (homie): compact bot picker behind [HomeNewMessageButton]. One tap on a bot is the whole
+ * Fork (homie): compact bot picker for starting a new message. One tap on a bot is the whole
  * choice: the sheet closes and [onPick] opens that bot's chat ready to type. No check, no OK.
  * The round button in the header turns the same sheet into the group form and back.
  */

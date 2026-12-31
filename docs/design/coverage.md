@@ -1,4 +1,8 @@
-# Halo: Abgleich aller Routen und Bot-Einstellungsseiten mit der Umsetzung
+# Historischer Abgleich der Routen und Bot-Einstellungsseiten
+
+> Dieses Dokument beschreibt die damalige Design-Umstellung. Das dabei als „Halo“ bezeichnete
+> dritte Layout wurde entfernt. Der heutige Anzeigename „Halo“ gehört zum bisherigen Klassisch;
+> für den aktuellen Stand siehe [DESIGN.md](../../DESIGN.md).
 
 Abgleich der Navigationsflächen gegen `origin/feat/homie-design-05-surfaces`
 (Phase 1 der Design-Umstellung). Quelle des Inventars ist der Code:

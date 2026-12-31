@@ -46,7 +46,7 @@ class ThemeContrastTest {
 
     @Test
     fun themeMeetsTheContrastFloor() {
-        val failures = modes.flatMap { (name, dark) -> violations(name, homeColorScheme(dark)) }
+        val failures = modes.flatMap { (name, dark) -> violations(name, classicColorScheme(dark)) }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
@@ -54,34 +54,24 @@ class ThemeContrastTest {
     fun statusMarksStayVisibleOnTheirCanvas() {
         val failures =
             modes.flatMap { (name, dark) ->
-                val status = homeStatusColors(dark)
+                val status = classicStatusColors(dark)
                 listOf(
                     "success" to status.success,
                     "warning" to status.warning,
                     "error" to status.error,
                     "info" to status.info,
-                ).filter { ratio(it.second, homeColorScheme(dark).surface) < 3f }
+                ).filter { ratio(it.second, classicColorScheme(dark).surface) < 3f }
                     .map { "$name ${it.first}" }
             }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
     @Test
-    fun primaryIsTheHomeBlueAndTealIsTertiary() {
-        val dark = homeColorScheme(true)
-        val light = homeColorScheme(false)
-        assertTrue(dark.primary == HomeAccent && light.primary == HomeLightAccent)
-        assertTrue(dark.background == HomeCanvas && light.background == HomeLightCanvas)
-        assertTrue(dark.tertiary != dark.primary && light.tertiary != light.primary)
-    }
-
-    @Test
     fun activeProviderCardMeetsContrastInBothDesignsAndModes() {
-        val schemes = listOf("grok" to ::homeColorScheme, "orbit" to ::orbitColorScheme)
         val failures =
             modes.flatMap { (name, dark) ->
-                schemes.flatMap { (design, factory) ->
-                    val scheme = factory(dark)
+                AppDesign.entries.flatMap { design ->
+                    val scheme = colorSchemeForDesign(design, dark)
                     val card = scheme.modelSheetActiveCard
                     val ink = scheme.modelSheetActiveInk
                     listOf(

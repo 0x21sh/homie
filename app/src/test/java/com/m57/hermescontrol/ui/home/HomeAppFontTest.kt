@@ -35,7 +35,7 @@ class HomeAppFontTest {
     @Test
     fun tonalStylesAndOrbitHeroFollowTheSelectedAppFont() {
         var font by mutableStateOf(AppFont.MANROPE)
-        var design by mutableStateOf(AppDesign.GROK_GEMINI)
+        var design by mutableStateOf(AppDesign.CLASSIC)
         var dark by mutableStateOf(false)
         var captured: List<TextStyle> = emptyList()
         rule.setContent {

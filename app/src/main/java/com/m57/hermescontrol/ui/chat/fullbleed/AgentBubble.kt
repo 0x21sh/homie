@@ -17,7 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.data.local.AgentBubbleStyle
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
-import com.m57.hermescontrol.ui.chat.grok.OrbitAgentBubbleShape
+import com.m57.hermescontrol.ui.chat.orbit.OrbitAgentBubbleShape
 import com.m57.hermescontrol.ui.common.TonalDefaults
 
 // Fork (homie): optional bubble around agent replies, switched per bot in the bot settings.
