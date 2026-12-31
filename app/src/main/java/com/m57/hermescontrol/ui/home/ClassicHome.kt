@@ -31,8 +31,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.PostAdd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -651,7 +651,7 @@ fun ClassicBotHome(
                 )
                 // Fork (homie): the pencil on the right opens the bot picker; a pick starts a new chat.
                 HomeCornerButton(
-                    imageVector = Icons.Outlined.PostAdd,
+                    imageVector = Icons.Outlined.Edit,
                     contentDescription = stringResource(R.string.home_new_message),
                     onClick = { showNewMessage = true },
                     modifier = Modifier.testTag("home_compose_button"),
