@@ -78,6 +78,7 @@ object WsMethods {
     /** Release the queued input a Stop held (`session.interrupt` with `hold_queue`). */
     const val PROMPT_RESUME_QUEUE = "prompt.resume_queue"
     const val CLARIFY_RESPOND = "clarify.respond"
+    const val CLARIFY_ACTIVITY = "clarify.activity"
     const val CLARIFY_LOCK = "clarify.lock"
     const val APPROVAL_RESPOND = "approval.respond"
 
@@ -334,6 +335,7 @@ object WsMethods {
             ROLLBACK_RESTORE,
             DELEGATION_PAUSE,
             CLARIFY_RESPOND,
+            CLARIFY_ACTIVITY,
             CLARIFY_LOCK,
             APPROVAL_RESPOND,
             APPROVAL_RECEIVED,

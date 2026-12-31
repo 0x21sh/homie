@@ -252,6 +252,7 @@ fun FullBleedChatList(
                             clarifyRequest = clarifyRequest,
                             onRespondSingle = actions.onRespondClarify,
                             onRespondBatch = actions.onRespondClarifyBatch,
+                            onActivity = actions.onClarifyActivity,
                             onDismiss = actions.onDismissClarify,
                             onShowMessage = actions.onShowMessage,
                         )

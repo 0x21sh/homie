@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.chat
 
 import android.app.Application
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -52,6 +53,8 @@ import com.m57.hermescontrol.data.session.ActiveSessionHolder
 import com.m57.hermescontrol.data.session.DeletedSessionEvents
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.ws.ChangeEvents
+import com.m57.hermescontrol.data.ws.ClarifyActivityNotice
+import com.m57.hermescontrol.data.ws.ClarifyActivityNotices
 import com.m57.hermescontrol.data.ws.CommandBlocklist
 import com.m57.hermescontrol.data.ws.CommandCatalog
 import com.m57.hermescontrol.data.ws.ConnectionOperationParser
@@ -69,6 +72,7 @@ import com.m57.hermescontrol.data.ws.StreamSegmentGate
 import com.m57.hermescontrol.data.ws.WsEvent
 import com.m57.hermescontrol.data.ws.WsMethods
 import com.m57.hermescontrol.data.ws.contract.CanonicalAttachment
+import com.m57.hermescontrol.data.ws.contract.ClarifyActivityParams
 import com.m57.hermescontrol.data.ws.contract.CommandDispatchParams
 import com.m57.hermescontrol.data.ws.contract.CommandsCatalogParams
 import com.m57.hermescontrol.data.ws.contract.ConfigGetParams
@@ -10368,6 +10372,33 @@ class ChatViewModel(
                 )
             }
         }
+    }
+
+    suspend fun reportClarifyActivity(card: ClarifyUi): Boolean {
+        val sessionId = runtimeSessionId ?: return false
+        if (!wsClient.sessionAuthority || _uiState.value.clarifyRequest != card) return false
+        if (card.sessionId != null && card.sessionId != sessionId) return false
+        val requestId = card.serverRequestId?.takeIf { card.questions.isNotEmpty() } ?: card.clarifyId ?: return false
+        val owner = AuthManager.currentDataScope() ?: return false
+        val generation = wsClient.connectionGeneration
+        val result =
+            wsClient.callOnSocket(
+                method = RpcMethods.CLARIFY_ACTIVITY,
+                params = ClarifyActivityParams(sessionId, requestId),
+                expectedOwner = owner,
+                expectedGeneration = generation,
+                timeoutMs = 3_000L,
+                suppressErrorEvent = true,
+            )
+        if (result.status != "ok" || _uiState.value.clarifyRequest != card || runtimeSessionId != sessionId ||
+            AuthManager.currentDataScope() != owner || wsClient.connectionGeneration != generation
+        ) {
+            return false
+        }
+        ClarifyActivityNotices.record(
+            ClarifyActivityNotice(owner, generation, sessionId, SystemClock.elapsedRealtime()),
+        )
+        return true
     }
 
     fun respondToClarify(option: String) = clarifyDelegate.respondToClarify(option)

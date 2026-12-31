@@ -22,6 +22,7 @@ internal data class InboxAttentionItem(
     val title: String?,
     val lastActivity: Double,
     val approvalId: String?,
+    val runtimeSessionId: String? = null,
 )
 
 internal data class InboxAttentionSnapshot(
@@ -66,6 +67,7 @@ internal suspend fun loadInboxAttention(
                                         session.title,
                                         session.lastActive ?: 0.0,
                                         approvalId,
+                                        runtimeId,
                                     )
                                 }
                             }

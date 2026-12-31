@@ -235,6 +235,7 @@ class WsProfileParamsTest {
                 WsMethods.PROMPT_RECEIPT,
                 WsMethods.PROMPT_BTW,
                 WsMethods.CLARIFY_RESPOND,
+                WsMethods.CLARIFY_ACTIVITY,
                 WsMethods.CLARIFY_LOCK,
                 WsMethods.APPROVAL_RESPOND,
                 WsMethods.APPROVAL_RECEIVED,

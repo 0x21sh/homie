@@ -55,9 +55,11 @@ fun ClarifyBubble(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     onShowMessage: (String) -> Unit = {},
+    onActivity: (suspend (ClarifyUi) -> Boolean)? = null,
 ) {
     val questions = clarifyRequest.resolvedQuestions
     val isBatch = questions.size > 1
+    val activity = rememberClarifyActivity(clarifyRequest, onActivity)
 
     var selectedChoicesByQid by remember(clarifyRequest) {
         mutableStateOf<Map<String, Set<String>>>(emptyMap())
@@ -169,6 +171,7 @@ fun ClarifyBubble(
                                         if (q.multiSelect) {
                                             val updated = if (isSelected) selectedSet - choice else selectedSet + choice
                                             selectedChoicesByQid = selectedChoicesByQid + (q.qid to updated)
+                                            activity.edited()
                                         } else {
                                             if (!isBatch && customTextByQid[q.qid].isNullOrBlank()) {
                                                 // Fast 1-tap respond for lone single-select question when no custom text is entered
@@ -176,6 +179,7 @@ fun ClarifyBubble(
                                             } else {
                                                 val updated = if (isSelected) emptySet() else setOf(choice)
                                                 selectedChoicesByQid = selectedChoicesByQid + (q.qid to updated)
+                                                activity.edited()
                                             }
                                         }
                                     },
@@ -203,6 +207,7 @@ fun ClarifyBubble(
                         value = typed,
                         onValueChange = { newText ->
                             customTextByQid = customTextByQid + (q.qid to newText)
+                            activity.edited()
                         },
                         label = {
                             Text(
@@ -217,6 +222,7 @@ fun ClarifyBubble(
                             ClarifyDictationButton(onShowMessage) {
                                 customTextByQid =
                                     customTextByQid.withDictation(q.qid, it)
+                                activity.edited()
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -225,6 +231,14 @@ fun ClarifyBubble(
                 }
             }
 
+            if (activity.confirmed) {
+                Text(
+                    text = stringResource(R.string.homie_clarify_activity_confirmed),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            }
             Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),

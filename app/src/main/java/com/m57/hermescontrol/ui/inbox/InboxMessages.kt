@@ -48,6 +48,7 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
@@ -214,7 +215,11 @@ fun InboxMessagesContent(viewModel: CronJobsViewModel = viewModel()) {
                                 TonalCard(borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f)) {
                                     waiting.forEachIndexed { index, item ->
                                         if (index > 0) TonalDivider()
-                                        WaitingRow(item, enabled = !openingAttention) {
+                                        WaitingRow(
+                                            item,
+                                            owner = dataScope.takeIf { connected },
+                                            enabled = !openingAttention,
+                                        ) {
                                             haptic()
                                             openingAttention = true
                                             scope.launch {
@@ -322,11 +327,17 @@ private fun InboxMessageRow(
 @Composable
 private fun WaitingRow(
     item: InboxAttentionItem,
+    owner: DataScope?,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val renewed = rememberInboxClarifyActivity(item, owner)
     val label =
-        if (item.approvalId != null) R.string.cron_inbox_attention_approval else R.string.cron_inbox_attention_waiting
+        when {
+            item.approvalId != null -> R.string.cron_inbox_attention_approval
+            renewed -> R.string.homie_inbox_clarify_activity
+            else -> R.string.cron_inbox_attention_waiting
+        }
     val haptic = rememberHapticClick()
     ListItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
