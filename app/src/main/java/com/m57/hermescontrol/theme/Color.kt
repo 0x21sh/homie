@@ -144,3 +144,6 @@ val HomeLightUnreadChatCard = Color(0xFFE1ECFC)
 
 // Long-press overlay dim: always black so the focused message pops in light and dark themes.
 val LongPressScrim = Color.Black
+
+// Opaque mask fill for hand-built vector icons; the icon tint replaces it.
+val IconMaskFill = Color.Black
