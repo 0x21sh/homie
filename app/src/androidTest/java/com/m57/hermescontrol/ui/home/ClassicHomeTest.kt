@@ -148,7 +148,7 @@ class ClassicHomeTest {
     }
 
     @Test
-    fun botMenu_listsChatCallAndNewGroupFirst() {
+    fun botMenu_listsCallChatAndNewGroupFirst() {
         showHome()
         longPressRow("Cody")
 
@@ -156,8 +156,8 @@ class ClassicHomeTest {
         val call = rule.onNodeWithTag("home_bot_menu_live_call").assertIsDisplayed().getUnclippedBoundsInRoot()
         val group = rule.onNodeWithTag("home_bot_menu_new_group").assertIsDisplayed().getUnclippedBoundsInRoot()
         val sessions = rule.onNodeWithTag("home_bot_menu_history").assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue("chat ${chat.top} vs call ${call.top}", chat.top < call.top)
-        assertTrue("call ${call.top} vs group ${group.top}", call.top < group.top)
+        assertTrue("call ${call.top} vs chat ${chat.top}", call.top < chat.top)
+        assertTrue("chat ${chat.top} vs group ${group.top}", chat.top < group.top)
         assertTrue("group ${group.top} vs sessions ${sessions.top}", group.top < sessions.top)
     }
 

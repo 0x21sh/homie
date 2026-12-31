@@ -60,8 +60,8 @@ Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Dat
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Chat (`home_bot_menu_new_session`) | Sprechblase mit Plus | Macht den Bot aktiv und öffnet einen neuen, leeren Chat. | – |
 | Anruf (`home_bot_menu_call`) | Telefonhörer | Macht den Bot aktiv, öffnet einen neuen Chat und startet darin den Live-Anruf. | – |
+| Chat (`home_bot_menu_new_session`) | Sprechblase mit Plus | Macht den Bot aktiv und öffnet einen neuen, leeren Chat. | – |
 | Neuer Gruppenchat (`home_bot_menu_new_group`) | Gruppe mit Plus | Öffnet die Bot-Auswahl im Gruppenmodus; der gedrückte Bot ist schon ausgewählt. Danach weitere Bots tippen, Raumnamen eingeben und den Raum erstellen. | Erscheint nur, wenn das Gateway gehostete Räume anlegen kann (`canCreateHostedRooms`). |
 | Verlauf (`screen_history`) | Uhr mit Pfeil | Öffnet den Verlauf des Bots (Bot-Einstellungen → Verlauf). | – |
 | Alle als gelesen markieren (`home_bot_menu_mark_all_read`) | Sprechblase mit Haken | Markiert alle ungelesenen Chats dieses Bots als gelesen (`HomeMarkAllRead.kt`). Zahl oder Punkt an der Zeile verschwinden. | Ausgegraut, wenn der Bot keine ungelesenen Chats hat. Klappt es nicht bei allen, kommt die Meldung „Nicht alle Chats konnten als gelesen markiert werden. Versuch es erneut.“ (`home_bot_mark_all_read_failed`), und der Rest bleibt gezählt. |
