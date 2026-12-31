@@ -100,18 +100,6 @@ internal fun ChatComposerIsland(
             OrbitComposerIsland(modifier = modifier, content = content)
         }
 
-        AppDesign.CLASSIC -> {
-            // Classic composer card from main: 24dp corners, flat card fill, hairline contour.
-            Surface(
-                modifier = modifier,
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                content()
-            }
-        }
-
         else -> {
             GrokComposerIsland(modifier = modifier, content = content)
         }

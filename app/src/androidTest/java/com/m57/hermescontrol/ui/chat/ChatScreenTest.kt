@@ -35,6 +35,7 @@ import com.m57.hermescontrol.data.model.VoiceLiveStatusResponse
 import com.m57.hermescontrol.data.remote.HermesApiService
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptUiState
 import com.m57.hermescontrol.ui.common.HermesUpdateController
@@ -391,6 +392,61 @@ class ChatScreenTest {
             assertTrue(home.top < chats.top)
             assertTrue(chats.top < history.top)
             assertTrue(history.top < rename.top)
+        } finally {
+            NavigationController.consumeChatReturnScreen()
+            NavigationController.backStack = previousStack
+            unmockkObject(AuthManager)
+        }
+    }
+
+    @Test
+    fun classicChat_usesHaloHeaderWithManageAndNewChatButtons() {
+        val scope = DataScope("local", "https://example.invalid", "work")
+        val chat =
+            ChatUiState(
+                connectionStatus = ConnectionStatus.CONNECTED,
+                isSessionReady = true,
+                currentSessionId = "saved",
+                messages = listOf(ChatMessage(role = MessageRole.USER, content = "Hello")),
+            )
+        val chatModel = chatViewModel(sendResult = false, uiState = chat)
+        val api = mockk<HermesApiService>()
+        coEvery { api.getSessionInfo("saved", "work") } returns Response.success(SessionInfo("saved", "Saved chat"))
+        val previousStack = NavigationController.backStack
+        val stack = NavBackStack<NavKey>(BotHomeScreen)
+        mockkObject(AuthManager)
+        try {
+            every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
+            NavigationController.backStack = stack
+            NavigationController.openChatSession("saved", scope = scope)
+            NavigationController.consumePendingChatNavigation()
+            composeTestRule.setContent {
+                HermesControlTheme(appDesign = AppDesign.CLASSIC) {
+                    viewModel(key = "chatSessionActions") {
+                        SessionsViewModel(
+                            currentActionScope = { scope },
+                            actionServiceFactory = { api },
+                            actionsOnly = true,
+                        )
+                    }
+                    ChatScreen(viewModel = chatModel)
+                }
+            }
+
+            composeTestRule.onNodeWithTag("chat_bot_settings").assertIsDisplayed()
+            composeTestRule.onNodeWithTag("chat_open_chats_button").assertDoesNotExist()
+            composeTestRule.onNodeWithTag("chat_new_chat_button").assertIsDisplayed().performClick()
+            verify { chatModel.createNewSession() }
+
+            composeTestRule.onNodeWithTag("chat_manage_button").assertIsDisplayed().performClick()
+            composeTestRule.waitUntil(5_000) {
+                composeTestRule.onAllNodesWithTag("session_action_rename").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeTestRule.onNodeWithTag("chat_action_history").assertExists()
+            composeTestRule.onNodeWithTag("session_action_rename").assertExists()
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            composeTestRule.onNodeWithText(context.getString(R.string.sessions_action_archive)).assertExists()
+            composeTestRule.onNodeWithTag("session_action_delete").assertExists()
         } finally {
             NavigationController.consumeChatReturnScreen()
             NavigationController.backStack = previousStack
