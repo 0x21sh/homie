@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -478,7 +477,6 @@ private fun ModelItemRow(
                     text = modelName,
                     style =
                         MaterialTheme.typography.bodyMedium.copy(
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 13.5.sp,
                             lineHeight = 18.sp,
                         ),

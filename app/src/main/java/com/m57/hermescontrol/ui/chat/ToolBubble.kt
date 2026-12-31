@@ -51,7 +51,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -247,7 +246,6 @@ private fun ToolCollapsedRow(
             style =
                 MaterialTheme.typography.labelMedium.copy(
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontFamily = FontFamily.Monospace,
                 ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -258,7 +256,6 @@ private fun ToolCollapsedRow(
                 style =
                     MaterialTheme.typography.bodySmall.copy(
                         color = contentColor,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                     ),
                 maxLines = 1,
@@ -360,7 +357,6 @@ private fun ToolExpandedCard(
                     style =
                         MaterialTheme.typography.bodySmall.copy(
                             color = contentColor,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                         ),
                     maxLines = 1,

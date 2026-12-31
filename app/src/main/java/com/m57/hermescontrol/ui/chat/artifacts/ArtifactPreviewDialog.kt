@@ -52,7 +52,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -305,7 +304,6 @@ private fun ArtifactPreviewContent(
                                     text = artifact.fileName,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontFamily = FontFamily.Monospace,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -411,7 +409,6 @@ private fun ArtifactPreviewContent(
                                 text = activeError,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
-                                fontFamily = FontFamily.Monospace,
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
@@ -480,7 +477,6 @@ private fun ArtifactSourceView(
             SelectionContainer {
                 Text(
                     text = highlighted,
-                    fontFamily = FontFamily.Monospace,
                     style = MaterialTheme.typography.bodySmall,
                     color = CodeTerminalText,
                     softWrap = false,

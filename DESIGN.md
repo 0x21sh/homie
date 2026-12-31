@@ -105,8 +105,9 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
    - Both modes must define `onErrorContainer`. Apply the accessibility contrast requirements below to the actual foreground/background pair.
 
 ## Typography
-- **UI Fonts**: use the selected `AppFont` (default: Inter) through Material typography roles. Do not assume a particular system font on every device.
-- **Code & Logs**: `FontFamily.Monospace`; do not promise JetBrains Mono or another named face without a bundled font and explicit wiring.
+- **Font family**: The app font chosen under Settings → Appearance supplies every Material typography role
+  and the chat reading family. Standard uses Inter for both. Code, logs and other metadata inherit
+  that same family; distinguish them with the existing styling, not a second fixed font.
 - **Scale discipline**: Use the active design's Material type hierarchy. Chat reading uses the
   configured reading font at 16 sp in Halo and 15.5 sp in Orbit before the user scale, with 24 sp
   line height. Dates and labels keep the UI family.

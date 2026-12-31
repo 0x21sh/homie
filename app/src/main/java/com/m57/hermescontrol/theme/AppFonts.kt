@@ -1,9 +1,13 @@
 package com.m57.hermescontrol.theme
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.m57.hermescontrol.R
+
+/** The app-wide font currently selected in Einstellungen → Darstellung. */
+val LocalAppFont = staticCompositionLocalOf { AppFont.DEFAULT }
 
 /**
  * App-wide font catalog.

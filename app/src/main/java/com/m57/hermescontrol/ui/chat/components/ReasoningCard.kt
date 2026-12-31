@@ -51,7 +51,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
@@ -220,7 +219,6 @@ fun ReasoningCard(
                                 text = buildHighlightedString(reasoningText, searchQuery, isCurrentMatch, statusColors),
                                 style =
                                     MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = FontFamily.Monospace,
                                         textDirection = streamingTextDirection,
                                     ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

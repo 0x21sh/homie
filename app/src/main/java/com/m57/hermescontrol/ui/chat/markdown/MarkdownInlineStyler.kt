@@ -5,7 +5,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
@@ -98,7 +97,6 @@ object MarkdownInlineStyler {
                             val content = if (isRtl) BidiUtils.wrapLtrIsolate(raw) else raw
                             withStyle(
                                 SpanStyle(
-                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 13.sp,
                                     background = textColor.copy(alpha = 0.08f),
                                 ),
@@ -247,7 +245,6 @@ object MarkdownInlineStyler {
                             val toAppend = if (isRtl) BidiUtils.wrapLtrIsolate(raw) else raw
                             withStyle(
                                 SpanStyle(
-                                    fontFamily = FontFamily.Monospace,
                                     background = textColor.copy(alpha = 0.12f),
                                 ),
                             ) {

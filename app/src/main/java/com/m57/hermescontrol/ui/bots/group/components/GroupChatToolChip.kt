@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -154,7 +153,6 @@ fun GroupChatToolChip(
                                     text = if (isTerminal) "$ ${tool.command}" else tool.command,
                                     style =
                                         MaterialTheme.typography.bodySmall.copy(
-                                            fontFamily = FontFamily.Monospace,
                                             textDirection = TextDirection.Ltr,
                                         ),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -183,7 +181,6 @@ fun GroupChatToolChip(
                                 text = outputText,
                                 style =
                                     MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = FontFamily.Monospace,
                                         textDirection =
                                             if (isOutputRtl) {
                                                 TextDirection.Rtl

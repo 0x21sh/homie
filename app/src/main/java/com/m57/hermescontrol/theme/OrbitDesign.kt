@@ -224,6 +224,7 @@ internal fun orbitStatusColors(dark: Boolean): HermesStatusColors {
 fun orbitTypography(family: FontFamily): Typography {
     val bold = FontWeight.Bold
     return Typography(
+        fontFamily = family,
         displayLarge = orbitStyle(family, bold, 44, 48, -0.5),
         displayMedium = orbitStyle(family, bold, 36, 40, -0.25),
         displaySmall = orbitStyle(family, bold, 30, 36, 0.0),

@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -52,11 +53,21 @@ class HomeAppFontTest {
                         TonalDefaults.DialogTitle,
                         TonalDefaults.SheetTitle,
                         OrbitHeroTextStyle,
+                        MaterialTheme.typography.displayLargeEmphasized,
                     )
             }
         }
-        val names = listOf("Meta", "SectionLabel", "TopBarTitle", "DialogTitle", "SheetTitle", "OrbitHero")
-        for (candidate in listOf(AppFont.MANROPE, AppFont.LITERATA, AppFont.INTER)) {
+        val names =
+            listOf(
+                "Meta",
+                "SectionLabel",
+                "TopBarTitle",
+                "DialogTitle",
+                "SheetTitle",
+                "OrbitHero",
+                "Emphasized display",
+            )
+        for (candidate in listOf(AppFont.MANROPE, AppFont.LITERATA, AppFont.INTER, AppFont.MONOSPACE)) {
             for (appDesign in AppDesign.entries) {
                 for (night in listOf(false, true)) {
                     font = candidate
