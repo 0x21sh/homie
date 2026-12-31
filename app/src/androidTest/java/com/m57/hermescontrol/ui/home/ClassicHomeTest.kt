@@ -32,6 +32,8 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.HostedCapabilities
+import com.m57.hermescontrol.share.IncomingShare
+import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.bots.BotsUiState
@@ -87,6 +89,7 @@ class ClassicHomeTest {
         NavigationController.backStack = null
         NavigationController.consumePendingNewChatNavigation()
         ComposerFocusRequest.clear()
+        ShareInbox.clear()
         AuthManager.setBaseUrl(prevBaseUrl.orEmpty())
         AuthManager.setActiveProfileId(prevActive)
     }
@@ -190,6 +193,16 @@ class ClassicHomeTest {
         rule.onNodeWithTag("home_chat_search").assertIsNotFocused()
         rule.onNodeWithContentDescription(closeSearch()).assertDoesNotExist()
         rule.onNodeWithTag("home_bot_list").assertIsDisplayed()
+    }
+
+    @Test
+    fun search_staysHiddenWhileASharedItemWaitsForABot() {
+        ShareInbox.offer(IncomingShare(text = "shared"))
+        showHome()
+
+        rule.onNodeWithTag("home_apps_button").assertIsDisplayed()
+        rule.onNodeWithTag("home_chat_search").assertDoesNotExist()
+        rule.onNodeWithTag("home_activity_button").assertDoesNotExist()
     }
 
     @Test
