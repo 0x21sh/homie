@@ -150,6 +150,8 @@ internal fun ChatSection(
     onShowModelProviderChange: (Boolean) -> Unit = {},
     groupConsecutiveTools: Boolean = false,
     onGroupConsecutiveToolsChange: (Boolean) -> Unit = {},
+    groupToolOutputs: Boolean = false,
+    onGroupToolOutputsChange: (Boolean) -> Unit = {},
     compactChatActivity: Boolean = false,
     onCompactChatActivityChange: (Boolean) -> Unit = {},
     autoSendDictation: Boolean = false,
@@ -560,7 +562,7 @@ internal fun ChatSection(
         // 3. Message Details & Tools
         SettingsGroupHeader(title = stringResource(R.string.settings_chat_group_details))
         SettingsTonalBlock {
-            SettingsSegmentedCard(index = 0, count = 5) {
+            SettingsSegmentedCard(index = 0, count = 6) {
                 Text(
                     text = stringResource(R.string.settings_item_message_stats),
                     style = MaterialTheme.typography.bodyLarge,
@@ -613,11 +615,11 @@ internal fun ChatSection(
                 checked = showModelProvider,
                 onCheckedChange = onShowModelProviderChange,
                 index = 1,
-                count = 5,
+                count = 6,
                 modifier = Modifier.testTag("settings_show_model_provider"),
             )
 
-            ContextRowSetting(index = 2, count = 5)
+            ContextRowSetting(index = 2, count = 6)
 
             SettingsSegmentedSwitchItem(
                 title = stringResource(R.string.settings_item_group_consecutive_tools),
@@ -625,8 +627,18 @@ internal fun ChatSection(
                 checked = groupConsecutiveTools,
                 onCheckedChange = onGroupConsecutiveToolsChange,
                 index = 3,
-                count = 5,
+                count = 6,
                 modifier = Modifier.testTag("settings_group_consecutive_tools"),
+            )
+
+            SettingsSegmentedSwitchItem(
+                title = stringResource(R.string.settings_item_group_tool_outputs),
+                subtitle = stringResource(R.string.settings_desc_group_tool_outputs),
+                checked = groupToolOutputs,
+                onCheckedChange = onGroupToolOutputsChange,
+                index = 4,
+                count = 6,
+                modifier = Modifier.testTag("settings_group_tool_outputs"),
             )
 
             SettingsSegmentedSwitchItem(
@@ -634,8 +646,8 @@ internal fun ChatSection(
                 subtitle = stringResource(R.string.settings_desc_compact_chat_activity),
                 checked = compactChatActivity,
                 onCheckedChange = onCompactChatActivityChange,
-                index = 4,
-                count = 5,
+                index = 5,
+                count = 6,
                 modifier = Modifier.testTag("settings_compact_chat_activity"),
             )
         }

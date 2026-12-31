@@ -212,6 +212,30 @@ class ChatSectionTest {
     }
 
     @Test
+    fun groupToolOutputs_togglesStateAndRoutesCallback() {
+        var toggled = false
+        composeTestRule.setContent {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                ChatSection(
+                    typingEffectEnabled = false,
+                    onTypingEffectEnabledChange = {},
+                    typingEffectDelayMs = 30,
+                    onTypingEffectDelayMsChange = {},
+                    groupToolOutputs = false,
+                    onGroupToolOutputsChange = { toggled = it },
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithTag("settings_group_tool_outputs")
+            .performScrollTo()
+            .assertIsOff()
+            .performClick()
+        assertEquals(true, toggled)
+    }
+
+    @Test
     fun ttsModeAndAutoSpeak_routeCallbacks() {
         var selectedTtsMode: TtsMode? = null
         var autoSpeakToggled: Boolean? = null

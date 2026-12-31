@@ -114,6 +114,7 @@ class ChatUpdateCommandTest {
         every { AuthManager.isTokensPerSecondEnabled() } returns true
         every { AuthManager.isModelProviderShown() } returns false
         every { AuthManager.isGroupConsecutiveTools() } returns false
+        every { AuthManager.isGroupToolOutputs() } returns false
         every { AuthManager.isCompactChatActivityEnabled() } returns false
         every { AuthManager.isAutoReconnect() } returns false
         every { AuthManager.isRestoreLastSession() } returns false

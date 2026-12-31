@@ -101,6 +101,7 @@ class SettingsViewModelTest {
         every { AuthManager.isTokensPerSecondEnabled() } returns true
         every { AuthManager.isModelProviderShown() } returns false
         every { AuthManager.isGroupConsecutiveTools() } returns false
+        every { AuthManager.isGroupToolOutputs() } returns false
         every { AuthManager.isCompactChatActivityEnabled() } returns false
         every { AuthManager.isAutoSendDictationEnabled() } returns false
         every { AuthManager.isKeepConnectedInBackground() } returns false
@@ -128,6 +129,7 @@ class SettingsViewModelTest {
         every { AuthManager.setTokensPerSecondEnabled(any()) } returns Unit
         every { AuthManager.setModelProviderShown(any()) } returns Unit
         every { AuthManager.setGroupConsecutiveTools(any()) } returns Unit
+        every { AuthManager.setGroupToolOutputs(any()) } returns Unit
         every { AuthManager.setCompactChatActivityEnabled(any()) } returns Unit
         every { AuthManager.setAutoSendDictationEnabled(any()) } returns Unit
         every { AuthManager.setKeepConnectedInBackground(any()) } returns Unit

@@ -69,6 +69,7 @@ data class SettingsUiState(
     val showTokensPerSecond: Boolean = true,
     val showModelProvider: Boolean = false,
     val groupConsecutiveTools: Boolean = false,
+    val groupToolOutputs: Boolean = false,
     val compactChatActivity: Boolean = false,
     val autoSendDictation: Boolean = false,
     val keepConnectedInBackground: Boolean = false,
@@ -167,6 +168,7 @@ class SettingsViewModel(
         val showTokensPerSecond = AuthManager.isTokensPerSecondEnabled()
         val showModelProvider = AuthManager.isModelProviderShown()
         val groupConsecutiveTools = AuthManager.isGroupConsecutiveTools()
+        val groupToolOutputs = AuthManager.isGroupToolOutputs()
         val keepConnectedInBackground = AuthManager.isKeepConnectedInBackground()
         val notifySessionCompletions = AuthManager.isNotifySessionCompletions()
         val notifyCronCompletions = AuthManager.isNotifyCronCompletions()
@@ -205,6 +207,7 @@ class SettingsViewModel(
                 showTokensPerSecond = showTokensPerSecond,
                 showModelProvider = showModelProvider,
                 groupConsecutiveTools = groupConsecutiveTools,
+                groupToolOutputs = groupToolOutputs,
                 compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
                 autoSendDictation = AuthManager.isAutoSendDictationEnabled(),
                 keepConnectedInBackground = keepConnectedInBackground,
@@ -508,6 +511,11 @@ class SettingsViewModel(
         AuthManager.setGroupConsecutiveTools(enabled)
     }
 
+    fun onGroupToolOutputsChange(enabled: Boolean) {
+        _uiState.update { it.copy(groupToolOutputs = enabled, isSaved = false) }
+        AuthManager.setGroupToolOutputs(enabled)
+    }
+
     fun onKeepConnectedInBackgroundChange(enabled: Boolean) {
         _uiState.update { it.copy(keepConnectedInBackground = enabled) }
         AuthManager.setKeepConnectedInBackground(enabled)
@@ -608,6 +616,7 @@ class SettingsViewModel(
         AuthManager.setTokensPerSecondEnabled(state.showTokensPerSecond)
         AuthManager.setModelProviderShown(state.showModelProvider)
         AuthManager.setGroupConsecutiveTools(state.groupConsecutiveTools)
+        AuthManager.setGroupToolOutputs(state.groupToolOutputs)
         AuthManager.setCompactChatActivityEnabled(state.compactChatActivity)
         AuthManager.setAutoSendDictationEnabled(state.autoSendDictation)
         AuthManager.setKeepConnectedInBackground(state.keepConnectedInBackground)
