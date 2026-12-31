@@ -1,7 +1,7 @@
 package com.m57.hermescontrol.ui.sessions
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -56,7 +56,9 @@ class SessionCardTest {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 HermesControlTheme {
-                    Box(modifier = Modifier.width(360.dp)) {
+                    // requiredWidth ignores the device screen (the CI emulator is 320 dp wide);
+                    // plain width would clamp the card to the screen and change the footer fit.
+                    Box(modifier = Modifier.requiredWidth(360.dp)) {
                         SessionCard(
                             session = session,
                             displayTitle = session.title ?: "Untitled",
