@@ -148,30 +148,34 @@ class ArtifactDetectionTest {
  */
 class ArtifactDocumentTest {
     @Test
-    fun htmlDocument_passthrough() {
-        val doc = "<!DOCTYPE html><html><body><p>x</p></body></html>"
-        val out = buildPreviewDocument(ArtifactModel(doc, ArtifactKind.HTML, "artifact.html"))
-        assertEquals(doc, out)
+    fun htmlDocument_appliesAppFontWithoutChangingDoctypeOrContent() {
+        val doc = "<!DOCTYPE html><html lang='de'><head><title>Title</title></head><body><code>x</code></body></html>"
+        val out =
+            buildPreviewDocument(ArtifactModel(doc, ArtifactKind.HTML, "artifact.html"), fontFamilyCss = "monospace")
+        assertTrue(out.startsWith("<!DOCTYPE html><html lang='de'><head>"))
+        assertTrue(out.contains("font-family:monospace !important"))
+        assertTrue(out.endsWith("<title>Title</title></head><body><code>x</code></body></html>"))
     }
 
     @Test
     fun htmlFragment_getsThemeAwareDocumentShell() {
         val artifact = ArtifactModel("<div><p>frag</p></div>", ArtifactKind.HTML, "artifact.html")
-        val lightOut = buildPreviewDocument(artifact, isDarkTheme = false)
-        val darkOut = buildPreviewDocument(artifact, isDarkTheme = true)
+        val lightOut = buildPreviewDocument(artifact, isDarkTheme = false, fontFamilyCss = "monospace")
+        val darkOut = buildPreviewDocument(artifact, isDarkTheme = true, fontFamilyCss = "monospace")
         assertTrue(lightOut.contains("<html>"))
         assertTrue(lightOut.contains("<p>frag</p>"))
         assertTrue(lightOut.contains("content=\"light\""))
         assertTrue(darkOut.contains("content=\"dark\""))
         assertTrue(darkOut.contains("background:#16161a"))
+        assertTrue(lightOut.contains("font-family:monospace"))
     }
 
     @Test
     fun svgDocument_centersSvgAndAdaptsCanvasToTheme() {
         val svg = "<svg viewBox=\"0 0 10 10\"></svg>"
         val artifact = ArtifactModel(svg, ArtifactKind.SVG, "graphic.svg")
-        val lightOut = buildPreviewDocument(artifact, isDarkTheme = false)
-        val darkOut = buildPreviewDocument(artifact, isDarkTheme = true)
+        val lightOut = buildPreviewDocument(artifact, isDarkTheme = false, fontFamilyCss = "sans-serif")
+        val darkOut = buildPreviewDocument(artifact, isDarkTheme = true, fontFamilyCss = "sans-serif")
         assertTrue(lightOut.contains(svg))
         assertTrue(lightOut.contains("align-items:center"))
         assertFalse(lightOut.contains("border-radius:12px"))
@@ -183,13 +187,14 @@ class ArtifactDocumentTest {
     fun mermaidDocument_escapesSourcePinsCdnAndRespectsTheme() {
         val source = "graph TD\n  A[\"<b>x</b> & y\"]-->B"
         val artifact = ArtifactModel(source, ArtifactKind.MERMAID, "diagram.mmd")
-        val lightOut = buildPreviewDocument(artifact, isDarkTheme = false)
-        val darkOut = buildPreviewDocument(artifact, isDarkTheme = true)
+        val lightOut = buildPreviewDocument(artifact, isDarkTheme = false, fontFamilyCss = "sans-serif")
+        val darkOut = buildPreviewDocument(artifact, isDarkTheme = true, fontFamilyCss = "sans-serif")
         // Raw angle brackets must not leak into the <pre> embed.
         assertTrue(lightOut.contains("&lt;b&gt;x&lt;/b&gt; &amp; y"))
         assertTrue(lightOut.contains("mermaid@11/dist/mermaid.min.js"))
         assertTrue(lightOut.contains("securityLevel"))
         assertTrue(lightOut.contains("theme: 'default'"))
+        assertTrue(lightOut.contains("fontFamily: \"sans-serif\""))
         assertTrue(darkOut.contains("theme: 'dark'"))
     }
 

@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,18 +27,27 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.PhoneInTalk
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,8 +59,11 @@ import com.m57.hermescontrol.data.model.VoiceLiveStatusResponse
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.voice.audio.CallAudioRoute
+import com.m57.hermescontrol.voice.live.LiveSpeaker
 import com.m57.hermescontrol.voice.live.VoiceLivePhase
+import com.m57.hermescontrol.voice.live.VoiceLiveTranscriptLine
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
+import com.m57.hermescontrol.voice.live.transcriptLines
 import com.m57.hermescontrol.ui.common.HapticFilledIconButton as FilledIconButton
 import com.m57.hermescontrol.ui.common.HapticFilledTonalIconButton as FilledTonalIconButton
 
@@ -91,8 +106,9 @@ fun nextAudioRoute(
 
 /**
  * Full-screen reactive Live Voice call overlay with engine badge, elapsed timer, collapse-to-chat
- * control, central [VoiceLiveOrb], Hermes tool status chip, and bottom call dock. Spoken text is
- * kept off this screen and filed into the bot chat when the call ends.
+ * control, "Sprachausgabe" sheet trigger, central [VoiceLiveOrb], Hermes tool status chip, and
+ * bottom call dock. With [VoiceLiveUiState.showTranscript] on, the latest lines the session
+ * delivers run under the avatar; the transcript is filed into the bot chat when the call ends.
  */
 @Composable
 fun VoiceLiveSheet(
@@ -100,9 +116,13 @@ fun VoiceLiveSheet(
     onCollapse: () -> Unit,
     onToggleMute: () -> Unit,
     onSelectAudioRoute: (CallAudioRoute) -> Unit,
+    onToggleKeepScreenOn: () -> Unit,
     onHangUp: () -> Unit,
     modifier: Modifier = Modifier,
+    onSelectVoice: (String) -> Unit = {},
+    onToggleTranscript: (Boolean) -> Unit = {},
 ) {
+    var showAudioSheet by remember { mutableStateOf(false) }
     val phaseLabel =
         when (state.phase) {
             VoiceLivePhase.CONNECTING -> stringResource(R.string.voice_live_phase_connecting)
@@ -158,16 +178,70 @@ fun VoiceLiveSheet(
                     }
                 }
 
-                val collapseDesc = stringResource(R.string.voice_live_collapse)
-                HermesTooltip(collapseDesc) {
-                    FilledTonalIconButton(
-                        onClick = onCollapse,
-                        modifier = Modifier.testTag("voice_live_collapse_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = collapseDesc,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    val keepAwakeDesc = stringResource(R.string.voice_live_keep_screen_on)
+                    val keepAwakeState =
+                        stringResource(
+                            if (state.keepScreenOn) {
+                                R.string.voice_live_keep_screen_state_on
+                            } else {
+                                R.string.voice_live_keep_screen_state_off
+                            },
                         )
+                    HermesTooltip(keepAwakeDesc) {
+                        FilledTonalIconButton(
+                            onClick = onToggleKeepScreenOn,
+                            colors =
+                                if (state.keepScreenOn) {
+                                    IconButtonDefaults.filledTonalIconButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    )
+                                } else {
+                                    IconButtonDefaults.filledTonalIconButtonColors()
+                                },
+                            modifier =
+                                Modifier
+                                    .semantics {
+                                        contentDescription = keepAwakeDesc
+                                        stateDescription = keepAwakeState
+                                    }.testTag("voice_live_keep_screen_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LightMode,
+                                contentDescription = null,
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.width(8.dp))
+
+                    val audioSettingsDesc = stringResource(R.string.voice_live_audio_settings)
+                    HermesTooltip(audioSettingsDesc) {
+                        FilledTonalIconButton(
+                            onClick = { showAudioSheet = true },
+                            modifier = Modifier.testTag("voice_live_audio_settings_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.RecordVoiceOver,
+                                contentDescription = audioSettingsDesc,
+                            )
+                        }
+                    }
+                    val collapseDesc = stringResource(R.string.voice_live_collapse)
+                    HermesTooltip(collapseDesc) {
+                        FilledTonalIconButton(
+                            onClick = onCollapse,
+                            modifier = Modifier.testTag("voice_live_collapse_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = collapseDesc,
+                            )
+                        }
                     }
                 }
             }
@@ -234,7 +308,15 @@ fun VoiceLiveSheet(
 
             Spacer(Modifier.height(12.dp))
 
-            Spacer(Modifier.weight(1f))
+            val transcriptLines = state.transcriptLines()
+            if (transcriptLines.isEmpty()) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                VoiceLiveTranscriptLines(
+                    lines = transcriptLines,
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp),
+                )
+            }
 
             // Bottom call dock: Audio Route, Mute, Hang Up
             Row(
@@ -314,6 +396,51 @@ fun VoiceLiveSheet(
                 }
             }
         }
+
+        if (showAudioSheet) {
+            VoiceLiveAudioSheet(
+                state = state,
+                onSelectVoice = onSelectVoice,
+                onToggleTranscript = onToggleTranscript,
+                onDismiss = { showAudioSheet = false },
+            )
+        }
+    }
+}
+
+/** Latest lines the live session delivered, scrolling under the avatar while the toggle is on. */
+@Composable
+private fun VoiceLiveTranscriptLines(
+    lines: List<VoiceLiveTranscriptLine>,
+    modifier: Modifier = Modifier,
+) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(lines.size) {
+        if (lines.isNotEmpty()) listState.animateScrollToItem(lines.lastIndex)
+    }
+    LazyColumn(
+        modifier = modifier.testTag("voice_live_transcript"),
+        state = listState,
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        items(lines) { line ->
+            Text(
+                text = line.text,
+                style = MaterialTheme.typography.bodyMedium,
+                color =
+                    if (line.speaker == LiveSpeaker.ASSISTANT) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                fontStyle = if (line.isProvisional) FontStyle.Italic else FontStyle.Normal,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -341,6 +468,7 @@ fun VoiceLiveSheetPreview() {
             onCollapse = {},
             onToggleMute = {},
             onSelectAudioRoute = {},
+            onToggleKeepScreenOn = {},
             onHangUp = {},
         )
     }

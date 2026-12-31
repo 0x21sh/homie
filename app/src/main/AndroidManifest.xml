@@ -162,6 +162,51 @@
             </intent-filter>
         </service>
 
+        <!-- Quick-settings action tile: starts a Live Call with the last used bot. -->
+        <service
+            android:name=".tile.LiveCallTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_live_call_tile"
+            android:label="@string/quick_tile_live_call_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Only publisher-owned shortcuts and immutable PendingIntents may request the mic. -->
+        <activity
+            android:name=".livecall.LiveCallEntryActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- 2x2 home-screen widget: one tap starts a Live Call with the chosen bot. -->
+        <receiver
+            android:name=".widget.LiveCallWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_live_call_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/live_call_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".widget.LiveCallWidgetConfigureActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.HermesControl">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".assistant.AssistantService"
             android:permission="android.permission.BIND_VOICE_INTERACTION"

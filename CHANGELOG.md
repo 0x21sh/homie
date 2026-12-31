@@ -8,6 +8,177 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Analytics shows the subscription usage limits (e.g. Claude, ChatGPT/Codex): one card per provider with each
+  window's used share and reset countdown, per account for credential pools (#130).
+
+## [1.6.12] - 2026-12-31
+
+### Added
+
+- Chat/inbox: while a bot is waiting for your answer to a clarification question, that now shows
+  as its activity ("Question timeout just restarted") instead of looking idle.
+- Approvals: the server approval kind `spend` is accepted and shown like the other kinds.
+- Kanban: you can edit a task's title, priority, workspace, skills and goal mode, and unlink its parents.
+
+### Changed
+
+- Sending a message while a bot is still working now steers the running turn instead of silently
+  queuing it (new default); an explicitly chosen queue mode still queues.
+- Classic layout: long-press menus match Halo's (order: call, chat, group, history), and the
+  activity button and the chat/call/new-group bot menu are fixed.
+- Classic chat: the header, composer and model picker now match Halo's, in the classic colours.
+- Halo/Classic home list: row clocks are centred.
+- Chat: tool outputs of a turn are grouped behind one expandable line (Settings → Chat → "Group tool outputs").
+- App design now offers Halo (the classic layout, now the default) and Orbit. The retired
+  Grok × Gemini layout falls back to Halo.
+- Halo keeps the centered chat header and floating composer. Tool outputs are grouped by turn.
+- History replaces the separate recent-chats list. The chosen app font also applies to code and logs.
+- Halo home: the activity button uses a feed icon instead of the reload glyph.
+- Model picker: shows the reasoning effort the server is configured for (`Configured reasoning: …`).
+- Orbit: the Agenten tab in the bottom bar uses the new A3 icon — a filled disc with two slanted
+  cut-out, up-right-looking eyes — instead of the stock robot glyph.
+
+## [1.6.11] - 2026-12-30
+
+### Added
+
+- Settings → Darstellung → App-Design lets you pick the app's look: **Halo** (default, the
+  Grok × Gemini layout), **Orbit** and **Classic**. Switching is live without a restart.
+- Settings → Darstellung → App-Design offers a third option, **Classic** („Klassisch“): the
+  Homie look from before the design branches, alongside Halo (default) and Orbit. Switching is
+  live without a restart; the saved id is `classic`.
+
+### Changed
+
+- Settings → Darstellung → App-Design: the default design is now called **Halo** instead of
+  "Grok × Gemini". Its persisted id `grok_gemini` and the default selection are unchanged.
+- Orbit: the top bar no longer shows the brand mark and name; the new-message action moved
+  into the top bar, and the row clocks are centred.
+- Chat: the model pill is gone from the chat header in both designs (Grok × Gemini and Orbit);
+  avatar and bot name get the freed room. Model and reasoning stay selectable in the composer
+  toolbar's model · reasoning pill.
+- Chat: the overflow menu now starts with Home, Chats and History.
+- Chat: a follow-up message sent while the bot is still working is steered directly into the
+  running turn instead of waiting in the queue.
+- Model picker: provider groups open collapsed and the active provider is marked in blue.
+- Home: the section heading above the other bots is gone in both designs; the agent list
+  now starts directly below the main agent.
+- Home: the "All bots" heading in the minimal layout is gone in both designs.
+- Home: while a bot is working, only its work ring is shown — the "Working…" label is gone.
+- Home: headings, hero and list styles on the start page now follow the chosen app font.
+- Orbit: the keep-screen toggle on the live call is now visibly on and off.
+
+### Fixed
+
+- Orbit: the live-call buttons (audio route, mute, hang up) form one centred group at the bottom
+  of the call screen with equal outer margins and even gaps.
+- Chat: interrupting a busy bot with a queued message no longer loses that message; the send
+  still submits after the interrupt acknowledgement.
+
+## [1.6.10] - 2026-12-30
+
+### Fixed
+
+- Retrying a pending chat message now says why it was refused instead of doing nothing; a late
+  interrupt acknowledgement no longer leaves the message stuck as undelivered.
+
+## [1.6.9] - 2026-12-29
+
+### Added
+
+- Home: a long press on the inbox icon opens the "Mark all as read" action (same wording as in the
+  chats menu), which marks every unread inbox message of all bots as read.
+
+### Changed
+
+- Home: the always-visible search bar at the bottom is gone. A magnifier button now sits right next
+  to the apps button in the bottom-left corner, in the same size and colours; tapping it opens the
+  search field (same behaviour as before) and a close button next to it closes it again.
+- New defaults: the bot accent colour is `#314B92` instead of `#263B50`, the app font is Inter instead of the
+  system sans serif, and chat text starts at 100 % (1.0×) instead of 1.15×. Bots without a stored colour and
+  stores without a stored font move to the new defaults; a stored chat text size stays as it is.
+
+## [1.6.8] - 2026-12-29
+
+### Fixed
+
+- Fixed a crash on startup after the 1.6.7 update.
+
+## [1.6.7] - 2026-12-29
+
+### Changed
+
+- Setting a main model opens a redesigned sheet: the reasoning level is a card with a five-step dial
+  (with stop marks, a value pill and a short explanation, plus an info card when the model has only
+  one level or none), and providers and models are cards with a monogram, a model-count pill and an
+  "Active" marker. Tapping a provider expands its group with hairline separators and a highlighted
+  row with a check mark for the current model; the search field is a pill, and the pinned and
+  "use default" entries are cards of their own.
+- Bot chats list: chats are shown as cards with a tile, a two-line message preview, a pin icon, an
+  accent history pill and an unread card with a dot. Long-pressing a chat opens an action sheet in
+  the same card look (rename, pin, select, delete); selecting one switches to a selection mode with
+  checkboxes and a bar to select all, pin or delete several chats at once.
+
+### Removed
+
+- Local group chats are gone — the Groups screen and the home screen now show hosted rooms only.
+  Creating a room asks for a room name and 2–6 bots (including seats for a remote host);
+  deleting a room asks for confirmation and removes it permanently.
+
+## [1.6.6] - 2026-12-29
+
+### Changed
+
+- Chat composer: the live-call button between the model picker and the microphone now shows the same
+  phone handset icon as the call button on the home screen.
+- Home: the phone button next to the compose button no longer offers a group chat - its bot picker
+  has no group switch, since it only starts a live call with a single bot.
+
+### Removed
+
+- The "continue the last live call" banner ("Weiter, wo ihr aufgehört habt") is gone again: after a live
+  call ends, only the `Sprachchat · MM:SS` chip stays in the transcript.
+- Side chats as a tab strip in the bot chat are removed again: the chat shows one conversation per
+  bot as before, with no branch tabs, no "+ New" and no side-chat cleanup. Side sessions that were
+  already created stay on the server as ordinary sessions.
+- Settings → General → Behavior: the global "Keep screen awake" switch is gone. Only the live
+  call's own button at the top of the full-screen call view keeps the screen on, and only for the
+  duration of that call; a new call starts with it off. The old stored value is ignored.
+
+## [1.6.5] - 2026-12-29
+
+### Added
+
+- Activity view (home app drawer → Activity): one place for runs that are running now, approvals
+  waiting for you and runs finished today, with Allow/Deny directly on the approval card and filter
+  chips for all/running/waiting/done.
+- Settings → General: new switch „Bildschirm automatisch drehen" (off by default). Off keeps the app
+  locked to portrait; on follows device rotation immediately, without a restart.
+- Live call: a button at the top of the full-screen call view keeps the screen on for the rest of the call.
+  It is off by default and turns off again automatically when the call ends.
+- Chat: after a live call ended less than 30 minutes ago, a banner above the transcript offers to
+  continue the conversation ("Weiter, wo ihr aufgehört habt") with the call's duration and the
+  buttons "Gespräch fortsetzen" and "Neu starten". The call state survives an app restart.
+- Chat: side chats now open as a tab strip inside the bot chat - each branch of a conversation
+  (session.branch) gets its own tab, so parallel threads stay one tap away.
+- Home: a phone button next to the compose button picks a bot and starts a live call in a new chat.
+- Android integration: Homie is a share-sheet target for text, links and images (arriving as a draft
+  in the bot chat), and a home-screen widget plus a quick-settings tile start a live call for a bot.
+- Chat composer: messages typed while an answer is still running are queued, shown above the
+  composer and sent one after another instead of being lost.
+- Live call: a "Voice output" sheet picks the call voice where the engine has one (Gemini Live,
+  Grok Live), and a "Show transcript" switch keeps the spoken lines running under the avatar. With
+  gpt-live the voice section stays hidden with a quiet note that the model does not offer it.
+
+### Fixed
+
+- Notifications: an empty default Kanban board no longer triggers an alert, and the notification
+  settings now show the live connection status.
+- Chat: when the server has no image-upload route, an image attachment falls back to the managed
+  file staging instead of failing.
+
 ## [1.6.4] - 2026-12-29
 
 ### Added
@@ -176,7 +347,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Billing, achievements, vault, files and local model pages, the capabilities hub with plugins, MCP and toolsets, plus
   the remaining admin-only screens.
 
-## [Unreleased]
+## Historical notes from before 1.3.0
 
 ### Removed
 

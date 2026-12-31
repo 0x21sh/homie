@@ -1,12 +1,21 @@
 package com.m57.hermescontrol.ui.model.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -63,25 +72,97 @@ class ModelPickerDialogTest {
             }
         }
 
-        composeTestRule.onNodeWithText("gpt-4").assertDoesNotExist()
-        composeTestRule.onNodeWithText("claude-3").assertDoesNotExist()
-        composeTestRule.onAllNodesWithText("1 model").assertCountEquals(2)
-        composeTestRule.onNodeWithContentDescription("Expand OpenAI models").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Expand Anthropic models").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("model_item_openai_gpt-4").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("model_item_anthropic_claude-3").assertDoesNotExist()
+        composeTestRule.onAllNodesWithContentDescription("1 model").assertCountEquals(2)
+        composeTestRule
+            .onNodeWithTag("model_provider_header_openai")
+            .assertIsDisplayed()
+            .assert(stateDescription("Collapsed"))
+        composeTestRule
+            .onNodeWithTag("model_provider_header_anthropic")
+            .assertIsDisplayed()
+            .assert(stateDescription("Collapsed"))
 
-        composeTestRule.onNodeWithContentDescription("Expand OpenAI models").performClick()
-        composeTestRule.onNodeWithText("gpt-4").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Collapse OpenAI models").assertIsDisplayed()
-        composeTestRule.onNodeWithText("claude-3").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("model_provider_header_openai").performClick()
+        composeTestRule.onNodeWithTag("model_item_openai_gpt-4").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("model_provider_header_openai").assert(stateDescription("Expanded"))
+        composeTestRule.onNodeWithTag("model_item_anthropic_claude-3").assertDoesNotExist()
 
-        composeTestRule.onNodeWithContentDescription("Expand Anthropic models").performClick()
-        composeTestRule.onNodeWithText("gpt-4").assertDoesNotExist()
-        composeTestRule.onNodeWithText("claude-3").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Collapse Anthropic models").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("model_provider_header_anthropic").performClick()
+        composeTestRule.onNodeWithTag("model_item_openai_gpt-4").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("model_item_anthropic_claude-3").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("model_provider_header_anthropic").assert(stateDescription("Expanded"))
 
-        composeTestRule.onNodeWithContentDescription("Collapse Anthropic models").performClick()
-        composeTestRule.onNodeWithText("claude-3").assertDoesNotExist()
-        composeTestRule.onNodeWithContentDescription("Expand Anthropic models").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("model_provider_header_anthropic").performClick()
+        composeTestRule.onNodeWithTag("model_item_anthropic_claude-3").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("model_provider_header_anthropic").assert(stateDescription("Collapsed"))
+    }
+
+    @Test
+    fun currentProvider_opensCollapsedAndIsMarkedActiveUntilAnotherIsPicked() {
+        var current by mutableStateOf("openai/gpt-4")
+        var picked = ""
+        composeTestRule.setContent {
+            HermesControlTheme {
+                ModelPickerDialog(
+                    providers =
+                        listOf(
+                            ModelProvider(slug = "openai", name = "OpenAI", models = listOf("gpt-4", "gpt-5")),
+                            ModelProvider(slug = "anthropic", name = "Anthropic", models = listOf("claude-3")),
+                        ),
+                    title = "Choose model",
+                    currentModel = current,
+                    onSelect = { provider, model ->
+                        picked = "$provider/$model"
+                        current = picked
+                    },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        // Every provider starts collapsed, including the active one.
+        composeTestRule.onNodeWithTag("model_item_openai_gpt-4").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("model_item_openai_gpt-5").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("model_item_anthropic_claude-3").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithTag("model_provider_header_openai")
+            .assert(stateDescription("Active, Collapsed"))
+            .assertIsSelected()
+        composeTestRule
+            .onNodeWithTag("model_provider_header_anthropic")
+            .assert(stateDescription("Collapsed"))
+            .assertIsNotSelected()
+
+        // A tap expands the active provider; a model pick keeps the active mark and moves it on
+        // once a model of another provider is chosen.
+        composeTestRule.onNodeWithTag("model_provider_header_openai").performClick()
+        composeTestRule
+            .onNodeWithTag("model_provider_header_openai")
+            .assert(stateDescription("Active, Expanded"))
+        composeTestRule.onNodeWithText("gpt-5").performClick()
+        assertEquals("openai/gpt-5", picked)
+        composeTestRule
+            .onNodeWithTag("model_provider_header_openai")
+            .assertIsSelected()
+            .assert(stateDescription("Active, Expanded"))
+
+        composeTestRule.onNodeWithTag("model_provider_header_anthropic").performClick()
+        composeTestRule
+            .onNodeWithTag("model_provider_header_anthropic")
+            .assertIsNotSelected()
+            .assert(stateDescription("Expanded"))
+        composeTestRule.onNodeWithText("claude-3").performClick()
+        assertEquals("anthropic/claude-3", picked)
+        composeTestRule
+            .onNodeWithTag("model_provider_header_anthropic")
+            .assertIsSelected()
+            .assert(stateDescription("Active, Expanded"))
+        composeTestRule
+            .onNodeWithTag("model_provider_header_openai")
+            .assertIsNotSelected()
+            .assert(stateDescription("Collapsed"))
     }
 
     @Test
@@ -111,13 +192,13 @@ class ModelPickerDialogTest {
             }
         }
 
-        composeTestRule.onNodeWithText("2 models").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("2 models").assertIsDisplayed()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("gpt-4")
-        composeTestRule.onNodeWithText("1 model").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("1 model").assertIsDisplayed()
         composeTestRule.onNodeWithText("embedding-3").assertDoesNotExist()
         composeTestRule.onAllNodesWithText("gpt-4").assertCountEquals(1)
 
-        composeTestRule.onNodeWithContentDescription("Expand OpenAI models").performClick()
+        composeTestRule.onNodeWithTag("model_provider_header_openai").performClick()
         composeTestRule.onAllNodesWithText("gpt-4").get(1).performClick()
 
         assertEquals("openai", selectedProvider)
@@ -159,7 +240,7 @@ class ModelPickerDialogTest {
         }
 
         composeTestRule.onNodeWithText("gpt-4").assertIsDisplayed()
-        composeTestRule.onNodeWithText("no reasoning").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No reasoning").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Unpin model").performClick()
         composeTestRule.onNodeWithText("gpt-4").performClick()
 
@@ -218,7 +299,7 @@ class ModelPickerDialogTest {
             }
         }
 
-        composeTestRule.onNodeWithContentDescription("Expand OpenAI models").performClick()
+        composeTestRule.onNodeWithTag("model_provider_header_openai").performClick()
 
         // The provider shows on the header and the pinned row; the grouped row
         // leans on its header and does not repeat it.
@@ -275,7 +356,7 @@ class ModelPickerDialogTest {
             }
         }
 
-        composeTestRule.onNodeWithContentDescription("Expand Codex models").performClick()
+        composeTestRule.onNodeWithTag("model_provider_header_codex").performClick()
 
         // One toggle for the capable row, none for the plain row.
         composeTestRule.onAllNodesWithContentDescription("Daybreak").assertCountEquals(1)
@@ -307,7 +388,7 @@ class ModelPickerDialogTest {
             }
         }
 
-        composeTestRule.onNodeWithContentDescription("Expand Codex models").performClick()
+        composeTestRule.onNodeWithTag("model_provider_header_codex").performClick()
         composeTestRule.onAllNodesWithContentDescription("Daybreak").assertCountEquals(0)
     }
 
@@ -330,4 +411,7 @@ class ModelPickerDialogTest {
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Portal")
         composeTestRule.onNodeWithText("gpt-4").assertIsDisplayed()
     }
+
+    private fun stateDescription(text: String) =
+        SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, text)
 }

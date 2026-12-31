@@ -184,6 +184,7 @@ fun KanbanModelOverrideEditor(
             providers = modelProviders,
             title = stringResource(R.string.kanban_select_model),
             pinnedModels = pinnedModels,
+            compact = true,
             onSelect = { provider, model ->
                 val capabilities = modelProviders.firstOrNull { it.slug == provider }?.capabilities?.get(model)
                 onOverrideChange(

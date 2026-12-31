@@ -31,6 +31,7 @@ import com.m57.hermescontrol.PendingNewChatNavigation
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.ws.ConnectionStatus
+import com.m57.hermescontrol.livecall.CallRequest
 import com.m57.hermescontrol.notification.DetachedReplyAdmissions
 import com.m57.hermescontrol.notification.ReplyNotificationTracker
 import com.m57.hermescontrol.notification.replyNotificationScopeId
@@ -64,6 +65,8 @@ fun ChatLifecycleEffects(
     deferTileNavigation: Boolean = false,
     onClearDraft: () -> Unit = {},
     onOpenAttention: (PendingChatNavigation) -> Unit = {},
+    // Fork (homie): a new-chat request from the home phone button starts the live call here.
+    onStartLiveCall: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -87,10 +90,15 @@ fun ChatLifecycleEffects(
                     if (canStart(request)) {
                         onClearDraft()
                         viewModel.startNewChat(request.project)
+                        if (request.startLiveCall) onStartLiveCall()
                     }
                 }
             },
-            onCancel = { NavigationController.consumePendingNewChatNavigation() },
+            onCancel = {
+                val cancelled = NavigationController.consumePendingNewChatNavigation()
+                val call = CallRequest.pending
+                if (call != null && cancelled?.scope != null && cancelled.scope == call.target?.owner) call.consume()
+            },
         )
     LaunchedEffect(
         sessionId,
@@ -110,6 +118,7 @@ fun ChatLifecycleEffects(
             if (!canStart(newChatRequest)) return@LaunchedEffect
             if (newChatRequest.protectsDraft) onClearDraft()
             viewModel.startNewChat(newChatRequest.project)
+            if (newChatRequest.startLiveCall) onStartLiveCall()
             return@LaunchedEffect
         }
         // A shortcut may have waited for the socket while its server/profile was switched (#1602).

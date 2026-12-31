@@ -69,6 +69,44 @@ class KanbanBackgroundAlertMonitorTest {
     }
 
     @Test
+    fun `hasActiveKanbanBoards ignores lone empty default board and archived boards`() {
+        assertFalse(hasActiveKanbanBoards(emptyList()))
+        assertFalse(hasActiveKanbanBoards(listOf(KanbanBoard(id = "default", total = 0))))
+        assertFalse(hasActiveKanbanBoards(listOf(KanbanBoard(id = "default", total = null, counts = emptyMap()))))
+        assertFalse(hasActiveKanbanBoards(listOf(KanbanBoard(id = "custom", total = 5, archived = true))))
+
+        assertTrue(hasActiveKanbanBoards(listOf(KanbanBoard(id = "default", total = 1))))
+        assertTrue(
+            hasActiveKanbanBoards(listOf(KanbanBoard(id = "default", total = null, counts = mapOf("todo" to 2)))),
+        )
+        assertTrue(hasActiveKanbanBoards(listOf(KanbanBoard(id = "custom", total = 0))))
+    }
+
+    @Test
+    fun `loadKanbanAlertBoards ignores an empty default board and monitors a filled one`() =
+        runBlocking {
+            val repository = mockk<KanbanRepository>()
+            coEvery { repository.getBoards(includeArchived = false) } returns
+                NetworkResult.Success(
+                    KanbanBoardsResponse(boards = listOf(KanbanBoard(id = "default", total = 0))),
+                )
+            assertTrue(loadKanbanAlertBoards(repository).isEmpty())
+
+            coEvery { repository.getBoards(includeArchived = false) } returns
+                NetworkResult.Success(
+                    KanbanBoardsResponse(
+                        boards =
+                            listOf(
+                                KanbanBoard(id = "default", total = 3),
+                                KanbanBoard(id = "archive", total = 9, archived = true),
+                                KanbanBoard(id = "custom", total = 0),
+                            ),
+                    ),
+                )
+            assertEquals(listOf("default", "custom"), loadKanbanAlertBoards(repository))
+        }
+
+    @Test
     fun `selectKanbanAlertBoards filters invalid slugs, deduplicates, and caps at 12`() {
         val ids = (1..15).map { "board_$it" } + listOf("board_1", "bad/slug", "../escape")
         val selected = selectKanbanAlertBoards(ids)
@@ -123,7 +161,7 @@ class KanbanBackgroundAlertMonitorTest {
             } returns 1
 
             coEvery { repository.getBoards(includeArchived = false) } returns
-                NetworkResult.Success(KanbanBoardsResponse(boards = listOf(KanbanBoard(id = "default"))))
+                NetworkResult.Success(KanbanBoardsResponse(boards = listOf(KanbanBoard(id = "default", total = 1))))
 
             mockkObject(AuthManager)
             mockkConstructor(KanbanEventsClient::class)

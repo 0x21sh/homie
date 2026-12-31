@@ -54,7 +54,7 @@ data class SettingsUiState(
     val isSaved: Boolean = false,
     val typingEffectEnabled: Boolean = false,
     val promptSuggestionsEnabled: Boolean = true,
-    val busySendMode: BusySendMode = BusySendMode.CORRECT,
+    val busySendMode: BusySendMode = BusySendMode.GUIDE,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,
@@ -62,20 +62,21 @@ data class SettingsUiState(
     val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     val chatPinchZoomEnabled: Boolean = false,
     val hapticFeedbackEnabled: Boolean = true,
+    val autoRotateScreenEnabled: Boolean = false,
     val messageStatsEnabled: Boolean = false,
     val showUserMessageTokens: Boolean = true,
     val showAssistantMessageTokens: Boolean = true,
     val showTokensPerSecond: Boolean = true,
     val showModelProvider: Boolean = false,
     val groupConsecutiveTools: Boolean = false,
+    val groupToolOutputs: Boolean = false,
     val compactChatActivity: Boolean = false,
     val autoSendDictation: Boolean = false,
-    val keepScreenAwake: Boolean = false,
     val keepConnectedInBackground: Boolean = false,
     val notifySessionCompletions: Boolean = false,
     val notifyCronCompletions: Boolean = false,
     val notifyCronAcrossConnections: Boolean = false,
-    val notifyKanbanAlerts: Boolean = true,
+    val notifyKanbanAlerts: Boolean = false,
     val profiles: List<ConnectionProfile> = emptyList(),
     val selectedProfileId: String? = null,
     val renameProfileName: String = "",
@@ -160,13 +161,14 @@ class SettingsViewModel(
         val chatFontScale = AuthManager.getChatFontScale()
         val chatPinchZoomEnabled = AuthManager.isChatPinchZoomEnabled()
         val hapticFeedbackEnabled = AuthManager.isHapticFeedbackEnabled()
+        val autoRotateScreenEnabled = AuthManager.isAutoRotateScreenEnabled()
         val messageStatsEnabled = AuthManager.isMessageStatsEnabled()
         val showUserMessageTokens = AuthManager.isUserMessageTokensEnabled()
         val showAssistantMessageTokens = AuthManager.isAssistantMessageTokensEnabled()
         val showTokensPerSecond = AuthManager.isTokensPerSecondEnabled()
         val showModelProvider = AuthManager.isModelProviderShown()
         val groupConsecutiveTools = AuthManager.isGroupConsecutiveTools()
-        val keepScreenAwake = AuthManager.isKeepScreenAwake()
+        val groupToolOutputs = AuthManager.isGroupToolOutputs()
         val keepConnectedInBackground = AuthManager.isKeepConnectedInBackground()
         val notifySessionCompletions = AuthManager.isNotifySessionCompletions()
         val notifyCronCompletions = AuthManager.isNotifyCronCompletions()
@@ -198,15 +200,16 @@ class SettingsViewModel(
                 chatFontScale = chatFontScale,
                 chatPinchZoomEnabled = chatPinchZoomEnabled,
                 hapticFeedbackEnabled = hapticFeedbackEnabled,
+                autoRotateScreenEnabled = autoRotateScreenEnabled,
                 messageStatsEnabled = messageStatsEnabled,
                 showUserMessageTokens = showUserMessageTokens,
                 showAssistantMessageTokens = showAssistantMessageTokens,
                 showTokensPerSecond = showTokensPerSecond,
                 showModelProvider = showModelProvider,
                 groupConsecutiveTools = groupConsecutiveTools,
+                groupToolOutputs = groupToolOutputs,
                 compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
                 autoSendDictation = AuthManager.isAutoSendDictationEnabled(),
-                keepScreenAwake = keepScreenAwake,
                 keepConnectedInBackground = keepConnectedInBackground,
                 notifySessionCompletions = notifySessionCompletions,
                 notifyCronCompletions = notifyCronCompletions,
@@ -463,6 +466,11 @@ class SettingsViewModel(
         AuthManager.setHapticFeedbackEnabled(enabled)
     }
 
+    fun onAutoRotateScreenEnabledChange(enabled: Boolean) {
+        _uiState.update { it.copy(autoRotateScreenEnabled = enabled, isSaved = false) }
+        AuthManager.setAutoRotateScreenEnabled(enabled)
+    }
+
     fun onMessageStatsEnabledChange(enabled: Boolean) {
         _uiState.update { it.copy(messageStatsEnabled = enabled, isSaved = false) }
         AuthManager.setMessageStatsEnabled(enabled)
@@ -503,15 +511,9 @@ class SettingsViewModel(
         AuthManager.setGroupConsecutiveTools(enabled)
     }
 
-    fun onKeepScreenAwakeChange(enabled: Boolean) {
-        AuthManager.setKeepScreenAwake(enabled)
-        _uiState.update { it.copy(keepScreenAwake = enabled) }
-    }
-
-    /** Reconcile changes made through the other settings entry point. */
-    fun refreshKeepScreenAwake() {
-        val enabled = AuthManager.isKeepScreenAwake()
-        _uiState.update { it.copy(keepScreenAwake = enabled) }
+    fun onGroupToolOutputsChange(enabled: Boolean) {
+        _uiState.update { it.copy(groupToolOutputs = enabled, isSaved = false) }
+        AuthManager.setGroupToolOutputs(enabled)
     }
 
     fun onKeepConnectedInBackgroundChange(enabled: Boolean) {
@@ -537,6 +539,14 @@ class SettingsViewModel(
     fun onNotifyKanbanAlertsChange(enabled: Boolean) {
         _uiState.update { it.copy(notifyKanbanAlerts = enabled) }
         AuthManager.setNotifyKanbanAlerts(enabled)
+    }
+
+    /** Force-reconnect the live connection from the notifications status block. */
+    fun reconnectLiveConnection() {
+        viewModelScope.launch(ioDispatcher) {
+            HermesWsClient.disconnect()
+            HermesWsClient.connect()
+        }
     }
 
     /** Reconcile the chat shortcut with changes made through Settings or another screen. */
@@ -606,6 +616,7 @@ class SettingsViewModel(
         AuthManager.setTokensPerSecondEnabled(state.showTokensPerSecond)
         AuthManager.setModelProviderShown(state.showModelProvider)
         AuthManager.setGroupConsecutiveTools(state.groupConsecutiveTools)
+        AuthManager.setGroupToolOutputs(state.groupToolOutputs)
         AuthManager.setCompactChatActivityEnabled(state.compactChatActivity)
         AuthManager.setAutoSendDictationEnabled(state.autoSendDictation)
         AuthManager.setKeepConnectedInBackground(state.keepConnectedInBackground)

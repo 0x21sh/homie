@@ -25,10 +25,12 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object HistoryScreen : NavKey
 
+/** Fork (homie): activity view with running turns, pending approvals and today's finished runs. */
+@Serializable data object ActivityScreen : NavKey
+
 @Serializable
 internal enum class BotSettingsPage {
     OVERVIEW,
-    CHATS,
     PROFILE,
     HISTORY,
     GROUPS,
@@ -63,10 +65,6 @@ internal data class BotSettingsKey(
     val roomId: String? = null,
     /** Fork (homie): show [roomId] as a plain group chat instead of the room view. */
     val asChat: Boolean = false,
-) : NavKey
-
-@Serializable data class GroupChatKey(
-    val groupName: String,
 ) : NavKey
 
 // Fork (homie): standalone destinations kept after upstream folded them

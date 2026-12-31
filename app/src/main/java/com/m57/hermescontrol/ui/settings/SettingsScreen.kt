@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,8 @@ import com.m57.hermescontrol.SettingsNotifications
 import com.m57.hermescontrol.SettingsSecurity
 import com.m57.hermescontrol.applock.LocalAppLockController
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.chat.label
 import com.m57.hermescontrol.ui.common.GroupedCard
@@ -48,6 +51,9 @@ import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.languageLabel
+import com.m57.hermescontrol.ui.orbit.OrbitGroup
+import com.m57.hermescontrol.ui.orbit.OrbitRow
+import com.m57.hermescontrol.ui.orbit.OrbitSectionHead
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.settings.components.label
@@ -67,10 +73,8 @@ fun SettingsScreen(
             ?.session
             ?.policy
             ?.enabled == true
-
     val effectiveState = state.copy(chatFontScale = liveChatFontScale)
     val sections = settingsSections(state = effectiveState, appLockEnabled = appLockEnabled)
-
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_settings)) },
         // Redesign phase 1: settings is a destination, not a root, so it gets the up arrow.
@@ -87,6 +91,38 @@ internal fun SettingsHubContent(
     sections: List<SettingsSection>,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalAppDesign.current == AppDesign.ORBIT) {
+        // Orbit: 14sp muted section headings plus 61dp rows in a 22dp surfaceContainer card.
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            sections.forEach { section ->
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    OrbitSectionHead(title = section.title)
+                    OrbitGroup(
+                        modifier =
+                            if (section.collapsed) {
+                                Modifier.testTag("settings_more_collapsible")
+                            } else {
+                                Modifier
+                            },
+                    ) {
+                        section.items.forEachIndexed { index, row ->
+                            OrbitRow(
+                                title = row.label,
+                                subtitle = row.summary,
+                                icon = row.icon,
+                                onClick = row.onClick,
+                                divider = index < section.items.lastIndex,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(GroupedCardDefaults.GroupSpacing),
@@ -241,7 +277,6 @@ private fun behaviorSummary(state: SettingsUiState): String {
     val lang = languageLabel(state.appLanguage)
     val activeCount =
         listOf(
-            state.keepScreenAwake,
             state.autoReconnect,
             state.keepConnectedInBackground,
             state.restoreLastSession,
@@ -276,7 +311,6 @@ internal fun settingsSections(
                 technical = true,
             ),
         )
-
     val workspaceItems =
         listOf(
             SettingsRow(
@@ -286,7 +320,6 @@ internal fun settingsSections(
                 onClick = { NavigationController.navigateTo(SettingsSecurity) },
             ),
         )
-
     val experienceItems =
         listOf(
             SettingsRow(
@@ -314,7 +347,6 @@ internal fun settingsSections(
                 onClick = { NavigationController.navigateTo(SettingsBehavior) },
             ),
         )
-
     val appItems =
         listOfNotNull(
             SettingsRow(
@@ -324,7 +356,6 @@ internal fun settingsSections(
                 onClick = { NavigationController.navigateTo(SettingsAbout) },
             ),
         )
-
     return listOf(
         SettingsSection(
             title = stringResource(R.string.settings_menu_customize),

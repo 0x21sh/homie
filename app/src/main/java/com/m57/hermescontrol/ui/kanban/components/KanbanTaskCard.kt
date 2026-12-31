@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -40,6 +41,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.KanbanTask
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.Spacing
 import com.m57.hermescontrol.ui.common.Card
@@ -68,6 +71,8 @@ fun KanbanTaskCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val statusColors = LocalHermesStatusColors.current
+    // Orbit (`.boardtask`): flat surface card, 16dp corners, no contour unless selected.
+    val classic = LocalAppDesign.current == AppDesign.CLASSIC
     val container = if (isSelected) scheme.primaryContainer else scheme.surfaceContainer
     val content = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface
     val muted = if (isSelected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
@@ -75,14 +80,17 @@ fun KanbanTaskCard(
     val warningText = readableOn(container, statusColors.warning, content)
     val status = task.status.lowercase()
     val arcState = KanbanRuntimeHelper.arcState(task, defaultAssignee, nowSeconds)
+    val shape = if (classic) TonalDefaults.CardShape else RoundedCornerShape(16.dp)
+    val border = if (isSelected) BorderStroke(TonalDefaults.Hairline, scheme.primary) else null
 
     Card(
         colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
-        border = if (isSelected) BorderStroke(TonalDefaults.Hairline, scheme.primary) else null,
+        shape = shape,
+        border = border,
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(TonalDefaults.CardShape)
+                .clip(shape)
                 .semantics { if (selectionMode) selected = isSelected }
                 .combinedClickable(
                     onClickLabel =

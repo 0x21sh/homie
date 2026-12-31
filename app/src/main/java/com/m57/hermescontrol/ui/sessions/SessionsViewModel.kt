@@ -37,6 +37,7 @@ import com.m57.hermescontrol.data.session.fetchSessionMutationFence
 import com.m57.hermescontrol.data.session.isInternalRun
 import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
 import com.m57.hermescontrol.data.session.sharedStatusOf
+import com.m57.hermescontrol.data.ws.BoardLiveWork
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.ChangeEvents
 import com.m57.hermescontrol.data.ws.ConnectionStatus
@@ -292,6 +293,10 @@ class SessionsViewModel(
 
     // Issue #387: a gateway without `subagent.roster` answered -32601; stop asking until the connection changes.
     private var liveWorkUnsupported = false
+
+    // Roster and board counts are kept apart and merged into `liveWork`, so neither read's failure hides the other.
+    private var rosterWork: Map<String, LiveWorkCounts> = emptyMap()
+    private var boardWork: Map<String, LiveWorkCounts> = emptyMap()
     private var generation: Long = 0
     private var rawPaginationOffset: Int = 0
     private val sessionsPageCache = SwrCache<String, SessionListResponse>()
@@ -449,6 +454,8 @@ class SessionsViewModel(
         }
         // The roster is profile scoped and a connection switch can reach another gateway: ask again.
         liveWorkUnsupported = false
+        rosterWork = emptyMap()
+        boardWork = emptyMap()
         requestLiveWorkRoster(trackingGeneration)
         loadSessions()
     }
@@ -929,6 +936,18 @@ class SessionsViewModel(
         }
     }
 
+    /** Fork (homie): enter selection mode with one row already selected (bot chats action sheet). */
+    fun startSelecting(sessionId: String) {
+        _uiState.update {
+            it.copy(isSelecting = true, selectedIds = it.selectedIds + sessionId)
+        }
+    }
+
+    /** Fork (homie): leave selection mode and drop the selection. */
+    fun stopSelecting() {
+        _uiState.update { it.copy(isSelecting = false, selectedIds = emptySet()) }
+    }
+
     fun toggleSessionSelection(id: String) {
         _uiState.update {
             val updated = it.selectedIds.toMutableSet()
@@ -1154,7 +1173,8 @@ class SessionsViewModel(
     internal fun togglePin(
         session: SessionInfo,
         owner: DataScope,
-    ) = changeHistoryFlag(session.id, HistoryFlag.PIN, session, owner)
+        onChanged: (Boolean) -> Unit = {},
+    ) = changeHistoryFlag(session.id, HistoryFlag.PIN, session, owner, onChanged = onChanged)
 
     internal fun toggleArchive(
         session: SessionInfo,
@@ -1168,6 +1188,7 @@ class SessionsViewModel(
         target: SessionInfo? = null,
         expectedOwner: DataScope? = null,
         onArchived: () -> Unit = {},
+        onChanged: (Boolean) -> Unit = {},
     ) {
         if (historyMutationJob?.isActive == true) return
         val observed = target ?: _uiState.value.sessions.find { it.id == sessionId } ?: return
@@ -1295,6 +1316,7 @@ class SessionsViewModel(
                         }
                     }
                     if (flag == HistoryFlag.ARCHIVE && undo.expected) onArchived()
+                    onChanged(undo.expected)
                 }
 
                 is NetworkResult.Failure -> {
@@ -1312,7 +1334,10 @@ class SessionsViewModel(
         }
     }
 
-    fun undoHistoryChange(id: Long) {
+    fun undoHistoryChange(
+        id: Long,
+        onUndone: () -> Unit = {},
+    ) {
         val undo = historyUndo?.takeIf { it.id == id } ?: return
         if (historyMutationJob?.isActive == true) return
         clearHistoryFeedback() // Consume before any suspension: a repeated tap can never submit twice.
@@ -1358,6 +1383,7 @@ class SessionsViewModel(
                 fenceHistoryReads()
                 loadSessions(forceRefresh = true)
             }
+            onUndone()
         }
     }
 
@@ -1439,7 +1465,7 @@ class SessionsViewModel(
         _uiState.update { it.copy(sessionToDeleteConfirm = null) }
     }
 
-    fun confirmDeleteSession() {
+    fun confirmDeleteSession(onDeleted: (String) -> Unit = {}) {
         val sessionId = _uiState.value.sessionToDeleteConfirm ?: return
         val owner = deleteOwner
         deleteOwner = null
@@ -1495,6 +1521,7 @@ class SessionsViewModel(
                     ShortcutRefreshEvents.refresh()
                     // The chat may have this session open. Tell it to leave the session.
                     DeletedSessionEvents.emit(setOf(sessionId))
+                    onDeleted(sessionId)
                 }
 
                 is NetworkResult.Failure -> {
@@ -1519,7 +1546,7 @@ class SessionsViewModel(
         _uiState.update { it.copy(showBulkDeleteConfirm = false) }
     }
 
-    fun confirmBulkDelete() {
+    fun confirmBulkDelete(onCompleted: (Set<String>) -> Unit = {}) {
         val ids = _uiState.value.selectedIds.toList()
         if (ids.isEmpty()) return
         val draftScope = AuthManager.currentDataScope()
@@ -1569,6 +1596,7 @@ class SessionsViewModel(
                     }
                     loadSessions()
                     loadStats()
+                    onCompleted(removedIds)
                 }
 
                 is NetworkResult.Failure -> {
@@ -1579,6 +1607,84 @@ class SessionsViewModel(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Fork (homie): bulk pin from the bot chats list — sets every session in [targets] to pinned.
+     * Rows that are already pinned are skipped; the writes are fenced like a single pin. On full
+     * success the selection mode ends and the localized feedback is shown; a partial failure still
+     * reports the ids that were pinned so the caller can update its list.
+     */
+    fun pinSessions(
+        targets: List<SessionInfo>,
+        owner: DataScope,
+        onCompleted: (Set<String>) -> Unit = {},
+    ) {
+        if (historyMutationJob?.isActive == true) return
+        if (targets.isEmpty() || currentActionScope() != owner) return
+        clearHistoryFeedback()
+        val id = historySequence
+        launchHistoryMutation {
+            val pinned = linkedSetOf<String>()
+            var failure: String? = null
+            for (session in targets) {
+                if (session.pinned == true) {
+                    pinned += session.id
+                    continue
+                }
+                val result =
+                    safeApiCall {
+                        val api = actionServiceFactory(owner)
+                        check(currentActionScope() == owner) { "History owner changed" }
+                        api.setSessionPinned(
+                            sessionId = session.id,
+                            body =
+                                fenced(
+                                    api,
+                                    session.id,
+                                    SessionRenameRequest(pinned = true, profile = owner.activeProfileId),
+                                    owner.activeProfileId,
+                                ),
+                        )
+                    }
+                when (result) {
+                    is NetworkResult.Success -> {
+                        pinned += session.id
+                    }
+
+                    is NetworkResult.Failure -> {
+                        failure = result.error.message
+                        break
+                    }
+                }
+            }
+            invalidateHistoryCaches(owner)
+            if (currentActionScope() != owner) return@launchHistoryMutation
+            if (pinned.isNotEmpty()) ShortcutRefreshEvents.refresh()
+            if (failure == null) {
+                if (historySequence == id) {
+                    _uiState.update {
+                        it.copy(
+                            isSelecting = false,
+                            selectedIds = emptySet(),
+                            historyFeedback =
+                                HistoryActionFeedback(
+                                    id,
+                                    if (targets.size == 1) {
+                                        R.string.sessions_feedback_pinned
+                                    } else {
+                                        R.string.sessions_feedback_pinned_many
+                                    },
+                                ),
+                        )
+                    }
+                }
+                onCompleted(pinned)
+            } else {
+                _uiState.update { it.copy(toastMessage = "Pin failed: $failure") }
+                if (pinned.isNotEmpty()) onCompleted(pinned)
             }
         }
     }
@@ -1896,6 +2002,8 @@ class SessionsViewModel(
                             trackingGeneration++
                             liveTrackingState = SessionLiveStatusReducer.clear()
                             liveWorkUnsupported = false
+                            rosterWork = emptyMap()
+                            boardWork = emptyMap()
                             _uiState.update { it.copy(liveStatuses = emptyMap(), liveWork = emptyMap()) }
                         } else {
                             requestLiveStatusSnapshot(++trackingGeneration)
@@ -1970,6 +2078,8 @@ class SessionsViewModel(
         liveStatusRefreshPending = false
         liveWorkInFlightGeneration = null
         liveWorkUnsupported = false
+        rosterWork = emptyMap()
+        boardWork = emptyMap()
         liveTrackingState = SessionLiveStatusReducer.clear()
         _uiState.update { it.copy(liveStatuses = emptyMap(), liveWork = emptyMap()) }
     }
@@ -1983,41 +2093,52 @@ class SessionsViewModel(
      * Issue #387: read `subagent.roster` for the session-list badges. Skipped on gateways that answered -32601
      * (no banner: the source suppresses the error event). A failed read clears the counts instead of keeping
      * stale ones, so a badge only shows work the gateway reported on its latest answer.
+     *
+     * Open Kanban cards (#2184) are read on every poll, also after -32601. A failed board read keeps the last
+     * board counts until the scope or connection changes, the way the Inbox keeps its last good roster.
      */
     private fun requestLiveWorkRoster(gen: Long) {
-        if (liveWorkUnsupported ||
-            liveWorkInFlightGeneration == gen ||
-            trackingJob?.isActive != true ||
+        if (liveWorkInFlightGeneration == gen) return
+        if (trackingJob?.isActive != true ||
             gen != trackingGeneration ||
             liveStatusSource.connectionStatus.value != ConnectionStatus.CONNECTED
         ) {
             return
         }
         liveWorkInFlightGeneration = gen
+        val readRoster = !liveWorkUnsupported
         viewModelScope.launch {
             try {
-                val roster = liveStatusSource.fetchLiveWorkRoster()
+                val rosterRead = async { if (readRoster) liveStatusSource.fetchLiveWorkRoster() else null }
+                val boardRead = async { liveStatusSource.fetchBoardWork() }
+                val roster = rosterRead.await()
+                val board = boardRead.await()
                 if (trackingJob?.isActive != true ||
                     gen != trackingGeneration ||
                     liveStatusSource.connectionStatus.value != ConnectionStatus.CONNECTED
                 ) {
                     return@launch
                 }
-                val counts =
-                    when (roster) {
-                        is LiveWorkRoster.Counts -> {
-                            roster.bySessionId
-                        }
-
-                        LiveWorkRoster.Unsupported -> {
-                            liveWorkUnsupported = true
-                            emptyMap()
-                        }
-
-                        LiveWorkRoster.Unavailable -> {
-                            emptyMap()
-                        }
+                when (roster) {
+                    is LiveWorkRoster.Counts -> {
+                        rosterWork = roster.bySessionId
                     }
+
+                    LiveWorkRoster.Unsupported -> {
+                        liveWorkUnsupported = true
+                        rosterWork = emptyMap()
+                    }
+
+                    LiveWorkRoster.Unavailable -> {
+                        rosterWork = emptyMap()
+                    }
+
+                    null -> {
+                        Unit
+                    }
+                }
+                board?.let { boardWork = it }
+                val counts = BoardLiveWork.merge(rosterWork, boardWork)
                 _uiState.update { if (it.liveWork == counts) it else it.copy(liveWork = counts) }
             } finally {
                 if (liveWorkInFlightGeneration == gen) liveWorkInFlightGeneration = null

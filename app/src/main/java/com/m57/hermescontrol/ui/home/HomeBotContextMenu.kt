@@ -1,13 +1,15 @@
 package com.m57.hermescontrol.ui.home
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AddComment
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MarkChatRead
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.GroupAdd
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,7 +34,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** Entries of the long-press menu on a home bot row. */
-internal enum class HomeBotMenuAction { NEW_SESSION, SESSIONS, MARK_ALL_READ, PROFILE, PIN, HIDE }
+internal enum class HomeBotMenuAction { NEW_SESSION, LIVE_CALL, NEW_GROUP, HISTORY, MARK_ALL_READ, PROFILE, PIN, HIDE }
 
 /** Fork (homie): the long-press sheet of [profile] with its actions, shared by the big default bot and the rows. */
 @Composable
@@ -43,6 +45,7 @@ internal fun HomeBotMenu(
     state: BotsUiState,
     viewModel: BotsViewModel,
     hasUnread: Boolean,
+    onNewGroup: ((ProfileInfo) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val openError = stringResource(R.string.bots_open_profile_failed)
@@ -55,6 +58,7 @@ internal fun HomeBotMenu(
         isPinned = profile.name in state.pinnedProfiles,
         isHidden = profile.isHidden || profile.name in state.hiddenProfiles,
         hasUnread = hasUnread,
+        showNewGroup = onNewGroup != null && state.canCreateHostedRooms,
         onAction = { action ->
             when (action) {
                 HomeBotMenuAction.PIN -> {
@@ -72,6 +76,10 @@ internal fun HomeBotMenu(
                         untrackedSince = UnreadTrackingBaseline.since(appContext),
                         failedMessage = markReadError,
                     )
+                }
+
+                HomeBotMenuAction.NEW_GROUP -> {
+                    onNewGroup?.invoke(profile)
                 }
 
                 else -> {
@@ -94,6 +102,7 @@ internal fun HomeBotContextMenu(
     isPinned: Boolean,
     isHidden: Boolean,
     hasUnread: Boolean,
+    showNewGroup: Boolean = false,
     onAction: (HomeBotMenuAction) -> Unit,
 ) {
     if (!expanded) return
@@ -115,8 +124,13 @@ internal fun HomeBotContextMenu(
             modifier = Modifier.testTag("home_bot_menu_${action.name.lowercase()}"),
         )
         SheetHeader(title = title, onClose = onDismiss)
+        // Same menu in every design; only the sheet look follows the active design.
+        item(HomeBotMenuAction.LIVE_CALL, R.string.home_bot_menu_call, Icons.Filled.Phone)
         item(HomeBotMenuAction.NEW_SESSION, R.string.home_bot_menu_new_session, Icons.Filled.AddComment)
-        item(HomeBotMenuAction.SESSIONS, R.string.home_bot_menu_sessions, Icons.AutoMirrored.Filled.Chat)
+        if (showNewGroup) {
+            item(HomeBotMenuAction.NEW_GROUP, R.string.home_bot_menu_new_group, Icons.Outlined.GroupAdd)
+        }
+        item(HomeBotMenuAction.HISTORY, R.string.screen_history, Icons.Filled.History)
         item(
             HomeBotMenuAction.MARK_ALL_READ,
             R.string.home_bot_menu_mark_all_read,
@@ -157,15 +171,23 @@ internal fun openBotTarget(
                 NavigationController.openNewChat(returnToList = true, scope = owner)
             }
 
-            HomeBotMenuAction.SESSIONS -> {
-                NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.CHATS))
+            HomeBotMenuAction.LIVE_CALL -> {
+                NavigationController.openNewChat(returnToList = true, scope = owner, startLiveCall = true)
+            }
+
+            HomeBotMenuAction.HISTORY -> {
+                NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.HISTORY))
             }
 
             HomeBotMenuAction.PROFILE -> {
                 NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.OVERVIEW))
             }
 
-            HomeBotMenuAction.MARK_ALL_READ, HomeBotMenuAction.PIN, HomeBotMenuAction.HIDE -> {
+            HomeBotMenuAction.MARK_ALL_READ,
+            HomeBotMenuAction.PIN,
+            HomeBotMenuAction.HIDE,
+            HomeBotMenuAction.NEW_GROUP,
+            -> {
                 Unit
             }
         }

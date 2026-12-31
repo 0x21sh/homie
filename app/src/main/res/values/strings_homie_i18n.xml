@@ -43,4 +43,7 @@
     <string name="homie_approval_always_allow_title">Always allow this command?</string>
     <string name="homie_approval_always_allow_schedule_title">Always allow new scheduled jobs?</string>
     <string name="homie_approval_always_allow_schedule_text">Hermes will create future scheduled jobs without asking.</string>
+    <string name="homie_model_configured_effort">Configured reasoning: %1$s</string>
+    <string name="homie_clarify_activity_confirmed">Answer in progress. The timeout has restarted.</string>
+    <string name="homie_inbox_clarify_activity">%1$s: Question timeout just restarted</string>
 </resources>

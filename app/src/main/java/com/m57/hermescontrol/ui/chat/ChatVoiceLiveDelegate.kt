@@ -29,6 +29,7 @@ import com.m57.hermescontrol.voice.live.VoiceLiveReplyLedger
 import com.m57.hermescontrol.voice.live.VoiceLiveTransport
 import com.m57.hermescontrol.voice.live.VoiceLiveTransportFactory
 import com.m57.hermescontrol.voice.live.VoiceLiveUiState
+import com.m57.hermescontrol.voice.live.VoiceLiveVoices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -112,6 +113,14 @@ class ChatVoiceLiveDelegate(
     private val _status = MutableStateFlow<VoiceLiveStatusResponse?>(null)
     val status: StateFlow<VoiceLiveStatusResponse?> = _status.asStateFlow()
 
+    /** The scope the current [_status] snapshot was fetched for; null until the first fetch. */
+    @Volatile
+    private var statusScope: DataScope? = null
+
+    /** A startCall that waited for the profile's engine status; runs once the fetch lands. */
+    @Volatile
+    private var startPendingStatus = false
+
     private val _uiState = MutableStateFlow(VoiceLiveUiState())
     val uiState: StateFlow<VoiceLiveUiState> = _uiState.asStateFlow()
 
@@ -153,25 +162,39 @@ class ChatVoiceLiveDelegate(
     val currentDelegationGeneration: Long
         get() = delegationGen.get()
 
+    private val mutableStatusOwner = MutableStateFlow<DataScope?>(null)
+    internal val statusOwner = mutableStatusOwner.asStateFlow()
+
     /** Fetch live engine status for [scope] and prewarm if the resolved engine is prewarmable. */
     fun refreshStatus(scope: DataScope? = scopeProvider()) {
+        mutableStatusOwner.value = null
         val targetScope = scope ?: return
         coroutineScope.launch {
-            when (val result = fetchStatus(targetScope)) {
+            val result = fetchStatus(targetScope)
+            if (scopeProvider() != targetScope) return@launch
+            when (result) {
                 is NetworkResult.Success -> {
                     val normalized = result.data.normalized()
                     _status.value = normalized
+                    statusScope = targetScope
                     val resolved = normalized.resolvedMode
                     if (resolved in VoiceLiveMode.PREWARMABLE && normalized.statusOf(resolved)?.available == true) {
                         grantCache.prewarm(targetScope, resolved, historyProvider(), coroutineScope)
+                    }
+                    if (startPendingStatus && targetScope == scopeProvider()) {
+                        startPendingStatus = false
+                        startCall()
                     }
                 }
 
                 is NetworkResult.Failure -> {
                     // Older gateways without /api/audio/voice-live/status simply hide the live trigger.
                     _status.value = null
+                    statusScope = targetScope
+                    if (targetScope == scopeProvider()) startPendingStatus = false
                 }
             }
+            mutableStatusOwner.value = targetScope
         }
     }
 
@@ -180,6 +203,7 @@ class ChatVoiceLiveDelegate(
         if (activeTransport != null && activeCallScope != newScope) {
             endCall("scope_changed")
         }
+        startPendingStatus = false
         grantCache.clear()
         refreshStatus(newScope)
     }
@@ -195,6 +219,12 @@ class ChatVoiceLiveDelegate(
         if (_uiState.value.isActive) return
         val scope = scopeProvider() ?: return
         val statusSnapshot = _status.value
+        if (engineOverride == null && statusScope != scope) {
+            // The profile switched (home phone button picks a bot) and no status was fetched for it yet.
+            startPendingStatus = true
+            refreshStatus(scope)
+            return
+        }
         val engine =
             engineOverride
                 ?: statusSnapshot?.activeLiveEngine
@@ -301,8 +331,35 @@ class ChatVoiceLiveDelegate(
         _uiState.update { it.copy(isExpanded = expanded) }
     }
 
+    /** Toggle keeping the display awake for the rest of this call; every teardown resets it to off. */
+    fun toggleKeepScreenOn() {
+        if (!_uiState.value.isActive) return
+        _uiState.update { it.copy(keepScreenOn = !it.keepScreenOn) }
+    }
+
     fun selectAudioRoute(route: CallAudioRoute) {
         activeAudioRouter?.selectRoute(route)
+    }
+
+    /**
+     * Pick a voice for the running call. Engines whose live route accepts a voice choice
+     * (`gemini-live`, `grok-live`) switch live; any other engine ignores the pick.
+     */
+    fun setVoice(voice: String) {
+        val state = _uiState.value
+        if (!state.isActive) return
+        val engine = state.engine ?: return
+        if (voice !in VoiceLiveVoices.forEngine(engine)) return
+        if (voice == state.voice) return
+        val transport = activeTransport ?: return
+        transport.setVoice(voice)
+        _uiState.update { it.copy(voice = voice) }
+    }
+
+    /** Show or hide the in-call transcript; display only, captions keep arriving as before. */
+    fun setTranscriptVisible(visible: Boolean) {
+        if (!_uiState.value.isActive) return
+        _uiState.update { it.copy(showTranscript = visible) }
     }
 
     fun dismissError() {

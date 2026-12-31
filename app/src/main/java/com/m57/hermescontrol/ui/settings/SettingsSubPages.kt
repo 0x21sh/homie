@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.ButtonDefaults
@@ -22,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
@@ -34,6 +36,7 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AppLockSettingsSection
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.notification.push.ConnectorPushManager
 import com.m57.hermescontrol.notification.push.ConnectorPushUiStatus
 import com.m57.hermescontrol.notification.push.HomiePushPairing
@@ -48,12 +51,14 @@ import com.m57.hermescontrol.ui.settings.components.ConnectionSection
 import com.m57.hermescontrol.ui.settings.components.ConnectorPushSection
 import com.m57.hermescontrol.ui.settings.components.LanguageSection
 import com.m57.hermescontrol.ui.settings.components.LauncherIconSection
+import com.m57.hermescontrol.ui.settings.components.LiveConnectionStatusBlock
 import com.m57.hermescontrol.ui.settings.components.NotificationsSection
 import com.m57.hermescontrol.ui.settings.components.ServerTrustSection
 import com.m57.hermescontrol.ui.settings.components.SettingsGroupHeader
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.settings.components.TestConnectionButton
 import com.m57.hermescontrol.ui.settings.components.TestResultCard
+import com.m57.hermescontrol.ui.settings.components.isLiveConnectionActive
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 
@@ -92,6 +97,8 @@ internal fun SettingsConnectionPage(
                     )
                 }
             }
+
+            CertificatesAndTrustGroup()
 
             if (providerAuthHealth.isNotEmpty()) {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -154,10 +161,27 @@ internal fun SettingsConnectionPage(
                         onLogout()
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    // Non-classic danger button: soft error container at 16dp, not a solid alarm block.
+                    // Classic keeps main's solid error fill.
+                    shape =
+                        if (com.m57.hermescontrol.theme.LocalAppDesign.current ==
+                            com.m57.hermescontrol.theme.AppDesign.CLASSIC
+                        ) {
+                            null
+                        } else {
+                            RoundedCornerShape(16.dp)
+                        },
                     colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                        ),
+                        if (com.m57.hermescontrol.theme.LocalAppDesign.current ==
+                            com.m57.hermescontrol.theme.AppDesign.CLASSIC
+                        ) {
+                            ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                        } else {
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        },
                 ) {
                     Text(stringResource(R.string.settings_logout))
                 }
@@ -183,16 +207,30 @@ internal fun SettingsSecurityPage(onBack: () -> Unit) {
                 }
             }
 
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    ServerTrustSection()
-                }
-            }
+            CertificatesAndTrustGroup()
         }
+    }
+}
+
+@Composable
+private fun CertificatesAndTrustGroup() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
+        SettingsCategoryCard(
+            items =
+                listOf(
+                    SettingsRow(
+                        icon = Icons.Filled.VerifiedUser,
+                        label = stringResource(R.string.tls_mtls_title),
+                        summary = stringResource(R.string.settings_security_certs_summary),
+                        onClick = { NavigationController.navigateTo(ClientCertificatesScreen) },
+                    ),
+                ),
+        )
+        ServerTrustSection()
     }
 }
 
@@ -272,6 +310,8 @@ internal fun SettingsChatPage(
                 onShowModelProviderChange = viewModel::onShowModelProviderChange,
                 groupConsecutiveTools = state.groupConsecutiveTools,
                 onGroupConsecutiveToolsChange = viewModel::onGroupConsecutiveToolsChange,
+                groupToolOutputs = state.groupToolOutputs,
+                onGroupToolOutputsChange = viewModel::onGroupToolOutputsChange,
                 compactChatActivity = state.compactChatActivity,
                 onCompactChatActivityChange = viewModel::onCompactChatActivityChange,
                 autoSendDictation = state.autoSendDictation,
@@ -290,6 +330,9 @@ internal fun SettingsNotificationsPage(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val statusTick by ConnectorPushManager.statusChanges.collectAsStateWithLifecycle()
+    val connectionStatus by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
+    val preview = LocalInspectionMode.current
+    val liveConnected = if (preview) true else isLiveConnectionActive(connectionStatus)
     val dataScope = AuthManager.currentDataScope()
     val profileName = dataScope?.activeProfileId ?: AuthManager.DEFAULT_PROFILE_ID
     var connectorStatus by remember { mutableStateOf(ConnectorPushUiStatus()) }
@@ -320,6 +363,10 @@ internal fun SettingsNotificationsPage(
         navigationIcon = NavIcon.Back(onBack),
     ) {
         SettingsPageColumn {
+            LiveConnectionStatusBlock(
+                connected = liveConnected,
+                onReconnect = viewModel::reconnectLiveConnection,
+            )
             Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_notifications_group_alerts))
                 NotificationsSection(
@@ -408,10 +455,6 @@ internal fun SettingsBehaviorPage(
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    androidx.lifecycle.compose.LifecycleResumeEffect(viewModel) {
-        viewModel.refreshKeepScreenAwake()
-        onPauseOrDispose { }
-    }
 
     HermesScaffold(
         title = { Text(stringResource(R.string.settings_sec_general)) },
@@ -428,8 +471,6 @@ internal fun SettingsBehaviorPage(
             Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsGroupHeader(title = stringResource(R.string.settings_behavior_group_session))
                 BehaviorSection(
-                    keepScreenAwake = state.keepScreenAwake,
-                    onKeepScreenAwakeChange = viewModel::onKeepScreenAwakeChange,
                     autoReconnect = state.autoReconnect,
                     onAutoReconnectChange = viewModel::onAutoReconnectChange,
                     keepConnectedInBackground = state.keepConnectedInBackground,
@@ -438,6 +479,8 @@ internal fun SettingsBehaviorPage(
                     onRestoreLastSessionChange = viewModel::onRestoreLastSessionChange,
                     hapticFeedbackEnabled = state.hapticFeedbackEnabled,
                     onHapticFeedbackEnabledChange = viewModel::onHapticFeedbackEnabledChange,
+                    autoRotateScreenEnabled = state.autoRotateScreenEnabled,
+                    onAutoRotateScreenEnabledChange = viewModel::onAutoRotateScreenEnabledChange,
                 )
             }
         }

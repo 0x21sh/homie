@@ -59,6 +59,7 @@ data class ChatDetailPrefs(
     val messageStats: Boolean,
     val showModelProvider: Boolean,
     val groupConsecutiveTools: Boolean,
+    val groupToolOutputs: Boolean,
     val compactChatActivity: Boolean,
 ) {
     fun effective(advanced: Boolean): ChatDetailPrefs =
@@ -69,6 +70,7 @@ data class ChatDetailPrefs(
                 messageStats = false,
                 showModelProvider = false,
                 groupConsecutiveTools = true,
+                groupToolOutputs = false,
                 compactChatActivity = true,
             )
         }

@@ -39,6 +39,7 @@ data class TranscriptUiState(
     val showAssistantMessageTokens: Boolean,
     val showTokensPerSecond: Boolean,
     val groupConsecutiveTools: Boolean = false,
+    val groupToolOutputs: Boolean = false,
     val compactChatActivity: Boolean = false,
     val maxToolCallsPerTurn: Int?,
     val isLoading: Boolean,
@@ -87,6 +88,7 @@ data class TranscriptUiState(
                 showAssistantMessageTokens = chat.showAssistantMessageTokens,
                 showTokensPerSecond = chat.showTokensPerSecond,
                 groupConsecutiveTools = chat.groupConsecutiveTools,
+                groupToolOutputs = chat.groupToolOutputs,
                 compactChatActivity = chat.compactChatActivity,
                 maxToolCallsPerTurn = chat.maxToolCallsPerTurn,
                 isLoading = !historical && chat.isLoading,
@@ -133,4 +135,5 @@ class TranscriptActions(
     val onDismissVaultCode: () -> Unit,
     val onToggleSpeak: (ChatMessage) -> Unit,
     val onReplyToMessage: ((ChatMessage) -> Unit)? = null,
+    val onClarifyActivity: (suspend (ClarifyUi) -> Boolean)? = null,
 )

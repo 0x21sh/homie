@@ -183,6 +183,38 @@ class ChatVoiceLiveDelegateTest {
         }
 
     @Test
+    fun `startCall after a profile switch fetches the new profile status and then starts`() =
+        runTest {
+            var currentScope = scopeA
+            val fetchedScopes = mutableListOf<DataScope>()
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = {
+                        fetchedScopes += it
+                        NetworkResult.Success(geminiAvailableStatus())
+                    },
+                    transport = transport,
+                    scopeProvider = { currentScope },
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            assertEquals(listOf(scopeA), fetchedScopes)
+
+            // The home phone button picked another bot: its status is not loaded yet.
+            currentScope = scopeB
+            delegate.startCall()
+            advanceUntilIdle()
+
+            assertEquals(listOf(scopeA, scopeB), fetchedScopes)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            assertTrue(transport.connected)
+            delegate.endCall()
+        }
+
+    @Test
     fun `delegation submits voice-live prompt, forwards tool notes and reply sentences, and returns to Listening`() =
         runTest {
             val transport = FakeVoiceLiveTransport()
@@ -434,6 +466,57 @@ class ChatVoiceLiveDelegateTest {
             assertEquals(2, transport.spokenLines.size)
             assertEquals("Rome is sunny.", transport.spokenLines.last().second)
             delegate.endCall()
+        }
+
+    @Test
+    fun `keep screen on starts off, toggles only during a call, and resets on every call end`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                )
+
+            // Outside a call the toggle does nothing and the default stays off.
+            assertFalse(delegate.uiState.value.keepScreenOn)
+            delegate.toggleKeepScreenOn()
+            assertFalse(delegate.uiState.value.keepScreenOn)
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            assertFalse(delegate.uiState.value.keepScreenOn)
+            delegate.toggleKeepScreenOn()
+            assertTrue(delegate.uiState.value.keepScreenOn)
+
+            // Hanging up drops the flag with the call state.
+            delegate.endCall("user_hangup")
+            advanceUntilIdle()
+            assertEquals(VoiceLivePhase.IDLE, delegate.uiState.value.phase)
+            assertFalse(delegate.uiState.value.keepScreenOn)
+
+            // A stop phrase ends the call the same way.
+            delegate.startCall()
+            advanceUntilIdle()
+            delegate.toggleKeepScreenOn()
+            assertTrue(delegate.uiState.value.keepScreenOn)
+            delegate.endCall("stop_phrase")
+            advanceUntilIdle()
+            assertEquals(VoiceLivePhase.IDLE, delegate.uiState.value.phase)
+            assertFalse(delegate.uiState.value.keepScreenOn)
+
+            // A fatal transport error tears the call down and resets the flag too.
+            delegate.startCall()
+            advanceUntilIdle()
+            delegate.toggleKeepScreenOn()
+            assertTrue(delegate.uiState.value.keepScreenOn)
+            transport.handlers!!.onError("Connection lost", fatal = true)
+            advanceUntilIdle()
+            assertEquals(VoiceLivePhase.ERROR, delegate.uiState.value.phase)
+            assertFalse(delegate.uiState.value.keepScreenOn)
         }
 
     @Test
@@ -871,6 +954,80 @@ class ChatVoiceLiveDelegateTest {
             delegate.endCall()
         }
 
+    @Test
+    fun `voice pick switches the running call and transcript toggle only touches the UI state`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(geminiAvailableStatus()) },
+                    transport = transport,
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+            assertEquals("Kore", delegate.uiState.value.voice)
+
+            // A voice from the live route's Gemini list applies to the running call.
+            delegate.setVoice("Puck")
+            advanceUntilIdle()
+            assertEquals(listOf("Puck"), transport.voiceChanges)
+            assertEquals("Puck", delegate.uiState.value.voice)
+
+            // A word outside the provider list is not a voice and is ignored.
+            delegate.setVoice("Warm")
+            advanceUntilIdle()
+            assertEquals(listOf("Puck"), transport.voiceChanges)
+            assertEquals("Puck", delegate.uiState.value.voice)
+
+            // Transcript toggle is display-only: the call and its transport stay untouched.
+            assertTrue(delegate.uiState.value.showTranscript)
+            delegate.setTranscriptVisible(false)
+            advanceUntilIdle()
+            assertFalse(delegate.uiState.value.showTranscript)
+            assertEquals(VoiceLivePhase.LISTENING, delegate.uiState.value.phase)
+            assertFalse(transport.closed)
+            delegate.endCall()
+        }
+
+    @Test
+    fun `gpt-live running call ignores voice choices`() =
+        runTest {
+            val transport = FakeVoiceLiveTransport()
+            val status =
+                VoiceLiveStatusResponse(
+                    ok = true,
+                    mode = "gpt-live",
+                    selected = "gpt-live",
+                    available = true,
+                    engines =
+                        mapOf(
+                            "gpt-live" to
+                                LiveEngineStatus(available = true, model = "gpt-live-1.1", voice = "alloy"),
+                        ),
+                )
+            val delegate =
+                buildDelegate(
+                    testScope = this,
+                    fetchStatus = { NetworkResult.Success(status) },
+                    transport = transport,
+                )
+
+            delegate.refreshStatus(scopeA)
+            advanceUntilIdle()
+            delegate.startCall()
+            advanceUntilIdle()
+
+            delegate.setVoice("Puck")
+            advanceUntilIdle()
+            assertTrue(transport.voiceChanges.isEmpty())
+            assertEquals("alloy", delegate.uiState.value.voice)
+            delegate.endCall()
+        }
+
     private fun buildDelegate(
         testScope: TestScope,
         fetchStatus: suspend (DataScope) -> NetworkResult<VoiceLiveStatusResponse>,
@@ -888,6 +1045,7 @@ class ChatVoiceLiveDelegateTest {
             VoiceLiveSubmitResult(accepted = true)
         },
         persistFinalTranscript: suspend (String) -> Unit = {},
+        scopeProvider: () -> DataScope? = { scopeA },
     ): ChatVoiceLiveDelegate =
         ChatVoiceLiveDelegate(
             fetchStatus = fetchStatus,
@@ -899,7 +1057,7 @@ class ChatVoiceLiveDelegateTest {
                 },
             audioRouterFactory = { onFocusLost -> CallAudioRouter(audioPlatform, onFocusLost) },
             serviceController = serviceController,
-            scopeProvider = { scopeA },
+            scopeProvider = scopeProvider,
             historyProvider = { history },
             submitDelegatedPrompt = submitPrompt,
             persistFinalTranscript = persistFinalTranscript,
@@ -914,6 +1072,7 @@ class ChatVoiceLiveDelegateTest {
         val spokenLines = mutableListOf<Pair<String?, String>>()
         val instructions = mutableListOf<String>()
         val finished = mutableListOf<String>()
+        val voiceChanges = mutableListOf<String>()
         var droppedQueuedCount = 0
         var closed = false
         override var connected: Boolean = false
@@ -959,6 +1118,10 @@ class ChatVoiceLiveDelegateTest {
         }
 
         override fun setMuted(muted: Boolean) {}
+
+        override fun setVoice(voice: String) {
+            voiceChanges += voice
+        }
 
         override fun dropQueuedSpeech() {
             droppedQueuedCount += 1

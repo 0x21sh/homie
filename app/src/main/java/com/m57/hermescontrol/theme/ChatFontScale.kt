@@ -3,13 +3,13 @@ package com.m57.hermescontrol.theme
 import kotlin.math.abs
 
 /** Chat text size until the user picks one. */
-const val DEFAULT_CHAT_FONT_SCALE: Float = 1.15f
+const val DEFAULT_CHAT_FONT_SCALE: Float = 1.05f
 
 /**
  * Discrete scales used for pinch-to-zoom in the chat transcript (issue #1004).
  * Each one is also a stop of the settings slider.
  */
-val CHAT_FONT_SCALE_PRESETS: List<Float> = listOf(0.85f, 1.0f, DEFAULT_CHAT_FONT_SCALE, 1.2f, 1.3f, 1.5f)
+val CHAT_FONT_SCALE_PRESETS: List<Float> = listOf(0.85f, 1.0f, 1.05f, 1.15f, 1.2f, 1.3f, 1.5f)
 
 /** Index of [DEFAULT_CHAT_FONT_SCALE], used as the fallback for unknown input. */
 const val DEFAULT_CHAT_FONT_SCALE_INDEX: Int = 2

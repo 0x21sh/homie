@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_live_call">Live-Call</string>
+    <string name="shortcut_live_call_long">Live-Call starten</string>
+    <string name="quick_tile_live_call_label">Homie Live-Call</string>
+    <string name="widget_live_call_label">Live-Call</string>
+    <string name="widget_live_call_description">Live-Call mit einem Bot starten</string>
+    <string name="widget_live_call_content_description">Live-Call mit %1$s starten</string>
+    <string name="widget_live_call_title_prefix">Live-Call mit</string>
+    <string name="widget_live_call_hint">Tippen startet den Anruf</string>
+    <string name="widget_configure_title">Bot für Live-Call wählen</string>
+    <string name="widget_configure_subtitle">Tippen auf das Widget startet einen Live-Call mit diesem Bot.</string>
+    <string name="widget_configure_empty">Keine Bots gefunden. Öffne Homie und melde dich an.</string>
+    <string name="live_call_unavailable">Live-Call konnte nicht gestartet werden.</string>
+    <string name="voice_live_unavailable">Live-Call ist auf diesem Server nicht verfügbar.</string>
+</resources>

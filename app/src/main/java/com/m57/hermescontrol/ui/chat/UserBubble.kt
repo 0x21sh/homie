@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,8 +53,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.ChatReadingTypography
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
@@ -64,6 +65,7 @@ import com.m57.hermescontrol.theme.UserMessageBubbleShape
 import com.m57.hermescontrol.theme.userBubbleColors
 import com.m57.hermescontrol.ui.chat.components.MessageTapMenu
 import com.m57.hermescontrol.ui.chat.components.rememberCopyFeedback
+import com.m57.hermescontrol.ui.chat.orbit.OrbitUserBubbleShape
 import com.m57.hermescontrol.ui.chat.tool.ToolJson
 import com.m57.hermescontrol.util.BidiUtils
 import kotlinx.coroutines.launch
@@ -173,7 +175,14 @@ fun UserBubble(
             MessageTapMenu(content = message.content, enabled = !message.isStreaming, message = message) {
                 Surface(
                     modifier = Modifier.widthIn(max = maxBubbleWidth).testTag("chat_bubble_user"),
-                    shape = UserMessageBubbleShape,
+                    shape =
+                        if (LocalAppDesign.current ==
+                            AppDesign.ORBIT
+                        ) {
+                            OrbitUserBubbleShape
+                        } else {
+                            UserMessageBubbleShape
+                        },
                     color = bubbleColor,
                     tonalElevation = 0.dp,
                 ) {

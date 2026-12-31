@@ -78,8 +78,18 @@ internal fun needsSavedSessionLanGate(
     url: String,
 ): Boolean = (gatedMode || !token.isNullOrBlank()) && requiresLocalNetworkPermission(sdkInt, url)
 
-class MainActivity : ComponentActivity() {
+open class MainActivity : ComponentActivity() {
+    // Widget configuration uses the same auth, app lock and local-network admission as the app.
+    @Composable
+    protected open fun AdmittedContent() {
+        MainNavigation()
+    }
+
+    private val foregroundToken = Any()
+
     companion object {
+        private var foregroundOwner: Any? = null
+
         /**
          * Action that identifies notification-driven "open this chat" intents.
          * [ChatNotificationService] stamps it on the content intent; the
@@ -131,6 +141,11 @@ class MainActivity : ComponentActivity() {
         // A recreated activity (rotation, process restore) still holds the original intent.
         if (savedInstanceState == null) consumeShareIntent(intent)
 
+        lifecycleScope.launch {
+            AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
+            AuthManager.autoRotateScreenEnabledFlow.collect { enabled -> applyScreenOrientation(enabled) }
+        }
+
         if (!BuildConfig.PLAY_DISTRIBUTION) {
             lifecycleScope.launch {
                 AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
@@ -158,17 +173,30 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Fork (homie): Settings → General → „Bildschirm automatisch drehen".
+     * Default off keeps the activity in portrait; on hands orientation to the
+     * system. Applied live, so toggling takes effect without a restart.
+     */
+    private fun applyScreenOrientation(autoRotate: Boolean) {
+        val desired = screenOrientationFor(autoRotate)
+        if (requestedOrientation != desired) requestedOrientation = desired
+    }
+
     @Composable
     private fun ThemedContent() {
         val themePreference by AuthManager.themePreferenceFlow.collectAsState()
         val chatBubbleStyle by AuthManager.chatBubbleStyleFlow.collectAsState()
         val chatFontScale by AuthManager.chatFontScaleFlow.collectAsState()
         val appFont by AppFontStore.font.collectAsState()
+        val appDesign by com.m57.hermescontrol.data.local.AppDesignStore.design
+            .collectAsState()
         HermesControlTheme(
             themePreference = themePreference,
             chatFontScale = chatFontScale,
             chatBubbleStyle = chatBubbleStyle,
             appFont = appFont,
+            appDesign = appDesign,
         ) {
             com.m57.hermescontrol.ui.viewmode.ProvideAppViewMode {
                 AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {
@@ -353,7 +381,7 @@ class MainActivity : ComponentActivity() {
             }
 
             StartupLanState.Ready -> {
-                MainNavigation()
+                AdmittedContent()
             }
 
             StartupLanState.Checking, StartupLanState.Request -> {
@@ -418,6 +446,7 @@ class MainActivity : ComponentActivity() {
         }
         ShortcutRefreshEvents.refresh()
         HermesWsClient.setCanAlert(NotificationManagerCompat.from(this).areNotificationsEnabled())
+        foregroundOwner = foregroundToken
         NotificationHelper.setAppForeground(this, true)
         ExternalActivityLifecycleGuard.onHostResumed()
         NotificationHelper.stop(this)
@@ -446,7 +475,11 @@ class MainActivity : ComponentActivity() {
         // isChangingConfigurations is reliable here, not during onPause.
         // Keep the shared socket alive across recreation, but still release an
         // idle connection when the user really leaves the app or locks the phone.
-        if (!isChangingConfigurations) NotificationHelper.setAppForeground(this, false)
+        // Widget configuration and chat can overlap. A late stop must not close the new host's socket.
+        if (foregroundOwner === foregroundToken) {
+            foregroundOwner = null
+            if (!isChangingConfigurations) NotificationHelper.setAppForeground(this, false)
+        }
         super.onStop()
     }
 

@@ -158,8 +158,12 @@ private fun DefaultCallAvatar() {
 }
 
 /**
- * Orange live waveform: a travelling sine envelope scaled by the current audio [level]. With
- * reduced motion the bars stay at their level-driven height without travelling.
+ * Live waveform shared by the call surfaces (sheet, dock and voice-note strip): a travelling sine
+ * envelope scaled by the current audio [level]. With reduced motion the bars stay at their
+ * level-driven height without travelling.
+ *
+ * The waveform reads its animation phase only inside the draw lambda, so a running call redraws
+ * one small canvas per frame without recomposing its host.
  */
 @Composable
 internal fun VoiceWaveform(
@@ -208,24 +212,11 @@ internal fun formatVoiceCallDuration(seconds: Long): String {
 
 @Preview(name = "Light", showBackground = true)
 @Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Preview(name = "Narrow", showBackground = true, widthDp = 320)
 @Composable
-fun VoiceLiveFloatingPillPreview() {
+private fun VoiceWaveformPreview() {
     HermesControlTheme {
         Column(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
-            VoiceLiveFloatingPill(
-                state =
-                    VoiceLiveUiState(
-                        phase = VoiceLivePhase.LISTENING,
-                        engine = VoiceLiveMode.GPT_LIVE,
-                        elapsedSeconds = 42L,
-                        micLevel = 0.5f,
-                    ),
-                onExpand = {},
-                onToggleMute = {},
-                onHangUp = {},
-            )
-            Spacer(Modifier.height(4.dp))
+            VoiceWaveform(level = 0.5f, modifier = Modifier.size(width = 72.dp, height = 24.dp))
         }
     }
 }

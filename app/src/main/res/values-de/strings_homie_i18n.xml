@@ -43,4 +43,7 @@
     <string name="homie_approval_always_allow_title">Diesen Befehl immer erlauben?</string>
     <string name="homie_approval_always_allow_schedule_title">Neue geplante Aufgaben immer erlauben?</string>
     <string name="homie_approval_always_allow_schedule_text">Hermes legt künftige geplante Aufgaben dann ohne Rückfrage an.</string>
+    <string name="homie_model_configured_effort">Konfigurierter Reasoning-Aufwand: %1$s</string>
+    <string name="homie_clarify_activity_confirmed">Antwort in Arbeit. Die Wartezeit läuft ab jetzt neu.</string>
+    <string name="homie_inbox_clarify_activity">%1$s: Wartezeit für die Rückfrage neu gestartet</string>
 </resources>

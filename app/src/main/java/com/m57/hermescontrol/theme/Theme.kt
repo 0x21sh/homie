@@ -24,6 +24,7 @@ fun HermesControlTheme(
     chatFontScale: Float = LocalChatFontScale.current,
     chatBubbleStyle: ChatBubbleStyle = ChatBubbleStyle.SOLID,
     appFont: AppFont = AppFont.DEFAULT,
+    appDesign: AppDesign = LocalAppDesign.current,
     content: @Composable () -> Unit,
 ) {
     val darkTheme =
@@ -32,22 +33,56 @@ fun HermesControlTheme(
             ThemePreference.LIGHT -> false
             ThemePreference.DARK -> true
         }
+    val colorScheme = remember(appDesign, darkTheme) { colorSchemeForDesign(appDesign, darkTheme) }
+    val statusColors = remember(appDesign, darkTheme) { statusColorsForDesign(appDesign, darkTheme) }
 
     CompositionLocalProvider(
+        LocalAppDesign provides appDesign,
         LocalThemePreference provides themePreference,
         LocalChatFontScale provides chatFontScale,
         LocalReadingFontFamily provides appFont.readingFamily,
+        LocalAppFont provides appFont,
         LocalChatBubbleStyle provides chatBubbleStyle,
-        LocalHermesStatusColors provides remember(darkTheme) { homeStatusColors(darkTheme) },
+        LocalHermesStatusColors provides statusColors,
         LocalSpacing provides SpacingDefaults,
         LocalMotion provides MotionDefaults,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = homeColorScheme(darkTheme),
+            colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
-            typography = remember(appFont) { typographyFor(appFont.family) },
-            shapes = HermesShapes,
+            typography = remember(appDesign, appFont) { typographyForDesign(appDesign, appFont) },
+            shapes = shapesForDesign(appDesign),
             content = { ProvideAppHaptics { content() } },
         )
     }
 }
+
+internal fun colorSchemeForDesign(
+    design: AppDesign,
+    dark: Boolean,
+) = when (design) {
+    AppDesign.CLASSIC -> classicColorScheme(dark)
+    AppDesign.ORBIT -> orbitColorScheme(dark)
+}
+
+internal fun statusColorsForDesign(
+    design: AppDesign,
+    dark: Boolean,
+) = when (design) {
+    AppDesign.CLASSIC -> classicStatusColors(dark)
+    AppDesign.ORBIT -> orbitStatusColors(dark)
+}
+
+internal fun typographyForDesign(
+    design: AppDesign,
+    appFont: AppFont,
+) = when (design) {
+    AppDesign.CLASSIC -> classicTypographyFor(appFont.family)
+    AppDesign.ORBIT -> orbitTypography(appFont.family)
+}
+
+internal fun shapesForDesign(design: AppDesign) =
+    when (design) {
+        AppDesign.CLASSIC -> ClassicShapes
+        AppDesign.ORBIT -> OrbitShapes
+    }

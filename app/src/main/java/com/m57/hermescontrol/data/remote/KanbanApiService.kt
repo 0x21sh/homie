@@ -241,6 +241,13 @@ interface KanbanApiService {
         @Body body: TaskLinkBody,
     ): Response<TaskLinkResponse>
 
+    @DELETE("api/plugins/kanban/links")
+    suspend fun deleteTaskLink(
+        @Query("board") board: String? = null,
+        @Query("parent_id") parentId: String,
+        @Query("child_id") childId: String,
+    ): Response<TaskLinkResponse>
+
     @GET("api/plugins/kanban/profiles")
     suspend fun getKanbanProfiles(): Response<KanbanProfilesResponse>
 

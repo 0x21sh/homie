@@ -321,6 +321,70 @@ class GeminiLiveTransportTest {
         }
 
     @Test
+    fun `setVoice rotates to a fresh session stamped with the new voice and keeps the transcript`() =
+        runBlocking {
+            val frames1 = LinkedBlockingQueue<String>()
+            val sock1Deferred = CompletableDeferred<WebSocket>()
+            val frames2 = LinkedBlockingQueue<String>()
+            val sock2Deferred = CompletableDeferred<WebSocket>()
+            server.enqueue(wsUpgrade(frames1, sock1Deferred))
+            server.enqueue(wsUpgrade(frames2, sock2Deferred))
+
+            val wsUrl = server.url("/gemini/ws").toString().replace("http://", "ws://")
+            val requests = CopyOnWriteArrayList<VoiceLiveSessionRequest>()
+            val transport =
+                GeminiLiveTransport(
+                    scope = dataScope,
+                    grantCache = null,
+                    mintSession = { req ->
+                        requests += req
+                        NetworkResult.Success(
+                            VoiceLiveSessionResponse(
+                                ok = true,
+                                engine = "gemini-live",
+                                token = "tok-${requests.size}",
+                                wsUrl = wsUrl,
+                                model = "gemini-3.1-flash-live-preview",
+                                voice = req.voice ?: "Kore",
+                                resumed = req.resumeHandle.isNotBlank(),
+                            ),
+                        )
+                    },
+                    audioEngine = FakeLiveAudioEngine(),
+                    handlers = RecordingHandlers(),
+                    okHttpClient = client,
+                    coroutineScope = scope,
+                )
+
+            val sock1 = connectAndCompleteSetup(transport, frames1, sock1Deferred)
+            sock1.send("""{"sessionResumptionUpdate":{"resumable":true,"newHandle":"resume-handle-xyz"}}""")
+            sock1.send("""{"serverContent":{"outputTranscription":{"text":"Hallo"}}}""")
+            waitUntil { transport.contextWindow().isNotEmpty() }
+
+            transport.setVoice("Puck")
+
+            requireNotNull(frames2.poll(5, TimeUnit.SECONDS))
+            val sock2 = withTimeout(5_000) { sock2Deferred.await() }
+            sock2.send("""{"setupComplete":{}}""")
+            waitUntil { requests.size == 2 }
+            assertEquals("Puck", requests[1].voice)
+            // The resumption handle keeps the old session (and its voice), so the new session
+            // starts without it and carries the spoken lines over as history.
+            assertEquals("", requests[1].resumeHandle)
+            assertTrue(
+                requests[1].history.orEmpty().any { msg ->
+                    msg.content
+                        .first()
+                        .text
+                        .contains("Hallo")
+                },
+            )
+            waitUntil { transport.connected }
+
+            transport.close()
+        }
+
+    @Test
     fun `retries with no_search then fallback model on pre-first-audio quota close`() =
         runBlocking {
             val wsUrl = server.url("/gemini/ws").toString().replace("http://", "ws://")

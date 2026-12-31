@@ -4,6 +4,7 @@ import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.PinnedModel
 import com.m57.hermescontrol.data.model.TtsMode
 import com.m57.hermescontrol.data.model.VoiceInputMode
+import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
 import com.m57.hermescontrol.theme.ThemePreference
@@ -31,7 +32,9 @@ data class ServerStoreState(
     val wsAuthParam: String = "token",
     val typingEffectEnabled: Boolean = true,
     val promptSuggestionsEnabled: Boolean = true,
-    val busySendMode: BusySendMode = BusySendMode.CORRECT,
+    // Guide at the next safe point (session.steer): a message sent while the agent works
+    // joins the running turn instead of waiting in the local queue.
+    val busySendMode: BusySendMode = BusySendMode.GUIDE,
     val voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
     val ttsMode: TtsMode = TtsMode.GATEWAY,
     val autoSpeakReplies: Boolean = false,
@@ -40,21 +43,24 @@ data class ServerStoreState(
     // Always written, so a later change of the default cannot alter a stored choice.
     @EncodeDefault val chatFontScale: Float = DEFAULT_CHAT_FONT_SCALE,
     // App-wide font family id (see theme/AppFont); unknown ids fall back to AppFont.DEFAULT.
-    val appFontId: String = "sans-serif",
+    @EncodeDefault val appFontId: String = AppFont.DEFAULT.id,
     // Two-finger pinch on the transcript steps through the same text-size
     // presets as Settings → Chat. Opt-in: off by default.
     val chatPinchZoomEnabled: Boolean = false,
     // Short, firm vibration on taps, long presses and the back gesture. On by default.
     val hapticFeedbackEnabled: Boolean = true,
+    // Follow device rotation. Off (default) locks the activity to portrait.
+    val autoRotateScreenEnabled: Boolean = false,
     val messageStatsEnabled: Boolean = false,
     val showUserMessageTokens: Boolean = true,
     val showAssistantMessageTokens: Boolean = true,
     val showTokensPerSecond: Boolean = true,
     val showModelProvider: Boolean = false,
     val groupConsecutiveTools: Boolean = true,
+    // Fork (homie): all tool outputs of an agent turn collapse into one expandable line.
+    val groupToolOutputs: Boolean = false,
     val compactChatActivity: Boolean = true,
     val autoSendDictation: Boolean = false,
-    val keepScreenAwake: Boolean = false,
     val keepConnectedInBackground: Boolean = false,
     // Notify when a non-cron session finishes while the app is backgrounded.
     // Needs a live background connection, so it implies the keep-connected lease.
@@ -65,7 +71,11 @@ data class ServerStoreState(
     val notifyCronCompletions: Boolean = false,
     val cronNotificationRevision: String = "initial",
     val notifyCronAcrossConnections: Boolean = false,
-    val notifyKanbanAlerts: Boolean = true,
+    // Notify when Kanban tasks finish or need attention while the app is
+    // backgrounded. Opt-in (default off) so fresh setups do not hold a live
+    // background WebSocket open unexpectedly. Always written, so existing
+    // installs written before the default changed keep their stored choice.
+    @EncodeDefault val notifyKanbanAlerts: Boolean = false,
     // Opt-in update channel: when true the in-app update check also considers
     // pre-release release-candidate GitHub releases, not just stable ones.
     val checkReleaseCandidateUpdates: Boolean = false,

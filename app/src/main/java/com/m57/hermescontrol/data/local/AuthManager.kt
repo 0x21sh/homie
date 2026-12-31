@@ -101,6 +101,9 @@ object AuthManager {
     private val _hapticFeedbackEnabledFlow = MutableStateFlow(true)
     val hapticFeedbackEnabledFlow: StateFlow<Boolean> = _hapticFeedbackEnabledFlow.asStateFlow()
 
+    private val _autoRotateScreenEnabledFlow = MutableStateFlow(false)
+    val autoRotateScreenEnabledFlow: StateFlow<Boolean> = _autoRotateScreenEnabledFlow.asStateFlow()
+
     private val _tokenFlow = MutableStateFlow<String?>(null)
     val tokenFlow: StateFlow<String?> = _tokenFlow.asStateFlow()
 
@@ -268,6 +271,7 @@ object AuthManager {
                         AppFontStore.setFont(AppFont.fromId(state.appFontId))
                         _chatPinchZoomEnabledFlow.value = state.chatPinchZoomEnabled
                         _hapticFeedbackEnabledFlow.value = state.hapticFeedbackEnabled
+                        _autoRotateScreenEnabledFlow.value = state.autoRotateScreenEnabled
                         scope.launch {
                             store.stateFlow.collect { latest ->
                                 _themePreferenceFlow.value = latest.themePreference
@@ -277,6 +281,7 @@ object AuthManager {
                                 AppFontStore.setFont(AppFont.fromId(latest.appFontId))
                                 _chatPinchZoomEnabledFlow.value = latest.chatPinchZoomEnabled
                                 _hapticFeedbackEnabledFlow.value = latest.hapticFeedbackEnabled
+                                _autoRotateScreenEnabledFlow.value = latest.autoRotateScreenEnabled
                                 syncCookieStoreForProfile(latest.selectedProfileId)
                             }
                         }
@@ -1149,10 +1154,10 @@ object AuthManager {
         serverStore.update { it.copy(groupConsecutiveTools = enabled) }
     }
 
-    fun isKeepScreenAwake(): Boolean = serverStore.getLatestState().keepScreenAwake
+    fun isGroupToolOutputs(): Boolean = serverStore.getLatestState().groupToolOutputs
 
-    fun setKeepScreenAwake(enabled: Boolean) {
-        serverStore.update { it.copy(keepScreenAwake = enabled) }
+    fun setGroupToolOutputs(enabled: Boolean) {
+        serverStore.update { it.copy(groupToolOutputs = enabled) }
     }
 
     fun isKeepConnectedInBackground(): Boolean = serverStore.getLatestState().keepConnectedInBackground
@@ -1223,6 +1228,14 @@ object AuthManager {
     fun setHapticFeedbackEnabled(enabled: Boolean) {
         serverStore.update { it.copy(hapticFeedbackEnabled = enabled) }
         _hapticFeedbackEnabledFlow.value = enabled
+    }
+
+    /** Whether the app follows device rotation (Settings → General). Off locks it to portrait. */
+    fun isAutoRotateScreenEnabled(): Boolean = serverStore.getLatestState().autoRotateScreenEnabled
+
+    fun setAutoRotateScreenEnabled(enabled: Boolean) {
+        serverStore.update { it.copy(autoRotateScreenEnabled = enabled) }
+        _autoRotateScreenEnabledFlow.value = enabled
     }
 
     // ── In-app update check (issue #867) ─────────────────────────────────

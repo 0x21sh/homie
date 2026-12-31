@@ -127,6 +127,13 @@ object RpcMethods {
             PromptReceiptResult.serializer(),
         )
 
+    val CLARIFY_ACTIVITY: RpcMethod<ClarifyActivityParams, ClarifyActivityResult> =
+        RpcMethod(
+            WsMethods.CLARIFY_ACTIVITY,
+            ClarifyActivityParams.serializer(),
+            ClarifyActivityResult.serializer(),
+        )
+
     val CLARIFY_LOCK: RpcMethod<ClarifyLockParams, ClarifyLockResult> =
         RpcMethod(
             WsMethods.CLARIFY_LOCK,
@@ -911,6 +918,7 @@ object RpcMethods {
             PROMPT_SUBMIT,
             PROMPT_CANCEL,
             PROMPT_RECEIPT,
+            CLARIFY_ACTIVITY,
             CLARIFY_LOCK,
             SESSION_INTERRUPT,
             SESSION_CONTROL_READ,

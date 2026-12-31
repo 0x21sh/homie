@@ -207,6 +207,36 @@ class ApprovalKindParsingTest {
     }
 
     @Test
+    fun spendKindParsesInBothWireShapes() {
+        // Server preview main 4a08fca7cf: a paid action asks in approval_kind "spend".
+        val legacy =
+            live(mapOf("kind" to "spend", "description" to "Buy 100 credits")) as WsEvent.ApprovalRequest
+        assertEquals(ApprovalKind.SPEND, legacy.kind)
+        assertFalse(legacy.kind.isSandbox)
+
+        val canonical =
+            live(
+                mapOf(
+                    "kind" to "approval",
+                    "approval_kind" to "spend",
+                    "prompt_id" to "p-spend",
+                    "description" to "Buy 100 credits",
+                ),
+            ) as WsEvent.ApprovalRequest
+        assertEquals(ApprovalKind.SPEND, canonical.kind)
+        assertEquals(ApprovalKind.SPEND, requestNoticeFor(canonical, "default")!!.approvalKind)
+
+        val request =
+            WsEvent.ServerRequest(
+                "srq-spend",
+                "approval",
+                mapOf("kind" to "approval", "approval_kind" to "spend", "description" to "Buy 100 credits"),
+            )
+        assertFalse(isMalformedApprovalRequest(request))
+        assertEquals(ApprovalKind.SPEND, requestNoticeFor(request, "default")!!.approvalKind)
+    }
+
+    @Test
     fun fileDiffNeedsPathAndDiff() {
         val diff = mapOf("path" to "/etc/hosts", "diff" to "@@ -1 +1 @@\n-a\n+b", "partial" to true)
         val event = live(mapOf("kind" to "approval", "file_diff" to diff)) as WsEvent.ApprovalRequest

@@ -112,20 +112,26 @@ class LauncherIconDeviceTest {
         val manager = requireNotNull(context.getSystemService(ShortcutManager::class.java))
         // The shortcut service handles package changes asynchronously.
         val deadline = SystemClock.uptimeMillis() + 10_000
-        val expected = setOf("new_chat", "history")
+        val expected = setOf("new_chat", "history", "live_call")
         val component = icon.component(context)
         while (SystemClock.uptimeMillis() < deadline) {
             val shortcuts = manager.manifestShortcuts.filter { it.activity == component && it.isEnabled }
             if (shortcuts.map { it.id }.toSet() == expected) {
                 shortcuts.forEach {
                     val intent = requireNotNull(it.intent)
-                    assertEquals(Intent(context, MainActivity::class.java).component, intent.component)
+                    val target =
+                        if (it.id == "live_call") {
+                            com.m57.hermescontrol.livecall.LiveCallEntryActivity::class.java
+                        } else {
+                            MainActivity::class.java
+                        }
+                    assertEquals(Intent(context, target).component, intent.component)
                     assertNotNull(context.packageManager.resolveActivity(intent, 0))
                 }
                 return
             }
             SystemClock.sleep(100)
         }
-        throw AssertionError("Expected both enabled free actions on $component")
+        throw AssertionError("Expected all three enabled actions on $component")
     }
 }

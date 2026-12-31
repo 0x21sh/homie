@@ -39,7 +39,7 @@ Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Dat
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Posteingang (`cron_inbox_title`) | Rundes Ablage-Symbol ganz oben links (`HomeInboxButton`) | Öffnet den Posteingang aller Profile. Ein blauer Punkt erscheint, sobald ein Profil ungelesene Nachrichten oder offene Anfragen hat. | – |
+| Posteingang (`cron_inbox_title`) | Rundes Ablage-Symbol ganz oben links (`HomeInboxButton`) | Öffnet den Posteingang aller Profile. Ein blauer Punkt erscheint, sobald ein Profil ungelesene Nachrichten oder offene Anfragen hat. Langes Drücken öffnet „Alle als gelesen markieren“ und markiert alle ungelesenen Nachrichten aller Profile als gelesen. (`HomeInboxMenu`) | – |
 | Ausgeblendete Bots anzeigen / verbergen (`bots_show_hidden`, `bots_hide_hidden`) | Augen-Symbol oben rechts | Zeigt Bots, die du ausgeblendet hast, wieder in der Liste an oder blendet sie erneut aus. | Erscheint nur, wenn es ausgeblendete Bots gibt. |
 | Bot erstellen (`bots_action_create`) | Plus-Symbol oben rechts | Öffnet den Dialog zum Anlegen eines neuen Bots mit Name, Titel, Beschreibung, Farbe, Bild oder Icon. (`CreateBotDialog`) | Legt ein neues Profil auf dem Gateway an. |
 | Haupt-Bot | Großes rundes Bild in der Mitte mit dem Namen darunter | Öffnet den Chat des Standardprofils (des Profils mit `is_default`, sonst „default“, sonst des ersten). | Arbeitet der Bot gerade, pulsiert der Name in der Hinweisfarbe. |
@@ -48,9 +48,10 @@ Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Dat
 | Ungelesen-Punkt „Ungelesen“ (`bots_status_unread`) | Kleiner Punkt am Bot | Der Bot hat eine fertige Antwort, die du noch nicht gelesen hast. | Verschwindet, sobald du den Chat öffnest. |
 | Verbindungshinweis (`HomeConnectionNotice.kt`) | Graue Zeile über der Bot-Liste | Zeigt den Verbindungsstand, wenn die Verbindung zum Gateway länger als zehn Sekunden fehlt. „Neu verbinden“ startet einen neuen Versuch. | Beim Start und beim Zurückholen der App bleibt die Startseite in dieser Zeit ohne Meldung. |
 | Bot-Optionen (`home_bot_menu_open`) | Langes Drücken auf eine Zeile der Bot-Liste (`HomeBotContextMenu.kt`) | Öffnet das Kontextmenü dieses Bots, siehe nächste Tabelle. | Nur für die Zeilen der Liste, nicht für den Haupt-Bot in der Mitte. |
-| Apps entdecken (`home_apps_title`) | Rundes Raster-Symbol unten links | Öffnet das Fenster mit allen Apps der App, siehe [Apps entdecken](#apps-entdecken). | – |
-| Suchen (`home_search`) | Suchfeld unten | Durchsucht die Chats aller sichtbaren Bots. Ein Treffer öffnet den Chat im passenden Bot. Das Kreuz leert die Suche. | Mindestens zwei Zeichen („Gib mindestens zwei Zeichen ein“, `home_search_minimum`). Können einzelne Bots nicht durchsucht werden, erscheint ein Hinweis mit „Erneut versuchen“. |
-| Neue Nachricht (`home_new_message`) | Stift-Symbol rechts neben der Suche (`HomeNewMessage.kt`) | Öffnet eine Bot-Auswahl. Nach dem Tipp auf einen Bot öffnet sich ein neuer Chat mit diesem Bot, und das Eingabefeld ist schon aktiv. | Nur sichtbar, wenn mindestens ein Bot da ist und du gerade nicht für eine Freigabe einen Bot auswählst. |
+| Apps entdecken (`home_apps_title`) | Rundes Raster-Symbol unten links, links neben der Lupe | Öffnet das Fenster mit allen Apps der App, siehe [Apps entdecken](#apps-entdecken). | – |
+| Suchen (`home_search`) | Lupen-Symbol unten links, direkt rechts neben „Apps entdecken“ (gleiche Größe und Farben) | Öffnet die Suche: Unten erscheint das Suchfeld (`home_chat_search`, Tastatur offen), der Rest der Leiste weicht. Durchsucht die Chats aller sichtbaren Bots. Ein Treffer öffnet den Chat im passenden Bot. Das Kreuz im Feld leert die Suche, das Schließen-Symbol rechts daneben schließt die Suche wieder. | Mindestens zwei Zeichen („Gib mindestens zwei Zeichen ein“, `home_search_minimum`). Können einzelne Bots nicht durchsucht werden, erscheint ein Hinweis mit „Erneut versuchen“. |
+| Neue Nachricht (`home_new_message`) | Stift-Symbol oben in der Orbit-Startseite | Öffnet eine Bot-Auswahl. Nach dem Tipp auf einen Bot öffnet sich ein neuer Chat mit diesem Bot, und das Eingabefeld ist schon aktiv. | Nur sichtbar, wenn mindestens ein Bot da ist und du gerade nicht für eine Freigabe einen Bot auswählst. In Halo startest du neue Chats und Gruppen über das Langdruckmenü eines Bots. |
+| Aktivitäten (`home_activity_button`) | Rundes Ereignislisten-Symbol unten rechts — drei Punkte mit Balken, der dritte Balken kürzer (`HomeActivityFeedIcon` in `ui/home/HomeActivityFeedIcon.kt`, klassisches Design) | Öffnet die Aktivitätenanzeige (`ActivityScreen`). Zurück führt auf die Startseite. | Ein Punkt erscheint, wenn offene Anfragen oder ungelesene Hinweise auf dich warten. |
 | Neue Gruppe (`home_new_group`) | Runder Gruppen-Knopf oben rechts im Fenster „Neue Nachricht“, rot solange er an ist | Schaltet dasselbe Fenster auf „Neue Gruppe“ um: Bots antippen, Namen eingeben, „Gruppe erstellen“. Ohne Namen heißt die Gruppe wie ihre Mitglieder. | Braucht mindestens zwei Bots und einen noch nicht vergebenen Namen. |
 | Gruppenchats (`group_list_title`) | Abschnitt unter der Bot-Liste mit dünner Linie und Pfeil (`HomeGroups.kt`) | Zeigt Gruppenchats und gehostete Räume. Der Pfeil klappt sie ein oder aus, ein Tipp öffnet den Chat. Langes Drücken bietet „Chat öffnen“ und „Löschen“. | Erscheint nur, wenn es Gruppen gibt oder das Laden fehlschlug. Nicht beim Teilen. „Löschen“ fehlt bei Räumen, deren Gateway das nicht kann. |
 | Bot auswählen (`share_choose_bot`) | Leiste oben, wenn du aus einer anderen App etwas an Homie teilst | Hinweis, dass du einen Bot wählen sollst, der das Geteilte als Entwurf bekommt. „Abbrechen“ verwirft das Geteilte. | Nur beim Teilen. |
@@ -59,8 +60,10 @@ Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Dat
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Neue Session (`home_bot_menu_new_session`) | Sprechblase mit Plus | Macht den Bot aktiv und öffnet einen neuen, leeren Chat. | – |
-| Sitzungen (`home_bot_menu_sessions`) | Sprechblase | Öffnet die letzten Chats des Bots (Bot-Einstellungen → Chats). | – |
+| Anruf (`home_bot_menu_call`) | Telefonhörer | Macht den Bot aktiv, öffnet einen neuen Chat und startet darin den Live-Anruf. | – |
+| Chat (`home_bot_menu_new_session`) | Sprechblase mit Plus | Macht den Bot aktiv und öffnet einen neuen, leeren Chat. | – |
+| Neuer Gruppenchat (`home_bot_menu_new_group`) | Gruppe mit Plus | Öffnet die Bot-Auswahl im Gruppenmodus; der gedrückte Bot ist schon ausgewählt. Danach weitere Bots tippen, Raumnamen eingeben und den Raum erstellen. | Erscheint nur, wenn das Gateway gehostete Räume anlegen kann (`canCreateHostedRooms`). |
+| Verlauf (`screen_history`) | Uhr mit Pfeil | Öffnet den Verlauf des Bots (Bot-Einstellungen → Verlauf). | – |
 | Alle als gelesen markieren (`home_bot_menu_mark_all_read`) | Sprechblase mit Haken | Markiert alle ungelesenen Chats dieses Bots als gelesen (`HomeMarkAllRead.kt`). Zahl oder Punkt an der Zeile verschwinden. | Ausgegraut, wenn der Bot keine ungelesenen Chats hat. Klappt es nicht bei allen, kommt die Meldung „Nicht alle Chats konnten als gelesen markiert werden. Versuch es erneut.“ (`home_bot_mark_all_read_failed`), und der Rest bleibt gezählt. |
 | Profil (`home_bot_menu_profile`) | Personen-Symbol | Öffnet die Übersicht der Bot-Einstellungen. | – |
 | Anheften / Lösen (`home_bot_menu_pin`, `home_bot_menu_unpin`) | Pinnadel | Heftet den Bot oben in der Liste an oder löst ihn wieder. | Gilt nur auf diesem Gerät. |
@@ -69,8 +72,8 @@ Die Startseite ist der normale Einstieg nach der Anmeldung (`BotHomeScreen`, Dat
 ## Apps entdecken
 
 Das Fenster „Apps entdecken“ (`HomeAppsSheet`, `ui/home/HomeSheets.kt`) öffnest du über das
-Raster-Symbol unten links auf der Startseite. Es enthält Einstellungen, Profil-Einstellungen und
-Kanban.
+Raster-Symbol unten links auf der Startseite. Es enthält Einstellungen, Profil-Einstellungen,
+Aktivität und Kanban.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
@@ -86,11 +89,12 @@ Spalte „Wo/Icon“ nennt das Symbol und den Weg dorthin.
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
 | Chat (`screen_chat`, `ChatScreen`, `ui/chat/ChatScreen.kt`) | Sprechblase. Erreichbar über einen Bot auf der Startseite oder „Neue Nachricht“. | Die eigentliche Unterhaltung mit dem Bot: Nachrichten schreiben oder diktieren und Antworten lesen. Über „Chat verwalten“ (`chat_session_actions_open`) kannst du den Chat z. B. in ein Projekt verschieben. Auch einen Modellwechsel nur für diesen Chat (`chat_switch_model_title`) und das Zurückspulen der letzten Züge (`chat_undo_confirm_title`) bietet die App hier an. | Was der Chat an Details zeigt, legst du unter Einstellungen → Chat fest. |
-| Verlauf (`screen_history`, `HistoryScreen`, `ui/sessions/SessionsScreen.kt`) | Uhr mit Pfeil. Erreichbar über die Bot-Einstellungen → Chats → Verlauf, die Chat-Liste und App-Verknüpfungen. | Liste aller Sitzungen mit den Reitern „Unterhaltungen“, „Automatisierungen“ und „Archiviert“. Du kannst Sessions durchsuchen, „Nach Projekt gruppieren“ und „Ausgeblendete Sessions anzeigen“. Leere Sessions lassen sich gesammelt löschen, und „Alte Sessions bereinigen“ löscht Sessions ab einer bestimmten Zahl von Tagen, auf Wunsch auch archivierte. Ein Tipp öffnet die Sitzung. | Mehrfachlöschen und Bereinigen lassen sich nicht rückgängig machen. |
+| Verlauf (`screen_history`, `HistoryScreen`, `ui/sessions/SessionsScreen.kt`) | Uhr mit Pfeil. Erreichbar über das Bot-Kontextmenü, die Bot-Einstellungen, das Chat-Menü und die App-Verknüpfung. | Zeigt die Sitzungen des Bots in „Unterhaltungen“, „Automatisierungen“ und „Archiviert“. Du kannst Sessions durchsuchen, „Nach Projekt gruppieren“ und „Ausgeblendete Sessions anzeigen“. Leere Sessions lassen sich gesammelt löschen, und „Alte Sessions bereinigen“ löscht Sessions ab einer bestimmten Zahl von Tagen, auf Wunsch auch archivierte. Ein Tipp öffnet die Sitzung. | Mehrfachlöschen und Bereinigen lassen sich nicht rückgängig machen. |
+| Aktivität (`screen_activity`, `ActivityScreen`, `ui/activity/ActivityScreen.kt`) | Kreispfeile. „Apps entdecken“ | Ein Ort für alle Bots: „Wartet auf dich“ mit Freigabe-Karte (Erlauben, Ablehnen, Details), „Läuft“ mit laufender Zeit und „Heute erledigt“. Filterchips Alle, Läuft, Wartet und Fertig. Ein Tipp auf eine Zeile öffnet den Chat. | Läuft- und Wartet-Zustand kommen vom Gateway (`session.active_list`, `approval.pending`); ist es nicht erreichbar, erscheint ein Fehlerzustand mit Wiederholen. |
 | Projekte (`screen_projects`, `ui/projects/ProjectsScreen.kt`) | Bot-Einstellungen → Projekte | Zeigt die Projekte des Bots. Ein Tipp wählt das aktive Projekt (Häkchen), ein zweiter Tipp hebt die Wahl auf. | Anlegen und Verwalten: Desktop- oder Web-App. |
 | Profil (`bot_settings_profile`, `ui/profiles/ProfilesScreen.kt`) | Bot-Einstellungen → Profil | Das Profil dieses Bots: Pfad, [Charakter](#charakter-eines-bots), Beschreibung, Agentenname, Einrichtungsbefehl, Klonen, Aktivieren, Ausblenden und Löschen. | Neue Bots legst du auf der Startseite an. Beim Umbenennen bleibt das Profil geöffnet. Beim Löschen kehrst du zu den Einstellungen des Standardbots zurück. Das Standardprofil selbst lässt sich nicht umbenennen oder löschen. |
 | Cron (`screen_cron`, `CronJobsScreen`, `ui/cron/CronJobsScreen.kt`) | Uhr. Bot-Einstellungen → Routinen, Cron-Benachrichtigungen | Geplante Aufgaben des Bots. Die Liste zeigt nächsten und letzten Lauf, einen Schalter sowie Aktionen zum Ausführen, Bearbeiten und Löschen. Der Editor fragt „Was? Wann? Wohin?“; nicht darstellbare Zeitpläne und nicht sichtbare Desktop-Felder bleiben beim Bearbeiten erhalten. | |
-| Posteingang aller Profile (`cron_inbox_title`, `InboxOverviewScreen`, `ui/inbox/InboxOverview.kt`) | Ablage-Symbol. Startseite ganz oben links | Listet alle Profile, auch ausgeblendete. Eine Zahl zeigt offene Anfragen („Wartet auf dich“), sonst markiert ein blauer Punkt ungelesene Nachrichten. Ein Tipp macht das Profil aktiv und öffnet seine Nachrichten. | – |
+| Posteingang aller Profile (`cron_inbox_title`, `InboxOverviewScreen`, `ui/inbox/InboxOverview.kt`) | Ablage-Symbol. Startseite ganz oben links | Listet alle Profile, auch ausgeblendete. Eine Zahl zeigt offene Anfragen („Wartet auf dich“), sonst markiert ein blauer Punkt ungelesene Nachrichten. Ein Tipp macht das Profil aktiv und öffnet seine Nachrichten. Langes Drücken auf das Symbol auf der Startseite bietet „Alle als gelesen markieren“ (ausgegraut ohne ungelesene Nachrichten). | – |
 | Posteingang eines Profils (`InboxMessagesScreen`, `ui/inbox/InboxMessages.kt`) | Über „Posteingang aller Profile“ | Wartende Freigaben und Rückfragen stehen oben unter „Braucht deine Antwort“. Antippen öffnet den Chat zum Antworten. Darunter stehen die übrigen Nachrichten, neueste zuerst. Antippen öffnet eine Nachricht und markiert sie als gelesen; langes Drücken bietet Optionen zum Gelesen-Status und Löschen. | Einen laufenden Eintrag kannst du erst löschen, wenn er fertig ist. Fehlt dem Gateway diese Funktion, erscheint „Dieses Gateway unterstützt den Posteingang nicht.“ |
 | Kanban (`screen_kanban`, `KanbanScreen`, `ui/kanban/KanbanScreen.kt`) | Kanban-Symbol. „Apps entdecken“ | Das Kanban-Board des Gateways mit Spalten und Aufgaben. Du kannst Aufgaben filtern und hinzufügen und Spalten auf- oder zuklappen. In der Mehrfachauswahl verschiebst, weist zu, archivierst oder löschst du mehrere Aufgaben auf einmal. Die Board-Optionen umfassen Neues Board, Aktive Worker, Board-Einstellungen, Archivieren, Export, Import und Orchestrierungseinstellungen. | Für Hinweise bei fertigen Aufgaben siehe [Benachrichtigungen](#benachrichtigungen). |
 | Speicher (`screen_memory`, `ui/memory/MemoryScreen.kt`) | Bot-Einstellungen → Speicher | Zeigt die gespeicherten Einträge, getrennt nach „Notizen“ und „Über dich“. Das Papierkorb-Symbol löscht einen Eintrag nach Rückfrage. Oben stehen „Ausstehende Änderungen“, wenn der Gateway Schreibvorgänge zur Prüfung zurückhält: „Freigeben“ oder „Verwerfen“ je Eintrag, „Alle …“ nur für die angezeigten. | Löschen und Verwerfen lassen sich nicht rückgängig machen. |
@@ -103,7 +107,7 @@ Spalte „Wo/Icon“ nennt das Symbol und den Weg dorthin.
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Gruppenchats (`group_list_title`, `GroupListScreen`, `ui/bots/GroupListScreen.kt`) | Bot-Einstellungen → Chats | Liste der Gruppenchats, in denen mehrere Bots zusammenarbeiten. „Gruppenchat erstellen“ legt einen neuen an. Unter „Gehostete Räume“ stehen die Räume des Gateways. | Kein Eintrag aus `ALL_SCREENS`. |
+| Gruppenchats (`group_list_title`, `GroupListScreen`, `ui/bots/GroupListScreen.kt`) | Bot-Einstellungen → Gruppenchats | Liste der Gruppenchats, in denen mehrere Bots zusammenarbeiten. „Gruppenchat erstellen“ legt einen neuen an. Unter „Gehostete Räume“ stehen die Räume des Gateways. | Kein Eintrag aus `ALL_SCREENS`. |
 
 ### Charakter eines Bots
 
@@ -124,14 +128,13 @@ Die Bot-Einstellungen (`BotSettingsKey`, Dateien `ui/bots/BotSettingsScreen.kt` 
 Farbe. Wischst du das Bild nach links oder rechts oder tippst du auf ein kleines Bot-Bild daneben,
 wechselst du auf derselben Seite zu diesem Bot (`ui/bots/BotProfileCarousel.kt`); er ist danach das
 aktive Profil. Ausgeblendete Bots fehlen dort.
-Dieselbe Seite öffnet ein Tipp auf den Bot-Namen oben im Chat; die runde Sprechblase links neben „+“ führt
-von dort direkt zu „Chats“. Über das Menü oben rechts kannst du den Bot löschen („Bot löschen“).
+Dieselbe Seite öffnet ein Tipp auf den Bot-Namen oben im Chat. Langes Drücken öffnet das Chat-Menü mit „Verlauf“. Über das Menü oben rechts kannst du den Bot löschen („Bot löschen“).
 
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
-| Chats (`bot_settings_chats`) | Gruppe „Chats“ | Die letzten Chats dieses Bots. Von dort geht es zum vollständigen Verlauf. | – |
-| Gruppenchats (`group_list_title`) | Gruppe „Chats“ | Gruppenchats dieses Bots. | – |
-| Provider (`grouped_provider`) | Einzelne Zeile unter „Chats“ | Öffnet das Untermenü „Provider“ (`BotSettingsPage.PROVIDER_MENU`): Modell, Sprach-Provider, Nutzung. | – |
+| Verlauf (`screen_history`) | Erste Zeile der Karte „Verlauf“ | Öffnet den Verlauf dieses Bots (`BotSettingsPage.HISTORY` → `SessionsScreen`): Tabs „Unterhaltungen“, „Automatisierungen“ und „Archiviert“, mit Suche, Projekten und Aktionen. | – |
+| Gruppenchats (`group_list_title`) | Zeile direkt unter „Verlauf“ | Gruppenchats dieses Bots. | – |
+| Provider (`grouped_provider`) | Einzelne Zeile unter der Karte „Verlauf“ | Öffnet das Untermenü „Provider“ (`BotSettingsPage.PROVIDER_MENU`): Modell, Sprach-Provider, Nutzung. | – |
 | Profil (`grouped_profile`) | Einzelne Zeile unter „Provider“ | Öffnet das Untermenü „Profil“ (`BotSettingsPage.PROFILE_MENU`): Routinen, Skills, Speicher, Persönlichkeit. | – |
 | Projekte (`screen_projects`) | Einzelne Karte | Öffnet die Projekte. | – |
 | Benachrichtigungen (`grouped_notifications`) | Einzelne Karte, Schalter | Gibt Bescheid, wenn eine Antwort fertig ist und die App im Hintergrund läuft. Das ist derselbe Wert wie „Benachrichtigen, wenn eine Sitzung endet“ in den App-Einstellungen. | wie oben |
@@ -233,11 +236,11 @@ Die Einstellungen (`SettingsScreen`, `ui/settings/SettingsScreen.kt`) sind in Gr
 | Menüpunkt | Wo/Icon | Was es tut | Voraussetzung/Hinweis |
 | --- | --- | --- | --- |
 | Sprache (`settings_item_language`) | Gruppe „Sprache“ | Sprache der App. | Die App startet die Ansicht dafür neu. |
-| Bildschirm eingeschaltet lassen (`settings_keep_screen_awake_title`) | Gruppe „Sitzung & Konnektivität“, Schalter | Das Display geht nicht aus, solange der Chat zu sehen ist. | Kostet mehr Akku. |
 | Automatisch neu verbinden (`settings_item_auto_reconnect`) | Schalter | Verbindet sich nach einem Abbruch selbst neu. | – |
 | Im Hintergrund verbunden bleiben (`settings_keep_connected_in_background_title`) | Schalter | Bleibt mit Hermes verbunden, während du andere Apps nutzt. | Dauerhafte Benachrichtigung, mehr Akku. Nötig für Hinweise im Hintergrund. |
 | Letzte Sitzung wiederherstellen (`settings_item_restore_session`) | Schalter | Öffnet beim Start den zuletzt benutzten Chat. | – |
 | Haptisches Feedback (`settings_haptic_feedback_title`) | Schalter | Kurzes Vibrieren beim Tippen, langen Drücken und bei der Zurück-Geste. | – |
+| Bildschirm automatisch drehen (`settings_auto_rotate_screen_title`) | Schalter | Folgt der Geräteausrichtung, wenn das Telefon gedreht wird. | Standardmäßig aus: die App bleibt dann fest im Hochformat. Wirkt sofort ohne Neustart. |
 
 ### Verbindung
 

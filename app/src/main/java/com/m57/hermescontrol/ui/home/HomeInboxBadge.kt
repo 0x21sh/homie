@@ -1,12 +1,14 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
@@ -30,9 +32,13 @@ import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.CronInboxBadgeState
 import com.m57.hermescontrol.data.ws.HomeCronInboxState
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
-import com.m57.hermescontrol.ui.common.HermesTooltip
+import com.m57.hermescontrol.ui.common.ActionSheet
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.SheetRow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -69,38 +75,73 @@ internal fun HomeInboxDot(modifier: Modifier = Modifier) {
 }
 
 /** Top-left inbox button of home; the dot says that any profile has unread messages, without a count. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun HomeInboxButton(
     hasUnread: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
     val title = stringResource(R.string.cron_inbox_title)
     val unreadLabel = stringResource(R.string.bots_status_unread)
+    val menuLabel = stringResource(R.string.home_inbox_menu_open)
     val scheme = MaterialTheme.colorScheme
-    HermesTooltip(title) {
-        Box(contentAlignment = Alignment.TopEnd) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(scheme.surfaceContainerHigh)
-                        .clickable(role = Role.Button, onClick = onClick)
-                        .semantics {
-                            contentDescription = title
-                            if (hasUnread) stateDescription = unreadLabel
-                        }.testTag("home_inbox_button"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Outlined.Inbox, contentDescription = null, tint = scheme.onSurface)
-            }
-            if (hasUnread) {
-                // The canvas-coloured rim keeps the dot apart from the button, as on the hero avatar.
-                Box(Modifier.clip(CircleShape).background(scheme.background).padding(2.dp)) {
-                    HomeInboxDot()
-                }
+    val classic = LocalAppDesign.current == AppDesign.CLASSIC
+    Box(contentAlignment = Alignment.TopEnd) {
+        Box(
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .then(
+                        if (classic) {
+                            Modifier.background(scheme.surfaceContainerHigh)
+                        } else {
+                            Modifier
+                        },
+                    ).combinedClickable(
+                        role = Role.Button,
+                        onClick = onClick,
+                        onLongClickLabel = menuLabel,
+                        onLongClick = onLongClick,
+                    ).semantics {
+                        contentDescription = title
+                        if (hasUnread) stateDescription = unreadLabel
+                    }.testTag("home_inbox_button"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.Inbox, contentDescription = null, tint = scheme.onSurface)
+        }
+        if (hasUnread) {
+            // The canvas-coloured rim keeps the dot apart from the button, as on the hero avatar.
+            Box(Modifier.clip(CircleShape).background(scheme.background).padding(2.dp)) {
+                HomeInboxDot()
             }
         }
+    }
+}
+
+/** Long-press sheet of the home inbox icon: "Alle als gelesen markieren", greyed out without unread. */
+@Composable
+internal fun HomeInboxMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    hasUnread: Boolean,
+    onMarkAllRead: () -> Unit,
+) {
+    if (!expanded) return
+    ActionSheet(onDismiss = onDismiss, modifier = Modifier.testTag("home_inbox_menu")) {
+        SheetHeader(title = stringResource(R.string.cron_inbox_title), onClose = onDismiss)
+        SheetRow(
+            label = stringResource(R.string.home_bot_menu_mark_all_read),
+            icon = Icons.Filled.MarkEmailRead,
+            enabled = hasUnread,
+            onClick = {
+                onDismiss()
+                onMarkAllRead()
+            },
+            modifier = Modifier.testTag("home_inbox_menu_mark_all_read"),
+        )
     }
 }
 

@@ -143,6 +143,9 @@ interface VoiceLiveTransport {
 
     fun setMuted(muted: Boolean)
 
+    /** Switch the voice of the running call; engines whose route accepts no voice change ignore it. */
+    fun setVoice(voice: String) {}
+
     /** The request was replaced: drop whatever of its reply is still waiting to be said. */
     fun dropQueuedSpeech() {}
 

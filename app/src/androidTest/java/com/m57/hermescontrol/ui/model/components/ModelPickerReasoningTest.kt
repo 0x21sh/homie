@@ -1,10 +1,11 @@
 package com.m57.hermescontrol.ui.model.components
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -79,18 +80,24 @@ class ModelPickerReasoningTest {
 
         // Visible before any provider is expanded, in the server's own order with "none" first.
         compose.onNodeWithTag("model_reasoning_selector").assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.chat_reasoning_none_label)).assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.kanban_effort_medium)).assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.kanban_effort_high)).assertIsDisplayed().assertIsSelected()
-        compose.onNodeWithText(string(R.string.kanban_effort_low)).assertIsDisplayed()
+        compose.onNodeWithTag("model_reasoning_none").assertIsDisplayed()
+        compose.onNodeWithTag("model_reasoning_medium").assertIsDisplayed()
+        compose.onNodeWithTag("model_reasoning_high").assertIsDisplayed().assertIsSelected()
+        compose.onNodeWithTag("model_reasoning_low").assertIsDisplayed()
+        // The value pill shows the selected level, the dial repeat it under the rail.
+        compose.onNodeWithTag("model_reasoning_value").assertIsDisplayed()
+        compose.onAllNodesWithText(string(R.string.kanban_effort_high)).assertCountEquals(2)
 
-        compose.onNodeWithText("gpt-4").performClick()
+        // The active provider opens collapsed; its model appears on the first tap.
+        compose.onNodeWithTag("model_item_openai_gpt-4").assertDoesNotExist()
+        compose.onNodeWithTag("model_provider_header_openai").performClick()
+        compose.onNodeWithTag("model_item_openai_gpt-4").performClick()
         assertEquals(Triple("openai", "gpt-4", "high"), picked)
 
         // The second provider keeps the selected level; it is still offered by the new model.
-        compose.onNodeWithContentDescription(string(R.string.content_desc_expand_provider, "Anthropic")).performClick()
-        compose.onNodeWithText(string(R.string.kanban_effort_high)).assertIsSelected()
-        compose.onNodeWithText("claude-3").performClick()
+        compose.onNodeWithTag("model_provider_header_anthropic").performClick()
+        compose.onNodeWithTag("model_reasoning_high").assertIsSelected()
+        compose.onNodeWithTag("model_item_anthropic_claude-3").performClick()
         assertEquals(Triple("anthropic", "claude-3", "high"), picked)
         assertEquals(null, fellBackFrom)
     }
@@ -146,8 +153,8 @@ class ModelPickerReasoningTest {
             }
         }
 
-        compose.onNodeWithContentDescription(string(R.string.content_desc_expand_provider, "Provider B")).performClick()
-        compose.onNodeWithText("model-b").performClick()
+        compose.onNodeWithTag("model_provider_header_b").performClick()
+        compose.onNodeWithTag("model_item_b_model-b").performClick()
         assertEquals(Triple("b", "model-b", "minimal"), picked)
         assertEquals("high", fellBackFrom)
     }
@@ -186,6 +193,74 @@ class ModelPickerReasoningTest {
 
         compose.onNodeWithTag("model_reasoning_fallback_note").assertIsDisplayed()
         compose.onNodeWithTag("model_reasoning_low").assertIsSelected()
+    }
+
+    @Test
+    fun unsupportedModelShowsReasonCardAsInfoWithoutDial() {
+        compose.setContent {
+            HermesControlTheme {
+                ModelPickerDialog(
+                    providers =
+                        listOf(
+                            ModelProvider(
+                                slug = "p",
+                                name = "Provider",
+                                models = listOf("plain"),
+                                capabilities =
+                                    mapOf(
+                                        "plain" to ModelCapabilities(reasoning = false),
+                                    ),
+                            ),
+                        ),
+                    title = string(R.string.model_set_main),
+                    currentModel = "p/plain",
+                    showReasoningSelector = true,
+                    onSelect = { _, _ -> },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        compose.onNodeWithTag("model_reasoning_selector").assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.chat_reasoning_unsupported)).assertIsDisplayed()
+        compose.onNodeWithTag("model_reasoning_value").assertDoesNotExist()
+        compose.onNodeWithTag("model_reasoning_none").assertDoesNotExist()
+    }
+
+    @Test
+    fun singleLevelModelShowsAlwaysOnInfoWithoutDial() {
+        compose.setContent {
+            HermesControlTheme {
+                ModelPickerDialog(
+                    providers =
+                        listOf(
+                            ModelProvider(
+                                slug = "p",
+                                name = "Provider",
+                                models = listOf("always"),
+                                capabilities =
+                                    mapOf(
+                                        "always" to
+                                            ModelCapabilities(
+                                                reasoning = true,
+                                                can_disable_reasoning = false,
+                                                reasoning_efforts = listOf("high"),
+                                            ),
+                                    ),
+                            ),
+                        ),
+                    title = string(R.string.model_set_main),
+                    currentModel = "p/always",
+                    showReasoningSelector = true,
+                    onSelect = { _, _ -> },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        compose.onNodeWithTag("model_reasoning_selector").assertIsDisplayed()
+        compose.onNodeWithTag("model_reasoning_value").assertDoesNotExist()
+        compose.onNodeWithTag("model_reasoning_high").assertDoesNotExist()
     }
 
     private fun string(

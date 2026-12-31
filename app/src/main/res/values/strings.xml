@@ -87,14 +87,12 @@
     <string name="screen_chat">Chat</string>
     <string name="screen_skills">Skills</string>
     <string name="bot_settings_profile">Profile</string>
-    <string name="group_list_title">Group chats</string>
+    <string name="group_list_title">Groups</string>
     <string name="bot_settings_knowledge">Knowledge</string>
     <string name="bot_settings_usage">Usage</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">Bot Settings</string>
     <string name="kanban_orchestration_profile_default">(Default)</string>
-    <string name="bot_settings_untitled_chat">Untitled chat</string>
-    <string name="bot_settings_chats">Chats</string>
     <string name="bot_settings_routines">Routines</string>
     <string name="bot_settings_scope_changed">This bot is no longer active. Go back to its chat and try again.</string>
     <string name="screen_cron">Cron</string>
@@ -122,18 +120,16 @@
     <string name="bots_bubble_color_saturation">Saturation</string>
     <string name="bots_bubble_color_brightness">Brightness</string>
     <string name="bots_create_button">Create</string>
-    <string name="bots_action_create_group">Create Group Chat</string>
-    <string name="bots_create_group_title">New Group Chat</string>
-    <string name="bots_create_group_name_label">Group Name</string>
+    <string name="bots_action_create_group">New Room</string>
+    <string name="bots_create_group_title">New Room</string>
+    <string name="bots_create_group_name_label">Room Name</string>
     <string name="bots_create_group_name_placeholder">e.g. Research Team</string>
-    <string name="bots_create_group_select_bots">Select Bots (at least 2)</string>
-    <string name="bots_create_group_button">Create Group</string>
-    <string name="bots_groups_empty_title">No Group Chats</string>
-    <string name="bots_groups_empty_desc">Create a multi-agent group chat to let bots collaborate.</string>
+    <string name="bots_create_group_select_bots">Select Bots (2–6)</string>
+    <string name="bots_create_group_button">Create Room</string>
     <string name="bots_group_members_count">%1$d bots</string>
-    <string name="bots_group_disband">Disband Group</string>
-    <string name="bots_group_disband_confirm_title">Disband %1$s?</string>
-    <string name="bots_group_disband_confirm_msg">This removes the group chat from all member bots. The individual bots will not be deleted.</string>
+    <string name="bots_group_disband">Delete Room</string>
+    <string name="bots_group_disband_confirm_title">Delete %1$s?</string>
+    <string name="bots_group_disband_confirm_msg">This deletes the hosted room permanently. The room is tombstoned and cannot be restored; the member bots themselves are not deleted.</string>
     <string name="bots_edit_title">Edit Bot</string>
     <string name="bots_edit_save">Save Changes</string>
     <string name="bots_edit_delete">Delete Bot</string>
@@ -237,7 +233,7 @@
 
     <!-- Chat Screen & Bubble -->
     <string name="chat_action_search">Search</string>
-    <string name="chat_session_go_home">Go to home</string>
+    <string name="chat_session_go_home">Home</string>
     <string name="chat_session_actions_open">Manage chat</string>
     <string name="chat_session_actions_loading">Loading chat actions…</string>
     <string name="chat_session_actions_updating">Updating chat…</string>
@@ -268,7 +264,7 @@
     <string name="chat_empty_subtitle">Send a message to start a conversation</string>
     <string name="home_search">Search</string>
     <string name="home_apps_title">Discover apps</string>
-    <string name="home_new_group">New group</string>
+    <string name="home_new_group">New room</string>
     <string name="home_new_message">New message</string>
     <string name="home_search_minimum">Enter at least two characters</string>
     <string name="home_search_unavailable">Chat search unavailable</string>
@@ -308,6 +304,11 @@
     <string name="settings_auto_speak_desc">Automatically start speaking when a new reply finishes.</string>
     <string name="chat_busy_interrupt_warning">Hard interrupt can stop child agents. Queue and guide let current work continue.</string>
     <string name="chat_pending_sends">Pending messages</string>
+    <string name="chat_queue_chip">Queued next: “%1$s”</string>
+    <string name="chat_queue_chip_parked">Paused: “%1$s”</string>
+    <string name="chat_queue_chip_rejected">Not accepted: “%1$s”</string>
+    <string name="chat_queue_attachment_only">Attachment</string>
+    <string name="chat_queue_more">+%1$d more</string>
     <string name="chat_pending_sheet_hint">Waiting on this device. Send one now or dismiss it.</string>
     <string name="chat_pending_offline_hint">Reconnect to send</string>
     <string name="chat_send_accepted">Accepted by server</string>
@@ -378,12 +379,20 @@
     <string name="settings_notification_open_android">Open Android notification settings</string>
     <string name="settings_notification_kanban_needs_connection">Background Kanban alerts need Stay connected in background or another alert that keeps the connection open.</string>
     <string name="settings_notification_gateway_disconnected">Gateway disconnected. Alerts that require a live connection may not arrive until Hermes reconnects.</string>
+    <string name="settings_notifications_live_connection_active_title">Live connection active</string>
+    <string name="settings_notifications_live_connection_active_desc">New notifications arrive in real time.</string>
+    <string name="settings_notifications_live_connection_disconnected_title">Live connection disconnected</string>
+    <string name="settings_notifications_live_connection_disconnected_desc">Real-time notifications pause until the connection returns.</string>
+    <string name="settings_notifications_live_connection_reconnect">Reconnect</string>
+    <string name="settings_notifications_live_connection_disconnected_hint">Connection lost. Notifications that need an open connection arrive only after reconnecting.</string>
     <string name="settings_notify_kanban_alerts_title">Kanban alerts</string>
     <string name="settings_notify_kanban_alerts_desc">Alert when tasks finish or need attention on up to %1$d active boards. Catch-up needs a gateway that reports a board event cursor.</string>
     <string name="settings_item_restore_session">Restore Last Session</string>
     <string name="settings_desc_restore_session">Reopen the most recent chat session on startup</string>
     <string name="settings_haptic_feedback_title">Haptic feedback</string>
     <string name="settings_haptic_feedback_desc">Short vibration on taps, long presses and the back gesture</string>
+    <string name="settings_auto_rotate_screen_title">Rotate screen automatically</string>
+    <string name="settings_auto_rotate_screen_desc">Follow device rotation; off locks the app to portrait</string>
     <string name="settings_sec_appearance">Appearance</string>
     <string name="settings_item_theme">Theme</string>
     <string name="settings_sec_chat">Chat</string>
@@ -852,6 +861,7 @@
     <string name="sessions_action_unpin">Unpin</string>
     <string name="sessions_action_archive">Archive</string>
     <string name="sessions_action_unarchive">Unarchive</string>
+    <string name="sessions_feedback_pinned_many">Sessions pinned</string>
     <string name="sessions_archived_empty_title">No archived sessions</string>
     <string name="sessions_archived_empty_desc">Sessions you archive will show up here.</string>
     <string name="sessions_show_hidden">Show hidden sessions</string>
@@ -1115,11 +1125,8 @@
     <string name="inbox_empty_title">All caught up</string>
     <string name="inbox_empty_desc">Approvals, input requests, finished runs, and cron inbox deliveries will appear here.</string>
     <string name="inbox_load_failed">Failed to load inbox</string>
-    <string name="inbox_status_waiting">Waiting</string>
-    <string name="inbox_status_finished">Finished</string>
-    <string name="inbox_status_failed">Failed</string>
-    <string name="inbox_agents_section_sessions">Active sessions</string>
-    <string name="inbox_agents_section_processes">Background processes</string>
+    <string name="inbox_agents_section_sessions">Active sessions (%1$d)</string>
+    <string name="inbox_agents_section_processes">Background processes (%1$d)</string>
     <plurals name="inbox_agents_subagent_count">
         <item quantity="one">%1$d subagent</item>
         <item quantity="other">%1$d subagents</item>
@@ -1180,6 +1187,10 @@
     <string name="auth_login_error_username_required">Username is required</string>
     <string name="auth_login_error_password_required">Password is required</string>
     <string name="auth_login_error_unreachable">Dashboard unreachable — check IP and port</string>
+    <string name="auth_login_error_certificate_untrusted">Server certificate not trusted. If your server uses a private CA, enable \"Trust user-installed CAs\" in Connections and restart the app.</string>
+    <string name="auth_login_error_certificate_restart">Server certificate not trusted. Restart the app to apply \"Trust user-installed CAs\".</string>
+    <string name="auth_login_error_certificate_failed">Server certificate verification failed. Check the server certificate, hostname, or installed CA.</string>
+    <string name="auth_login_action_open_connections">Open Connections</string>
     <string name="auth_login_action_browser">Sign in with %1$s</string>
     <string name="auth_login_browser_desc">This dashboard signs in with %1$s. A browser tab opens for the sign-in, then returns here.</string>
     <string name="auth_login_browser_waiting">Finish signing in in the browser, then return to Homie…</string>
@@ -1202,7 +1213,7 @@
     <!-- Landing Screen -->
     <string name="landing_title">Homie</string>
     <string name="landing_subtitle">Control panel for Hermes Agent</string>
-    <string name="landing_action_auth_login">Auth Login</string>
+    <string name="landing_action_auth_login">Connect &amp; sign in</string>
 
     <!-- Loading / Startup State (issue #1171) -->
     <string name="auth_init_failed">Failed to initialize app settings</string>
@@ -1276,6 +1287,20 @@
     <string name="analytics_tab_models">Models</string>
     <string name="analytics_tab_skills">Skills</string>
     <string name="analytics_tab_tools">Tools</string>
+    <string name="analytics_limits_title">Usage limits</string>
+    <string name="analytics_limits_used">%1$s%% used</string>
+    <string name="analytics_limits_dh">Resets in %1$d d %2$d h</string>
+    <string name="analytics_limits_hm">Resets in %1$d h %2$d min</string>
+    <string name="analytics_limits_m">Resets in %1$d min</string>
+    <string name="analytics_limits_soon">Resets in less than a minute</string>
+    <string name="analytics_limits_reset">Window has reset. Waiting for a new reading.</string>
+    <string name="analytics_limits_account">Account %1$d</string>
+    <string name="analytics_limits_loading">Reading limits…</string>
+    <string name="analytics_limits_none">Limits are not available right now.</string>
+    <string name="analytics_limits_failed">Limits couldn’t refresh.</string>
+    <string name="analytics_limits_limited">Limit reached</string>
+    <string name="analytics_limits_last">Last reading from %1$s, not live</string>
+    <string name="analytics_limits_unknown">No current reading</string>
     <string name="analytics_recorded_tokens">Tokens</string>
     <string name="analytics_active_days_label">Active days</string>
     <string name="analytics_usage_counts">%1$d sessions · %2$d API calls</string>
@@ -1425,6 +1450,28 @@
     <string name="model_set_main">Set Main Model</string>
     <string name="model_reasoning_unavailable">Not available for this model</string>
     <string name="model_reasoning_fallback_note">%1$s is not offered here — using %2$s</string>
+    <string name="model_reasoning_subtitle">Depth for next reply</string>
+    <string name="model_reasoning_off_label">Off</string>
+    <string name="model_reasoning_desc_none_title">Fastest.</string>
+    <string name="model_reasoning_desc_none">No thinking tokens — replies start immediately.</string>
+    <string name="model_reasoning_desc_minimal_title">Minimal.</string>
+    <string name="model_reasoning_desc_minimal">A couple of thought steps, negligible latency.</string>
+    <string name="model_reasoning_desc_low_title">Low.</string>
+    <string name="model_reasoning_desc_low">Light reasoning for everyday questions.</string>
+    <string name="model_reasoning_desc_medium_title">Medium.</string>
+    <string name="model_reasoning_desc_medium">Balanced depth for harder prompts.</string>
+    <string name="model_reasoning_desc_high_title">High.</string>
+    <string name="model_reasoning_desc_high">Maximum depth — slower, uses more tokens.</string>
+    <string name="model_provider_active">● Active</string>
+    <string name="model_provider_active_state">Active</string>
+    <string name="model_provider_expanded_state">Expanded</string>
+    <string name="model_provider_collapsed_state">Collapsed</string>
+    <string name="model_provider_subscription">Subscription</string>
+    <string name="model_provider_api_key">API key</string>
+    <string name="model_cap_reasoning">Reasoning</string>
+    <string name="model_cap_tools">Tools</string>
+    <string name="model_cap_no_reasoning">No reasoning</string>
+    <string name="model_cap_vision">Vision</string>
     <string name="model_settings">Model Settings</string>
     <string name="profile_builder_placeholder">Describe the purpose of this profile</string>
     <string name="profile_command">Command: %1$s</string>
@@ -1494,21 +1541,6 @@
     <string name="group_chat_tool_no_output_success">Exit code 0 (no output)</string>
     <string name="group_chat_members_count">%1$d members</string>
     <string name="group_chat_capped_limit">Discussion paused (turn limit reached) — reply to continue</string>
-    <string name="group_chat_settings_title">Group Chat Settings</string>
-    <string name="group_chat_settings_max_messages">Max Bot Messages</string>
-    <string name="group_chat_settings_max_messages_desc">Ceiling on total bot replies per message (%1$d)</string>
-    <string name="group_chat_settings_max_handoffs">Max Handoff Passes</string>
-    <string name="group_chat_settings_max_handoffs_desc">How many times bots can trigger each other (%1$d)</string>
-    <string name="group_chat_settings_save">Save</string>
-    <string name="group_chat_settings_reset_default">Reset to Default</string>
-    <string name="group_chat_settings_system_prompt">Room Instructions / Prompt</string>
-    <string name="group_chat_settings_system_prompt_hint">Custom rules, tone, or context for this group (optional)…</string>
-    <string name="group_chat_settings_system_prompt_desc">Custom guidelines for all bots in this room</string>
-    <string name="group_chat_settings_high_limits_warning_title">High Limits Warning</string>
-    <string name="group_chat_settings_high_limits_warning_desc">Setting high message (%1$d) or handoff (%2$d) limits can consume significant API tokens and lead to long continuous bot discussion loops.</string>
-    <string name="group_chat_settings_high_limits_confirm">Save Anyway</string>
-    <string name="group_chat_settings_high_limits_adjust">Adjust Limits</string>
-    <string name="group_chat_action_settings">Settings</string>
     <string name="group_chat_stopped_by_user">Discussion stopped</string>
     <string name="group_chat_action_stop">Stop generation</string>
 
@@ -1745,8 +1777,6 @@
     <string name="trust_user_cas_restart_required">Restart the app process to apply this change.</string>
     <string name="shortcut_unavailable">This conversation shortcut is no longer available. Open History to choose a chat.</string>
     <string name="chat_draft_storage_error">Could not access saved drafts. Keep a copy of your unfinished message.</string>
-    <string name="settings_keep_screen_awake_title">Keep screen awake</string>
-    <string name="settings_keep_screen_awake_desc">Prevent screen timeout while chat is visible. Uses more battery.</string>
     <string name="sessions_undo_action">Undo</string>
     <string name="sessions_feedback_pinned">Session pinned</string>
     <string name="sessions_feedback_unpinned">Session unpinned</string>
@@ -1784,6 +1814,12 @@
     <string name="settings_desc_compact_chat_activity">Hide reasoning and tool details. Show a short activity indicator while the agent works.</string>
     <string name="settings_item_group_consecutive_tools">Group consecutive tool calls</string>
     <string name="settings_desc_group_consecutive_tools">Collapse back-to-back tool executions into an expandable header</string>
+    <string name="settings_item_group_tool_outputs">Group tool outputs</string>
+    <string name="settings_desc_group_tool_outputs">Show all tool outputs of a reply as a single line. Tap it to open the full list with details.</string>
+    <plurals name="chat_tool_output_group_count">
+        <item quantity="one">%1$d tool output</item>
+        <item quantity="other">%1$d tool outputs</item>
+    </plurals>
     <string name="db_unavailable_title">Local data unavailable</string>
     <string name="db_unavailable_message">The local chat database could not be opened. Your data has not been deleted. Retry, or move it aside to start fresh.</string>
     <string name="db_unavailable_retry">Retry</string>
@@ -1803,12 +1839,18 @@
         <item quantity="one">%1$d background process running</item>
         <item quantity="other">%1$d background processes running</item>
     </plurals>
+    <plurals name="sessions_live_work_board_desc">
+        <item quantity="one">%1$d board card open</item>
+        <item quantity="other">%1$d board cards open</item>
+    </plurals>
     <string name="hosted_rooms_title">Hosted rooms</string>
     <string name="hosted_offline">Connect to a gateway to open hosted rooms</string>
     <string name="hosted_unavailable">This gateway does not support hosted rooms</string>
-    <string name="hosted_legacy_unchanged">Your existing group chats are unchanged. Go back to open them.</string>
     <string name="hosted_rooms_empty">No hosted rooms</string>
-    <string name="hosted_rooms_setup">Create a hosted room on your gateway, then refresh. Existing group chats are not migrated.</string>
+    <string name="hosted_rooms_setup">Create a hosted room in Groups, then refresh.</string>
+    <string name="hosted_create_unavailable">Creating rooms is not available on this gateway</string>
+    <string name="hosted_disband_unavailable">Deleting rooms is not available on this gateway</string>
+    <string name="hosted_create_no_seatable_bots">No bots can be seated in a room on this gateway</string>
     <string name="hosted_read_only">Read only: the hosted room driver is unavailable</string>
     <string name="hosted_log_empty">No room events yet</string>
     <string name="hosted_retry_title">Retry task</string>
@@ -1959,6 +2001,7 @@
     <string name="notif_site_access_needed">Website access needed</string>
     <string name="notif_schedule_approval_needed">Scheduled job approval needed</string>
     <string name="notif_schedule_edit_approval_needed">Scheduled job edit approval needed</string>
+    <string name="notif_spend_approval_needed">Spend approval needed</string>
     <string name="notif_action_allow">Allow</string>
     <string name="notif_allow_sent">Allow sent to Hermes</string>
     <string name="approval_folder_title">Folder access</string>
@@ -2055,6 +2098,15 @@
     <string name="voice_live_mute">Mute microphone</string>
     <string name="voice_live_unmute">Unmute microphone</string>
     <string name="voice_live_hang_up">Hang up</string>
+    <string name="voice_live_keep_screen_on">Keep screen on during call</string>
+    <string name="voice_live_keep_screen_state_on">On</string>
+    <string name="voice_live_keep_screen_state_off">Off</string>
+    <string name="voice_live_audio_settings">Voice output</string>
+    <string name="voice_live_audio_settings_for_call">Applies to this call</string>
+    <string name="voice_live_voice_section">Voice</string>
+    <string name="voice_live_voice_unavailable">Not available with this model</string>
+    <string name="voice_live_transcript">Show transcript</string>
+    <string name="voice_live_transcript_desc">Follow along during the call</string>
     <string name="session_control_sheet_title">Session control</string>
     <string name="session_control_refresh">Refresh session control</string>
     <string name="session_control_dismiss">Dismiss</string>
@@ -2108,10 +2160,13 @@
     <string name="home_apps_profile_settings">Profile settings</string>
     <!-- Fork (homie): long-press menu on the home bot list -->
     <string name="home_bot_menu_open">Bot options</string>
-    <string name="home_bot_menu_new_session">New session</string>
-    <string name="home_bot_menu_sessions">Sessions</string>
+    <string name="home_bot_menu_new_session">Chat</string>
+    <string name="home_bot_menu_call">Call</string>
+    <string name="home_bot_menu_new_group">Group chat</string>
     <string name="home_bot_menu_mark_all_read">Mark all as read</string>
     <string name="home_bot_mark_all_read_failed">Not all chats could be marked as read. Try again.</string>
+    <string name="home_inbox_menu_open">Inbox options</string>
+    <string name="home_inbox_mark_all_read_failed">Not all messages could be marked as read. Try again.</string>
     <string name="home_bot_menu_profile">Profile</string>
     <string name="home_bot_menu_pin">Pin</string>
     <string name="home_bot_menu_unpin">Unpin</string>

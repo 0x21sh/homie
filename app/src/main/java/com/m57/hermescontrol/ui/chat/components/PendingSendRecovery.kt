@@ -94,6 +94,136 @@ private fun QueueHeldBar(onResume: () -> Unit) {
     }
 }
 
+/** Gap 9: a waiting message stays visible above the composer until its turn starts. */
+@Composable
+private fun QueuedSendChip(
+    send: PendingSend,
+    onOpen: () -> Unit,
+) {
+    val parked = send.state == PendingSendState.PARKED
+    val summary =
+        send.text
+            .ifBlank { send.attachments.joinToString(", ") { it.name } }
+            .ifBlank { stringResource(R.string.chat_queue_attachment_only) }
+    Surface(
+        onClick = onOpen,
+        shape = TonalDefaults.CardShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 2.dp)
+                .testTag("queued_send_chip_${send.id}"),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                if (parked) Icons.Filled.Pause else Icons.Filled.Schedule,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(
+                    if (parked) R.string.chat_queue_chip_parked else R.string.chat_queue_chip,
+                    summary,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+/** Gap 9: a refused message stays visible with its own retry and discard actions. */
+@Composable
+private fun RejectedSendChip(
+    send: PendingSend,
+    canSend: Boolean,
+    mainTurnBusy: Boolean,
+    submissionInFlight: Boolean,
+    onRetry: () -> Unit,
+    onNewConversation: () -> Unit,
+    onDiscard: () -> Unit,
+) {
+    val summary =
+        send.text
+            .ifBlank { send.attachments.joinToString(", ") { it.name } }
+            .ifBlank { stringResource(R.string.chat_queue_attachment_only) }
+    Surface(
+        shape = TonalDefaults.CardShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 2.dp)
+                .testTag("rejected_send_chip_${send.id}"),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    Icons.Filled.Warning,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp).padding(top = 1.dp),
+                    tint = MaterialTheme.colorScheme.error,
+                )
+                Text(
+                    stringResource(R.string.chat_queue_chip_rejected, summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (send.refusalReason == SESSION_NOT_OWNED) {
+                    FilledTonalButton(
+                        onClick = onNewConversation,
+                        enabled = canSend && !submissionInFlight && !mainTurnBusy,
+                        modifier = Modifier.testTag("rejected_new_conversation_${send.id}"),
+                    ) {
+                        Text(stringResource(R.string.chat_pending_new_conversation))
+                    }
+                } else {
+                    FilledTonalButton(
+                        onClick = onRetry,
+                        enabled = canSend && !submissionInFlight && !send.requiresAttachmentRecovery,
+                        modifier = Modifier.testTag("rejected_retry_${send.id}"),
+                    ) {
+                        Text(stringResource(R.string.chat_pending_send_again))
+                    }
+                }
+                TextButton(
+                    onClick = onDiscard,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.testTag("rejected_discard_${send.id}"),
+                ) {
+                    Text(stringResource(R.string.chat_pending_discard))
+                }
+            }
+        }
+    }
+}
+
+private const val MAX_INLINE_QUEUE_CHIPS = 3
+
 /** #1427: a compact recovery entry keeps uncertain delivery visible without a floating queue panel. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,44 +251,81 @@ fun PendingSendRecovery(
     var removeSnapshot by remember { mutableStateOf<PendingSend?>(null) }
     val keyboard = LocalSoftwareKeyboardController.current
     val submissionInFlight = sends.any { it.state == PendingSendState.SENDING }
+    val waitingSends =
+        sends
+            .filter { it.state == PendingSendState.QUEUED || it.state == PendingSendState.PARKED }
+            .sortedBy { it.createdAt }
+    val rejectedSends = sends.filter { it.state == PendingSendState.REJECTED }.sortedBy { it.createdAt }
     val haptic = rememberHapticClick()
-    Surface(
-        onClick = {
-            haptic()
-            keyboard?.hide()
-            open = true
-        },
-        shape = TonalDefaults.CardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp)
-                .heightIn(min = 48.dp)
-                .testTag("pending_send_recovery"),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+    val openDetails = {
+        haptic()
+        keyboard?.hide()
+        open = true
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            onClick = openDetails,
+            shape = TonalDefaults.CardShape,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .heightIn(min = 48.dp)
+                    .testTag("pending_send_recovery"),
         ) {
-            Icon(
-                Icons.Filled.Schedule,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    Icons.Filled.Schedule,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    pluralStringResource(R.plurals.chat_pending_count, recoverySends.size, recoverySends.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        waitingSends.take(MAX_INLINE_QUEUE_CHIPS).forEach { send ->
+            QueuedSendChip(send = send, onOpen = openDetails)
+        }
+        val hiddenWaiting = waitingSends.size - MAX_INLINE_QUEUE_CHIPS
+        if (hiddenWaiting > 0) {
             Text(
-                pluralStringResource(R.plurals.chat_pending_count, recoverySends.size, recoverySends.size),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.weight(1f),
+                stringResource(R.string.chat_queue_more, hiddenWaiting),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 28.dp, top = 2.dp, bottom = 2.dp),
             )
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        }
+        rejectedSends.forEach { send ->
+            RejectedSendChip(
+                send = send,
+                canSend = canSend,
+                mainTurnBusy = mainTurnBusy,
+                submissionInFlight = submissionInFlight,
+                onRetry = {
+                    if (mainTurnBusy) {
+                        retryId = send.id
+                    } else {
+                        onSendAgain(send.id)
+                    }
+                },
+                onNewConversation = { onNewConversation(send.id) },
+                onDiscard = { discardId = send.id },
             )
         }
     }

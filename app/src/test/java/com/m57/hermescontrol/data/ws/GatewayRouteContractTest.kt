@@ -334,6 +334,7 @@ class GatewayRouteContractTest {
                     "canonical-only method; resumeQueue returns unless sessionAuthority",
                 "session.account_usage|legacy" to "canonical-only method; a legacy gateway answers method-not-found",
                 "session.export|legacy" to "canonical-only method; a legacy gateway answers method-not-found",
+                "clarify.activity|legacy" to "canonical-only timeout renewal; called on the authority socket only",
                 "inbox.list|legacy" to "canonical-only method; a legacy gateway answers method-not-found",
                 "inbox.read|legacy" to "canonical-only method; a legacy gateway answers method-not-found",
                 "prompt.resume_queue|legacy" to

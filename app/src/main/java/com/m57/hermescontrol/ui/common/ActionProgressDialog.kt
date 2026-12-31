@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,7 +37,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 /**
  * Shared popup for tracking a long-running backend action (e.g. `hermes update`,
  * `hermes-migrate`). Observes [controller] and shows live status, blocking work
- * when waiting for idle, safe pre-commit cancel, a scrollable monospace log tail,
+ * when waiting for idle, safe pre-commit cancel, a scrollable log tail,
  * and final outcome.
  *
  * Always dismissible — closing the popup only stops polling; the backend action
@@ -223,7 +222,6 @@ fun ActionProgressDialog(
                                 Text(
                                     text = line,
                                     style = MaterialTheme.typography.bodySmall,
-                                    fontFamily = FontFamily.Monospace,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }

@@ -7,3 +7,4 @@ command_parity_path: apps/docs/content/en/developer-guide/gateway-command-parity
 rest_routes: rest-routes.json (still v1.1.0 064c0c9d)
 authority_ws_methods: authority-ws-methods.json
 partial: CanonicalPendingAdmission.controls enum from ca12a946cf784f1aa6e30bca9a2546e395e6724a (#73)
+partial: clarify.activity canonical schema and authority registration from 262d66c481ea8557fd00ebbe062d6593c7fbed30

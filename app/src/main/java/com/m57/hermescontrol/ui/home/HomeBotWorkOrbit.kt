@@ -35,11 +35,10 @@ private const val RING_TURN_MILLIS = 1_800
 private const val RING_SWEEP_DEGREES = 290f
 private const val MAX_BADGE_COUNT = 99
 
-/** Hero: 3dp ring, 6dp away from the picture. */
-internal val HomeHeroSize = 128.dp
-internal val HomeHeroRingStroke = 3.dp
-internal val HomeHeroRingMargin = 9.dp
-internal val HomeHeroPackIconSize = 200.dp
+/** Hero: 84dp avatar, 2dp orbit ring 5dp away from the picture, only drawn while working. */
+internal val HomeHeroSize = 84.dp
+internal val HomeHeroRingStroke = 2.dp
+internal val HomeHeroRingMargin = 5.dp
 
 // Bundled pack artwork fits within 37% of the square's width from its center.
 internal fun homePackArtworkDiameter(packSize: Dp): Dp = packSize * 0.76f

@@ -46,7 +46,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
 import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 
-@Preview(name = "Connection Dark", widthDp = 360, heightDp = 760, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Connection Dark", widthDp = 360, heightDp = 1040, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun SettingsConnectionSubPagePreview() {
     HermesControlTheme {
@@ -96,6 +96,31 @@ private fun SettingsConnectionSubPagePreview() {
                         }
                     }
                     TestConnectionButton(isTesting = false, onTest = {})
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    SettingsGroupHeader(title = stringResource(R.string.settings_security_group_network))
+                    SettingsCategoryCard(
+                        items =
+                            listOf(
+                                SettingsRow(
+                                    icon = Icons.Filled.VerifiedUser,
+                                    label = stringResource(R.string.tls_mtls_title),
+                                    summary = stringResource(R.string.settings_security_certs_summary),
+                                    onClick = {},
+                                ),
+                            ),
+                    )
+                    ServerTrustContent(
+                        enabled = false,
+                        saving = false,
+                        restartRequired = false,
+                        saveFailed = false,
+                        onToggle = {},
+                    )
                 }
 
                 Button(
@@ -257,6 +282,8 @@ private fun SettingsChatSubPagePreview() {
                     onShowModelProviderChange = {},
                     groupConsecutiveTools = true,
                     onGroupConsecutiveToolsChange = {},
+                    groupToolOutputs = false,
+                    onGroupToolOutputsChange = {},
                 )
             }
         }
@@ -317,8 +344,6 @@ private fun SettingsGeneralSubPagePreview() {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     SettingsGroupHeader(title = stringResource(R.string.settings_behavior_group_session))
                     BehaviorSection(
-                        keepScreenAwake = false,
-                        onKeepScreenAwakeChange = {},
                         autoReconnect = true,
                         onAutoReconnectChange = {},
                         keepConnectedInBackground = true,

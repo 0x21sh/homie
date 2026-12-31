@@ -38,6 +38,8 @@ data class PendingNewChatNavigation(
     val project: ProjectInfo? = null,
     val fromTile: Boolean = false,
     val scope: DataScope? = null,
+    // Fork (homie): the home phone button starts a live call in the new chat once it is open.
+    val startLiveCall: Boolean = false,
 ) {
     val protectsDraft: Boolean get() = fromTile || scope != null
 }
@@ -134,15 +136,11 @@ object NavigationController {
             return
         }
 
-        // Resuming a chat from the list resets the stack. Restore the list's parent on return.
-        if (key is BotSettingsKey &&
-            stack.lastOrNull() == ChatScreen &&
-            (key.page == BotSettingsPage.CHATS || key.page == BotSettingsPage.HISTORY)
+        // Direct entry and returning from a resumed chat both need the bot's profile as history's parent.
+        if (key is BotSettingsKey && key.page == BotSettingsPage.HISTORY &&
+            (stack.lastOrNull() == ChatScreen || stack.lastOrNull() == BotHomeScreen)
         ) {
             stack.add(key.copy(page = BotSettingsPage.OVERVIEW))
-            if (key.page == BotSettingsPage.HISTORY) {
-                stack.add(key.copy(page = BotSettingsPage.CHATS))
-            }
         }
 
         // Subscreen / drill-down navigation: append to current stack
@@ -253,6 +251,7 @@ object NavigationController {
         project: ProjectInfo? = null,
         returnToList: Boolean = false,
         scope: DataScope? = null,
+        startLiveCall: Boolean = false,
     ) {
         pendingChatNavigation = null
         val returnScreen =
@@ -268,6 +267,7 @@ object NavigationController {
                 requestId = ++nextNewChatNavigationRequestId,
                 project = project,
                 scope = scope,
+                startLiveCall = startLiveCall,
             )
         navigateTo(ChatScreen)
         chatReturnScreen = returnScreen

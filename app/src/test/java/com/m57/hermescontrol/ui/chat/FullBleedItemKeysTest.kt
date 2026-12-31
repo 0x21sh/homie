@@ -151,4 +151,30 @@ class FullBleedItemKeysTest {
         assertEquals("reasoning-old-0", keys.first())
         assertEquals(151, keys.indexOf("tool-live-tool"))
     }
+
+    @Test
+    fun turnWideGroupCollapsesEvenASingleToolAndExpandsByMember() {
+        val tool = ChatMessage("single", MessageRole.TOOL, "output")
+        val turns = groupIntoTurns(listOf(tool), groupToolOutputs = true)
+        assertEquals(listOf("toolgroup-single"), fullBleedItemKeys(turns))
+        assertEquals(listOf("toolgroup-single", "tool-single"), fullBleedItemKeys(turns, setOf("single")))
+        assertEquals(setOf("single"), expandedToolGroups(turns, setOf("single")))
+    }
+
+    @Test
+    fun turnWideGroupKeepsAllTurnToolsBehindOneKey() {
+        val messages =
+            listOf(
+                ChatMessage("t1", MessageRole.TOOL, "one"),
+                ChatMessage("a", MessageRole.ASSISTANT, "answer"),
+                ChatMessage("t2", MessageRole.TOOL, "two"),
+            )
+        val turns = groupIntoTurns(messages, groupToolOutputs = true)
+        assertEquals(listOf("toolgroup-t1", "prose-a"), fullBleedItemKeys(turns))
+        val expanded = expandedToolGroups(turns, setOf("t2"))
+        assertEquals(
+            listOf("toolgroup-t1", "tool-t1", "tool-t2", "prose-a"),
+            fullBleedItemKeys(turns, expanded),
+        )
+    }
 }

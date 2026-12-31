@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +54,11 @@ sealed interface NavIcon {
     /** Back arrow icon. */
     data class Back(
         val onBack: () -> Unit,
+    ) : NavIcon
+
+    /** Fork (homie): close (X) icon, e.g. leaving a multi-select mode. */
+    data class Close(
+        val onClose: () -> Unit,
     ) : NavIcon
 }
 
@@ -127,6 +133,15 @@ fun HermesScaffold(
                                         label = stringResource(R.string.content_desc_back),
                                         onClick = icon.onBack,
                                         modifier = Modifier.testTag("back_button"),
+                                    )
+                                }
+
+                                is NavIcon.Close -> {
+                                    HermesIconButton(
+                                        imageVector = Icons.Filled.Close,
+                                        label = stringResource(R.string.action_close),
+                                        onClick = icon.onClose,
+                                        modifier = Modifier.testTag("close_button"),
                                     )
                                 }
 

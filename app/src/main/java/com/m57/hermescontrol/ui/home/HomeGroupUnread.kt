@@ -13,7 +13,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
-import com.m57.hermescontrol.data.model.GroupChatSyncLogEntry
 import com.m57.hermescontrol.data.session.GroupReadMarker
 import com.m57.hermescontrol.data.session.groupReadKey
 import com.m57.hermescontrol.data.ws.ConnectionStatus
@@ -88,21 +87,6 @@ internal suspend fun scanRoomUnread(
     return scan
 }
 
-/** The same rule for a profile group, whose synced log (its last 32 messages) comes with the roster. */
-internal fun profileGroupUnread(
-    log: List<GroupChatSyncLogEntry>,
-    readUpTo: Long?,
-    trackedSince: Double,
-): HomeGroupUnread {
-    val since = readUpTo ?: (trackedSince * 1_000).toLong()
-    val unread =
-        log
-            .takeLastWhile { it.from?.kind == "member" }
-            .filter { (it.at ?: 0L) > since && !it.text.isNullOrBlank() }
-            .distinctBy { it.id ?: it }
-    return HomeGroupUnread(unread.size, log.maxOfOrNull { it.at ?: 0L } ?: 0L)
-}
-
 /**
  * Unread messages per [HomeGroup.key]. Rooms are read with `groups.log`, and only when their latest
  * sequence is past what was read or counted. A failed read keeps the last count and is tried again.
@@ -135,10 +119,6 @@ internal fun rememberHomeGroupUnread(
             for (group in groups) {
                 val key = scope.groupReadKey(group.readKey)
                 val roomId = group.roomId
-                if (roomId == null) {
-                    result[group.key] = profileGroupUnread(group.log, reads[key], marker.trackedSince)
-                    continue
-                }
                 val scan =
                     try {
                         scanRoomUnread(

@@ -76,14 +76,12 @@
     <string name="screen_chat">Chat</string>
     <string name="screen_skills">Skills</string>
     <string name="bot_settings_profile">Profil</string>
-    <string name="group_list_title">Gruppenchats</string>
+    <string name="group_list_title">Gruppen</string>
     <string name="bot_settings_knowledge">Wissen</string>
     <string name="bot_settings_usage">Nutzung</string>
     <string name="group_name_exists">Eine Gruppe mit diesem Namen gibt es bereits.</string>
     <string name="bot_settings_title">Bot-Einstellungen</string>
     <string name="kanban_orchestration_profile_default">(Standard)</string>
-    <string name="bot_settings_untitled_chat">Chat ohne Titel</string>
-    <string name="bot_settings_chats">Chats</string>
     <string name="bot_settings_routines">Routinen</string>
     <string name="bot_settings_scope_changed">Dieser Bot ist nicht mehr aktiv. Geh zurück zu seinem Chat und versuche es erneut.</string>
     <string name="screen_cron">Cron</string>
@@ -111,18 +109,16 @@
     <string name="bots_bubble_color_saturation">Sättigung</string>
     <string name="bots_bubble_color_brightness">Helligkeit</string>
     <string name="bots_create_button">Erstellen</string>
-    <string name="bots_action_create_group">Gruppenchat erstellen</string>
-    <string name="bots_create_group_title">Neuer Gruppenchat</string>
-    <string name="bots_create_group_name_label">Gruppenname</string>
+    <string name="bots_action_create_group">Neuer Raum</string>
+    <string name="bots_create_group_title">Neuer Raum</string>
+    <string name="bots_create_group_name_label">Raumname</string>
     <string name="bots_create_group_name_placeholder">z. B. Research-Team</string>
-    <string name="bots_create_group_select_bots">Bots auswählen (mindestens 2)</string>
-    <string name="bots_create_group_button">Gruppe erstellen</string>
-    <string name="bots_groups_empty_title">Keine Gruppenchats</string>
-    <string name="bots_groups_empty_desc">Erstelle einen Multi-Agent-Gruppenchat, damit Bots zusammenarbeiten.</string>
+    <string name="bots_create_group_select_bots">Bots auswählen (2–6)</string>
+    <string name="bots_create_group_button">Raum erstellen</string>
     <string name="bots_group_members_count">%1$d Bots</string>
-    <string name="bots_group_disband">Gruppe auflösen</string>
-    <string name="bots_group_disband_confirm_title">%1$s auflösen?</string>
-    <string name="bots_group_disband_confirm_msg">Dadurch wird der Gruppenchat bei allen Mitglieds-Bots entfernt. Die einzelnen Bots werden nicht gelöscht.</string>
+    <string name="bots_group_disband">Raum löschen</string>
+    <string name="bots_group_disband_confirm_title">%1$s löschen?</string>
+    <string name="bots_group_disband_confirm_msg">Dadurch wird der gehostete Raum dauerhaft gelöscht. Der Raum wird tombstoned und kann nicht wiederhergestellt werden; die Mitglieds-Bots selbst werden nicht gelöscht.</string>
     <string name="bots_edit_title">Bot bearbeiten</string>
     <string name="bots_edit_save">Änderungen speichern</string>
     <string name="bots_edit_delete">Bot löschen</string>
@@ -227,7 +223,7 @@
     <string name="chat_empty_subtitle">Sende eine Nachricht, um ein Gespräch zu beginnen</string>
     <string name="home_search">Suchen</string>
     <string name="home_apps_title">Apps entdecken</string>
-    <string name="home_new_group">Neue Gruppe</string>
+    <string name="home_new_group">Neuer Raum</string>
     <string name="home_new_message">Neue Nachricht</string>
     <string name="home_search_minimum">Gib mindestens zwei Zeichen ein</string>
     <string name="home_search_unavailable">Chat-Suche nicht verfügbar</string>
@@ -253,6 +249,11 @@
     <string name="chat_busy_interrupt">Hart unterbrechen, dann senden</string>
     <string name="chat_busy_interrupt_warning">Hartes Unterbrechen kann Sub-Agents stoppen. Einreihen und Lenken lassen die aktuelle Arbeit weiterlaufen.</string>
     <string name="chat_pending_sends">Ausstehende Nachrichten</string>
+    <string name="chat_queue_chip">Wird nachgereicht: „%1$s“</string>
+    <string name="chat_queue_chip_parked">Angehalten: „%1$s“</string>
+    <string name="chat_queue_chip_rejected">Nicht übernommen: „%1$s“</string>
+    <string name="chat_queue_attachment_only">Anhang</string>
+    <string name="chat_queue_more">+%1$d weitere</string>
     <string name="chat_send_accepted">Vom Server akzeptiert</string>
     <plurals name="chat_pending_count">
         <item quantity="one">%d ausstehende Nachricht</item>
@@ -308,6 +309,8 @@
     <string name="settings_desc_restore_session">Beim Start die zuletzt verwendete Chat-Sitzung wieder öffnen</string>
     <string name="settings_haptic_feedback_title">Haptisches Feedback</string>
     <string name="settings_haptic_feedback_desc">Kurzes Vibrieren beim Tippen, langen Drücken und bei der Zurück-Geste</string>
+    <string name="settings_auto_rotate_screen_title">Bildschirm automatisch drehen</string>
+    <string name="settings_auto_rotate_screen_desc">Der Geräteausrichtung folgen; aus sperrt die App im Hochformat</string>
     <string name="settings_sec_appearance">Darstellung</string>
     <string name="settings_item_theme">Design</string>
     <string name="settings_sec_chat">Chat</string>
@@ -743,6 +746,7 @@
     <string name="sessions_action_unpin">Lösen</string>
     <string name="sessions_action_archive">Archivieren</string>
     <string name="sessions_action_unarchive">Aus Archiv holen</string>
+    <string name="sessions_feedback_pinned_many">Sessions angeheftet</string>
     <string name="sessions_archived_empty_title">Keine archivierten Sessions</string>
     <string name="sessions_archived_empty_desc">Von dir archivierte Sessions erscheinen hier.</string>
     <string name="sessions_show_hidden">Ausgeblendete Sessions anzeigen</string>
@@ -987,6 +991,10 @@
     <string name="auth_login_error_username_required">Benutzername ist erforderlich</string>
     <string name="auth_login_error_password_required">Passwort ist erforderlich</string>
     <string name="auth_login_error_unreachable">Dashboard nicht erreichbar — prüfe IP und Port</string>
+    <string name="auth_login_error_certificate_untrusted">Serverzertifikat nicht vertraut. Wenn dein Server eine private CA nutzt, aktiviere „Vom Nutzer installierten CAs vertrauen“ unter Verbindung und starte die App neu.</string>
+    <string name="auth_login_error_certificate_restart">Serverzertifikat nicht vertraut. Starte die App neu, um „Vom Nutzer installierten CAs vertrauen“ anzuwenden.</string>
+    <string name="auth_login_error_certificate_failed">Serverzertifikat konnte nicht überprüft werden. Prüfe Serverzertifikat, Hostname oder installierte CA.</string>
+    <string name="auth_login_action_open_connections">Verbindung öffnen</string>
     <string name="auth_login_action_browser">Mit %1$s anmelden</string>
     <string name="auth_login_browser_desc">Dieses Dashboard meldet sich mit %1$s an. Für die Anmeldung öffnet sich ein Browser-Tab, danach geht es hier weiter.</string>
     <string name="auth_login_browser_waiting">Schließe die Anmeldung im Browser ab und kehre dann zu Homie zurück…</string>
@@ -1001,7 +1009,7 @@
     <!-- Landing Screen -->
     <string name="landing_title">Homie</string>
     <string name="landing_subtitle">Bedienfeld für Hermes Agent</string>
-    <string name="landing_action_auth_login">Auth-Login</string>
+    <string name="landing_action_auth_login">Verbinden &amp; Anmelden</string>
 
     <!-- Loading / Startup State (issue #1171) -->
     <string name="auth_init_failed">App-Einstellungen konnten nicht initialisiert werden</string>
@@ -1148,6 +1156,28 @@
     <string name="model_set_main">Hauptmodell festlegen</string>
     <string name="model_reasoning_unavailable">Für dieses Modell nicht verfügbar</string>
     <string name="model_reasoning_fallback_note">%1$s wird hier nicht angeboten – %2$s gewählt</string>
+    <string name="model_reasoning_subtitle">Tiefe für die nächste Antwort</string>
+    <string name="model_reasoning_off_label">Aus</string>
+    <string name="model_reasoning_desc_none_title">Am schnellsten.</string>
+    <string name="model_reasoning_desc_none">Keine Denk-Tokens – Antworten starten sofort.</string>
+    <string name="model_reasoning_desc_minimal_title">Minimal.</string>
+    <string name="model_reasoning_desc_minimal">Ein paar Denkschritte, kaum Verzögerung.</string>
+    <string name="model_reasoning_desc_low_title">Niedrig.</string>
+    <string name="model_reasoning_desc_low">Leichtes Reasoning für Alltagsfragen.</string>
+    <string name="model_reasoning_desc_medium_title">Mittel.</string>
+    <string name="model_reasoning_desc_medium">Ausgewogene Tiefe für schwierigere Fragen.</string>
+    <string name="model_reasoning_desc_high_title">Hoch.</string>
+    <string name="model_reasoning_desc_high">Maximale Tiefe – langsamer, mehr Tokens.</string>
+    <string name="model_provider_active">● Aktiv</string>
+    <string name="model_provider_active_state">Aktiv</string>
+    <string name="model_provider_expanded_state">Aufgeklappt</string>
+    <string name="model_provider_collapsed_state">Eingeklappt</string>
+    <string name="model_provider_subscription">Abo</string>
+    <string name="model_provider_api_key">API-Schlüssel</string>
+    <string name="model_cap_reasoning">Reasoning</string>
+    <string name="model_cap_tools">Werkzeuge</string>
+    <string name="model_cap_no_reasoning">Kein Reasoning</string>
+    <string name="model_cap_vision">Bild</string>
     <string name="model_settings">Modelleinstellungen</string>
     <string name="profile_builder_placeholder">Beschreibe den Zweck dieses Profils</string>
     <string name="profile_command">Befehl: %1$s</string>
@@ -1207,21 +1237,6 @@
     <string name="group_chat_tool_no_output_success">Exit-Code 0 (keine Ausgabe)</string>
     <string name="group_chat_members_count">%1$d Mitglieder</string>
     <string name="group_chat_capped_limit">Diskussion pausiert (Zuglimit erreicht) — antworte, um fortzufahren</string>
-    <string name="group_chat_settings_title">Gruppenchat-Einstellungen</string>
-    <string name="group_chat_settings_max_messages">Max. Bot-Nachrichten</string>
-    <string name="group_chat_settings_max_messages_desc">Obergrenze für Bot-Antworten insgesamt pro Nachricht (%1$d)</string>
-    <string name="group_chat_settings_max_handoffs">Max. Übergaben</string>
-    <string name="group_chat_settings_max_handoffs_desc">Wie oft Bots sich gegenseitig auslösen können (%1$d)</string>
-    <string name="group_chat_settings_save">Speichern</string>
-    <string name="group_chat_settings_reset_default">Auf Standard zurücksetzen</string>
-    <string name="group_chat_settings_system_prompt">Raumanweisungen / Prompt</string>
-    <string name="group_chat_settings_system_prompt_hint">Eigene Regeln, Tonalität oder Kontext für diese Gruppe (optional)…</string>
-    <string name="group_chat_settings_system_prompt_desc">Eigene Richtlinien für alle Bots in diesem Raum</string>
-    <string name="group_chat_settings_high_limits_warning_title">Warnung: Hohe Limits</string>
-    <string name="group_chat_settings_high_limits_warning_desc">Hohe Nachrichten- (%1$d) oder Übergabelimits (%2$d) können viele API-Token verbrauchen und zu langen, endlosen Bot-Diskussionen führen.</string>
-    <string name="group_chat_settings_high_limits_confirm">Trotzdem speichern</string>
-    <string name="group_chat_settings_high_limits_adjust">Limits anpassen</string>
-    <string name="group_chat_action_settings">Einstellungen</string>
     <string name="group_chat_stopped_by_user">Diskussion gestoppt</string>
     <string name="group_chat_action_stop">Generierung stoppen</string>
 
@@ -1430,8 +1445,6 @@
     <string name="sessions_undo_changed">Sitzung geändert. Rückgängig ist nicht mehr verfügbar.</string>
     <string name="sessions_undo_done">Änderung rückgängig gemacht</string>
     <string name="sessions_undo_failed">Rückgängig fehlgeschlagen. Aktualisiere den Verlauf, um den aktuellen Status zu prüfen.</string>
-    <string name="settings_keep_screen_awake_desc">Display-Timeout verhindern, solange der Chat sichtbar ist. Verbraucht mehr Akku.</string>
-    <string name="settings_keep_screen_awake_title">Bildschirm eingeschaltet lassen</string>
     <string name="settings_notify_kanban_alerts_desc">Benachrichtigen, wenn Aufgaben auf bis zu %1$d aktiven Boards fertig werden oder Aufmerksamkeit brauchen. Nachholen setzt ein Gateway voraus, das einen Board-Event-Cursor meldet.</string>
     <string name="settings_notify_kanban_alerts_title">Kanban-Benachrichtigungen</string>
     <string name="subagent_control_error">Aktion konnte nicht bestätigt werden. Verbindung prüfen und erneut versuchen.</string>
@@ -1452,6 +1465,12 @@
     <string name="settings_item_compact_chat_activity">Kompakte Chat-Aktivität</string>
     <string name="settings_desc_compact_chat_activity">Blendet Denk- und Werkzeugschritte aus. Während der Agent arbeitet, zeigen drei Punkte seine Aktivität.</string>
     <string name="settings_item_group_consecutive_tools">Aufeinanderfolgende Tool-Aufrufe gruppieren</string>
+    <string name="settings_item_group_tool_outputs">Tool-Ausgaben gruppieren</string>
+    <string name="settings_desc_group_tool_outputs">Alle Tool-Ausgaben einer Antwort als eine Zeile zeigen. Ein Tipp öffnet die vollständige Liste mit Details.</string>
+    <plurals name="chat_tool_output_group_count">
+        <item quantity="one">%1$d Tool-Ausgabe</item>
+        <item quantity="other">%1$d Tool-Ausgaben</item>
+    </plurals>
     <plurals name="chat_tool_group_calls">
         <item quantity="one">%1$d Tool-Aufruf</item>
         <item quantity="other">%1$d Tool-Aufrufe</item>
@@ -1484,6 +1503,10 @@
         <item quantity="one">%1$d Hintergrundprozess läuft</item>
         <item quantity="other">%1$d Hintergrundprozesse laufen</item>
     </plurals>
+    <plurals name="sessions_live_work_board_desc">
+        <item quantity="one">%1$d Board-Karte offen</item>
+        <item quantity="other">%1$d Board-Karten offen</item>
+    </plurals>
     <string name="chat_connection_switcher_title">Verbindung wechseln</string>
     <string name="chat_connection_switcher_open_settings">Verbindungseinstellungen</string>
     <string name="chat_connection_active_desc">Aktive Verbindung</string>
@@ -1491,6 +1514,7 @@
     <string name="notif_site_access_needed">Webzugriff erforderlich</string>
     <string name="notif_schedule_approval_needed">Freigabe für geplante Aufgabe erforderlich</string>
     <string name="notif_schedule_edit_approval_needed">Freigabe für Änderung einer geplanten Aufgabe erforderlich</string>
+    <string name="notif_spend_approval_needed">Freigabe für kostenpflichtige Aktion erforderlich</string>
     <string name="notif_action_allow">Erlauben</string>
     <string name="notif_allow_sent">Erlauben an Hermes gesendet</string>
     <string name="approval_folder_title">Ordnerzugriff</string>
@@ -1526,6 +1550,12 @@
     <string name="settings_notification_open_android">Android-Benachrichtigungseinstellungen öffnen</string>
     <string name="settings_notification_kanban_needs_connection">Kanban-Benachrichtigungen im Hintergrund erfordern „Im Hintergrund verbunden bleiben“ oder einen anderen Hinweis, der die Verbindung offen hält.</string>
     <string name="settings_notification_gateway_disconnected">Gateway getrennt. Hinweise, die eine aktive Verbindung erfordern, kommen möglicherweise erst an, wenn Hermes wieder verbunden ist.</string>
+    <string name="settings_notifications_live_connection_active_title">Live-Verbindung aktiv</string>
+    <string name="settings_notifications_live_connection_active_desc">Neue Benachrichtigungen erscheinen in Echtzeit.</string>
+    <string name="settings_notifications_live_connection_disconnected_title">Live-Verbindung getrennt</string>
+    <string name="settings_notifications_live_connection_disconnected_desc">Echtzeit-Benachrichtigungen pausieren, bis die Verbindung zurück ist.</string>
+    <string name="settings_notifications_live_connection_reconnect">Erneut verbinden</string>
+    <string name="settings_notifications_live_connection_disconnected_hint">Verbindung getrennt. Benachrichtigungen, die eine offene Verbindung brauchen, kommen erst nach dem Wiederverbinden an.</string>
     <string name="settings_item_chat_pinch_zoom">Zum Zoomen zusammenziehen</string>
     <string name="settings_desc_chat_pinch_zoom">Chat mit zwei Fingern auf- oder zuziehen, um durch die Textgrößen zu wechseln</string>
     <string name="settings_privacy_policy">Datenschutzerklärung</string>
@@ -1622,6 +1652,20 @@
     <string name="analytics_tab_models">Modelle</string>
     <string name="analytics_tab_skills">Skills</string>
     <string name="analytics_tab_tools">Tools</string>
+    <string name="analytics_limits_title">Nutzungslimits</string>
+    <string name="analytics_limits_used">%1$s %% genutzt</string>
+    <string name="analytics_limits_dh">Reset in %1$d T %2$d Std.</string>
+    <string name="analytics_limits_hm">Reset in %1$d Std. %2$d Min.</string>
+    <string name="analytics_limits_m">Reset in %1$d Min.</string>
+    <string name="analytics_limits_soon">Reset in weniger als einer Minute</string>
+    <string name="analytics_limits_reset">Fenster wurde zurückgesetzt. Warte auf neuen Stand.</string>
+    <string name="analytics_limits_account">Konto %1$d</string>
+    <string name="analytics_limits_loading">Limits werden gelesen…</string>
+    <string name="analytics_limits_none">Limits sind derzeit nicht verfügbar.</string>
+    <string name="analytics_limits_failed">Limits konnten nicht aktualisiert werden.</string>
+    <string name="analytics_limits_limited">Limit erreicht</string>
+    <string name="analytics_limits_last">Letzter Stand vom %1$s, nicht live</string>
+    <string name="analytics_limits_unknown">Kein aktueller Stand</string>
     <string name="analytics_recorded_tokens">Tokens</string>
     <string name="analytics_active_days_label">Aktive Tage</string>
     <string name="analytics_usage_counts">%1$d Sitzungen · %2$d API-Aufrufe</string>
@@ -1689,9 +1733,11 @@
     <string name="hosted_rooms_title">Gehostete Räume</string>
     <string name="hosted_offline">Mit einem Gateway verbinden, um gehostete Räume zu öffnen</string>
     <string name="hosted_unavailable">Dieses Gateway unterstützt keine gehosteten Räume</string>
-    <string name="hosted_legacy_unchanged">Deine bestehenden Gruppenchats sind unverändert. Geh zurück, um sie zu öffnen.</string>
     <string name="hosted_rooms_empty">Keine gehosteten Räume</string>
-    <string name="hosted_rooms_setup">Erstelle einen gehosteten Raum auf deinem Gateway und aktualisiere dann. Bestehende Gruppenchats werden nicht migriert.</string>
+    <string name="hosted_rooms_setup">Erstelle in „Gruppen“ einen gehosteten Raum und aktualisiere dann.</string>
+    <string name="hosted_create_unavailable">Räume anlegen ist auf diesem Gateway nicht verfügbar</string>
+    <string name="hosted_disband_unavailable">Räume löschen ist auf diesem Gateway nicht verfügbar</string>
+    <string name="hosted_create_no_seatable_bots">Auf diesem Gateway kann kein Bot in einen Raum gesetzt werden</string>
     <string name="hosted_read_only">Schreibgeschützt: Der Treiber für gehostete Räume ist nicht verfügbar</string>
     <string name="hosted_log_empty">Noch keine Raumereignisse</string>
     <string name="hosted_retry_title">Aufgabe wiederholen</string>
@@ -1832,10 +1878,13 @@
     <string name="home_apps_profile_settings">Profil-Einstellungen</string>
     <!-- Fork (homie): Long-Press-Menü der Bot-Liste auf der Startseite -->
     <string name="home_bot_menu_open">Bot-Optionen</string>
-    <string name="home_bot_menu_new_session">Neue Session</string>
-    <string name="home_bot_menu_sessions">Sitzungen</string>
+    <string name="home_bot_menu_new_session">Chat</string>
+    <string name="home_bot_menu_call">Anruf</string>
+    <string name="home_bot_menu_new_group">Gruppenchat</string>
     <string name="home_bot_menu_mark_all_read">Alle als gelesen markieren</string>
     <string name="home_bot_mark_all_read_failed">Nicht alle Chats konnten als gelesen markiert werden. Versuch es erneut.</string>
+    <string name="home_inbox_menu_open">Posteingang-Optionen</string>
+    <string name="home_inbox_mark_all_read_failed">Nicht alle Nachrichten konnten als gelesen markiert werden. Versuch es erneut.</string>
     <string name="home_bot_menu_profile">Profil</string>
     <string name="home_bot_menu_pin">Anheften</string>
     <string name="home_bot_menu_unpin">Lösen</string>
@@ -1859,7 +1908,7 @@
         <item quantity="one">%d Agent</item>
         <item quantity="other">%d Agenten</item>
     </plurals>
-    <string name="chat_session_go_home">Zur Startseite</string>
+    <string name="chat_session_go_home">Startseite</string>
     <string name="chat_session_actions_open">Chat verwalten</string>
     <string name="chat_session_actions_loading">Chat-Aktionen werden geladen…</string>
     <string name="chat_session_actions_updating">Chat wird aktualisiert…</string>
@@ -1924,9 +1973,6 @@
     <string name="inbox_empty_title">Alles erledigt</string>
     <string name="inbox_empty_desc">Freigaben, Eingabeanfragen, abgeschlossene Läufe und Cron-Zustellungen erscheinen hier.</string>
     <string name="inbox_load_failed">Posteingang konnte nicht geladen werden</string>
-    <string name="inbox_status_waiting">Wartet</string>
-    <string name="inbox_status_finished">Fertig</string>
-    <string name="inbox_status_failed">Fehlgeschlagen</string>
     <string name="inbox_agents_section_sessions">Aktive Sessions</string>
     <string name="inbox_agents_section_processes">Hintergrundprozesse</string>
     <plurals name="inbox_agents_subagent_count">
@@ -2062,6 +2108,15 @@
     <string name="voice_live_mute">Mikrofon stummschalten</string>
     <string name="voice_live_unmute">Mikrofon einschalten</string>
     <string name="voice_live_hang_up">Auflegen</string>
+    <string name="voice_live_keep_screen_on">Bildschirm während des Anrufs an lassen</string>
+    <string name="voice_live_keep_screen_state_on">An</string>
+    <string name="voice_live_keep_screen_state_off">Aus</string>
+    <string name="voice_live_audio_settings">Sprachausgabe</string>
+    <string name="voice_live_audio_settings_for_call">Gilt für diesen Call</string>
+    <string name="voice_live_voice_section">Stimme</string>
+    <string name="voice_live_voice_unavailable">Mit diesem Modell nicht verfügbar</string>
+    <string name="voice_live_transcript">Transkript anzeigen</string>
+    <string name="voice_live_transcript_desc">Mitlesen während des Calls</string>
     <string name="session_control_sheet_title">Sitzungssteuerung</string>
     <string name="session_control_refresh">Sitzungssteuerung aktualisieren</string>
     <string name="session_control_dismiss">Ausblenden</string>

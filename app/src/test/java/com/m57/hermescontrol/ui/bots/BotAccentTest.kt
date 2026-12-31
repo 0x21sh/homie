@@ -8,9 +8,9 @@ class BotAccentTest {
     @Test
     fun missingOrUnreadableColoursFallBackToTheDefault() {
         for (stored in listOf(null, "", "  ", "blue", "#12345", "#GGGGGG")) {
-            assertEquals("$stored", "#263B50", botAccentHex(stored))
+            assertEquals("$stored", "#314B92", botAccentHex(stored))
         }
-        assertEquals(Color(0xFF263B50), botAccentColor(null))
+        assertEquals(Color(0xFF314B92), botAccentColor(null))
     }
 
     @Test

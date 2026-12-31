@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
@@ -38,11 +38,15 @@ import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.common.GroupedCard
 import com.m57.hermescontrol.ui.common.GroupedCardDefaults
 import com.m57.hermescontrol.ui.common.GroupedCircleButton
 import com.m57.hermescontrol.ui.common.GroupedRow
 import com.m57.hermescontrol.ui.common.GroupedSwitchRow
+import com.m57.hermescontrol.ui.orbit.OrbitGroup
+import com.m57.hermescontrol.ui.orbit.OrbitRow
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -80,7 +84,7 @@ internal fun BotProfileActions(
 }
 
 /**
- * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]), the card „Chats“ and
+ * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]), the card „Verlauf“ and
  * one entry each for the Provider and Profil sub-menus, plus the single rows Projekte and
  * Benachrichtigungen. Same destinations as before, regrouped.
  */
@@ -91,6 +95,69 @@ internal fun BotProfileOverview(
     extraContent: @Composable () -> Unit = {},
 ) {
     var notify by remember { mutableStateOf(AuthManager.isNotifySessionCompletions()) }
+    if (LocalAppDesign.current == AppDesign.ORBIT) {
+        // Orbit: portrait header plus 61dp rows in 22dp surfaceContainer groups.
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .testTag("bot_profile_overview")
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            header()
+            OrbitGroup {
+                OrbitRow(
+                    title = stringResource(R.string.screen_history),
+                    icon = Icons.Outlined.History,
+                    onClick = { onOpenPage(BotSettingsPage.HISTORY) },
+                )
+                OrbitRow(
+                    title = stringResource(R.string.group_list_title),
+                    icon = Icons.Outlined.Group,
+                    onClick = { onOpenPage(BotSettingsPage.GROUPS) },
+                )
+            }
+            OrbitGroup {
+                OrbitRow(
+                    title = stringResource(R.string.grouped_provider),
+                    icon = Icons.Outlined.Tune,
+                    onClick = { onOpenPage(BotSettingsPage.PROVIDER_MENU) },
+                )
+            }
+            OrbitGroup {
+                OrbitRow(
+                    title = stringResource(R.string.grouped_profile),
+                    icon = Icons.Outlined.Person,
+                    onClick = { onOpenPage(BotSettingsPage.PROFILE_MENU) },
+                )
+            }
+            OrbitGroup {
+                OrbitRow(
+                    title = stringResource(R.string.grouped_notifications),
+                    subtitle = stringResource(R.string.grouped_bot_notifications_help),
+                    icon = Icons.Outlined.Notifications,
+                    showChevron = false,
+                    divider = false,
+                    end = {
+                        com.m57.hermescontrol.ui.common.ExpressiveSwitch(
+                            checked = notify,
+                            onCheckedChange = {
+                                notify = it
+                                AuthManager.setNotifySessionCompletions(it)
+                            },
+                            modifier = Modifier.testTag("bot_profile_notifications_switch"),
+                        )
+                    },
+                )
+            }
+            extraContent()
+        }
+        return
+    }
     Column(
         modifier =
             Modifier
@@ -112,7 +179,7 @@ internal fun BotProfileOverview(
         GroupedCard(
             rows =
                 listOf(
-                    row(R.string.bot_settings_chats, Icons.AutoMirrored.Outlined.Chat, BotSettingsPage.CHATS),
+                    row(R.string.screen_history, Icons.Outlined.History, BotSettingsPage.HISTORY),
                     row(R.string.group_list_title, Icons.Outlined.Group, BotSettingsPage.GROUPS),
                 ),
         )

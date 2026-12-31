@@ -29,7 +29,7 @@ class ChatFontScalePersistenceTest {
 
     @Test
     fun newInstallStartsAtDefault() {
-        assertEquals(1.15f, ServerStoreSerializer.defaultValue.chatFontScale)
+        assertEquals(1.05f, ServerStoreSerializer.defaultValue.chatFontScale)
     }
 
     @Test
@@ -53,7 +53,7 @@ class ChatFontScalePersistenceTest {
         assertEquals(DEFAULT_CHAT_FONT_SCALE_INDEX, start)
         assertEquals(DEFAULT_CHAT_FONT_SCALE, chatFontScaleForIndex(start))
         val up = stepChatFontScale(start, CHAT_ZOOM_STEP_UP_RATIO).index
-        assertEquals(1.2f, chatFontScaleForIndex(up))
+        assertEquals(1.15f, chatFontScaleForIndex(up))
         val back = stepChatFontScale(up, CHAT_ZOOM_STEP_DOWN_RATIO).index
         assertEquals(DEFAULT_CHAT_FONT_SCALE, chatFontScaleForIndex(back))
         assertEquals(1.0f, chatFontScaleForIndex(stepChatFontScale(start, CHAT_ZOOM_STEP_DOWN_RATIO).index))

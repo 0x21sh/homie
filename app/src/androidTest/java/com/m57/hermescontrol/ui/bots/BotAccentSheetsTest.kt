@@ -36,7 +36,7 @@ class BotAccentSheetsTest {
     fun newBotGetsTheDefaultAccentWhenNoneIsPicked() {
         openCreate()
         create()
-        assertEquals("#263B50", color)
+        assertEquals("#314B92", color)
     }
 
     @Test
@@ -59,12 +59,12 @@ class BotAccentSheetsTest {
     fun editingABotWithoutAColourStartsAtTheDefault() {
         openEdit(ProfileInfo(name = "scout"))
         save()
-        assertEquals("#263B50", color)
+        assertEquals("#314B92", color)
     }
 
     @Test
     fun aTypedHexCodeReplacesTheDefault() {
-        openEdit(botWith("#263B50"))
+        openEdit(botWith("#314B92"))
         typeHex("#3366CC")
         save()
         assertEquals("#3366CC", color)

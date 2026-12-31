@@ -46,6 +46,8 @@ import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.isSessionUnread
 import com.m57.hermescontrol.share.IncomingShare
 import com.m57.hermescontrol.share.ShareInbox
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.analytics.AnalyticsScreen
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -96,13 +98,12 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
     val inScope = scope != null && (scope.inMemoryKey() == destination.scopeKey || switching?.covers(scope) == true)
     if (scope == null || !inScope) {
         val title =
-            if (destination.page == BotSettingsPage.CHATS) R.string.bot_settings_chats else R.string.bot_settings_title
+            if (destination.page == BotSettingsPage.HISTORY) R.string.screen_history else R.string.bot_settings_title
         BotSettingsScaffold(title, onBack) {
             ErrorState(message = stringResource(R.string.bot_settings_scope_changed))
         }
         return
     }
-
     when (destination.page) {
         BotSettingsPage.OVERVIEW -> {
             val botsViewModel: BotsViewModel =
@@ -180,6 +181,7 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                                     avatar = it.resolvedBotAvatar(bots.avatarDataUrls),
                                     icon = bots.iconFor(it.name),
                                     defaultLogo = bots.usesDefaultLogo(it.name),
+                                    role = it.description,
                                 )
                             }
                         }
@@ -187,14 +189,24 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                 BotProfileOverview(
                     onOpenPage = openPage,
                     header = {
-                        BotProfileCarousel(
-                            items = items,
-                            activeName = scope.activeProfileId,
-                            switching = switching != null,
-                            finishedSwitches = finishedSwitches,
-                            onSelect = switchTo,
-                            onEdit = bot?.let { { showEditor = true } },
-                        )
+                        if (LocalAppDesign.current == AppDesign.ORBIT) {
+                            OrbitBotProfileHeader(
+                                items = items,
+                                activeName = scope.activeProfileId,
+                                switching = switching != null,
+                                onSelect = switchTo,
+                                onEdit = bot?.let { { showEditor = true } },
+                            )
+                        } else {
+                            BotProfileCarousel(
+                                items = items,
+                                activeName = scope.activeProfileId,
+                                switching = switching != null,
+                                finishedSwitches = finishedSwitches,
+                                onSelect = switchTo,
+                                onEdit = bot?.let { { showEditor = true } },
+                            )
+                        }
                     },
                 )
             }
@@ -259,12 +271,6 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
             )
         }
 
-        BotSettingsPage.CHATS -> {
-            BotRecentChats(scope = scope, onBack = onBack, onOpenHistory = {
-                NavigationController.navigateTo(destination.copy(page = BotSettingsPage.HISTORY))
-            })
-        }
-
         BotSettingsPage.ROUTINES -> {
             val application = LocalContext.current.applicationContext as Application
             val routines: CronJobsViewModel =
@@ -318,100 +324,4 @@ internal fun BotSettingsScaffold(
     ) {
         content()
     }
-}
-
-@Composable
-private fun BotRecentChats(
-    scope: DataScope,
-    onBack: () -> Unit,
-    onOpenHistory: () -> Unit,
-) {
-    var refresh by remember { mutableIntStateOf(0) }
-    val result by rememberRecentBotChats(scope, refresh)
-    val localReads by SessionReadMarker.shared.localReads.collectAsStateWithLifecycle()
-    HermesScaffold(
-        title = { Text(stringResource(R.string.bot_settings_chats)) },
-        navigationIcon = NavIcon.Back(onBack),
-        actions = { TextButton(onClick = onOpenHistory) { Text(stringResource(R.string.screen_history)) } },
-    ) {
-        when (val loaded = result) {
-            null -> {
-                LoadingState()
-            }
-
-            is NetworkResult.Failure -> {
-                ErrorState(message = loaded.error.message, onRetry = { refresh++ })
-            }
-
-            is NetworkResult.Success -> {
-                val sessions = loaded.data
-                if (sessions.isEmpty()) {
-                    EmptyState(
-                        title = stringResource(R.string.history_empty_title),
-                        subtitle = stringResource(R.string.history_empty_desc),
-                        icon = Icons.AutoMirrored.Filled.Chat,
-                    )
-                } else {
-                    val spacing = LocalSpacing.current
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(spacing.md),
-                    ) {
-                        items(sessions, key = { it.id }) { session ->
-                            BotRecentChatRow(session, isUnread = isSessionUnread(session, localReads[session.id])) {
-                                if (AuthManager.currentDataScope() == scope) {
-                                    NavigationController.openChatSession(session.id, scope = scope)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun BotRecentChatRow(
-    session: SessionInfo,
-    isUnread: Boolean,
-    onClick: () -> Unit,
-) {
-    val preview = session.preview?.takeIf { it.isNotBlank() }
-    val title = session.botChatTitle
-    val unreadDescription = stringResource(R.string.bots_status_unread)
-    val haptic = rememberHapticClick()
-    ListItem(
-        onClick = {
-            haptic()
-            onClick()
-        },
-        content = {
-            Text(
-                session.botChatLabel(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        supportingContent =
-            preview?.takeIf { title != null && it != title }?.let { text ->
-                { Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            },
-        leadingContent = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null) },
-        trailingContent = {
-            session.activityEpochSeconds()?.let { timestamp ->
-                val zone = ZoneId.systemDefault()
-                val time = Instant.ofEpochMilli((timestamp * 1000).toLong()).atZone(zone)
-                val pattern = if (time.toLocalDate() == LocalDate.now(zone)) "HH:mm" else "dd.MM. HH:mm"
-                val stamp = time.format(DateTimeFormatter.ofPattern(pattern))
-                UnreadTimestamp(
-                    timestamp = stamp,
-                    unread = isUnread,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.semantics { if (isUnread) stateDescription = unreadDescription },
-                )
-            }
-        },
-    )
 }

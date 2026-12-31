@@ -98,6 +98,85 @@ class SessionsHistoryUndoTest {
     }
 
     @Test
+    fun botChatSelectionStartsOnOneRowAndStopsClearingSelection() {
+        val vm = viewModel(actionsOnly = true)
+        vm.startSelecting("s")
+        assertTrue(vm.uiState.value.isSelecting)
+        assertEquals(setOf("s"), vm.uiState.value.selectedIds)
+
+        vm.toggleSessionSelection("other")
+        vm.selectAll(setOf("s", "other", "third"))
+        assertEquals(setOf("s", "other", "third"), vm.uiState.value.selectedIds)
+
+        vm.clearSelection()
+        assertTrue(
+            vm.uiState.value.selectedIds
+                .isEmpty(),
+        )
+        assertTrue(vm.uiState.value.isSelecting)
+
+        vm.toggleSessionSelection("s")
+        vm.stopSelecting()
+        assertFalse(vm.uiState.value.isSelecting)
+        assertTrue(
+            vm.uiState.value.selectedIds
+                .isEmpty(),
+        )
+    }
+
+    @Test
+    fun bulkPinPinsSelectionSkipsAlreadyPinnedRowsAndEndsSelection() {
+        rows["p"] = SessionInfo("p", pinned = true)
+        val vm = viewModel(actionsOnly = true)
+        vm.startSelecting("s")
+        vm.toggleSessionSelection("p")
+        assertTrue(vm.uiState.value.isSelecting)
+        assertEquals(setOf("s", "p"), vm.uiState.value.selectedIds)
+
+        var completed: Set<String>? = null
+        vm.pinSessions(listOf(rows.getValue("s"), rows.getValue("p")), owner) { completed = it }
+        idle()
+
+        assertEquals(true, rows.getValue("s").pinned)
+        assertEquals(setOf("s", "p"), completed)
+        assertFalse(vm.uiState.value.isSelecting)
+        assertTrue(
+            vm.uiState.value.selectedIds
+                .isEmpty(),
+        )
+        assertEquals(
+            R.string.sessions_feedback_pinned_many,
+            vm.uiState.value.historyFeedback
+                ?.messageRes,
+        )
+        coVerify(exactly = 1) { api.setSessionPinned("s", any()) }
+        coVerify(exactly = 0) { api.setSessionPinned("p", any()) }
+    }
+
+    @Test
+    fun bulkPinFailureKeepsSelectionAndReportsPinnedRows() {
+        rows["bad"] = SessionInfo("bad", pinned = false)
+        coEvery { api.setSessionPinned("bad", any()) } throws java.io.IOException("boom")
+        val bad = rows.getValue("bad")
+        val vm = viewModel(actionsOnly = true)
+        vm.startSelecting("s")
+        vm.toggleSessionSelection("bad")
+
+        var completed: Set<String>? = null
+        vm.pinSessions(listOf(rows.getValue("s"), bad), owner) { completed = it }
+        idle()
+
+        assertEquals(setOf("s"), completed)
+        assertEquals(true, rows.getValue("s").pinned)
+        assertTrue(vm.uiState.value.isSelecting)
+        assertEquals(setOf("s", "bad"), vm.uiState.value.selectedIds)
+        assertTrue(
+            vm.uiState.value.toastMessage
+                ?.startsWith("Pin failed") == true,
+        )
+    }
+
+    @Test
     fun chatCanPinAndUndoWithoutLoadingHistory() {
         val vm = viewModel(actionsOnly = true)
         vm.togglePin(rows.getValue("s"), owner)

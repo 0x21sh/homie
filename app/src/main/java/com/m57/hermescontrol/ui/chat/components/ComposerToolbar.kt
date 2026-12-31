@@ -34,7 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -557,7 +557,7 @@ fun ComposerToolbar(
                         modifier = Modifier.size(ControlSize).testTag("live_voice_call_button"),
                     ) {
                         Icon(
-                            imageVector = Icons.Default.GraphicEq,
+                            imageVector = Icons.Filled.Phone,
                             contentDescription = stringResource(R.string.voice_live_start_call),
                         )
                     }

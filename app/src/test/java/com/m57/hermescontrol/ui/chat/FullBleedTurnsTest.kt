@@ -292,4 +292,61 @@ class FullBleedTurnsTest {
         )
         assertEquals(emptyList<SearchMatch>(), ChatSearchController().findMatches(messages.take(2), "react").matches)
     }
+
+    @Test
+    fun `groupToolOutputs folds every tool of the turn into one wide group`() {
+        val user = msg("u1", MessageRole.USER)
+        val prose1 = msg("a1", MessageRole.ASSISTANT)
+        val tool1 = msg("t1", MessageRole.TOOL)
+        val prose2 = msg("a2", MessageRole.ASSISTANT)
+        val tool2 = msg("t2", MessageRole.TOOL)
+        val nextUser = msg("u2", MessageRole.USER)
+        val tool3 = msg("t3", MessageRole.TOOL)
+
+        val turns = groupIntoTurns(listOf(user, prose1, tool1, prose2, tool2, nextUser, tool3), groupToolOutputs = true)
+
+        assertEquals(
+            listOf(
+                ChatTurn.User(user),
+                entries(
+                    AgentEntry.Prose(prose1),
+                    AgentEntry.ToolGroup(
+                        listOf(AgentEntry.ToolRow(tool1), AgentEntry.ToolRow(tool2)),
+                        turnWide = true,
+                    ),
+                    AgentEntry.Prose(prose2),
+                ),
+                ChatTurn.User(nextUser),
+                entries(AgentEntry.ToolGroup(listOf(AgentEntry.ToolRow(tool3)), turnWide = true)),
+            ),
+            turns,
+        )
+    }
+
+    @Test
+    fun `groupToolOutputs override consecutive grouping and leaves disabled mode untouched`() {
+        val tools = (1..3).map { msg("t$it", MessageRole.TOOL) }
+        val prose = msg("a", MessageRole.ASSISTANT)
+        val messages = listOf(tools[0], tools[1], prose, tools[2])
+
+        assertEquals(
+            listOf(
+                entries(
+                    AgentEntry.ToolGroup(tools.map { AgentEntry.ToolRow(it) }, turnWide = true),
+                    AgentEntry.Prose(prose),
+                ),
+            ),
+            groupIntoTurns(messages, groupConsecutiveTools = true, groupToolOutputs = true),
+        )
+        assertEquals(
+            listOf(
+                entries(
+                    AgentEntry.ToolGroup(tools.take(2).map { AgentEntry.ToolRow(it) }),
+                    AgentEntry.Prose(prose),
+                    AgentEntry.ToolRow(tools[2]),
+                ),
+            ),
+            groupIntoTurns(messages, groupConsecutiveTools = true, groupToolOutputs = false),
+        )
+    }
 }

@@ -91,11 +91,23 @@ class FullBleedToolGroupTest {
         compose.onAllNodesWithTag("fullbleed_tool_row").assertCountEquals(0)
     }
 
+    @Test
+    fun toolOutputsSettingCollapsesTheTurnsToolsAndExpandsOnTap() {
+        showTools(2, groupConsecutiveTools = false, groupToolOutputs = true)
+        compose.onNodeWithTag("fullbleed_tool_group_t1").assertIsDisplayed()
+        compose.onAllNodesWithTag("fullbleed_tool_row").assertCountEquals(0)
+        compose.onNodeWithTag("fullbleed_tool_group_t1").performClick()
+        compose.onAllNodesWithTag("fullbleed_tool_row").assertCountEquals(2)
+        compose.onNodeWithTag("fullbleed_tool_group_t1").performClick()
+        compose.onAllNodesWithTag("fullbleed_tool_row").assertCountEquals(0)
+    }
+
     private fun showTools(
         count: Int,
         search: ChatSearchState = ChatSearchState(),
         sessionId: () -> String = { "session" },
         groupConsecutiveTools: Boolean = true,
+        groupToolOutputs: Boolean = false,
     ): LazyListState {
         val tools =
             (1..count).map {
@@ -121,6 +133,7 @@ class FullBleedToolGroupTest {
                                         messages = tools,
                                         currentSessionId = sessionId(),
                                         groupConsecutiveTools = groupConsecutiveTools,
+                                        groupToolOutputs = groupToolOutputs,
                                     ),
                                 timeline = ChatTimelineState(),
                                 streaming = StreamingState(),

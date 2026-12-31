@@ -12,8 +12,7 @@ import kotlinx.coroutines.flow.update
  * Fork (homie): how far each group chat was read on this phone, the group counterpart of
  * [SessionReadMarker.localReads]. The gateway keeps no read state for groups, so it is stored here.
  *
- * A position is the log sequence of a hosted room, or the epoch milliseconds of the last message of a
- * profile group. It only ever moves forward.
+ * A position is the log sequence of a hosted room. It only ever moves forward.
  */
 class GroupReadMarker(
     initial: Map<String, Long>,
@@ -70,6 +69,3 @@ internal fun DataScope.groupReadKey(groupKey: String): String = connectionOwner(
 
 /** A room is addressed by id, because names can repeat. */
 internal fun hostedRoomGroupKey(roomId: String): String = "room_$roomId"
-
-/** Profile groups are matched by name without regard to case. */
-internal fun profileGroupReadKey(name: String): String = "group_${name.trim().lowercase()}"

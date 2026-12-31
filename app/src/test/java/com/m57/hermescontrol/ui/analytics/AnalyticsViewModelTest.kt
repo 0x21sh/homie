@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModelStore
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.AnalyticsResponse
 import com.m57.hermescontrol.data.model.AnalyticsTotals
+import com.m57.hermescontrol.data.model.ModelOptionsResponse
+import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.ModelsAnalyticsResponse
 import com.m57.hermescontrol.data.model.ModelsAnalyticsTotals
 import com.m57.hermescontrol.data.remote.NetworkError
@@ -15,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -41,6 +44,9 @@ class AnalyticsViewModelTest {
         { _, _, days -> NetworkResult.Success(ModelsAnalyticsResponse(period_days = days)) }
     private var profiles: suspend (DataScope) -> NetworkResult<List<AnalyticsProfileOption>> =
         { NetworkResult.Success(listOf(AnalyticsProfileOption("default", "Default"))) }
+
+    private var options: suspend (DataScope, String, Boolean) -> NetworkResult<ModelOptionsResponse> =
+        { _, _, _ -> NetworkResult.Success(ModelOptionsResponse(emptyList())) }
 
     @Before
     fun setUp() {
@@ -439,6 +445,65 @@ class AnalyticsViewModelTest {
             assertEquals(AnalyticsScopeMode.ActiveProfile, vm.uiState.value.scopeMode)
         }
 
+    @Test
+    fun limitsFollowTheProfileScopeAndNotTheDayWindow() =
+        runTest(dispatcher) {
+            profiles = {
+                NetworkResult.Success(
+                    listOf(AnalyticsProfileOption("default", "Default"), AnalyticsProfileOption("work", "Work")),
+                )
+            }
+            val requested = mutableListOf<String>()
+            options = { _, profile, _ ->
+                requested += profile
+                NetworkResult.Success(ModelOptionsResponse(listOf(limitProvider(profile))))
+            }
+            val vm = viewModel()
+            runCurrent()
+            vm.setDays(7)
+            runCurrent()
+            assertEquals(listOf("default"), requested)
+
+            vm.setScopeMode(AnalyticsScopeMode.AllProfiles)
+            runCurrent()
+
+            assertEquals(listOf("default", "default", "work"), requested)
+            assertEquals(
+                listOf("default", "work"),
+                vm.uiState.value.limits.readings
+                    .map { it.profile },
+            )
+        }
+
+    @Test
+    fun pendingLimitsAreReadAgainAndAFailedRefreshKeepsTheLastReading() =
+        runTest(dispatcher) {
+            var reads = 0
+            options = { _, profile, _ ->
+                reads++
+                val provider = limitProvider(profile).copy(usage_pending = reads == 1)
+                NetworkResult.Success(ModelOptionsResponse(listOf(provider)))
+            }
+            val vm = viewModel()
+            runCurrent()
+            assertTrue(vm.uiState.value.limits.loading)
+
+            advanceUntilIdle()
+            assertEquals(2, reads)
+            assertFalse(vm.uiState.value.limits.loading)
+
+            options = { _, _, _ -> unavailable }
+            vm.refresh()
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.limits.failed)
+            assertEquals(
+                1,
+                vm.uiState.value.limits.readings.size,
+            )
+        }
+
+    private fun limitProvider(profile: String) = ModelProvider(name = profile, slug = "anthropic")
+
     private fun viewModel(): AnalyticsViewModel =
         ViewModelProvider(
             store,
@@ -451,6 +516,7 @@ class AnalyticsViewModelTest {
                         { owner, profile, days -> usage(owner, profile, days) },
                         { owner, profile, days -> models(owner, profile, days) },
                         { owner -> profiles(owner) },
+                        { owner, profile, pickerUsage -> options(owner, profile, pickerUsage) },
                     ) as T
             },
         )[AnalyticsViewModel::class.java]

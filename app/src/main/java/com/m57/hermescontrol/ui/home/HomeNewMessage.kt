@@ -1,8 +1,5 @@
 package com.m57.hermescontrol.ui.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,12 +9,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.GroupAdd
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,13 +27,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +41,7 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.ui.bots.group.HOSTED_ROOM_MAX_MEMBERS
 import com.m57.hermescontrol.ui.bots.group.RemoteBot
 import com.m57.hermescontrol.ui.bots.group.RemoteBotSource
 import com.m57.hermescontrol.ui.bots.group.components.RemoteBotsSection
@@ -62,41 +55,8 @@ import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
-/** Fork (homie): the tonal "new message" button, as tall as the apps button beside the search. */
-internal val HomeNewMessageButtonSize = 48.dp
-private val HomeNewMessageButtonShape = RoundedCornerShape(14.dp)
-
 /**
- * Fork (homie): tonal pencil button right of the home search field. Opens the bot picker;
- * hidden by the caller when there is no bot to write to.
- */
-@Composable
-internal fun HomeNewMessageButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val label = stringResource(R.string.home_new_message)
-    Box(
-        modifier =
-            modifier
-                .size(HomeNewMessageButtonSize)
-                .clip(HomeNewMessageButtonShape)
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
-                .semantics { contentDescription = label }
-                .testTag("home_new_message"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Edit,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-    }
-}
-
-/**
- * Fork (homie): compact bot picker behind [HomeNewMessageButton]. One tap on a bot is the whole
+ * Fork (homie): compact bot picker for starting a new message. One tap on a bot is the whole
  * choice: the sheet closes and [onPick] opens that bot's chat ready to type. No check, no OK.
  * The round button in the header turns the same sheet into the group form and back.
  */
@@ -111,6 +71,10 @@ internal fun HomeNewMessageSheet(
     existingGroupNames: List<String> = emptyList(),
     creatingGroup: Boolean = false,
     remoteBotSource: RemoteBotSource? = null,
+    allowGroupChat: Boolean = true,
+    seatableProfiles: Set<String>? = null,
+    initialGroupMode: Boolean = false,
+    initialSelection: Set<String> = emptySet(),
     onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit = { _, _, _ -> },
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -124,6 +88,10 @@ internal fun HomeNewMessageSheet(
             existingGroupNames,
             creatingGroup,
             remoteBotSource,
+            allowGroupChat,
+            seatableProfiles,
+            initialGroupMode,
+            initialSelection,
             onCreateGroup,
         )
     }
@@ -139,22 +107,38 @@ private fun ColumnScope.HomeNewMessageContent(
     existingGroupNames: List<String>,
     creatingGroup: Boolean,
     remoteBotSource: RemoteBotSource?,
+    allowGroupChat: Boolean,
+    seatableProfiles: Set<String>?,
+    initialGroupMode: Boolean,
+    initialSelection: Set<String>,
     onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit,
 ) {
-    var groupMode by remember { mutableStateOf(false) }
-    var selectedBots by remember { mutableStateOf(emptySet<String>()) }
+    // A picker that only starts a call never creates a group, so its group state stays off.
+    var groupMode by remember(allowGroupChat, initialGroupMode) { mutableStateOf(allowGroupChat && initialGroupMode) }
+    // The long-pressed bot is already a member when the sheet was opened for a new group.
+    var selectedBots by remember { mutableStateOf(if (initialGroupMode) initialSelection else emptySet()) }
     var groupName by remember { mutableStateOf("") }
     val scheme = MaterialTheme.colorScheme
+    val groupCandidates =
+        remember(profiles, seatableProfiles) {
+            if (seatableProfiles == null) profiles else profiles.filter { it.name in seatableProfiles }
+        }
     // With a single bot of its own, another machine's is what makes a group possible.
-    val picker = rememberRemoteBotPicker(remoteBotSource, load = groupMode || profiles.size < 2)
-    val canGroup = profiles.size >= 2 || picker?.machines?.isNotEmpty() == true
+    val picker =
+        rememberRemoteBotPicker(
+            remoteBotSource,
+            load =
+                allowGroupChat && (groupMode || groupCandidates.size < 2),
+        )
+    val canGroup = groupCandidates.size >= 2 || picker?.machines?.isNotEmpty() == true
+    val shownProfiles = if (groupMode) groupCandidates else profiles
 
     SheetHeader(
         title = stringResource(if (groupMode) R.string.home_new_group else R.string.home_new_message),
         onClose = onDismiss,
         // A group needs two bots, so with a single one there is nothing to switch to.
         actions = {
-            if (canGroup) {
+            if (allowGroupChat && canGroup) {
                 HomeGroupModeButton(active = groupMode, enabled = !creatingGroup) {
                     groupMode = !groupMode
                 }
@@ -165,16 +149,27 @@ private fun ColumnScope.HomeNewMessageContent(
         modifier = Modifier.fillMaxWidth().weight(1f, fill = false).testTag("home_new_message_sheet"),
         contentPadding = PaddingValues(bottom = if (groupMode) 8.dp else 24.dp),
     ) {
-        items(profiles, key = { it.name }) { profile ->
+        items(shownProfiles, key = { it.name }) { profile ->
             val isSelected = groupMode && profile.name in selectedBots
             SheetRow(
                 label = profile.effectiveTitle,
                 enabled = !creatingGroup,
                 onClick = {
                     when {
-                        !groupMode -> onPick(profile)
-                        isSelected -> selectedBots -= profile.name
-                        else -> selectedBots += profile.name
+                        !groupMode -> {
+                            onPick(profile)
+                        }
+
+                        isSelected -> {
+                            selectedBots -= profile.name
+                        }
+
+                        else -> {
+                            val remoteCount = picker?.selected.orEmpty().size
+                            if (selectedBots.size + remoteCount < HOSTED_ROOM_MAX_MEMBERS) {
+                                selectedBots += profile.name
+                            }
+                        }
                     }
                 },
                 modifier =
@@ -207,7 +202,7 @@ private fun ColumnScope.HomeNewMessageContent(
     }
     if (groupMode) {
         // Hidden or removed bots must not stay members just because they were tapped earlier.
-        val members = selectedBots.filterTo(LinkedHashSet()) { name -> profiles.any { it.name == name } }
+        val members = selectedBots.filterTo(LinkedHashSet()) { name -> groupCandidates.any { it.name == name } }
         HomeGroupForm(
             name = groupName,
             onNameChange = { groupName = it },
@@ -284,7 +279,7 @@ private fun HomeGroupForm(
         )
         ExpressiveButton(
             onClick = { onCreate(draft.name, members.toList(), remoteBots) },
-            enabled = draft.isValid && !creating,
+            enabled = draft.isValid && !creating && members.size + remoteBots.size <= HOSTED_ROOM_MAX_MEMBERS,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("home_group_create"),
         ) {
             Text(stringResource(R.string.bots_create_group_button))

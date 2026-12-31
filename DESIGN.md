@@ -23,12 +23,12 @@ Android layout dimensions use `dp`; text sizes, line heights, and tracking use `
 | Concern | Authoritative source |
 | --- | --- |
 | Mode selection | [Theme.kt](app/src/main/java/com/m57/hermescontrol/theme/Theme.kt) |
-| Material slot mapping and status colors | [HomeScheme.kt](app/src/main/java/com/m57/hermescontrol/theme/HomeScheme.kt) |
-| Palette values | `Home*` / `HomeLight*` in [Color.kt](app/src/main/java/com/m57/hermescontrol/theme/Color.kt) |
+| Palettes, Material role mapping and status colors | [ClassicDesign.kt](app/src/main/java/com/m57/hermescontrol/theme/ClassicDesign.kt), [OrbitDesign.kt](app/src/main/java/com/m57/hermescontrol/theme/OrbitDesign.kt) |
+| Shared component colors | [HomeScheme.kt](app/src/main/java/com/m57/hermescontrol/theme/HomeScheme.kt), [Color.kt](app/src/main/java/com/m57/hermescontrol/theme/Color.kt) |
 | Semantic status model | [HermesStatusColors.kt](app/src/main/java/com/m57/hermescontrol/theme/HermesStatusColors.kt) |
 | Terminal, code, and diff colors | [Color.kt](app/src/main/java/com/m57/hermescontrol/theme/Color.kt) |
-| Typography | [Type.kt](app/src/main/java/com/m57/hermescontrol/theme/Type.kt) |
-| Spacing and shapes | [Spacing.kt](app/src/main/java/com/m57/hermescontrol/theme/Spacing.kt), [Shapes.kt](app/src/main/java/com/m57/hermescontrol/theme/Shapes.kt) |
+| Typography | `classicTypographyFor`, `orbitTypography`, chat reading styles in [Type.kt](app/src/main/java/com/m57/hermescontrol/theme/Type.kt) |
+| Spacing and shapes | [Spacing.kt](app/src/main/java/com/m57/hermescontrol/theme/Spacing.kt), `ClassicShapes`, `OrbitShapes` |
 | Motion | [Motion.kt](app/src/main/java/com/m57/hermescontrol/theme/Motion.kt) |
 
 ## Overview
@@ -87,7 +87,11 @@ independent animation loops.
   redundant controls, alter the B4 scaffold, or replace the composer gesture owner.
 
 ## Colors
-The app has one theme with a light and a dark mode (System, Light, Dark). There are no presets, no own app accent or background and no wallpaper colors.
+Halo uses the classic layout and is the default; Orbit remains the alternative. The user's
+System/Light/Dark setting is independent of the design. Keep the existing app font, chat scale
+and per-bot preferences; do not derive colors from the wallpaper.
+
+Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` and `surfaceContainerHighest` for cards, inset controls and pressed surfaces. The accent is not always suitable for small text: use contrast-checked foregrounds, especially on tinted surfaces. For example, light error containers need a deeper red than the status mark.
 
 1. **Surfaces**:
    - `MaterialTheme.colorScheme.background`: Main canvas and full-bleed chat background.
@@ -97,19 +101,16 @@ The app has one theme with a light and a dark mode (System, Light, Dark). There 
    - Primary accent is reserved for interactive controls, user bubbles, and active tabs.
 3. **Semantic Status Colors (`HermesStatusColors`)**:
    - Access semantic status colors through `LocalHermesStatusColors.current`. Do not substitute Material accent colors for success/warning/error/info.
-   - Pair status colors with icons or labels; color alone is insufficient. Success and info use the accent; only warnings and errors have their own color.
-     Background changes the screen and main surface, not raised cards or status colors. Use one inline color editor at a time, keep both mode previews available, and identify which colors were adjusted for contrast in each.
+   - Pair status colors with icons or labels; color alone is insufficient. The palette depends on the active design.
    - Both modes must define `onErrorContainer`. Apply the accessibility contrast requirements below to the actual foreground/background pair.
 
 ## Typography
-- **UI Fonts**: `FontFamily.Default`, using Material typography roles. Do not assume a particular system font on every device.
-- **Code & Logs**: `FontFamily.Monospace`; do not promise JetBrains Mono or another named face without a bundled font and explicit wiring.
-- **Scale Discipline (`Type.kt`)**:
-  - Screen titles: `20sp` (`title-large`) with 0.1sp tracking.
-  - Card headings: `16sp` (`title-medium`) with 0.15sp tracking.
-  - Chat content: `16sp` (`body-large`) with 24sp line-height for readability.
-  - Metadata & Subtitles: `14sp` (`body-medium`) or `12sp` (`body-small` / `label-medium`).
-  - Hero stats & Display numbers: `44sp` (`display-large`) down to `30sp` (`display-small`).
+- **Font family**: The app font chosen under Settings → Appearance supplies every Material typography role
+  and the chat reading family. Standard uses Inter for both. Code, logs and other metadata inherit
+  that same family; distinguish them with the existing styling, not a second fixed font.
+- **Scale discipline**: Use the active design's Material type hierarchy. Chat reading uses the
+  configured reading font at 16 sp in Halo and 15.5 sp in Orbit before the user scale, with 24 sp
+  line height. Dates and labels keep the UI family.
 
 ## Layout
 - **Scaffolding (`HermesScaffold`)**:
@@ -118,11 +119,11 @@ The app has one theme with a light and a dark mode (System, Light, Dark). There 
   - **Scaffold Padding Rule**: Do not reapply the supplied `paddingValues` inside the content lambda — the scaffold already handles insets. This includes loading, error, and empty branches. Content-specific spacing is separate from scaffold insets.
 - **Spacing Scale (`Spacing.kt`)**:
   - `xs: 2dp`: Hairline gaps, micro dividers.
-  - `sm: 6dp`: Default inner padding, icon-to-text gap.
-  - `md: 12dp`: Card content, screen edge, section gaps.
-  - `lg: 18dp`: Hero spacing, between major sections.
+  - `sm: 8dp`: Default inner padding, icon-to-text gap.
+  - `md: 12dp`: Card content and section gaps.
+  - `lg: 16dp`: Screen edge, hero spacing, between major sections.
   - `xl: 24dp`: Full-feature spacing, large section break.
-  - `xxl: 36dp`: Maximum outer margin.
+  - `xxl: 32dp`: Maximum outer margin.
 - **Controls & Navigation**:
   - Horizontal chip bars must be single-row with `horizontalScroll()`. Never stack chips vertically into multi-row wraps.
   - Dropdown pickers take precedence over cycle buttons to ensure all options are discoverable in one tap.
@@ -135,20 +136,23 @@ The app has one theme with a light and a dark mode (System, Light, Dark). There 
   - Shimmer effects (`StateViews.kt`) are used strictly as animated loading states, never as static background decorations.
 
 ## Shapes
-- **Corner Radii Hierarchy (`Shapes.kt`)**:
-  - `MaterialTheme.shapes.extraSmall`: `4dp`.
-  - `MaterialTheme.shapes.small`: `8dp`.
-  - `MaterialTheme.shapes.medium`: `12dp`.
-  - `MaterialTheme.shapes.large`: `16dp`.
-  - `MaterialTheme.shapes.extraLarge`: `28dp`.
-  - Use the existing component's shape contract. Square and circular shapes are component choices, not additional `HermesShapes` tokens.
+- Use the active design's shape hierarchy (`ClassicShapes` or `OrbitShapes`) and the existing shared
+  component's shape contract. Square and circular shapes are component choices, not additional tokens.
 
 ## Components
 - **Top App Bar**: Flat surface; reuse `HermesScaffold` and its supported slots instead of duplicating dimensions or controls.
+- **Grouped cards, sheets and sub-pages**: Use `GroupedCard`, `SettingsSegmentedCard`, or the existing
+  Orbit blocks as appropriate to the screen. The shared `TonalDefaults` provide design-aware radii,
+  title styles and metadata styles. Keep loading, empty and error states and use the same underlying
+  controls, persistence and callbacks in both designs.
 - **Chat Timeline**:
   - **User Bubbles**: Right-aligned, solid primary fill, high-contrast text (`onPrimary`).
   - **Assistant Content**: Preserve the active renderer's layout. Full-bleed prose renders on the chat background; do not force every assistant message into a filled card. Reuse the existing Markdown renderer.
   - **Tool Bubbles**: Expandable rows with tool vector icon, execution state indicator, parameter summary, and full payload bottom sheet.
+- **Chat chrome**: The chat header in both designs shows the bot name and avatar. Model and reasoning
+  stay in the composer toolbar. Halo uses a centered title, a 26 dp composer card and the floating
+  live-call pill; Orbit uses its left-aligned title, flat 27 dp composer island and copyable call dock.
+  The active call and composer draft remain independent of design selection.
 - **Action & Filter Chips**:
   - Must represent real system state (e.g., active model, selected profile, filter criteria).
   - Active chips: `primaryContainer` fill with `onPrimaryContainer` text/icon.
@@ -175,6 +179,52 @@ The app has one theme with a light and a dark mode (System, Light, Dark). There 
 - **DON'T** use gradient backgrounds on chat surfaces or message bubbles.
 - **DON'T** create multi-layer nested cards or unnecessary decorative borders.
 - **DON'T** use cycle buttons where a dropdown menu provides immediate option visibility.
+
+## Halo and Orbit as app designs
+
+- **One switch, two designs.** Einstellungen → Darstellung → App-Design offers Halo (default) and
+  Orbit. Halo is the display name for `AppDesign.CLASSIC`, stored as `classic`. Orbit is stored as
+  `orbit`. Missing and unknown IDs, including the retired third design's ID, resolve to the default;
+  it is not written on start. `AppDesignStore` uses its own `homie_app_design` SharedPreferences file.
+  Switching through `LocalAppDesign` is live and preserves theme mode, fonts, chat scale, profiles,
+  navigation, drafts, approvals and voice state.
+- **Orbit tokens** live in `theme/OrbitDesign.kt`: dark canvas `#101216`, light `#F7F9FD`,
+  brand blue `#A1C7FF` dark / `#1456AD` light, the selected app font across UI type roles,
+  shape set `OrbitShapes` (cards 22 dp, hero/dialog 28 dp, sheet 30 dp top,
+  composer 27 dp, find pill 30 dp, bubbles 23 dp with 6 dp tail). Use `OrbitColors`,
+  `OrbitShapeTokens`, `OrbitSizeTokens`; no hex literals in composables. `OrbitDesignTest` guards
+  the WCAG floor in both modes.
+- **Orbit home** (`BotHome.kt` + `OrbitHome.kt`) has four permanent destinations — Agenten ·
+  Aktivität · Eingang · Apps; „Neu“ is an action, not a destination. The tonal hero card opens chat
+  on tap or the existing context menu, including the call action, on long press. Agent rows show a 44 dp avatar with the working ring, name/time, preview
+  and exactly one status indicator at the right (blue count badge = waiting for you, blue dot =
+  unread). No separate „Chat öffnen“ button, no ⋮, no gesture hint label. Activity and Inbox
+  embed their existing content and back (UI and system) returns to Agenten; Apps reuses
+  `HomeAppsContent`.
+- **Orbit chat** (`ui/chat/orbit/OrbitChat.kt`) replaces the centered pill with a left-aligned
+  header (bot avatar and name only — no model line in the header; model and reasoning are chosen
+  through the composer toolbar's pill) and draws the composer as a flat 27 dp island with a
+  hairline. Actions, data flow, drafts and Voice-Live stay shared with the default design.
+- **Orbit surfaces** (`ui/orbit/OrbitBlocks.kt` + `ui/orbit/OrbitActivity.kt`,
+  `ui/chat/orbit/OrbitLiveCall.kt`, `ui/bots/OrbitBotProfileHeader.kt`) share one set of building
+  blocks: 14 sp muted section heads, `OrbitGroup` cards (22 dp `surfaceContainer`, inset 1 dp
+  `background` dividers), `OrbitRow` (61 dp, 15 dp padding, 21 dp muted icon, chevron),
+  `OrbitChoiceChips` (44 dp, 14 dp corners, soft accent + check when selected), capsule
+  `OrbitPrimaryAction`/`OrbitSecondaryAction` (32 dp corners, 48 dp), `OrbitTileButton`
+  (62×58 dp plate, 21 dp corners) and `OrbitTag` (26 dp). Orbit chat replies carry an author row
+  (avatar 26, name, clock) and bubbles with 23 dp corners and one 6 dp tail corner; the Orbit live
+  call draws the 11-ring orb around the avatar, status, quoted transcript line, `route · voice`
+  and three 62 dp round actions (hang-up uses `OrbitColors.LiveHang`), resting when animations are
+  off or muted. Activities, inbox, apps, bot profile, settings, Kanban cards and the welcome screen
+  use these; sub-pages of the bot profile, inbox threads, login, groups and Kanban task details
+  keep the Material structure with Orbit palette/typography/shapes. No animated work dots: the
+  working ring around the bot icon is the only visual working indicator in both designs, and the
+  working state is announced to screen readers through `stateDescription`, never as visible text.
+- **Halo** uses the classic Homie palette, type scale, shape scale and status colours in
+  `theme/ClassicDesign.kt`. Its original home layout (`ClassicHome.kt`), login, landing,
+  usage page, inbox, Kanban and apps sheet stay unchanged. `ClassicDesignTest`, `OrbitDesignTest`,
+  `AppDesignStoreTest` and `AppDesignPersistenceTest` cover the preserved themes and selection
+  behavior.
 
 ## Accessibility and verification requirements
 

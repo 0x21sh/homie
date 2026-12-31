@@ -215,6 +215,7 @@ class ChatViewModelTest {
         every { AuthManager.isTokensPerSecondEnabled() } returns true
         every { AuthManager.isModelProviderShown() } returns false
         every { AuthManager.isGroupConsecutiveTools() } returns false
+        every { AuthManager.isGroupToolOutputs() } returns false
         every { AuthManager.isCompactChatActivityEnabled() } returns false
         every { AuthManager.isAutoSendDictationEnabled() } returns true
         every { AuthManager.isAutoReconnect() } returns false
@@ -1064,6 +1065,29 @@ class ChatViewModelTest {
 
             done.await()
             assertEquals("session-voice" to "remember the milk", sends.single().let { it.first to it.second })
+        }
+
+    @Test
+    fun phoneButtonNewChatLiveCallTargetsTheFreshSessionNotThePreviousChat() =
+        runTest {
+            val sends = recordVoiceLiveSends()
+            val (viewModel, previous) = createViewModelWithSession()
+            assertEquals("session-123", previous)
+
+            // Home phone button picked a bot: new chat opens and the live call starts in it.
+            viewModel.startNewChat(null)
+            viewModel.startLiveCall()
+
+            val done = async { viewModel.persistVoiceLiveFinalTranscript("call me back") }
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(createRequestId(), mapOf("session_id" to "session-new-call")))
+            runCurrent()
+            mockEventsFlow.emit(WsEvent.RpcResult(sends.single().third, mapOf("status" to "streaming")))
+            runCurrent()
+            done.await()
+
+            assertEquals("session-new-call" to "call me back", sends.single().let { it.first to it.second })
+            assertEquals("session-new-call", viewModel.uiState.value.currentSessionId)
         }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -3167,6 +3191,81 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun sendMessage_authorityLargeVideoSubmitsTheHttpUploadRefWithoutLegacyAttach() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            every { HermesWsClient.sessionAuthority } returns true
+            val uri = "content://large/authority-clip"
+            val path = "/srv/hermes/cache/images/dashboard_clip.mp4"
+            stubOversizedStream(uri)
+            fakeStager.result = {
+                GatewayStageResult.Staged(GatewayStagedAttachment(path, cleanupPath = null, mimeType = "video/mp4"))
+            }
+            // What the gateway answers: media.attach only knows legacy sessions.
+            val notFound = CompletableDeferred<Any?>()
+            notFound.completeExceptionally(HermesWsClient.HermesRpcException("session not found", 4001))
+            every { HermesWsClient.request(WsMethods.MEDIA_ATTACH, any(), any()) } returns notFound
+            every { HermesWsClient.sendMessageWithImages(any(), any(), any(), any(), any(), any()) } returns
+                "prompt-video"
+
+            viewModel.addAttachment(uri, "clip.mp4", "video/mp4", MAX_CHAT_ATTACHMENT_BYTES + 1)
+            assertTrue(viewModel.sendMessage("Summarize this"))
+            advanceUntilIdle()
+
+            assertNull(viewModel.uiState.value.errorMessage)
+            verify(exactly = 0) { HermesWsClient.request(WsMethods.MEDIA_ATTACH, any(), any()) }
+            verify(exactly = 1) {
+                HermesWsClient.sendMessageWithImages(
+                    sessionId,
+                    "Summarize this",
+                    listOf(PromptImageRef(path, "video/mp4")),
+                    any(),
+                    false,
+                    any(),
+                )
+            }
+        }
+
+    @Test
+    fun sendMessage_authorityImageAndInlineAudioSubmitBothRefs() =
+        runTest {
+            val (viewModel, sessionId) = createViewModelWithSession()
+            every { HermesWsClient.sessionAuthority } returns true
+            val uri = "content://inline/mixed"
+            stubContentStream(uri) { "media".byteInputStream() }
+            every { HermesWsClient.request(WsMethods.IMAGE_ATTACH_BYTES, any(), any()) } returns
+                CompletableDeferred<Any?>(
+                    mapOf("attached" to true, "path" to "/srv/images/upload.png", "mime" to "image/png"),
+                )
+            every { HermesWsClient.request(WsMethods.MEDIA_ATTACH_BYTES, any(), any()) } returns
+                CompletableDeferred<Any?>(
+                    mapOf("attached" to true, "path" to "/srv/images/clip.mp3", "mime" to "audio/mpeg"),
+                )
+            every { HermesWsClient.sendMessageWithImages(any(), any(), any(), any(), any(), any()) } returns
+                "prompt-mixed"
+
+            viewModel.addAttachment(uri, "photo.webp", "image/webp", 5)
+            viewModel.addAttachment(uri, "note.mp3", "audio/mpeg", 5)
+            assertTrue(viewModel.sendMessage("Compare"))
+            advanceUntilIdle()
+
+            // The gateway ignores staged media once a prompt carries explicit attachments.
+            verify(exactly = 1) {
+                HermesWsClient.sendMessageWithImages(
+                    sessionId,
+                    "Compare",
+                    listOf(
+                        PromptImageRef("/srv/images/upload.png", "image/png"),
+                        PromptImageRef("/srv/images/clip.mp3", "audio/mpeg"),
+                    ),
+                    any(),
+                    false,
+                    any(),
+                )
+            }
+        }
+
+    @Test
     fun sendMessage_authorityInlineImageWaitsForRefBeforeSubmittingImageOnlyTurn() =
         runTest {
             val (viewModel, sessionId) = createViewModelWithSession()
@@ -4328,9 +4427,10 @@ class ChatViewModelTest {
             assertEquals(listOf("First attachment", "Later text"), store.all().map { it.text })
             assertTrue(store.all().zipWithNext().all { (a, b) -> a.createdAt < b.createdAt })
             assertEquals(PendingSendState.SENDING, store.all()[0].state)
-            assertEquals(PendingSendState.QUEUED, store.all()[1].state)
+            // A later message waits behind the slow receipt in the reservation queue, not as a local QUEUED chip.
+            assertEquals(PendingSendState.SENDING, store.all()[1].state)
             verify(exactly = 1) { HermesWsClient.sendMessage(sessionId, "First attachment", any(), false) }
-            verify(exactly = 0) { HermesWsClient.sendMessage(any(), "Later text", any(), any()) }
+            verify(exactly = 1) { HermesWsClient.sendMessage(sessionId, "Later text", any(), false) }
         }
 
     @Test
@@ -4962,6 +5062,83 @@ class ChatViewModelTest {
             mockEventsFlow.emit(WsEvent.RpcResult(id, mapOf("status" to "interrupted")))
             advanceUntilIdle()
             verify(exactly = 1) { HermesWsClient.sendMessage(sessionId, "Urgent", any(), true) }
+        }
+
+    @Test
+    fun canonicalHardInterruptHandleDispatchesQueuedPromptAndSettlesReceipt() =
+        runTest {
+            val store = ChatSendStore()
+            val (viewModel, sessionId) = createViewModelWithSession(sendStore = store)
+            every { HermesWsClient.sessionAuthority } returns true
+            every {
+                HermesWsClient.sendMessage(sessionId, "Canonical interrupt", any(), true, any(), any())
+            } answers {
+                val id = "canonical-submit"
+                arg<((String) -> Unit)?>(2)?.invoke(id)
+                id
+            }
+            mockEventsFlow.emit(WsEvent.MessageStart(sessionId))
+            advanceUntilIdle()
+
+            viewModel.sendMessage("Canonical interrupt", BusySendMode.INTERRUPT)
+            advanceUntilIdle()
+            val interruptId = sentRequestMethods.last { it.first == WsMethods.SESSION_INTERRUPT }.second
+            // The session-authority route answers with a canonical SessionHandle (no legacy "status").
+            mockEventsFlow.emit(
+                WsEvent.RpcResult(
+                    interruptId,
+                    mapOf(
+                        "ref" to mapOf("profile_id" to "default", "session_id" to sessionId),
+                        "instance_id" to "owner-1",
+                        "authority_epoch" to 1,
+                        "revision" to 12,
+                        "execution_generation" to 3,
+                        "execution_state" to "idle",
+                    ),
+                ),
+            )
+            advanceUntilIdle()
+
+            verify(exactly = 1) {
+                HermesWsClient.sendMessage(sessionId, "Canonical interrupt", any(), true, any(), any())
+            }
+            assertFalse(viewModel.uiState.value.isMainTurnBusy)
+            assertEquals(PendingSendState.SENDING, store.all().single().state)
+
+            mockEventsFlow.emit(
+                WsEvent.RpcResult(
+                    "canonical-submit",
+                    mapOf(
+                        "admission_id" to "admission-1",
+                        "ref" to mapOf("profile_id" to "default", "session_id" to sessionId),
+                        "sequence" to 40,
+                        "status" to "queued",
+                        "outcome" to null,
+                        "authority_epoch" to 1,
+                        "execution_generation" to null,
+                    ),
+                ),
+            )
+            advanceUntilIdle()
+            assertEquals(PendingSendState.ACCEPTED, store.all().single().state)
+        }
+
+    @Test
+    fun canonicalStartedPromptAckIsAccepted() =
+        runTest {
+            val store = ChatSendStore()
+            val (viewModel, sessionId) = createViewModelWithSession(sendStore = store)
+            every { HermesWsClient.sendMessage(sessionId, "Started prompt", any(), any()) } answers {
+                arg<((String) -> Unit)?>(2)?.invoke("started-submit")
+                "started-submit"
+            }
+
+            viewModel.sendMessage("Started prompt")
+            advanceUntilIdle()
+            mockEventsFlow.emit(WsEvent.RpcResult("started-submit", mapOf("status" to "started")))
+            advanceUntilIdle()
+
+            assertEquals(PendingSendState.ACCEPTED, store.all().single().state)
         }
 
     @Test
@@ -6044,6 +6221,118 @@ class ChatViewModelTest {
             assertTrue(preserved.requiresAttachmentRecovery)
             verify(exactly = 0) { HermesWsClient.request(WsMethods.FILE_ATTACH, any(), any()) }
             verify(exactly = 0) { HermesWsClient.sendMessage(any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun queuedRetryRefusalIsVisibleWhenOffline() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            val scope =
+                listOf(
+                    AuthManager.getBaseUrl(),
+                    AuthManager.getSelectedProfileId() ?: AuthManager.DEFAULT_PROFILE_ID,
+                    AuthManager.activeProfileId.value ?: AuthManager.DEFAULT_PROFILE_ID,
+                ).joinToString("\u001f")
+            store.put(
+                PendingSend(
+                    id = "retry-offline",
+                    scope = scope,
+                    sessionId = session,
+                    text = "offline retry",
+                    mode = BusySendMode.INTERRUPT,
+                    state = PendingSendState.UNKNOWN,
+                ),
+            )
+            every { app.getString(com.m57.hermescontrol.R.string.chat_pending_retry_offline) } returns "offline reason"
+            every { app.getString(com.m57.hermescontrol.R.string.chat_pending_retry_escape_hint) } returns "escape hint"
+            mockConnectionStatus.value = ConnectionStatus.DISCONNECTED
+            advanceUntilIdle()
+
+            vm.sendQueuedNow("retry-offline")
+            advanceUntilIdle()
+
+            assertEquals("offline reason escape hint", vm.uiState.value.errorMessage)
+            assertEquals(PendingSendState.UNKNOWN, store.all().single().state)
+            verify(exactly = 0) { HermesWsClient.sendMessage(any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun queuedRetryRefusalNamesAnotherChat() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, _) = createViewModelWithSession(sendStore = store)
+            val scope =
+                listOf(
+                    AuthManager.getBaseUrl(),
+                    AuthManager.getSelectedProfileId() ?: AuthManager.DEFAULT_PROFILE_ID,
+                    AuthManager.activeProfileId.value ?: AuthManager.DEFAULT_PROFILE_ID,
+                ).joinToString("\u001f")
+            store.put(
+                PendingSend(
+                    id = "retry-other-chat",
+                    scope = scope,
+                    sessionId = "other-session",
+                    text = "other chat retry",
+                    mode = BusySendMode.INTERRUPT,
+                    state = PendingSendState.UNKNOWN,
+                ),
+            )
+            every { app.getString(com.m57.hermescontrol.R.string.chat_pending_retry_other_chat) } returns
+                "other chat reason"
+            every { app.getString(com.m57.hermescontrol.R.string.chat_pending_retry_escape_hint) } returns "escape hint"
+
+            vm.sendQueuedNow("retry-other-chat")
+            advanceUntilIdle()
+
+            assertEquals("other chat reason escape hint", vm.uiState.value.errorMessage)
+            assertEquals(PendingSendState.UNKNOWN, store.all().single().state)
+            verify(exactly = 0) { HermesWsClient.sendMessage(any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun lateInterruptedResultSubmitsUnsentPromptOnceAndBlocksSecondRetry() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            val scope =
+                listOf(
+                    AuthManager.getBaseUrl(),
+                    AuthManager.getSelectedProfileId() ?: AuthManager.DEFAULT_PROFILE_ID,
+                    AuthManager.activeProfileId.value ?: AuthManager.DEFAULT_PROFILE_ID,
+                ).joinToString("\u001f")
+            store.put(
+                PendingSend(
+                    id = "busy-late",
+                    scope = scope,
+                    sessionId = session,
+                    text = "busy late",
+                    mode = BusySendMode.QUEUE,
+                    state = PendingSendState.UNKNOWN,
+                ),
+            )
+            mockEventsFlow.emit(WsEvent.MessageStart(session))
+            advanceUntilIdle()
+            vm.sendQueuedNow("busy-late")
+            advanceUntilIdle()
+            val interruptId = sentRequestMethods.last { it.first == WsMethods.SESSION_INTERRUPT }.second
+            assertEquals(PendingSendState.SENDING, store.all().single().state)
+
+            // The interrupt result arrives after the request already timed out locally.
+            vm.expireOutgoingRequest(interruptId)
+            advanceUntilIdle()
+            assertEquals(PendingSendState.UNKNOWN, store.all().single().state)
+            mockEventsFlow.emit(WsEvent.RpcResult(interruptId, mapOf("status" to "interrupted")))
+            advanceUntilIdle()
+
+            verify(exactly = 1) { HermesWsClient.sendMessage(session, "busy late", any(), true) }
+            assertEquals(PendingSendState.SENDING, store.all().single().state)
+
+            // A second manual retry while that prompt is in flight must not submit it again.
+            vm.sendQueuedNow("busy-late")
+            advanceUntilIdle()
+            verify(exactly = 1) { HermesWsClient.sendMessage(any(), "busy late", any(), any()) }
+            assertEquals(PendingSendState.SENDING, store.all().single().state)
         }
 
     @Test
@@ -11850,6 +12139,129 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun guideDefaultSendsSecondMessageDuringActiveTurnAsSteerWithoutQueueChip() =
+        runTest {
+            val store = ChatSendStore()
+            every { AuthManager.getBusySendMode() } returns BusySendMode.GUIDE
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            assertEquals(BusySendMode.GUIDE, vm.uiState.value.busySendMode)
+
+            assertTrue(vm.sendMessage("First message"))
+            advanceUntilIdle()
+            mockEventsFlow.emit(WsEvent.MessageStart(session))
+            mockEventsFlow.emit(WsEvent.MessageToken("Working", session))
+            advanceUntilIdle()
+
+            assertTrue(vm.sendMessage("Second message"))
+            advanceUntilIdle()
+
+            verify(exactly = 1) { HermesWsClient.send(WsMethods.SESSION_STEER, any(), any()) }
+            verify(exactly = 0) { HermesWsClient.send(WsMethods.SESSION_INTERRUPT, any(), any()) }
+            verify(exactly = 1) { HermesWsClient.sendMessage(session, "First message", any(), any()) }
+            verify(exactly = 0) { HermesWsClient.sendMessage(any(), "Second message", any(), any()) }
+            assertFalse(
+                "The steered message must not be held in the local queue",
+                store.all().any { it.text == "Second message" && it.state == PendingSendState.QUEUED } ||
+                    vm.uiState.value.pendingSends.any {
+                        it.text == "Second message" &&
+                            it.state == PendingSendState.QUEUED
+                    },
+            )
+            assertEquals(
+                1,
+                vm.uiState.value.messages
+                    .count { it.content == "Second message" },
+            )
+            val steer = sentRequestMethods.last { it.first == WsMethods.SESSION_STEER }.second
+            mockEventsFlow.emit(WsEvent.RpcResult(steer, mapOf("status" to "queued", "submission_id" to "steer-1")))
+            advanceUntilIdle()
+            assertEquals(
+                1,
+                vm.uiState.value.messages
+                    .count { it.content == "Second message" },
+            )
+        }
+
+    @Test
+    fun inFlightDeliveryDoesNotTurnGuideIntoQueue() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            assertTrue(vm.sendMessage("First"))
+            advanceUntilIdle()
+            assertEquals(PendingSendState.SENDING, store.all().single { it.text == "First" }.state)
+
+            assertTrue(vm.sendMessage("Second", BusySendMode.GUIDE))
+            advanceUntilIdle()
+
+            assertFalse(
+                store.all().any { it.text == "Second" && it.state == PendingSendState.QUEUED } ||
+                    vm.uiState.value.pendingSends
+                        .any { it.text == "Second" && it.state == PendingSendState.QUEUED },
+            )
+            assertEquals(
+                1,
+                vm.uiState.value.messages
+                    .count { it.content == "Second" },
+            )
+            verify(exactly = 1) { HermesWsClient.sendMessage(session, "Second", any(), false) }
+        }
+
+    @Test
+    fun queuedSteerFallbackStaysAcceptedAndRunsAsNextTurnWithoutResending() =
+        runTest {
+            val store = ChatSendStore()
+            val (vm, session) = createViewModelWithSession(sendStore = store)
+            mockEventsFlow.emit(WsEvent.MessageStart(session))
+            advanceUntilIdle()
+
+            assertTrue(vm.sendMessage("Compress and then answer", BusySendMode.GUIDE))
+            advanceUntilIdle()
+            val steerId = sentRequestMethods.last { it.first == WsMethods.SESSION_STEER }.second
+            mockEventsFlow.emit(WsEvent.RpcResult(steerId, mapOf("status" to "queued", "user_row_id" to 41)))
+            advanceUntilIdle()
+            assertEquals(PendingSendState.ACCEPTED, store.all().single().state)
+
+            mockEventsFlow.emit(WsEvent.MessageComplete("First turn done", session))
+            advanceUntilIdle()
+            assertEquals(
+                "A queued steer belongs to the next turn and stays accepted after the current one ends",
+                PendingSendState.ACCEPTED,
+                store.all().single().state,
+            )
+            assertEquals(
+                1,
+                vm.transcriptState.value.messages
+                    .count { it.content == "Compress and then answer" },
+            )
+
+            mockEventsFlow.emit(WsEvent.MessageStart(session))
+            mockEventsFlow.emit(WsEvent.MessageToken("Answer with the steer in mind", session))
+            mockEventsFlow.emit(
+                WsEvent.MessageComplete(
+                    "Answer with the steer in mind",
+                    session,
+                    rawPayload =
+                        mapOf(
+                            "persisted_turn" to
+                                mapOf("row_ids" to listOf(41, 42), "complete" to true, "user_row_id" to 41),
+                        ),
+                ),
+            )
+            advanceUntilIdle()
+
+            assertTrue("The queued steer receipt retires with its own turn", store.all().isEmpty())
+            assertEquals(
+                1,
+                vm.transcriptState.value.messages
+                    .count { it.content == "Compress and then answer" },
+            )
+            verify(exactly = 1) { HermesWsClient.send(WsMethods.SESSION_STEER, any(), any()) }
+            verify(exactly = 0) { HermesWsClient.sendMessage(any(), "Compress and then answer", any(), any()) }
+            verify(exactly = 0) { HermesWsClient.send(WsMethods.SESSION_INTERRUPT, any(), any()) }
+        }
+
+    @Test
     fun changedReceiptIdentityDoesNotBlockNewPromptsOrFalselyConfirmDelivery() =
         runTest {
             val store = ChatSendStore()
@@ -12159,7 +12571,7 @@ class ChatViewModelTest {
             }
             assertTrue(vm.sendMessage("uncertain-first"))
             advanceUntilIdle()
-            assertTrue(vm.sendMessage("queued-second"))
+            assertTrue(vm.sendMessage("queued-second", BusySendMode.QUEUE))
             advanceUntilIdle()
             assertEquals(PendingSendState.QUEUED, store.all().single { it.text == "queued-second" }.state)
             vm.expireOutgoingRequest("uncertain-submit")

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.AnalyticsResponse
+import com.m57.hermescontrol.data.model.ModelOptionsResponse
+import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.data.model.ModelsAnalyticsResponse
 import com.m57.hermescontrol.data.model.mergeAnalyticsResponses
 import com.m57.hermescontrol.data.model.mergeModelsAnalyticsResponses
@@ -15,6 +17,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +30,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 
 internal val analyticsWindows = listOf(7, 30, 90)
+
+/** The desktop picker's schedule for usage that is still being read. */
+private val LIMITS_CATCH_UP_DELAYS_MS = listOf(2_000L, 3_000L, 5_000L, 8_000L, 13_000L)
 
 internal enum class AnalyticsScopeMode {
     ActiveProfile,
@@ -63,6 +69,7 @@ internal data class AnalyticsUiState(
     val scopeMode: AnalyticsScopeMode = AnalyticsScopeMode.ActiveProfile,
     val activeProfileLabel: String = "",
     val availableProfiles: List<AnalyticsProfileOption> = emptyList(),
+    val limits: UsageLimitsState = UsageLimitsState(),
 ) {
     val loading: Boolean get() = usage.loading || models.loading
     val hasData: Boolean get() = usage.data != null || models.data != null
@@ -75,6 +82,7 @@ internal class AnalyticsViewModel(
     private val getUsage: suspend (DataScope, String, Int) -> NetworkResult<AnalyticsResponse>,
     private val getModels: suspend (DataScope, String, Int) -> NetworkResult<ModelsAnalyticsResponse>,
     private val getProfiles: suspend (DataScope) -> NetworkResult<List<AnalyticsProfileOption>>,
+    private val getModelOptions: suspend (DataScope, String, Boolean) -> NetworkResult<ModelOptionsResponse>,
 ) : ViewModel() {
     constructor() : this(
         scopes = AuthManager.dataScopeFlow,
@@ -84,6 +92,9 @@ internal class AnalyticsViewModel(
         },
         getModels = { scope, profile, days ->
             safeApiRead { ApiClient.hermesApi.getModelsAnalytics(days, profile, scope) }
+        },
+        getModelOptions = { scope, profile, pickerUsage ->
+            safeApiRead { ApiClient.hermesApi.getProfileModelOptions(profile, pickerUsage, scope) }
         },
         getProfiles = {
             when (val result = safeApiRead { ApiClient.hermesApi.getProfiles() }) {
@@ -111,6 +122,10 @@ internal class AnalyticsViewModel(
     private val windows = mutableMapOf<AnalyticsCacheKey, AnalyticsUiState>()
     private var loadJob: Job? = null
     private var profilesJob: Job? = null
+    private var limitsJob: Job? = null
+
+    /** The profiles the current limits reading belongs to; the day window does not affect limits. */
+    private var limitsTargets: Pair<DataScope, List<String>>? = null
     private var availableProfiles: List<AnalyticsProfileOption> = emptyList()
     private var profilesScope: DataScope? = null
 
@@ -127,12 +142,14 @@ internal class AnalyticsViewModel(
                 availableProfiles = emptyList()
                 profilesScope = null
                 profilesJob?.cancel()
+                limitsJob?.cancel()
+                limitsTargets = null
                 load(_uiState.value.days, mode = AnalyticsScopeMode.ActiveProfile)
             }
         }
     }
 
-    fun refresh() = load(_uiState.value.days, forceProfiles = true)
+    fun refresh() = load(_uiState.value.days, forceProfiles = true, forceLimits = true)
 
     fun setDays(days: Int) {
         if (days in analyticsWindows && days != _uiState.value.days) load(days)
@@ -152,10 +169,13 @@ internal class AnalyticsViewModel(
         days: Int,
         mode: AnalyticsScopeMode = _uiState.value.scopeMode,
         forceProfiles: Boolean = false,
+        forceLimits: Boolean = false,
     ) {
         loadJob?.cancel()
         val scope = owner
         if (scope == null || scope != currentScope()) {
+            limitsJob?.cancel()
+            limitsTargets = null
             _uiState.value = AnalyticsUiState(days = days, scopeMode = mode)
             return
         }
@@ -168,6 +188,8 @@ internal class AnalyticsViewModel(
                 scopeMode = mode,
                 availableProfiles = availableProfiles,
                 activeProfileLabel = labelFor(scope),
+                // Limits outlive the day window, so a cached window must not bring back an older reading.
+                limits = _uiState.value.limits,
             )
 
         maybeFetchProfiles(scope, forceProfiles)
@@ -181,6 +203,16 @@ internal class AnalyticsViewModel(
             } else {
                 mode
             }
+
+        loadLimits(
+            scope,
+            if (effectiveMode == AnalyticsScopeMode.AllProfiles) {
+                availableProfiles.map { it.name }
+            } else {
+                listOf(scope.activeProfileId)
+            },
+            force = forceLimits,
+        )
 
         loadJob =
             viewModelScope.launch {
@@ -215,6 +247,93 @@ internal class AnalyticsViewModel(
                     }
                 }
             }
+    }
+
+    /**
+     * Subscription limits from the model catalogue of each target profile. The gateway reads logins
+     * in the background (`usage_pending`), so pending rows are re-read on a bounded schedule.
+     */
+    private fun loadLimits(
+        scope: DataScope,
+        targets: List<String>,
+        force: Boolean,
+    ) {
+        val key = scope to targets
+        if (!force && key == limitsTargets) return
+        limitsJob?.cancel()
+        // Another profile selection must never keep showing the previous one's numbers.
+        val previous = if (key == limitsTargets) _uiState.value.limits.readings else emptyList()
+        limitsTargets = key
+        _uiState.update { it.copy(limits = UsageLimitsState(readings = previous, loading = true)) }
+        limitsJob =
+            viewModelScope.launch {
+                var attempt = 0
+                while (true) {
+                    val results = readLimits(scope, targets)
+                    ensureActive()
+                    if (owner != scope || currentScope() != scope) return@launch
+                    val readings =
+                        results.flatMap { (profile, result) ->
+                            (result as? NetworkResult.Success)?.data.orEmpty().map { ProviderReading(profile, it) }
+                        }
+                    val failed = results.any { it.second is NetworkResult.Failure }
+                    val retry =
+                        attempt < LIMITS_CATCH_UP_DELAYS_MS.size &&
+                            readings.any { it.provider.usage_pending == true }
+                    _uiState.update {
+                        it.copy(
+                            limits =
+                                UsageLimitsState(
+                                    readings = readings.ifEmpty { if (failed) previous else emptyList() },
+                                    loading = retry,
+                                    failed = failed,
+                                ),
+                        )
+                    }
+                    if (!retry) return@launch
+                    delay(LIMITS_CATCH_UP_DELAYS_MS[attempt++])
+                }
+            }
+    }
+
+    private suspend fun readLimits(
+        scope: DataScope,
+        targets: List<String>,
+    ): List<Pair<String, NetworkResult<List<ModelProvider>>>> =
+        coroutineScope {
+            val semaphore = Semaphore(4)
+            targets
+                .map { profile ->
+                    async {
+                        semaphore.withPermit { profile to readProfileLimits(scope, profile) }
+                    }
+                }.awaitAll()
+        }
+
+    private suspend fun readProfileLimits(
+        scope: DataScope,
+        profile: String,
+    ): NetworkResult<List<ModelProvider>> {
+        val result = getModelOptions(scope, profile, false)
+        if (result !is NetworkResult.Success) return result as NetworkResult.Failure
+        val providers =
+            result.data.providers
+                .orEmpty()
+                .filter { it.authenticated != false }
+        // On-demand providers are only read when asked for explicitly.
+        if (providers.none { it.usage?.on_demand == true }) return NetworkResult.Success(providers)
+        val onDemand = getModelOptions(scope, profile, true)
+        val bySlug =
+            (onDemand as? NetworkResult.Success)
+                ?.data
+                ?.providers
+                .orEmpty()
+                .associateBy { it.slug }
+        return NetworkResult.Success(
+            providers.map { provider ->
+                bySlug[provider.slug]?.usage?.let { provider.copy(usage = it) } ?: provider
+            },
+        )
     }
 
     private fun maybeFetchProfiles(

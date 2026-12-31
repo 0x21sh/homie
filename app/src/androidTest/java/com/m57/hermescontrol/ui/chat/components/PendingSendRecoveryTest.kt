@@ -27,6 +27,7 @@ import com.m57.hermescontrol.ui.chat.PendingSendState
 import com.m57.hermescontrol.ui.chat.UserBubble
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -240,6 +241,26 @@ class PendingSendRecoveryTest {
     }
 
     @Test
+    fun acceptedGuideSendFromQueueFallbackShowsBubbleWithoutQueuedChip() {
+        val accepted = uncertain.copy(mode = BusySendMode.GUIDE, state = PendingSendState.ACCEPTED)
+        compose.setContent {
+            MaterialTheme {
+                androidx.compose.foundation.layout.Column {
+                    UserBubble(
+                        ChatMessage(accepted.id, MessageRole.USER, accepted.text),
+                        pendingSendState = accepted.state,
+                    )
+                    PendingSendRecovery(listOf(accepted), true, true, {}, {}, {}, {})
+                }
+            }
+        }
+        compose.onNodeWithText(accepted.text).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Accepted by server").assertIsDisplayed()
+        compose.onNodeWithTag("queued_send_chip_${accepted.id}").assertDoesNotExist()
+        compose.onNodeWithTag("pending_send_recovery").assertDoesNotExist()
+    }
+
+    @Test
     fun recoveryIdentifiesImagesAndFilesAndCanOpenAnImage() {
         val image = imageAttachment()
         val file = Attachment("file:///private/note", "note.txt", "text/plain", 4)
@@ -313,6 +334,63 @@ class PendingSendRecoveryTest {
         } finally {
             compose.runOnUiThread { resources.updateConfiguration(original, resources.displayMetrics) }
         }
+    }
+
+    @Test
+    fun queuedMessagesRenderInlineInSendOrderWithCounter() {
+        val first =
+            uncertain.copy(id = "first", text = "First queued", createdAt = 10L, state = PendingSendState.QUEUED)
+        val second =
+            uncertain.copy(id = "second", text = "Second queued", createdAt = 20L, state = PendingSendState.QUEUED)
+        compose.setContent {
+            MaterialTheme {
+                PendingSendRecovery(listOf(second, first), true, true, {}, {}, {}, {})
+            }
+        }
+        compose.onNodeWithTag("queued_send_chip_first").assertIsDisplayed()
+        compose.onNodeWithTag("queued_send_chip_second").assertIsDisplayed()
+        compose.onNodeWithText("2 pending messages").assertIsDisplayed()
+        compose.onNodeWithText("Queued next: “First queued”").assertIsDisplayed()
+        compose.onNodeWithText("Queued next: “Second queued”").assertIsDisplayed()
+        val firstTop =
+            compose
+                .onNodeWithTag("queued_send_chip_first")
+                .fetchSemanticsNode()
+                .boundsInRoot
+                .top
+        val secondTop =
+            compose
+                .onNodeWithTag("queued_send_chip_second")
+                .fetchSemanticsNode()
+                .boundsInRoot
+                .top
+        assertTrue(firstTop < secondTop)
+    }
+
+    @Test
+    fun rejectedMessageChipOffersRetryAndDiscard() {
+        var retried: String? = null
+        var discarded: String? = null
+        compose.setContent {
+            MaterialTheme {
+                PendingSendRecovery(
+                    listOf(uncertain.copy(state = PendingSendState.REJECTED)),
+                    true,
+                    false,
+                    { retried = it },
+                    { discarded = it },
+                    {},
+                    {},
+                )
+            }
+        }
+        compose.onNodeWithTag("rejected_send_chip_uncertain").assertIsDisplayed()
+        compose.onNodeWithText("Not accepted: “Possibly delivered”").assertIsDisplayed()
+        compose.onNodeWithTag("rejected_retry_uncertain").performClick()
+        compose.runOnIdle { assertEquals("uncertain", retried) }
+        compose.onNodeWithTag("rejected_discard_uncertain").performClick()
+        compose.onNodeWithTag("pending_discard_confirm").performClick()
+        compose.runOnIdle { assertEquals("uncertain", discarded) }
     }
 
     @Test

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,7 +37,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.ChatReadingTypography
+import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.onSurfaceSubtle
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ImageViewerModel
@@ -52,6 +53,8 @@ import com.m57.hermescontrol.ui.chat.components.MessageTapMenu
 import com.m57.hermescontrol.ui.chat.components.ReasoningCard
 import com.m57.hermescontrol.ui.chat.components.SpeechPlaybackButton
 import com.m57.hermescontrol.ui.chat.components.rememberCopyFeedback
+import com.m57.hermescontrol.ui.chat.orbit.LocalOrbitChatAuthor
+import com.m57.hermescontrol.ui.chat.orbit.OrbitAuthorRow
 import com.m57.hermescontrol.ui.chat.splitByMedia
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -124,6 +127,10 @@ internal fun FullBleedAgentMessage(
             remember(message.content, message.attachments) {
                 splitByMedia(message.content, message.attachments)
             }
+        val orbitAuthor = if (LocalAppDesign.current == AppDesign.ORBIT) LocalOrbitChatAuthor.current else null
+        if (orbitAuthor != null && message.content.isNotBlank()) {
+            OrbitAuthorRow(author = orbitAuthor, timestamp = message.timestamp)
+        }
         AgentBubbleContainer {
             segments.forEach { segment ->
                 when (segment) {

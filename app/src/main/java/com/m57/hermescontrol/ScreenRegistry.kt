@@ -3,6 +3,7 @@ package com.m57.hermescontrol
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inbox
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.filled.ViewKanban
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
+import com.m57.hermescontrol.ui.activity.ActivityScreenContent
 import com.m57.hermescontrol.ui.inbox.InboxMessagesContent
 import com.m57.hermescontrol.ui.inbox.InboxOverviewContent
 import com.m57.hermescontrol.ui.settings.ConnectionsPage
@@ -53,6 +55,12 @@ object ScreenRegistry {
                 Icons.Filled.History,
                 AppGroup.CONVERSE,
             ) { _, onBack -> HistoryScreenContent(onBack = onBack) },
+            ScreenDefinition(
+                ActivityScreen,
+                R.string.screen_activity,
+                Icons.Filled.Autorenew,
+                AppGroup.CONVERSE,
+            ) { _, onBack -> ActivityScreenContent(onBack = onBack) },
             ScreenDefinition(
                 CronJobsScreen,
                 R.string.screen_cron,

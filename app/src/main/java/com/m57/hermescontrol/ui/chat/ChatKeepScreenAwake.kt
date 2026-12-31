@@ -7,6 +7,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
+/** True only while an active live call has its own keep-screen toggle switched on. */
+internal fun keepChatScreenOnEnabled(
+    liveCallActive: Boolean,
+    liveCallKeepScreenOn: Boolean,
+): Boolean = liveCallActive && liveCallKeepScreenOn
+
 /** Keep the display awake only while this chat owns a resumed screen (issue #1625). */
 @Composable
 internal fun ChatKeepScreenAwakeEffect(enabled: Boolean) {

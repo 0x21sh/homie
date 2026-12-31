@@ -93,16 +93,17 @@ class SettingsViewModelTest {
         every { AuthManager.getChatFontScale() } returns 1.0f
         every { AuthManager.isChatPinchZoomEnabled() } returns false
         every { AuthManager.isHapticFeedbackEnabled() } returns true
+        every { AuthManager.isAutoRotateScreenEnabled() } returns false
+        every { AuthManager.setAutoRotateScreenEnabled(any()) } returns Unit
         every { AuthManager.isMessageStatsEnabled() } returns false
         every { AuthManager.isUserMessageTokensEnabled() } returns true
         every { AuthManager.isAssistantMessageTokensEnabled() } returns true
         every { AuthManager.isTokensPerSecondEnabled() } returns true
         every { AuthManager.isModelProviderShown() } returns false
         every { AuthManager.isGroupConsecutiveTools() } returns false
+        every { AuthManager.isGroupToolOutputs() } returns false
         every { AuthManager.isCompactChatActivityEnabled() } returns false
         every { AuthManager.isAutoSendDictationEnabled() } returns false
-        every { AuthManager.isKeepScreenAwake() } returns false
-        every { AuthManager.setKeepScreenAwake(any()) } returns Unit
         every { AuthManager.isKeepConnectedInBackground() } returns false
         every { AuthManager.isNotifyKanbanAlerts() } returns true
         every { AuthManager.setNotifyKanbanAlerts(any()) } returns Unit
@@ -128,6 +129,7 @@ class SettingsViewModelTest {
         every { AuthManager.setTokensPerSecondEnabled(any()) } returns Unit
         every { AuthManager.setModelProviderShown(any()) } returns Unit
         every { AuthManager.setGroupConsecutiveTools(any()) } returns Unit
+        every { AuthManager.setGroupToolOutputs(any()) } returns Unit
         every { AuthManager.setCompactChatActivityEnabled(any()) } returns Unit
         every { AuthManager.setAutoSendDictationEnabled(any()) } returns Unit
         every { AuthManager.setKeepConnectedInBackground(any()) } returns Unit

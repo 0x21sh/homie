@@ -21,7 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -93,7 +92,6 @@ fun CodeBlockCard(
                     remember(highlighted, searchQuery, isCurrentMatch, highlights) {
                         highlighted.withSearchHighlights(searchQuery, isCurrentMatch, highlights)
                     },
-                fontFamily = FontFamily.Monospace,
                 fontSize = 13.sp,
                 color = CodeTerminalText,
                 softWrap = false,

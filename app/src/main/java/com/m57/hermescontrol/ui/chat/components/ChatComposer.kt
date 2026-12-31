@@ -51,7 +51,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -85,12 +84,11 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.ComposerKeyboardBehavior
 import com.m57.hermescontrol.data.local.shouldRestoreKeyboardAfterRecording
 import com.m57.hermescontrol.data.model.Attachment
-import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.CommandBlocklist
 import com.m57.hermescontrol.data.ws.CommandCatalog
 import com.m57.hermescontrol.ui.chat.ChatInputPolicy
 import com.m57.hermescontrol.ui.chat.canOptimizePhoto
-import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.chat.orbit.ChatComposerIsland
 import com.m57.hermescontrol.ui.common.COMPOSER_FOCUS_DELAY_MS
 import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import com.m57.hermescontrol.ui.common.TonalDefaults
@@ -300,14 +298,12 @@ fun ChatInputBar(
         ) {
             // One floating card holds the whole composer: suggestions, attachments,
             // the input and the controls row. Flat fill, hairline edge, no shadow.
-            Surface(
+            ChatComposerIsland(
+                design = com.m57.hermescontrol.theme.LocalAppDesign.current,
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 8.dp),
-                shape = RoundedCornerShape(24.dp),
-                color = palette.card,
-                border = BorderStroke(TonalDefaults.Hairline, palette.cardBorder),
             ) {
                 Column(modifier = Modifier.padding(top = 8.dp, bottom = 10.dp)) {
                     if (isReceivingContent) {

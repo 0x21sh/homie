@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -73,6 +74,7 @@ internal data class BotCarouselItem(
     val avatar: BotAvatarMeta?,
     val icon: BotIcon?,
     val defaultLogo: Boolean = false,
+    val role: String? = null,
 )
 
 /** Size factor of an avatar [distance] pages away from the middle. */
@@ -218,6 +220,22 @@ internal fun BotProfileCarousel(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
+        shown.role
+            ?.takeIf {
+                it.isNotBlank() &&
+                    com.m57.hermescontrol.theme.LocalAppDesign.current !=
+                    com.m57.hermescontrol.theme.AppDesign.CLASSIC
+            }?.let { role ->
+                Text(
+                    text = role,
+                    modifier = Modifier.padding(horizontal = 24.dp).testTag("bot_profile_role"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         if (onEdit != null) {
             // The editor is a bottom sheet, which vibrates itself when it opens. It always edits the
             // active bot, so it waits until the shown one is active.

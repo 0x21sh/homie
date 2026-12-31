@@ -188,4 +188,25 @@ class KanbanApiServiceTest {
             assertEquals("POST", request.method)
             assertEquals("/api/plugins/kanban/links?board=dev", request.path)
         }
+
+    @Test
+    fun testTaskLinkDeletionUsesQueryParameters() =
+        runBlocking {
+            mockServer.enqueue(MockResponse().setResponseCode(200).setBody("""{ "ok": true }"""))
+
+            val response =
+                api.deleteTaskLink(
+                    board = "dev",
+                    parentId = "t_parent",
+                    childId = "t_child",
+                )
+
+            assertTrue(response.body()?.ok == true)
+            val request = mockServer.takeRequest()
+            assertEquals("DELETE", request.method)
+            assertTrue(request.path?.startsWith("/api/plugins/kanban/links?") == true)
+            assertTrue(request.path?.contains("parent_id=t_parent") == true)
+            assertTrue(request.path?.contains("child_id=t_child") == true)
+            assertTrue(request.path?.contains("board=dev") == true)
+        }
 }

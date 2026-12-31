@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
 import io.mockk.every
 import io.mockk.just
@@ -62,9 +63,12 @@ class BotProfileOverviewGroupingTest {
     @After
     fun tearDown() = unmockkObject(AuthManager)
 
-    private fun showOverview(opened: MutableList<BotSettingsPage>) {
+    private fun showOverview(
+        opened: MutableList<BotSettingsPage>,
+        design: AppDesign = AppDesign.CLASSIC,
+    ) {
         rule.setContent {
-            HermesControlTheme {
+            HermesControlTheme(appDesign = design) {
                 Surface {
                     BotProfileOverview(onOpenPage = { opened += it }, header = {})
                 }
@@ -88,7 +92,7 @@ class BotProfileOverviewGroupingTest {
 
         val order =
             listOf(
-                hasText(s(R.string.bot_settings_chats)) and hasClickAction(),
+                hasText(s(R.string.screen_history)) and hasClickAction(),
                 hasText(s(R.string.group_list_title)),
                 hasText(s(R.string.grouped_provider)),
                 hasText(s(R.string.grouped_profile)),
@@ -97,8 +101,8 @@ class BotProfileOverviewGroupingTest {
         val tops = order.map(::topOf)
         assertEquals("main page order", tops.sorted(), tops)
         rule.onNodeWithTag("bot_profile_notifications_switch").assertIsDisplayed()
-        // No section heading above the Chats card: only the clickable row carries the label.
-        rule.onNode(hasText(s(R.string.bot_settings_chats)) and hasClickAction().not()).assertDoesNotExist()
+        // No section heading above the history row: only the clickable row carries the label.
+        rule.onNode(hasText(s(R.string.screen_history)) and hasClickAction().not()).assertDoesNotExist()
 
         val absent =
             listOf(
@@ -124,7 +128,7 @@ class BotProfileOverviewGroupingTest {
 
         val taps =
             listOf(
-                (hasText(s(R.string.bot_settings_chats)) and hasClickAction()) to BotSettingsPage.CHATS,
+                (hasText(s(R.string.screen_history)) and hasClickAction()) to BotSettingsPage.HISTORY,
                 hasText(s(R.string.group_list_title)) to BotSettingsPage.GROUPS,
                 hasText(s(R.string.grouped_provider)) to BotSettingsPage.PROVIDER_MENU,
                 hasText(s(R.string.grouped_profile)) to BotSettingsPage.PROFILE_MENU,
@@ -135,6 +139,20 @@ class BotProfileOverviewGroupingTest {
             rule.waitForIdle()
             assertEquals("overview tap -> $page", listOf(page), opened)
         }
+    }
+
+    @Test
+    fun orbitOpensHistoryAboveGroupChats() {
+        val opened = mutableListOf<BotSettingsPage>()
+        showOverview(opened, AppDesign.ORBIT)
+        val history = hasText(s(R.string.screen_history)) and hasClickAction()
+        val groups = hasText(s(R.string.group_list_title)) and hasClickAction()
+
+        val tops = listOf(history, groups).map(::topOf)
+        assertEquals("history above group chats", tops.sorted(), tops)
+        rule.onNode(history).performClick()
+        rule.onNode(groups).performClick()
+        rule.runOnIdle { assertEquals(listOf(BotSettingsPage.HISTORY, BotSettingsPage.GROUPS), opened) }
     }
 
     @Test
@@ -237,7 +255,6 @@ class BotProfileOverviewGroupingTest {
         assertEquals(
             listOf(
                 "OVERVIEW",
-                "CHATS",
                 "PROFILE",
                 "HISTORY",
                 "GROUPS",
@@ -269,7 +286,7 @@ class BotProfileOverviewGroupingTest {
     private fun singleLabels(): List<Int> =
         listOf(
             R.string.grouped_configure_bot,
-            R.string.bot_settings_chats,
+            R.string.screen_history,
             R.string.group_list_title,
             R.string.screen_projects,
             R.string.grouped_notifications,

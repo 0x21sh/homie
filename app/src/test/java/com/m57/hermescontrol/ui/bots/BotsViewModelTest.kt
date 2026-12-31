@@ -53,6 +53,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -470,7 +471,7 @@ class BotsViewModelTest {
 
             vm.createBot("New-Bot", "", "", DEFAULT_BOT_ACCENT, null, null) {}
             advanceUntilIdle()
-            assertEquals("#263B50", storedColour())
+            assertEquals("#314B92", storedColour())
 
             vm.updateBotMeta(name = "new-bot", title = "", description = "", color = "#3366CC") {}
             advanceUntilIdle()
@@ -660,7 +661,7 @@ class BotsViewModelTest {
     }
 
     @Test
-    fun createGroupChatUsesHostedRoomWhenGatewaySupportsGroupsCreate() =
+    fun createHostedRoomUsesGroupsCreateWhenGatewaySupportsIt() =
         runTest(testDispatcher) {
             val hosted = FakeHostedRoomsSource()
             val rpc = FakeRpcCaller { method, _ -> error("legacy RPC should not be called: $method") }
@@ -674,7 +675,7 @@ class BotsViewModelTest {
                 )
 
             var createdRoomId: String? = null
-            vm.createGroupChat("Packaging Team", listOf("default", "lead")) { createdRoomId = it }
+            vm.createHostedRoom("Packaging Team", listOf("default", "lead")) { createdRoomId = it }
             advanceUntilIdle()
 
             assertEquals("room-2027", createdRoomId)
@@ -730,13 +731,13 @@ class BotsViewModelTest {
         )
 
     @Test
-    fun createGroupChatPinsAndSeatsABotOfAnotherMachine() =
+    fun createHostedRoomPinsAndSeatsABotOfAnotherMachine() =
         runTest(testDispatcher) {
             val hosted = FakeHostedRoomsSource()
             val vm = peerViewModel(hosted)
 
             var createdRoomId: String? = null
-            vm.createGroupChat("Peers", listOf("default"), listOf(studioBot)) { createdRoomId = it }
+            vm.createHostedRoom("Peers", listOf("default"), listOf(studioBot)) { createdRoomId = it }
             advanceUntilIdle()
 
             assertEquals("room-peer", createdRoomId)
@@ -754,14 +755,14 @@ class BotsViewModelTest {
         }
 
     @Test
-    fun createGroupChatCreatesNothingWhenTheMachineIsGone() =
+    fun createHostedRoomCreatesNothingWhenTheMachineIsGone() =
         runTest(testDispatcher) {
             val hosted = FakeHostedRoomsSource()
             hosted.peerReason = "unreachable"
             val vm = peerViewModel(hosted)
 
             var failed = false
-            vm.createGroupChat("Peers", listOf("default"), listOf(studioBot), onFailure = { failed = true }) {
+            vm.createHostedRoom("Peers", listOf("default"), listOf(studioBot), onFailure = { failed = true }) {
                 error("no room was created")
             }
             advanceUntilIdle()
@@ -774,7 +775,7 @@ class BotsViewModelTest {
         }
 
     @Test
-    fun createGroupChatSaysWhoDidNotJoin() =
+    fun createHostedRoomSaysWhoDidNotJoin() =
         runTest(testDispatcher) {
             val hosted = FakeHostedRoomsSource()
             hosted.seatError =
@@ -785,7 +786,7 @@ class BotsViewModelTest {
             val vm = peerViewModel(hosted)
 
             var createdRoomId: String? = null
-            vm.createGroupChat("Peers", listOf("default"), listOf(studioBot)) { createdRoomId = it }
+            vm.createHostedRoom("Peers", listOf("default"), listOf(studioBot)) { createdRoomId = it }
             advanceUntilIdle()
 
             assertEquals("room-peer", createdRoomId)
@@ -797,7 +798,7 @@ class BotsViewModelTest {
         }
 
     @Test
-    fun createGroupChatDoesNotFallbackToLegacyWhenHostedCreateFails() =
+    fun createHostedRoomDoesNotCreateAnythingWhenGroupsCreateFails() =
         runTest(testDispatcher) {
             val hosted = FakeHostedRoomsSource(createError = RuntimeException("driver unavailable"))
             val rpc = FakeRpcCaller { method, _ -> error("legacy RPC should not be called: $method") }
@@ -812,7 +813,7 @@ class BotsViewModelTest {
 
             var callbackCalled = false
             var failed = false
-            vm.createGroupChat("Packaging Team", listOf("default", "lead"), onFailure = { failed = true }) {
+            vm.createHostedRoom("Packaging Team", listOf("default", "lead"), onFailure = { failed = true }) {
                 callbackCalled = true
             }
             advanceUntilIdle()
@@ -849,7 +850,7 @@ class BotsViewModelTest {
             )
 
             var disbanded = false
-            vm.disbandHostedRoom("room-1") { disbanded = true }
+            vm.disbandHostedRoom("room-1", onSuccess = { disbanded = true })
             advanceUntilIdle()
 
             assertTrue(disbanded)
@@ -902,10 +903,6 @@ class BotsViewModelTest {
             assertEquals(HostedRoomsStatus.LOADING, hostedStatus(vm))
             advanceUntilIdle()
 
-            assertTrue(
-                vm.uiState.value.allGroups
-                    .isEmpty(),
-            )
             assertEquals(HostedRoomsStatus.READY, hostedStatus(vm))
             assertEquals(
                 listOf("Ops"),
@@ -954,6 +951,103 @@ class BotsViewModelTest {
         }
 
     @Test
+    fun createHostedRoomIsRefusedWithoutCreateSupport() =
+        runTest(testDispatcher) {
+            val hosted =
+                FakeHostedRoomsSource(
+                    caps =
+                        HostedCapabilities(
+                            supported = true,
+                            driver = true,
+                            maxLogLimit = 100,
+                            createSupported = false,
+                            disbandSupported = false,
+                        ),
+                )
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, hostedRoomsSource = hosted)
+            vm.loadBots()
+            advanceUntilIdle()
+
+            var failedMessage: String? = null
+            vm.createHostedRoom("Packaging Team", listOf("default", "lead"), onFailure = { failedMessage = it }) {
+                error("no room may be created")
+            }
+            advanceUntilIdle()
+
+            assertTrue(hosted.createdCalls.isEmpty())
+            assertTrue(!failedMessage.isNullOrBlank())
+            assertEquals(failedMessage, vm.uiState.value.toastMessage)
+        }
+
+    @Test
+    fun createHostedRoomReusesTheRoomIdAfterAnUncertainFailure() =
+        runTest(testDispatcher) {
+            val hosted = FakeHostedRoomsSource(createError = RuntimeException("connection lost"))
+            var nextId = 0
+            val vm =
+                BotsViewModel(
+                    ioDispatcher = testDispatcher,
+                    autoLoad = false,
+                    hostedRoomsSource = hosted,
+                    hostedRoomIdFactory = { "room-${++nextId}" },
+                )
+            vm.loadBots()
+            advanceUntilIdle()
+
+            var failed = false
+            vm.createHostedRoom("Packaging Team", listOf("default", "lead"), onFailure = { failed = true }) {
+                error("first attempt failed")
+            }
+            advanceUntilIdle()
+            assertTrue(failed)
+            assertTrue(hosted.createdCalls.isEmpty())
+
+            hosted.createError = null
+            var createdRoomId: String? = null
+            vm.createHostedRoom("Packaging Team", listOf("default", "lead")) { createdRoomId = it }
+            advanceUntilIdle()
+
+            assertEquals("room-1", createdRoomId)
+            assertEquals(listOf("room-1"), hosted.createdCalls.map { it.first })
+        }
+
+    @Test
+    fun disbandHostedRoomIsRefusedWithoutDisbandSupport() =
+        runTest(testDispatcher) {
+            val hosted =
+                FakeHostedRoomsSource(
+                    caps =
+                        HostedCapabilities(
+                            supported = true,
+                            driver = true,
+                            maxLogLimit = 100,
+                            createSupported = true,
+                            disbandSupported = false,
+                        ),
+                    rooms = mutableListOf(HostedRoom(roomId = "room-1", name = "Ops")),
+                )
+            val vm = BotsViewModel(ioDispatcher = testDispatcher, autoLoad = false, hostedRoomsSource = hosted)
+            vm.refreshHostedRooms()
+            advanceUntilIdle()
+
+            var failedMessage: String? = null
+            vm.disbandHostedRoom(
+                "room-1",
+                onFailure = { failedMessage = it },
+                onSuccess = { error("must not disband") },
+            )
+            advanceUntilIdle()
+
+            assertTrue(hosted.disbandedRoomIds.isEmpty())
+            assertTrue(!failedMessage.isNullOrBlank())
+            assertEquals(
+                listOf("room-1"),
+                vm.uiState.value.displayHostedRooms
+                    .map { it.roomId },
+            )
+        }
+
+    @Test
     fun botGroupListShowsOnlyHostedRoomsOfThatBot() {
         val state =
             BotsUiState(
@@ -965,4 +1059,28 @@ class BotsViewModelTest {
             )
         assertEquals(listOf("a"), state.hostedRoomsFor("lead").map { it.roomId })
     }
+
+    @Test
+    fun initCollectWithImmediateMainSeesInitializedDisbandMap() =
+        runTest(testDispatcher) {
+            // Dispatchers.Main is Main.immediate on device: viewModelScope.launch in init runs
+            // inline, so the collect body can execute before fields declared below init are set.
+            mockIconGateway { emptyList() }
+            every { AuthManager.dataScopeFlow } returns MutableStateFlow<DataScope?>(owner)
+            every { HermesWsClient.connectionStatus } returns MutableStateFlow(ConnectionStatus.CONNECTED)
+            every { HermesWsClient.events } returns MutableSharedFlow<WsEvent>()
+            val immediate = UnconfinedTestDispatcher(testScheduler)
+            Dispatchers.setMain(immediate)
+            val vm =
+                try {
+                    BotsViewModel(ioDispatcher = immediate)
+                } finally {
+                    Dispatchers.setMain(testDispatcher)
+                }
+            try {
+                assertEquals(owner.connectionOwner(), vm.uiState.value.connectionOwner)
+            } finally {
+                vm.viewModelScope.cancel()
+            }
+        }
 }

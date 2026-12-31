@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -77,6 +78,15 @@ internal fun FloatingTopBar(
                     label = stringResource(R.string.content_desc_back),
                     onClick = icon.onBack,
                     modifier = Modifier.testTag("back_button"),
+                )
+            }
+
+            is NavIcon.Close -> {
+                FloatingCircleButton(
+                    imageVector = Icons.Filled.Close,
+                    label = stringResource(R.string.action_close),
+                    onClick = icon.onClose,
+                    modifier = Modifier.testTag("close_button"),
                 )
             }
 

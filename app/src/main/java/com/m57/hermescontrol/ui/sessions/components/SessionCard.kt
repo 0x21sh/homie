@@ -50,7 +50,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +61,7 @@ import com.m57.hermescontrol.data.model.LiveWorkCounts
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.data.model.SessionTreeItem
+import com.m57.hermescontrol.data.ws.BoardLiveWork
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.theme.parseProjectColor
@@ -93,7 +93,6 @@ fun BranchRow(
             Text(
                 text = item.branchStem,
                 style = MaterialTheme.typography.labelMedium,
-                fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = indent, end = 4.dp),
             )
@@ -207,8 +206,10 @@ fun SessionCard(
     val spacing = LocalSpacing.current
     val statusColors = LocalHermesStatusColors.current
     val palette = sessionCardPalette()
-    val isUnread = liveStatus == SessionLiveStatus.DONE
-    val workStatus = liveStatus.takeUnless { isUnread }
+    // Fork (homie): a card waiting on the user reads "Needs input" and an open board card hides "done".
+    val shownStatus = BoardLiveWork.statusShownWith(liveStatus, liveWork)
+    val isUnread = shownStatus == SessionLiveStatus.DONE
+    val workStatus = shownStatus.takeUnless { isUnread }
     var menuExpanded by remember { mutableStateOf(false) }
     val cardShape = shape ?: TonalDefaults.CardShape
 

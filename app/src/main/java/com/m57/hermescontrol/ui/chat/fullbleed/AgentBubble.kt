@@ -15,6 +15,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.data.local.AgentBubbleStyle
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalAppDesign
+import com.m57.hermescontrol.ui.chat.orbit.OrbitAgentBubbleShape
 import com.m57.hermescontrol.ui.common.TonalDefaults
 
 // Fork (homie): optional bubble around agent replies, switched per bot in the bot settings.
@@ -38,10 +41,16 @@ internal fun AgentBubbleContainer(
         Column(content = content)
         return
     }
+    val orbit = LocalAppDesign.current == AppDesign.ORBIT
     Surface(
-        shape = AgentMessageBubbleShape,
+        shape = if (orbit) OrbitAgentBubbleShape else AgentMessageBubbleShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant),
+        border =
+            if (orbit) {
+                null
+            } else {
+                BorderStroke(TonalDefaults.Hairline, MaterialTheme.colorScheme.outlineVariant)
+            },
         modifier = Modifier.padding(end = 32.dp).testTag("agent_bubble"),
     ) {
         Column(

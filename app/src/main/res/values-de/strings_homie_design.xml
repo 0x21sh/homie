@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_design_title">App-Design</string>
+    <string name="app_design_orbit">Orbit</string>
+    <string name="app_design_classic">Halo</string>
+    <string name="orbit_hero_eyebrow">Hauptagent</string>
+    <string name="orbit_tab_agents">Agenten</string>
+    <string name="orbit_tab_activity">Aktivität</string>
+    <string name="orbit_tab_inbox">Eingang</string>
+    <string name="orbit_tab_apps">Apps</string>
+    <string name="orbit_brand_mark">Homie</string>
+    <string name="orbit_activity_badge">Wartet auf dich</string>
+    <string name="orbit_live_title">Live</string>
+    <string name="orbit_live_muted">Stummgeschaltet</string>
+    <string name="orbit_live_status">%1$s · %2$s</string>
+    <string name="orbit_live_transcript_quote">„%1$s“</string>
+    <string name="orbit_route_earpiece">Hörer</string>
+    <string name="orbit_route_speaker">Lautsprecher</string>
+    <string name="orbit_route_bluetooth">Bluetooth</string>
+    <string name="orbit_activity_title">Aktivität</string>
+    <string name="orbit_activity_all_done">Alles erledigt</string>
+    <string name="orbit_activity_all_done_body">Hier gibt es gerade nichts zu tun.</string>
+    <string name="orbit_inbox_title">Eingang</string>
+    <string name="orbit_inbox_all_profiles">Alle Profile</string>
+    <string name="orbit_inbox_needs_you">Braucht deine Antwort</string>
+    <string name="orbit_inbox_quiet">Keine offenen Anfragen</string>
+    <string name="orbit_inbox_open_count">%1$d offen</string>
+    <string name="orbit_apps_title">Apps</string>
+    <string name="orbit_apps_active_profile">Aktives Profil</string>
+    <string name="orbit_apps_more">Weitere Apps</string>
+    <string name="orbit_settings_customize">Darstellung und Verhalten</string>
+    <string name="orbit_settings_security">Sicherheit</string>
+    <string name="orbit_settings_advanced">Erweitert</string>
+    <string name="orbit_profile_edit">Bearbeiten</string>
+    <string name="orbit_landing_connect">Mit Hermes verbinden</string>
+    <string name="orbit_landing_connections">Verbindungen</string>
+    <string name="orbit_kanban_new_task">Neue Aufgabe</string>
+    <string name="orbit_kanban_search">Aufgaben durchsuchen</string>
+    <string name="orbit_kanban_live">Live</string>
+    <string name="orbit_pane_edit">Bearbeiten</string>
+</resources>

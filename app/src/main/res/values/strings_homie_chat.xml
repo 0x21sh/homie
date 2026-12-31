@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_manage_button">Manage chat</string>
+    <string name="chat_manage_new_session">New session</string>
+    <string name="chat_live_listening">Listening…</string>
+    <string name="chat_live_muted">Muted</string>
+    <string name="chat_live_copy_transcript">Copy transcript</string>
+    <string name="chat_live_speaker_you">You</string>
+    <string name="chat_live_speaker_assistant">Bot</string>
+    <string name="chat_live_voice_switch">Switch voice (now %1$s)</string>
+    <string name="chat_live_transcript_copied">Transcript copied</string>
+</resources>
