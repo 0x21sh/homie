@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -241,7 +240,6 @@ fun DiffViewCard(
                             text = line.text,
                             style =
                                 MaterialTheme.typography.bodySmall.copy(
-                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 11.sp,
                                     color = textColor,
                                 ),
@@ -333,7 +331,6 @@ fun FileViewCard(
                         text = highlighted,
                         style =
                             MaterialTheme.typography.bodySmall.copy(
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
                                 color = CodeTerminalText,
                             ),

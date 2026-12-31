@@ -71,29 +71,17 @@ fun KanbanTaskCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val statusColors = LocalHermesStatusColors.current
-    // Halo board: task cards sit one surface step above the canvas (surface-2 = Karte 2).
     // Orbit (`.boardtask`): flat surface card, 16dp corners, no contour unless selected.
-    val orbit = LocalAppDesign.current == AppDesign.ORBIT
     val classic = LocalAppDesign.current == AppDesign.CLASSIC
-    val container =
-        when {
-            isSelected -> scheme.primaryContainer
-            orbit || classic -> scheme.surfaceContainer
-            else -> scheme.surfaceContainerHigh
-        }
+    val container = if (isSelected) scheme.primaryContainer else scheme.surfaceContainer
     val content = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface
     val muted = if (isSelected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
     val errorText = readableOn(container, statusColors.error, scheme.error, content)
     val warningText = readableOn(container, statusColors.warning, content)
     val status = task.status.lowercase()
     val arcState = KanbanRuntimeHelper.arcState(task, defaultAssignee, nowSeconds)
-    val shape = if (classic) TonalDefaults.CardShape else RoundedCornerShape(if (orbit) 16.dp else 14.dp)
-    val border =
-        when {
-            isSelected -> BorderStroke(TonalDefaults.Hairline, scheme.primary)
-            orbit || classic -> null
-            else -> BorderStroke(TonalDefaults.Hairline, scheme.outlineVariant)
-        }
+    val shape = if (classic) TonalDefaults.CardShape else RoundedCornerShape(16.dp)
+    val border = if (isSelected) BorderStroke(TonalDefaults.Hairline, scheme.primary) else null
 
     Card(
         colors = CardDefaults.cardColors(containerColor = container, contentColor = content),

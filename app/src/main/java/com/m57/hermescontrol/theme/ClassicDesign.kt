@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 /**
  * Fork (homie): the Classic app design — the previous main look before the design branches.
  * These values are frozen copies of the palette, type scale and shape scale that main used; do not
- * retune them when the Halo or Orbit tokens change.
+ * retune them when the Orbit tokens change.
  */
 private object ClassicColors {
     val DarkCanvasBase = Color(0xFF121318)
@@ -221,6 +221,7 @@ private fun classicStyle(
 /** Classic type hierarchy (main before the design branches): 16 sp body, 22 sp titles, 0.1–0.4 tracking. */
 internal fun classicTypographyFor(family: FontFamily): Typography =
     Typography(
+        fontFamily = family,
         displayLarge = classicStyle(family, FontWeight.Bold, 44, 52, -0.5),
         displayMedium = classicStyle(family, FontWeight.Bold, 36, 44, -0.25),
         displaySmall = classicStyle(family, FontWeight.SemiBold, 30, 38, 0.0),

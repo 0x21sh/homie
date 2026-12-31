@@ -33,7 +33,7 @@
 
 ## Abgleich mit den App-Zielen
 
-Alle 26 Navigationsschlüssel und 14 Werte der Profil-Unterseiten sind einem Einstieg im Prototyp zugeordnet. Mehrere Schlüssel verwenden dieselbe Ansicht.
+Alle 26 Navigationsschlüssel und 13 Werte der Profil-Unterseiten sind einem Einstieg im Prototyp zugeordnet. Mehrere Schlüssel verwenden dieselbe Ansicht.
 
 | Android-Ziel | Nr. | Direktziel |
 | --- | ---: | --- |
@@ -64,7 +64,6 @@ Alle 26 Navigationsschlüssel und 14 Werte der Profil-Unterseiten sind einem Ein
 | `ConnectionsScreen` | 134 | `#connections` |
 | `ClientCertificatesScreen` | 138 | `#tls` |
 | `BotSettingsPage.OVERVIEW` | 53 | `#profile` |
-| `BotSettingsPage.CHATS` | 58 | `#recent` |
 | `BotSettingsPage.PROFILE` | 73 | `#personal` |
 | `BotSettingsPage.HISTORY` | 59 | `#history` |
 | `BotSettingsPage.GROUPS` | 45 | `#groups` |
@@ -137,7 +136,7 @@ Alle 26 Navigationsschlüssel und 14 Werte der Profil-Unterseiten sind einem Ein
 55. Agent erstellen · `#create`
 56. Agent bearbeiten · `#edit`
 57. Profilbild · `#icons` · Dialog/Menü
-58. Chats · `#recent`
+58. Chats · `#recent` (nur historischer Prototyp, in der App durch Verlauf ersetzt)
 59. Verlauf · `#history`
 60. Verlauf verwalten · `#historymenu` · Dialog/Menü
 61. Chatoptionen · `#sessionmenu` · Dialog/Menü

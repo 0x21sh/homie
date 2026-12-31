@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -172,7 +171,12 @@ private fun KpiCard(
             Text(
                 text = kpi.value,
                 modifier = Modifier.padding(top = 2.dp),
-                style = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
+                style =
+                    MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFeatureSettings = "tnum",
+                    ),
                 color = if (kpi.accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
             )
@@ -196,7 +200,7 @@ private fun ModelShareRow(share: ModelShare) {
                 text = "${formatTokens(share.entry.tokens())} · ${share.percent}%",
                 modifier = Modifier.padding(start = 8.dp),
                 style =
-                    TextStyle(
+                    MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Medium,
                         fontFeatureSettings = "tnum",

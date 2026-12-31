@@ -1,8 +1,8 @@
 package com.m57.hermescontrol.ui.home
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AddComment
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MarkChatRead
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PushPin
@@ -34,7 +34,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** Entries of the long-press menu on a home bot row. */
-internal enum class HomeBotMenuAction { NEW_SESSION, LIVE_CALL, NEW_GROUP, SESSIONS, MARK_ALL_READ, PROFILE, PIN, HIDE }
+internal enum class HomeBotMenuAction { NEW_SESSION, LIVE_CALL, NEW_GROUP, HISTORY, MARK_ALL_READ, PROFILE, PIN, HIDE }
 
 /** Fork (homie): the long-press sheet of [profile] with its actions, shared by the big default bot and the rows. */
 @Composable
@@ -130,7 +130,7 @@ internal fun HomeBotContextMenu(
         if (showNewGroup) {
             item(HomeBotMenuAction.NEW_GROUP, R.string.home_bot_menu_new_group, Icons.Outlined.GroupAdd)
         }
-        item(HomeBotMenuAction.SESSIONS, R.string.home_bot_menu_sessions, Icons.AutoMirrored.Filled.Chat)
+        item(HomeBotMenuAction.HISTORY, R.string.screen_history, Icons.Filled.History)
         item(
             HomeBotMenuAction.MARK_ALL_READ,
             R.string.home_bot_menu_mark_all_read,
@@ -175,8 +175,8 @@ internal fun openBotTarget(
                 NavigationController.openNewChat(returnToList = true, scope = owner, startLiveCall = true)
             }
 
-            HomeBotMenuAction.SESSIONS -> {
-                NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.CHATS))
+            HomeBotMenuAction.HISTORY -> {
+                NavigationController.navigateTo(BotSettingsKey(owner.inMemoryKey(), BotSettingsPage.HISTORY))
             }
 
             HomeBotMenuAction.PROFILE -> {

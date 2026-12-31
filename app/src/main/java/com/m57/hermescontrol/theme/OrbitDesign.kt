@@ -224,6 +224,7 @@ internal fun orbitStatusColors(dark: Boolean): HermesStatusColors {
 fun orbitTypography(family: FontFamily): Typography {
     val bold = FontWeight.Bold
     return Typography(
+        fontFamily = family,
         displayLarge = orbitStyle(family, bold, 44, 48, -0.5),
         displayMedium = orbitStyle(family, bold, 36, 40, -0.25),
         displaySmall = orbitStyle(family, bold, 30, 36, 0.0),
@@ -271,11 +272,3 @@ internal fun orbitHeroTextStyle(family: FontFamily): TextStyle =
 val OrbitHeroTextStyle: TextStyle
     @Composable
     get() = orbitHeroTextStyle(MaterialTheme.typography.titleLarge.fontFamily ?: FontFamily.Default)
-
-/** Typography for [design], keeping the user's app font for body text. */
-internal fun typographyForDesign(
-    design: AppDesign,
-    appFont: AppFont,
-): Typography = if (design == AppDesign.ORBIT) orbitTypography(appFont.family) else typographyFor(appFont.family)
-
-internal fun shapesForDesign(design: AppDesign): Shapes = if (design == AppDesign.ORBIT) OrbitShapes else HermesShapes

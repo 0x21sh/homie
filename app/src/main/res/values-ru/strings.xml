@@ -1719,8 +1719,6 @@
     <string name="bot_settings_usage">Использование</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">Настройки бота</string>
-    <string name="bot_settings_untitled_chat">Чат без названия</string>
-    <string name="bot_settings_chats">Чаты</string>
     <string name="bot_settings_routines">Рутины</string>
     <string name="bot_settings_scope_changed">Этот бот больше не активен. Вернитесь в его чат и повторите попытку.</string>
     <string name="bots_open_profile_failed">Не удалось открыть этого бота. Повторите попытку.</string>

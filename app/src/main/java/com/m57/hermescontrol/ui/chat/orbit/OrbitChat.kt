@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.ui.chat.grok
+package com.m57.hermescontrol.ui.chat.orbit
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
@@ -79,7 +79,7 @@ internal fun ChatHeaderPillForDesign(
             name = name,
         )
     } else {
-        GrokChatHeaderPill(
+        HaloChatHeaderPill(
             modifier = modifier,
             avatar = avatar,
             trailing = trailing,
@@ -100,8 +100,8 @@ internal fun ChatComposerIsland(
             OrbitComposerIsland(modifier = modifier, content = content)
         }
 
-        else -> {
-            GrokComposerIsland(modifier = modifier, content = content)
+        AppDesign.CLASSIC -> {
+            HaloComposerIsland(modifier = modifier, content = content)
         }
     }
 }

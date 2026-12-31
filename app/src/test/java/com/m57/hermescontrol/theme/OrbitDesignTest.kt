@@ -97,7 +97,7 @@ class OrbitDesignTest {
     }
 
     @Test
-    fun orbitPaletteMatchesThePrototypeAndDiffersFromGrokGemini() {
+    fun orbitPaletteMatchesThePrototypeAndDiffersFromClassic() {
         val dark = orbitColorScheme(true)
         val light = orbitColorScheme(false)
         assertEquals(OrbitColors.DarkBg, dark.background)
@@ -106,27 +106,23 @@ class OrbitDesignTest {
         assertEquals(OrbitColors.LightBg, light.background)
         assertEquals(OrbitColors.LightSurface, light.surfaceContainer)
         assertEquals(OrbitColors.LightAccent, light.primary)
-        assertNotEquals(homeColorScheme(true).primary, dark.primary)
-        assertNotEquals(homeColorScheme(false).primary, light.primary)
-        assertNotEquals(homeColorScheme(true).surfaceContainer, dark.surfaceContainer)
+        assertNotEquals(classicColorScheme(true).primary, dark.primary)
+        assertNotEquals(classicColorScheme(false).primary, light.primary)
+        assertNotEquals(classicColorScheme(true).surfaceContainer, dark.surfaceContainer)
     }
 
     @Test
     fun designSelectionSwitchesTypographyShapesAndReturns() {
         assertEquals(OrbitShapes, shapesForDesign(AppDesign.ORBIT))
-        assertEquals(HermesShapes, shapesForDesign(AppDesign.GROK_GEMINI))
+        assertEquals(ClassicShapes, shapesForDesign(AppDesign.CLASSIC))
         assertEquals(
             AppFont.DEFAULT.family,
             typographyForDesign(AppDesign.ORBIT, AppFont.DEFAULT).titleMedium.fontFamily,
         )
         assertEquals(
             AppFont.DEFAULT.family,
-            typographyForDesign(AppDesign.GROK_GEMINI, AppFont.DEFAULT).titleMedium.fontFamily,
+            typographyForDesign(AppDesign.CLASSIC, AppFont.DEFAULT).titleMedium.fontFamily,
         )
-        // Back to the default design keeps the Halo token set.
-        assertEquals(AppDesign.GROK_GEMINI, AppDesign.fromId("grok_gemini"))
-        assertEquals(homeColorScheme(true).primary, homeColorScheme(true).primary)
-        assertEquals(HermesShapes, shapesForDesign(AppDesign.fromId("grok_gemini")))
     }
 
     private fun roles(typography: Typography): List<TextStyle> =

@@ -91,6 +91,10 @@ data class KanbanTask(
     val workflowTemplateId: String? = null,
     val currentStepKey: String? = null,
     val currentRunStartedAt: Long? = null,
+    /** Stored id of the conversation that created the card (`tasks.session_id`); decomposer children inherit it. */
+    val sessionId: String? = null,
+    /** Why a blocked card is blocked (`tasks.block_kind`); read it through [KanbanBlockKind.of]. */
+    val blockKind: String? = null,
 ) {
     val description: String? get() = body
     val assignedTo: String? get() = assignee
@@ -146,6 +150,8 @@ data class KanbanTaskFull(
     val branchName: String? = null,
     val consecutiveFailures: Int = 0,
     val diagnostics: List<TaskDiagnostic> = emptyList(),
+    /** Why a blocked card is blocked (`tasks.block_kind`); read it through [KanbanBlockKind.of]. */
+    val blockKind: String? = null,
 ) {
     val description: String? get() = body
     val assignedTo: String? get() = assignee

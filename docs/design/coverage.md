@@ -1,4 +1,8 @@
-# Halo: Abgleich aller Routen und Bot-Einstellungsseiten mit der Umsetzung
+# Historischer Abgleich der Routen und Bot-Einstellungsseiten
+
+> Dieses Dokument beschreibt die damalige Design-Umstellung. Das dabei als „Halo“ bezeichnete
+> dritte Layout wurde entfernt. Der heutige Anzeigename „Halo“ gehört zum bisherigen Klassisch;
+> für den aktuellen Stand siehe [DESIGN.md](../../DESIGN.md).
 
 Abgleich der Navigationsflächen gegen `origin/feat/homie-design-05-surfaces`
 (Phase 1 der Design-Umstellung). Quelle des Inventars ist der Code:
@@ -66,7 +70,6 @@ mit `HermesScaffold` (Titel, Zurück, Aktionen) und den Bausteinen aus
 | Seite | Inhalt | Umsetzung | Status |
 | --- | --- | --- | --- |
 | `OVERVIEW` | Bot-Karussell + Karten | `BotProfileCarousel.kt`, `BotProfileOverview.kt` | umgesetzt (4); Anheften/Ausblenden/Provider- und Profil-Untermenüs bleiben als eigene Karten (Test `BotProfileOverviewGroupingTest`) |
-| `CHATS` | letzte Chats des Bots | `BotRecentChats` (`ui/bots/BotRecentChatsScreen.kt`) | umgesetzt (1); Einstieg öffnet `HISTORY` |
 | `HISTORY` | Sitzungsverlauf | `ui/sessions/SessionsScreen.kt` | umgesetzt (1) |
 | `PROFILE` | Profil / SOUL | `ProfilesScreen` (`ui/profiles/`) | umgesetzt (4); Umbenennen setzt den Pfad über `retargetBotSettings` um |
 | `GROUPS` | Gruppenchats | `GroupListScreen` (`ui/bots/GroupListScreen.kt`) | umgesetzt (1) |

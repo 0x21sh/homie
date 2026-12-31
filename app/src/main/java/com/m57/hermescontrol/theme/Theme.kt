@@ -33,30 +33,15 @@ fun HermesControlTheme(
             ThemePreference.LIGHT -> false
             ThemePreference.DARK -> true
         }
-    val orbit = appDesign == AppDesign.ORBIT
-    val classic = appDesign == AppDesign.CLASSIC
-    val colorScheme =
-        remember(appDesign, darkTheme) {
-            when {
-                orbit -> orbitColorScheme(darkTheme)
-                classic -> classicColorScheme(darkTheme)
-                else -> homeColorScheme(darkTheme)
-            }
-        }
-    val statusColors =
-        remember(appDesign, darkTheme) {
-            when {
-                orbit -> orbitStatusColors(darkTheme)
-                classic -> classicStatusColors(darkTheme)
-                else -> homeStatusColors(darkTheme)
-            }
-        }
+    val colorScheme = remember(appDesign, darkTheme) { colorSchemeForDesign(appDesign, darkTheme) }
+    val statusColors = remember(appDesign, darkTheme) { statusColorsForDesign(appDesign, darkTheme) }
 
     CompositionLocalProvider(
         LocalAppDesign provides appDesign,
         LocalThemePreference provides themePreference,
         LocalChatFontScale provides chatFontScale,
         LocalReadingFontFamily provides appFont.readingFamily,
+        LocalAppFont provides appFont,
         LocalChatBubbleStyle provides chatBubbleStyle,
         LocalHermesStatusColors provides statusColors,
         LocalSpacing provides SpacingDefaults,
@@ -65,23 +50,39 @@ fun HermesControlTheme(
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
-            typography =
-                remember(appDesign, appFont) {
-                    when (appDesign) {
-                        AppDesign.ORBIT -> orbitTypography(appFont.family)
-                        AppDesign.CLASSIC -> classicTypographyFor(appFont.family)
-                        else -> typographyForDesign(appDesign, appFont)
-                    }
-                },
-            shapes =
-                remember(appDesign) {
-                    when (appDesign) {
-                        AppDesign.ORBIT -> OrbitShapes
-                        AppDesign.CLASSIC -> ClassicShapes
-                        else -> shapesForDesign(appDesign)
-                    }
-                },
+            typography = remember(appDesign, appFont) { typographyForDesign(appDesign, appFont) },
+            shapes = shapesForDesign(appDesign),
             content = { ProvideAppHaptics { content() } },
         )
     }
 }
+
+internal fun colorSchemeForDesign(
+    design: AppDesign,
+    dark: Boolean,
+) = when (design) {
+    AppDesign.CLASSIC -> classicColorScheme(dark)
+    AppDesign.ORBIT -> orbitColorScheme(dark)
+}
+
+internal fun statusColorsForDesign(
+    design: AppDesign,
+    dark: Boolean,
+) = when (design) {
+    AppDesign.CLASSIC -> classicStatusColors(dark)
+    AppDesign.ORBIT -> orbitStatusColors(dark)
+}
+
+internal fun typographyForDesign(
+    design: AppDesign,
+    appFont: AppFont,
+) = when (design) {
+    AppDesign.CLASSIC -> classicTypographyFor(appFont.family)
+    AppDesign.ORBIT -> orbitTypography(appFont.family)
+}
+
+internal fun shapesForDesign(design: AppDesign) =
+    when (design) {
+        AppDesign.CLASSIC -> ClassicShapes
+        AppDesign.ORBIT -> OrbitShapes
+    }

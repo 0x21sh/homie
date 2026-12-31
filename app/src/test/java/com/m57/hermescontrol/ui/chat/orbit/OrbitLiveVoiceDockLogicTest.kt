@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.ui.chat.grok
+package com.m57.hermescontrol.ui.chat.orbit
 
 import com.m57.hermescontrol.voice.live.LiveSpeaker
 import com.m57.hermescontrol.voice.live.VoiceLiveTranscriptLine
@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** Fork (homie): pure helpers of the chat live dock. */
-class GrokGeminiChatLogicTest {
+class OrbitLiveVoiceDockLogicTest {
     @Test
     fun nextLiveVoice_cyclesThroughTheEngineVoices() {
         assertEquals("Charon", nextLiveVoice("Kore", listOf("Puck", "Kore", "Charon")))

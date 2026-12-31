@@ -82,8 +82,6 @@
     <string name="group_name_exists">Eine Gruppe mit diesem Namen gibt es bereits.</string>
     <string name="bot_settings_title">Bot-Einstellungen</string>
     <string name="kanban_orchestration_profile_default">(Standard)</string>
-    <string name="bot_settings_untitled_chat">Chat ohne Titel</string>
-    <string name="bot_settings_chats">Chats</string>
     <string name="bot_settings_routines">Routinen</string>
     <string name="bot_settings_scope_changed">Dieser Bot ist nicht mehr aktiv. Geh zurück zu seinem Chat und versuche es erneut.</string>
     <string name="screen_cron">Cron</string>
@@ -748,10 +746,7 @@
     <string name="sessions_action_unpin">Lösen</string>
     <string name="sessions_action_archive">Archivieren</string>
     <string name="sessions_action_unarchive">Aus Archiv holen</string>
-    <string name="sessions_selected_n">%1$d ausgewählt</string>
-    <string name="sessions_select_chat">Chat auswählen</string>
     <string name="sessions_feedback_pinned_many">Sessions angeheftet</string>
-    <string name="bot_chat_actions">Chat-Aktionen</string>
     <string name="sessions_archived_empty_title">Keine archivierten Sessions</string>
     <string name="sessions_archived_empty_desc">Von dir archivierte Sessions erscheinen hier.</string>
     <string name="sessions_show_hidden">Ausgeblendete Sessions anzeigen</string>
@@ -996,6 +991,10 @@
     <string name="auth_login_error_username_required">Benutzername ist erforderlich</string>
     <string name="auth_login_error_password_required">Passwort ist erforderlich</string>
     <string name="auth_login_error_unreachable">Dashboard nicht erreichbar — prüfe IP und Port</string>
+    <string name="auth_login_error_certificate_untrusted">Serverzertifikat nicht vertraut. Wenn dein Server eine private CA nutzt, aktiviere „Vom Nutzer installierten CAs vertrauen“ unter Verbindung und starte die App neu.</string>
+    <string name="auth_login_error_certificate_restart">Serverzertifikat nicht vertraut. Starte die App neu, um „Vom Nutzer installierten CAs vertrauen“ anzuwenden.</string>
+    <string name="auth_login_error_certificate_failed">Serverzertifikat konnte nicht überprüft werden. Prüfe Serverzertifikat, Hostname oder installierte CA.</string>
+    <string name="auth_login_action_open_connections">Verbindung öffnen</string>
     <string name="auth_login_action_browser">Mit %1$s anmelden</string>
     <string name="auth_login_browser_desc">Dieses Dashboard meldet sich mit %1$s an. Für die Anmeldung öffnet sich ein Browser-Tab, danach geht es hier weiter.</string>
     <string name="auth_login_browser_waiting">Schließe die Anmeldung im Browser ab und kehre dann zu Homie zurück…</string>
@@ -1504,6 +1503,10 @@
         <item quantity="one">%1$d Hintergrundprozess läuft</item>
         <item quantity="other">%1$d Hintergrundprozesse laufen</item>
     </plurals>
+    <plurals name="sessions_live_work_board_desc">
+        <item quantity="one">%1$d Board-Karte offen</item>
+        <item quantity="other">%1$d Board-Karten offen</item>
+    </plurals>
     <string name="chat_connection_switcher_title">Verbindung wechseln</string>
     <string name="chat_connection_switcher_open_settings">Verbindungseinstellungen</string>
     <string name="chat_connection_active_desc">Aktive Verbindung</string>
@@ -1864,7 +1867,6 @@
     <string name="home_bot_menu_new_session">Chat</string>
     <string name="home_bot_menu_call">Anruf</string>
     <string name="home_bot_menu_new_group">Neuer Gruppenchat</string>
-    <string name="home_bot_menu_sessions">Sitzungen</string>
     <string name="home_bot_menu_mark_all_read">Alle als gelesen markieren</string>
     <string name="home_bot_mark_all_read_failed">Nicht alle Chats konnten als gelesen markiert werden. Versuch es erneut.</string>
     <string name="home_inbox_menu_open">Posteingang-Optionen</string>
@@ -1957,9 +1959,6 @@
     <string name="inbox_empty_title">Alles erledigt</string>
     <string name="inbox_empty_desc">Freigaben, Eingabeanfragen, abgeschlossene Läufe und Cron-Zustellungen erscheinen hier.</string>
     <string name="inbox_load_failed">Posteingang konnte nicht geladen werden</string>
-    <string name="inbox_status_waiting">Wartet</string>
-    <string name="inbox_status_finished">Fertig</string>
-    <string name="inbox_status_failed">Fehlgeschlagen</string>
     <string name="inbox_agents_section_sessions">Aktive Sessions</string>
     <string name="inbox_agents_section_processes">Hintergrundprozesse</string>
     <plurals name="inbox_agents_subagent_count">

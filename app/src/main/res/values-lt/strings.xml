@@ -1586,8 +1586,6 @@
     <string name="bot_settings_usage">Naudojimas</string>
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">Roboto nustatymai</string>
-    <string name="bot_settings_untitled_chat">Pokalbis be pavadinimo</string>
-    <string name="bot_settings_chats">Pokalbiai</string>
     <string name="bot_settings_routines">Rutinos</string>
     <string name="bot_settings_scope_changed">Šis robotas nebeaktyvus. Grįžkite į jo pokalbį ir bandykite dar kartą.</string>
     <string name="bots_open_profile_failed">Nepavyko atidaryti šio roboto. Bandykite dar kartą.</string>

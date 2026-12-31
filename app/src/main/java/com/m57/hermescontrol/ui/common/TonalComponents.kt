@@ -73,9 +73,9 @@ val LocalActionSheetCards = compositionLocalOf { false }
  */
 object TonalDefaults {
     private val ClassicCardShape = RoundedCornerShape(18.dp)
-    private val GrokCardShape = RoundedCornerShape(20.dp)
+    private val OrbitTonalCardShape = RoundedCornerShape(20.dp)
     private val ClassicSheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    private val GrokSheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    private val OrbitTonalSheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     private val ClassicDialogShape = RoundedCornerShape(24.dp)
     private val ClassicChipShape = RoundedCornerShape(8.dp)
 
@@ -83,9 +83,9 @@ object TonalDefaults {
     val CardRadius: Dp
         @Composable get() = if (LocalAppDesign.current == AppDesign.CLASSIC) 18.dp else 20.dp
     val CardShape: Shape
-        @Composable get() = if (LocalAppDesign.current == AppDesign.CLASSIC) ClassicCardShape else GrokCardShape
+        @Composable get() = if (LocalAppDesign.current == AppDesign.CLASSIC) ClassicCardShape else OrbitTonalCardShape
     val SheetShape: Shape
-        @Composable get() = if (LocalAppDesign.current == AppDesign.CLASSIC) ClassicSheetShape else GrokSheetShape
+        @Composable get() = if (LocalAppDesign.current == AppDesign.CLASSIC) ClassicSheetShape else OrbitTonalSheetShape
     val DialogShape: Shape
         @Composable
         get() = if (LocalAppDesign.current == AppDesign.CLASSIC) ClassicDialogShape else RoundedCornerShape(28.dp)

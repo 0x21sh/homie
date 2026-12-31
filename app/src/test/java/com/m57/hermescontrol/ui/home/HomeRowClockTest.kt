@@ -23,52 +23,13 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Fork (homie): the row clock sits on the row centre line in the Halo and Classic home rows. */
+/** Fork (homie): the clock sits on the row centre line in Halo's home rows. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = android.app.Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeRowClockTest {
     @get:Rule
     val rule = createComposeRule()
-
-    @Test
-    fun haloClock_withoutIndicator_sitsOnTheRowCentreLine() {
-        showHaloRow(unreadChats = 0, waitingChats = 0)
-        assertClockCentred(rowTag = "home_bot_row", clock = "12:00")
-    }
-
-    @Test
-    fun haloClock_withUnreadDot_sitsOnTheRowCentreLine() {
-        showHaloRow(unreadChats = 1, waitingChats = 0)
-        assertClockCentred(rowTag = "home_bot_row", clock = "12:00")
-        rule.onNodeWithTag("home_unread_dot", useUnmergedTree = true).assertIsDisplayed()
-    }
-
-    @Test
-    fun haloClock_withWaitingCount_sitsOnTheRowCentreLine() {
-        showHaloRow(unreadChats = 0, waitingChats = 2)
-        assertClockCentred(rowTag = "home_bot_row", clock = "12:00")
-        rule.onNodeWithTag("home_waiting_count", useUnmergedTree = true).assertIsDisplayed()
-    }
-
-    @Test
-    fun haloClock_longNameAt320dpAndLargeFont_staysCentredAndUnclipped() {
-        showHaloRow(
-            fontScale = 2f,
-            width = 320.dp,
-            title = "Ein sehr langer Agentenname der unmöglich in die Zeile passt",
-            unreadChats = 2,
-            waitingChats = 0,
-        )
-        val clock = assertClockCentred(rowTag = "home_bot_row", clock = "12:00")
-        val title =
-            rule
-                .onNodeWithText(
-                    "Ein sehr langer Agentenname der unmöglich in die Zeile passt",
-                    useUnmergedTree = true,
-                ).getUnclippedBoundsInRoot()
-        assertTrue("title right ${title.right} must stop before clock ${clock.left}", title.right <= clock.left)
-    }
 
     @Test
     fun classicClock_withoutIndicator_sitsOnTheRowCentreLine() {
@@ -117,39 +78,6 @@ class HomeRowClockTest {
         assertTrue("clock left ${clockBounds.left} inside row", clockBounds.left >= row.left)
         assertTrue("clock right ${clockBounds.right} inside row ${row.right}", clockBounds.right <= row.right)
         return clockBounds
-    }
-
-    private fun showHaloRow(
-        fontScale: Float = 1f,
-        width: androidx.compose.ui.unit.Dp = 390.dp,
-        title: String = "Cody",
-        unreadChats: Int = 0,
-        waitingChats: Int = 0,
-    ) {
-        rule.setContent {
-            val base = LocalDensity.current
-            MaterialTheme {
-                Box(Modifier.width(width)) {
-                    CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale)) {
-                        HomeBotRow(
-                            state =
-                                HomeBotRowState(
-                                    title = title,
-                                    preview = "Letzte Antwort",
-                                    clock = "12:00",
-                                    isWorking = false,
-                                    waitingChats = waitingChats,
-                                    unreadChats = unreadChats,
-                                ),
-                            menuLabel = "Menü",
-                            ringAngle = null,
-                            avatar = {},
-                            onClick = {},
-                        )
-                    }
-                }
-            }
-        }
     }
 
     private fun showClassicRow(

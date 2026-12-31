@@ -3,10 +3,11 @@ package com.m57.hermescontrol.ui.common
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesStatusColors
-import com.m57.hermescontrol.theme.homeColorScheme
-import com.m57.hermescontrol.theme.homeStatusColors
+import com.m57.hermescontrol.theme.colorSchemeForDesign
 import com.m57.hermescontrol.theme.luminanceContrast
+import com.m57.hermescontrol.theme.statusColorsForDesign
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,8 +15,11 @@ import org.junit.Test
 /** Dark and light: status and small print reach 4.5:1. */
 class StatusComponentsTest {
     private fun themes(): List<Triple<String, ColorScheme, HermesStatusColors>> =
-        listOf(true, false).map { dark ->
-            Triple(if (dark) "dark" else "light", homeColorScheme(dark), homeStatusColors(dark))
+        AppDesign.entries.flatMap { design ->
+            listOf(true, false).map { dark ->
+                val mode = if (dark) "dark" else "light"
+                Triple("$design/$mode", colorSchemeForDesign(design, dark), statusColorsForDesign(design, dark))
+            }
         }
 
     private fun ratio(

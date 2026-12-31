@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
@@ -84,7 +84,7 @@ internal fun BotProfileActions(
 }
 
 /**
- * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]), the card „Chats“ and
+ * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]), the card „Verlauf“ and
  * one entry each for the Provider and Profil sub-menus, plus the single rows Projekte and
  * Benachrichtigungen. Same destinations as before, regrouped.
  */
@@ -111,9 +111,9 @@ internal fun BotProfileOverview(
             header()
             OrbitGroup {
                 OrbitRow(
-                    title = stringResource(R.string.bot_settings_chats),
-                    icon = Icons.AutoMirrored.Outlined.Chat,
-                    onClick = { onOpenPage(BotSettingsPage.CHATS) },
+                    title = stringResource(R.string.screen_history),
+                    icon = Icons.Outlined.History,
+                    onClick = { onOpenPage(BotSettingsPage.HISTORY) },
                 )
                 OrbitRow(
                     title = stringResource(R.string.group_list_title),
@@ -179,7 +179,7 @@ internal fun BotProfileOverview(
         GroupedCard(
             rows =
                 listOf(
-                    row(R.string.bot_settings_chats, Icons.AutoMirrored.Outlined.Chat, BotSettingsPage.CHATS),
+                    row(R.string.screen_history, Icons.Outlined.History, BotSettingsPage.HISTORY),
                     row(R.string.group_list_title, Icons.Outlined.Group, BotSettingsPage.GROUPS),
                 ),
         )

@@ -93,8 +93,6 @@
     <string name="group_name_exists">A group with this name already exists.</string>
     <string name="bot_settings_title">Bot Settings</string>
     <string name="kanban_orchestration_profile_default">(Default)</string>
-    <string name="bot_settings_untitled_chat">Untitled chat</string>
-    <string name="bot_settings_chats">Chats</string>
     <string name="bot_settings_routines">Routines</string>
     <string name="bot_settings_scope_changed">This bot is no longer active. Go back to its chat and try again.</string>
     <string name="screen_cron">Cron</string>
@@ -863,10 +861,7 @@
     <string name="sessions_action_unpin">Unpin</string>
     <string name="sessions_action_archive">Archive</string>
     <string name="sessions_action_unarchive">Unarchive</string>
-    <string name="sessions_selected_n">%1$d selected</string>
-    <string name="sessions_select_chat">Select chat</string>
     <string name="sessions_feedback_pinned_many">Sessions pinned</string>
-    <string name="bot_chat_actions">Chat actions</string>
     <string name="sessions_archived_empty_title">No archived sessions</string>
     <string name="sessions_archived_empty_desc">Sessions you archive will show up here.</string>
     <string name="sessions_show_hidden">Show hidden sessions</string>
@@ -1130,11 +1125,8 @@
     <string name="inbox_empty_title">All caught up</string>
     <string name="inbox_empty_desc">Approvals, input requests, finished runs, and cron inbox deliveries will appear here.</string>
     <string name="inbox_load_failed">Failed to load inbox</string>
-    <string name="inbox_status_waiting">Waiting</string>
-    <string name="inbox_status_finished">Finished</string>
-    <string name="inbox_status_failed">Failed</string>
-    <string name="inbox_agents_section_sessions">Active sessions</string>
-    <string name="inbox_agents_section_processes">Background processes</string>
+    <string name="inbox_agents_section_sessions">Active sessions (%1$d)</string>
+    <string name="inbox_agents_section_processes">Background processes (%1$d)</string>
     <plurals name="inbox_agents_subagent_count">
         <item quantity="one">%1$d subagent</item>
         <item quantity="other">%1$d subagents</item>
@@ -1195,6 +1187,10 @@
     <string name="auth_login_error_username_required">Username is required</string>
     <string name="auth_login_error_password_required">Password is required</string>
     <string name="auth_login_error_unreachable">Dashboard unreachable — check IP and port</string>
+    <string name="auth_login_error_certificate_untrusted">Server certificate not trusted. If your server uses a private CA, enable \"Trust user-installed CAs\" in Connections and restart the app.</string>
+    <string name="auth_login_error_certificate_restart">Server certificate not trusted. Restart the app to apply \"Trust user-installed CAs\".</string>
+    <string name="auth_login_error_certificate_failed">Server certificate verification failed. Check the server certificate, hostname, or installed CA.</string>
+    <string name="auth_login_action_open_connections">Open Connections</string>
     <string name="auth_login_action_browser">Sign in with %1$s</string>
     <string name="auth_login_browser_desc">This dashboard signs in with %1$s. A browser tab opens for the sign-in, then returns here.</string>
     <string name="auth_login_browser_waiting">Finish signing in in the browser, then return to Homie…</string>
@@ -1829,6 +1825,10 @@
         <item quantity="one">%1$d background process running</item>
         <item quantity="other">%1$d background processes running</item>
     </plurals>
+    <plurals name="sessions_live_work_board_desc">
+        <item quantity="one">%1$d board card open</item>
+        <item quantity="other">%1$d board cards open</item>
+    </plurals>
     <string name="hosted_rooms_title">Hosted rooms</string>
     <string name="hosted_offline">Connect to a gateway to open hosted rooms</string>
     <string name="hosted_unavailable">This gateway does not support hosted rooms</string>
@@ -2149,7 +2149,6 @@
     <string name="home_bot_menu_new_session">Chat</string>
     <string name="home_bot_menu_call">Call</string>
     <string name="home_bot_menu_new_group">New group chat</string>
-    <string name="home_bot_menu_sessions">Sessions</string>
     <string name="home_bot_menu_mark_all_read">Mark all as read</string>
     <string name="home_bot_mark_all_read_failed">Not all chats could be marked as read. Try again.</string>
     <string name="home_inbox_menu_open">Inbox options</string>

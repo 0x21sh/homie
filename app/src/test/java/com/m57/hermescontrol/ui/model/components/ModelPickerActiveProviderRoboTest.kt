@@ -23,7 +23,6 @@ import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.classicColorScheme
-import com.m57.hermescontrol.theme.homeColorScheme
 import com.m57.hermescontrol.theme.orbitColorScheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -120,7 +119,7 @@ class ModelPickerActiveProviderRoboTest {
 
     @Test
     fun activeProviderCardIsBlueInBothDesignsAndModes() {
-        var design by mutableStateOf(AppDesign.GROK_GEMINI)
+        var design by mutableStateOf(AppDesign.CLASSIC)
         var theme by mutableStateOf(ThemePreference.DARK)
         rule.setContent {
             HermesControlTheme(appDesign = design, themePreference = theme) {
@@ -144,7 +143,6 @@ class ModelPickerActiveProviderRoboTest {
                     when (nextDesign) {
                         AppDesign.CLASSIC -> classicColorScheme(nextTheme == ThemePreference.DARK)
                         AppDesign.ORBIT -> orbitColorScheme(nextTheme == ThemePreference.DARK)
-                        AppDesign.GROK_GEMINI -> homeColorScheme(nextTheme == ThemePreference.DARK)
                     }
                 val image = rule.onNodeWithTag("model_provider_card_openai").captureToImage()
                 val borderPixel = image.toPixelMap()[image.width / 2, 1]

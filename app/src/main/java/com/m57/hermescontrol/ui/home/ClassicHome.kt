@@ -27,7 +27,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
@@ -686,7 +685,7 @@ fun ClassicBotHome(
                 // moved into the bot's long-press menu.
                 if (!choosingShareBot) {
                     HomeCornerButton(
-                        imageVector = Icons.Filled.Autorenew,
+                        imageVector = HomeActivityFeedIcon,
                         contentDescription = stringResource(R.string.orbit_tab_activity),
                         onClick = { NavigationController.navigateTo(ActivityScreen) },
                         showBadge = activityBadge,

@@ -338,7 +338,7 @@ class MarkdownTextFeatureTest {
 
         assertEquals("bold code and italic", parsed.toString())
         assertTrue(parsed.spanStyles.any { it.item.fontWeight == com.m57.hermescontrol.theme.ReadingEmphasisWeight })
-        assertTrue(parsed.spanStyles.any { it.item.fontFamily == androidx.compose.ui.text.font.FontFamily.Monospace })
+        assertTrue(parsed.spanStyles.any { it.item.background != Color.Unspecified })
         assertTrue(parsed.spanStyles.any { it.item.fontStyle == androidx.compose.ui.text.font.FontStyle.Italic })
         val codeStart = parsed.indexOf("code")
         assertTrue(
@@ -350,7 +350,7 @@ class MarkdownTextFeatureTest {
         )
         assertTrue(
             parsed.spanStyles.any {
-                it.item.fontFamily == androidx.compose.ui.text.font.FontFamily.Monospace &&
+                it.item.background != Color.Unspecified &&
                     it.start <= codeStart &&
                     it.end >= codeStart + 4
             },
@@ -371,7 +371,7 @@ class MarkdownTextFeatureTest {
 
         assertEquals("bold code", parsed.toString())
         assertTrue(parsed.getLinkAnnotations(0, parsed.length).isNotEmpty())
-        assertTrue(parsed.spanStyles.any { it.item.fontFamily == androidx.compose.ui.text.font.FontFamily.Monospace })
+        assertTrue(parsed.spanStyles.any { it.item.background != Color.Unspecified })
     }
 
     @Test
@@ -387,7 +387,7 @@ class MarkdownTextFeatureTest {
         val parsed = parseInline("``a ` tick`` and `unfinished", Color.Black, "", false, Color.Blue, DEFAULT_HIGHLIGHTS)
 
         assertEquals("a ` tick and `unfinished", parsed.toString())
-        assertTrue(parsed.spanStyles.any { it.item.fontFamily == androidx.compose.ui.text.font.FontFamily.Monospace })
+        assertTrue(parsed.spanStyles.any { it.item.background != Color.Unspecified })
     }
 
     @Test
