@@ -6,11 +6,24 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.model.ProfileInfo
+import com.m57.hermescontrol.data.ws.HostedCapabilities
+import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.ui.bots.BotsUiState
+import com.m57.hermescontrol.ui.bots.BotsViewModel
+import io.mockk.every
+import io.mockk.spyk
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -82,5 +95,44 @@ class HomeOrbitHomeTest {
                     context.getString(R.string.bots_status_working),
                 ),
             ).assertExists()
+    }
+
+    @Test
+    fun orbitRowMenu_offersChatCallAndNewGroup() {
+        val profile = ProfileInfo(name = "cody", display_name = "Cody")
+        val state =
+            BotsUiState(
+                profiles = listOf(profile),
+                avatarResolved = setOf(profile.name),
+                hostedCapabilities =
+                    HostedCapabilities(
+                        supported = true,
+                        driver = true,
+                        maxLogLimit = 100,
+                        createSupported = true,
+                    ),
+            )
+        val bots = spyk(BotsViewModel(autoLoad = false)) { every { uiState } returns MutableStateFlow(state) }
+        var newGroup: ProfileInfo? = null
+        rule.setContent {
+            HermesControlTheme(appDesign = AppDesign.ORBIT) {
+                OrbitBotListRow(
+                    profile = profile,
+                    state = state,
+                    viewModel = bots,
+                    avatarMotion = null,
+                    statuses = HomeBotStatus(),
+                    ringAngle = null,
+                    onNewGroup = { newGroup = it },
+                )
+            }
+        }
+        rule.onNodeWithText("Cody").performTouchInput { longClick() }
+        rule.waitForIdle()
+        rule.onNodeWithTag("home_bot_menu_new_session").assertExists()
+        rule.onNodeWithTag("home_bot_menu_live_call").assertExists()
+        rule.onNodeWithTag("home_bot_menu_new_group").performClick()
+        rule.waitForIdle()
+        assertEquals("cody", newGroup?.name)
     }
 }

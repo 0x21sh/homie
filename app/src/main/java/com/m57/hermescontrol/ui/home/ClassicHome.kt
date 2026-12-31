@@ -27,8 +27,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -78,6 +78,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.m57.hermescontrol.ActivityScreen
 import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.InboxOverviewScreen
 import com.m57.hermescontrol.NavigationController
@@ -103,9 +104,7 @@ import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.CreateBotDialog
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.bots.group.components.PeerJoinNoticeDialog
-import com.m57.hermescontrol.ui.bots.openBotChat
 import com.m57.hermescontrol.ui.common.BotAvatar
-import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesIconButton
@@ -129,34 +128,6 @@ private val ClassicHomeHeroSize = 128.dp
 private val ClassicHomeHeroRingStroke = 3.dp
 private val ClassicHomeHeroRingMargin = 9.dp
 private val ClassicHomeHeroPackIconSize = 200.dp
-
-/** Classic home pencil button: 48 dp tonal square right of the call button. */
-@Composable
-private fun ClassicHomeNewMessageButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val label = stringResource(R.string.home_new_message)
-    Box(
-        modifier =
-            modifier
-                .size(48.dp)
-                .clip(
-                    androidx.compose.foundation.shape
-                        .RoundedCornerShape(14.dp),
-                ).background(MaterialTheme.colorScheme.primaryContainer)
-                .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
-                .semantics { contentDescription = label }
-                .testTag("home_new_message"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Edit,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-    }
-}
 
 /**
  * Bot home: the default bot in the center, the other bots underneath,
@@ -190,8 +161,8 @@ fun ClassicBotHome(
     var showAppsSheet by remember { mutableStateOf(false) }
     var showNewMessage by remember { mutableStateOf(false) }
     var showInboxMenu by remember { mutableStateOf(false) }
-    // Fork (homie): the phone button opens the same picker and starts a live call after the pick.
-    var startCallOnPick by remember { mutableStateOf(false) }
+    // Fork (homie): "Neuer Gruppenchat" from a bot's long-press menu preselects that bot.
+    var groupPreselect by remember { mutableStateOf<String?>(null) }
     var creatingGroup by remember(state.connectionOwner) { mutableStateOf(false) }
     var groupsExpanded by rememberSaveable { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
@@ -234,6 +205,8 @@ fun ClassicBotHome(
         )
     val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
     val activeInbox by CronInboxBadgeStore.state.collectAsStateWithLifecycle()
+    val inboxAttention = rememberInboxAttention(dataScope)
+    val activityBadge = !inboxAttention?.items.isNullOrEmpty()
     // Every profile counts here, also hidden ones without a row of their own on home.
     val anyInboxUnread =
         remember(state.profiles, dataScope, homeInbox, activeInbox) {
@@ -272,28 +245,28 @@ fun ClassicBotHome(
             avatarFor = { it.resolvedBotAvatar(state.avatarDataUrls) },
             iconFor = { state.iconFor(it.name) },
             onPick = { profile ->
-                val startCall = startCallOnPick
                 showNewMessage = false
-                startCallOnPick = false
+                groupPreselect = null
                 openBot(
                     scope,
                     viewModel,
                     profile,
                     openError,
-                    focusComposer = !startCall,
+                    focusComposer = true,
                     newChat = true,
-                    startLiveCall = startCall,
                 )
             },
             onDismiss = {
                 showNewMessage = false
-                startCallOnPick = false
+                groupPreselect = null
             },
             existingGroupNames = remember(state.hostedRooms) { state.activeHostedRooms.map { it.name } },
             creatingGroup = creatingGroup,
             remoteBotSource = remember(state.hostedCapabilities) { viewModel.remoteBotSource() },
-            allowGroupChat = !startCallOnPick && state.canCreateHostedRooms,
+            allowGroupChat = state.canCreateHostedRooms,
             seatableProfiles = state.hostedCapabilities?.seatableProfiles?.toSet(),
+            initialGroupMode = groupPreselect != null,
+            initialSelection = setOfNotNull(groupPreselect),
             onCreateGroup = { name, members, remoteBots ->
                 if (!creatingGroup && state.connectionOwner == connectionOwner) {
                     creatingGroup = true
@@ -306,7 +279,7 @@ fun ClassicBotHome(
                             NavigationController.navigateTo(HostedRoomsKey(roomId = roomId))
                         }
                         showNewMessage = false
-                        startCallOnPick = false
+                        groupPreselect = null
                     }
                 }
             },
@@ -385,7 +358,7 @@ fun ClassicBotHome(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 HomeInboxButton(
-                    hasUnread = anyInboxUnread || !rememberInboxAttention(dataScope)?.items.isNullOrEmpty(),
+                    hasUnread = anyInboxUnread || !inboxAttention?.items.isNullOrEmpty(),
                     onClick = { NavigationController.navigateTo(InboxOverviewScreen) },
                     onLongClick = { showInboxMenu = true },
                 )
@@ -533,6 +506,10 @@ fun ClassicBotHome(
                             state = state,
                             viewModel = viewModel,
                             hasUnread = centerUnreadChats > 0,
+                            onNewGroup = { profile ->
+                                groupPreselect = profile.name
+                                showNewMessage = true
+                            },
                         )
                     }
                 }
@@ -588,6 +565,10 @@ fun ClassicBotHome(
                                                     avatarMotion = avatarMotion,
                                                     statuses = botStatuses,
                                                     ringAngle = ringAngle,
+                                                    onNewGroup = { pressed ->
+                                                        groupPreselect = pressed.name
+                                                        showNewMessage = true
+                                                    },
                                                 )
                                             }
                                         }
@@ -700,19 +681,15 @@ fun ClassicBotHome(
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                // Fork (homie): call and pencil stay on the right, opposite the apps and search buttons.
-                if (!choosingShareBot && profilesOnHome.isNotEmpty()) {
-                    HomeCallButton(
-                        onClick = {
-                            startCallOnPick = true
-                            showNewMessage = true
-                        },
-                    )
-                    ClassicHomeNewMessageButton(
-                        onClick = {
-                            startCallOnPick = false
-                            showNewMessage = true
-                        },
+                // Fork (homie): one button on the right opens the activity feed; chat and call
+                // moved into the bot's long-press menu.
+                if (!choosingShareBot) {
+                    HomeCornerButton(
+                        imageVector = Icons.Filled.Autorenew,
+                        contentDescription = stringResource(R.string.orbit_tab_activity),
+                        onClick = { NavigationController.navigateTo(ActivityScreen) },
+                        showBadge = activityBadge,
+                        modifier = Modifier.testTag("home_activity_button"),
                     )
                 }
             }
@@ -731,6 +708,7 @@ private fun HomeCornerButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showBadge: Boolean = false,
 ) {
     Box(
         modifier =
@@ -746,6 +724,18 @@ private fun HomeCornerButton(
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onSurface,
         )
+        if (showBadge) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(9.dp)
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                        .testTag("home_activity_badge"),
+            )
+        }
     }
 }
 
@@ -758,6 +748,7 @@ private fun HomeBotListRow(
     avatarMotion: InfiniteTransition?,
     statuses: HomeBotStatus,
     ringAngle: State<Float>?,
+    onNewGroup: (ProfileInfo) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val openError = stringResource(R.string.bots_open_profile_failed)
@@ -779,6 +770,7 @@ private fun HomeBotListRow(
                 state = state,
                 viewModel = viewModel,
                 hasUnread = profile.name in statuses.unread,
+                onNewGroup = onNewGroup,
             )
         },
     )
@@ -970,52 +962,6 @@ internal fun BotRow(
             }
             HomeUnreadBadge(unreadChats)
         }
-    }
-}
-
-private fun openBot(
-    scope: kotlinx.coroutines.CoroutineScope,
-    viewModel: BotsViewModel,
-    profile: ProfileInfo,
-    openError: String,
-    focusComposer: Boolean = false,
-    newChat: Boolean = false,
-    startLiveCall: Boolean = false,
-) {
-    // Fork (homie): the new-message picker opens the chat ready to type; armed right before navigating.
-    val openChat = { owner: com.m57.hermescontrol.data.local.DataScope ->
-        if (focusComposer) ComposerFocusRequest.request()
-        // Fork (homie): the pencil always starts a fresh chat; a bot tap resumes its last one.
-        if (newChat) {
-            NavigationController.openNewChat(returnToList = true, scope = owner, startLiveCall = startLiveCall)
-        } else {
-            openBotChat(owner, profile)
-        }
-    }
-    val current = AuthManager.currentDataScope()
-    val activeName = current?.activeProfileId
-    val isDefaultActive =
-        activeName == profile.name ||
-            (profile.is_default == true && activeName == AuthManager.DEFAULT_PROFILE_ID)
-    if (current != null &&
-        current.connectionOwner() == viewModel.uiState.value.connectionOwner &&
-        isDefaultActive
-    ) {
-        // Same bot is already selected: skip the suspend profile switch and open the chat at once.
-        openChat(current)
-        // Shared content waits for a bot: tapping one here is the pick, no dialog needed.
-        if (current == AuthManager.currentDataScope()) ShareInbox.addressTo(current)
-        return
-    }
-    scope.launch {
-        val owner = viewModel.selectBot(profile)
-        if (owner == null) {
-            viewModel.showToast(openError)
-            return@launch
-        }
-        openChat(owner)
-        // Shared content waits for a bot: tapping one here is the pick, no dialog needed.
-        if (owner == AuthManager.currentDataScope()) ShareInbox.addressTo(owner)
     }
 }
 

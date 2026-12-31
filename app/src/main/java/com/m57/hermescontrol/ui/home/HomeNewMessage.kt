@@ -98,6 +98,8 @@ internal fun HomeNewMessageSheet(
     remoteBotSource: RemoteBotSource? = null,
     allowGroupChat: Boolean = true,
     seatableProfiles: Set<String>? = null,
+    initialGroupMode: Boolean = false,
+    initialSelection: Set<String> = emptySet(),
     onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit = { _, _, _ -> },
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -113,6 +115,8 @@ internal fun HomeNewMessageSheet(
             remoteBotSource,
             allowGroupChat,
             seatableProfiles,
+            initialGroupMode,
+            initialSelection,
             onCreateGroup,
         )
     }
@@ -130,11 +134,14 @@ private fun ColumnScope.HomeNewMessageContent(
     remoteBotSource: RemoteBotSource?,
     allowGroupChat: Boolean,
     seatableProfiles: Set<String>?,
+    initialGroupMode: Boolean,
+    initialSelection: Set<String>,
     onCreateGroup: (name: String, botNames: List<String>, remoteBots: List<RemoteBot>) -> Unit,
 ) {
     // A picker that only starts a call never creates a group, so its group state stays off.
-    var groupMode by remember(allowGroupChat) { mutableStateOf(false) }
-    var selectedBots by remember { mutableStateOf(emptySet<String>()) }
+    var groupMode by remember(allowGroupChat, initialGroupMode) { mutableStateOf(allowGroupChat && initialGroupMode) }
+    // The long-pressed bot is already a member when the sheet was opened for a new group.
+    var selectedBots by remember { mutableStateOf(if (initialGroupMode) initialSelection else emptySet()) }
     var groupName by remember { mutableStateOf("") }
     val scheme = MaterialTheme.colorScheme
     val groupCandidates =

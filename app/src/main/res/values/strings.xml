@@ -268,7 +268,6 @@
     <string name="home_apps_title">Discover apps</string>
     <string name="home_new_group">New room</string>
     <string name="home_new_message">New message</string>
-    <string name="home_call_bot">Call bot</string>
     <string name="home_search_minimum">Enter at least two characters</string>
     <string name="home_search_unavailable">Chat search unavailable</string>
     <string name="home_search_partial">Some agents could not be searched. Retry</string>
@@ -2141,7 +2140,9 @@
     <string name="home_apps_profile_settings">Profile settings</string>
     <!-- Fork (homie): long-press menu on the home bot list -->
     <string name="home_bot_menu_open">Bot options</string>
-    <string name="home_bot_menu_new_session">New session</string>
+    <string name="home_bot_menu_new_session">Chat</string>
+    <string name="home_bot_menu_call">Call</string>
+    <string name="home_bot_menu_new_group">New group chat</string>
     <string name="home_bot_menu_sessions">Sessions</string>
     <string name="home_bot_menu_mark_all_read">Mark all as read</string>
     <string name="home_bot_mark_all_read_failed">Not all chats could be marked as read. Try again.</string>
