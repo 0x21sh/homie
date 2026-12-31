@@ -112,8 +112,8 @@ class ClassicLongPressMenuParityTest {
         assertEquals(halo, classic)
         assertEquals(
             listOf(
-                "home_bot_menu_new_session",
                 "home_bot_menu_live_call",
+                "home_bot_menu_new_session",
                 "home_bot_menu_new_group",
                 "home_bot_menu_sessions",
                 "home_bot_menu_mark_all_read",
