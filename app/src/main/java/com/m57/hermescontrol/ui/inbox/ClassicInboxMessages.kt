@@ -7,9 +7,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MarkEmailRead
-import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -48,13 +45,10 @@ import com.m57.hermescontrol.data.ws.InboxAttentionItem
 import com.m57.hermescontrol.data.ws.contract.InboxItem
 import com.m57.hermescontrol.theme.LocalSpacing
 import com.m57.hermescontrol.ui.bots.connectionOwner
-import com.m57.hermescontrol.ui.common.ActionSheet
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
-import com.m57.hermescontrol.ui.common.SheetHeader
-import com.m57.hermescontrol.ui.common.SheetRow
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.ToastEffect
 import com.m57.hermescontrol.ui.common.TonalDivider
@@ -267,44 +261,4 @@ private fun WaitingRow(
             },
         leadingContent = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null) },
     )
-}
-
-@Composable
-private fun InboxMessageMenu(
-    item: InboxItem,
-    readPending: Boolean,
-    onDismiss: () -> Unit,
-    onToggleRead: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    ActionSheet(onDismiss = onDismiss, modifier = Modifier.testTag("inbox_message_menu")) {
-        SheetHeader(title = item.jobName.ifBlank { item.jobId }, onClose = onDismiss)
-        SheetRow(
-            label =
-                stringResource(
-                    if (item.unread) R.string.cron_inbox_action_mark_read else R.string.cron_inbox_action_mark_unread,
-                ),
-            icon = if (item.unread) Icons.Filled.MarkEmailRead else Icons.Filled.MarkEmailUnread,
-            enabled = !readPending,
-            onClick = {
-                onDismiss()
-                onToggleRead()
-            },
-            modifier = Modifier.testTag("inbox_message_toggle_read"),
-        )
-        TonalDivider()
-        SheetRow(
-            label = stringResource(R.string.cron_inbox_action_delete),
-            icon = Icons.Filled.Delete,
-            // The backend refuses to delete a session that is still running.
-            supporting = if (item.running) stringResource(R.string.cron_inbox_delete_running) else null,
-            enabled = !item.running,
-            destructive = true,
-            onClick = {
-                onDismiss()
-                onDelete()
-            },
-            modifier = Modifier.testTag("inbox_message_delete"),
-        )
-    }
 }
