@@ -141,6 +141,8 @@ data class KanbanTaskFull(
     val lastFailureError: String? = null,
     val workspaceKind: String? = null,
     val workspacePath: String? = null,
+    val skills: List<String>? = null,
+    @SerialName("goal_mode") val goalMode: Boolean? = null,
     val branchName: String? = null,
     val consecutiveFailures: Int = 0,
     val diagnostics: List<TaskDiagnostic> = emptyList(),
@@ -203,6 +205,10 @@ data class UpdateTaskBody(
     @SerialName("clear_model_override") val clearModelOverride: Boolean = false,
     @SerialName("reasoning_effort") val reasoningEffort: String? = null,
     @SerialName("clear_reasoning_effort") val clearReasoningEffort: Boolean = false,
+    @SerialName("workspace_kind") val workspaceKind: String? = null,
+    @SerialName("workspace_path") val workspacePath: String? = null,
+    val skills: List<String>? = null,
+    @SerialName("goal_mode") val goalMode: Boolean? = null,
 )
 
 @Serializable

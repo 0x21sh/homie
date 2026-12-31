@@ -195,6 +195,12 @@ interface KanbanRepository {
         childId: String,
     ): NetworkResult<TaskLinkResponse>
 
+    suspend fun deleteTaskLink(
+        board: String?,
+        parentId: String,
+        childId: String,
+    ): NetworkResult<TaskLinkResponse>
+
     suspend fun getProfiles(): NetworkResult<KanbanProfilesResponse>
 
     suspend fun updateProfileDescription(
@@ -482,6 +488,15 @@ class KanbanRepositoryImpl(
     ): NetworkResult<TaskLinkResponse> =
         withContext(ioDispatcher) {
             safeApiCall { apiProvider().createTaskLink(board, TaskLinkBody(parentId, childId)) }
+        }
+
+    override suspend fun deleteTaskLink(
+        board: String?,
+        parentId: String,
+        childId: String,
+    ): NetworkResult<TaskLinkResponse> =
+        withContext(ioDispatcher) {
+            safeApiCall { apiProvider().deleteTaskLink(board, parentId, childId) }
         }
 
     override suspend fun getProfiles(): NetworkResult<KanbanProfilesResponse> =

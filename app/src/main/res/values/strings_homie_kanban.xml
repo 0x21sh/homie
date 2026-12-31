@@ -45,6 +45,10 @@
     <string name="kanban_more_actions">More actions</string>
     <string name="kanban_filters_quick">Filters</string>
     <string name="kanban_filter_all">All (%1$d)</string>
+    <string name="kanban_edit_title">Edit title</string>
+    <string name="kanban_remove_parent">Remove parent link</string>
+    <string name="kanban_remove_parent_title">Remove parent link?</string>
+    <string name="kanban_remove_parent_confirm">The task no longer depends on this parent.</string>
     <plurals name="kanban_chip_description">
         <item quantity="one">%1$s, %2$d task</item>
         <item quantity="other">%1$s, %2$d tasks</item>
