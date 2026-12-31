@@ -1,12 +1,15 @@
 package com.m57.hermescontrol.ui.bots
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.requestFocus
@@ -117,12 +120,19 @@ class BotAccentSheetsTest {
 
     private fun create() {
         compose.onNodeWithText(string(R.string.bots_create_name_label)).performScrollTo().performTextInput("scout")
-        compose.onNodeWithText(string(R.string.bots_create_button)).performScrollTo().performClick()
-        compose.waitForIdle()
+        submit(R.string.bots_create_button)
     }
 
     private fun save() {
-        compose.onNodeWithText(string(R.string.bots_edit_save)).performScrollTo().performClick()
+        submit(R.string.bots_edit_save)
+    }
+
+    /**
+     * #138: a touch click is lost when the keyboard insets arrive after the scroll and leave the button
+     * below the window, so trigger the click action itself.
+     */
+    private fun submit(label: Int) {
+        compose.onNodeWithText(string(label)).assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
     }
 
