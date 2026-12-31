@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+
+- Orbit: the Agenten tab in the bottom bar uses the new A3 icon — a filled disc with two slanted
+  cut-out, up-right-looking eyes — instead of the stock robot glyph.
+
 ## [1.6.11] - 2026-12-30
 
 ### Added

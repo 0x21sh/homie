@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.GridView
@@ -82,6 +81,7 @@ import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HoodieBotLogo
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
+import com.m57.hermescontrol.ui.orbit.OrbitAgentTabIcon
 
 /**
  * Fork (homie): Orbit home pieces — four permanent destinations (Agenten · Aktivität · Eingang · Apps),
@@ -94,7 +94,7 @@ internal enum class OrbitTab(
     val label: Int,
     val icon: ImageVector,
 ) {
-    AGENTS("agents", R.string.orbit_tab_agents, Icons.Filled.SmartToy),
+    AGENTS("agents", R.string.orbit_tab_agents, OrbitAgentTabIcon),
     ACTIVITY("activity", R.string.orbit_tab_activity, Icons.Filled.Autorenew),
     INBOX("inbox", R.string.orbit_tab_inbox, Icons.Filled.Inbox),
     APPS("apps", R.string.orbit_tab_apps, Icons.Outlined.GridView),
