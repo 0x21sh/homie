@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -847,7 +846,7 @@ fun ChatScreen(
             null
         }
     val agentName by AgentDisplayName.current.collectAsStateWithLifecycle()
-    // Shared by the bot name and the chats button in the header, so both guard the scope the same way.
+    // Shared by the bot name in the header so it guards the scope the same way.
     val openBotSettings: ((BotSettingsPage) -> Unit)? =
         dataScope?.let { scope ->
             { page ->
@@ -913,65 +912,37 @@ fun ChatScreen(
             centerFloatingTitle = LocalAppDesign.current != AppDesign.ORBIT,
             floatingTitlePadding = PaddingValues(start = 4.dp, end = 4.dp),
             title = {
-                if (LocalAppDesign.current == AppDesign.CLASSIC) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                ChatHeaderPillForDesign(
+                    design = LocalAppDesign.current,
+                    avatar = {
                         // #1747: an untitled chat shows the active profile's agent name.
                         // The header shows the bot icon and name only, never the chat title or summary.
                         if (headerBot != null && headerBot.name !in botsState.avatarResolved) {
                             // Photo lookup pending: leave the spot empty so no stock icon shows during the transition.
-                            Spacer(modifier = Modifier.padding(start = 6.dp).size(26.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.size(26.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                         } else if (headerBot != null) {
                             BotAvatar(
                                 name = headerBot.effectiveTitle,
-                                avatar = headerBot.resolvedBotAvatar(botsState.avatarDataUrls)?.copy(shape = "circle"),
+                                avatar =
+                                    headerBot
+                                        .resolvedBotAvatar(botsState.avatarDataUrls)
+                                        ?.copy(shape = "circle"),
                                 mobileIcon = botsState.iconFor(headerBot.name),
                                 defaultLogo = botsState.usesDefaultLogo(headerBot.name),
                                 size = 26.dp,
-                                modifier = Modifier.padding(start = 6.dp),
                                 showPresence = false,
                                 animateImage = false,
                                 // Like home: no per-bot colour disc, only the icon on the pill colour.
                                 backgroundColor = MaterialTheme.colorScheme.background,
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
                         }
-                        Box(modifier = Modifier.weight(1f, fill = false)) {
-                            val botName = headerBot?.effectiveTitle ?: agentName
-                            Column {
-                                AutoScrollingTitleText(
-                                    text = botName,
-                                    modifier = Modifier.testTag("chat_bot_settings"),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                                    onClick =
-                                        openBotSettings?.let { open ->
-                                            { open(BotSettingsPage.OVERVIEW) }
-                                        },
-                                    onLongClickLabel = stringResource(R.string.chat_session_actions_open),
-                                    onLongClick = if (savedSessionId == null) null else ({ showTitleActions = true }),
-                                )
-                            }
-                            ChatSessionActions(
-                                owner = dataScope,
-                                sessionId = savedSessionId,
-                                expanded = showTitleActions,
-                                onDismiss = { showTitleActions = false },
-                                onGoHome = { NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen) },
-                                onOpenHistory = { NavigationController.navigateTo(HistoryScreen) },
-                                canCloseSession = canCloseSession,
-                                snackbar = snackbarHostState,
-                                onRenamed = viewModel::onChatTitleRenamed,
-                                onArchived = viewModel::onChatArchived,
-                                directAction = sessionDirectAction,
-                                onDirectActionHandled = { sessionDirectAction = null },
-                            )
-                        }
-                        // The model picker lives in the composer toolbar, between the
-                        // attach (+) and voice-call buttons (issue #589).
+                    },
+                    trailing = {
                         // Connection status dot — red when offline, hidden when connected
                         if (!state.isConnected) {
                             val disconnectedLabel = stringResource(R.string.chat_status_disconnected)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Box(
                                 modifier =
                                     Modifier
@@ -985,7 +956,7 @@ fun ChatScreen(
                         // title; hidden when local (default) or absent.
                         val terminalBackend = state.terminalBackend
                         if (!terminalBackend.isNullOrBlank() && terminalBackend != "local") {
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -1001,105 +972,42 @@ fun ChatScreen(
                                 )
                             }
                         }
-                    }
-                } else {
-                    ChatHeaderPillForDesign(
-                        design = LocalAppDesign.current,
-                        avatar = {
-                            // #1747: an untitled chat shows the active profile's agent name.
-                            // The header shows the bot icon and name only, never the chat title or summary.
-                            if (headerBot != null && headerBot.name !in botsState.avatarResolved) {
-                                // Photo lookup pending: leave the spot empty so no stock icon shows during the transition.
-                                Spacer(modifier = Modifier.size(26.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                            } else if (headerBot != null) {
-                                BotAvatar(
-                                    name = headerBot.effectiveTitle,
-                                    avatar =
-                                        headerBot
-                                            .resolvedBotAvatar(botsState.avatarDataUrls)
-                                            ?.copy(shape = "circle"),
-                                    mobileIcon = botsState.iconFor(headerBot.name),
-                                    defaultLogo = botsState.usesDefaultLogo(headerBot.name),
-                                    size = 26.dp,
-                                    showPresence = false,
-                                    animateImage = false,
-                                    // Like home: no per-bot colour disc, only the icon on the pill colour.
-                                    backgroundColor = MaterialTheme.colorScheme.background,
-                                )
-                            }
-                        },
-                        trailing = {
-                            // Connection status dot — red when offline, hidden when connected
-                            if (!state.isConnected) {
-                                val disconnectedLabel = stringResource(R.string.chat_status_disconnected)
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(10.dp)
-                                            .clip(CircleShape)
-                                            .background(LocalHermesStatusColors.current.error)
-                                            .semantics { contentDescription = disconnectedLabel },
-                                )
-                            }
-                            // Terminal backend chip (issue #860) — ssh/docker/... next to the
-                            // title; hidden when local (default) or absent.
-                            val terminalBackend = state.terminalBackend
-                            if (!terminalBackend.isNullOrBlank() && terminalBackend != "local") {
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.widthIn(max = 48.dp),
-                                ) {
-                                    Text(
-                                        text = terminalBackend,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        },
-                        name = {
-                            val botName = headerBot?.effectiveTitle ?: agentName
-                            Box {
-                                AutoScrollingTitleText(
-                                    text = botName,
-                                    modifier = Modifier.testTag("chat_bot_settings"),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    onClick =
-                                        openBotSettings?.let { open ->
-                                            { open(BotSettingsPage.OVERVIEW) }
-                                        },
-                                    onLongClickLabel = stringResource(R.string.chat_session_actions_open),
-                                    onLongClick = if (savedSessionId == null) null else ({ showTitleActions = true }),
-                                )
-                                ChatSessionActions(
-                                    owner = dataScope,
-                                    sessionId = savedSessionId,
-                                    expanded = showTitleActions,
-                                    onDismiss = { showTitleActions = false },
-                                    onGoHome = { NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen) },
-                                    onOpenHistory = { NavigationController.navigateTo(HistoryScreen) },
-                                    canCloseSession = canCloseSession,
-                                    snackbar = snackbarHostState,
-                                    onRenamed = viewModel::onChatTitleRenamed,
-                                    onArchived = viewModel::onChatArchived,
-                                    directAction = sessionDirectAction,
-                                    onDirectActionHandled = { sessionDirectAction = null },
-                                    onOpenChats =
-                                        openBotSettings?.let { open ->
-                                            { open(BotSettingsPage.CHATS) }
-                                        },
-                                )
-                            }
-                        },
-                    )
-                }
+                    },
+                    name = {
+                        val botName = headerBot?.effectiveTitle ?: agentName
+                        Box {
+                            AutoScrollingTitleText(
+                                text = botName,
+                                modifier = Modifier.testTag("chat_bot_settings"),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                onClick =
+                                    openBotSettings?.let { open ->
+                                        { open(BotSettingsPage.OVERVIEW) }
+                                    },
+                                onLongClickLabel = stringResource(R.string.chat_session_actions_open),
+                                onLongClick = if (savedSessionId == null) null else ({ showTitleActions = true }),
+                            )
+                            ChatSessionActions(
+                                owner = dataScope,
+                                sessionId = savedSessionId,
+                                expanded = showTitleActions,
+                                onDismiss = { showTitleActions = false },
+                                onGoHome = { NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen) },
+                                onOpenHistory = { NavigationController.navigateTo(HistoryScreen) },
+                                canCloseSession = canCloseSession,
+                                snackbar = snackbarHostState,
+                                onRenamed = viewModel::onChatTitleRenamed,
+                                onArchived = viewModel::onChatArchived,
+                                directAction = sessionDirectAction,
+                                onDirectActionHandled = { sessionDirectAction = null },
+                                onOpenChats =
+                                    openBotSettings?.let { open ->
+                                        { open(BotSettingsPage.CHATS) }
+                                    },
+                            )
+                        }
+                    },
+                )
             },
             navigationIcon = NavIcon.Back(navigateBackFromChat),
             snackbarHost = {
@@ -1120,25 +1028,13 @@ fun ChatScreen(
                 }
             },
             actions = {
-                if (LocalAppDesign.current == AppDesign.CLASSIC) {
-                    // Classic: round buttons for the bot's chats and a new chat.
-                    openBotSettings?.let { open ->
-                        FloatingCircleButton(
-                            imageVector = Icons.AutoMirrored.Outlined.Chat,
-                            label = stringResource(R.string.bot_settings_chats),
-                            onClick = { open(BotSettingsPage.CHATS) },
-                            modifier = Modifier.testTag("chat_open_chats_button"),
-                        )
-                    }
-                } else {
-                    // Fork (homie): ⋯ opens the chat management sheet (history, rename, archive, delete).
-                    FloatingCircleButton(
-                        imageVector = Icons.Filled.MoreHoriz,
-                        label = stringResource(R.string.chat_manage_button),
-                        onClick = { showTitleActions = true },
-                        modifier = Modifier.testTag("chat_manage_button"),
-                    )
-                }
+                // Fork (homie): ⋯ opens the chat management sheet (history, rename, archive, delete).
+                FloatingCircleButton(
+                    imageVector = Icons.Filled.MoreHoriz,
+                    label = stringResource(R.string.chat_manage_button),
+                    onClick = { showTitleActions = true },
+                    modifier = Modifier.testTag("chat_manage_button"),
+                )
                 FloatingCircleButton(
                     imageVector = Icons.Filled.Add,
                     label = stringResource(R.string.content_desc_new_chat),
