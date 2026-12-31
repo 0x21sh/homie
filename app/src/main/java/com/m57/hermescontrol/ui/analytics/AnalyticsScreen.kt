@@ -108,6 +108,7 @@ fun AnalyticsScreen(
                     val summary = usage.summary()
                     if (summary.tokens == 0L && usage.totals.total_sessions == 0) {
                         EmptyState(title = stringResource(R.string.analytics_empty_title))
+                        UsageLimits(state)
                         return@SettingsPageColumn
                     }
                     val kpis =
@@ -133,7 +134,7 @@ fun AnalyticsScreen(
                         )
                     if (shares.isNotEmpty()) {
                         TonalSectionLabel(stringResource(R.string.screen_models))
-                        TonalCard(modifier = Modifier.padding(bottom = 24.dp)) {
+                        TonalCard {
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -142,6 +143,7 @@ fun AnalyticsScreen(
                             }
                         }
                     }
+                    UsageLimits(state)
                 }
             }
         }

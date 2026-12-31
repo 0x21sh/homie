@@ -502,6 +502,14 @@ interface HermesApiService : KanbanApiService {
         @Query("picker_usage") pickerUsage: Boolean = false,
     ): Response<ModelOptionsResponse>
 
+    // Fork (homie): subscription limits of one named profile (Analytics screen).
+    @GET("api/model/options")
+    suspend fun getProfileModelOptions(
+        @Query("profile") profile: String,
+        @Query("picker_usage") pickerUsage: Boolean,
+        @Tag scope: DataScope,
+    ): Response<ModelOptionsResponse>
+
     @GET("api/model/auxiliary")
     suspend fun getAuxiliaryModels(): Response<AuxiliaryModelsResponse>
 

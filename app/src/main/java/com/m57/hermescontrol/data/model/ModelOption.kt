@@ -49,6 +49,16 @@ data class ProviderUsage(
     val danger_used_percent: Double? = null,
     val show_unavailable: Boolean? = null,
     val summary_label: String? = null,
+    /** The last good reading after a failed or throttled refresh; [windows] is empty then. */
+    val last_known: LastKnownUsage? = null,
+)
+
+/** A dated reference, never a live gauge; dropped once [expires_at] has passed. */
+@Serializable
+data class LastKnownUsage(
+    val windows: List<UsageWindow>? = null,
+    val as_of: String? = null,
+    val expires_at: String? = null,
 )
 
 @Serializable
