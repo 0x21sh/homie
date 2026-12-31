@@ -19,6 +19,7 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.HostedCapabilities
+import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
@@ -41,7 +42,7 @@ import org.junit.runner.RunWith
 
 /**
  * Fork (homie): the live call sits in the bot's long-press sheet and opens a new chat without the
- * group switch; the pencil picker keeps the group switch and its form. Both paths stay apart.
+ * group switch; Orbit's compose picker keeps the group switch and its form. Both paths stay apart.
  */
 @RunWith(AndroidJUnit4::class)
 class HomePickerGroupSwitchTest {
@@ -76,7 +77,7 @@ class HomePickerGroupSwitchTest {
     }
 
     /** Three bots on home: enough for the group switch wherever it is allowed. */
-    private fun showHome() {
+    private fun showHome(design: AppDesign = AppDesign.CLASSIC) {
         rule.waitUntil(TIMEOUT_MS) {
             AuthManager.currentDataScope().let { it != null && it == AuthManager.dataScopeFlow.value }
         }
@@ -101,7 +102,7 @@ class HomePickerGroupSwitchTest {
                 coEvery { selectBot(any()) } returns scope
             }
         rule.setContent {
-            HermesControlTheme {
+            HermesControlTheme(appDesign = design) {
                 BotHome(viewModel = bots)
             }
         }
@@ -131,8 +132,8 @@ class HomePickerGroupSwitchTest {
 
     @Test
     fun penPicker_keepsGroupSwitch_andOpensTheGroupForm() {
-        showHome()
-        openPicker("home_new_message")
+        showHome(AppDesign.ORBIT)
+        openPicker("orbit_new_message")
         rule.waitUntil(TIMEOUT_MS) {
             rule.onAllNodesWithTag("home_group_mode").fetchSemanticsNodes().isNotEmpty()
         }
@@ -183,8 +184,8 @@ class HomePickerGroupSwitchTest {
 
     @Test
     fun penPicker_pick_opensTheChatWithFocusInTheComposer() {
-        showHome()
-        openPicker("home_new_message")
+        showHome(AppDesign.ORBIT)
+        openPicker("orbit_new_message")
 
         rule.onNodeWithTag("home_new_message_bot_default").performClick()
         rule.waitForIdle()

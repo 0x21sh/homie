@@ -1,13 +1,16 @@
 package com.m57.hermescontrol.ui.kanban
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -23,6 +26,7 @@ import com.m57.hermescontrol.data.model.TaskLinkResponse
 import com.m57.hermescontrol.data.model.TaskLinks
 import com.m57.hermescontrol.data.model.UpdateTaskBody
 import com.m57.hermescontrol.data.model.UpdateTaskResponse
+import com.m57.hermescontrol.data.model.WorkerLog
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.KanbanRepository
 import com.m57.hermescontrol.data.ws.KanbanEventsClient
@@ -70,6 +74,7 @@ class KanbanTaskEditTest {
         coEvery { repository.getTask("t_1", "dev", any(), any()) } answers {
             NetworkResult.Success(KanbanTaskDetailResponse(task = task, links = links))
         }
+        coEvery { repository.getTaskLog("t_1", "dev", any()) } returns NetworkResult.Success(WorkerLog(taskId = "t_1"))
         coEvery { repository.updateTask("t_1", "dev", any()) } answers {
             val body = thirdArg<UpdateTaskBody>()
             lastUpdate = body
@@ -141,7 +146,8 @@ class KanbanTaskEditTest {
         rule.onNodeWithTag("kanban_detail_workspace_kind_dir").performClick()
         rule.onNodeWithTag("kanban_detail_workspace_path").performTextInput("/srv/work")
         rule.onNodeWithTag("kanban_detail_skills").performTextReplacement("git, tests")
-        rule.onNodeWithTag("kanban_detail_goal_mode").performClick()
+        rule.onNodeWithTag("kanban_detail_goal_mode").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("kanban_detail_goal_mode").assertIsOn()
         rule.onNodeWithTag("kanban_task_overview_list").performScrollToNode(hasTestTag("kanban_detail_options_save"))
         rule.onNodeWithTag("kanban_detail_options_save").performClick()
         rule.waitUntil(WAIT_MS) { lastUpdate?.workspaceKind != null }
@@ -160,7 +166,7 @@ class KanbanTaskEditTest {
         rule
             .onNodeWithTag("kanban_task_overview_list")
             .performScrollToNode(hasTestTag("kanban_remove_parent_t_parent"))
-        rule.onNodeWithTag("kanban_remove_parent_t_parent").performClick()
+        rule.onNodeWithTag("kanban_remove_parent_t_parent").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertNotNull(rule.onNodeWithText(text(R.string.kanban_remove_parent_title)).fetchSemanticsNode())
         rule.onNodeWithTag("kanban_remove_parent_confirm_button").performClick()
