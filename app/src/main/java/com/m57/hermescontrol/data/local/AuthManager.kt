@@ -1154,6 +1154,12 @@ object AuthManager {
         serverStore.update { it.copy(groupConsecutiveTools = enabled) }
     }
 
+    fun isGroupToolOutputs(): Boolean = serverStore.getLatestState().groupToolOutputs
+
+    fun setGroupToolOutputs(enabled: Boolean) {
+        serverStore.update { it.copy(groupToolOutputs = enabled) }
+    }
+
     fun isKeepConnectedInBackground(): Boolean = serverStore.getLatestState().keepConnectedInBackground
 
     fun setKeepConnectedInBackground(enabled: Boolean) {

@@ -257,6 +257,8 @@ private fun SettingsChatSubPagePreview() {
                     onShowModelProviderChange = {},
                     groupConsecutiveTools = true,
                     onGroupConsecutiveToolsChange = {},
+                    groupToolOutputs = false,
+                    onGroupToolOutputsChange = {},
                 )
             }
         }
