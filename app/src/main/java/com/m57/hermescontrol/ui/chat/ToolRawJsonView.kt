@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -101,7 +100,6 @@ internal fun ToolRawJsonView(
                         .heightIn(max = 280.dp)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 10.dp, vertical = 6.dp),
-                fontFamily = FontFamily.Monospace,
                 fontSize = 12.sp,
                 color = CodeTerminalText,
                 softWrap = true,

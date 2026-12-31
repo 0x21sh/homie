@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -420,9 +419,7 @@ fun ProfilesScreen(
                             Text(
                                 text = state.setupCommand.orEmpty(),
                                 style =
-                                    MaterialTheme.typography.bodyMedium.copy(
-                                        fontFamily = FontFamily.Monospace,
-                                    ),
+                                    MaterialTheme.typography.bodyMedium,
                             )
                         }
                     }

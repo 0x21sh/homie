@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,7 +56,6 @@ internal fun ExpandedToolContent(
                     MaterialTheme.typography.bodySmall.copy(
                         color = statusColors.error,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                     ),
             )
@@ -71,7 +69,6 @@ internal fun ExpandedToolContent(
                     style =
                         MaterialTheme.typography.bodySmall.copy(
                             color = contentColor.copy(alpha = 0.7f),
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                         ),
                 )
@@ -87,7 +84,6 @@ internal fun ExpandedToolContent(
                     style =
                         MaterialTheme.typography.bodySmall.copy(
                             color = contentColor.copy(alpha = 0.9f),
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                         ),
                 )
@@ -103,7 +99,6 @@ internal fun ExpandedToolContent(
                     style =
                         MaterialTheme.typography.bodySmall.copy(
                             color = contentColor.copy(alpha = 0.6f),
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                         ),
                 )

@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -139,7 +138,7 @@ internal fun BotRecentChatRow(
             Text(
                 text = session.botChatLabel(),
                 style =
-                    TextStyle(
+                    MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 15.sp,
                         lineHeight = 19.sp,
                         fontWeight = if (isUnread) FontWeight.Bold else FontWeight.Medium,
@@ -151,7 +150,11 @@ internal fun BotRecentChatRow(
             if (preview != null && title != null && preview != title) {
                 Text(
                     text = preview,
-                    style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),
+                    style =
+                        MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 12.5.sp,
+                            lineHeight = 17.sp,
+                        ),
                     color = scheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -174,7 +177,7 @@ internal fun BotRecentChatRow(
                     unread = isUnread,
                     color = scheme.onSurfaceVariant,
                     style =
-                        TextStyle(
+                        MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 12.sp,
                             lineHeight = 15.sp,
                             fontWeight = if (isUnread) FontWeight.SemiBold else FontWeight.Normal,

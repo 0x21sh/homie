@@ -50,13 +50,15 @@ import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButto
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /** Hero title of the onboarding screen: 28/34sp Bold, slightly tightened per the Halo spec. */
-private val LandingTitleStyle =
-    TextStyle(
-        fontSize = 28.sp,
-        lineHeight = 34.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.025).em,
-    )
+private val LandingTitleStyle: TextStyle
+    @Composable
+    get() =
+        MaterialTheme.typography.headlineLarge.copy(
+            fontSize = 28.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.025).em,
+        )
 
 /**
  * Fork (homie): Halo onboarding. Centered hero avatar on the canvas, the claim

@@ -23,6 +23,7 @@ val Typography = typographyFor(FontFamily.Default)
 /** Same hierarchy with every style set to [family] (the user's app font). */
 fun typographyFor(family: FontFamily): Typography =
     Typography(
+        fontFamily = family,
         // Display — hero numbers, big stats
         displayLarge =
             TextStyle(
