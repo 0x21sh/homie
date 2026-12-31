@@ -12,6 +12,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Added
 
+- Chat/inbox: while a bot is waiting for your answer to a clarification question, that now shows
+  as its activity ("Question timeout just restarted") instead of looking idle.
 - Approvals: the server approval kind `spend` is accepted and shown like the other kinds.
 - Kanban: you can edit a task's title, priority, workspace, skills and goal mode, and unlink its parents.
 
@@ -19,8 +21,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 - Sending a message while a bot is still working now steers the running turn instead of silently
   queuing it (new default); an explicitly chosen queue mode still queues.
-- Classic layout: long-press menus match Halo's, and the activity button and the
-  chat/call/new-group bot menu are fixed.
+- Classic layout: long-press menus match Halo's (order: call, chat, group, history), and the
+  activity button and the chat/call/new-group bot menu are fixed.
 - Classic chat: the header, composer and model picker now match Halo's, in the classic colours.
 - Halo/Classic home list: row clocks are centred.
 - Chat: tool outputs of a turn are grouped behind one expandable line (Settings → Chat → "Group tool outputs").
@@ -29,6 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Halo keeps the centered chat header and floating composer. Tool outputs are grouped by turn.
 - History replaces the separate recent-chats list. The chosen app font also applies to code and logs.
 - Halo home: the activity button uses a feed icon instead of the reload glyph.
+- Model picker: shows the reasoning effort the server is configured for (`Configured reasoning: …`).
 - Orbit: the Agenten tab in the bottom bar uses the new A3 icon — a filled disc with two slanted
   cut-out, up-right-looking eyes — instead of the stock robot glyph.
 
