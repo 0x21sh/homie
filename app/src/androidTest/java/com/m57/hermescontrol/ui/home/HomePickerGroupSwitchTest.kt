@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -158,6 +159,26 @@ class HomePickerGroupSwitchTest {
         assertEquals(ChatScreen, stack.lastOrNull())
         assertTrue(NavigationController.pendingNewChatNavigation?.startLiveCall == true)
         assertFalse(ComposerFocusRequest.pending)
+    }
+
+    @Test
+    fun contextMenuNewGroup_opensThePickerInGroupModeWithThePressedBot() {
+        showHome()
+        val row = rule.onNode(hasText("Cody") and hasAnyAncestor(hasTestTag("home_bot_list")))
+        row.performTouchInput { longClick() }
+        rule.waitForIdle()
+        rule.waitUntil(TIMEOUT_MS) {
+            rule.onAllNodesWithTag("home_bot_menu_new_group").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("home_bot_menu_new_session").assertExists()
+        rule.onNodeWithTag("home_bot_menu_live_call").assertExists()
+        rule.onNodeWithTag("home_bot_menu_new_group").performClick()
+        rule.waitUntil(TIMEOUT_MS) {
+            rule.onAllNodesWithTag("home_new_message_sheet").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("home_group_name").assertExists()
+        rule.onNodeWithTag("home_new_message_bot_cody").assertIsSelected()
     }
 
     @Test

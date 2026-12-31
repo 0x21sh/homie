@@ -111,6 +111,8 @@ fun BotHome(
     var showCreate by remember(state.connectionOwner) { mutableStateOf(false) }
     var showAppsSheet by remember { mutableStateOf(false) }
     var showNewMessage by remember { mutableStateOf(false) }
+    // Fork (homie): "Neuer Gruppenchat" from a bot's long-press menu preselects that bot.
+    var groupPreselect by remember { mutableStateOf<String?>(null) }
     var creatingGroup by remember(state.connectionOwner) { mutableStateOf(false) }
     var groupsExpanded by rememberSaveable { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
@@ -196,6 +198,7 @@ fun BotHome(
             iconFor = { state.iconFor(it.name) },
             onPick = { profile ->
                 showNewMessage = false
+                groupPreselect = null
                 openBot(
                     scope,
                     viewModel,
@@ -205,12 +208,17 @@ fun BotHome(
                     newChat = true,
                 )
             },
-            onDismiss = { showNewMessage = false },
+            onDismiss = {
+                showNewMessage = false
+                groupPreselect = null
+            },
             existingGroupNames = remember(state.hostedRooms) { state.activeHostedRooms.map { it.name } },
             creatingGroup = creatingGroup,
             remoteBotSource = remember(state.hostedCapabilities) { viewModel.remoteBotSource() },
             allowGroupChat = state.canCreateHostedRooms,
             seatableProfiles = state.hostedCapabilities?.seatableProfiles?.toSet(),
+            initialGroupMode = groupPreselect != null,
+            initialSelection = setOfNotNull(groupPreselect),
             onCreateGroup = { name, members, remoteBots ->
                 if (!creatingGroup && state.connectionOwner == connectionOwner) {
                     creatingGroup = true
@@ -223,6 +231,7 @@ fun BotHome(
                             NavigationController.navigateTo(HostedRoomsKey(roomId = roomId))
                         }
                         showNewMessage = false
+                        groupPreselect = null
                     }
                 }
             },
@@ -326,6 +335,10 @@ fun BotHome(
                                                 state = state,
                                                 viewModel = viewModel,
                                                 hasUnread = centerUnreadChats > 0 || centerWaitingChats > 0,
+                                                onNewGroup = { profile ->
+                                                    groupPreselect = profile.name
+                                                    showNewMessage = true
+                                                },
                                             )
                                         },
                                         avatar = {
@@ -419,6 +432,10 @@ fun BotHome(
                                                                             avatarMotion = avatarMotion,
                                                                             statuses = botStatuses,
                                                                             ringAngle = ringAngle,
+                                                                            onNewGroup = { pressed ->
+                                                                                groupPreselect = pressed.name
+                                                                                showNewMessage = true
+                                                                            },
                                                                         )
                                                                     }
                                                                 }
@@ -643,6 +660,10 @@ fun BotHome(
                                                             avatarMotion = avatarMotion,
                                                             statuses = botStatuses,
                                                             ringAngle = ringAngle,
+                                                            onNewGroup = { pressed ->
+                                                                groupPreselect = pressed.name
+                                                                showNewMessage = true
+                                                            },
                                                         )
                                                     }
                                                 }
@@ -719,6 +740,7 @@ private fun HomeBotListRow(
     avatarMotion: androidx.compose.animation.core.InfiniteTransition?,
     statuses: HomeBotStatus,
     ringAngle: State<Float>?,
+    onNewGroup: (ProfileInfo) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val openError = stringResource(R.string.bots_open_profile_failed)
@@ -779,6 +801,7 @@ private fun HomeBotListRow(
                 state = state,
                 viewModel = viewModel,
                 hasUnread = unreadChats > 0 || waitingChats > 0,
+                onNewGroup = onNewGroup,
             )
         },
     )

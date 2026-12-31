@@ -429,6 +429,7 @@ internal fun OrbitBotListRow(
     avatarMotion: InfiniteTransition?,
     statuses: HomeBotStatus,
     ringAngle: State<Float>?,
+    onNewGroup: (ProfileInfo) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -487,6 +488,7 @@ internal fun OrbitBotListRow(
                 state = state,
                 viewModel = viewModel,
                 hasUnread = unreadChats > 0 || waitingChats > 0,
+                onNewGroup = onNewGroup,
             )
         },
     )

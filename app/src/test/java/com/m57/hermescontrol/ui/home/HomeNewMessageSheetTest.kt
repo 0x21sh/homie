@@ -1,5 +1,7 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -30,6 +32,8 @@ class HomeNewMessageSheetTest {
     private fun showSheet(
         profiles: List<ProfileInfo> = listOf(def, cody, licht),
         allowGroupChat: Boolean = true,
+        initialGroupMode: Boolean = false,
+        initialSelection: Set<String> = emptySet(),
     ) {
         rule.setContent {
             HermesControlTheme {
@@ -40,6 +44,8 @@ class HomeNewMessageSheetTest {
                     onPick = {},
                     onDismiss = {},
                     allowGroupChat = allowGroupChat,
+                    initialGroupMode = initialGroupMode,
+                    initialSelection = initialSelection,
                 )
             }
         }
@@ -69,5 +75,24 @@ class HomeNewMessageSheetTest {
         showSheet(profiles = listOf(def), allowGroupChat = true)
 
         rule.onNodeWithTag("home_group_mode").assertDoesNotExist()
+    }
+
+    @Test
+    fun groupStart_opensTheGroupFormWithThePressedBotSelected() {
+        showSheet(initialGroupMode = true, initialSelection = setOf("cody"))
+
+        rule.onNodeWithTag("home_group_name").assertExists()
+        rule.onNodeWithTag("home_new_message_bot_cody").assertIsSelected()
+        rule.onNodeWithTag("home_new_message_bot_licht").assertIsNotSelected()
+    }
+
+    @Test
+    fun defaultPicker_startsWithoutPreselection() {
+        showSheet()
+
+        rule.onNodeWithTag("home_group_name").assertDoesNotExist()
+        rule.onNodeWithTag("home_group_mode").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("home_new_message_bot_cody").assertIsNotSelected()
     }
 }
