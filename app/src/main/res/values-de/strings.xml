@@ -1959,9 +1959,6 @@
     <string name="inbox_empty_title">Alles erledigt</string>
     <string name="inbox_empty_desc">Freigaben, Eingabeanfragen, abgeschlossene Läufe und Cron-Zustellungen erscheinen hier.</string>
     <string name="inbox_load_failed">Posteingang konnte nicht geladen werden</string>
-    <string name="inbox_status_waiting">Wartet</string>
-    <string name="inbox_status_finished">Fertig</string>
-    <string name="inbox_status_failed">Fehlgeschlagen</string>
     <string name="inbox_agents_section_sessions">Aktive Sessions</string>
     <string name="inbox_agents_section_processes">Hintergrundprozesse</string>
     <plurals name="inbox_agents_subagent_count">
