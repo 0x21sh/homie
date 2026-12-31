@@ -491,6 +491,19 @@ private fun ModelItemRow(
                     providerLabel = providerLabel,
                     currentLabel = currentLabel,
                 )
+                capabilities?.configured_effort?.takeIf { it.isNotBlank() }?.let { effort ->
+                    val label =
+                        if (effort == "none") {
+                            stringResource(R.string.model_reasoning_off_label)
+                        } else {
+                            reasoningEffortLabel(effort)
+                        }
+                    Text(
+                        text = stringResource(R.string.homie_model_configured_effort, label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
                 if (capabilities?.daybreak == true && onDaybreakToggle != null) {
                     DaybreakToggleRow(
                         enabled = daybreakEnabled,

@@ -99,6 +99,7 @@ data class ModelCapabilities(
     val context_window: Long? = null,
     val max_output_tokens: Long? = null,
     val model_family: String? = null,
+    val configured_effort: String? = null,
 )
 
 val CANONICAL_REASONING_EFFORTS: List<String> =
@@ -133,6 +134,7 @@ fun ModelCapabilities?.mergedWithCanonical(canonical: ModelCapabilities?): Model
         context_window = canonical.context_window ?: catalog?.context_window,
         max_output_tokens = canonical.max_output_tokens ?: catalog?.max_output_tokens,
         model_family = canonical.model_family ?: catalog?.model_family,
+        configured_effort = canonical.configured_effort ?: catalog?.configured_effort,
     )
 }
 

@@ -55,9 +55,9 @@ class InboxAttentionTest {
             assertEquals(setOf("research" to "r-live", "support" to "s-live"), queried.toSet())
             assertEquals(
                 listOf(
-                    InboxAttentionItem(research, "same-stored-id", "Report", 30.0, "approval-1"),
-                    InboxAttentionItem(research, "same-stored-id", "Report", 30.0, "approval-2"),
-                    InboxAttentionItem(support, "same-stored-id", null, 20.0, null),
+                    InboxAttentionItem(research, "same-stored-id", "Report", 30.0, "approval-1", "r-live"),
+                    InboxAttentionItem(research, "same-stored-id", "Report", 30.0, "approval-2", "r-live"),
+                    InboxAttentionItem(support, "same-stored-id", null, 20.0, null, "s-live"),
                 ),
                 snapshot.items,
             )

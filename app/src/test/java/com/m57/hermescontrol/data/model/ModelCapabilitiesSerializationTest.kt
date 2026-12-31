@@ -160,6 +160,17 @@ class ModelCapabilitiesSerializationTest {
     }
 
     @Test
+    fun configuredEffort_survivesModelInfoEnrichmentAndExplicitOffWins() {
+        val catalog = json.decodeFromString<ModelCapabilities>("""{"configured_effort":"high"}""")
+        val legacyInfo = json.decodeFromString<ModelCapabilities>("""{"supports_reasoning":true}""")
+        val canonicalOff = json.decodeFromString<ModelCapabilities>("""{"configured_effort":"none"}""")
+
+        assertEquals("high", catalog.mergedWithCanonical(legacyInfo)?.configured_effort)
+        assertEquals("none", catalog.mergedWithCanonical(canonicalOff)?.configured_effort)
+        assertNull(legacyInfo.mergedWithCanonical(legacyInfo)?.configured_effort)
+    }
+
+    @Test
     fun normalizeAdvertisedReasoningEfforts_filtersCanonicalOrderAndFallsBackOnEmpty() {
         assertNull(normalizeAdvertisedReasoningEfforts(null))
         assertNull(normalizeAdvertisedReasoningEfforts(emptyList()))

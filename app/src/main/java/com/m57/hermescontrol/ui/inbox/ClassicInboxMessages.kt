@@ -41,6 +41,7 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.HomeCronInboxStore
@@ -159,7 +160,7 @@ fun ClassicInboxMessagesContent(viewModel: CronJobsViewModel = viewModel()) {
                             TonalSectionLabel(stringResource(R.string.cron_inbox_attention_title))
                         }
                         items(waiting, key = { "waiting:${it.sessionId}:${it.approvalId.orEmpty()}" }) { item ->
-                            WaitingRow(item, enabled = !openingAttention) {
+                            WaitingRow(item, owner = dataScope.takeIf { connected }, enabled = !openingAttention) {
                                 haptic()
                                 openingAttention = true
                                 scope.launch {
@@ -248,11 +249,17 @@ private fun InboxMessageRow(
 @Composable
 private fun WaitingRow(
     item: InboxAttentionItem,
+    owner: DataScope?,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val renewed = rememberInboxClarifyActivity(item, owner)
     val label =
-        if (item.approvalId != null) R.string.cron_inbox_attention_approval else R.string.cron_inbox_attention_waiting
+        when {
+            item.approvalId != null -> R.string.cron_inbox_attention_approval
+            renewed -> R.string.homie_inbox_clarify_activity
+            else -> R.string.cron_inbox_attention_waiting
+        }
     val haptic = rememberHapticClick()
     ListItem(
         onClick = {

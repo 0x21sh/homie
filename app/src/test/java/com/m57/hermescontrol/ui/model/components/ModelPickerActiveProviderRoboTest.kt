@@ -14,10 +14,12 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelProvider
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
@@ -63,6 +65,42 @@ class ModelPickerActiveProviderRoboTest {
             context.getString(R.string.model_provider_expanded_state)
 
     private fun collapsed() = context.getString(R.string.model_provider_collapsed_state)
+
+    @Test
+    fun configuredEffortAppearsWhenTheCatalogArrivesAndDoesNotChangeThePick() {
+        var catalog by mutableStateOf(providers)
+        var picked = ""
+        val label =
+            context.getString(
+                R.string.homie_model_configured_effort,
+                context.getString(R.string.model_reasoning_off_label),
+            )
+        rule.setContent {
+            HermesControlTheme {
+                ModelPickerDialog(
+                    providers = catalog,
+                    title = "Choose model",
+                    currentModel = "openai/gpt-4",
+                    onSelect = { provider, model -> picked = "$provider/$model" },
+                    onDismiss = {},
+                )
+            }
+        }
+        rule.onNodeWithTag("model_provider_header_openai").performClick()
+        rule.onNodeWithText(label, useUnmergedTree = true).assertDoesNotExist()
+        rule.runOnIdle {
+            catalog =
+                listOf(
+                    providers.first().copy(
+                        capabilities =
+                            mapOf("gpt-4" to ModelCapabilities(configured_effort = "none")),
+                    ),
+                )
+        }
+        rule.onNodeWithText(label, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("model_item_openai_gpt-5").performClick()
+        assertEquals("openai/gpt-5", picked)
+    }
 
     @Test
     fun activeProviderStartsCollapsed_markedBlue_andExpandsOnTap() {

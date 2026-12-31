@@ -1424,6 +1424,7 @@ fun ChatScreen(
                                     viewModel.respondToApproval(action, requestId, reason, include)
                                 },
                                 onRespondClarify = viewModel::respondToClarify,
+                                onClarifyActivity = viewModel::reportClarifyActivity,
                                 onRespondClarifyBatch = viewModel::respondToClarifyBatch,
                                 onDismissClarify = viewModel::dismissClarify,
                                 onShowMessage = { message ->
