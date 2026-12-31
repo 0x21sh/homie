@@ -8,6 +8,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.12] - 2026-12-31
+
+### Added
+
+- Approvals: the server approval kind `spend` is accepted and shown like the other kinds.
+- Kanban: you can edit a task's title, priority, workspace, skills and goal mode, and unlink its parents.
+
+### Changed
+
+- Sending a message while a bot is still working now steers the running turn instead of silently
+  queuing it (new default); an explicitly chosen queue mode still queues.
+- Classic layout: long-press menus match Halo's, and the activity button and the
+  chat/call/new-group bot menu are fixed.
+- Classic chat: the header, composer and model picker now match Halo's, in the classic colours.
+- Halo/Classic home list: row clocks are centred.
+- Chat: tool outputs of a turn are grouped behind one expandable line (Settings → Chat → "Group tool outputs").
+
 ## [1.6.11] - 2026-12-30
 
 ### Added
@@ -315,7 +332,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Billing, achievements, vault, files and local model pages, the capabilities hub with plugins, MCP and toolsets, plus
   the remaining admin-only screens.
 
-## [Unreleased]
+## Historical notes from before 1.3.0
 
 ### Removed
 
