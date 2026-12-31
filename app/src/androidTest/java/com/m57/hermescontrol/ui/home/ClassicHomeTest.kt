@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
@@ -23,7 +24,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.m57.hermescontrol.ActivityScreen
 import com.m57.hermescontrol.BotHomeScreen
 import com.m57.hermescontrol.ChatScreen
 import com.m57.hermescontrol.HostedRoomsKey
@@ -41,6 +41,7 @@ import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.common.ComposerFocusRequest
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.just
 import io.mockk.runs
@@ -58,7 +59,8 @@ import org.junit.runner.RunWith
 
 /**
  * Fork (homie): classic home keeps the apps button on the left and the search field beside it, opens the
- * activity feed from its single right button, and carries chat, call and new group chat in a bot's long-press sheet.
+ * new-chat picker from its single right button (the pencil), and carries chat, call and new group chat in a bot's
+ * long-press sheet.
  */
 @RunWith(AndroidJUnit4::class)
 class ClassicHomeTest {
@@ -130,8 +132,9 @@ class ClassicHomeTest {
         rule.waitForIdle()
     }
 
-    private fun closeSearch(): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.chat_action_close_search)
+    private fun string(id: Int): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+
+    private fun closeSearch(): String = string(R.string.chat_action_close_search)
 
     private fun longPressRow(title: String) {
         rule
@@ -144,24 +147,45 @@ class ClassicHomeTest {
     }
 
     @Test
-    fun dock_showsTheSearchFieldBetweenAppsAndActivity() {
+    fun dock_showsTheSearchFieldBetweenAppsAndCompose() {
         showHome()
 
         rule.onNodeWithTag("home_apps_button").assertIsDisplayed()
         val search = rule.onNodeWithTag("home_chat_search").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val activity = rule.onNodeWithTag("home_activity_button").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val compose =
+            rule
+                .onNodeWithTag("home_compose_button")
+                .assertIsDisplayed()
+                .assertContentDescriptionEquals(string(R.string.home_new_message))
+                .getUnclippedBoundsInRoot()
         val apps = rule.onNodeWithTag("home_apps_button").getUnclippedBoundsInRoot()
         rule.onNodeWithTag("home_call_button").assertDoesNotExist()
-        rule.onNodeWithTag("home_new_message").assertDoesNotExist()
+        rule.onNodeWithTag("home_activity_button").assertDoesNotExist()
+        rule.onNodeWithTag("home_activity_badge", useUnmergedTree = true).assertDoesNotExist()
         assertTrue("search ${search.left} vs apps ${apps.right}", search.left > apps.right)
-        assertTrue("search ${search.right} vs activity ${activity.left}", search.right < activity.left)
-        val gaps = (search.left - apps.right) + (activity.left - search.right)
+        assertTrue("search ${search.right} vs compose ${compose.left}", search.right < compose.left)
+        val gaps = (search.left - apps.right) + (compose.left - search.right)
         assertTrue("field fills the space, gaps $gaps", gaps < 24.dp)
+    }
 
-        rule.onNodeWithTag("home_activity_button").performClick()
+    @Test
+    fun composeButton_listsTheBots_andAPickOpensANewChatWithTheComposerFocused() {
+        showHome()
+        rule.onNodeWithTag("home_compose_button").performClick()
+        rule.waitUntil(TIMEOUT_MS) {
+            rule.onAllNodesWithTag("home_new_message_sheet").fetchSemanticsNodes().isNotEmpty()
+        }
         rule.waitForIdle()
-        assertEquals(ActivityScreen, stack.lastOrNull())
-        assertEquals(BotHomeScreen, stack.firstOrNull())
+
+        rule.onNodeWithTag("home_new_message_bot_default").assertExists()
+        rule.onNodeWithTag("home_new_message_bot_licht").assertExists()
+        rule.onNodeWithTag("home_new_message_bot_cody").performClick()
+        rule.waitUntil(TIMEOUT_MS) { stack.lastOrNull() == ChatScreen }
+
+        rule.onNodeWithTag("home_new_message_sheet").assertDoesNotExist()
+        assertEquals(false, NavigationController.pendingNewChatNavigation?.startLiveCall)
+        assertTrue(ComposerFocusRequest.pending)
+        coVerify { bots.selectBot(cody) }
     }
 
     @Test
@@ -172,7 +196,7 @@ class ClassicHomeTest {
         rule.onNodeWithTag("home_chat_search").performClick()
         rule.onNodeWithTag("home_chat_search").assertIsFocused().performTextInput("a")
         rule.onNodeWithTag("home_apps_button").assertIsDisplayed()
-        rule.onNodeWithTag("home_activity_button").assertIsDisplayed()
+        rule.onNodeWithTag("home_compose_button").assertIsDisplayed()
         rule.onNodeWithTag("home_bot_list").assertDoesNotExist()
 
         rule.onNodeWithContentDescription(closeSearch()).performClick()
@@ -202,7 +226,7 @@ class ClassicHomeTest {
 
         rule.onNodeWithTag("home_apps_button").assertIsDisplayed()
         rule.onNodeWithTag("home_chat_search").assertDoesNotExist()
-        rule.onNodeWithTag("home_activity_button").assertDoesNotExist()
+        rule.onNodeWithTag("home_compose_button").assertDoesNotExist()
     }
 
     @Test

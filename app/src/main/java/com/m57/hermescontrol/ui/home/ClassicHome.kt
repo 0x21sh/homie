@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.PostAdd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -75,7 +76,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.m57.hermescontrol.ActivityScreen
 import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.InboxOverviewScreen
 import com.m57.hermescontrol.NavigationController
@@ -200,7 +200,6 @@ fun ClassicBotHome(
     val homeInbox by HomeCronInboxStore.state.collectAsStateWithLifecycle()
     val activeInbox by CronInboxBadgeStore.state.collectAsStateWithLifecycle()
     val inboxAttention = rememberInboxAttention(dataScope)
-    val activityBadge = !inboxAttention?.items.isNullOrEmpty()
     // Every profile counts here, also hidden ones without a row of their own on home.
     val anyInboxUnread =
         remember(state.profiles, dataScope, homeInbox, activeInbox) {
@@ -650,14 +649,12 @@ fun ClassicBotHome(
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                         ),
                 )
-                // Fork (homie): one button on the right opens the activity feed; chat and call
-                // moved into the bot's long-press menu.
+                // Fork (homie): the pencil on the right opens the bot picker; a pick starts a new chat.
                 HomeCornerButton(
-                    imageVector = HomeActivityFeedIcon,
-                    contentDescription = stringResource(R.string.orbit_tab_activity),
-                    onClick = { NavigationController.navigateTo(ActivityScreen) },
-                    showBadge = activityBadge,
-                    modifier = Modifier.testTag("home_activity_button"),
+                    imageVector = Icons.Outlined.PostAdd,
+                    contentDescription = stringResource(R.string.home_new_message),
+                    onClick = { showNewMessage = true },
+                    modifier = Modifier.testTag("home_compose_button"),
                 )
             }
         }
@@ -666,8 +663,8 @@ fun ClassicBotHome(
 
 /**
  * Fork (homie): a round corner button on the home screen, like the apps button: 48 dp circle on
- * the high container surface with an on-surface icon. Used for the apps drawer and the
- * activity feed.
+ * the high container surface with an on-surface icon. Used for the apps drawer and
+ * composing a new message.
  */
 @Composable
 private fun HomeCornerButton(
@@ -675,7 +672,6 @@ private fun HomeCornerButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showBadge: Boolean = false,
 ) {
     Box(
         modifier =
@@ -691,18 +687,6 @@ private fun HomeCornerButton(
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onSurface,
         )
-        if (showBadge) {
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(9.dp)
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                        .testTag("home_activity_badge"),
-            )
-        }
     }
 }
 
