@@ -3,13 +3,16 @@ package com.m57.hermescontrol.ui.common
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import com.m57.hermescontrol.data.model.SessionLiveStatus
@@ -35,9 +38,12 @@ class StatusBadgeColorTest {
         composeTestRule.setContent {
             HermesControlTheme(themePreference = ThemePreference.LIGHT) {
                 scheme = MaterialTheme.colorScheme
-                Column {
-                    StatusBadgeType.entries.forEach { type ->
-                        StatusBadge(type.name, type, Modifier.testTag("badge_$type"))
+                // At 160 dpi the thin default-font strokes are all antialiased; render larger.
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density * 2)) {
+                    Column {
+                        StatusBadgeType.entries.forEach { type ->
+                            StatusBadge(type.name, type, Modifier.testTag("badge_$type"))
+                        }
                     }
                 }
             }
