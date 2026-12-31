@@ -8,6 +8,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+
+- App design now offers Halo (the classic layout, now the default) and Orbit. The retired
+  Grok × Gemini layout falls back to Halo.
+- Halo keeps the centered chat header and floating composer. Tool outputs are grouped by turn.
+- History replaces the separate recent-chats list. The chosen app font also applies to code and logs.
+- Halo home: the activity button uses a feed icon instead of the reload glyph.
+
 ## [1.6.11] - 2026-12-30
 
 ### Added
