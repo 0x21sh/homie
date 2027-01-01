@@ -98,6 +98,9 @@ object AuthManager {
     private val _chatPinchZoomEnabledFlow = MutableStateFlow<Boolean>(false)
     val chatPinchZoomEnabledFlow: StateFlow<Boolean> = _chatPinchZoomEnabledFlow.asStateFlow()
 
+    private val _groupReasoningStepsFlow = MutableStateFlow(true)
+    val groupReasoningStepsFlow: StateFlow<Boolean> = _groupReasoningStepsFlow.asStateFlow()
+
     private val _hapticFeedbackEnabledFlow = MutableStateFlow(true)
     val hapticFeedbackEnabledFlow: StateFlow<Boolean> = _hapticFeedbackEnabledFlow.asStateFlow()
 
@@ -270,6 +273,7 @@ object AuthManager {
                         _chatFontScaleFlow.value = state.chatFontScale
                         AppFontStore.setFont(AppFont.fromId(state.appFontId))
                         _chatPinchZoomEnabledFlow.value = state.chatPinchZoomEnabled
+                        _groupReasoningStepsFlow.value = state.groupReasoningSteps
                         _hapticFeedbackEnabledFlow.value = state.hapticFeedbackEnabled
                         _autoRotateScreenEnabledFlow.value = state.autoRotateScreenEnabled
                         scope.launch {
@@ -280,6 +284,7 @@ object AuthManager {
                                 _chatFontScaleFlow.value = latest.chatFontScale
                                 AppFontStore.setFont(AppFont.fromId(latest.appFontId))
                                 _chatPinchZoomEnabledFlow.value = latest.chatPinchZoomEnabled
+                                _groupReasoningStepsFlow.value = latest.groupReasoningSteps
                                 _hapticFeedbackEnabledFlow.value = latest.hapticFeedbackEnabled
                                 _autoRotateScreenEnabledFlow.value = latest.autoRotateScreenEnabled
                                 syncCookieStoreForProfile(latest.selectedProfileId)
@@ -1146,6 +1151,11 @@ object AuthManager {
 
     fun setCompactChatActivityEnabled(enabled: Boolean) {
         serverStore.update { it.copy(compactChatActivity = enabled) }
+    }
+
+    fun setGroupReasoningSteps(enabled: Boolean) {
+        serverStore.update { it.copy(groupReasoningSteps = enabled) }
+        _groupReasoningStepsFlow.value = enabled
     }
 
     fun isGroupConsecutiveTools(): Boolean = serverStore.getLatestState().groupConsecutiveTools

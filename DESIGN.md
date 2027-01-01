@@ -64,10 +64,9 @@ independent animation loops.
   native press-shape adapters. Existing explicit shapes, padding, colors, enabled
   states, callbacks, and tooltips remain owned by the caller. Disabled icon actions
   inherit Material's disabled foreground rather than the enabled tint.
-- **Progress**: inline circular and linear progress use native wavy indicators.
-  Determinate values stay determinate; unknown-length work stays indeterminate.
-  Give linear waves their native height; do not squash or clip them into a thin
-  straight-bar slot. Shared full-screen `LoadingState` uses the native morphing
+- **Progress**: inline circular progress uses native wavy indicators. Linear progress uses
+  straight Material bars with rounded ends and animates changes to determinate values.
+  Unknown-length work stays indeterminate. Shared full-screen `LoadingState` uses the native morphing
   loading indicator. Existing skeleton loading remains a content placeholder.
 - **Choices**: existing single-choice segmented groups use connected native
   `ButtonGroup` / `ToggleButton` shapes and press motion, retaining one real

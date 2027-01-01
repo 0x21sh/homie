@@ -1285,6 +1285,7 @@ fun ChatScreen(
                 // unrelated state (todos, subagent indicators, streaming ticks, account
                 // usage polling, ...) churns during an active chat. That churn is exactly
                 // what made scrolling feel janky in busy chats but not quiet ones.
+                val groupReasoningSteps by AuthManager.groupReasoningStepsFlow.collectAsStateWithLifecycle()
                 val transcriptForList =
                     remember(
                         transcriptState,
@@ -1293,8 +1294,10 @@ fun ChatScreen(
                         preparingSpeechId,
                         voiceCallEntries,
                         currentSpeechScopeKey,
+                        groupReasoningSteps,
                     ) {
                         transcriptState.copy(
+                            groupReasoningSteps = groupReasoningSteps,
                             messages =
                                 withVoiceCallEntries(
                                     transcriptState.messages,

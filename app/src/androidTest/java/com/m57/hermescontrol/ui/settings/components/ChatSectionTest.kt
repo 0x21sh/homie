@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -185,6 +186,27 @@ class ChatSectionTest {
             .assertIsOff()
             .performClick()
         assertEquals(true, toggled)
+    }
+
+    @Test
+    fun groupReasoningStepsSwitchUpdatesInPlace() {
+        composeTestRule.setContent {
+            var grouped by remember { mutableStateOf(true) }
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                ChatSection(
+                    typingEffectEnabled = false,
+                    onTypingEffectEnabledChange = {},
+                    typingEffectDelayMs = 30,
+                    onTypingEffectDelayMsChange = {},
+                    groupReasoningSteps = grouped,
+                    onGroupReasoningStepsChange = { grouped = it },
+                )
+            }
+        }
+
+        val setting = composeTestRule.onNodeWithTag("settings_group_reasoning_steps").performScrollTo()
+        setting.assertIsOn().performClick()
+        setting.assertIsOff()
     }
 
     @Test

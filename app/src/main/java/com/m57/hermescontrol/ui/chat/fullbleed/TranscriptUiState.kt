@@ -40,6 +40,7 @@ data class TranscriptUiState(
     val showTokensPerSecond: Boolean,
     val groupConsecutiveTools: Boolean = false,
     val groupToolOutputs: Boolean = false,
+    val groupReasoningSteps: Boolean = false,
     val compactChatActivity: Boolean = false,
     val maxToolCallsPerTurn: Int?,
     val isLoading: Boolean,
