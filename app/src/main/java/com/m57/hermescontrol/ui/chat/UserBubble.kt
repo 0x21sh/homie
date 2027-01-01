@@ -57,7 +57,6 @@ import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.ChatReadingTypography
 import com.m57.hermescontrol.theme.LocalAppDesign
-import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.UserBubbleColors
@@ -151,27 +150,25 @@ fun UserBubble(
             contentAlignment = Alignment.CenterEnd,
         ) {
             val colors = MaterialTheme.colorScheme
-            // Variant C: primaryContainer. Only a non-default light style picked earlier still wins.
+            // Halo: the bubble is the global accent. Orbit keeps primaryContainer; only a non-default
+            // light style picked earlier still wins there.
             val style = LocalChatBubbleStyle.current
-            val bubbleColors =
-                if (MaterialTheme.colorScheme.background.luminance() < 0.5f || style == ChatBubbleStyle.SOLID) {
-                    UserBubbleColors(colors.primaryContainer, colors.onPrimaryContainer)
-                } else {
-                    userBubbleColors(colors, style)
-                }
-            // The color picked in the bot profile wins over the theme's bubble color.
-            val botColor = LocalBotBubbleColor.current
-            val bubbleColor = botColor ?: bubbleColors.container
-            val userBubbleTextColor =
-                if (botColor != null) {
-                    if (botColor.luminance() > 0.5f) {
-                        com.m57.hermescontrol.theme.HomeCanvas
-                    } else {
-                        com.m57.hermescontrol.theme.HomeInk
+            val bubble =
+                when {
+                    LocalAppDesign.current == AppDesign.CLASSIC -> {
+                        UserBubbleColors(colors.primary, colors.onPrimary)
                     }
-                } else {
-                    bubbleColors.content
+
+                    colors.background.luminance() < 0.5f || style == ChatBubbleStyle.SOLID -> {
+                        UserBubbleColors(colors.primaryContainer, colors.onPrimaryContainer)
+                    }
+
+                    else -> {
+                        userBubbleColors(colors, style)
+                    }
                 }
+            val bubbleColor = bubble.container
+            val userBubbleTextColor = bubble.content
             MessageTapMenu(content = message.content, enabled = !message.isStreaming, message = message) {
                 Surface(
                     modifier = Modifier.widthIn(max = maxBubbleWidth).testTag("chat_bubble_user"),

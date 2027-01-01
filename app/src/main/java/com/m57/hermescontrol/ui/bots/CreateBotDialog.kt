@@ -68,7 +68,6 @@ fun CreateBotDialog(
         name: String,
         title: String,
         description: String,
-        color: String,
         imageUrl: String?,
         icon: BotIcon?,
     ) -> Unit,
@@ -76,7 +75,6 @@ fun CreateBotDialog(
     var name by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var selectedColor by remember { mutableStateOf(DEFAULT_BOT_ACCENT) }
     var selectedImageUrl by remember { mutableStateOf<String?>(null) }
     var isUploadingImage by remember { mutableStateOf(false) }
     var uploadError by remember { mutableStateOf<String?>(null) }
@@ -159,7 +157,6 @@ fun CreateBotDialog(
                     name = (state.createdBotName ?: name).ifBlank { "bot" },
                     avatar =
                         BotAvatarMeta(
-                            color = selectedColor,
                             image_url = selectedImageUrl,
                         ),
                     size = 104.dp,
@@ -309,7 +306,7 @@ fun CreateBotDialog(
                     )
                 }
 
-                // Erscheinungsbild: accent colour (avatars are always round).
+                // Erscheinungsbild: the accent colour is global now (#146).
                 Column(Modifier.fillMaxWidth()) {
                     GroupedCardLabel(stringResource(R.string.grouped_appearance))
                     GroupedCard(
@@ -318,7 +315,7 @@ fun CreateBotDialog(
                             listOf(
                                 {
                                     GroupedPickerBlock(stringResource(R.string.bots_create_avatar_color)) {
-                                        BotAccentPicker(selected = selectedColor, onSelect = { selectedColor = it })
+                                        AccentMovedHint()
                                     }
                                 },
                             ),
@@ -333,7 +330,6 @@ fun CreateBotDialog(
                             name.trim(),
                             title.trim(),
                             description.trim(),
-                            selectedColor,
                             selectedImageUrl,
                             selectedIcon,
                         )

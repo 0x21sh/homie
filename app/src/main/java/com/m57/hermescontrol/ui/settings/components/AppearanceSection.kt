@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.DropdownMenu
+import com.m57.hermescontrol.data.local.AccentStore
 import com.m57.hermescontrol.data.local.AppDesignStore
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.model.TtsMode
@@ -44,6 +45,7 @@ import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.DEFAULT_CHAT_FONT_SCALE
+import com.m57.hermescontrol.theme.LocalAccentHex
 import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.chat.label
@@ -67,6 +69,8 @@ internal fun AppearanceSection(
     onFontFamilyChange: (AppFont) -> Unit = {},
     appDesign: AppDesign = LocalAppDesign.current,
     onAppDesignChange: (AppDesign) -> Unit = AppDesignStore::setDesign,
+    accentHex: String? = LocalAccentHex.current,
+    onAccentChange: (String?) -> Unit = AccentStore::setAccent,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -96,6 +100,11 @@ internal fun AppearanceSection(
                     )
                 }
             }
+        }
+
+        // The accent belongs to Halo; Orbit keeps its own colours.
+        if (appDesign == AppDesign.CLASSIC) {
+            AccentSection(accentHex = accentHex, onAccentChange = onAccentChange)
         }
 
         Column(modifier = Modifier.fillMaxWidth()) {

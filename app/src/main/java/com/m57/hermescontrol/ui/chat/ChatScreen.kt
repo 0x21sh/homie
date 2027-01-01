@@ -118,13 +118,11 @@ import com.m57.hermescontrol.launchExternalActivityWithLease
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
-import com.m57.hermescontrol.theme.LocalBotBubbleColor
 import com.m57.hermescontrol.theme.LocalChatFontScale
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.chatFontScaleForIndex
 import com.m57.hermescontrol.theme.chatFontScaleIndex
 import com.m57.hermescontrol.ui.bots.BotsViewModel
-import com.m57.hermescontrol.ui.bots.botAccentColor
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactPreviewDialog
@@ -928,991 +926,987 @@ fun ChatScreen(
             onDirectActionHandled = { sessionDirectAction = null },
         )
     }
-    CompositionLocalProvider(
-        LocalBotBubbleColor provides headerBot?.let { botAccentColor(it.displayAvatarMeta?.color) },
-    ) {
-        HermesScaffold(
-            showConnectionBanner = false,
-            modifier = modifier,
-            // Floating controls over the chat: content scrolls beneath them.
-            floatingTopBar = true,
-            centerFloatingTitle = LocalAppDesign.current == AppDesign.CLASSIC,
-            floatingTitlePadding = PaddingValues(start = 4.dp, end = 4.dp),
-            title = {
-                ChatHeaderPillForDesign(
-                    design = LocalAppDesign.current,
-                    avatar = {
-                        // #1747: an untitled chat shows the active profile's agent name.
-                        // The header shows the bot icon and name only, never the chat title or summary.
-                        if (headerBot != null && headerBot.name !in botsState.avatarResolved) {
-                            // Photo lookup pending: leave the spot empty so no stock icon shows during the transition.
-                            Spacer(modifier = Modifier.size(26.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                        } else if (headerBot != null) {
-                            BotAvatar(
-                                name = headerBot.effectiveTitle,
-                                avatar =
-                                    headerBot
-                                        .resolvedBotAvatar(botsState.avatarDataUrls)
-                                        ?.copy(shape = "circle"),
-                                mobileIcon = botsState.iconFor(headerBot.name),
-                                defaultLogo = botsState.usesDefaultLogo(headerBot.name),
-                                size = 26.dp,
-                                showPresence = false,
-                                animateImage = false,
-                                // Like home: no per-bot colour disc, only the icon on the pill colour.
-                                backgroundColor = MaterialTheme.colorScheme.background,
-                            )
-                        }
-                    },
-                    trailing = {
-                        // Connection status dot — red when offline, hidden when connected
-                        if (!state.isConnected) {
-                            val disconnectedLabel = stringResource(R.string.chat_status_disconnected)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .size(10.dp)
-                                        .clip(CircleShape)
-                                        .background(LocalHermesStatusColors.current.error)
-                                        .semantics { contentDescription = disconnectedLabel },
-                            )
-                        }
-                        // Terminal backend chip (issue #860) — ssh/docker/... next to the
-                        // title; hidden when local (default) or absent.
-                        val terminalBackend = state.terminalBackend
-                        if (!terminalBackend.isNullOrBlank() && terminalBackend != "local") {
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.widthIn(max = 48.dp),
-                            ) {
-                                Text(
-                                    text = terminalBackend,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    },
-                    name = {
-                        val botName = headerBot?.effectiveTitle ?: agentName
-                        Box {
-                            AutoScrollingTitleText(
-                                text = botName,
-                                modifier = Modifier.testTag("chat_bot_settings"),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                onClick =
-                                    openBotSettings?.let { open ->
-                                        { open(BotSettingsPage.OVERVIEW) }
-                                    },
-                                onLongClickLabel = stringResource(R.string.chat_session_actions_open),
-                                onLongClick = if (savedSessionId == null) null else ({ showTitleActions = true }),
-                            )
-                            HeaderSessionActions()
-                        }
-                    },
-                )
-            },
-            navigationIcon = NavIcon.Back(navigateBackFromChat),
-            snackbarHost = {
-                SnackbarHost(snackbarHostState, modifier = Modifier.imePadding()) { data ->
-                    val statusColors = LocalHermesStatusColors.current
-                    val isSuccess = data.visuals is SuccessSnackbarVisuals || data.visuals.message.startsWith("Saved ")
-                    Snackbar(
-                        snackbarData = data,
-                        containerColor =
-                            if (isSuccess) statusColors.success else MaterialTheme.colorScheme.errorContainer,
-                        contentColor =
-                            if (isSuccess) statusColors.onSuccess else MaterialTheme.colorScheme.onErrorContainer,
-                        actionColor =
-                            if (isSuccess) statusColors.onSuccess else MaterialTheme.colorScheme.onErrorContainer,
-                        dismissActionContentColor =
-                            if (isSuccess) statusColors.onSuccess else MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
-            },
-            actions = {
-                // Fork (homie): ⋯ opens the chat management sheet (history, rename, archive, delete).
-                FloatingCircleButton(
-                    imageVector = Icons.Filled.MoreHoriz,
-                    label = stringResource(R.string.chat_manage_button),
-                    onClick = { showTitleActions = true },
-                    modifier = Modifier.testTag("chat_manage_button"),
-                )
-                FloatingCircleButton(
-                    imageVector = Icons.Filled.Add,
-                    label = stringResource(R.string.content_desc_new_chat),
-                    onClick = { viewModel.createNewSession() },
-                    modifier = Modifier.testTag("chat_new_chat_button"),
-                )
-            },
-        ) { scaffoldPadding ->
-            @Composable
-            fun ChatComposerBar() {
-                ChatInputBar(
-                    inputState = inputState,
-                    receiveContentListener = imagePaste,
-                    isReceivingContent = imagePaste.isReceiving,
-                    onSend = ::submitComposer,
-                    onMicTap = mediaLaunchers.onMicTap,
-                    onMicHoldStart = mediaLaunchers.onMicHoldStart,
-                    onMicHoldEnd = mediaLaunchers.onMicHoldEnd,
-                    onMicHoldCancel = mediaLaunchers.onMicHoldCancel,
-                    onMicLock = mediaLaunchers.onMicLock,
-                    isRecordingVoice = mediaLaunchers.isRecordingVoice,
-                    keyboardCollapses = voiceNoteKeyboardCollapses,
-                    isVoiceNoteLocked = mediaLaunchers.isVoiceNoteLocked,
-                    isTranscribingVoiceNote = state.isTranscribingVoiceNote,
-                    showLiveCallButton =
-                        shouldShowLiveCallButton(
-                            isConnected = state.isConnected,
-                            status = voiceLiveStatus,
-                            isRecordingVoice = mediaLaunchers.isRecordingVoice,
-                            isTranscribingVoiceNote = state.isTranscribingVoiceNote,
-                        ) && !voiceLiveState.isActive,
-                    onLiveCallTap = requestStartLiveCall,
-                    amplitudeProvider = mediaLaunchers.amplitudeProvider,
-                    onStopGeneration = { viewModel.interruptSession() },
-                    isAgentTyping = state.isAgentTyping,
-                    canInterrupt = state.canInterrupt,
-                    isConnected = state.isConnected,
-                    isSessionReady = (state.isSessionReady || state.isDraftSession) && !timelineState.isHistorical,
-                    sessionPreparationFailed = state.resumeError != null,
-                    commandCatalog = state.commandCatalog,
-                    slashUsageCounts = state.slashUsageCounts,
-                    promptHistory = state.promptHistory,
-                    promptSuggestion = state.promptSuggestion,
-                    onDismissPromptSuggestion = viewModel::dismissPromptSuggestion,
-                    replyTarget = state.replyTarget,
-                    onDismissReplyTarget = viewModel::clearReplyTarget,
-                    pendingAttachments = state.pendingAttachments,
-                    onCameraTap = mediaLaunchers.onCameraTap,
-                    onImageTap = mediaLaunchers.onImageTap,
-                    onFileTap = mediaLaunchers.onFileTap,
-                    onRemoveAttachment = viewModel::removeAttachment,
-                    onSendOriginalChange = viewModel::setAttachmentSendOriginal,
-                    onPreviewAttachment = { attachment ->
-                        if (attachment.isImage) {
-                            viewingImage =
-                                ImageViewerModel(
-                                    model = attachment.uri,
-                                    name = attachment.name,
-                                    mimeType = attachment.mimeType,
-                                )
-                        }
-                    },
-                    currentSessionModel = state.currentSessionModel,
-                    showModelProvider = state.showModelProvider,
-                    reasoningLevel = state.reasoningLevel,
-                    reasoningWireLevel = state.reasoningWireLevel,
-                    pendingReasoningLevel = state.pendingReasoningLevel,
-                    onModelTap = { viewModel.openModelPicker() },
-                    onReasoningTap = { level -> viewModel.setReasoningLevel(level) },
-                    canDisableReasoning = state.currentModelCapabilities?.can_disable_reasoning,
-                    supportsReasoning = state.currentModelCapabilities?.reasoningSupport,
-                    reasoningEfforts = state.currentModelCapabilities?.reasoning_efforts,
-                    fastMode = state.fastMode,
-                    fastSupported = state.currentModelCapabilities?.fast == true,
-                    isFastModeChanging = state.isFastModeChanging,
-                    onToggleFastMode = { viewModel.toggleFastMode() },
-                    homeBar = true,
-                    askLabel = stringResource(R.string.home_ask_bot, agentName),
-                )
-            }
-
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
-                        .imePadding()
-                        .wrapContentWidth(Alignment.CenterHorizontally)
-                        .widthIn(max = ReadableContentMaxWidth),
-            ) {
-                // Banners float under the top bar so the transcript can scroll beneath both.
-                val topBanners: @Composable ColumnScope.() -> Unit = {
-                    ChatConnectionBanner(
-                        connectionStatus = state.connectionStatus,
-                        onReconnect = viewModel::reconnect,
-                        onReloginClick = viewModel.relogin::open,
-                    )
-
-                    // Issue #942: compact glanceable progress strip while work is active.
-                    // Bound to the same hydrated todos / subagentIndicators state.
-                    // Auto-hides when all todos complete/cancel and no subagent is running.
-                    val workActive =
-                        shouldShowProgressChip(state.todos, state.subagentIndicators, state.backgroundProcesses)
-                    TaskProgressChip(
-                        visible = workActive,
-                        todos = state.todos,
-                        indicators = state.subagentIndicators,
-                        processes = state.backgroundProcesses,
-                        onClick = {
-                            showSubagentInspectionSheet = true
-                            scrollController.resumeFollowing()
-                        },
-                    )
-
-                    // Issue #1247: compact live strip for active session goal, loop, or heartbeat.
-                    SessionControlStrip(
-                        state = sessionControlState,
-                        onClick = { showSessionControlSheet = true },
-                    )
-
-                    credentialWarning?.let { warning ->
-                        CredentialWarningBanner(
-                            warning = warning,
-                            onDismiss = { HermesWsClient.clearCredentialWarning() },
+    HermesScaffold(
+        showConnectionBanner = false,
+        modifier = modifier,
+        // Floating controls over the chat: content scrolls beneath them.
+        floatingTopBar = true,
+        centerFloatingTitle = LocalAppDesign.current == AppDesign.CLASSIC,
+        floatingTitlePadding = PaddingValues(start = 4.dp, end = 4.dp),
+        title = {
+            ChatHeaderPillForDesign(
+                design = LocalAppDesign.current,
+                avatar = {
+                    // #1747: an untitled chat shows the active profile's agent name.
+                    // The header shows the bot icon and name only, never the chat title or summary.
+                    if (headerBot != null && headerBot.name !in botsState.avatarResolved) {
+                        // Photo lookup pending: leave the spot empty so no stock icon shows during the transition.
+                        Spacer(modifier = Modifier.size(26.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                    } else if (headerBot != null) {
+                        BotAvatar(
+                            name = headerBot.effectiveTitle,
+                            avatar =
+                                headerBot
+                                    .resolvedBotAvatar(botsState.avatarDataUrls)
+                                    ?.copy(shape = "circle"),
+                            mobileIcon = botsState.iconFor(headerBot.name),
+                            defaultLogo = botsState.usesDefaultLogo(headerBot.name),
+                            size = 26.dp,
+                            showPresence = false,
+                            animateImage = false,
+                            // Like home: no per-bot colour disc, only the icon on the pill colour.
+                            backgroundColor = MaterialTheme.colorScheme.background,
                         )
                     }
-
-                    // Issue #890: launch update check — non-blocking banner when a
-                    // newer release exists. Tapping "Update" opens the in-place dialog.
-                    ChatAppUpdateSection()
-
-                    AnimatedVisibility(
-                        visible = searchState.isActive,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut(),
-                    ) {
+                },
+                trailing = {
+                    // Connection status dot — red when offline, hidden when connected
+                    if (!state.isConnected) {
+                        val disconnectedLabel = stringResource(R.string.chat_status_disconnected)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(LocalHermesStatusColors.current.error)
+                                    .semantics { contentDescription = disconnectedLabel },
+                        )
+                    }
+                    // Terminal backend chip (issue #860) — ssh/docker/... next to the
+                    // title; hidden when local (default) or absent.
+                    val terminalBackend = state.terminalBackend
+                    if (!terminalBackend.isNullOrBlank() && terminalBackend != "local") {
+                        Spacer(modifier = Modifier.width(4.dp))
                         Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border =
-                                BorderStroke(
-                                    width = 1.dp,
-                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f),
-                                ),
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.widthIn(max = 48.dp),
                         ) {
-                            Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                SearchBarRow(
-                                    searchQuery = searchState.query,
-                                    onQueryChange = { viewModel.setSearchQuery(it) },
-                                    searchMatchCount = searchState.matchTotal,
-                                    searchMatchCapped = searchState.matchCapped,
-                                    currentMatchIndex = searchState.currentIndex,
-                                    onNavigateUp = { viewModel.navigateSearchMatch(-1) },
-                                    onNavigateDown = { viewModel.navigateSearchMatch(1) },
-                                    onClose = { viewModel.clearSearch() },
-                                )
-                            }
+                            Text(
+                                text = terminalBackend,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
+                },
+                name = {
+                    val botName = headerBot?.effectiveTitle ?: agentName
+                    Box {
+                        AutoScrollingTitleText(
+                            text = botName,
+                            modifier = Modifier.testTag("chat_bot_settings"),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            onClick =
+                                openBotSettings?.let { open ->
+                                    { open(BotSettingsPage.OVERVIEW) }
+                                },
+                            onLongClickLabel = stringResource(R.string.chat_session_actions_open),
+                            onLongClick = if (savedSessionId == null) null else ({ showTitleActions = true }),
+                        )
+                        HeaderSessionActions()
+                    }
+                },
+            )
+        },
+        navigationIcon = NavIcon.Back(navigateBackFromChat),
+        snackbarHost = {
+            SnackbarHost(snackbarHostState, modifier = Modifier.imePadding()) { data ->
+                val statusColors = LocalHermesStatusColors.current
+                val isSuccess = data.visuals is SuccessSnackbarVisuals || data.visuals.message.startsWith("Saved ")
+                Snackbar(
+                    snackbarData = data,
+                    containerColor =
+                        if (isSuccess) statusColors.success else MaterialTheme.colorScheme.errorContainer,
+                    contentColor =
+                        if (isSuccess) statusColors.onSuccess else MaterialTheme.colorScheme.onErrorContainer,
+                    actionColor =
+                        if (isSuccess) statusColors.onSuccess else MaterialTheme.colorScheme.onErrorContainer,
+                    dismissActionContentColor =
+                        if (isSuccess) statusColors.onSuccess else MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+        },
+        actions = {
+            // Fork (homie): ⋯ opens the chat management sheet (history, rename, archive, delete).
+            FloatingCircleButton(
+                imageVector = Icons.Filled.MoreHoriz,
+                label = stringResource(R.string.chat_manage_button),
+                onClick = { showTitleActions = true },
+                modifier = Modifier.testTag("chat_manage_button"),
+            )
+            FloatingCircleButton(
+                imageVector = Icons.Filled.Add,
+                label = stringResource(R.string.content_desc_new_chat),
+                onClick = { viewModel.createNewSession() },
+                modifier = Modifier.testTag("chat_new_chat_button"),
+            )
+        },
+    ) { scaffoldPadding ->
+        @Composable
+        fun ChatComposerBar() {
+            ChatInputBar(
+                inputState = inputState,
+                receiveContentListener = imagePaste,
+                isReceivingContent = imagePaste.isReceiving,
+                onSend = ::submitComposer,
+                onMicTap = mediaLaunchers.onMicTap,
+                onMicHoldStart = mediaLaunchers.onMicHoldStart,
+                onMicHoldEnd = mediaLaunchers.onMicHoldEnd,
+                onMicHoldCancel = mediaLaunchers.onMicHoldCancel,
+                onMicLock = mediaLaunchers.onMicLock,
+                isRecordingVoice = mediaLaunchers.isRecordingVoice,
+                keyboardCollapses = voiceNoteKeyboardCollapses,
+                isVoiceNoteLocked = mediaLaunchers.isVoiceNoteLocked,
+                isTranscribingVoiceNote = state.isTranscribingVoiceNote,
+                showLiveCallButton =
+                    shouldShowLiveCallButton(
+                        isConnected = state.isConnected,
+                        status = voiceLiveStatus,
+                        isRecordingVoice = mediaLaunchers.isRecordingVoice,
+                        isTranscribingVoiceNote = state.isTranscribingVoiceNote,
+                    ) && !voiceLiveState.isActive,
+                onLiveCallTap = requestStartLiveCall,
+                amplitudeProvider = mediaLaunchers.amplitudeProvider,
+                onStopGeneration = { viewModel.interruptSession() },
+                isAgentTyping = state.isAgentTyping,
+                canInterrupt = state.canInterrupt,
+                isConnected = state.isConnected,
+                isSessionReady = (state.isSessionReady || state.isDraftSession) && !timelineState.isHistorical,
+                sessionPreparationFailed = state.resumeError != null,
+                commandCatalog = state.commandCatalog,
+                slashUsageCounts = state.slashUsageCounts,
+                promptHistory = state.promptHistory,
+                promptSuggestion = state.promptSuggestion,
+                onDismissPromptSuggestion = viewModel::dismissPromptSuggestion,
+                replyTarget = state.replyTarget,
+                onDismissReplyTarget = viewModel::clearReplyTarget,
+                pendingAttachments = state.pendingAttachments,
+                onCameraTap = mediaLaunchers.onCameraTap,
+                onImageTap = mediaLaunchers.onImageTap,
+                onFileTap = mediaLaunchers.onFileTap,
+                onRemoveAttachment = viewModel::removeAttachment,
+                onSendOriginalChange = viewModel::setAttachmentSendOriginal,
+                onPreviewAttachment = { attachment ->
+                    if (attachment.isImage) {
+                        viewingImage =
+                            ImageViewerModel(
+                                model = attachment.uri,
+                                name = attachment.name,
+                                mimeType = attachment.mimeType,
+                            )
+                    }
+                },
+                currentSessionModel = state.currentSessionModel,
+                showModelProvider = state.showModelProvider,
+                reasoningLevel = state.reasoningLevel,
+                reasoningWireLevel = state.reasoningWireLevel,
+                pendingReasoningLevel = state.pendingReasoningLevel,
+                onModelTap = { viewModel.openModelPicker() },
+                onReasoningTap = { level -> viewModel.setReasoningLevel(level) },
+                canDisableReasoning = state.currentModelCapabilities?.can_disable_reasoning,
+                supportsReasoning = state.currentModelCapabilities?.reasoningSupport,
+                reasoningEfforts = state.currentModelCapabilities?.reasoning_efforts,
+                fastMode = state.fastMode,
+                fastSupported = state.currentModelCapabilities?.fast == true,
+                isFastModeChanging = state.isFastModeChanging,
+                onToggleFastMode = { viewModel.toggleFastMode() },
+                homeBar = true,
+                askLabel = stringResource(R.string.home_ask_bot, agentName),
+            )
+        }
 
-                    if (timelineState.isHistorical) {
-                        ChatHistoryWindowBanner(
-                            hasOlder = timelineState.historyHasOlder,
-                            hasNewer = timelineState.historyHasNewer,
-                            onReturnToLatest = {
-                                viewModel.returnToLatestMessages()
-                                scrollController.jumpToBottom()
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .imePadding()
+                    .wrapContentWidth(Alignment.CenterHorizontally)
+                    .widthIn(max = ReadableContentMaxWidth),
+        ) {
+            // Banners float under the top bar so the transcript can scroll beneath both.
+            val topBanners: @Composable ColumnScope.() -> Unit = {
+                ChatConnectionBanner(
+                    connectionStatus = state.connectionStatus,
+                    onReconnect = viewModel::reconnect,
+                    onReloginClick = viewModel.relogin::open,
+                )
+
+                // Issue #942: compact glanceable progress strip while work is active.
+                // Bound to the same hydrated todos / subagentIndicators state.
+                // Auto-hides when all todos complete/cancel and no subagent is running.
+                val workActive =
+                    shouldShowProgressChip(state.todos, state.subagentIndicators, state.backgroundProcesses)
+                TaskProgressChip(
+                    visible = workActive,
+                    todos = state.todos,
+                    indicators = state.subagentIndicators,
+                    processes = state.backgroundProcesses,
+                    onClick = {
+                        showSubagentInspectionSheet = true
+                        scrollController.resumeFollowing()
+                    },
+                )
+
+                // Issue #1247: compact live strip for active session goal, loop, or heartbeat.
+                SessionControlStrip(
+                    state = sessionControlState,
+                    onClick = { showSessionControlSheet = true },
+                )
+
+                credentialWarning?.let { warning ->
+                    CredentialWarningBanner(
+                        warning = warning,
+                        onDismiss = { HermesWsClient.clearCredentialWarning() },
+                    )
+                }
+
+                // Issue #890: launch update check — non-blocking banner when a
+                // newer release exists. Tapping "Update" opens the in-place dialog.
+                ChatAppUpdateSection()
+
+                AnimatedVisibility(
+                    visible = searchState.isActive,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut(),
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border =
+                            BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f),
+                            ),
+                    ) {
+                        Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            SearchBarRow(
+                                searchQuery = searchState.query,
+                                onQueryChange = { viewModel.setSearchQuery(it) },
+                                searchMatchCount = searchState.matchTotal,
+                                searchMatchCapped = searchState.matchCapped,
+                                currentMatchIndex = searchState.currentIndex,
+                                onNavigateUp = { viewModel.navigateSearchMatch(-1) },
+                                onNavigateDown = { viewModel.navigateSearchMatch(1) },
+                                onClose = { viewModel.clearSearch() },
+                            )
+                        }
+                    }
+                }
+
+                if (timelineState.isHistorical) {
+                    ChatHistoryWindowBanner(
+                        hasOlder = timelineState.historyHasOlder,
+                        hasNewer = timelineState.historyHasNewer,
+                        onReturnToLatest = {
+                            viewModel.returnToLatestMessages()
+                            scrollController.jumpToBottom()
+                        },
+                    )
+                }
+            }
+            val floatingTop = scaffoldPadding.calculateTopPadding()
+            val density = LocalDensity.current
+            var topBannersHeight by remember { mutableStateOf(0.dp) }
+
+            // Pinch-to-zoom uses larger steps. Render the saved scale directly
+            // so finer values set by the slider carry through to the transcript.
+            val pinchZoomEnabled by AuthManager.chatPinchZoomEnabledFlow.collectAsStateWithLifecycle()
+            val savedChatFontScale = LocalChatFontScale.current
+            val savedChatFontIndex = chatFontScaleIndex(savedChatFontScale)
+            var pinchChatFontIndex by remember { mutableStateOf<Int?>(null) }
+            val chatFontIndex = pinchChatFontIndex ?: savedChatFontIndex
+            // pointerInput captures its first composition; read the live index
+            // and callback through updated state so a second pinch continues
+            // from the current size instead of snapping back.
+            val currentChatFontIndex = rememberUpdatedState(chatFontIndex)
+            val onChatFontIndexChange =
+                rememberUpdatedState<(Int) -> Unit>({ index ->
+                    pinchChatFontIndex = index
+                    AuthManager.setChatFontScale(chatFontScaleForIndex(index))
+                })
+            // Release the pinch override only once the persisted scale arrives
+            // through LocalChatFontScale (a recomposition later); clearing it
+            // immediately would flash the old size for a frame.
+            LaunchedEffect(savedChatFontScale, pinchChatFontIndex) {
+                val pinched = pinchChatFontIndex
+                if (pinched != null && chatFontScaleForIndex(pinched) == savedChatFontScale) {
+                    pinchChatFontIndex = null
+                }
+            }
+            val chatFontScale = pinchChatFontIndex?.let(::chatFontScaleForIndex) ?: savedChatFontScale
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .pinchToChatFontScale(
+                            enabled = pinchZoomEnabled,
+                            currentIndex = { currentChatFontIndex.value },
+                            onIndexChange = { onChatFontIndexChange.value(it) },
+                        ),
+            ) {
+                val onSaveAttachment: (com.m57.hermescontrol.data.model.Attachment) -> Unit = { attachment ->
+                    if (canStartAttachmentSave(pendingSavePath, state.savingAttachmentPath)) {
+                        pendingSavePath = viewModel.gatewayPathFor(attachment)
+                        pendingSaveName = attachment.name
+                        pendingSaveMimeType = attachment.mimeType
+                        launchExternalActivity {
+                            saveAttachmentLauncher.launch(
+                                Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                                    addCategory(Intent.CATEGORY_OPENABLE)
+                                    type =
+                                        attachment.mimeType
+                                            .substringBefore(';')
+                                            .trim()
+                                            .takeIf { it.isNotBlank() } ?: "application/octet-stream"
+                                    putExtra(
+                                        Intent.EXTRA_TITLE,
+                                        attachment.name
+                                            .substringAfterLast('/')
+                                            .substringAfterLast('\\')
+                                            .ifBlank { "download" },
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+
+                // Memoized against its real inputs (instead of a fresh .copy() on every
+                // ChatScreen recomposition) so FullBleedChatList — now that
+                // TranscriptUiState is @Immutable — can actually skip recomposing while
+                // unrelated state (todos, subagent indicators, streaming ticks, account
+                // usage polling, ...) churns during an active chat. That churn is exactly
+                // what made scrolling feel janky in busy chats but not quiet ones.
+                val transcriptForList =
+                    remember(
+                        transcriptState,
+                        pendingSavePath,
+                        speakingMessageId,
+                        preparingSpeechId,
+                        voiceCallEntries,
+                        currentSpeechScopeKey,
+                    ) {
+                        transcriptState.copy(
+                            messages =
+                                withVoiceCallEntries(
+                                    transcriptState.messages,
+                                    voiceCallEntries.filter { it.sessionKey == currentSpeechScopeKey },
+                                ),
+                            savingAttachmentPath = pendingSavePath ?: transcriptState.savingAttachmentPath,
+                            speakingMessageId = speakingMessageId,
+                            preparingSpeechId = preparingSpeechId,
+                        )
+                    }
+                // TranscriptActions is a plain class (identity equals), so it must keep a
+                // stable instance across recompositions too, or the memoized transcript
+                // above buys nothing: FullBleedChatList would still see a "changed"
+                // parameter every time. Captures that legitimately vary while the actions
+                // object stays put are read through rememberUpdatedState.
+                val currentOnSaveAttachment = rememberUpdatedState(onSaveAttachment)
+                val currentDataScope = rememberUpdatedState(dataScope)
+                val currentActiveSessionId = rememberUpdatedState(activeSessionId)
+                val transcriptActions =
+                    remember(viewModel, scrollScope, snackbarHostState, speechController) {
+                        TranscriptActions(
+                            onLoadOlder = viewModel::loadOlderMessages,
+                            onOpenAttachment = viewModel::openAttachment,
+                            onSaveAttachment = { attachment -> currentOnSaveAttachment.value(attachment) },
+                            onImageClick = { viewingImage = it },
+                            onArtifactClick = { viewingArtifact = it },
+                            onRespondApproval = { action, requestId, reason, include ->
+                                viewModel.respondToApproval(action, requestId, reason, include)
+                            },
+                            onRespondClarify = viewModel::respondToClarify,
+                            onClarifyActivity = viewModel::reportClarifyActivity,
+                            onRespondClarifyBatch = viewModel::respondToClarifyBatch,
+                            onDismissClarify = viewModel::dismissClarify,
+                            onShowMessage = { message ->
+                                scrollScope.launch { snackbarHostState.showSnackbar(message) }
+                            },
+                            onRespondVaultUnlock = viewModel::respondToVaultUnlock,
+                            onDismissVaultUnlock = viewModel::dismissVaultUnlock,
+                            onRespondVaultSaveLogin = viewModel::respondToVaultSaveLogin,
+                            onDismissVaultSaveLogin = viewModel::dismissVaultSaveLogin,
+                            onRespondVaultCode = viewModel::respondToVaultCode,
+                            onDismissVaultCode = viewModel::dismissVaultCode,
+                            onToggleSpeak = { message ->
+                                val owner = currentDataScope.value
+                                val sessionId = currentActiveSessionId.value ?: "none"
+                                val scopeKey = "${owner?.inMemoryKey(localKey = sessionId)}"
+                                speechController.toggle(
+                                    SpeechRequest(
+                                        scopeKey = scopeKey,
+                                        messageId = message.id,
+                                        text = SpeechText.stripMarkdownForSpeech(message.content),
+                                    ),
+                                )
                             },
                         )
                     }
-                }
-                val floatingTop = scaffoldPadding.calculateTopPadding()
-                val density = LocalDensity.current
-                var topBannersHeight by remember { mutableStateOf(0.dp) }
 
-                // Pinch-to-zoom uses larger steps. Render the saved scale directly
-                // so finer values set by the slider carry through to the transcript.
-                val pinchZoomEnabled by AuthManager.chatPinchZoomEnabledFlow.collectAsStateWithLifecycle()
-                val savedChatFontScale = LocalChatFontScale.current
-                val savedChatFontIndex = chatFontScaleIndex(savedChatFontScale)
-                var pinchChatFontIndex by remember { mutableStateOf<Int?>(null) }
-                val chatFontIndex = pinchChatFontIndex ?: savedChatFontIndex
-                // pointerInput captures its first composition; read the live index
-                // and callback through updated state so a second pinch continues
-                // from the current size instead of snapping back.
-                val currentChatFontIndex = rememberUpdatedState(chatFontIndex)
-                val onChatFontIndexChange =
-                    rememberUpdatedState<(Int) -> Unit>({ index ->
-                        pinchChatFontIndex = index
-                        AuthManager.setChatFontScale(chatFontScaleForIndex(index))
-                    })
-                // Release the pinch override only once the persisted scale arrives
-                // through LocalChatFontScale (a recomposition later); clearing it
-                // immediately would flash the old size for a frame.
-                LaunchedEffect(savedChatFontScale, pinchChatFontIndex) {
-                    val pinched = pinchChatFontIndex
-                    if (pinched != null && chatFontScaleForIndex(pinched) == savedChatFontScale) {
-                        pinchChatFontIndex = null
-                    }
-                }
-                val chatFontScale = pinchChatFontIndex?.let(::chatFontScaleForIndex) ?: savedChatFontScale
-                Box(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .pinchToChatFontScale(
-                                enabled = pinchZoomEnabled,
-                                currentIndex = { currentChatFontIndex.value },
-                                onIndexChange = { onChatFontIndexChange.value(it) },
-                            ),
-                ) {
-                    val onSaveAttachment: (com.m57.hermescontrol.data.model.Attachment) -> Unit = { attachment ->
-                        if (canStartAttachmentSave(pendingSavePath, state.savingAttachmentPath)) {
-                            pendingSavePath = viewModel.gatewayPathFor(attachment)
-                            pendingSaveName = attachment.name
-                            pendingSaveMimeType = attachment.mimeType
-                            launchExternalActivity {
-                                saveAttachmentLauncher.launch(
-                                    Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                                        addCategory(Intent.CATEGORY_OPENABLE)
-                                        type =
-                                            attachment.mimeType
-                                                .substringBefore(';')
-                                                .trim()
-                                                .takeIf { it.isNotBlank() } ?: "application/octet-stream"
-                                        putExtra(
-                                            Intent.EXTRA_TITLE,
-                                            attachment.name
-                                                .substringAfterLast('/')
-                                                .substringAfterLast('\\')
-                                                .ifBlank { "download" },
-                                        )
-                                    },
+                // Full-bleed chat renderer (issue #866) — the single chat
+                // surface since the bubble renderer was removed.
+                val orbitAuthor =
+                    headerBot?.let { bot ->
+                        OrbitChatAuthor(
+                            name = bot.effectiveTitle,
+                            avatar = { size ->
+                                BotAvatar(
+                                    name = bot.effectiveTitle,
+                                    avatar =
+                                        bot
+                                            .resolvedBotAvatar(
+                                                botsState.avatarDataUrls,
+                                            )?.copy(shape = "circle"),
+                                    mobileIcon = botsState.iconFor(bot.name),
+                                    defaultLogo = botsState.usesDefaultLogo(bot.name),
+                                    size = size,
+                                    showPresence = false,
+                                    animateImage = false,
+                                    backgroundColor = MaterialTheme.colorScheme.background,
                                 )
-                            }
-                        }
+                            },
+                        )
                     }
-
-                    // Memoized against its real inputs (instead of a fresh .copy() on every
-                    // ChatScreen recomposition) so FullBleedChatList — now that
-                    // TranscriptUiState is @Immutable — can actually skip recomposing while
-                    // unrelated state (todos, subagent indicators, streaming ticks, account
-                    // usage polling, ...) churns during an active chat. That churn is exactly
-                    // what made scrolling feel janky in busy chats but not quiet ones.
-                    val transcriptForList =
-                        remember(
-                            transcriptState,
-                            pendingSavePath,
-                            speakingMessageId,
-                            preparingSpeechId,
-                            voiceCallEntries,
-                            currentSpeechScopeKey,
-                        ) {
-                            transcriptState.copy(
-                                messages =
-                                    withVoiceCallEntries(
-                                        transcriptState.messages,
-                                        voiceCallEntries.filter { it.sessionKey == currentSpeechScopeKey },
-                                    ),
-                                savingAttachmentPath = pendingSavePath ?: transcriptState.savingAttachmentPath,
-                                speakingMessageId = speakingMessageId,
-                                preparingSpeechId = preparingSpeechId,
-                            )
-                        }
-                    // TranscriptActions is a plain class (identity equals), so it must keep a
-                    // stable instance across recompositions too, or the memoized transcript
-                    // above buys nothing: FullBleedChatList would still see a "changed"
-                    // parameter every time. Captures that legitimately vary while the actions
-                    // object stays put are read through rememberUpdatedState.
-                    val currentOnSaveAttachment = rememberUpdatedState(onSaveAttachment)
-                    val currentDataScope = rememberUpdatedState(dataScope)
-                    val currentActiveSessionId = rememberUpdatedState(activeSessionId)
-                    val transcriptActions =
-                        remember(viewModel, scrollScope, snackbarHostState, speechController) {
-                            TranscriptActions(
-                                onLoadOlder = viewModel::loadOlderMessages,
-                                onOpenAttachment = viewModel::openAttachment,
-                                onSaveAttachment = { attachment -> currentOnSaveAttachment.value(attachment) },
-                                onImageClick = { viewingImage = it },
-                                onArtifactClick = { viewingArtifact = it },
-                                onRespondApproval = { action, requestId, reason, include ->
-                                    viewModel.respondToApproval(action, requestId, reason, include)
-                                },
-                                onRespondClarify = viewModel::respondToClarify,
-                                onClarifyActivity = viewModel::reportClarifyActivity,
-                                onRespondClarifyBatch = viewModel::respondToClarifyBatch,
-                                onDismissClarify = viewModel::dismissClarify,
-                                onShowMessage = { message ->
-                                    scrollScope.launch { snackbarHostState.showSnackbar(message) }
-                                },
-                                onRespondVaultUnlock = viewModel::respondToVaultUnlock,
-                                onDismissVaultUnlock = viewModel::dismissVaultUnlock,
-                                onRespondVaultSaveLogin = viewModel::respondToVaultSaveLogin,
-                                onDismissVaultSaveLogin = viewModel::dismissVaultSaveLogin,
-                                onRespondVaultCode = viewModel::respondToVaultCode,
-                                onDismissVaultCode = viewModel::dismissVaultCode,
-                                onToggleSpeak = { message ->
-                                    val owner = currentDataScope.value
-                                    val sessionId = currentActiveSessionId.value ?: "none"
-                                    val scopeKey = "${owner?.inMemoryKey(localKey = sessionId)}"
-                                    speechController.toggle(
-                                        SpeechRequest(
-                                            scopeKey = scopeKey,
-                                            messageId = message.id,
-                                            text = SpeechText.stripMarkdownForSpeech(message.content),
-                                        ),
-                                    )
-                                },
-                            )
-                        }
-
-                    // Full-bleed chat renderer (issue #866) — the single chat
-                    // surface since the bubble renderer was removed.
-                    val orbitAuthor =
-                        headerBot?.let { bot ->
-                            OrbitChatAuthor(
-                                name = bot.effectiveTitle,
-                                avatar = { size ->
-                                    BotAvatar(
-                                        name = bot.effectiveTitle,
-                                        avatar =
-                                            bot
-                                                .resolvedBotAvatar(
-                                                    botsState.avatarDataUrls,
-                                                )?.copy(shape = "circle"),
-                                        mobileIcon = botsState.iconFor(bot.name),
-                                        defaultLogo = botsState.usesDefaultLogo(bot.name),
-                                        size = size,
-                                        showPresence = false,
-                                        animateImage = false,
-                                        backgroundColor = MaterialTheme.colorScheme.background,
-                                    )
-                                },
-                            )
-                        }
-                    CompositionLocalProvider(
-                        LocalMessageMenuActions provides messageMenuActions,
-                        LocalBotSenderLook provides botSenderLook,
-                        LocalOrbitChatAuthor provides orbitAuthor,
-                    ) {
-                        FullBleedChatList(
-                            transcript = transcriptForList,
-                            actions = transcriptActions,
-                            searchState = searchState,
-                            listState = listState,
-                            scrollController = scrollController,
-                            attentionKey = attentionKey,
-                            onAttentionShown = { attentionJump = null },
-                            // Pinch-to-zoom text scale: live value while pinching,
-                            // persisted value otherwise.
-                            chatFontScale = chatFontScale,
-                            topContentPadding = floatingTop + topBannersHeight,
-                            replyErrorContent =
-                                state.replyFailure?.takeUnless { timelineState.isHistorical }?.let { failure ->
-                                    {
-                                        @Suppress("DEPRECATION")
-                                        val clipboard = LocalClipboardManager.current
-                                        val copiedMessage = stringResource(R.string.chat_reply_failed_copied)
-                                        val shareTitle = stringResource(R.string.chat_reply_failed_share)
-                                        val shareUnavailable =
-                                            stringResource(R.string.chat_reply_failed_share_unavailable)
-                                        ReplyErrorCard(
-                                            failure = failure,
-                                            onDismiss = { viewModel.dismissReplyFailure(failure.id) },
-                                            onCopy = { details ->
-                                                clipboard.setText(AnnotatedString(details))
-                                                scrollScope.launch { snackbarHostState.showSnackbar(copiedMessage) }
-                                            },
-                                            onShare = { details ->
-                                                val report = "Homie ${BuildConfig.VERSION_NAME}\n\n$details"
-                                                val intent =
-                                                    Intent(Intent.ACTION_SEND).apply {
-                                                        type = "text/plain"
-                                                        putExtra(Intent.EXTRA_TEXT, report)
-                                                    }
-                                                try {
-                                                    launchExternalActivity {
-                                                        context.startActivity(
-                                                            Intent.createChooser(intent, shareTitle),
-                                                        )
-                                                    }
-                                                } catch (_: ActivityNotFoundException) {
-                                                    scrollScope.launch {
-                                                        snackbarHostState.showSnackbar(
-                                                            shareUnavailable,
-                                                        )
-                                                    }
+                CompositionLocalProvider(
+                    LocalMessageMenuActions provides messageMenuActions,
+                    LocalBotSenderLook provides botSenderLook,
+                    LocalOrbitChatAuthor provides orbitAuthor,
+                ) {
+                    FullBleedChatList(
+                        transcript = transcriptForList,
+                        actions = transcriptActions,
+                        searchState = searchState,
+                        listState = listState,
+                        scrollController = scrollController,
+                        attentionKey = attentionKey,
+                        onAttentionShown = { attentionJump = null },
+                        // Pinch-to-zoom text scale: live value while pinching,
+                        // persisted value otherwise.
+                        chatFontScale = chatFontScale,
+                        topContentPadding = floatingTop + topBannersHeight,
+                        replyErrorContent =
+                            state.replyFailure?.takeUnless { timelineState.isHistorical }?.let { failure ->
+                                {
+                                    @Suppress("DEPRECATION")
+                                    val clipboard = LocalClipboardManager.current
+                                    val copiedMessage = stringResource(R.string.chat_reply_failed_copied)
+                                    val shareTitle = stringResource(R.string.chat_reply_failed_share)
+                                    val shareUnavailable =
+                                        stringResource(R.string.chat_reply_failed_share_unavailable)
+                                    ReplyErrorCard(
+                                        failure = failure,
+                                        onDismiss = { viewModel.dismissReplyFailure(failure.id) },
+                                        onCopy = { details ->
+                                            clipboard.setText(AnnotatedString(details))
+                                            scrollScope.launch { snackbarHostState.showSnackbar(copiedMessage) }
+                                        },
+                                        onShare = { details ->
+                                            val report = "Homie ${BuildConfig.VERSION_NAME}\n\n$details"
+                                            val intent =
+                                                Intent(Intent.ACTION_SEND).apply {
+                                                    type = "text/plain"
+                                                    putExtra(Intent.EXTRA_TEXT, report)
                                                 }
-                                            },
-                                        )
-                                    }
-                                },
-                        )
-                    }
-
-                    // Loading overlay
-                    ChatLoadingOverlay(
-                        isLoading = state.isLoading && state.resumeError == null && !timelineState.isHistorical,
-                    )
-
-                    // Resume-exhausted overlay — explicit error + Retry instead
-                    // of an infinite spinner (desktop parity).
-                    if (!timelineState.isHistorical) {
-                        ChatResumeErrorOverlay(
-                            errorMessage = state.resumeError,
-                            onRetry = viewModel::retryResumeSession,
-                        )
-                    }
-
-                    // Scroll-to-bottom FAB (issue #682): shows while follow is
-                    // paused and renders the unseen-message badge.
-                    ChatScrollToBottomFab(
-                        show = showScrollToBottom,
-                        pendingCount = scrollController.pendingCount,
-                        onScrollToBottom = scrollController::resumeFollowing,
-                    )
-
-                    // Reaction heartsanimation (purely cosmetic — fades out
-                    // automatically after the ViewModel clears the state)
-                    if (!timelineState.isHistorical) {
-                        key(state.reactionTriggerId) {
-                            ReactionHeartsOverlay(
-                                reactionKind = state.reactionKind,
-                            )
-                        }
-                    }
-
-                    Column(
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxWidth()
-                                .padding(top = floatingTop)
-                                .onSizeChanged { topBannersHeight = with(density) { it.height.toDp() } },
-                    ) {
-                        topBanners()
-                        // Classic: the collapsed live call floats right under the top bar.
-                        if (LocalAppDesign.current == AppDesign.CLASSIC &&
-                            voiceLiveState.isActive &&
-                            !voiceLiveState.isExpanded
-                        ) {
-                            VoiceLiveFloatingPill(
-                                state = voiceLiveState,
-                                onExpand = { viewModel.setLiveCallExpanded(true) },
-                                onToggleMute = viewModel::toggleLiveCallMute,
-                                onHangUp = viewModel::endLiveCall,
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                                avatar = {
-                                    if (headerBot != null) {
-                                        BotAvatar(
-                                            name = headerBot.effectiveTitle,
-                                            avatar =
-                                                headerBot
-                                                    .resolvedBotAvatar(botsState.avatarDataUrls)
-                                                    ?.copy(shape = "circle"),
-                                            mobileIcon = botsState.iconFor(headerBot.name),
-                                            defaultLogo = botsState.usesDefaultLogo(headerBot.name),
-                                            size = 32.dp,
-                                            showPresence = false,
-                                            animateImage = false,
-                                        )
-                                    }
-                                },
-                            )
-                        }
-                    }
-                }
-
-                // Workspace: pickable until the first message, then a read-only badge (#1527).
-                LaunchedEffect(state.isConnected, state.hasConversation) {
-                    if (state.isConnected && !state.hasConversation) viewModel.loadStartableProjects()
-                }
-                LaunchedEffect(
-                    state.isConnected,
-                    state.isSessionReady,
-                    state.isAgentTyping,
-                    state.currentSessionId,
-                    state.currentSessionModel,
-                    state.sessionUsage,
-                    timelineState.isHistorical,
-                ) {
-                    if (state.isConnected && state.isSessionReady && !state.isAgentTyping &&
-                        !timelineState.isHistorical
-                    ) {
-                        viewModel.refreshAccountUsage()
-                    }
-                }
-                // #2030: equal weighted shares so the long provider chip cannot starve
-                // the workspace label into a per-character vertical wrap.
-                ChatFooterRow(
-                    workspace = {
-                        if (!state.hasConversation && !timelineState.isHistorical) {
-                            ProjectPickerChip(
-                                projects = state.startableProjects,
-                                selected = state.stagedProject,
-                                onSelect = viewModel::selectStagedProject,
-                            )
-                        } else {
-                            val sessionProject =
-                                remember(state.sessionProjectId, state.stagedProject, state.startableProjects) {
-                                    state.startableProjects.firstOrNull { it.id == state.sessionProjectId }
-                                        ?: state.stagedProject
+                                            try {
+                                                launchExternalActivity {
+                                                    context.startActivity(
+                                                        Intent.createChooser(intent, shareTitle),
+                                                    )
+                                                }
+                                            } catch (_: ActivityNotFoundException) {
+                                                scrollScope.launch {
+                                                    snackbarHostState.showSnackbar(
+                                                        shareUnavailable,
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    )
                                 }
-                            var showMoveSheet by remember { mutableStateOf(false) }
-                            if (state.startableProjects.isNotEmpty() && !timelineState.isHistorical) {
-                                ProjectBadge(
-                                    project = sessionProject,
-                                    onLongClick = { showMoveSheet = true },
-                                )
-                            } else {
-                                sessionProject?.let { ProjectBadge(it) }
-                            }
-                            if (showMoveSheet) {
-                                ProjectPickerSheet(
-                                    title = stringResource(R.string.chat_project_move_title),
-                                    projects = state.startableProjects,
-                                    selected = sessionProject,
-                                    allowDefault = false,
-                                    onSelect = { it?.let(viewModel::moveSessionToProject) },
-                                    onDismiss = { showMoveSheet = false },
-                                )
-                            }
-                        }
-                    },
-                    providerUsage = {
-                        ProviderUsageChip(
-                            accountUsage = state.accountUsage,
-                            sessionUsage = state.sessionUsage,
-                            modifier = Modifier.padding(end = 12.dp),
-                        )
-                    },
+                            },
+                    )
+                }
+
+                // Loading overlay
+                ChatLoadingOverlay(
+                    isLoading = state.isLoading && state.resumeError == null && !timelineState.isHistorical,
                 )
 
-                // Context-window meter (used / full) — sits above the composer so it
-                // stays visible while the session is active, grouped with the model
-                // it belongs to without crowding the title or the control row.
-                // Fork (homie): "Kontextzeile anzeigen" (Chat) shows or hides this row.
-                val contextRowVisible by ContextRowDisplay.visible.collectAsStateWithLifecycle()
-                if (contextRowVisible) {
-                    ContextUsageChip(
-                        usedTokens = state.usedContextTokens,
-                        fullTokens = state.fullContextTokens,
-                        compressionCount = state.compressionCount,
-                        onClick = {
-                            showContextSheet = true
-                            viewModel.fetchSessionDetailBreakdown()
-                        },
-                    )
-                }
-
+                // Resume-exhausted overlay — explicit error + Retry instead
+                // of an infinite spinner (desktop parity).
                 if (!timelineState.isHistorical) {
-                    PendingSendRecovery(
-                        sends = state.pendingSends,
-                        canSend = state.isConnected && state.isSessionReady,
-                        mainTurnBusy = state.isMainTurnBusy,
-                        onSendAgain = viewModel::sendQueuedNow,
-                        onNewConversation = viewModel::sendPendingInNewConversation,
-                        onDiscard = viewModel::discardPendingSend,
-                        onAcknowledge = viewModel::acknowledgePendingSend,
-                        onRemoveAcknowledged = viewModel::removeAcknowledgedPendingSend,
-                        onOpenAttachment = viewModel::openAttachment,
-                        onImageClick = { viewingImage = it },
-                        queueHeld = state.queueHeld,
-                        onResumeQueue = viewModel::resumeQueue,
+                    ChatResumeErrorOverlay(
+                        errorMessage = state.resumeError,
+                        onRetry = viewModel::retryResumeSession,
                     )
                 }
 
-                if (state.isReadOnlyTranscript) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .testTag("chat_read_only_transcript_banner"),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.chat_cron_running_read_only_banner),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                // Scroll-to-bottom FAB (issue #682): shows while follow is
+                // paused and renders the unseen-message badge.
+                ChatScrollToBottomFab(
+                    show = showScrollToBottom,
+                    pendingCount = scrollController.pendingCount,
+                    onScrollToBottom = scrollController::resumeFollowing,
+                )
+
+                // Reaction heartsanimation (purely cosmetic — fades out
+                // automatically after the ViewModel clears the state)
+                if (!timelineState.isHistorical) {
+                    key(state.reactionTriggerId) {
+                        ReactionHeartsOverlay(
+                            reactionKind = state.reactionKind,
                         )
                     }
-                } else {
-                    // Orbit keeps the copyable dialog and pill above the composer.
-                    if (LocalAppDesign.current == AppDesign.ORBIT &&
+                }
+
+                Column(
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(top = floatingTop)
+                            .onSizeChanged { topBannersHeight = with(density) { it.height.toDp() } },
+                ) {
+                    topBanners()
+                    // Classic: the collapsed live call floats right under the top bar.
+                    if (LocalAppDesign.current == AppDesign.CLASSIC &&
                         voiceLiveState.isActive &&
                         !voiceLiveState.isExpanded
                     ) {
-                        OrbitLiveVoiceDock(
+                        VoiceLiveFloatingPill(
                             state = voiceLiveState,
                             onExpand = { viewModel.setLiveCallExpanded(true) },
                             onToggleMute = viewModel::toggleLiveCallMute,
                             onHangUp = viewModel::endLiveCall,
-                            onSelectVoice = viewModel::setLiveCallVoice,
-                            onCopyTranscript = { text ->
-                                scrollScope.launch {
-                                    chatClipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, text)))
-                                    snackbarHostState.showSnackbar(liveTranscriptCopied)
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            avatar = {
+                                if (headerBot != null) {
+                                    BotAvatar(
+                                        name = headerBot.effectiveTitle,
+                                        avatar =
+                                            headerBot
+                                                .resolvedBotAvatar(botsState.avatarDataUrls)
+                                                ?.copy(shape = "circle"),
+                                        mobileIcon = botsState.iconFor(headerBot.name),
+                                        defaultLogo = botsState.usesDefaultLogo(headerBot.name),
+                                        size = 32.dp,
+                                        showPresence = false,
+                                        animateImage = false,
+                                    )
                                 }
                             },
                         )
                     }
-                    ChatComposerBar()
                 }
             }
 
-            ChatTimelineSheet(
-                state = timelineState,
-                onDismiss = viewModel::closeTimeline,
-                onJump = viewModel::jumpToTimelineEntry,
-                onLoadMore = viewModel::loadMoreTimeline,
-                onRetry = viewModel::retryTimeline,
+            // Workspace: pickable until the first message, then a read-only badge (#1527).
+            LaunchedEffect(state.isConnected, state.hasConversation) {
+                if (state.isConnected && !state.hasConversation) viewModel.loadStartableProjects()
+            }
+            LaunchedEffect(
+                state.isConnected,
+                state.isSessionReady,
+                state.isAgentTyping,
+                state.currentSessionId,
+                state.currentSessionModel,
+                state.sessionUsage,
+                timelineState.isHistorical,
+            ) {
+                if (state.isConnected && state.isSessionReady && !state.isAgentTyping &&
+                    !timelineState.isHistorical
+                ) {
+                    viewModel.refreshAccountUsage()
+                }
+            }
+            // #2030: equal weighted shares so the long provider chip cannot starve
+            // the workspace label into a per-character vertical wrap.
+            ChatFooterRow(
+                workspace = {
+                    if (!state.hasConversation && !timelineState.isHistorical) {
+                        ProjectPickerChip(
+                            projects = state.startableProjects,
+                            selected = state.stagedProject,
+                            onSelect = viewModel::selectStagedProject,
+                        )
+                    } else {
+                        val sessionProject =
+                            remember(state.sessionProjectId, state.stagedProject, state.startableProjects) {
+                                state.startableProjects.firstOrNull { it.id == state.sessionProjectId }
+                                    ?: state.stagedProject
+                            }
+                        var showMoveSheet by remember { mutableStateOf(false) }
+                        if (state.startableProjects.isNotEmpty() && !timelineState.isHistorical) {
+                            ProjectBadge(
+                                project = sessionProject,
+                                onLongClick = { showMoveSheet = true },
+                            )
+                        } else {
+                            sessionProject?.let { ProjectBadge(it) }
+                        }
+                        if (showMoveSheet) {
+                            ProjectPickerSheet(
+                                title = stringResource(R.string.chat_project_move_title),
+                                projects = state.startableProjects,
+                                selected = sessionProject,
+                                allowDefault = false,
+                                onSelect = { it?.let(viewModel::moveSessionToProject) },
+                                onDismiss = { showMoveSheet = false },
+                            )
+                        }
+                    }
+                },
+                providerUsage = {
+                    ProviderUsageChip(
+                        accountUsage = state.accountUsage,
+                        sessionUsage = state.sessionUsage,
+                        modifier = Modifier.padding(end = 12.dp),
+                    )
+                },
             )
 
-            if (reloginState.visible) {
-                ReloginDialog(
-                    state = reloginState,
-                    onDismiss = viewModel.relogin::dismiss,
-                    onRetry = viewModel.relogin::retry,
-                    onSelectProvider = viewModel.relogin::selectProvider,
-                    onSubmitPassword = viewModel.relogin::submitPassword,
-                    onStartBrowser = viewModel.relogin::startBrowser,
-                )
-            }
-
-            // /update from chat (issue #862): confirm, then the shared progress
-            // popup tracks the background update (live log tail + final state).
-            updateConfirmation?.let {
-                HermesUpdateConfirmationDialog(
-                    confirmation = it,
-                    onDismiss = viewModel.serverUpdate::closeConfirmation,
-                    onConfirm = viewModel.serverUpdate::applyConfirmedUpdate,
-                    onOpenChat = NavigationController::openChatSession,
-                )
-            }
-            ActionProgressDialog(
-                controller = viewModel.serverUpdate.progress,
-                title = stringResource(R.string.system_update_progress_title),
-                onOpenChat = NavigationController::openChatSession,
-            )
-
-            // In-session model picker (issue #589) — opens on "/model".
-            if (state.showModelPicker) {
-                ModelPickerDialog(
-                    providers = state.modelPickerProviders,
-                    title = stringResource(R.string.chat_switch_model_title),
-                    isLoading = state.modelPickerLoading && state.modelPickerProviders.isEmpty(),
-                    pinnedModels = state.modelPickerPinned,
-                    onPinToggle = { provider, model -> viewModel.togglePinModel(provider, model) },
-                    showUseDefaultOption = state.modelPickerCanUseDefault,
-                    useDefaultEnabled = !state.isModelResetPending,
-                    onUseDefault = { viewModel.resetSessionModel() },
-                    daybreakEnabled = state.daybreakEnabled,
-                    daybreakPending = state.daybreakPending,
-                    onDaybreakToggle = { viewModel.setDaybreak(it) },
-                    currentModel = pickerCurrentModel(state.currentSessionModel, state.modelPickerFallback),
-                    onSelect = { provider, model ->
-                        viewModel.sendSlashModel(provider, model)
-                    },
-                    onDismiss = { viewModel.closeModelPicker() },
-                )
-            }
-
-            // Expensive / Data-policy model confirmation dialog (issue #589 follow-up)
-            if (state.modelSwitchConfirmMessage != null) {
-                AlertDialog(
-                    onDismissRequest = { viewModel.dismissModelSwitchConfirm() },
-                    title = { Text(stringResource(R.string.model_expensive_title)) },
-                    text = { Text(state.modelSwitchConfirmMessage!!) },
-                    confirmButton = {
-                        Button(onClick = { viewModel.confirmModelSwitchExpensive() }) {
-                            Text(stringResource(R.string.model_confirm_continue))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { viewModel.dismissModelSwitchConfirm() }) {
-                            Text(stringResource(R.string.common_cancel))
-                        }
-                    },
-                )
-            }
-
-            // #1588: multi-turn /undo N archives history; confirm before dispatching.
-            state.undoConfirmCount?.let { turns ->
-                AlertDialog(
-                    onDismissRequest = viewModel::dismissUndoConfirm,
-                    title = { Text(stringResource(R.string.chat_undo_confirm_title, turns)) },
-                    text = { Text(stringResource(R.string.chat_undo_confirm_desc)) },
-                    confirmButton = {
-                        Button(onClick = viewModel::confirmUndo) {
-                            Text(stringResource(R.string.chat_undo_confirm_action))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = viewModel::dismissUndoConfirm) {
-                            Text(stringResource(R.string.common_cancel))
-                        }
-                    },
-                )
-            }
-
-            if (showContextSheet) {
-                ContextDetailSheet(
-                    breakdown = state.contextBreakdown,
-                    isLoading = state.isContextDetailLoading,
-                    errorMessage = state.contextDetailError,
+            // Context-window meter (used / full) — sits above the composer so it
+            // stays visible while the session is active, grouped with the model
+            // it belongs to without crowding the title or the control row.
+            // Fork (homie): "Kontextzeile anzeigen" (Chat) shows or hides this row.
+            val contextRowVisible by ContextRowDisplay.visible.collectAsStateWithLifecycle()
+            if (contextRowVisible) {
+                ContextUsageChip(
                     usedTokens = state.usedContextTokens,
                     fullTokens = state.fullContextTokens,
-                    promptCacheMiss = state.sessionUsage?.promptCacheMiss,
-                    onRetry = viewModel::fetchSessionDetailBreakdown,
-                    onDismiss = { showContextSheet = false },
-                )
-            }
-
-            if (showSessionControlSheet) {
-                SessionControlSheet(
-                    state = sessionControlState,
-                    sessionBusy =
-                        streamingState.streamingMessage != null ||
-                            streamingState.isThinking ||
-                            streamingState.isReasoning ||
-                            state.isSending,
-                    onRefresh = { viewModel.hydrateSessionControl(background = false) },
-                    onAction = { action, args -> viewModel.runSessionControlAction(action, args) },
-                    onDismissError = viewModel::dismissSessionControlError,
-                    onDismissNotice = viewModel::dismissSessionControlNotice,
-                    onDismiss = { showSessionControlSheet = false },
-                )
-            }
-
-            if (showSubagentInspectionSheet) {
-                SubagentInspectionSheet(
-                    indicators = state.subagentIndicators,
-                    todos = state.todos,
-                    processes = state.backgroundProcesses,
-                    killingProcessId = state.killingProcessId,
-                    onKillProcess = { id -> viewModel.killBackgroundProcess(id) },
-                    inspectingSubagentId = state.inspectingSubagentId,
-                    subagentTranscript = state.subagentTranscript,
-                    onToggleTranscript = { subagentId -> viewModel.toggleSubagentTranscript(subagentId) },
-                    onRetryTranscript = { viewModel.retrySubagentTranscript() },
-                    onSteerSubagent = { indicator, msg -> viewModel.steerSubagent(indicator, msg) },
-                    onStopSubagent = { indicator -> viewModel.stopSubagent(indicator) },
-                    onDismiss = {
-                        showSubagentInspectionSheet = false
-                        viewModel.closeSubagentTranscript()
+                    compressionCount = state.compressionCount,
+                    onClick = {
+                        showContextSheet = true
+                        viewModel.fetchSessionDetailBreakdown()
                     },
                 )
             }
 
-            state.btwState?.let { btw ->
-                SideQuestionSheet(
-                    state = btw,
-                    onDismiss = { viewModel.dismissBtw() },
+            if (!timelineState.isHistorical) {
+                PendingSendRecovery(
+                    sends = state.pendingSends,
+                    canSend = state.isConnected && state.isSessionReady,
+                    mainTurnBusy = state.isMainTurnBusy,
+                    onSendAgain = viewModel::sendQueuedNow,
+                    onNewConversation = viewModel::sendPendingInNewConversation,
+                    onDiscard = viewModel::discardPendingSend,
+                    onAcknowledge = viewModel::acknowledgePendingSend,
+                    onRemoveAcknowledged = viewModel::removeAcknowledgedPendingSend,
+                    onOpenAttachment = viewModel::openAttachment,
+                    onImageClick = { viewingImage = it },
+                    queueHeld = state.queueHeld,
+                    onResumeQueue = viewModel::resumeQueue,
                 )
             }
 
-            viewingImage?.let { image ->
-                MediaViewerDialog(
-                    mediaUri = image.model,
-                    onDismissRequest = { viewingImage = null },
-                    title = image.name.ifBlank { null },
-                    mimeType = image.mimeType,
-                )
-            }
-
-            viewingArtifact?.let { artifact ->
-                ArtifactPreviewDialog(
-                    artifact = artifact,
-                    onDismissRequest = { viewingArtifact = null },
-                )
-            }
-
-            if (connectionOperationState.operation != null) {
-                ConnectionSetupSheet(
-                    state = connectionOperationState,
-                    onRespond = viewModel::respondToConnection,
-                    onContinue = viewModel::continueConnectionOperation,
-                    onOpenBrowser = { operationId, url ->
-                        if (ConnectorUrlValidator.isValidHttpsUrl(url)) {
-                            try {
-                                launchExternalActivity {
-                                    viewModel.connectionBrowserLaunched(operationId)
-                                    val intent =
-                                        Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        }
-                                    context.startActivity(intent)
-                                }
-                            } catch (_: Exception) {
-                                viewModel.connectionBrowserLaunchFailed()
-                                scrollScope.launch { snackbarHostState.showSnackbar(browserLaunchError) }
+            if (state.isReadOnlyTranscript) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag("chat_read_only_transcript_banner"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.chat_cron_running_read_only_banner),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    )
+                }
+            } else {
+                // Orbit keeps the copyable dialog and pill above the composer.
+                if (LocalAppDesign.current == AppDesign.ORBIT &&
+                    voiceLiveState.isActive &&
+                    !voiceLiveState.isExpanded
+                ) {
+                    OrbitLiveVoiceDock(
+                        state = voiceLiveState,
+                        onExpand = { viewModel.setLiveCallExpanded(true) },
+                        onToggleMute = viewModel::toggleLiveCallMute,
+                        onHangUp = viewModel::endLiveCall,
+                        onSelectVoice = viewModel::setLiveCallVoice,
+                        onCopyTranscript = { text ->
+                            scrollScope.launch {
+                                chatClipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, text)))
+                                snackbarHostState.showSnackbar(liveTranscriptCopied)
                             }
-                        }
-                    },
-                    onDismiss = viewModel::continueConnectionOperation,
-                )
-            }
-
-            SessionIntegrationsSheet(
-                uiState = connectorsState,
-                sessionId = connectorsState.sessionId,
-                onDismiss = connectorsViewModel::hide,
-                onRefresh = { connectorsViewModel.refresh(force = true) },
-                onConnect = { slug, reconnect -> connectorsViewModel.connect(slug, reconnect) },
-                onClearError = connectorsViewModel::clearError,
-            )
-
-            if (showConnectionSwitcher) {
-                ConnectionQuickSwitcherSheet(
-                    profiles = settingsState.profiles,
-                    selectedProfileId = settingsState.selectedProfileId,
-                    fallbackBaseUrl = settingsState.baseUrl,
-                    onSelectProfile = { profileId ->
-                        showConnectionSwitcher = false
-                        if (profileId != settingsState.selectedProfileId) {
-                            settingsViewModel.selectProfile(profileId)
-                        }
-                    },
-                    onOpenConnectionSettings = {
-                        showConnectionSwitcher = false
-                        NavigationController.navigateTo(SettingsConnection)
-                    },
-                    onDismiss = { showConnectionSwitcher = false },
-                )
+                        },
+                    )
+                }
+                ChatComposerBar()
             }
         }
 
-        if (voiceLiveState.isActive && voiceLiveState.isExpanded) {
-            if (LocalAppDesign.current == AppDesign.ORBIT) {
-                OrbitLiveCall(
-                    state = voiceLiveState,
-                    botName = headerBot?.effectiveTitle ?: agentName,
-                    avatar = { size ->
-                        if (headerBot != null) {
-                            BotAvatar(
-                                name = headerBot.effectiveTitle,
-                                avatar = headerBot.resolvedBotAvatar(botsState.avatarDataUrls)?.copy(shape = "circle"),
-                                mobileIcon = botsState.iconFor(headerBot.name),
-                                defaultLogo = botsState.usesDefaultLogo(headerBot.name),
-                                size = size,
-                                showPresence = false,
-                                animateImage = false,
-                                backgroundColor = MaterialTheme.colorScheme.background,
-                            )
+        ChatTimelineSheet(
+            state = timelineState,
+            onDismiss = viewModel::closeTimeline,
+            onJump = viewModel::jumpToTimelineEntry,
+            onLoadMore = viewModel::loadMoreTimeline,
+            onRetry = viewModel::retryTimeline,
+        )
+
+        if (reloginState.visible) {
+            ReloginDialog(
+                state = reloginState,
+                onDismiss = viewModel.relogin::dismiss,
+                onRetry = viewModel.relogin::retry,
+                onSelectProvider = viewModel.relogin::selectProvider,
+                onSubmitPassword = viewModel.relogin::submitPassword,
+                onStartBrowser = viewModel.relogin::startBrowser,
+            )
+        }
+
+        // /update from chat (issue #862): confirm, then the shared progress
+        // popup tracks the background update (live log tail + final state).
+        updateConfirmation?.let {
+            HermesUpdateConfirmationDialog(
+                confirmation = it,
+                onDismiss = viewModel.serverUpdate::closeConfirmation,
+                onConfirm = viewModel.serverUpdate::applyConfirmedUpdate,
+                onOpenChat = NavigationController::openChatSession,
+            )
+        }
+        ActionProgressDialog(
+            controller = viewModel.serverUpdate.progress,
+            title = stringResource(R.string.system_update_progress_title),
+            onOpenChat = NavigationController::openChatSession,
+        )
+
+        // In-session model picker (issue #589) — opens on "/model".
+        if (state.showModelPicker) {
+            ModelPickerDialog(
+                providers = state.modelPickerProviders,
+                title = stringResource(R.string.chat_switch_model_title),
+                isLoading = state.modelPickerLoading && state.modelPickerProviders.isEmpty(),
+                pinnedModels = state.modelPickerPinned,
+                onPinToggle = { provider, model -> viewModel.togglePinModel(provider, model) },
+                showUseDefaultOption = state.modelPickerCanUseDefault,
+                useDefaultEnabled = !state.isModelResetPending,
+                onUseDefault = { viewModel.resetSessionModel() },
+                daybreakEnabled = state.daybreakEnabled,
+                daybreakPending = state.daybreakPending,
+                onDaybreakToggle = { viewModel.setDaybreak(it) },
+                currentModel = pickerCurrentModel(state.currentSessionModel, state.modelPickerFallback),
+                onSelect = { provider, model ->
+                    viewModel.sendSlashModel(provider, model)
+                },
+                onDismiss = { viewModel.closeModelPicker() },
+            )
+        }
+
+        // Expensive / Data-policy model confirmation dialog (issue #589 follow-up)
+        if (state.modelSwitchConfirmMessage != null) {
+            AlertDialog(
+                onDismissRequest = { viewModel.dismissModelSwitchConfirm() },
+                title = { Text(stringResource(R.string.model_expensive_title)) },
+                text = { Text(state.modelSwitchConfirmMessage!!) },
+                confirmButton = {
+                    Button(onClick = { viewModel.confirmModelSwitchExpensive() }) {
+                        Text(stringResource(R.string.model_confirm_continue))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { viewModel.dismissModelSwitchConfirm() }) {
+                        Text(stringResource(R.string.common_cancel))
+                    }
+                },
+            )
+        }
+
+        // #1588: multi-turn /undo N archives history; confirm before dispatching.
+        state.undoConfirmCount?.let { turns ->
+            AlertDialog(
+                onDismissRequest = viewModel::dismissUndoConfirm,
+                title = { Text(stringResource(R.string.chat_undo_confirm_title, turns)) },
+                text = { Text(stringResource(R.string.chat_undo_confirm_desc)) },
+                confirmButton = {
+                    Button(onClick = viewModel::confirmUndo) {
+                        Text(stringResource(R.string.chat_undo_confirm_action))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = viewModel::dismissUndoConfirm) {
+                        Text(stringResource(R.string.common_cancel))
+                    }
+                },
+            )
+        }
+
+        if (showContextSheet) {
+            ContextDetailSheet(
+                breakdown = state.contextBreakdown,
+                isLoading = state.isContextDetailLoading,
+                errorMessage = state.contextDetailError,
+                usedTokens = state.usedContextTokens,
+                fullTokens = state.fullContextTokens,
+                promptCacheMiss = state.sessionUsage?.promptCacheMiss,
+                onRetry = viewModel::fetchSessionDetailBreakdown,
+                onDismiss = { showContextSheet = false },
+            )
+        }
+
+        if (showSessionControlSheet) {
+            SessionControlSheet(
+                state = sessionControlState,
+                sessionBusy =
+                    streamingState.streamingMessage != null ||
+                        streamingState.isThinking ||
+                        streamingState.isReasoning ||
+                        state.isSending,
+                onRefresh = { viewModel.hydrateSessionControl(background = false) },
+                onAction = { action, args -> viewModel.runSessionControlAction(action, args) },
+                onDismissError = viewModel::dismissSessionControlError,
+                onDismissNotice = viewModel::dismissSessionControlNotice,
+                onDismiss = { showSessionControlSheet = false },
+            )
+        }
+
+        if (showSubagentInspectionSheet) {
+            SubagentInspectionSheet(
+                indicators = state.subagentIndicators,
+                todos = state.todos,
+                processes = state.backgroundProcesses,
+                killingProcessId = state.killingProcessId,
+                onKillProcess = { id -> viewModel.killBackgroundProcess(id) },
+                inspectingSubagentId = state.inspectingSubagentId,
+                subagentTranscript = state.subagentTranscript,
+                onToggleTranscript = { subagentId -> viewModel.toggleSubagentTranscript(subagentId) },
+                onRetryTranscript = { viewModel.retrySubagentTranscript() },
+                onSteerSubagent = { indicator, msg -> viewModel.steerSubagent(indicator, msg) },
+                onStopSubagent = { indicator -> viewModel.stopSubagent(indicator) },
+                onDismiss = {
+                    showSubagentInspectionSheet = false
+                    viewModel.closeSubagentTranscript()
+                },
+            )
+        }
+
+        state.btwState?.let { btw ->
+            SideQuestionSheet(
+                state = btw,
+                onDismiss = { viewModel.dismissBtw() },
+            )
+        }
+
+        viewingImage?.let { image ->
+            MediaViewerDialog(
+                mediaUri = image.model,
+                onDismissRequest = { viewingImage = null },
+                title = image.name.ifBlank { null },
+                mimeType = image.mimeType,
+            )
+        }
+
+        viewingArtifact?.let { artifact ->
+            ArtifactPreviewDialog(
+                artifact = artifact,
+                onDismissRequest = { viewingArtifact = null },
+            )
+        }
+
+        if (connectionOperationState.operation != null) {
+            ConnectionSetupSheet(
+                state = connectionOperationState,
+                onRespond = viewModel::respondToConnection,
+                onContinue = viewModel::continueConnectionOperation,
+                onOpenBrowser = { operationId, url ->
+                    if (ConnectorUrlValidator.isValidHttpsUrl(url)) {
+                        try {
+                            launchExternalActivity {
+                                viewModel.connectionBrowserLaunched(operationId)
+                                val intent =
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    }
+                                context.startActivity(intent)
+                            }
+                        } catch (_: Exception) {
+                            viewModel.connectionBrowserLaunchFailed()
+                            scrollScope.launch { snackbarHostState.showSnackbar(browserLaunchError) }
                         }
-                    },
-                    onCollapse = { viewModel.setLiveCallExpanded(false) },
-                    onToggleMute = viewModel::toggleLiveCallMute,
-                    onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
-                    onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
-                    onHangUp = viewModel::endLiveCall,
-                    onSelectVoice = viewModel::setLiveCallVoice,
-                    onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
-                )
-            } else {
-                VoiceLiveSheet(
-                    state = voiceLiveState,
-                    onCollapse = { viewModel.setLiveCallExpanded(false) },
-                    onToggleMute = viewModel::toggleLiveCallMute,
-                    onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
-                    onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
-                    onHangUp = viewModel::endLiveCall,
-                    onSelectVoice = viewModel::setLiveCallVoice,
-                    onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
-                )
-            }
+                    }
+                },
+                onDismiss = viewModel::continueConnectionOperation,
+            )
+        }
+
+        SessionIntegrationsSheet(
+            uiState = connectorsState,
+            sessionId = connectorsState.sessionId,
+            onDismiss = connectorsViewModel::hide,
+            onRefresh = { connectorsViewModel.refresh(force = true) },
+            onConnect = { slug, reconnect -> connectorsViewModel.connect(slug, reconnect) },
+            onClearError = connectorsViewModel::clearError,
+        )
+
+        if (showConnectionSwitcher) {
+            ConnectionQuickSwitcherSheet(
+                profiles = settingsState.profiles,
+                selectedProfileId = settingsState.selectedProfileId,
+                fallbackBaseUrl = settingsState.baseUrl,
+                onSelectProfile = { profileId ->
+                    showConnectionSwitcher = false
+                    if (profileId != settingsState.selectedProfileId) {
+                        settingsViewModel.selectProfile(profileId)
+                    }
+                },
+                onOpenConnectionSettings = {
+                    showConnectionSwitcher = false
+                    NavigationController.navigateTo(SettingsConnection)
+                },
+                onDismiss = { showConnectionSwitcher = false },
+            )
+        }
+    }
+
+    if (voiceLiveState.isActive && voiceLiveState.isExpanded) {
+        if (LocalAppDesign.current == AppDesign.ORBIT) {
+            OrbitLiveCall(
+                state = voiceLiveState,
+                botName = headerBot?.effectiveTitle ?: agentName,
+                avatar = { size ->
+                    if (headerBot != null) {
+                        BotAvatar(
+                            name = headerBot.effectiveTitle,
+                            avatar = headerBot.resolvedBotAvatar(botsState.avatarDataUrls)?.copy(shape = "circle"),
+                            mobileIcon = botsState.iconFor(headerBot.name),
+                            defaultLogo = botsState.usesDefaultLogo(headerBot.name),
+                            size = size,
+                            showPresence = false,
+                            animateImage = false,
+                            backgroundColor = MaterialTheme.colorScheme.background,
+                        )
+                    }
+                },
+                onCollapse = { viewModel.setLiveCallExpanded(false) },
+                onToggleMute = viewModel::toggleLiveCallMute,
+                onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
+                onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
+                onHangUp = viewModel::endLiveCall,
+                onSelectVoice = viewModel::setLiveCallVoice,
+                onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
+            )
+        } else {
+            VoiceLiveSheet(
+                state = voiceLiveState,
+                onCollapse = { viewModel.setLiveCallExpanded(false) },
+                onToggleMute = viewModel::toggleLiveCallMute,
+                onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
+                onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
+                onHangUp = viewModel::endLiveCall,
+                onSelectVoice = viewModel::setLiveCallVoice,
+                onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
+            )
         }
     }
 }

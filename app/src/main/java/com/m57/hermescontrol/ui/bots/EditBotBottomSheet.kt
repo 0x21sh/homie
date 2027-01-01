@@ -75,7 +75,6 @@ fun EditBotBottomSheet(
     onSave: (
         title: String,
         description: String,
-        color: String,
         imageUrl: String?,
         removeAvatar: Boolean,
     ) -> Unit,
@@ -87,7 +86,6 @@ fun EditBotBottomSheet(
     val meta = bot.botMeta()
     var title by remember { mutableStateOf(meta?.title ?: bot.effectiveTitle) }
     var description by remember { mutableStateOf(meta?.description ?: bot.effectiveDescription) }
-    var selectedColor by remember { mutableStateOf(botAccentHex(meta?.avatar?.color)) }
     var selectedImageUrl by remember { mutableStateOf<String?>(null) }
     // #2040: preview the gateway-stored avatar when ui_meta has no image, until the user opts back to a shape.
     var hideServerAvatar by remember { mutableStateOf(false) }
@@ -195,7 +193,6 @@ fun EditBotBottomSheet(
                     name = bot.name,
                     avatar =
                         BotAvatarMeta(
-                            color = selectedColor,
                             image_url = previewImageUrl,
                         ),
                     size = 104.dp,
@@ -306,7 +303,7 @@ fun EditBotBottomSheet(
                 )
             }
 
-            // Erscheinungsbild: accent colour (avatars are always round).
+            // Erscheinungsbild: the accent colour is global now (#146).
             Column(Modifier.fillMaxWidth()) {
                 GroupedCardLabel(stringResource(R.string.grouped_appearance))
                 GroupedCard(
@@ -315,7 +312,7 @@ fun EditBotBottomSheet(
                         listOf(
                             {
                                 GroupedPickerBlock(stringResource(R.string.bots_create_avatar_color)) {
-                                    BotAccentPicker(selected = selectedColor, onSelect = { selectedColor = it })
+                                    AccentMovedHint()
                                 }
                             },
                         ),
@@ -329,7 +326,6 @@ fun EditBotBottomSheet(
                     onSave(
                         title.trim(),
                         description.trim(),
-                        selectedColor,
                         selectedImageUrl,
                         selectedImageUrl == null && hideServerAvatar,
                     )

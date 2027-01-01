@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accent_desc">Applies to the whole app, independent of profiles</string>
+    <string name="settings_accent_default">Default colour</string>
+    <string name="settings_accent_custom">Custom colour</string>
+    <string name="settings_accent_preview_dot">Dot</string>
+    <string name="settings_accent_preview_badge">Badge</string>
+    <string name="settings_accent_preview_slider">Slider</string>
+    <string name="settings_accent_preview_switch">Switch</string>
+    <string name="bots_accent_moved_hint">Now set globally: Settings → Appearance → Accent Color</string>
+</resources>
