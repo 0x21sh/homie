@@ -15,6 +15,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -47,6 +49,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -77,6 +81,15 @@ internal fun countReasoningSteps(reasoningText: String): Int {
     return trimmed.lineSequence().count { it.isNotBlank() }.coerceAtLeast(1)
 }
 
+internal data class ReasoningStep(
+    val id: String,
+    val text: String,
+    val isStreaming: Boolean,
+    val searchQuery: String,
+    val isCurrentMatch: Boolean,
+    val searchOffset: Int,
+)
+
 /**
  * Collapsible card showing the assistant's reasoning trace
  * (reasoning-model thinking steps) before the final answer.
@@ -93,7 +106,6 @@ internal fun countReasoningSteps(reasoningText: String): Int {
  * Streaming: pulsing indicator while [isStreaming] (inline in the header when
  *            collapsed, at the bottom of the trace when expanded).
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReasoningCard(
     reasoningText: String,
@@ -102,26 +114,41 @@ fun ReasoningCard(
     searchQuery: String = "",
     isCurrentMatch: Boolean = false,
     searchOffset: Int = 0,
+) = ReasoningCard(
+    steps = listOf(ReasoningStep("", reasoningText, isStreaming, searchQuery, isCurrentMatch, searchOffset)),
+    modifier = modifier,
+)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun ReasoningCard(
+    steps: List<ReasoningStep>,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val isStreaming = steps.any { it.isStreaming }
+    val currentMatch = steps.firstOrNull { it.isCurrentMatch && it.searchQuery.isNotBlank() }
     var expanded by remember { mutableStateOf(false) }
-    LaunchedEffect(isCurrentMatch, searchQuery) {
-        if (isCurrentMatch && searchQuery.isNotBlank()) expanded = true
+    LaunchedEffect(currentMatch?.id, currentMatch?.searchQuery, currentMatch?.searchOffset) {
+        if (currentMatch != null) expanded = true
     }
     var fullHeight by remember { mutableStateOf(false) }
     // Copy feedback: briefly show "Copied" then revert
     var copied by rememberCopyFeedback()
     val scrollState = rememberScrollState()
-    LaunchedEffect(expanded, isCurrentMatch, searchQuery, searchOffset, scrollState.maxValue) {
-        if (expanded && isCurrentMatch && searchQuery.isNotBlank() && scrollState.maxValue > 0) {
-            val fraction = searchOffset.toFloat() / reasoningText.length.coerceAtLeast(1)
-            scrollState.scrollTo((scrollState.maxValue * fraction).toInt())
+    var matchPosition by remember(currentMatch?.id, currentMatch?.searchOffset) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(expanded, fullHeight, matchPosition, scrollState.maxValue) {
+        val position = matchPosition
+        if (expanded && !fullHeight && position != null) {
+            scrollState.scrollTo(position.coerceIn(0, scrollState.maxValue))
         }
     }
-    val stepCount = remember(reasoningText) { countReasoningSteps(reasoningText) }
-    val streamingTextDirection =
-        remember(reasoningText) {
-            if (BidiUtils.isRtlText(reasoningText)) TextDirection.Rtl else TextDirection.ContentOrLtr
+    val stepCount =
+        if (steps.size == 1) {
+            val text = steps.single().text
+            remember(text) { countReasoningSteps(text) }
+        } else {
+            steps.size
         }
     val capHeight = with(LocalConfiguration.current) { (screenHeightDp * 0.4f).dp }
 
@@ -145,7 +172,9 @@ fun ReasoningCard(
                             val clipboard =
                                 context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     ?: return@combinedClickable
-                            clipboard.setPrimaryClip(ClipData.newPlainText(null, reasoningText))
+                            clipboard.setPrimaryClip(
+                                ClipData.newPlainText(null, steps.joinToString("\n\n") { it.text }),
+                            )
                             copied = true
                         },
                     ).testTag("reasoning_card"),
@@ -213,25 +242,29 @@ fun ReasoningCard(
                                         Modifier
                                     },
                                 )
-                        if (isStreaming) {
-                            val statusColors = LocalHermesStatusColors.current
-                            Text(
-                                text = buildHighlightedString(reasoningText, searchQuery, isCurrentMatch, statusColors),
-                                style =
-                                    MaterialTheme.typography.bodySmall.copy(
-                                        textDirection = streamingTextDirection,
-                                    ),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = contentModifier,
-                            )
-                        } else {
-                            MarkdownText(
-                                text = reasoningText,
-                                textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                searchQuery = searchQuery,
-                                isCurrentMatch = isCurrentMatch,
-                                modifier = contentModifier,
-                            )
+                        Column(
+                            modifier = contentModifier,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            steps.forEach { step ->
+                                key(step.id) {
+                                    val stepModifier =
+                                        if (step === currentMatch) {
+                                            Modifier.onPlaced { coordinates ->
+                                                val fraction =
+                                                    step.searchOffset.toFloat() / step.text.length.coerceAtLeast(1)
+                                                matchPosition =
+                                                    (
+                                                        coordinates.positionInParent().y +
+                                                            coordinates.size.height * fraction
+                                                    ).toInt()
+                                            }
+                                        } else {
+                                            Modifier
+                                        }
+                                    ReasoningStepText(step, stepModifier)
+                                }
+                            }
                         }
                         if (isStreaming) {
                             ReasoningPulsingDot(modifier = Modifier.padding(top = 6.dp))
@@ -249,6 +282,39 @@ fun ReasoningCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ReasoningStepText(
+    step: ReasoningStep,
+    modifier: Modifier,
+) {
+    if (step.isStreaming) {
+        val direction =
+            remember(step.text) {
+                if (BidiUtils.isRtlText(step.text)) TextDirection.Rtl else TextDirection.ContentOrLtr
+            }
+        Text(
+            text =
+                buildHighlightedString(
+                    step.text,
+                    step.searchQuery,
+                    step.isCurrentMatch,
+                    LocalHermesStatusColors.current,
+                ),
+            style = MaterialTheme.typography.bodySmall.copy(textDirection = direction),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier,
+        )
+    } else {
+        MarkdownText(
+            text = step.text,
+            textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            searchQuery = step.searchQuery,
+            isCurrentMatch = step.isCurrentMatch,
+            modifier = modifier,
+        )
     }
 }
 

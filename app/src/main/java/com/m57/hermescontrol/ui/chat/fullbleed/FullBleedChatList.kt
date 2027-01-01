@@ -41,6 +41,7 @@ import com.m57.hermescontrol.ui.chat.ImageViewerModel
 import com.m57.hermescontrol.ui.chat.PendingSendState
 import com.m57.hermescontrol.ui.chat.PluginCardBubble
 import com.m57.hermescontrol.ui.chat.SearchTarget
+import com.m57.hermescontrol.ui.chat.StreamingState
 import com.m57.hermescontrol.ui.chat.ToolCallDivider
 import com.m57.hermescontrol.ui.chat.UserBubble
 import com.m57.hermescontrol.ui.chat.botMessage
@@ -50,6 +51,7 @@ import com.m57.hermescontrol.ui.chat.components.ClarifyBubble
 import com.m57.hermescontrol.ui.chat.components.LocalMessageMenuArea
 import com.m57.hermescontrol.ui.chat.components.MessageReactionChips
 import com.m57.hermescontrol.ui.chat.components.ReasoningCard
+import com.m57.hermescontrol.ui.chat.components.ReasoningStep
 import com.m57.hermescontrol.ui.chat.components.VaultCodeCard
 import com.m57.hermescontrol.ui.chat.components.VaultSaveLoginCard
 import com.m57.hermescontrol.ui.chat.components.VaultUnlockCard
@@ -114,6 +116,7 @@ fun FullBleedChatList(
     /** Extra space above the first item, for controls that float over the list. */
     topContentPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
+    val groupReasoningSteps = transcript.groupReasoningSteps
     val compactActivity = transcript.compactChatActivity
     val messages =
         remember(transcript.messages, compactActivity) {
@@ -300,7 +303,7 @@ fun FullBleedChatList(
                 val firstVisibleIndex = listState.firstVisibleItemIndex
                 val anchor = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == firstVisibleIndex }
                 if (anchor != null) {
-                    val keys = fullBleedItemKeys(turns, expandedToolGroupIds) + tailItems.keys
+                    val keys = fullBleedItemKeys(turns, expandedToolGroupIds, groupReasoningSteps) + tailItems.keys
                     val anchorMember =
                         previousGroupMembers.value[anchor.key] ?: anchor.key.toString().removePrefix("tool-")
                     val group = toolGroupForMessage(turns, anchorMember)
@@ -361,13 +364,14 @@ fun FullBleedChatList(
             renderedFirstId = renderedMessages.firstOrNull()?.id,
             turns = turns,
             expandedToolGroupIds = expandedToolGroupIds,
+            groupReasoningSteps = groupReasoningSteps,
             listState = listState,
             scrollController = scrollController,
         )
 
-        LaunchedEffect(attentionKey, turns, expandedToolGroupIds, tailItems.keys) {
+        LaunchedEffect(attentionKey, turns, expandedToolGroupIds, groupReasoningSteps, tailItems.keys) {
             if (attentionKey == null) return@LaunchedEffect
-            val keys = fullBleedItemKeys(turns, expandedToolGroupIds) + tailItems.keys
+            val keys = fullBleedItemKeys(turns, expandedToolGroupIds, groupReasoningSteps) + tailItems.keys
             val index = keys.indexOf(attentionKey)
             if (index >= 0) {
                 snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it >= keys.size }
@@ -460,45 +464,19 @@ fun FullBleedChatList(
                             }
 
                             is ChatTurn.Agent -> {
-                                // Reasoning hoist: the turn's reasoning renders at the
-                                // TOP of the turn — above tool rows — so thinking
-                                // leads, then the tool work, then the answer. The
-                                // matching prose entry renders without its own card.
-                                val turnReasoning =
-                                    turn.entries
-                                        .filterIsInstance<AgentEntry.Prose>()
-                                        .firstOrNull { it.message.reasoningText.isNotBlank() }
-                                if (turnReasoning != null) {
-                                    val reasoning = turnReasoning.message
-                                    val isReasoningLive =
-                                        reasoning.isStreaming &&
-                                            (streamingState.isReasoning || reasoning.content.isBlank())
+                                val reasoningSteps = turn.reasoningSteps(groupReasoningSteps)
+                                val firstReasoning = reasoningSteps.firstOrNull()
+                                if (firstReasoning != null) {
                                     item(
-                                        key = "reasoning-${reasoning.id}",
+                                        key = "reasoning-${firstReasoning.id}",
                                         contentType = FullBleedContentType.REASONING,
                                     ) {
-                                        // 16dp list margin: ReasoningCard adds the same 8dp
-                                        // inset as ToolBubble, so both start at 24dp.
-                                        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)) {
+                                        Box(Modifier.padding(horizontal = 8.dp)) {
                                             ReasoningCard(
-                                                reasoningText = reasoning.reasoningText,
-                                                isStreaming = isReasoningLive,
-                                                searchQuery =
-                                                    if (reasoning.id in
-                                                        searchState.matchedIds
-                                                    ) {
-                                                        searchState.query
-                                                    } else {
-                                                        ""
+                                                steps =
+                                                    reasoningSteps.map { message ->
+                                                        message.toReasoningStep(streamingState, searchState)
                                                     },
-                                                isCurrentMatch =
-                                                    searchState.currentMatchId == reasoning.id &&
-                                                        searchState.matchTargets.getOrNull(searchState.currentIndex) ==
-                                                        SearchTarget.REASONING,
-                                                searchOffset =
-                                                    searchState.matchOffsets.getOrElse(
-                                                        searchState.currentIndex,
-                                                    ) { 0 },
                                             )
                                         }
                                     }
@@ -508,11 +486,7 @@ fun FullBleedChatList(
                                         is AgentEntry.Prose -> {
                                             val proseMessage = entry.message
                                             val hoistedReasoning =
-                                                turnReasoning != null &&
-                                                    proseMessage.id == turnReasoning.message.id
-                                            val isProseReasoningLive =
-                                                proseMessage.isStreaming &&
-                                                    (streamingState.isReasoning || proseMessage.content.isBlank())
+                                                groupReasoningSteps || proseMessage.id == firstReasoning?.id
                                             if (!proseMessage.hasVisibleAgentContent() && !hoistedReasoning &&
                                                 proseMessage.reasoningText.isNotBlank()
                                             ) {
@@ -528,26 +502,12 @@ fun FullBleedChatList(
                                                                 bottom = 6.dp,
                                                             ),
                                                     ) {
-                                                        ReasoningCard(
-                                                            reasoningText = proseMessage.reasoningText,
-                                                            isStreaming = isProseReasoningLive,
-                                                            searchQuery =
-                                                                if (proseMessage.id in searchState.matchedIds) {
-                                                                    searchState.query
-                                                                } else {
-                                                                    ""
-                                                                },
-                                                            isCurrentMatch =
-                                                                searchState.currentMatchId == proseMessage.id &&
-                                                                    searchState.matchTargets.getOrNull(
-                                                                        searchState.currentIndex,
-                                                                    ) ==
-                                                                    SearchTarget.REASONING,
-                                                            searchOffset =
-                                                                searchState.matchOffsets.getOrElse(
-                                                                    searchState.currentIndex,
-                                                                ) { 0 },
-                                                        )
+                                                        val step =
+                                                            proseMessage.toReasoningStep(
+                                                                streamingState,
+                                                                searchState,
+                                                            )
+                                                        ReasoningCard(steps = listOf(step))
                                                     }
                                                 }
                                             }
@@ -738,6 +698,21 @@ fun FullBleedChatList(
         }
     }
 }
+
+private fun ChatMessage.toReasoningStep(
+    streamingState: StreamingState,
+    searchState: ChatSearchState,
+): ReasoningStep =
+    ReasoningStep(
+        id = id,
+        text = reasoningText,
+        isStreaming = isStreaming && (streamingState.isReasoning || content.isBlank()),
+        searchQuery = searchState.query.takeIf { searchState.isActive && id in searchState.matchedIds }.orEmpty(),
+        isCurrentMatch =
+            searchState.isActive && searchState.currentMatchId == id &&
+                searchState.matchTargets.getOrNull(searchState.currentIndex) == SearchTarget.REASONING,
+        searchOffset = searchState.matchOffsets.getOrElse(searchState.currentIndex) { 0 },
+    )
 
 /** Each detail keeps its own lazy key so search can land on the exact tool row. */
 private fun LazyListScope.toolRow(

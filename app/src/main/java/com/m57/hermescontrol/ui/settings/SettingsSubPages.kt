@@ -308,6 +308,8 @@ internal fun SettingsChatPage(
                 onTokensPerSecondChange = viewModel::onTokensPerSecondChange,
                 showModelProvider = state.showModelProvider,
                 onShowModelProviderChange = viewModel::onShowModelProviderChange,
+                groupReasoningSteps = state.groupReasoningSteps,
+                onGroupReasoningStepsChange = viewModel::onGroupReasoningStepsChange,
                 groupConsecutiveTools = state.groupConsecutiveTools,
                 onGroupConsecutiveToolsChange = viewModel::onGroupConsecutiveToolsChange,
                 groupToolOutputs = state.groupToolOutputs,

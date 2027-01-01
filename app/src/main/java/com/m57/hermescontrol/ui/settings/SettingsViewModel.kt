@@ -68,6 +68,7 @@ data class SettingsUiState(
     val showAssistantMessageTokens: Boolean = true,
     val showTokensPerSecond: Boolean = true,
     val showModelProvider: Boolean = false,
+    val groupReasoningSteps: Boolean = true,
     val groupConsecutiveTools: Boolean = false,
     val groupToolOutputs: Boolean = false,
     val compactChatActivity: Boolean = false,
@@ -206,6 +207,7 @@ class SettingsViewModel(
                 showAssistantMessageTokens = showAssistantMessageTokens,
                 showTokensPerSecond = showTokensPerSecond,
                 showModelProvider = showModelProvider,
+                groupReasoningSteps = AuthManager.groupReasoningStepsFlow.value,
                 groupConsecutiveTools = groupConsecutiveTools,
                 groupToolOutputs = groupToolOutputs,
                 compactChatActivity = AuthManager.isCompactChatActivityEnabled(),
@@ -504,6 +506,11 @@ class SettingsViewModel(
     fun onAutoSendDictationChange(enabled: Boolean) {
         _uiState.update { it.copy(autoSendDictation = enabled, isSaved = false) }
         AuthManager.setAutoSendDictationEnabled(enabled)
+    }
+
+    fun onGroupReasoningStepsChange(enabled: Boolean) {
+        _uiState.update { it.copy(groupReasoningSteps = enabled, isSaved = false) }
+        AuthManager.setGroupReasoningSteps(enabled)
     }
 
     fun onGroupConsecutiveToolsChange(enabled: Boolean) {

@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ChatSearchState
+import com.m57.hermescontrol.ui.chat.SearchTarget
 import com.m57.hermescontrol.ui.chat.components.ChatScrollController
 import com.m57.hermescontrol.ui.chat.searchTextFor
 import kotlinx.coroutines.flow.first
@@ -18,6 +19,7 @@ internal fun ChatSearchScrollEffect(
     renderedFirstId: String?,
     turns: List<ChatTurn>,
     expandedToolGroupIds: Set<String>,
+    groupReasoningSteps: Boolean,
     listState: LazyListState,
     scrollController: ChatScrollController,
 ) {
@@ -31,6 +33,7 @@ internal fun ChatSearchScrollEffect(
         messages,
         renderedFirstId,
         expandedToolGroupIds,
+        groupReasoningSteps,
     ) {
         val index = searchState.currentIndex
         if (!searchState.isActive || index !in searchState.matchIndices.indices) return@LaunchedEffect
@@ -46,10 +49,14 @@ internal fun ChatSearchScrollEffect(
                 target = target,
             )
         // A hit in a staged history prefix is retried when the prefix enters layout.
-        val keys = fullBleedItemKeys(turns, expandedToolGroupIds)
-        val lazyIndex = searchMatchToLazyIndex(turns, messages, match, expandedToolGroupIds) ?: return@LaunchedEffect
+        val keys = fullBleedItemKeys(turns, expandedToolGroupIds, groupReasoningSteps)
+        val lazyIndex =
+            searchMatchToLazyIndex(turns, messages, match, expandedToolGroupIds, groupReasoningSteps)
+                ?: return@LaunchedEffect
         // Search may have just expanded an offscreen group. Wait for the new item provider.
         snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it >= keys.size }
-        scrollController.scrollToSearchMatch(lazyIndex, match.contentOffset, searchTextFor(message, target).length)
+        // The card handles within-step positioning for a grouped hit.
+        val offset = if (groupReasoningSteps && target == SearchTarget.REASONING) 0 else match.contentOffset
+        scrollController.scrollToSearchMatch(lazyIndex, offset, searchTextFor(message, target).length)
     }
 }
