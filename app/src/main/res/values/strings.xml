@@ -1814,6 +1814,8 @@
     <string name="settings_desc_compact_chat_activity">Hide reasoning and tool details. Show a short activity indicator while the agent works.</string>
     <string name="settings_item_group_consecutive_tools">Group consecutive tool calls</string>
     <string name="settings_desc_group_consecutive_tools">Collapse back-to-back tool executions into an expandable header</string>
+    <string name="settings_item_group_reasoning_steps">Group reasoning steps</string>
+    <string name="settings_desc_group_reasoning_steps">Combine the reasoning steps of a reply into one card. Tap to show all steps.</string>
     <string name="settings_item_group_tool_outputs">Group tool outputs</string>
     <string name="settings_desc_group_tool_outputs">Show all tool outputs of a reply as a single line. Tap it to open the full list with details.</string>
     <plurals name="chat_tool_output_group_count">

@@ -61,6 +61,38 @@ class FullBleedItemKeysTest {
     }
 
     @Test
+    fun groupedReasoningSearchUsesTheFirstStepOfTheMatchingTurn() {
+        val messages =
+            listOf(
+                ChatMessage("r1", MessageRole.ASSISTANT, "", reasoningText = "first"),
+                ChatMessage("t1", MessageRole.TOOL, "output"),
+                ChatMessage("r2", MessageRole.ASSISTANT, "interim prose", reasoningText = "second"),
+                ChatMessage("u2", MessageRole.USER, "next question"),
+                ChatMessage("r3", MessageRole.ASSISTANT, "", reasoningText = "third"),
+                ChatMessage("r4", MessageRole.ASSISTANT, "", reasoningText = "fourth"),
+            )
+        val turns = groupIntoTurns(messages)
+
+        assertEquals(
+            listOf("reasoning-r1", "tool-t1", "prose-r2", "user-u2", "reasoning-r3"),
+            fullBleedItemKeys(turns, groupReasoningSteps = true),
+        )
+        assertEquals(
+            4,
+            searchMatchToLazyIndex(
+                turns,
+                messages,
+                SearchMatch(5, 0, SearchTarget.REASONING),
+                groupReasoningSteps = true,
+            ),
+        )
+        assertEquals(
+            5,
+            searchMatchToLazyIndex(turns, messages, SearchMatch(5, 0, SearchTarget.REASONING)),
+        )
+    }
+
+    @Test
     fun groupedToolsKeepExactSearchAndProseIndicesWhenOpened() {
         val messages =
             listOf(

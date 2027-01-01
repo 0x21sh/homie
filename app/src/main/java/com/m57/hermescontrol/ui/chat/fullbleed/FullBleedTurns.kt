@@ -51,6 +51,15 @@ sealed interface AgentEntry {
     ) : AgentEntry
 }
 
+internal fun ChatTurn.Agent.reasoningSteps(group: Boolean): List<ChatMessage> =
+    entries
+        .asSequence()
+        .filterIsInstance<AgentEntry.Prose>()
+        .map { it.message }
+        .filter { it.reasoningText.isNotBlank() }
+        .take(if (group) Int.MAX_VALUE else 1)
+        .toList()
+
 /** Empty assistant placeholders carry no user-visible prose and need no list item. */
 internal fun ChatMessage.hasVisibleAgentContent(): Boolean = content.isNotBlank() || !attachments.isNullOrEmpty()
 
@@ -307,6 +316,7 @@ fun searchMatchToLazyIndex(
     messages: List<ChatMessage>,
     match: SearchMatch,
     expandedToolGroupIds: Set<String> = emptySet(),
+    groupReasoningSteps: Boolean = false,
 ): Int? {
     val message = messages.getOrNull(match.messageIndex) ?: return null
     val prefix =
@@ -315,8 +325,20 @@ fun searchMatchToLazyIndex(
             SearchTarget.REASONING -> "reasoning"
             SearchTarget.TOOL -> "tool"
         }
-    val keys = fullBleedItemKeys(turns, expandedToolGroupIds)
-    keys.indexOf("$prefix-${message.id}").takeIf { it >= 0 }?.let { return it }
+    val keys = fullBleedItemKeys(turns, expandedToolGroupIds, groupReasoningSteps)
+    val groupedReasoningId =
+        if (groupReasoningSteps && match.target == SearchTarget.REASONING) {
+            turns
+                .asSequence()
+                .filterIsInstance<ChatTurn.Agent>()
+                .map { it.reasoningSteps(group = true) }
+                .firstOrNull { steps -> steps.any { it.id == message.id } }
+                ?.firstOrNull()
+                ?.id
+        } else {
+            null
+        }
+    keys.indexOf("$prefix-${groupedReasoningId ?: message.id}").takeIf { it >= 0 }?.let { return it }
     // Non-hoisted reasoning renders inside its message's prose row, not as its own row.
     return if (match.target == SearchTarget.REASONING) {
         keys.indexOf("prose-${message.id}").takeIf { it >= 0 }
@@ -329,6 +351,7 @@ fun searchMatchToLazyIndex(
 internal fun fullBleedItemKeys(
     turns: List<ChatTurn>,
     expandedToolGroupIds: Set<String> = emptySet(),
+    groupReasoningSteps: Boolean = false,
 ): List<String> =
     buildList {
         turns.forEach { turn ->
@@ -338,17 +361,16 @@ internal fun fullBleedItemKeys(
                 }
 
                 is ChatTurn.Agent -> {
-                    val hoisted =
-                        turn.entries
-                            .filterIsInstance<AgentEntry.Prose>()
-                            .firstOrNull { it.message.reasoningText.isNotBlank() }
-                    hoisted?.let { add("reasoning-${it.message.id}") }
+                    val hoisted = turn.reasoningSteps(groupReasoningSteps).firstOrNull()
+                    hoisted?.let { add("reasoning-${it.id}") }
                     turn.entries.forEach { entry ->
                         when (entry) {
                             is AgentEntry.Prose -> {
                                 if (entry.message.hasVisibleAgentContent()) {
                                     add("prose-${entry.message.id}")
-                                } else if (entry != hoisted && entry.message.reasoningText.isNotBlank()) {
+                                } else if (!groupReasoningSteps && entry.message != hoisted &&
+                                    entry.message.reasoningText.isNotBlank()
+                                ) {
                                     add("reasoning-${entry.message.id}")
                                 }
                             }

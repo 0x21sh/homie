@@ -56,6 +56,7 @@ data class ServerStoreState(
     val showAssistantMessageTokens: Boolean = true,
     val showTokensPerSecond: Boolean = true,
     val showModelProvider: Boolean = false,
+    val groupReasoningSteps: Boolean = true,
     val groupConsecutiveTools: Boolean = true,
     // Fork (homie): all tool outputs of an agent turn collapse into one expandable line.
     val groupToolOutputs: Boolean = false,
