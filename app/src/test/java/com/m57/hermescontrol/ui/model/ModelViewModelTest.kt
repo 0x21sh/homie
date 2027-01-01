@@ -440,7 +440,8 @@ class ModelViewModelTest {
                         .contains("reasoning high"),
                 )
             } finally {
-                viewModel.viewModelScope.coroutineContext.job.cancelAndJoin()
+                viewModel.viewModelScope.coroutineContext.job
+                    .cancelAndJoin()
             }
         }
 }
