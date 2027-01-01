@@ -147,3 +147,6 @@ val LongPressScrim = Color.Black
 
 // Opaque mask fill for hand-built vector icons; the icon tint replaces it.
 val IconMaskFill = Color.Black
+
+// Disc behind the Orbit login logo; not affected by the global accent.
+internal val OrbitLoginDisc = Color(0xFF314B92)

@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
@@ -8,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import com.m57.hermescontrol.ui.common.ProvideAppHaptics
 import kotlinx.serialization.Serializable
 
@@ -17,6 +19,9 @@ enum class ThemePreference { SYSTEM, LIGHT, DARK }
 val LocalThemePreference = compositionLocalOf { ThemePreference.SYSTEM }
 val LocalChatFontScale = compositionLocalOf { DEFAULT_CHAT_FONT_SCALE }
 
+/** The global accent as `#RRGGBB`; null keeps the design's own accent. */
+val LocalAccentHex = compositionLocalOf<String?> { null }
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HermesControlTheme(
@@ -25,6 +30,7 @@ fun HermesControlTheme(
     chatBubbleStyle: ChatBubbleStyle = ChatBubbleStyle.SOLID,
     appFont: AppFont = AppFont.DEFAULT,
     appDesign: AppDesign = LocalAppDesign.current,
+    accentHex: String? = LocalAccentHex.current,
     content: @Composable () -> Unit,
 ) {
     val darkTheme =
@@ -33,11 +39,14 @@ fun HermesControlTheme(
             ThemePreference.LIGHT -> false
             ThemePreference.DARK -> true
         }
-    val colorScheme = remember(appDesign, darkTheme) { colorSchemeForDesign(appDesign, darkTheme) }
-    val statusColors = remember(appDesign, darkTheme) { statusColorsForDesign(appDesign, darkTheme) }
+    val colorScheme =
+        remember(appDesign, darkTheme, accentHex) { colorSchemeForDesign(appDesign, darkTheme, accentHex) }
+    val statusColors =
+        remember(appDesign, darkTheme, colorScheme) { statusColorsForDesign(appDesign, darkTheme, colorScheme) }
 
     CompositionLocalProvider(
         LocalAppDesign provides appDesign,
+        LocalAccentHex provides accentHex,
         LocalThemePreference provides themePreference,
         LocalChatFontScale provides chatFontScale,
         LocalReadingFontFamily provides appFont.readingFamily,
@@ -60,16 +69,25 @@ fun HermesControlTheme(
 internal fun colorSchemeForDesign(
     design: AppDesign,
     dark: Boolean,
+    accentHex: String? = null,
 ) = when (design) {
-    AppDesign.CLASSIC -> classicColorScheme(dark)
-    AppDesign.ORBIT -> orbitColorScheme(dark)
+    AppDesign.CLASSIC -> {
+        val accent = accentHex?.let { parseHexColor(it, Color.Unspecified) }?.takeIf { it != Color.Unspecified }
+        applyAccent(classicColorScheme(dark), accent, dark)
+    }
+
+    // The global accent belongs to Halo; Orbit keeps its own tokens.
+    AppDesign.ORBIT -> {
+        orbitColorScheme(dark)
+    }
 }
 
 internal fun statusColorsForDesign(
     design: AppDesign,
     dark: Boolean,
+    scheme: ColorScheme = colorSchemeForDesign(design, dark),
 ) = when (design) {
-    AppDesign.CLASSIC -> classicStatusColors(dark)
+    AppDesign.CLASSIC -> classicStatusColors(dark, scheme)
     AppDesign.ORBIT -> orbitStatusColors(dark)
 }
 
