@@ -13,11 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.data.model.BotAvatarMeta
 import com.m57.hermescontrol.data.model.BotIcon
 import com.m57.hermescontrol.theme.ChatReadingTypography
+import com.m57.hermescontrol.theme.LocalDefaultSurfaceText
+import com.m57.hermescontrol.theme.LocalHaloPalette
+import com.m57.hermescontrol.theme.botBubble
 import com.m57.hermescontrol.ui.chat.BotMessage
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ImageViewerModel
@@ -46,6 +51,16 @@ internal fun BotMessageBubble(
     isCurrentMatch: Boolean,
     onImageClick: (ImageViewerModel) -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalHaloPalette.current
+    val defaultText = LocalDefaultSurfaceText.current.takeOrElse { scheme.onSurface }
+    val colors = palette.botBubble(scheme.surfaceContainerHigh, defaultText)
+    val senderColor =
+        if (palette.botBackground != Color.Unspecified || palette.botText != Color.Unspecified) {
+            colors.text
+        } else {
+            scheme.onSurfaceVariant
+        }
     val look = LocalBotSenderLook.current(bot.handle)
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("bot_message_${message.id}")) {
         BotAvatar(
@@ -70,19 +85,20 @@ internal fun BotMessageBubble(
             ) {
                 Surface(
                     shape = AgentMessageBubbleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = colors.background,
+                    contentColor = colors.text,
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                         Text(
                             text = bot.senderName,
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = senderColor,
                             modifier = Modifier.padding(bottom = 4.dp),
                         )
                         ChatReadingTypography {
                             MarkdownText(
                                 text = bot.body,
-                                textColor = MaterialTheme.colorScheme.onSurface,
+                                textColor = colors.text,
                                 searchQuery = searchQuery,
                                 isCurrentMatch = isCurrentMatch,
                                 onImageClick = onImageClick,

@@ -15,8 +15,6 @@ enum class ChatBubbleStyle { SOLID, SOFT, NEUTRAL }
 
 internal val LocalChatBubbleStyle = staticCompositionLocalOf { ChatBubbleStyle.SOLID }
 
-internal val LocalUserBubbleTextColor = compositionLocalOf { Color.Unspecified }
-
 internal val UserMessageBubbleShape =
     RoundedCornerShape(
         topStart = 20.dp,

@@ -7,19 +7,15 @@ import org.junit.Test
 
 class AccentStoreTest {
     private class FakePersistence(
-        var stored: String? = null,
-        var storedUserBubbleText: String? = null,
+        private val stored: MutableMap<PaletteRole, String?> = mutableMapOf(),
     ) : AccentPersistence {
-        override fun load() = stored
+        override fun load(role: PaletteRole) = stored[role]
 
-        override fun save(hex: String?) {
-            stored = hex
-        }
-
-        override fun loadUserBubbleText() = storedUserBubbleText
-
-        override fun saveUserBubbleText(hex: String?) {
-            storedUserBubbleText = hex
+        override fun save(
+            role: PaletteRole,
+            hex: String?,
+        ) {
+            stored[role] = hex
         }
     }
 
@@ -29,26 +25,37 @@ class AccentStoreTest {
     }
 
     @Test
-    fun choiceSurvivesARestartAndCanBeReset() {
+    fun paletteRolesRestoreIndependentlyAndResetToAuto() {
         val persistence = FakePersistence()
         AccentStore.attach(persistence)
-        assertNull(AccentStore.accent.value)
+        val choices = PaletteRole.entries.associateWith { "#aabb0${it.ordinal}" }
 
-        AccentStore.setAccent("#0d9488")
+        choices.forEach { (role, hex) ->
+            assertNull(AccentStore.color(role).value)
+            AccentStore.setColor(role, hex)
+        }
+        AccentStore.attach(FakePersistence())
         AccentStore.attach(persistence)
-        assertEquals("#0D9488", AccentStore.accent.value)
 
-        AccentStore.setAccent("#12")
-        assertEquals("#0D9488", AccentStore.accent.value)
-
-        AccentStore.setAccent(null)
-        assertNull(persistence.stored)
-        assertNull(AccentStore.accent.value)
+        choices.forEach { (role, hex) ->
+            val expected = hex.uppercase()
+            assertEquals(expected, AccentStore.color(role).value)
+            AccentStore.setColor(role, "#12")
+            assertEquals(expected, AccentStore.color(role).value)
+        }
+        choices.forEach { (role, _) ->
+            AccentStore.setColor(role, null)
+            assertNull(persistence.load(role))
+            assertNull(AccentStore.color(role).value)
+            choices
+                .filterKeys { it.ordinal > role.ordinal }
+                .forEach { (other, hex) -> assertEquals(hex.uppercase(), AccentStore.color(other).value) }
+        }
     }
 
     @Test
     fun anUnreadableStoredValueMeansTheDesignAccent() {
-        AccentStore.attach(FakePersistence("blue"))
+        AccentStore.attach(FakePersistence(mutableMapOf(PaletteRole.ACCENT to "blue")))
         assertNull(AccentStore.accent.value)
     }
 }

@@ -32,6 +32,7 @@ fun HermesControlTheme(
     appDesign: AppDesign = LocalAppDesign.current,
     accentHex: String? = LocalAccentHex.current,
     userBubbleTextHex: String? = null,
+    haloPalette: HaloPalette = HaloPalette(),
     content: @Composable () -> Unit,
 ) {
     val darkTheme =
@@ -40,10 +41,16 @@ fun HermesControlTheme(
             ThemePreference.LIGHT -> false
             ThemePreference.DARK -> true
         }
-    val colorScheme =
+    val designScheme =
         remember(appDesign, darkTheme, accentHex) { colorSchemeForDesign(appDesign, darkTheme, accentHex) }
+    val palette =
+        remember(appDesign, haloPalette, userBubbleTextHex) {
+            val userText = userBubbleTextHex?.let { parseHexColor(it, haloPalette.userText) }
+            haloPalette.copy(userText = userText ?: haloPalette.userText).forDesign(appDesign)
+        }
+    val colorScheme = remember(designScheme, palette.normalText) { palette.applyNormalText(designScheme) }
     val statusColors =
-        remember(appDesign, darkTheme, colorScheme) { statusColorsForDesign(appDesign, darkTheme, colorScheme) }
+        remember(appDesign, darkTheme, designScheme) { statusColorsForDesign(appDesign, darkTheme, designScheme) }
 
     CompositionLocalProvider(
         LocalAppDesign provides appDesign,
@@ -53,14 +60,8 @@ fun HermesControlTheme(
         LocalReadingFontFamily provides appFont.readingFamily,
         LocalAppFont provides appFont,
         LocalChatBubbleStyle provides chatBubbleStyle,
-        LocalUserBubbleTextColor provides
-            if (appDesign ==
-                AppDesign.CLASSIC
-            ) {
-                parseHexColor(userBubbleTextHex, Color.Unspecified)
-            } else {
-                Color.Unspecified
-            },
+        LocalHaloPalette provides palette,
+        LocalDefaultSurfaceText provides designScheme.onSurface,
         LocalHermesStatusColors provides statusColors,
         LocalSpacing provides SpacingDefaults,
         LocalMotion provides MotionDefaults,

@@ -9,17 +9,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,25 +31,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AccentStore
+import com.m57.hermescontrol.data.local.PaletteRole
 import com.m57.hermescontrol.theme.AppDesign
-import com.m57.hermescontrol.theme.LocalUserBubbleTextColor
+import com.m57.hermescontrol.theme.LocalDefaultSurfaceText
+import com.m57.hermescontrol.theme.LocalHaloPalette
+import com.m57.hermescontrol.theme.MessageColors
 import com.m57.hermescontrol.theme.UserMessageBubbleShape
+import com.m57.hermescontrol.theme.botBubble
+import com.m57.hermescontrol.theme.chatCanvas
 import com.m57.hermescontrol.theme.colorSchemeForDesign
+import com.m57.hermescontrol.theme.onAccentColor
 import com.m57.hermescontrol.theme.parseHexColor
+import com.m57.hermescontrol.theme.userBubble
+import com.m57.hermescontrol.ui.chat.fullbleed.AgentMessageBubbleShape
 import com.m57.hermescontrol.ui.common.BubbleColorSpectrumPicker
 import com.m57.hermescontrol.ui.common.hexOf
-
-// Fork (homie): the app-wide accent colour under Settings → Appearance (#146).
 
 /** Offered next to the design's own accent, which is the first swatch. */
 internal val AccentPresets =
@@ -68,158 +75,191 @@ internal val AccentPresets =
         "#4B5563", // Gray
     )
 
-@OptIn(ExperimentalLayoutApi::class)
+private val TextPresets = listOf("#FFFFFF", "#1C1B1F", "#E0E7FF", "#FEF3C7")
+
 @Composable
 internal fun AccentSection(
     accentHex: String?,
     onAccentChange: (String?) -> Unit,
     onUserBubbleTextChange: (String?) -> Unit = AccentStore::setUserBubbleText,
 ) {
-    // The active scheme already carries the accent, so this is also the default of the current mode.
-    val accent = MaterialTheme.colorScheme.primary
-    val shownHex = accentHex ?: hexOf(accent)
-    var showCustom by rememberSaveable { mutableStateOf(accentHex != null && accentHex !in AccentPresets) }
+    val scheme = MaterialTheme.colorScheme
+    val palette = LocalHaloPalette.current
+    val light = scheme.background.luminance() >= 0.5f
+    val defaultScheme = colorSchemeForDesign(AppDesign.CLASSIC, dark = !light)
+    val defaultText = LocalDefaultSurfaceText.current.takeOrElse { defaultScheme.onSurface }
+    val own = palette.userBubble(scheme)
+    val bot = palette.botBubble(scheme.surfaceContainer, defaultText)
+    val canvas = palette.chatCanvas(scheme)
+    var customTag by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(modifier = Modifier.fillMaxWidth().testTag("settings_accent")) {
-        SettingsGroupHeader(title = stringResource(R.string.bots_create_avatar_color))
+        SettingsGroupHeader(title = stringResource(R.string.settings_palette))
         SettingsSegmentedCard(index = 0, count = 1) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(34.dp).clip(CircleShape).background(accent))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.bots_create_avatar_color),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_accent_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                Text(
-                    text = shownHex,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("settings_accent_hex"),
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                PalettePicker(
+                    title = R.string.settings_palette_accent,
+                    tag = "accent",
+                    choice = parseHexColor(accentHex, Color.Unspecified),
+                    sample = MessageColors(scheme.primary, scheme.onPrimary),
+                    auto = defaultScheme.primary,
+                    presets = AccentPresets,
+                    customTag = customTag,
+                    onCustomTagChange = { customTag = it },
+                    onColorChange = onAccentChange,
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    val defaultLabel = stringResource(R.string.settings_accent_default)
-                    AccentSwatch(
-                        color =
-                            colorSchemeForDesign(
-                                AppDesign.CLASSIC,
-                                MaterialTheme.colorScheme.background.luminance() < 0.5f,
-                            ).primary,
-                        label = defaultLabel,
-                        tag = "accent_default",
-                        selected = !showCustom && accentHex == null,
-                    ) {
-                        showCustom = false
-                        onAccentChange(null)
-                    }
-                    AccentPresets.forEach { hex ->
-                        AccentSwatch(
-                            color = parseHexColor(hex, Color.Unspecified),
-                            label = hex,
-                            tag = "accent_$hex",
-                            selected = !showCustom && accentHex == hex,
-                        ) {
-                            showCustom = false
-                            onAccentChange(hex)
-                        }
-                    }
-                    CustomAccentSwatch(selected = showCustom) { showCustom = true }
-                }
-                if (showCustom) {
-                    BubbleColorSpectrumPicker(initialHex = shownHex, onColorChange = onAccentChange)
-                }
-                UserBubbleTextPicker(onUserBubbleTextChange)
-                AccentPreview()
+                PalettePicker(
+                    title = R.string.settings_palette_user_background,
+                    tag = "user_bubble_background",
+                    choice = palette.userBackground,
+                    sample = own,
+                    auto = scheme.primary,
+                    presets = AccentPresets,
+                    customTag = customTag,
+                    onCustomTagChange = { customTag = it },
+                    onColorChange = { AccentStore.setColor(PaletteRole.USER_BACKGROUND, it) },
+                )
+                PalettePicker(
+                    title = R.string.settings_user_bubble_text,
+                    tag = "user_bubble_text",
+                    choice = palette.userText,
+                    sample = own,
+                    auto = palette.copy(userText = Color.Unspecified).userBubble(scheme).text,
+                    presets = TextPresets,
+                    customTag = customTag,
+                    onCustomTagChange = { customTag = it },
+                    onColorChange = onUserBubbleTextChange,
+                    picksText = true,
+                )
+                PalettePicker(
+                    title = R.string.settings_palette_bot_background,
+                    tag = "bot_bubble_background",
+                    choice = palette.botBackground,
+                    sample = bot,
+                    auto = scheme.surfaceContainer,
+                    presets = AccentPresets,
+                    customTag = customTag,
+                    onCustomTagChange = { customTag = it },
+                    onColorChange = { AccentStore.setColor(PaletteRole.BOT_BACKGROUND, it) },
+                )
+                PalettePicker(
+                    title = R.string.settings_palette_bot_text,
+                    tag = "bot_bubble_text",
+                    choice = palette.botText,
+                    sample = bot,
+                    auto =
+                        palette
+                            .copy(
+                                botText = Color.Unspecified,
+                            ).botBubble(scheme.surfaceContainer, defaultText)
+                            .text,
+                    presets = TextPresets,
+                    customTag = customTag,
+                    onCustomTagChange = { customTag = it },
+                    onColorChange = { AccentStore.setColor(PaletteRole.BOT_TEXT, it) },
+                    picksText = true,
+                )
+                val canvasSample = MessageColors(canvas, scheme.onSurface)
+                PalettePicker(
+                    title = R.string.settings_palette_chat_background,
+                    tag = "chat_background",
+                    choice = palette.chatBackground,
+                    sample = canvasSample,
+                    auto = scheme.background,
+                    presets = TextPresets + AccentPresets,
+                    customTag = customTag,
+                    onCustomTagChange = { customTag = it },
+                    onColorChange = { AccentStore.setColor(PaletteRole.CHAT_BACKGROUND, it) },
+                )
+                PalettePicker(
+                    title = R.string.settings_palette_normal_text,
+                    tag = "normal_text",
+                    choice = palette.normalText,
+                    sample = canvasSample,
+                    auto = defaultText,
+                    presets = TextPresets,
+                    customTag = customTag,
+                    onCustomTagChange = { customTag = it },
+                    onColorChange = { AccentStore.setColor(PaletteRole.NORMAL_TEXT, it) },
+                    picksText = true,
+                )
+                PalettePreview(canvasSample, own, bot, scheme.primary)
             }
         }
     }
 }
 
-private val UserBubbleTextPresets = listOf("#FFFFFF", "#1C1B1F", "#E0E7FF", "#FEF3C7")
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun UserBubbleTextPicker(onColorChange: (String?) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val customColor = LocalUserBubbleTextColor.current
-    val customHex = if (customColor == Color.Unspecified) null else hexOf(customColor)
-    val textColor = customColor.takeOrElse { colors.onPrimary }
-    var showCustom by rememberSaveable {
-        mutableStateOf(customHex != null && customHex !in UserBubbleTextPresets)
-    }
-
+private fun PalettePicker(
+    title: Int,
+    tag: String,
+    choice: Color,
+    sample: MessageColors,
+    auto: Color,
+    presets: List<String>,
+    customTag: String?,
+    onCustomTagChange: (String?) -> Unit,
+    onColorChange: (String?) -> Unit,
+    picksText: Boolean = false,
+) {
+    val customOpen = customTag == tag
+    val choiceHex = if (choice == Color.Unspecified) null else hexOf(choice)
+    val shownHex = hexOf(if (picksText) sample.text else sample.background)
+    val autoLabel = stringResource(R.string.settings_user_bubble_text_auto)
+    val titleText = stringResource(title)
     Column(
-        modifier = Modifier.testTag("settings_user_bubble_text"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.testTag("settings_$tag").selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.size(34.dp).background(textColor, CircleShape))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_user_bubble_text), style = MaterialTheme.typography.bodyLarge)
+            PaletteSample("Aa", sample, Modifier.clearAndSetSemantics {})
+            Column {
+                Text(titleText, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = stringResource(R.string.settings_user_bubble_text_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
+                    text = shownHex,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("settings_${tag}_hex"),
                 )
             }
         }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            FilterChip(
-                selected = !showCustom && customHex == null,
-                onClick = {
-                    showCustom = false
-                    onColorChange(null)
-                },
-                label = { Text(stringResource(R.string.settings_user_bubble_text_auto)) },
-                modifier = Modifier.testTag("user_bubble_text_auto"),
-            )
-            UserBubbleTextPresets.forEach { hex ->
+            AccentSwatch(
+                color = auto,
+                label = autoLabel,
+                tag = if (tag == "accent") "accent_default" else "${tag}_auto",
+                selected = choiceHex == null,
+                isAuto = true,
+            ) {
+                onCustomTagChange(null)
+                onColorChange(null)
+            }
+            presets.forEach { hex ->
                 AccentSwatch(
                     color = parseHexColor(hex, Color.Unspecified),
                     label = hex,
-                    tag = "user_bubble_text_$hex",
-                    selected = !showCustom && customHex == hex,
+                    tag = "${tag}_$hex",
+                    selected = choiceHex == hex,
                 ) {
-                    showCustom = false
+                    onCustomTagChange(null)
                     onColorChange(hex)
                 }
             }
             CustomAccentSwatch(
-                selected = showCustom,
-                tag = "user_bubble_text_custom",
-                label = stringResource(R.string.settings_user_bubble_text_custom),
-            ) { showCustom = true }
+                selected = customOpen || (choiceHex != null && choiceHex !in presets),
+                tag = "${tag}_custom",
+                label = stringResource(R.string.settings_palette_custom, titleText),
+            ) { onCustomTagChange(if (customOpen) null else tag) }
         }
-        Text(
-            text = stringResource(R.string.settings_user_bubble_text_preview),
-            modifier =
-                Modifier
-                    .background(colors.primary, UserMessageBubbleShape)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-            color = textColor,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        if (showCustom) {
-            BubbleColorSpectrumPicker(initialHex = hexOf(textColor), onColorChange = onColorChange)
+        if (customOpen) {
+            BubbleColorSpectrumPicker(initialHex = shownHex, onColorChange = onColorChange)
         }
     }
 }
@@ -230,12 +270,14 @@ private fun AccentSwatch(
     label: String,
     tag: String,
     selected: Boolean,
+    isAuto: Boolean = false,
     onClick: () -> Unit,
 ) {
     Box(
         modifier =
             Modifier
-                .size(48.dp)
+                .widthIn(min = 48.dp)
+                .heightIn(min = 48.dp)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
                 .semantics { contentDescription = label }
                 .testTag(tag),
@@ -244,19 +286,29 @@ private fun AccentSwatch(
         val ringColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
         Box(
             Modifier
-                .size(34.dp)
+                .then(if (isAuto) Modifier.heightIn(min = 34.dp) else Modifier.size(34.dp))
                 .clip(CircleShape)
                 .background(color)
                 .border(if (selected) 2.dp else 1.dp, ringColor, CircleShape),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isAuto) {
+                Text(
+                    text = label,
+                    color = onAccentColor(color),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).clearAndSetSemantics {},
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun CustomAccentSwatch(
     selected: Boolean,
-    tag: String = "accent_custom",
-    label: String = stringResource(R.string.settings_accent_custom),
+    tag: String,
+    label: String,
     onClick: () -> Unit,
 ) {
     Box(
@@ -293,54 +345,58 @@ private fun CustomAccentSwatch(
     }
 }
 
-/** Static samples of what follows the accent: dot, badge, slider and switch. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AccentPreview() {
-    val colors = MaterialTheme.colorScheme
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+private fun PalettePreview(
+    canvas: MessageColors,
+    own: MessageColors,
+    bot: MessageColors,
+    accent: Color,
+) {
+    Column(
+        modifier =
+            Modifier
+                .testTag("palette_preview")
+                .fillMaxWidth()
+                .background(canvas.background, MaterialTheme.shapes.medium)
+                .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PreviewItem(R.string.settings_accent_preview_dot) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(colors.primary))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(Modifier.size(8.dp).background(accent, CircleShape))
+            Text(
+                text = stringResource(R.string.settings_palette_preview),
+                color = canvas.text,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
-        PreviewItem(R.string.settings_accent_preview_badge) {
-            Box(
-                modifier = Modifier.size(20.dp).clip(CircleShape).background(colors.primary),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = "12", style = MaterialTheme.typography.labelSmall, color = colors.onPrimary)
-            }
-        }
-        PreviewItem(R.string.settings_accent_preview_slider) {
-            Box(Modifier.width(56.dp).height(16.dp), contentAlignment = Alignment.CenterStart) {
-                Box(Modifier.fillMaxWidth().height(4.dp).background(colors.surfaceContainerHighest, CircleShape))
-                Box(Modifier.width(34.dp).height(4.dp).background(colors.primary, CircleShape))
-            }
-        }
-        PreviewItem(R.string.settings_accent_preview_switch) {
-            Box(
-                modifier = Modifier.width(34.dp).height(20.dp).background(colors.primary, CircleShape),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Box(Modifier.padding(horizontal = 3.dp).size(14.dp).background(colors.onPrimary, CircleShape))
-            }
-        }
+        PaletteSample(
+            stringResource(R.string.settings_user_bubble_text_preview),
+            own,
+            Modifier.align(Alignment.End),
+            UserMessageBubbleShape,
+        )
+        PaletteSample(
+            stringResource(R.string.settings_palette_bot_preview),
+            bot,
+            shape = AgentMessageBubbleShape,
+        )
     }
 }
 
 @Composable
-private fun PreviewItem(
-    label: Int,
-    sample: @Composable () -> Unit,
+private fun PaletteSample(
+    text: String,
+    colors: MessageColors,
+    modifier: Modifier = Modifier,
+    shape: Shape = CircleShape,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        sample()
-        Text(
-            text = stringResource(label),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    Text(
+        text = text,
+        color = colors.text,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = modifier.background(colors.background, shape).padding(horizontal = 10.dp, vertical = 6.dp),
+    )
 }

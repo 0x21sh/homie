@@ -11,23 +11,28 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.data.local.AgentBubbleStyle
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
+import com.m57.hermescontrol.theme.LocalDefaultSurfaceText
+import com.m57.hermescontrol.theme.LocalHaloPalette
+import com.m57.hermescontrol.theme.botBubble
 import com.m57.hermescontrol.ui.chat.orbit.OrbitAgentBubbleShape
 import com.m57.hermescontrol.ui.common.TonalDefaults
 
-// Fork (homie): optional bubble around agent replies, switched per bot in the bot settings.
+// Fork (homie): optional bubble around agent replies, controlled by the device-wide bubble chat setting.
 
 internal val AgentMessageBubbleShape =
     RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 6.dp)
 
 /** Wraps the reply body in a bubble when bubble chat is on for the active bot, else passes through. */
 @Composable
-internal fun AgentBubbleContainer(content: @Composable ColumnScope.() -> Unit) {
+internal fun AgentBubbleContainer(content: @Composable ColumnScope.(Color) -> Unit) {
     val bubbles by AgentBubbleStyle.current.collectAsStateWithLifecycle()
     AgentBubbleContainer(enabled = bubbles, content = content)
 }
@@ -35,16 +40,20 @@ internal fun AgentBubbleContainer(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 internal fun AgentBubbleContainer(
     enabled: Boolean,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.(Color) -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
     if (!enabled) {
-        Column(content = content)
+        Column { content(scheme.onSurface) }
         return
     }
     val orbit = LocalAppDesign.current == AppDesign.ORBIT
+    val defaultText = LocalDefaultSurfaceText.current.takeOrElse { scheme.onSurface }
+    val colors = LocalHaloPalette.current.botBubble(scheme.surfaceContainer, defaultText)
     Surface(
         shape = if (orbit) OrbitAgentBubbleShape else AgentMessageBubbleShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = colors.background,
+        contentColor = colors.text,
         border =
             if (orbit) {
                 null
@@ -55,7 +64,6 @@ internal fun AgentBubbleContainer(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            content = content,
-        )
+        ) { content(colors.text) }
     }
 }

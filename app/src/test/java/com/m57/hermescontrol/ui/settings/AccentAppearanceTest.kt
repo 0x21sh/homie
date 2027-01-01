@@ -21,6 +21,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.data.local.AccentStore
+import com.m57.hermescontrol.data.local.PaletteRole
 import com.m57.hermescontrol.data.local.SharedPreferencesAccentPersistence
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
@@ -80,7 +81,7 @@ class AccentAppearanceTest {
         compose.onNodeWithTag("settings_accent_hex").assertTextEquals("#0D9488")
         compose.runOnIdle {
             assertEquals(Color(0xFF0D9488), primary)
-            assertEquals("#0D9488", SharedPreferencesAccentPersistence(context).load())
+            assertEquals("#0D9488", SharedPreferencesAccentPersistence(context).load(PaletteRole.ACCENT))
         }
 
         compose
@@ -91,7 +92,7 @@ class AccentAppearanceTest {
         compose.onNodeWithTag("accent_#0D9488").assertIsNotSelected()
         compose.runOnIdle {
             assertEquals(Color(0xFF8AB4F8), primary)
-            assertEquals(null, SharedPreferencesAccentPersistence(context).load())
+            assertEquals(null, SharedPreferencesAccentPersistence(context).load(PaletteRole.ACCENT))
         }
     }
 
@@ -122,7 +123,7 @@ class AccentAppearanceTest {
             .performTextReplacement("#dcaacc")
 
         compose.runOnIdle {
-            assertEquals("#DCAACC", SharedPreferencesAccentPersistence(context).loadUserBubbleText())
+            assertEquals("#DCAACC", SharedPreferencesAccentPersistence(context).load(PaletteRole.USER_TEXT))
             AccentStore.init(context)
             assertEquals("#DCAACC", AccentStore.userBubbleText.value)
         }
@@ -134,8 +135,8 @@ class AccentAppearanceTest {
             .assertIsSelected()
         compose.runOnIdle {
             val persistence = SharedPreferencesAccentPersistence(context)
-            assertEquals(null, persistence.loadUserBubbleText())
-            assertEquals("#0D9488", persistence.load())
+            assertEquals(null, persistence.load(PaletteRole.USER_TEXT))
+            assertEquals("#0D9488", persistence.load(PaletteRole.ACCENT))
         }
     }
 

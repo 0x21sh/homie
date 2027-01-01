@@ -16,8 +16,10 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.HaloPalette
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
+import com.m57.hermescontrol.theme.onAccentColor
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +49,29 @@ class UserBubbleAccentTest {
         val pixels = compose.onNodeWithTag("chat_bubble_user").captureToImage().toPixelMap()
         // Inside the left padding, clear of the text and the rounded corners.
         assertEquals(Color(0xFFDC2626), pixels[8, pixels.height / 2])
+    }
+
+    @Test
+    fun customFillChangesTheBubbleAndItsAutoInkIndependentlyOfTheAccent() {
+        var palette by mutableStateOf(HaloPalette())
+        var primary = Color.Unspecified
+        compose.setContent {
+            HermesControlTheme(
+                themePreference = ThemePreference.DARK,
+                appDesign = AppDesign.CLASSIC,
+                accentHex = "#8AB4F8",
+                haloPalette = palette,
+            ) {
+                primary = MaterialTheme.colorScheme.primary
+                UserBubble(message = ChatMessage(role = MessageRole.USER, content = "Hallo"))
+            }
+        }
+
+        compose.runOnIdle { palette = HaloPalette(userBackground = Color.Black) }
+        val pixels = compose.onNodeWithTag("chat_bubble_user").captureToImage().toPixelMap()
+        assertEquals(Color.Black, pixels[8, pixels.height / 2])
+        assertEquals(onAccentColor(Color.Black), messageTextColor())
+        assertEquals(Color(0xFF8AB4F8), primary)
     }
 
     @Test

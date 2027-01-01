@@ -59,10 +59,11 @@ import com.m57.hermescontrol.theme.ChatBubbleStyle
 import com.m57.hermescontrol.theme.ChatReadingTypography
 import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
+import com.m57.hermescontrol.theme.LocalHaloPalette
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
-import com.m57.hermescontrol.theme.LocalUserBubbleTextColor
 import com.m57.hermescontrol.theme.UserBubbleColors
 import com.m57.hermescontrol.theme.UserMessageBubbleShape
+import com.m57.hermescontrol.theme.userBubble
 import com.m57.hermescontrol.theme.userBubbleColors
 import com.m57.hermescontrol.ui.chat.components.MessageTapMenu
 import com.m57.hermescontrol.ui.chat.components.rememberCopyFeedback
@@ -152,13 +153,14 @@ fun UserBubble(
             contentAlignment = Alignment.CenterEnd,
         ) {
             val colors = MaterialTheme.colorScheme
-            // Halo: the bubble is the global accent. Orbit keeps primaryContainer; only a non-default
-            // light style picked earlier still wins there.
+            // Quotes, attachments and metadata keep automatic contrast even with custom message text.
             val style = LocalChatBubbleStyle.current
+            val palette = LocalHaloPalette.current
             val bubble =
                 when {
                     LocalAppDesign.current == AppDesign.CLASSIC -> {
-                        UserBubbleColors(colors.primary, colors.onPrimary)
+                        val halo = palette.copy(userText = Color.Unspecified).userBubble(colors)
+                        UserBubbleColors(halo.background, halo.text)
                     }
 
                     colors.background.luminance() < 0.5f || style == ChatBubbleStyle.SOLID -> {
@@ -171,7 +173,7 @@ fun UserBubble(
                 }
             val bubbleColor = bubble.container
             val userBubbleTextColor = bubble.content
-            val messageTextColor = LocalUserBubbleTextColor.current.takeOrElse { userBubbleTextColor }
+            val messageTextColor = palette.userText.takeOrElse { userBubbleTextColor }
             MessageTapMenu(content = message.content, enabled = !message.isStreaming, message = message) {
                 Surface(
                     modifier = Modifier.widthIn(max = maxBubbleWidth).testTag("chat_bubble_user"),
@@ -184,6 +186,7 @@ fun UserBubble(
                             UserMessageBubbleShape
                         },
                     color = bubbleColor,
+                    contentColor = userBubbleTextColor,
                     tonalElevation = 0.dp,
                 ) {
                     val isRtl = remember(displayContent) { BidiUtils.isRtlText(displayContent) }

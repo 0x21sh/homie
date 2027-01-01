@@ -119,7 +119,9 @@ import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalChatFontScale
+import com.m57.hermescontrol.theme.LocalHaloPalette
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.theme.chatCanvas
 import com.m57.hermescontrol.theme.chatFontScaleForIndex
 import com.m57.hermescontrol.theme.chatFontScaleIndex
 import com.m57.hermescontrol.ui.bots.BotsViewModel
@@ -927,6 +929,7 @@ fun ChatScreen(
         )
     }
     HermesScaffold(
+        canvasColor = LocalHaloPalette.current.chatCanvas(MaterialTheme.colorScheme),
         showConnectionBanner = false,
         modifier = modifier,
         // Floating controls over the chat: content scrolls beneath them.
@@ -1125,7 +1128,6 @@ fun ChatScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
                     .imePadding()
                     .wrapContentWidth(Alignment.CenterHorizontally)
                     .widthIn(max = ReadableContentMaxWidth),

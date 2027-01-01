@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_accent_desc">Gilt für die ganze App, unabhängig von Profilen</string>
-    <string name="settings_accent_default">Standardfarbe</string>
-    <string name="settings_accent_custom">Eigene Farbe</string>
-    <string name="settings_accent_preview_dot">Punkt</string>
-    <string name="settings_accent_preview_badge">Badge</string>
-    <string name="settings_accent_preview_slider">Slider</string>
-    <string name="settings_accent_preview_switch">Schalter</string>
-    <string name="bots_accent_moved_hint">Wird jetzt global festgelegt: Einstellungen → Darstellung → Akzentfarbe</string>
-    <string name="settings_user_bubble_text">Schrift auf Akzent</string>
-    <string name="settings_user_bubble_text_desc">Für den Text in deinen eigenen Chatblasen</string>
+    <string name="bots_accent_moved_hint">Wird global unter Einstellungen → Darstellung → Farbpalette festgelegt</string>
+    <string name="settings_user_bubble_text">Text eigener Chatblasen</string>
     <string name="settings_user_bubble_text_auto">Auto</string>
-    <string name="settings_user_bubble_text_custom">Eigene Chat-Schriftfarbe</string>
     <string name="settings_user_bubble_text_preview">Meine Nachricht</string>
+    <string name="settings_palette">Farbpalette</string>
+    <string name="settings_palette_accent">Akzentfarbe</string>
+    <string name="settings_palette_user_background">Hintergrund eigener Chatblasen</string>
+    <string name="settings_palette_bot_background">Hintergrund der Bot-Chatblasen</string>
+    <string name="settings_palette_bot_text">Text der Bot-Chatblasen</string>
+    <string name="settings_palette_chat_background">Chat-Hintergrund</string>
+    <string name="settings_palette_normal_text">Normale Schrift</string>
+    <string name="settings_palette_custom">Eigene Farbe · %1$s</string>
+    <string name="settings_palette_preview">Chat-Vorschau</string>
+    <string name="settings_palette_bot_preview">Bot-Antwort</string>
 </resources>

@@ -42,6 +42,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.applock.AppLockController
 import com.m57.hermescontrol.applock.AppLockHost
+import com.m57.hermescontrol.data.local.AccentStore
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DatabaseUnavailableException
 import com.m57.hermescontrol.data.local.HermesDatabase
@@ -58,6 +59,7 @@ import com.m57.hermescontrol.shortcuts.LauncherShortcuts
 import com.m57.hermescontrol.shortcuts.ShortcutRefreshEvents
 import com.m57.hermescontrol.theme.AppFontStore
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.theme.storedHaloPalette
 import com.m57.hermescontrol.ui.authlogin.AuthLoginScreen
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.LoadingState
@@ -191,9 +193,7 @@ open class MainActivity : ComponentActivity() {
         val appFont by AppFontStore.font.collectAsState()
         val appDesign by com.m57.hermescontrol.data.local.AppDesignStore.design
             .collectAsState()
-        val accentHex by com.m57.hermescontrol.data.local.AccentStore.accent
-            .collectAsState()
-        val userBubbleTextHex by com.m57.hermescontrol.data.local.AccentStore.userBubbleText
+        val accentHex by AccentStore.accent
             .collectAsState()
         HermesControlTheme(
             themePreference = themePreference,
@@ -202,7 +202,7 @@ open class MainActivity : ComponentActivity() {
             appFont = appFont,
             appDesign = appDesign,
             accentHex = accentHex,
-            userBubbleTextHex = userBubbleTextHex,
+            haloPalette = storedHaloPalette(),
         ) {
             com.m57.hermescontrol.ui.viewmode.ProvideAppViewMode {
                 AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {

@@ -93,7 +93,6 @@ internal fun FullBleedAgentMessage(
     showTokensPerSecond: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    val textColor = MaterialTheme.colorScheme.onSurface
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     // Copy feedback: briefly show ✓ then revert
@@ -131,7 +130,7 @@ internal fun FullBleedAgentMessage(
         if (orbitAuthor != null && message.content.isNotBlank()) {
             OrbitAuthorRow(author = orbitAuthor, timestamp = message.timestamp)
         }
-        AgentBubbleContainer {
+        AgentBubbleContainer { textColor ->
             segments.forEach { segment ->
                 when (segment) {
                     is MessageSegment.Text -> {

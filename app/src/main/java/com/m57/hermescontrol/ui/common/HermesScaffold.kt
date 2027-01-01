@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -94,6 +95,7 @@ fun HermesScaffold(
     showConnectionBanner: Boolean = true,
     snackbarHost: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {},
+    canvasColor: Color = MaterialTheme.colorScheme.background,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val rawTitle = title
@@ -170,7 +172,8 @@ fun HermesScaffold(
                     )
                 }
             },
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = canvasColor,
+            contentColor = MaterialTheme.colorScheme.onBackground,
         ) { scaffoldPadding ->
             val layoutDirection = LocalLayoutDirection.current
             val density = LocalDensity.current
@@ -225,7 +228,7 @@ fun HermesScaffold(
 
             if (floatingTopBar) {
                 // Content scrolling up fades into the background behind the floating controls.
-                val fadeColor = MaterialTheme.colorScheme.background
+                val fadeColor = canvasColor
                 Box(
                     modifier =
                         Modifier

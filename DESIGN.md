@@ -93,12 +93,12 @@ and per-bot preferences; do not derive colors from the wallpaper.
 Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` and `surfaceContainerHighest` for cards, inset controls and pressed surfaces. The accent is not always suitable for small text: use contrast-checked foregrounds, especially on tinted surfaces. For example, light error containers need a deeper red than the status mark.
 
 1. **Surfaces**:
-   - `MaterialTheme.colorScheme.background`: Main canvas and full-bleed chat background.
+   - `MaterialTheme.colorScheme.background`: Main canvas and the default full-bleed chat background.
    - `surface` and `surfaceContainer*`: Use the existing component's semantic surface tier for bars, panels, cards, and sheets.
    - Pair surfaces with their corresponding foreground tokens; do not assume dark values apply to light mode.
 2. **Accents & Tints**:
    - Primary accent is reserved for interactive controls, user bubbles, and active tabs.
-   - Halo has one app-wide accent (Settings → Appearance → Accent Color, issue #146; `theme/Accent.kt`), independent of profiles. Use `primary`-family roles, never a fixed blue. Orbit keeps its own tokens.
+   - Halo's accent comes from Settings → Appearance → Colour palette (#146, #155). Use the `primary` family for components that follow the accent.
 3. **Semantic Status Colors (`HermesStatusColors`)**:
    - Access semantic status colors through `LocalHermesStatusColors.current`. Do not substitute Material accent colors for success/warning/error/info.
    - Pair status colors with icons or labels; color alone is insufficient. The palette depends on the active design.
@@ -128,12 +128,28 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
   - Horizontal chip bars must be single-row with `horizontalScroll()`. Never stack chips vertically into multi-row wraps.
   - Dropdown pickers take precedence over cycle buttons to ensure all options are discoverable in one tap.
 
+## Halo colour palette
+
+Appearance → Colour palette offers independent choices for the accent, own and bot bubble fills
+and text, the chat background, and normal text. Choices apply across profiles
+on this device and are saved as the same opaque hex value in Light and Dark. System follows
+the current mode. Orbit uses its own palette, and returning to Halo restores the saved choices.
+
+Auto is the first swatch and clears that role's override. It resolves against the active mode.
+An Auto own-bubble fill follows the accent. Auto bubble text uses the design foreground for the
+default fill and recalculates contrast for a custom fill. Auto bot colours keep the existing
+bubble surface and text. Bot bubble colours respect the device-wide bubble chat setting and also apply
+to messages from other bots that already use a bubble. Normal text uses the Material
+`onSurface` and `onBackground` roles, including full-bleed assistant prose. The chat background
+changes the chat canvas and its toolbar fade. Row samples and the chat preview reflect the
+active combination. Explicit colours are used as chosen, even at low contrast.
+
 ## Elevation & Depth
 - **Elevation Language**: Surface luminance layering (`surfaceContainer` tiers) and restrained `dp` borders (`outline` / `outlineVariant`) replace heavy drop shadows.
 - **Flat Surface Rule**:
-  - Chat background is flat `colorScheme.background`.
-  - Halo user message bubbles are solid primary (the global accent). In Orbit they use the primary container, and in light mode the user can choose another bubble style. All fills stay flat. Halo defaults to automatic text contrast and lets the user override the text colour
-    for their own messages under Appearance → Accent Color (#152).
+  - The chat canvas and message bubble fills stay flat. Halo defaults to the theme background and
+    a primary fill for own bubbles. Orbit uses the primary container for own bubbles and offers
+    alternate bubble styles in light mode.
   - Shimmer effects (`StateViews.kt`) are used strictly as animated loading states, never as static background decorations.
 
 ## Shapes

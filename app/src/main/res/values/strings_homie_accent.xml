@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_accent_desc">Applies to the whole app, independent of profiles</string>
-    <string name="settings_accent_default">Default colour</string>
-    <string name="settings_accent_custom">Custom colour</string>
-    <string name="settings_accent_preview_dot">Dot</string>
-    <string name="settings_accent_preview_badge">Badge</string>
-    <string name="settings_accent_preview_slider">Slider</string>
-    <string name="settings_accent_preview_switch">Switch</string>
-    <string name="bots_accent_moved_hint">Now set globally: Settings → Appearance → Accent Color</string>
-    <string name="settings_user_bubble_text">Text on accent</string>
-    <string name="settings_user_bubble_text_desc">For the text in your own chat bubbles</string>
+    <string name="bots_accent_moved_hint">Now set globally in Settings → Appearance → Colour palette</string>
+    <string name="settings_user_bubble_text">Own bubble text</string>
     <string name="settings_user_bubble_text_auto">Auto</string>
-    <string name="settings_user_bubble_text_custom">Custom chat text colour</string>
     <string name="settings_user_bubble_text_preview">My message</string>
+    <string name="settings_palette">Colour palette</string>
+    <string name="settings_palette_accent">Accent colour</string>
+    <string name="settings_palette_user_background">Own bubble background</string>
+    <string name="settings_palette_bot_background">Bot bubble background</string>
+    <string name="settings_palette_bot_text">Bot bubble text</string>
+    <string name="settings_palette_chat_background">Chat background</string>
+    <string name="settings_palette_normal_text">Normal text</string>
+    <string name="settings_palette_custom">Custom colour · %1$s</string>
+    <string name="settings_palette_preview">Chat preview</string>
+    <string name="settings_palette_bot_preview">Bot reply</string>
 </resources>
