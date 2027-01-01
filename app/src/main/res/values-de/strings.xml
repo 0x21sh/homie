@@ -1936,6 +1936,17 @@
     <string name="content_desc_reply">Antworten</string>
     <string name="chat_reply_to_assistant">Antwort an den Assistenten</string>
     <string name="chat_reply_to_you">Antwort an dich</string>
+    <string name="chat_quote_open_original">Zur Originalnachricht springen</string>
+    <string name="chat_quote_select">Zitattext auswählen</string>
+    <string name="chat_quote_return">Zurück zur Antwort</string>
+    <string name="chat_quote_original_shown">Originalnachricht angezeigt</string>
+    <string name="chat_quote_loading">Originalnachricht wird geladen …</string>
+    <string name="chat_quote_missing_reference">Die Originalnachricht ist noch nicht auffindbar oder hat keinen verwendbaren Verweis.</string>
+    <string name="chat_quote_other_conversation">Die Originalnachricht ist in einer anderen Unterhaltung.</string>
+    <string name="chat_quote_unavailable">Originalnachricht nicht verfügbar.</string>
+    <string name="chat_quote_deleted">Die Originalnachricht wurde gelöscht.</string>
+    <string name="chat_quote_offline">Verbinde dich, um die Originalnachricht zu laden.</string>
+    <string name="chat_quote_load_failed">Die Originalnachricht konnte nicht geladen werden.</string>
     <string name="chat_reply_dismiss">Antwort abbrechen</string>
     <string name="tts_error_on_device_unavailable">Sprachausgabe auf dem Gerät ist nicht verfügbar</string>
     <string name="settings_item_prompt_suggestions">Eingabevorschläge</string>
@@ -2248,4 +2259,5 @@
     <string name="remote_bot_reason_unreadable">Die Bot-Liste lässt sich nicht lesen.</string>
     <string name="remote_bot_reason_unconfirmed">Der Beitritt wurde nicht bestätigt.</string>
     <string name="remote_bot_reason_other">Der Bot kann gerade nicht beitreten.</string>
+    <string name="chat_new_messages_divider">Neue Nachrichten</string>
 </resources>

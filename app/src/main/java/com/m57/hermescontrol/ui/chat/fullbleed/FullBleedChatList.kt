@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.chat.fullbleed
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,9 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +50,7 @@ import com.m57.hermescontrol.ui.chat.ChatSearchState
 import com.m57.hermescontrol.ui.chat.ImageViewerModel
 import com.m57.hermescontrol.ui.chat.PendingSendState
 import com.m57.hermescontrol.ui.chat.PluginCardBubble
+import com.m57.hermescontrol.ui.chat.QuoteJump
 import com.m57.hermescontrol.ui.chat.SearchTarget
 import com.m57.hermescontrol.ui.chat.StreamingState
 import com.m57.hermescontrol.ui.chat.ToolCallDivider
@@ -55,6 +60,7 @@ import com.m57.hermescontrol.ui.chat.components.ChatHistoryPrefetch
 import com.m57.hermescontrol.ui.chat.components.ChatScrollController
 import com.m57.hermescontrol.ui.chat.components.ClarifyBubble
 import com.m57.hermescontrol.ui.chat.components.LocalMessageMenuArea
+import com.m57.hermescontrol.ui.chat.components.LocalReplyScrollState
 import com.m57.hermescontrol.ui.chat.components.MessageReactionChips
 import com.m57.hermescontrol.ui.chat.components.ReasoningCard
 import com.m57.hermescontrol.ui.chat.components.ReasoningStep
@@ -64,6 +70,7 @@ import com.m57.hermescontrol.ui.chat.components.VaultUnlockCard
 import com.m57.hermescontrol.ui.chat.components.reportMessageMenuArea
 import com.m57.hermescontrol.ui.chat.toolCallMilestones
 import com.m57.hermescontrol.ui.common.EmptyState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 
@@ -122,6 +129,9 @@ fun FullBleedChatList(
     unreadJumpId: String? = null,
     onUnreadShown: () -> Unit = {},
     onAttentionShown: () -> Unit = {},
+    quoteJump: QuoteJump? = null,
+    onQuoteClick: ((ChatMessage, Int) -> Unit)? = null,
+    onQuoteScrolled: (QuoteJump, Boolean) -> Unit = { _, _ -> },
     /** Extra space above the first item, for controls that float over the list. */
     topContentPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
@@ -390,6 +400,32 @@ fun FullBleedChatList(
             }
         }
 
+        var highlightedQuote by remember(pagingSessionId) { mutableStateOf<QuoteJump?>(null) }
+        val highlightedQuoteId = highlightedQuote?.targetId
+        val onQuoteScrolledState by rememberUpdatedState(onQuoteScrolled)
+        LaunchedEffect(quoteJump, turns, expandedToolGroupIds, groupReasoningSteps, tailItems.keys) {
+            val jump = quoteJump?.takeUnless { it.shown } ?: return@LaunchedEffect
+            val targetId = jump.targetId ?: return@LaunchedEffect
+            val keys = fullBleedItemKeys(turns, expandedToolGroupIds, groupReasoningSteps) + tailItems.keys
+            val index = keys.indexOfFirst { it == "user-$targetId" || it == "prose-$targetId" }
+            if (index < 0) {
+                onQuoteScrolledState(jump, false)
+                return@LaunchedEffect
+            }
+            snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it >= keys.size }
+            scrollController.pauseFollowing()
+            listState.scrollToItem(index, if (jump.returning) jump.replyScrollOffset else 0)
+            highlightedQuote = jump
+            onQuoteScrolledState(jump, true)
+        }
+        LaunchedEffect(highlightedQuote) {
+            if (highlightedQuote != null) {
+                delay(1_800)
+                highlightedQuote = null
+            }
+        }
+        val quoteOutline = MaterialTheme.colorScheme.primary
+
         val currentDensity = LocalDensity.current
         val chatDensity =
             remember(currentDensity, chatFontScale) {
@@ -401,7 +437,11 @@ fun FullBleedChatList(
 
         val menuArea = remember { mutableStateOf<Rect?>(null) }
         val topInsetPx = with(currentDensity) { (8.dp + topContentPadding).toPx() }
-        CompositionLocalProvider(LocalDensity provides chatDensity, LocalMessageMenuArea provides menuArea) {
+        CompositionLocalProvider(
+            LocalDensity provides chatDensity,
+            LocalMessageMenuArea provides menuArea,
+            LocalReplyScrollState provides listState,
+        ) {
             Box(Modifier.fillMaxSize().reportMessageMenuArea(menuArea, topInsetPx)) {
                 LazyColumn(
                     state = listState,
@@ -418,9 +458,11 @@ fun FullBleedChatList(
                                     key = "user-${userMessage.id}",
                                     contentType = FullBleedContentType.USER,
                                 ) {
+                                    val quoteHighlight =
+                                        Modifier.quoteHighlight(userMessage.id == highlightedQuoteId, quoteOutline)
                                     val botMessage = remember(userMessage) { userMessage.botMessage }
                                     if (botMessage != null) {
-                                        Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                                        Column(modifier = Modifier.padding(bottom = 12.dp).then(quoteHighlight)) {
                                             BotMessageBubble(
                                                 message = userMessage,
                                                 bot = botMessage,
@@ -439,7 +481,7 @@ fun FullBleedChatList(
                                         }
                                         return@item
                                     }
-                                    Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                                    Column(modifier = Modifier.padding(bottom = 12.dp).then(quoteHighlight)) {
                                         renderUserBubble(
                                             message = userMessage,
                                             searchQuery = if (searchState.isActive) searchState.query else "",
@@ -454,6 +496,16 @@ fun FullBleedChatList(
                                             messageStatsEnabled = messageStatsEnabled,
                                             showUserMessageTokens = showUserMessageTokens,
                                             pendingSendState = transcript.pendingSendStates[userMessage.id],
+                                            onQuoteClick =
+                                                onQuoteClick?.let { callback ->
+                                                    {
+                                                        val row =
+                                                            listState.layoutInfo.visibleItemsInfo.firstOrNull {
+                                                                it.key == "user-${userMessage.id}"
+                                                            }
+                                                        callback(userMessage, -(row?.offset ?: 0))
+                                                    }
+                                                },
                                             onReply =
                                                 actions.onReplyToMessage?.let { cb ->
                                                     { cb(userMessage) }
@@ -525,7 +577,15 @@ fun FullBleedChatList(
                                                     key = "prose-${proseMessage.id}",
                                                     contentType = FullBleedContentType.PROSE,
                                                 ) {
-                                                    Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                                                    Column(
+                                                        modifier =
+                                                            Modifier
+                                                                .padding(bottom = 12.dp)
+                                                                .quoteHighlight(
+                                                                    proseMessage.id == highlightedQuoteId,
+                                                                    quoteOutline,
+                                                                ),
+                                                    ) {
                                                         if (proseMessage.id == unreadDividerId) UnreadDivider()
                                                         if (proseMessage.isStreaming && typingEffectEnabled) {
                                                             StreamingFullBleedWithTypingEffect(
@@ -761,6 +821,7 @@ private fun renderUserBubble(
     showUserMessageTokens: Boolean,
     pendingSendState: PendingSendState?,
     onReply: (() -> Unit)? = null,
+    onQuoteClick: (() -> Unit)? = null,
 ) {
     UserBubble(
         message = message,
@@ -776,6 +837,7 @@ private fun renderUserBubble(
         showUserMessageTokens = showUserMessageTokens,
         onReply = onReply,
         pendingSendState = pendingSendState,
+        onQuoteClick = onQuoteClick,
     )
 }
 
@@ -800,3 +862,8 @@ private fun UnreadDivider() {
         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
+
+private fun Modifier.quoteHighlight(
+    highlighted: Boolean,
+    color: androidx.compose.ui.graphics.Color,
+): Modifier = if (highlighted) border(2.dp, color, RoundedCornerShape(12.dp)) else this
