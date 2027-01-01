@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.home
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -15,9 +16,12 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -166,6 +170,20 @@ class ClassicHomeTest {
         assertTrue("search ${search.right} vs compose ${compose.left}", search.right < compose.left)
         val gaps = (search.left - apps.right) + (compose.left - search.right)
         assertTrue("field fills the space, gaps $gaps", gaps < 24.dp)
+    }
+
+    @Test
+    fun search_centersThePlaceholderInTheField() {
+        showHome()
+
+        val field = rule.onNodeWithTag("home_chat_search").getUnclippedBoundsInRoot()
+        val placeholder = rule.onNodeWithText(string(R.string.home_search), useUnmergedTree = true)
+        val layouts = mutableListOf<TextLayoutResult>()
+        placeholder.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val text = layouts.single()
+        val glyphCenter = with(rule.density) { ((text.getLineLeft(0) + text.getLineRight(0)) / 2).toDp() }
+        val offset = placeholder.getUnclippedBoundsInRoot().left + glyphCenter - (field.left + field.right) / 2
+        assertTrue("placeholder is off center by $offset", offset > (-1).dp && offset < 1.dp)
     }
 
     @Test
