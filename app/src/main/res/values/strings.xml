@@ -345,6 +345,17 @@
     <string name="content_desc_reply">Reply</string>
     <string name="chat_reply_to_assistant">Replying to assistant</string>
     <string name="chat_reply_to_you">Replying to you</string>
+    <string name="chat_quote_open_original">Go to original message</string>
+    <string name="chat_quote_select">Select quoted text</string>
+    <string name="chat_quote_return">Back to reply</string>
+    <string name="chat_quote_loading">Loading original message…</string>
+    <string name="chat_quote_missing_reference">The original message cannot be located yet or has no usable reference.</string>
+    <string name="chat_quote_other_conversation">The original message is in another conversation.</string>
+    <string name="chat_quote_unavailable">Original message unavailable.</string>
+    <string name="chat_quote_deleted">The original message was deleted.</string>
+    <string name="chat_quote_offline">Connect to load the original message.</string>
+    <string name="chat_quote_load_failed">Couldn’t load the original message.</string>
+    <string name="chat_quote_original_shown">Original message shown</string>
     <string name="chat_reply_dismiss">Cancel reply</string>
     <string name="content_desc_copied">Copied</string>
     <string name="content_desc_speak">Read aloud</string>

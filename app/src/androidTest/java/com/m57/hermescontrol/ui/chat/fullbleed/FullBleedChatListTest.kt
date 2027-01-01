@@ -1,35 +1,50 @@
 package com.m57.hermescontrol.ui.chat.fullbleed
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
+import androidx.test.platform.app.InstrumentationRegistry
+import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.model.ReplyToTarget
+import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ChatSearchState
 import com.m57.hermescontrol.ui.chat.ChatTimelineState
 import com.m57.hermescontrol.ui.chat.ChatUiState
 import com.m57.hermescontrol.ui.chat.MessageRole
+import com.m57.hermescontrol.ui.chat.QuoteJump
+import com.m57.hermescontrol.ui.chat.QuoteJumpControls
 import com.m57.hermescontrol.ui.chat.SearchTarget
 import com.m57.hermescontrol.ui.chat.StreamingState
 import com.m57.hermescontrol.ui.chat.ToolStatus
@@ -42,6 +57,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 /**
  * Instrumented Compose UI tests for the full-bleed chat renderer (issue #866).
@@ -135,6 +151,82 @@ class FullBleedChatListTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun tappingQuoteScrollsToTheOriginalAndLongPressOpensTextSelection() {
+        val original = msg("target", MessageRole.ASSISTANT, "Original content")
+        val excerpt = "A quoted excerpt with a second line.\nThe full text should remain available."
+        val reply =
+            msg("reply", MessageRole.USER, "Reply").copy(
+                replyTo = ReplyToTarget("assistant", excerpt, messageId = original.id),
+            )
+        val messages = listOf(original) + List(35) { index -> msg("intervening-$index", MessageRole.USER) } + reply
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        composeTestRule.setContent {
+            HermesControlTheme {
+                val listState = remember { LazyListState(firstVisibleItemIndex = messages.lastIndex) }
+                val controller = rememberChatScrollController(listState, rememberCoroutineScope())
+                val timeline = remember { ChatTimelineState() }
+                var jump by remember { mutableStateOf<QuoteJump?>(null) }
+                Column {
+                    Box(Modifier.weight(1f)) {
+                        FullBleedChatList(
+                            transcript =
+                                TranscriptUiState.resolve(
+                                    ChatUiState(messages = messages),
+                                    timeline,
+                                    StreamingState(),
+                                    null,
+                                    null,
+                                ),
+                            actions = testTranscriptActions(),
+                            searchState = ChatSearchState(),
+                            listState = listState,
+                            scrollController = controller,
+                            quoteJump = jump,
+                            onQuoteClick = { source, offset ->
+                                jump = QuoteJump(source.id, offset, timeline, source, targetId = original.id)
+                            },
+                            onQuoteScrolled = { request, found ->
+                                jump = if (found && !request.returning) request.copy(shown = true) else null
+                            },
+                        )
+                    }
+                    QuoteJumpControls(
+                        timeline = timeline.copy(quoteJump = jump),
+                        onReturn = {
+                            jump = jump?.copy(targetId = reply.id, shown = false, returning = true)
+                        },
+                        onRetry = {},
+                        onDismiss = { jump = null },
+                    )
+                }
+            }
+        }
+
+        val quote = composeTestRule.onNodeWithTag("user_bubble_reply_quote")
+        quote.performTouchInput { longClick() }
+        composeTestRule.onNodeWithText(excerpt).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.action_close)).performClick()
+
+        fun capture(suffix: String) {
+            if (InstrumentationRegistry.getArguments().getString("captureQuoteJump") != "true") return
+            val bitmap = composeTestRule.onRoot().captureToImage().asAndroidBitmap()
+            File(context.filesDir, "quote-jump-$suffix.png").outputStream().use {
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+        }
+
+        capture("reply")
+        quote.performClick()
+        composeTestRule.onNodeWithText(original.content).assertIsDisplayed()
+        val back = composeTestRule.onNodeWithText(context.getString(R.string.chat_quote_return))
+        back.assertIsDisplayed()
+        capture("original")
+        back.performClick()
+        quote.assertIsDisplayed()
     }
 
     @Test

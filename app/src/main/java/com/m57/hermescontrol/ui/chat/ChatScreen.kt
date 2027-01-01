@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
@@ -75,8 +76,11 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -208,6 +212,7 @@ import com.m57.hermescontrol.util.ConnectorUrlValidator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
+import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 private const val SESSION_SYNC_INTERVAL_MS = 30_000L
@@ -281,6 +286,10 @@ fun ChatScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val softwareKeyboard = LocalSoftwareKeyboardController.current
+
+    DisposableEffect(viewModel) {
+        onDispose { viewModel.clearQuoteNavigation() }
+    }
 
     DisposableEffect(lifecycleOwner) {
         val observer =
@@ -414,6 +423,7 @@ fun ChatScreen(
     val displayedMessagesLastToolStatus = displayedMessagesLastMessage?.toolStatus
     LaunchedEffect(
         timelineState.isHistorical,
+        timelineState.quoteJump?.targetId,
         displayedMessagesSize,
         displayedMessagesLastId,
         displayedMessagesLastToolStatus,
@@ -427,6 +437,7 @@ fun ChatScreen(
             scrollController.pauseFollowing()
             return@LaunchedEffect
         }
+        if (timelineState.quoteJump?.targetId != null) scrollController.pauseFollowing()
         scrollController.onTailChanged(
             tailKey =
                 tailContentKey(
@@ -440,7 +451,7 @@ fun ChatScreen(
         )
     }
     LaunchedEffect(timelineState.historyAnchorRowId) {
-        if (timelineState.isHistorical && displayedMessages.isNotEmpty()) {
+        if (timelineState.isHistorical && displayedMessages.isNotEmpty() && timelineState.quoteJump == null) {
             scrollController.jumpToHistoryStart()
         }
     }
@@ -1205,7 +1216,7 @@ fun ChatScreen(
                         }
                     }
 
-                    if (timelineState.isHistorical) {
+                    if (timelineState.isHistorical && timelineState.quoteJump?.shown != true) {
                         ChatHistoryWindowBanner(
                             hasOlder = timelineState.historyHasOlder,
                             hasNewer = timelineState.historyHasNewer,
@@ -1397,6 +1408,18 @@ fun ChatScreen(
                             scrollController = scrollController,
                             attentionKey = attentionKey,
                             onAttentionShown = { attentionJump = null },
+                            quoteJump =
+                                timelineState.quoteJump?.takeIf {
+                                    val id = state.currentSessionId
+                                    val anchor = timelineState.historyAnchorRowId
+                                    val window = if (timelineState.isHistorical) "$id:history:$anchor" else id
+                                    transcriptForList.pagingSessionId == window
+                                },
+                            onQuoteClick = { message, offset ->
+                                scrollController.pauseFollowing()
+                                viewModel.jumpToQuote(message, offset)
+                            },
+                            onQuoteScrolled = viewModel::finishQuoteScroll,
                             // Pinch-to-zoom text scale: live value while pinching,
                             // persisted value otherwise.
                             chatFontScale = chatFontScale,
@@ -1516,6 +1539,13 @@ fun ChatScreen(
                         }
                     }
                 }
+
+                QuoteJumpControls(
+                    timeline = timelineState,
+                    onReturn = viewModel::returnToQuoteReply,
+                    onRetry = viewModel::retryQuoteJump,
+                    onDismiss = viewModel::dismissQuoteJump,
+                )
 
                 // Workspace: pickable until the first message, then a read-only badge (#1527).
                 LaunchedEffect(state.isConnected, state.hasConversation) {
@@ -1927,3 +1957,64 @@ internal class SuccessSnackbarVisuals(
     override val withDismissAction: Boolean = false,
     override val duration: SnackbarDuration = SnackbarDuration.Short,
 ) : SnackbarVisuals
+
+@Composable
+internal fun QuoteJumpControls(
+    timeline: ChatTimelineState,
+    onReturn: () -> Unit,
+    onRetry: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val error = timeline.quoteError
+    val jump = timeline.quoteJump
+    val loading = jump != null && timeline.jumpingRowId != null && jump.targetId == null
+    if (!loading && error == null && jump?.shown != true) return
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            if (loading) {
+                Text(
+                    text = stringResource(R.string.chat_quote_loading),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+            if (error != null) {
+                val message =
+                    when (error) {
+                        QuoteJumpError.MISSING_REFERENCE -> R.string.chat_quote_missing_reference
+                        QuoteJumpError.OTHER_CONVERSATION -> R.string.chat_quote_other_conversation
+                        QuoteJumpError.UNAVAILABLE -> R.string.chat_quote_unavailable
+                        QuoteJumpError.DELETED -> R.string.chat_quote_deleted
+                        QuoteJumpError.OFFLINE -> R.string.chat_quote_offline
+                        QuoteJumpError.LOAD_FAILED -> R.string.chat_quote_load_failed
+                    }
+                Text(
+                    text = stringResource(message),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            Row {
+                if (jump?.shown == true) {
+                    val originalShown = stringResource(R.string.chat_quote_original_shown)
+                    AssistChip(
+                        onClick = onReturn,
+                        label = { Text(stringResource(R.string.chat_quote_return)) },
+                        modifier =
+                            Modifier.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                                stateDescription = originalShown
+                            },
+                    )
+                }
+                if (error == QuoteJumpError.OFFLINE || error == QuoteJumpError.LOAD_FAILED) {
+                    TextButton(onClick = onRetry) {
+                        Text(stringResource(R.string.action_retry))
+                    }
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.action_dismiss))
+                }
+            }
+        }
+    }
+}

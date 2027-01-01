@@ -18,14 +18,6 @@ class ReplyToTargetTest {
                 Json.parseToJsonElement("""{"reply_to":{"author":"assistant","excerpt":"  ","message_id":"m1"}}"""),
             ),
         )
-        assertNull(parseReplyTo(Json.parseToJsonElement("""{"reply_to":{"author":"assistant","excerpt":"hi"}}""")))
-        assertNull(
-            parseReplyTo(Json.parseToJsonElement("""{"reply_to":{"author":"user","excerpt":"hi","row_id":true}}""")),
-        )
-        assertNull(
-            parseReplyTo(Json.parseToJsonElement("""{"reply_to":{"author":"user","excerpt":"hi","row_id":0}}""")),
-        )
-
         val longExcerpt = "a".repeat(2500)
         val parsed =
             parseReplyTo(
@@ -36,5 +28,16 @@ class ReplyToTargetTest {
         assertEquals("assistant", parsed?.author)
         assertEquals(2000, parsed?.excerpt?.length)
         assertEquals(42L, parsed?.rowId)
+    }
+
+    @Test
+    fun `quote without a usable id is readable but cannot be sent as a reference`() {
+        val missingIds = listOf("", ""","row_id":true""", ""","row_id":0""")
+        for (fields in missingIds) {
+            val parsed =
+                parseReplyTo(Json.parseToJsonElement("""{"reply_to":{"author":"user","excerpt":"hi"$fields}}"""))
+            assertEquals("hi", parsed?.excerpt)
+            assertNull(parsed?.normalized())
+        }
     }
 }
