@@ -28,7 +28,7 @@ Geprüft am 01.01.2027 mit T3 Code v0.1.18, `t3auftrag`, `gh` und dem Code auf `
 | Keines der 48 Issues im Repo hat einen Assignee. Zuweisbar ist nur das Konto `0x21sh`. | „Mir zugewiesen“ wäre heute leer. Startansicht ist daher „Alle offenen“, „Meine“ ist ein Filter. |
 | `t3auftrag uebersicht` fragt jeden Thread einzeln ab: 21 Aufträge brauchten 9,6 s. `t3 thread list --json` liefert alle Threads des Projekts in 0,6 s. | Die Übersicht braucht einen neuen Sammelbefehl, nicht die vorhandene Textausgabe. |
 | T3 meldet `waiting` auch, wenn ein Thread nur seinen offenen PR beobachtet. So war es bei #168 und #169: `waitingForInput` war `false`, der PR stand auf `watching`. | `waiting` allein darf nicht als „Rückfrage“ erscheinen. |
-| `t3auftrag` zählt `waiting` als aktiv. Die beiden PR-Beobachter belegten also zwei von drei Slots. | Die App muss zeigen, **wer** die Slots belegt und warum. |
+| `t3auftrag` zählte bei der Prüfung jedes `waiting` als aktiv. Die beiden PR-Beobachter belegten also zwei von drei Slots. Inzwischen geändert (Abschnitt 5). | Die App muss zeigen, **wer** die Slots belegt und warum. |
 | `t3auftrag` erlaubt pro Ticket genau einen Thread, auch wenn dieser längst fertig ist. | Ein zweiter Anlauf braucht eine eigene Aktion. In v1 wird stattdessen in den alten Thread geschrieben. |
 | `t3 thread` kennt `list`, `start`, `send`, `show`, `configure`, `settle` und `unsettle`, aber kein Stoppen. | „Stoppen“ ist mit der CLI nicht machbar und gehört nicht in v1. |
 | `t3 thread list` nennt pro Thread die verknüpften PRs mit Status. Den CI-Stand liefert GitHub. | PR-Status braucht keine eigene Buchführung. |
@@ -134,8 +134,7 @@ harmlosen Vermerk mit einem kostenpflichtigen Start vermischen.
 - **Folge:** Läuft ein Beobachter wegen roter CI oder eines Reviews wieder an, können kurzzeitig mehr als
   drei Threads aktiv sein. Die App zeigt dann etwa „4 von 3 Slots belegt“. Nichts wird abgebrochen, neue
   Starts bleiben gesperrt, bis wieder ein Slot frei ist.
-- Die Regel gehört in `t3auftrag`, damit sie für App und Cody gleich gilt. Heute zählt das Skript noch
-  jeden `waiting`-Thread.
+- Die Regel gilt seit dem 01.01.2027 in `t3auftrag` und damit für App und Cody gleich.
 
 ## 6. Umfang
 
@@ -241,7 +240,7 @@ Der Umfang ist relativ angegeben (S, M, L), keine Zeitschätzung.
 | 2 | `uebersicht --json` und `stand --json` mit Phasen und einer Sammelabfrage | `dev` | M | Phasentabelle durch Tests abgedeckt, Antwort unter 3 s |
 | 3 | Plugin mit den beiden Leserouten, kurzer Zwischenspeicher | Gateway | M | Antwort auch bei ausgeschaltetem `dev` eindeutig |
 | 4 | **v1a:** Liste, Detail, Zustände | Homie | L | Auf dem Gerät geprüft |
-| 5 | Schreibbefehle mit Fehlercodes, neue Slot-Zählung, Schutz vor doppeltem Start | `dev`, Gateway | M | Gleichzeitiger Start ergibt genau einen Thread |
+| 5 | Schreibbefehle mit Fehlercodes, Schutz vor doppeltem Start | `dev`, Gateway | M | Gleichzeitiger Start ergibt genau einen Thread |
 | 6 | **v1b:** Mir zuweisen, An Agenten geben, Antworten | Homie | M | Slots voll, Timeout und Ablehnung getestet |
 | 7 | Push bei „Braucht dich“ über den Mobile Connector | Gateway, Homie | M | Nach v1, siehe `docs/specs/push-notifications.md` |
 
