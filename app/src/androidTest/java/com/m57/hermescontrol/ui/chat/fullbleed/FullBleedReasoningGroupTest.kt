@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -24,6 +25,7 @@ import com.m57.hermescontrol.ui.chat.MessageRole
 import com.m57.hermescontrol.ui.chat.SearchTarget
 import com.m57.hermescontrol.ui.chat.StreamingState
 import com.m57.hermescontrol.ui.chat.components.rememberChatScrollController
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -92,6 +94,15 @@ class FullBleedReasoningGroupTest {
             search.currentMatchId = second.id
         }
         compose.onNodeWithText(second.reasoningText).assertIsDisplayed()
+    }
+
+    @Test
+    fun groupedReasoningChipHasAGapAboveTheAgentBubble() {
+        showTranscript(listOf(first, tool, second, answer))
+        val chip = compose.onNodeWithTag("reasoning_card").getUnclippedBoundsInRoot()
+        val bubble = compose.onNodeWithTag("agent_bubble").getUnclippedBoundsInRoot()
+        val gap = bubble.top - chip.bottom
+        assertTrue("Expected gap between reasoning chip and agent bubble, was $gap", gap >= 5.dp)
     }
 
     private fun showTranscript(
