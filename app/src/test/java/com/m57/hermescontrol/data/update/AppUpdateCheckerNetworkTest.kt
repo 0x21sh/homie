@@ -95,19 +95,6 @@ class AppUpdateCheckerNetworkTest {
         }
 
     @Test
-    fun fetchLatestRelease_releaseCandidatesScanTheReleasesList() =
-        runTest {
-            enqueue(STABLE_BODY)
-            enqueue(RELEASES_BODY)
-
-            val info = checker().fetchLatestRelease(includeReleaseCandidates = true)
-
-            assertEquals("v1.25.0-rc.3", info?.tagName)
-            assertEquals("/repos/Hy4ri/hermes-mobile/releases/latest", server.takeRequest().path)
-            assertEquals("/repos/Hy4ri/hermes-mobile/releases?per_page=100&page=1", server.takeRequest().path)
-        }
-
-    @Test
     fun fetchLatestRelease_stableFallsBackToReleasesWhenLatestIsNotUsable() =
         runTest {
             enqueue("{}")
@@ -121,54 +108,45 @@ class AppUpdateCheckerNetworkTest {
         }
 
     @Test
-    fun fetchLatestRelease_rcScanFollowsGithubPagination() =
+    fun fetchLatestRelease_fallbackFollowsGithubPagination() =
         runTest {
-            enqueue(STABLE_BODY)
+            enqueue("{}")
             val nextPage = server.url("/repos/Hy4ri/hermes-mobile/releases?per_page=100&page=2")
             enqueue(RELEASES_BODY, headers = mapOf("Link" to "<$nextPage>; rel=\"next\""))
             enqueue(
-                """[{"tag_name":"v1.26.0-rc.1","prerelease":true,"assets":[{"name":"release.apk","size":5,"browser_download_url":"https://example.com/new.apk"}]}]""",
+                """[{"tag_name":"v1.26.0","prerelease":false,"assets":[{"name":"release.apk","size":5,"browser_download_url":"https://example.com/new.apk"}]}]""",
             )
 
-            val info = checker().fetchLatestRelease(includeReleaseCandidates = true)
+            val info = checker().fetchLatestRelease()
 
-            assertEquals("v1.26.0-rc.1", info?.tagName)
+            assertEquals("v1.26.0", info?.tagName)
             assertEquals("/repos/Hy4ri/hermes-mobile/releases/latest", server.takeRequest().path)
             assertEquals("/repos/Hy4ri/hermes-mobile/releases?per_page=100&page=1", server.takeRequest().path)
             assertEquals("/repos/Hy4ri/hermes-mobile/releases?per_page=100&page=2", server.takeRequest().path)
         }
 
     @Test
-    fun fetchLatestRelease_rcScanAcceptsRepositoriesPaginationFormat() =
+    fun fetchLatestRelease_fallbackAcceptsRepositoriesPaginationFormat() =
         runTest {
-            enqueue(STABLE_BODY)
+            enqueue("{}")
             val nextPage = server.url("/repositories/1270568813/releases?per_page=100&page=2")
             enqueue(RELEASES_BODY, headers = mapOf("Link" to "<$nextPage>; rel=\"next\""))
             enqueue(
-                """[{"tag_name":"v2.0.0-rc.1","prerelease":true,"assets":[{"name":"release.apk","size":5,"browser_download_url":"https://example.com/new.apk"}]}]""",
+                """[{"tag_name":"v2.0.0","prerelease":false,"assets":[{"name":"release.apk","size":5,"browser_download_url":"https://example.com/new.apk"}]}]""",
             )
 
-            val info = checker().fetchLatestRelease(includeReleaseCandidates = true)
+            val info = checker().fetchLatestRelease()
 
-            assertEquals("v2.0.0-rc.1", info?.tagName)
+            assertEquals("v2.0.0", info?.tagName)
             assertEquals("/repos/Hy4ri/hermes-mobile/releases/latest", server.takeRequest().path)
             assertEquals("/repos/Hy4ri/hermes-mobile/releases?per_page=100&page=1", server.takeRequest().path)
             assertEquals("/repositories/1270568813/releases?per_page=100&page=2", server.takeRequest().path)
         }
 
     @Test
-    fun fetchLatestRelease_releaseCandidatesStillIgnoreAlphaAndBetaButKeepStable() =
-        runTest {
-            enqueue(STABLE_BODY)
-            enqueue(ALPHA_BETA_BODY)
-
-            assertEquals("v1.24.2", checker().fetchLatestRelease(includeReleaseCandidates = true)?.tagName)
-        }
-
-    @Test
     fun fetchLatestRelease_nonSuccessYieldsNull() =
         runTest {
-            // Each channel checks the stable endpoint and falls back to the list on 404.
+            // Each check queries the stable endpoint and falls back to the list on 404.
             enqueue("", code = 404)
             enqueue("", code = 404)
             enqueue("", code = 404)
@@ -177,9 +155,9 @@ class AppUpdateCheckerNetworkTest {
             var now = 1_000L
             val testChecker = checker(nowMs = { now })
             assertNull(testChecker.fetchLatestRelease())
-            // Advance clock beyond metadata TTL so candidate check doesn't coalesce or skip re-checking
+            // Advance clock beyond metadata TTL so the second check repeats the fallback
             now += 60_001L
-            assertNull(testChecker.fetchLatestRelease(includeReleaseCandidates = true))
+            assertNull(testChecker.fetchLatestRelease())
         }
 
     @Test
@@ -330,33 +308,6 @@ class AppUpdateCheckerNetworkTest {
         "name": "hermes-mobile-v1.24.2.apk",
         "size": 12345,
         "browser_download_url": "https://example.com/stable.apk"
-      }
-    ]
-  }
-]
-"""
-
-        const val ALPHA_BETA_BODY = """
-[
-  {
-    "tag_name": "v1.30.0-alpha.1",
-    "prerelease": true,
-    "assets": [
-      {
-        "name": "hermes-mobile-v1.30.0-alpha.1.apk",
-        "size": 1,
-        "browser_download_url": "https://example.com/alpha.apk"
-      }
-    ]
-  },
-  {
-    "tag_name": "v1.29.0-beta.4",
-    "prerelease": true,
-    "assets": [
-      {
-        "name": "hermes-mobile-v1.29.0-beta.4.apk",
-        "size": 1,
-        "browser_download_url": "https://example.com/beta.apk"
       }
     ]
   }

@@ -5,11 +5,11 @@ import com.m57.hermescontrol.data.local.AuthManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -30,7 +30,6 @@ object UpdateNoticeManager {
     private var activeCheck: Job? = null
     private var lastSuccessfulCheckAt: Long? = null
     private var lastFailedCheckAt: Long? = null
-    private var channelGeneration = 0
 
     /**
      * Release-only feature (issue #890): the launch check and chat banner are
@@ -51,14 +50,14 @@ object UpdateNoticeManager {
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
         now: Long = System.currentTimeMillis(),
         force: Boolean = false,
+        onResult: (AppUpdateState) -> Unit = {},
     ) {
         if (!enabled && !force) return
         synchronized(checkLock) {
-            if (activeCheck?.isActive == true) return
+            if (!force && activeCheck?.isActive == true) return
             if (!force && lastSuccessfulCheckAt?.let { now - it < CHECK_INTERVAL_MS } == true) return
             if (!force && lastFailedCheckAt?.let { now - it < FAILURE_BACKOFF_MS } == true) return
-            val includeReleaseCandidates = AuthManager.isCheckingReleaseCandidateUpdates()
-            val generation = channelGeneration
+            if (force) activeCheck?.cancel()
             val previousState = AppUpdateCache.state.value
             if (force ||
                 previousState !is AppUpdateState.UpdateAvailable
@@ -66,12 +65,12 @@ object UpdateNoticeManager {
                 AppUpdateCache.update(AppUpdateState.Checking)
             }
             activeCheck =
-                scope.launch(ioDispatcher) {
+                scope.launch(ioDispatcher, start = CoroutineStart.LAZY) {
                     val thisJob = currentCoroutineContext()[Job]
                     var successful = false
                     var failed = false
                     try {
-                        val info = checker.fetchLatestRelease(includeReleaseCandidates)
+                        val info = checker.fetchLatestRelease(force)
                         val apk = info?.apkAsset
                         val state =
                             if (info == null) {
@@ -88,19 +87,8 @@ object UpdateNoticeManager {
                             } else {
                                 AppUpdateState.UpToDate(latestTag = info.tagName)
                             }
-                        var resultRejected = false
                         synchronized(checkLock) {
-                            if (activeCheck !== thisJob || generation != channelGeneration) return@synchronized
-                            val currentChannel = AuthManager.isCheckingReleaseCandidateUpdates()
-                            if (includeReleaseCandidates != currentChannel ||
-                                (info != null && isReleaseCandidateVersion(info.tagName) && !currentChannel)
-                            ) {
-                                if (AppUpdateCache.state.value is AppUpdateState.Checking) {
-                                    AppUpdateCache.update(previousState)
-                                }
-                                resultRejected = true
-                                return@synchronized
-                            }
+                            if (activeCheck !== thisJob) return@launch
                             AppUpdateCache.update(state)
                             if (state is AppUpdateState.UpdateAvailable || state is AppUpdateState.UpToDate) {
                                 state.releaseTag()?.let { AuthManager.setLastKnownLatestTag(it) }
@@ -110,27 +98,29 @@ object UpdateNoticeManager {
                             } else {
                                 failed = true
                             }
+                            onResult(state)
                         }
-                        if (resultRejected) return@launch
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: IOException) {
                         synchronized(checkLock) {
-                            if (activeCheck === thisJob && generation == channelGeneration) {
+                            if (activeCheck === thisJob) {
                                 failed = true
                                 if (AppUpdateCache.state.value is AppUpdateState.Checking) {
-                                    AppUpdateCache.update(AppUpdateState.Error(NETWORK_ERROR, isCheckError = true))
+                                    val state = AppUpdateState.Error(NETWORK_ERROR, isCheckError = true)
+                                    AppUpdateCache.update(state)
+                                    onResult(state)
                                 }
                             }
                         }
                     } catch (e: Exception) {
                         synchronized(checkLock) {
-                            if (activeCheck === thisJob && generation == channelGeneration) {
+                            if (activeCheck === thisJob) {
                                 failed = true
                                 if (AppUpdateCache.state.value is AppUpdateState.Checking) {
-                                    AppUpdateCache.update(
-                                        AppUpdateState.Error(GENERIC_CHECK_ERROR, isCheckError = true),
-                                    )
+                                    val state = AppUpdateState.Error(GENERIC_CHECK_ERROR, isCheckError = true)
+                                    AppUpdateCache.update(state)
+                                    onResult(state)
                                 }
                             }
                         }
@@ -144,6 +134,7 @@ object UpdateNoticeManager {
                         }
                     }
                 }
+            activeCheck?.start()
         }
     }
 
@@ -152,28 +143,14 @@ object UpdateNoticeManager {
     private const val NO_RELEASE_ERROR = "No release found yet"
     private const val NO_APK_ERROR = "Release has no APK asset"
 
-    /** Explicit check action; shares in-flight work but bypasses the local debounce. */
+    /** Explicit check action; bypasses the local debounce and release cache. */
     fun checkNow(
         checker: AppUpdateChecker,
         currentVersion: String,
         ioDispatcher: CoroutineDispatcher,
+        onResult: (AppUpdateState) -> Unit = {},
     ) {
-        checkOnLaunch(checker, currentVersion, ioDispatcher, force = true)
-    }
-
-    /** Persist the channel choice and invalidate in-flight checks as one operation. */
-    fun channelChanged(enabled: Boolean) {
-        synchronized(checkLock) {
-            AuthManager.setCheckReleaseCandidateUpdates(enabled)
-            channelGeneration++
-            if (AppUpdateCache.state.value is AppUpdateState.Checking) {
-                AppUpdateCache.update(AppUpdateState.Idle)
-            }
-            activeCheck?.cancel()
-            activeCheck = null
-            lastSuccessfulCheckAt = null
-            lastFailedCheckAt = null
-        }
+        checkOnLaunch(checker, currentVersion, ioDispatcher, force = true, onResult = onResult)
     }
 
     /** Test hook: reset process-local admission state between tests. */
@@ -186,14 +163,12 @@ object UpdateNoticeManager {
             }
             lastSuccessfulCheckAt = null
             lastFailedCheckAt = null
-            channelGeneration++
         }
     }
 
     /**
      * The tag the chat banner should advertise, or null when nothing newer is
-     * known, if the user explicitly dismissed this tag, or if it is a
-     * release-candidate tag while the user is on the stable channel.
+     * known or if the user explicitly dismissed this tag.
      */
     fun noticeTag(currentVersion: String = BuildConfig.VERSION_NAME): String? {
         if (!enabled) return null
@@ -201,9 +176,6 @@ object UpdateNoticeManager {
         val candidateTag = (AppUpdateCache.state.value as? AppUpdateState.UpdateAvailable)?.latestTag ?: return null
 
         if (candidateTag == dismissed || AppUpdateCache.isDismissed(candidateTag)) return null
-        if (isReleaseCandidateVersion(candidateTag) && !AuthManager.isCheckingReleaseCandidateUpdates()) {
-            return null
-        }
         return candidateTag.takeIf { isNewerVersion(it, currentVersion) }
     }
 }

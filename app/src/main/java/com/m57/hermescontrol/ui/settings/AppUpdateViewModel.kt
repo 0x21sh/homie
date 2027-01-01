@@ -16,7 +16,6 @@ import com.m57.hermescontrol.data.update.AppUpdateCache
 import com.m57.hermescontrol.data.update.AppUpdateChecker
 import com.m57.hermescontrol.data.update.AppUpdateState
 import com.m57.hermescontrol.data.update.UpdateNoticeManager
-import com.m57.hermescontrol.data.update.isReleaseCandidateVersion
 import com.m57.hermescontrol.data.update.releaseTag
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -48,12 +47,6 @@ class AppUpdateViewModel(
     private val _state = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
     val state: StateFlow<AppUpdateState> = _state.asStateFlow()
 
-    private val _checkReleaseCandidateUpdates =
-        MutableStateFlow(AuthManager.isCheckingReleaseCandidateUpdates())
-
-    /** Whether the RC update channel is enabled (issue: RC update toggle). */
-    val checkReleaseCandidateUpdates: StateFlow<Boolean> = _checkReleaseCandidateUpdates.asStateFlow()
-
     private var downloadJob: kotlinx.coroutines.Job? = null
     private var lastAvailable: AppUpdateState.UpdateAvailable? = null
     private var downloadGeneration = 0
@@ -62,12 +55,6 @@ class AppUpdateViewModel(
 
     init {
         val cached = AppUpdateCache.state.value
-        // An RC offer cached while the RC channel was on must not be adopted
-        // after the user switched back to stable-only.
-        val blocked =
-            !_checkReleaseCandidateUpdates.value &&
-                cached.releaseTag()?.let(::isReleaseCandidateVersion) == true
-        if (blocked) AppUpdateCache.reset()
         viewModelScope.launch {
             AppUpdateCache.state.collect { sharedState ->
                 if (_state.value !is AppUpdateState.Downloading &&
@@ -79,10 +66,10 @@ class AppUpdateViewModel(
                 }
             }
         }
-        if (cached is AppUpdateState.UpdateAvailable && !blocked) {
+        if (cached is AppUpdateState.UpdateAvailable) {
             lastAvailable = cached
             _state.value = cached
-        } else if (cached is AppUpdateState.UpToDate && !blocked) {
+        } else if (cached is AppUpdateState.UpToDate) {
             _state.value = cached
         } else {
             _state.value = cached
@@ -91,58 +78,19 @@ class AppUpdateViewModel(
     }
 
     /** Manual check from the About row or dialog. */
-    fun checkForUpdate() {
-        if (_state.value is AppUpdateState.Checking) return
-        runCheck()
-    }
-
-    /**
-     * Opt in/out of release-candidate updates and immediately re-check on the
-     * newly selected channel. Switching back to stable drops any cached RC
-     * offer, and [updateAvailableForInstall] refuses an RC on the stable channel,
-     * so a stale offer can never be installed.
-     */
-    fun setCheckReleaseCandidateUpdates(enabled: Boolean) {
-        if (_checkReleaseCandidateUpdates.value == enabled) return
-        UpdateNoticeManager.channelChanged(enabled)
-        _checkReleaseCandidateUpdates.value = enabled
-        if (!enabled) {
-            if (lastAvailable?.latestTag?.let(::isReleaseCandidateVersion) == true) cancelDownload()
-            lastAvailable = null
-            AppUpdateCache.reset()
+    fun checkForUpdate(onResult: (AppUpdateState) -> Unit = {}) {
+        if (_state.value is AppUpdateState.Downloading || _state.value is AppUpdateState.Installing) return
+        _state.value = AppUpdateState.Checking
+        lastAvailable = null
+        UpdateNoticeManager.checkNow(checker, currentVersion, ioDispatcher) { result ->
+            viewModelScope.launch { onResult(result) }
         }
-        runCheck()
     }
 
-    private fun runCheck() {
-        UpdateNoticeManager.checkNow(checker, currentVersion, ioDispatcher)
-    }
-
-    /** A release-candidate tag may only be used while the RC channel is on. */
-    private fun isAdmissibleOnCurrentChannel(tag: String?): Boolean =
-        tag == null || !isReleaseCandidateVersion(tag) || _checkReleaseCandidateUpdates.value
-
-    /**
-     * The update this ViewModel may install right now, or null.
-     *
-     * Fails closed: a release-candidate offer is refused while the RC channel is
-     * off, however it reached held state. A refusal drops the stale offer and
-     * re-checks on the current channel instead of dead-ending.
-     */
-    private fun updateAvailableForInstall(): AppUpdateState.UpdateAvailable? {
-        val available =
-            (_state.value as? AppUpdateState.UpdateAvailable)
-                ?: lastAvailable
-                ?: (AppUpdateCache.state.value as? AppUpdateState.UpdateAvailable)
-                ?: return null
-        if (!isAdmissibleOnCurrentChannel(available.latestTag)) {
-            lastAvailable = null
-            AppUpdateCache.reset()
-            checkForUpdate()
-            return null
-        }
-        return available
-    }
+    private fun updateAvailableForInstall(): AppUpdateState.UpdateAvailable? =
+        (_state.value as? AppUpdateState.UpdateAvailable)
+            ?: lastAvailable
+            ?: (AppUpdateCache.state.value as? AppUpdateState.UpdateAvailable)
 
     /** Download the release APK and launch the system installer. */
     fun startUpdate() {

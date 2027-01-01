@@ -521,7 +521,6 @@ private fun UpdatableAboutSection(
 ) {
     val updateState by viewModel.state.collectAsStateWithLifecycle()
     val currentUpdateState by androidx.compose.runtime.rememberUpdatedState(updateState)
-    val checkReleaseCandidateUpdates by viewModel.checkReleaseCandidateUpdates.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
 
@@ -545,10 +544,8 @@ private fun UpdatableAboutSection(
     }
     AboutSection(
         updateState = updateState,
-        checkReleaseCandidateUpdates = checkReleaseCandidateUpdates,
         onCheckUpdate = viewModel::checkForUpdate,
         onStartUpdate = viewModel::startUpdate,
-        onCheckReleaseCandidateUpdatesChange = viewModel::setCheckReleaseCandidateUpdates,
         onOpenInstallSettings = {
             val intent =
                 Intent(

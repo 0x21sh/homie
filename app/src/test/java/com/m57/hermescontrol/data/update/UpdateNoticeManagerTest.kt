@@ -8,13 +8,17 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -62,8 +66,6 @@ class UpdateNoticeManagerTest {
         every { AuthManager.setLastUpdateCheckTimestamp(any()) } returns Unit
         every { AuthManager.getDismissedUpdateTag() } returns null
         every { AuthManager.setDismissedUpdateTag(any()) } returns Unit
-        every { AuthManager.isCheckingReleaseCandidateUpdates() } returns false
-        every { AuthManager.setCheckReleaseCandidateUpdates(any()) } returns Unit
     }
 
     @After
@@ -104,6 +106,29 @@ class UpdateNoticeManagerTest {
             advanceUntilIdle()
 
             coVerify(exactly = 1) { checker.fetchLatestRelease(false) }
+        }
+
+    @Test
+    fun checkNow_replacesInFlightBackgroundCheckAndIgnoresItsLateResult() =
+        runTest {
+            val checker = mockk<AppUpdateChecker>()
+            val lateResult = CompletableDeferred<UpdateInfo>()
+            coEvery { checker.fetchLatestRelease(force = false) } coAnswers {
+                withContext(NonCancellable) { lateResult.await() }
+            }
+            coEvery { checker.fetchLatestRelease(force = true) } returns updateInfo("v1.23.0")
+
+            UpdateNoticeManager.checkOnLaunch(checker, currentVersion, testDispatcher)
+            runCurrent()
+            assertEquals(AppUpdateState.Checking, AppUpdateCache.state.value)
+
+            UpdateNoticeManager.checkNow(checker, currentVersion, testDispatcher)
+            runCurrent()
+            assertEquals("v1.23.0", AppUpdateCache.state.value.releaseTag())
+
+            lateResult.complete(updateInfo("v1.22.0"))
+            advanceUntilIdle()
+            assertEquals("v1.23.0", AppUpdateCache.state.value.releaseTag())
         }
 
     @Test
@@ -149,28 +174,6 @@ class UpdateNoticeManagerTest {
         }
 
     @Test
-    fun checkOnLaunch_channelInvalidationDuringFetchPreservesNewChannelState() =
-        runTest {
-            every { AuthManager.isCheckingReleaseCandidateUpdates() } returns true
-            val checker = mockk<AppUpdateChecker>()
-            coEvery { checker.fetchLatestRelease(true) } coAnswers {
-                // A channel change invalidates the captured request while it is completing.
-                UpdateNoticeManager.channelChanged(enabled = false)
-                every { AuthManager.isCheckingReleaseCandidateUpdates() } returns false
-                updateInfo(tag = "v1.25.0-rc.3")
-            }
-
-            UpdateNoticeManager.checkOnLaunch(checker, currentVersion, testDispatcher)
-            advanceUntilIdle()
-
-            assertEquals(AppUpdateState.Idle, AppUpdateCache.state.value)
-            verify(exactly = 0) { AuthManager.setLastKnownLatestTag(any()) }
-            verify(exactly = 0) { AuthManager.setUpdateCheckDoneForVersion(any()) }
-        }
-
-    // ── noticeTag (dismissed/restart banner return) ─────────────────────
-
-    @Test
     fun noticeTag_doesNotAdvertisePersistedTagWithoutFreshApkMetadata() {
         every { AuthManager.getLastKnownLatestTag() } returns "v1.22.0"
 
@@ -180,57 +183,6 @@ class UpdateNoticeManagerTest {
     // ── debug builds: feature disabled by default (BuildConfig.DEBUG) ───
 
     // ── Release candidate channel (opt-in) ──────────────────────────────
-
-    @Test
-    fun noticeTag_suppressesPersistedRcTagOnStableChannel() {
-        every { AuthManager.getLastKnownLatestTag() } returns "v1.25.0-rc.3"
-        every { AuthManager.isCheckingReleaseCandidateUpdates() } returns false
-
-        assertNull(UpdateNoticeManager.noticeTag(currentVersion))
-    }
-
-    @Test
-    fun noticeTag_doesNotUsePersistedRcTagWithoutApkMetadata() {
-        every { AuthManager.getLastKnownLatestTag() } returns "v1.25.0-rc.3"
-        every { AuthManager.isCheckingReleaseCandidateUpdates() } returns true
-
-        assertNull(UpdateNoticeManager.noticeTag(currentVersion))
-    }
-
-    @Test
-    fun noticeTag_suppressesCachedRcOfferOnStableChannel() {
-        AppUpdateCache.update(
-            AppUpdateState.UpdateAvailable(
-                latestTag = "v1.25.0-rc.3",
-                apkUrl = "https://example.com/apk",
-                sizeBytes = 1L,
-            ),
-        )
-        every { AuthManager.isCheckingReleaseCandidateUpdates() } returns false
-
-        assertNull(UpdateNoticeManager.noticeTag(currentVersion))
-    }
-
-    @Test
-    fun checkOnLaunch_discardsRcResultWhenChannelFlippedMidRequest() =
-        runTest {
-            every { AuthManager.isCheckingReleaseCandidateUpdates() } returns true
-            val checker = mockk<AppUpdateChecker>()
-            coEvery { checker.fetchLatestRelease(true) } coAnswers {
-                // The user turns the RC channel off while the request is in flight.
-                every { AuthManager.isCheckingReleaseCandidateUpdates() } returns false
-                updateInfo(tag = "v1.25.0-rc.3")
-            }
-
-            UpdateNoticeManager.checkOnLaunch(checker, currentVersion, testDispatcher)
-            UpdateNoticeManager.channelChanged(enabled = false)
-            every { AuthManager.isCheckingReleaseCandidateUpdates() } returns false
-            advanceUntilIdle()
-
-            // A genuine manager-mediated opt-out invalidates the in-flight RC result.
-            assertEquals(AppUpdateState.Idle, AppUpdateCache.state.value)
-            verify(exactly = 0) { AuthManager.setLastKnownLatestTag(any()) }
-        }
 
     @Test
     fun checkOnLaunch_retriesAfterFailureBackoffInsteadOfPersistingFailureAsDone() =

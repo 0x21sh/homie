@@ -1,7 +1,5 @@
 package com.m57.hermescontrol.ui.settings.components
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +10,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -20,22 +22,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.update.AppUpdateState
 import com.m57.hermescontrol.ui.settings.InfoRow
 import com.m57.hermescontrol.ui.settings.SectionCard
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton as OutlinedButton
-import com.m57.hermescontrol.ui.common.ExpressiveSwitch as Switch
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 @Composable
 internal fun AboutSection(
     updateState: AppUpdateState = AppUpdateState.Idle,
-    checkReleaseCandidateUpdates: Boolean = false,
-    onCheckUpdate: () -> Unit = {},
+    onCheckUpdate: ((AppUpdateState) -> Unit) -> Unit = {},
     onStartUpdate: () -> Unit = {},
-    onCheckReleaseCandidateUpdatesChange: (Boolean) -> Unit = {},
     onOpenInstallSettings: () -> Unit = {},
 ) {
     SectionCard {
@@ -71,15 +71,6 @@ internal fun AboutSection(
                 onCheckUpdate = onCheckUpdate,
                 onStartUpdate = onStartUpdate,
                 onOpenInstallSettings = onOpenInstallSettings,
-            )
-            ReleaseCandidateRow(
-                checked = checkReleaseCandidateUpdates,
-                // Mid-download / mid-install the channel must not flip under the
-                // in-flight APK.
-                enabled =
-                    updateState !is AppUpdateState.Downloading &&
-                        updateState !is AppUpdateState.Installing,
-                onCheckedChange = onCheckReleaseCandidateUpdatesChange,
             )
         }
         InfoRow(
@@ -119,7 +110,7 @@ internal fun AboutSection(
 @Composable
 private fun UpdateRow(
     state: AppUpdateState,
-    onCheckUpdate: () -> Unit,
+    onCheckUpdate: ((AppUpdateState) -> Unit) -> Unit,
     onStartUpdate: () -> Unit,
     onOpenInstallSettings: () -> Unit,
 ) {
@@ -130,17 +121,17 @@ private fun UpdateRow(
             ?: (state as? AppUpdateState.UpdateAvailable)?.latestTag
             ?: (state as? AppUpdateState.Installing)?.latestTag
     val displayTag = tag?.trimStart('v').orEmpty()
-    val tappable =
-        state is AppUpdateState.Idle ||
-            state is AppUpdateState.UpToDate ||
-            state is AppUpdateState.Error
+    var confirmationTag by rememberSaveable { mutableStateOf<String?>(null) }
+    val canCheck =
+        state !is AppUpdateState.Checking &&
+            state !is AppUpdateState.Downloading &&
+            state !is AppUpdateState.Installing
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .clickable(enabled = tappable) { onCheckUpdate() },
+                    .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -152,9 +143,7 @@ private fun UpdateRow(
             )
             Spacer(modifier = Modifier.weight(1f))
             when (state) {
-                is AppUpdateState.Idle -> {
-                    ValueText(stringResource(R.string.settings_about_update_check))
-                }
+                AppUpdateState.Idle -> {}
 
                 is AppUpdateState.Checking -> {
                     ValueText(stringResource(R.string.settings_about_update_checking))
@@ -197,15 +186,27 @@ private fun UpdateRow(
             }
         }
 
+        OutlinedButton(
+            onClick = {
+                onCheckUpdate { result ->
+                    confirmationTag = (result as? AppUpdateState.UpdateAvailable)?.latestTag
+                }
+            },
+            enabled = canCheck,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        ) {
+            Text(stringResource(R.string.settings_about_update_refresh))
+        }
+
         // Action area: the button/progress gets its own full-width line so a
         // long status text or error message never fights it for space.
         when (state) {
             is AppUpdateState.UpdateAvailable -> {
                 Button(
-                    onClick = onStartUpdate,
+                    onClick = { confirmationTag = state.latestTag },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 ) {
-                    Text(stringResource(R.string.settings_about_update_action))
+                    Text(stringResource(R.string.update_dialog_action_install))
                 }
             }
 
@@ -231,17 +232,29 @@ private fun UpdateRow(
                 }
             }
 
-            is AppUpdateState.Error -> {
-                OutlinedButton(
-                    onClick = onCheckUpdate,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                ) {
-                    Text(stringResource(R.string.settings_about_update_retry))
-                }
-            }
-
             else -> {}
         }
+    }
+
+    val offer = state as? AppUpdateState.UpdateAvailable
+    if (offer != null && confirmationTag == offer.latestTag) {
+        AlertDialog(
+            onDismissRequest = { confirmationTag = null },
+            title = { Text(stringResource(R.string.settings_about_update_confirm, offer.latestTag)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmationTag = null
+                    onStartUpdate()
+                }) {
+                    Text(stringResource(R.string.settings_about_update_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmationTag = null }) {
+                    Text(stringResource(R.string.update_dialog_action_later))
+                }
+            },
+        )
     }
 }
 
@@ -254,40 +267,4 @@ private fun ValueText(text: String) {
                 color = MaterialTheme.colorScheme.onSurface,
             ),
     )
-}
-
-/**
- * Opt-in switch for pre-release (release candidate) updates. Stable-only is
- * the default; enabling this makes the update check consider RC tags too.
- */
-@Composable
-private fun ReleaseCandidateRow(
-    checked: Boolean,
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.settings_about_rc_updates_title),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text = stringResource(R.string.settings_about_rc_updates_desc),
-                style =
-                    MaterialTheme.typography.bodySmall.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            enabled = enabled,
-        )
-    }
 }

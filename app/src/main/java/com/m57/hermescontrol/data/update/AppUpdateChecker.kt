@@ -7,6 +7,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import okhttp3.CacheControl
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -77,20 +78,15 @@ fun isNewerVersion(
 /**
  * Pick the newest installable release out of a GitHub `releases` list payload.
  *
- * Drafts and releases without an APK asset are always ignored. Pre-releases are
- * only eligible when [includeReleaseCandidates] is set *and* the tag is a
- * release candidate — alpha/beta/dev pre-releases stay out of the RC channel.
+ * Only stable releases with a usable APK are eligible.
  *
  * Selection uses [isNewerVersion] rather than list order because the API orders
  * releases by publication date, which is not a version oracle.
  */
-fun selectLatestUpdate(
-    releases: List<UpdateInfo>,
-    includeReleaseCandidates: Boolean = false,
-): UpdateInfo? =
+fun selectLatestUpdate(releases: List<UpdateInfo>): UpdateInfo? =
     releases
         .filter(::hasUsableApk)
-        .filter { isEligibleRelease(it, includeReleaseCandidates) }
+        .filter { !it.prerelease && parseVersion(it.tagName)?.prerelease?.isEmpty() == true }
         .reduceOrNull { best, candidate ->
             if (isNewerVersion(candidate.tagName, best.tagName)) candidate else best
         }
@@ -99,17 +95,6 @@ private fun hasUsableApk(release: UpdateInfo): Boolean =
     !release.draft && release.apkAsset?.browserDownloadUrl?.toHttpUrlOrNull()?.let {
         it.scheme == "https"
     } == true
-
-private fun isEligibleRelease(
-    release: UpdateInfo,
-    includeReleaseCandidates: Boolean,
-): Boolean {
-    val version = parseVersion(release.tagName) ?: return false
-    val isRc = version.prerelease.firstOrNull()?.let(RC_IDENTIFIER::matches) == true
-    val isStable = version.prerelease.isEmpty() && !release.prerelease
-    if (isStable) return true
-    return includeReleaseCandidates && isRc
-}
 
 private data class ParsedVersion(
     val core: List<Int>,
@@ -140,24 +125,11 @@ private fun comparePrereleaseIdentifier(
     val bNumeric = b.all { it in '0'..'9' }
     if (aNumeric != bNumeric) return if (aNumeric) -1 else 1
     if (!aNumeric) return a.compareTo(b)
-    // Compare arbitrarily large RC numbers without integer overflow.
+    // Compare arbitrarily large prerelease numbers without integer overflow.
     val x = a.trimStart('0')
     val y = b.trimStart('0')
     return x.length.compareTo(y.length).takeIf { it != 0 } ?: x.compareTo(y)
 }
-
-/** `rc`, `rc1`, `RC2` — but never alpha/beta/dev. */
-private val RC_IDENTIFIER = Regex("^rc[0-9]*$", RegexOption.IGNORE_CASE)
-
-/**
- * True when [tag] is a release-candidate version such as "v1.25.0-rc.1",
- * "v1.25-rc1", or the legacy dot form "v1.25.rc.1".
- *
- * Only the first pre-release identifier is inspected, so alpha/beta builds are
- * never treated as release candidates.
- */
-fun isReleaseCandidateVersion(tag: String): Boolean =
-    parseVersion(tag)?.prerelease?.firstOrNull()?.let(RC_IDENTIFIER::matches) == true
 
 /**
  * Talks to the GitHub releases API and downloads the release APK (issue
@@ -191,36 +163,22 @@ open class AppUpdateChecker(
     /**
      * Fetch the newest installable release metadata.
      *
-     * Stable-only by default: the `releases/latest` endpoint deliberately
-     * excludes pre-releases. With [includeReleaseCandidates] the releases list
-     * is scanned instead so a newer release-candidate tag becomes eligible.
+     * A forced check bypasses both the metadata TTL and HTTP revalidation.
      *
      * Returns null when there is no usable release (404) or the body can't be
      * parsed. Throws [IOException] on network failure so the caller can
      * surface a friendly error.
      */
-    open suspend fun fetchLatestRelease(includeReleaseCandidates: Boolean = false): UpdateInfo? =
+    open suspend fun fetchLatestRelease(force: Boolean = false): UpdateInfo? =
         withContext(Dispatchers.IO) {
-            val channel = if (includeReleaseCandidates) Channel.RC else Channel.STABLE
-            val cacheKey = CacheKey(apiBaseUrl, channel)
-            val currentTime = nowMs()
-
-            cachedEntries[cacheKey]?.let { entry ->
-                if (currentTime < entry.timestampMs + metadataTtlMs) {
-                    return@withContext entry.result
-                }
-            }
-
             scanMutex.withLock {
-                val lockedTime = nowMs()
-                cachedEntries[cacheKey]?.let { entry ->
-                    if (lockedTime < entry.timestampMs + metadataTtlMs) {
-                        return@withContext entry.result
-                    }
+                val checkedAt = nowMs()
+                val cached = cachedEntries[apiBaseUrl]
+                if (!force && cached != null && checkedAt < cached.timestampMs + metadataTtlMs) {
+                    return@withContext cached.result
                 }
-
-                val result = executeScan(includeReleaseCandidates)
-                cachedEntries[cacheKey] = CachedResult(result, lockedTime)
+                val result = executeScan(force)
+                cachedEntries[apiBaseUrl] = CachedResult(result, checkedAt)
                 result
             }
         }
@@ -229,18 +187,21 @@ open class AppUpdateChecker(
     open suspend fun fetchReleaseByTag(tag: String): UpdateInfo? =
         withContext(Dispatchers.IO) { fetchSingleRelease("$apiBaseUrl/releases/tags/$tag") }
 
-    private suspend fun executeScan(includeReleaseCandidates: Boolean): UpdateInfo? {
-        val latest = fetchSingleRelease("$apiBaseUrl/releases/latest")
-        if (!includeReleaseCandidates && latest != null && selectLatestUpdate(listOf(latest)) != null) {
+    private suspend fun executeScan(force: Boolean): UpdateInfo? {
+        val latest = fetchSingleRelease("$apiBaseUrl/releases/latest", force)
+        if (latest != null && selectLatestUpdate(listOf(latest)) != null) {
             return latest
         }
-        val releases = fetchReleasePages() ?: return null
-        return selectLatestUpdate(releases + listOfNotNull(latest), includeReleaseCandidates)
+        val releases = fetchReleasePages(force) ?: return null
+        return selectLatestUpdate(releases)
     }
 
-    private suspend fun fetchSingleRelease(url: String): UpdateInfo? {
-        val cached = pageCache[url]
-        val (page, status) = getConditional(url, cached)
+    private suspend fun fetchSingleRelease(
+        url: String,
+        force: Boolean = false,
+    ): UpdateInfo? {
+        val cached = pageCache[url].takeUnless { force }
+        val (page, status) = getConditional(url, cached, force)
         return when (status) {
             PageFetchStatus.NOT_FOUND -> {
                 pageCache.remove(url)
@@ -279,7 +240,7 @@ open class AppUpdateChecker(
         }
     }
 
-    private suspend fun fetchReleasePages(): List<UpdateInfo>? {
+    private suspend fun fetchReleasePages(force: Boolean): List<UpdateInfo>? {
         var nextUrl: String? = "$apiBaseUrl/releases?per_page=$RELEASE_LIST_PAGE_SIZE&page=1"
         val releases = mutableListOf<UpdateInfo>()
         val visited = mutableSetOf<String>()
@@ -289,8 +250,8 @@ open class AppUpdateChecker(
                 throw IOException("Detected pagination cycle in GitHub releases at $nextUrl")
             }
 
-            val cached = pageCache[nextUrl]
-            val (page, status) = getConditional(nextUrl, cached)
+            val cached = pageCache[nextUrl].takeUnless { force }
+            val (page, status) = getConditional(nextUrl, cached, force)
 
             when (status) {
                 PageFetchStatus.NOT_FOUND -> {
@@ -355,6 +316,7 @@ open class AppUpdateChecker(
     private suspend fun getConditional(
         url: String,
         cached: CachedPage?,
+        force: Boolean,
     ): FetchResult =
         suspendCancellableCoroutine { continuation ->
             val builder =
@@ -362,6 +324,8 @@ open class AppUpdateChecker(
                     .Builder()
                     .url(url)
                     .header("Accept", "application/vnd.github+json")
+
+            if (force) builder.cacheControl(CacheControl.FORCE_NETWORK)
 
             if (cached != null) {
                 if (cached.etag != null) {
@@ -482,17 +446,7 @@ open class AppUpdateChecker(
         val timestampMs: Long,
     )
 
-    private enum class Channel {
-        STABLE,
-        RC,
-    }
-
-    private data class CacheKey(
-        val apiBaseUrl: String,
-        val channel: Channel,
-    )
-
-    private val cachedEntries = ConcurrentHashMap<CacheKey, CachedResult>()
+    private val cachedEntries = ConcurrentHashMap<String, CachedResult>()
     private val pageCache = ConcurrentHashMap<String, CachedPage>()
 
     internal fun clearCache() {

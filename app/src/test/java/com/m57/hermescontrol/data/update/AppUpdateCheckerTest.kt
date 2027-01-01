@@ -107,52 +107,16 @@ class AppUpdateCheckerTest {
     }
 
     @Test
-    fun selectLatestUpdate_excludesRcUnlessOptedIn() {
+    fun selectLatestUpdate_excludesAllPrereleases() {
         val releases =
             listOf(
+                release("v1.27.0", prerelease = true),
+                release("v1.26.0-beta.1", prerelease = true),
                 release("v1.25.0-rc.3", prerelease = true),
                 release("v1.24.2"),
             )
 
         assertEquals("v1.24.2", selectLatestUpdate(releases)?.tagName)
-        assertEquals("v1.25.0-rc.3", selectLatestUpdate(releases, includeReleaseCandidates = true)?.tagName)
-    }
-
-    @Test
-    fun selectLatestUpdate_neverOffersAlphaOrBetaEvenWhenOptedIn() {
-        val releases =
-            listOf(
-                release("v1.30.0-alpha.1", prerelease = true),
-                release("v1.29.0-beta.4", prerelease = true),
-                release("v1.28.0-rc.1", prerelease = true),
-            )
-
-        assertEquals("v1.28.0-rc.1", selectLatestUpdate(releases, includeReleaseCandidates = true)?.tagName)
-        assertNull(selectLatestUpdate(releases))
-    }
-
-    @Test
-    fun selectLatestUpdate_prefersStableWhenItIsNewerThanTheRc() {
-        val releases =
-            listOf(
-                release("v1.26.0"),
-                release("v1.25.0-rc.3", prerelease = true),
-            )
-
-        // List order is publication order, not version order — the stable
-        // release must win on semantics, not on position.
-        assertEquals("v1.26.0", selectLatestUpdate(releases, includeReleaseCandidates = true)?.tagName)
-    }
-
-    @Test
-    fun selectLatestUpdate_prefersNewerRcOverOlderStable() {
-        val releases =
-            listOf(
-                release("v1.24.2"),
-                release("v1.25.0-rc.3", prerelease = true),
-            )
-
-        assertEquals("v1.25.0-rc.3", selectLatestUpdate(releases, includeReleaseCandidates = true)?.tagName)
     }
 
     @Test
@@ -166,7 +130,6 @@ class AppUpdateCheckerTest {
             )
 
         assertEquals("v1.27.0", selectLatestUpdate(releases)?.tagName)
-        assertEquals("v1.30.0-rc.1", selectLatestUpdate(releases, includeReleaseCandidates = true)?.tagName)
     }
 
     @Test
@@ -191,16 +154,5 @@ class AppUpdateCheckerTest {
             )
 
         assertNull(selectLatestUpdate(releases))
-    }
-
-    @Test
-    fun selectLatestUpdate_stableOutranksRcForSameVersion() {
-        val releases =
-            listOf(
-                release("v1.25.0-rc.10", prerelease = true),
-                release("v1.25.0"),
-            )
-
-        assertEquals("v1.25.0", selectLatestUpdate(releases, includeReleaseCandidates = true)?.tagName)
     }
 }

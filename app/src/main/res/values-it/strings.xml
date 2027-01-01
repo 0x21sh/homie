@@ -251,8 +251,6 @@
     <string name="settings_about_update_allow_sources">Consenti installazioni da questa sorgente</string>
     <string name="settings_about_update_open_settings">Apri impostazioni</string>
     <string name="settings_about_update_retry">Riprova</string>
-    <string name="settings_about_rc_updates_title">Controlla aggiornamenti Release Candidate</string>
-    <string name="settings_about_rc_updates_desc">Installa build di pre-rilascio RC. Potrebbero essere meno stabili.</string>
     <string name="settings_summary_profiles">%1$d salvati</string>
     <string name="settings_summary_theme_system">Sistema</string>
     <string name="settings_summary_theme_light">Chiaro</string>

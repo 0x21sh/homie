@@ -348,6 +348,8 @@
     <string name="settings_about_commit">Commit</string>
     <string name="settings_about_update">Update</string>
     <string name="settings_about_update_check">Nach Updates suchen</string>
+    <string name="settings_about_update_refresh">Aktualisieren</string>
+    <string name="settings_about_update_confirm">Update verfügbar: %1$s</string>
     <string name="settings_about_update_checking">Wird geprüft…</string>
     <string name="settings_about_update_uptodate">Aktuell (v%1$s)</string>
     <string name="settings_about_update_available">Update verfügbar: v%1$s</string>
@@ -357,8 +359,6 @@
     <string name="settings_about_update_allow_sources">Installationen aus dieser Quelle erlauben</string>
     <string name="settings_about_update_open_settings">Einstellungen öffnen</string>
     <string name="settings_about_update_retry">Erneut versuchen</string>
-    <string name="settings_about_rc_updates_title">Nach Release-Candidate-Updates suchen</string>
-    <string name="settings_about_rc_updates_desc">Pre-Release-RC-Builds installieren. Sie können weniger stabil sein.</string>
 
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">%1$d gespeichert</string>
