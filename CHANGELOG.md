@@ -8,6 +8,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.19] - 2027-01-01
+
+### Changed
+
+- Settings → About: a new button checks GitHub for a stable update right away and asks before downloading it (#160).
+
+### Removed
+
+- The release-candidate update channel and its opt-in; only stable releases are offered (#160).
+
+### Fixed
+
+- Chat: there is a gap below the grouped reasoning chip again (#161).
+
 ## [1.6.18] - 2027-01-01
 
 ### Changed
