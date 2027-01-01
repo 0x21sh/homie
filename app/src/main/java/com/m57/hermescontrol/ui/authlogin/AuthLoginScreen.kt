@@ -68,7 +68,7 @@ import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HomeInk
 import com.m57.hermescontrol.theme.LocalAppDesign
-import com.m57.hermescontrol.theme.OrbitLoginDisc
+import com.m57.hermescontrol.ui.bots.botAccentColor
 import com.m57.hermescontrol.ui.common.CustomHeadersButton
 import com.m57.hermescontrol.ui.common.HapticBackHandler
 import com.m57.hermescontrol.ui.common.HermesScaffold
@@ -291,7 +291,7 @@ internal fun AuthLoginContent(
                         Modifier
                             .size(72.dp)
                             .clip(CircleShape)
-                            .background(OrbitLoginDisc)
+                            .background(botAccentColor(null))
                     },
                 contentAlignment = Alignment.Center,
             ) {

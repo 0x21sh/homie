@@ -168,8 +168,8 @@ fun BotHome(
                 viewModel.dismissCreateBot()
                 showCreate = false
             },
-            onCreate = { name, title, description, imageUrl, icon ->
-                viewModel.createBot(name, title, description, imageUrl, icon) {
+            onCreate = { name, title, description, color, imageUrl, icon ->
+                viewModel.createBot(name, title, description, color, imageUrl, icon) {
                     showCreate = false
                 }
             },

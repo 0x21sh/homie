@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.ui.common
+package com.m57.hermescontrol.ui.bots
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

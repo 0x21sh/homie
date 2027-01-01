@@ -1,4 +1,4 @@
-package com.m57.hermescontrol.ui.common
+package com.m57.hermescontrol.ui.bots
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

@@ -183,11 +183,9 @@ private val ClassicLightScheme =
 internal fun classicColorScheme(dark: Boolean): ColorScheme = if (dark) ClassicDarkScheme else ClassicLightScheme
 
 /** Classic had one accent: success and info used `primary`; only warning and error were distinct. */
-internal fun classicStatusColors(
-    dark: Boolean,
-    scheme: ColorScheme = classicColorScheme(dark),
-): HermesStatusColors =
-    HermesStatusColors(
+internal fun classicStatusColors(dark: Boolean): HermesStatusColors {
+    val scheme = classicColorScheme(dark)
+    return HermesStatusColors(
         success = scheme.primary,
         successContainer = scheme.primaryContainer,
         onSuccess = scheme.onPrimary,
@@ -203,6 +201,7 @@ internal fun classicStatusColors(
         infoContainer = scheme.primaryContainer,
         onInfo = scheme.onPrimary,
     )
+}
 
 private fun classicStyle(
     family: FontFamily,

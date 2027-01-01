@@ -191,15 +191,12 @@ open class MainActivity : ComponentActivity() {
         val appFont by AppFontStore.font.collectAsState()
         val appDesign by com.m57.hermescontrol.data.local.AppDesignStore.design
             .collectAsState()
-        val accentHex by com.m57.hermescontrol.data.local.AccentStore.accent
-            .collectAsState()
         HermesControlTheme(
             themePreference = themePreference,
             chatFontScale = chatFontScale,
             chatBubbleStyle = chatBubbleStyle,
             appFont = appFont,
             appDesign = appDesign,
-            accentHex = accentHex,
         ) {
             com.m57.hermescontrol.ui.viewmode.ProvideAppViewMode {
                 AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {

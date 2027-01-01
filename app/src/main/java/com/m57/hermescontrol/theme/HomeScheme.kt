@@ -1,9 +1,12 @@
 package com.m57.hermescontrol.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+
+/** Color picked in the bot profile; the user's own chat bubbles use it as their background. Null = theme default. */
+val LocalBotBubbleColor = compositionLocalOf<Color?> { null }
 
 /** Timestamps, chevrons and metadata (design token `onSurfaceSubtle`, not a M3 role). */
 val ColorScheme.onSurfaceSubtle: Color
@@ -11,13 +14,6 @@ val ColorScheme.onSurfaceSubtle: Color
 
 private val ColorScheme.isLightTheme: Boolean
     get() = background.luminance() >= 0.5f
-
-/** True when the user's global accent replaced the design's own one; the blue-tinted tokens then follow it. */
-private val ColorScheme.hasCustomAccent: Boolean
-    get() {
-        val dark = !isLightTheme
-        return primary != classicColorScheme(dark).primary && primary != orbitColorScheme(dark).primary
-    }
 
 // Fork (homie): model sheet tokens, dark/light pair resolved from the current scheme.
 val ColorScheme.modelSheetField: Color
@@ -30,35 +26,15 @@ val ColorScheme.modelSheetStop: Color
     get() = if (isLightTheme) HomeLightSheetStop else HomeSheetStop
 
 val ColorScheme.modelSheetActiveCard: Color
-    get() =
-        when {
-            hasCustomAccent -> primaryContainer
-            isLightTheme -> HomeLightSheetActiveCard
-            else -> HomeSheetActiveCard
-        }
+    get() = if (isLightTheme) HomeLightSheetActiveCard else HomeSheetActiveCard
 
 /** Text and icon accent on the active provider card: primary in dark, deep accent blue in light (4.5:1). */
 val ColorScheme.modelSheetActiveInk: Color
-    get() =
-        when {
-            hasCustomAccent -> onPrimaryContainer
-            isLightTheme -> modelAccentDeep
-            else -> primary
-        }
+    get() = if (isLightTheme) modelAccentDeep else primary
 
 val ColorScheme.modelAccentDeep: Color
-    get() =
-        when {
-            hasCustomAccent -> lerp(primary, Color.Black, ACCENT_DEEP_SHADE)
-            isLightTheme -> HomeLightAccentDeep
-            else -> HomeAccentDeep
-        }
+    get() = if (isLightTheme) HomeLightAccentDeep else HomeAccentDeep
 
 // Fork (homie): bot chats list redesign — card surface of an unread chat row.
 val ColorScheme.unreadChatCard: Color
-    get() =
-        when {
-            hasCustomAccent -> primaryContainer
-            isLightTheme -> HomeLightUnreadChatCard
-            else -> HomeUnreadChatCard
-        }
+    get() = if (isLightTheme) HomeLightUnreadChatCard else HomeUnreadChatCard
