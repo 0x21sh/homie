@@ -8,6 +8,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.16] - 2027-01-01
+
+### Added
+
+- Appearance: the text colour of your own chat bubbles (the accent-filled bubbles you write) can be chosen
+  separately, under Settings → Appearance next to the accent colour. Auto keeps the automatic contrast colour;
+  only your own bubble text changes, nothing else in the app (#152).
+
 ## [1.6.15] - 2027-01-01
 
 ### Changed
