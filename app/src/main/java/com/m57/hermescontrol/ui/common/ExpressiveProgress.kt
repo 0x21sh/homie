@@ -1,9 +1,11 @@
 package com.m57.hermescontrol.ui.common
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -64,7 +66,7 @@ fun ExpressiveCircularProgressIndicator(
 }
 
 /**
- * Determinate linear progress indicator adapting native [LinearWavyProgressIndicator].
+ * Determinate linear progress indicator adapting native [LinearProgressIndicator].
  *
  * @param progress Lambda producing the current progress in 0.0..1.0.
  * @param modifier The modifier to apply to this progress indicator.
@@ -79,16 +81,23 @@ fun ExpressiveLinearProgressIndicator(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = WavyProgressIndicatorDefaults.trackColor,
 ) {
-    LinearWavyProgressIndicator(
-        progress = progress,
+    val animatedProgress =
+        animateFloatAsState(
+            targetValue = progress().coerceIn(0f, 1f),
+            animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+        )
+    LinearProgressIndicator(
+        progress = { animatedProgress.value },
         modifier = modifier,
         color = color,
         trackColor = trackColor,
+        strokeCap = StrokeCap.Round,
+        drawStopIndicator = {},
     )
 }
 
 /**
- * Indeterminate linear progress indicator adapting native [LinearWavyProgressIndicator].
+ * Indeterminate linear progress indicator adapting native [LinearProgressIndicator].
  *
  * @param modifier The modifier to apply to this progress indicator.
  * @param color The active progress indicator color.
@@ -101,9 +110,10 @@ fun ExpressiveLinearProgressIndicator(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = WavyProgressIndicatorDefaults.trackColor,
 ) {
-    LinearWavyProgressIndicator(
+    LinearProgressIndicator(
         modifier = modifier,
         color = color,
         trackColor = trackColor,
+        strokeCap = StrokeCap.Round,
     )
 }

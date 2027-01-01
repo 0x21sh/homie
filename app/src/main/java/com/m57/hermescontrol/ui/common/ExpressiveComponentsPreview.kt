@@ -54,7 +54,7 @@ private fun ExpressiveComponentsPreview() {
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text("Expressive components", style = MaterialTheme.typography.titleLarge)
-                    Text("Wavy progress: indeterminate / 60%", style = MaterialTheme.typography.titleMedium)
+                    Text("Linear progress: indeterminate / 60%", style = MaterialTheme.typography.titleMedium)
                     ExpressiveLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     ExpressiveLinearProgressIndicator(progress = { 0.6f }, modifier = Modifier.fillMaxWidth())
                     Row(

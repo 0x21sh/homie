@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.theme.HermesControlTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -113,7 +114,7 @@ class ExpressiveComponentsTest {
     }
 
     @Test
-    fun wavyAndMorphingIndicatorsPreserveRealProgressSemantics() {
+    fun progressIndicatorsPreserveRealProgressSemantics() {
         var progress by mutableFloatStateOf(0.25f)
         compose.setContent {
             HermesControlTheme {
@@ -142,7 +143,16 @@ class ExpressiveComponentsTest {
         }
         assertProgress(ProgressBarRangeInfo(0.25f, 0f..1f), "circular", "linear")
         assertProgress(ProgressBarRangeInfo.Indeterminate, "busy_circular", "busy_linear", "loading_spinner")
-        compose.runOnIdle { progress = 0.75f }
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.runOnIdle { progress = 0.75f }
+            compose.mainClock.advanceTimeBy(100)
+            val animatedProgress =
+                compose.onNodeWithTag("linear").fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
+            assertTrue(animatedProgress.current > 0.25f && animatedProgress.current < 0.75f)
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
         assertProgress(ProgressBarRangeInfo(0.75f, 0f..1f), "circular", "linear")
         compose.runOnIdle { progress = 2f }
         assertProgress(ProgressBarRangeInfo(1f, 0f..1f), "circular", "linear")
