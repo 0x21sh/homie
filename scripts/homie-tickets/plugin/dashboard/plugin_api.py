@@ -1,8 +1,9 @@
-"""Read-only ticket routes, mounted by Hermes at /api/plugins/homie-tickets/.
+"""Ticket routes, mounted by Hermes at /api/plugins/homie-tickets/.
 
 Each request runs one fixed t3auftrag command on the development server over SSH and passes its
-JSON on. Authentication is the dashboard's own: Hermes rejects callers without it before a route runs.
-Interface (version 1): issue #187 of 0x21sh/homie.
+JSON on; message text goes over stdin, never into the command. Authentication is the dashboard's own:
+Hermes rejects callers without it before a route runs. Interface (version 1): issues #187 and #188 of
+0x21sh/homie.
 """
 
 from __future__ import annotations
@@ -16,7 +17,8 @@ import threading
 import time
 from concurrent.futures import Future
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
 log = logging.getLogger(__name__)
@@ -25,15 +27,22 @@ router = APIRouter()
 SSH = "ssh"
 PROJECTS = frozenset({"homie"})
 NUMBER = re.compile(r"[1-9][0-9]{0,8}")
+# The helper holds the list of models; this only keeps anything else out of the command.
+MODEL = re.compile(r"[a-z][a-z0-9-]{0,31}")
+MAX_TEXT = 20_000
 # Neither may start with "-", or ssh would read it as an option.
 HOST = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*")
 USER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
 STATUS = {
     "bad_request": 400,
     "not_found": 404,
+    "already_started": 409,
+    "not_started": 409,
+    "slots_full": 409,
     "github_unavailable": 502,
     "helper_failed": 502,
     "dev_unreachable": 503,
+    "t3_unavailable": 503,
     "timeout": 504,
 }
 Answer = tuple[int, dict]
@@ -60,7 +69,7 @@ def _number_setting(settings: dict, key: str, default: int, low: int, high: int)
     return value
 
 
-def _ssh_command(settings: dict) -> list[str]:
+def _ssh_command(settings: dict, *, stdin: bool = False) -> list[str]:
     host, user, key_file = (str(settings.get(k) or "") for k in ("host", "user", "key_file"))
     if not HOST.fullmatch(host):
         raise ValueError("host is missing or invalid")
@@ -82,16 +91,18 @@ def _ssh_command(settings: dict) -> list[str]:
         options.append(f"UserKnownHostsFile={os.path.expanduser(known_hosts)}")
     port = _number_setting(settings, "port", 22, 1, 65535)
     # -F /dev/null: nothing in an ssh_config may loosen these options or reroute the connection.
-    command = [SSH, "-F", "/dev/null", "-n", "-T", "-i", key_file, "-p", str(port), "-l", user]
+    command = [SSH, "-F", "/dev/null", "-T", "-i", key_file, "-p", str(port), "-l", user]
+    if not stdin:
+        command.insert(3, "-n")
     for option in options:
         command += ["-o", option]
     return [*command, "--", host]
 
 
-def _run(command: list[str], timeout: int) -> Answer:
+def _run(command: list[str], timeout: int, text: bytes | None = None) -> Answer:
+    stdin = {"stdin": subprocess.DEVNULL} if text is None else {"input": text}
     try:
-        done = subprocess.run(
-            command, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, check=False)
+        done = subprocess.run(command, capture_output=True, timeout=timeout, check=False, **stdin)
     except subprocess.TimeoutExpired:
         return _error("timeout", "The development server did not answer in time")
     except OSError as exc:
@@ -123,6 +134,11 @@ class _Cache:
         self._lock = threading.Lock()
         self._entries: dict[tuple, tuple[Future, float | None]] = {}  # expiry None: still running
 
+    def clear(self) -> None:
+        """Forget everything, including running calls: their answers may predate a write."""
+        with self._lock:
+            self._entries.clear()
+
     def get(self, key: tuple, ttl: int, load):
         with self._lock:
             now = self.clock()
@@ -138,11 +154,13 @@ class _Cache:
             answer = load()
         except BaseException as exc:
             with self._lock:
-                del self._entries[key]
+                if self._entries.get(key) == (future, None):
+                    del self._entries[key]
             future.set_exception(exc)
             raise
         with self._lock:
-            self._entries[key] = future, self.clock() + ttl
+            if self._entries.get(key) == (future, None):
+                self._entries[key] = future, self.clock() + ttl
         future.set_result(answer)
         return answer
 
@@ -150,23 +168,69 @@ class _Cache:
 _cache = _Cache()
 
 
-def _helper(*args: str) -> JSONResponse:
-    """Run ``t3auftrag <args> --json``. Every argument is a constant or was matched against a fixed pattern."""
-    try:
-        settings = _settings()
-        command = [*_ssh_command(settings), " ".join((*args, "--json"))]
-        timeout = _number_setting(settings, "timeout_seconds", 20, 1, 120)
-        ttl = _number_setting(settings, "cache_seconds", 10, 0, 300)
-    except ValueError as exc:
-        status, body = _error("helper_failed", f"homie-tickets is not configured: {exc}")
-    else:
-        status, body = _cache.get(tuple(command), ttl, lambda: _run(command, timeout))
+def _configured(args: tuple[str, ...], *, stdin: bool = False) -> tuple[list[str], int, int]:
+    """SSH command for ``t3auftrag <args> --json``, time limit and cache time.
+
+    Every argument is a constant or was matched against a fixed pattern.
+    """
+    settings = _settings()
+    command = [*_ssh_command(settings, stdin=stdin), " ".join((*args, "--json"))]
+    timeout = _number_setting(settings, "timeout_seconds", 20, 1, 120)
+    return command, timeout, _number_setting(settings, "cache_seconds", 10, 0, 300)
+
+
+def _respond(answer: Answer) -> JSONResponse:
+    status, body = answer
     return JSONResponse(body, status_code=status, headers={"Cache-Control": "no-store"})
 
 
+def _not_configured(exc: ValueError) -> JSONResponse:
+    return _respond(_error("helper_failed", f"homie-tickets is not configured: {exc}"))
+
+
+def _read(*args: str) -> JSONResponse:
+    try:
+        command, timeout, ttl = _configured(args)
+    except ValueError as exc:
+        return _not_configured(exc)
+    return _respond(_cache.get(tuple(command), ttl, lambda: _run(command, timeout)))
+
+
+def _write(*args: str, text: bytes | None = None) -> JSONResponse:
+    """Run a writing command exactly once: never shared, cached or retried."""
+    try:
+        command, timeout, _ = _configured(args, stdin=text is not None)
+    except ValueError as exc:
+        return _not_configured(exc)
+    _cache.clear()
+    try:
+        return _respond(_run(command, timeout, text))
+    finally:
+        _cache.clear()
+
+
 def _reject(message: str) -> JSONResponse:
-    status, body = _error("bad_request", message)
-    return JSONResponse(body, status_code=status)
+    return _respond(_error("bad_request", message))
+
+
+def _check_ticket(project: str, nr: str) -> JSONResponse | None:
+    if project not in PROJECTS:
+        return _reject("Unknown project")
+    if not NUMBER.fullmatch(nr):
+        return _reject("The ticket number must be a positive number")
+    return None
+
+
+async def _json_field(request: Request, field: str) -> str | None:
+    """A string from the JSON body. Requiring the content type keeps cross-site forms out."""
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        return None
+    try:
+        body = json.loads(await request.body())
+    except (ValueError, RecursionError):
+        return None
+    value = body.get(field) if isinstance(body, dict) else None
+    return value if isinstance(value, str) else None
 
 
 # Plain ``def``: FastAPI runs these in its thread pool, so a slow SSH call does not block the server.
@@ -174,13 +238,43 @@ def _reject(message: str) -> JSONResponse:
 def overview(project: str = ""):
     if project not in PROJECTS:
         return _reject("Unknown project")
-    return _helper("uebersicht", project)
+    return _read("uebersicht", project)
 
 
 @router.get("/tickets/{project}/{nr}")
 def ticket(project: str, nr: str):
-    if project not in PROJECTS:
-        return _reject("Unknown project")
-    if not NUMBER.fullmatch(nr):
-        return _reject("The ticket number must be a positive number")
-    return _helper("stand", project, nr)
+    return _check_ticket(project, nr) or _read("stand", project, nr)
+
+
+@router.put("/tickets/{project}/{nr}/assignee")
+def assign(project: str, nr: str):
+    return _check_ticket(project, nr) or _write("zuweisen", project, nr)
+
+
+@router.delete("/tickets/{project}/{nr}/assignee")
+def unassign(project: str, nr: str):
+    return _check_ticket(project, nr) or _write("freigeben", project, nr)
+
+
+@router.post("/tickets/{project}/{nr}/start")
+async def start(project: str, nr: str, request: Request):
+    if rejected := _check_ticket(project, nr):
+        return rejected
+    model = await _json_field(request, "model")
+    if model is None or not MODEL.fullmatch(model):
+        return _reject('Expected a JSON body {"model": "<id from the overview>"}')
+    return await run_in_threadpool(_write, "umsetzen", project, nr, model)
+
+
+@router.post("/tickets/{project}/{nr}/messages")
+async def message(project: str, nr: str, request: Request):
+    if rejected := _check_ticket(project, nr):
+        return rejected
+    text = await _json_field(request, "text")
+    if text is None or not text.strip() or len(text) > MAX_TEXT:
+        return _reject(f'Expected a JSON body {{"text": "…"}} with 1 to {MAX_TEXT} characters')
+    try:
+        data = text.encode("utf-8")
+    except UnicodeEncodeError:  # lone surrogates
+        return _reject("The text is not valid Unicode")
+    return await run_in_threadpool(_write, "antwort", project, nr, text=data)
