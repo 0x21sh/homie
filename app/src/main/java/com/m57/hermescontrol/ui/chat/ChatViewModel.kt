@@ -41,6 +41,7 @@ import com.m57.hermescontrol.data.model.reasoningSupport
 import com.m57.hermescontrol.data.model.startable
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.GatewayFileClient
+import com.m57.hermescontrol.data.remote.NetworkMonitor
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.OkHttpProvider
 import com.m57.hermescontrol.data.remote.safeApiCall
@@ -477,6 +478,8 @@ data class ChatTimelineState(
     val historyAnchorRowId: Int? = null,
     val historyHasOlder: Boolean = false,
     val historyHasNewer: Boolean = false,
+    val quoteJump: QuoteJump? = null,
+    val quoteError: QuoteJumpError? = null,
 ) {
     val isHistorical: Boolean get() = historyMessages != null
 }
@@ -8475,11 +8478,125 @@ class ChatViewModel(
             }
     }
 
-    fun jumpToTimelineEntry(rowId: Int) {
+    fun jumpToQuote(
+        reply: ChatMessage,
+        scrollOffset: Int,
+    ) {
+        val target = reply.replyTo ?: return
+        val chat = _uiState.value
+        val timeline = _timelineState.value
+        val sessionId = chat.currentSessionId
+        val visible = TranscriptUiState.resolve(chat, timeline, _streamingState.value, null, null).messages
+        if (timeline.jumpingRowId != null && timeline.quoteJump?.replyId == reply.id) return
+
+        cancelHistoryWindowRequest()
+        if (target.isFromAnotherSession(sessionId)) {
+            _timelineState.update {
+                it.copy(jumpingRowId = null, quoteJump = null, quoteError = QuoteJumpError.OTHER_CONVERSATION)
+            }
+            return
+        }
+        val previous = timeline.quoteJump
+        val returnWindow =
+            if (previous != null && previous.replyId == reply.id) {
+                previous.returnWindow
+            } else {
+                timeline.copy(quoteJump = null, quoteError = null, jumpingRowId = null)
+            }
+        val jump = QuoteJump(reply.id, scrollOffset, returnWindow, retryReply = reply)
+        val loaded = visible.findQuotedMessage(target)
+        val rowId = target.rowId?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
+        when {
+            loaded != null -> {
+                _timelineState.update {
+                    it.copy(
+                        jumpingRowId = null,
+                        quoteError = null,
+                        quoteJump = jump.copy(targetId = loaded.id),
+                    )
+                }
+            }
+
+            rowId == null || sessionId == null -> {
+                _timelineState.update {
+                    it.copy(
+                        jumpingRowId = null,
+                        quoteError = QuoteJumpError.MISSING_REFERENCE,
+                        quoteJump = null,
+                    )
+                }
+            }
+
+            !NetworkMonitor.isConnected.value -> {
+                _timelineState.update {
+                    it.copy(jumpingRowId = null, quoteError = QuoteJumpError.OFFLINE, quoteJump = jump)
+                }
+            }
+
+            else -> {
+                loadHistoryWindow(rowId, jump)
+            }
+        }
+    }
+
+    fun retryQuoteJump() {
+        val jump = _timelineState.value.quoteJump ?: return
+        jumpToQuote(jump.retryReply, jump.replyScrollOffset)
+    }
+
+    fun finishQuoteScroll(
+        jump: QuoteJump,
+        found: Boolean,
+    ) {
+        _timelineState.update {
+            if (it.quoteJump != jump) {
+                it
+            } else if (jump.returning) {
+                it.copy(quoteJump = null, quoteError = QuoteJumpError.UNAVAILABLE.takeUnless { found })
+            } else if (found) {
+                it.copy(quoteJump = jump.copy(shown = true))
+            } else {
+                jump.returnWindow.copy(quoteError = QuoteJumpError.UNAVAILABLE)
+            }
+        }
+    }
+
+    fun returnToQuoteReply() {
+        val jump = _timelineState.value.quoteJump?.takeIf { it.shown } ?: return
+        cancelHistoryWindowRequest()
+        _timelineState.value =
+            jump.returnWindow.copy(quoteJump = jump.copy(targetId = jump.replyId, returning = true, shown = false))
+    }
+
+    fun dismissQuoteJump() {
+        cancelHistoryWindowRequest()
+        _timelineState.update { it.copy(jumpingRowId = null, quoteJump = null, quoteError = null) }
+    }
+
+    fun clearQuoteNavigation() {
+        val timeline = _timelineState.value
+        val jump = timeline.quoteJump
+        if (jump == null && timeline.quoteError == null) return
+        if (jump != null) cancelHistoryWindowRequest()
+        _timelineState.value = (jump?.returnWindow ?: timeline).copy(quoteError = null)
+    }
+
+    private fun cancelHistoryWindowRequest() {
+        historyWindowJob?.cancel()
+        activeHistoryWindowRequestSequence = ++historyWindowRequestSequence
+    }
+
+    fun jumpToTimelineEntry(rowId: Int) = loadHistoryWindow(rowId)
+
+    private fun loadHistoryWindow(
+        rowId: Int,
+        quoteJump: QuoteJump? = null,
+    ) {
         if (rowId <= 0) return
         val sessionId = _uiState.value.currentSessionId ?: return
         val generation = sessionGeneration
         val profile = AuthManager.activeProfileId.value
+        val scope = AuthManager.currentDataScope()
         val requestSequence = ++historyWindowRequestSequence
         activeHistoryWindowRequestSequence = requestSequence
         historyWindowJob?.cancel()
@@ -8487,21 +8604,26 @@ class ChatViewModel(
             it.copy(
                 jumpingRowId = rowId,
                 windowErrorMessage = null,
+                quoteJump = quoteJump,
+                quoteError = null,
             )
         }
         val valid = {
             generation == sessionGeneration &&
                 sessionId == _uiState.value.currentSessionId &&
                 profile == AuthManager.activeProfileId.value &&
+                scope == AuthManager.currentDataScope() &&
                 requestSequence == activeHistoryWindowRequestSequence
         }
         historyWindowJob =
             viewModelScope.launch {
                 try {
+                    if (!valid()) return@launch
+                    val api = ApiClient.hermesApi
                     val result =
                         withContext(ioDispatcher) {
                             safeApiRead {
-                                ApiClient.hermesApi.getSessionMessagesAround(
+                                api.getSessionMessagesAround(
                                     sessionId = sessionId,
                                     rowId = rowId,
                                     profile = profile,
@@ -8515,7 +8637,7 @@ class ChatViewModel(
                             val response = result.data
                             if (response.messages.size > HISTORY_WINDOW_SIZE) {
                                 _timelineState.update {
-                                    it.copy(windowErrorMessage = "History response exceeded the page limit.")
+                                    it.historyWindowFailure(quoteJump, "History response exceeded the page limit.")
                                 }
                                 return@launch
                             }
@@ -8540,9 +8662,19 @@ class ChatViewModel(
                                 }
                             if (!valid()) return@launch
                             val targetId = RestMessageId.of(sessionId, rowId)
-                            if (page.none { it.id == targetId || it.canonicalRestId == targetId }) {
+                            val target =
+                                if (quoteJump != null) {
+                                    page.findQuotedMessage(checkNotNull(quoteJump.retryReply.replyTo))
+                                } else {
+                                    page.firstOrNull { it.id == targetId || it.canonicalRestId == targetId }
+                                }
+                            if (target == null) {
                                 _timelineState.update {
-                                    it.copy(windowErrorMessage = "The selected prompt is no longer available.")
+                                    it.historyWindowFailure(
+                                        quoteJump,
+                                        "The selected prompt is no longer available.",
+                                        QuoteJumpError.UNAVAILABLE,
+                                    )
                                 }
                                 return@launch
                             }
@@ -8554,6 +8686,7 @@ class ChatViewModel(
                                     historyAnchorRowId = rowId,
                                     historyHasOlder = response.pagination.has_older,
                                     historyHasNewer = response.pagination.has_newer,
+                                    quoteJump = quoteJump?.copy(targetId = target.id),
                                     windowErrorMessage = null,
                                 )
                             }
@@ -8562,7 +8695,12 @@ class ChatViewModel(
                         is NetworkResult.Failure -> {
                             _timelineState.update {
                                 if (valid()) {
-                                    it.copy(windowErrorMessage = "Failed to load message: ${result.error.message}")
+                                    val error = result.error
+                                    it.historyWindowFailure(
+                                        quoteJump,
+                                        "Failed to load message: ${error.message}",
+                                        error.toQuoteJumpError(),
+                                    )
                                 } else {
                                     it
                                 }
@@ -8573,7 +8711,12 @@ class ChatViewModel(
                     throw e
                 } catch (e: Exception) {
                     if (valid()) {
-                        _timelineState.update { it.copy(windowErrorMessage = "Failed to load message: ${e.message}") }
+                        _timelineState.update {
+                            it.historyWindowFailure(
+                                quoteJump,
+                                "Failed to load message: ${e.message}",
+                            )
+                        }
                     }
                 } finally {
                     if (valid()) _timelineState.update { it.copy(jumpingRowId = null) }
@@ -8582,8 +8725,7 @@ class ChatViewModel(
     }
 
     fun returnToLatestMessages() {
-        historyWindowJob?.cancel()
-        activeHistoryWindowRequestSequence = ++historyWindowRequestSequence
+        cancelHistoryWindowRequest()
         _timelineState.update {
             it.copy(
                 jumpingRowId = null,
@@ -8592,6 +8734,8 @@ class ChatViewModel(
                 historyAnchorRowId = null,
                 historyHasOlder = false,
                 historyHasNewer = false,
+                quoteJump = null,
+                quoteError = null,
             )
         }
     }

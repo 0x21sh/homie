@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,17 +16,21 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -47,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -70,6 +77,7 @@ import com.m57.hermescontrol.ui.chat.tool.ToolJson
 import com.m57.hermescontrol.util.BidiUtils
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
+import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
  * The user-message bubble — the universal anchor in the full-bleed chat
@@ -93,6 +101,7 @@ fun UserBubble(
     onReply: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     pendingSendState: PendingSendState? = null,
+    onQuoteClick: (() -> Unit)? = null,
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val maxBubbleWidth = screenWidth * 0.80f
@@ -191,11 +200,29 @@ fun UserBubble(
                     CompositionLocalProvider(LocalLayoutDirection provides bubbleDirection) {
                         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
                             message.replyTo?.let { quoted ->
+                                var selectingQuote by remember(quoted) { mutableStateOf(false) }
+                                val openOriginal = stringResource(R.string.chat_quote_open_original)
+                                val selectQuote = stringResource(R.string.chat_quote_select)
                                 Row(
                                     modifier =
                                         Modifier
                                             .padding(bottom = 4.dp)
-                                            .testTag("user_bubble_reply_quote"),
+                                            .testTag("user_bubble_reply_quote")
+                                            .then(
+                                                if (onQuoteClick != null) {
+                                                    Modifier
+                                                        .heightIn(min = 48.dp)
+                                                        .combinedClickable(
+                                                            role = Role.Button,
+                                                            onClickLabel = openOriginal,
+                                                            onLongClickLabel = selectQuote,
+                                                            onLongClick = { selectingQuote = true },
+                                                            onClick = onQuoteClick,
+                                                        )
+                                                } else {
+                                                    Modifier
+                                                },
+                                            ),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
@@ -211,6 +238,21 @@ fun UserBubble(
                                         color = userBubbleTextColor.copy(alpha = 0.75f),
                                         maxLines = 2,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    )
+                                }
+                                if (selectingQuote) {
+                                    AlertDialog(
+                                        onDismissRequest = { selectingQuote = false },
+                                        text = {
+                                            SelectionContainer(Modifier.verticalScroll(rememberScrollState())) {
+                                                Text(quoted.excerpt)
+                                            }
+                                        },
+                                        confirmButton = {
+                                            TextButton(onClick = { selectingQuote = false }) {
+                                                Text(stringResource(R.string.action_close))
+                                            }
+                                        },
                                     )
                                 }
                             }

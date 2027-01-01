@@ -20,14 +20,14 @@ data class ReplyToTarget(
     @SerialName("row_id") val rowId: Long? = null,
 ) {
     /** Normalized copy matching backend bounds, or null if invalid. */
-    fun normalized(): ReplyToTarget? {
+    fun normalized(requireIdentity: Boolean = true): ReplyToTarget? {
         val cleanAuthor = author.trim().lowercase()
         if (cleanAuthor !in ALLOWED_AUTHORS) return null
         val cleanExcerpt = excerpt.trim().take(MAX_EXCERPT_LENGTH)
         if (cleanExcerpt.isEmpty()) return null
         val cleanMsgId = messageId?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_MESSAGE_ID_LENGTH)
         val cleanRowId = rowId?.takeIf { it > 0L }
-        if (cleanMsgId == null && cleanRowId == null) return null
+        if (requireIdentity && cleanMsgId == null && cleanRowId == null) return null
         return ReplyToTarget(
             author = cleanAuthor,
             excerpt = cleanExcerpt,
@@ -59,5 +59,5 @@ internal fun parseReplyTo(displayMetadata: JsonElement?): ReplyToTarget? {
         excerpt = excerpt,
         messageId = messageId,
         rowId = rowId,
-    ).normalized()
+    ).normalized(requireIdentity = false)
 }

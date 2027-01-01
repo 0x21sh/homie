@@ -16,6 +16,7 @@ import com.m57.hermescontrol.data.model.ModelCapabilities
 import com.m57.hermescontrol.data.model.ModelInfoResponse
 import com.m57.hermescontrol.data.model.ModelRoute
 import com.m57.hermescontrol.data.model.PaginationInfo
+import com.m57.hermescontrol.data.model.ReplyToTarget
 import com.m57.hermescontrol.data.model.SessionMessage
 import com.m57.hermescontrol.data.model.SessionMessagesAroundPagination
 import com.m57.hermescontrol.data.model.SessionMessagesAroundResponse
@@ -11366,6 +11367,97 @@ class ChatViewModelTest {
             assertNull(viewModel.timelineState.value.historyMessages)
             assertFalse(viewModel.timelineState.value.historyHasOlder)
             assertFalse(viewModel.timelineState.value.historyHasNewer)
+        }
+
+    @Test
+    fun quoteJumpRequiresTheExactRowAndRestoresThePreviousHistoryWindow() =
+        runTest {
+            stubActiveProfile()
+            val (viewModel, sessionId) = createViewModelWithSession()
+            val api = ApiClient.hermesApi
+            val reply =
+                ChatMessage(
+                    id = "rest-$sessionId-42",
+                    role = MessageRole.USER,
+                    content = "reply",
+                    replyTo = ReplyToTarget("assistant", "same words", rowId = 10),
+                )
+            coEvery { api.getSessionMessagesAround(sessionId, 42, "default", 120) } returns
+                retrofit2.Response.success(
+                    SessionMessagesAroundResponse(
+                        messages = listOf(SessionMessage(id = 42, role = "user", content = JsonPrimitive("reply"))),
+                        pagination = SessionMessagesAroundPagination(row_id = 42),
+                    ),
+                )
+            val pending = CompletableDeferred<retrofit2.Response<SessionMessagesAroundResponse>>()
+            coEvery { api.getSessionMessagesAround(sessionId, 10, "default", 120) } coAnswers { pending.await() }
+
+            viewModel.jumpToTimelineEntry(42)
+            advanceUntilIdle()
+            val replyWindow = viewModel.timelineState.value.historyMessages
+
+            viewModel.jumpToQuote(reply, -20)
+            viewModel.jumpToQuote(reply, -20)
+            runCurrent()
+            assertEquals(10, viewModel.timelineState.value.jumpingRowId)
+            assertEquals(replyWindow, viewModel.timelineState.value.historyMessages)
+            pending.complete(
+                retrofit2.Response.success(
+                    SessionMessagesAroundResponse(
+                        messages =
+                            listOf(
+                                SessionMessage(id = 9, role = "assistant", content = JsonPrimitive("same words")),
+                                SessionMessage(id = 10, role = "assistant", content = JsonPrimitive("same words")),
+                            ),
+                        pagination = SessionMessagesAroundPagination(row_id = 10),
+                    ),
+                ),
+            )
+            advanceUntilIdle()
+            coVerify(exactly = 1) { api.getSessionMessagesAround(sessionId, 10, "default", 120) }
+            val jump = checkNotNull(viewModel.timelineState.value.quoteJump)
+            assertEquals("rest-$sessionId-10", jump.targetId)
+
+            viewModel.finishQuoteScroll(jump, found = true)
+            viewModel.returnToQuoteReply()
+            val returned = viewModel.timelineState.value
+            assertEquals(replyWindow, returned.historyMessages)
+            assertEquals(reply.id, returned.quoteJump?.targetId)
+            assertEquals(-20, returned.quoteJump?.replyScrollOffset)
+        }
+
+    @Test
+    fun quoteJumpDoesNotSubstituteIdenticalTextOrFollowForeignSessionIds() =
+        runTest {
+            stubActiveProfile()
+            val (viewModel, sessionId) = createViewModelWithSession()
+            val api = ApiClient.hermesApi
+            val original = ReplyToTarget("assistant", "same words", rowId = 10)
+            val reply = ChatMessage("reply", MessageRole.USER, "reply", replyTo = original)
+            coEvery { api.getSessionMessagesAround(sessionId, 10, "default", 120) } returns
+                retrofit2.Response.success(
+                    SessionMessagesAroundResponse(
+                        messages =
+                            listOf(
+                                SessionMessage(id = 9, role = "assistant", content = JsonPrimitive("same words")),
+                            ),
+                        pagination = SessionMessagesAroundPagination(row_id = 10),
+                    ),
+                )
+
+            viewModel.jumpToQuote(reply.copy(replyTo = original.copy(messageId = "rest-other-session-10")), 0)
+            advanceUntilIdle()
+            assertEquals(QuoteJumpError.OTHER_CONVERSATION, viewModel.timelineState.value.quoteError)
+            coVerify(exactly = 0) { api.getSessionMessagesAround(any(), any(), any(), any()) }
+
+            viewModel.jumpToQuote(reply, 0)
+            advanceUntilIdle()
+            assertEquals(QuoteJumpError.UNAVAILABLE, viewModel.timelineState.value.quoteError)
+            assertNull(viewModel.timelineState.value.historyMessages)
+            assertNull(
+                viewModel.timelineState.value.quoteJump
+                    ?.targetId,
+            )
         }
 
     @Test
