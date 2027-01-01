@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
+import com.m57.hermescontrol.ui.chat.components.excludeSwipeToReply
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 
@@ -91,7 +92,7 @@ internal fun InlineAttachment(
     val attachmentPath = attachment.gatewayUrl?.let(::gatewayPathFromUrl) ?: attachment.name
     val isSaving = savingPath != null && savingPath == attachmentPath
     val isOpening = openingPath != null && openingPath == attachmentPath
-    val clickable = Modifier.clickable { onOpen(attachment) }
+    val attachmentModifier = Modifier.excludeSwipeToReply()
     if (attachment.isVideo || attachment.isAudio) {
         var showMediaDialog by remember(attachment.uri) { mutableStateOf(false) }
         com.m57.hermescontrol.ui.chat.components.InlineMediaPlayer(
@@ -99,6 +100,7 @@ internal fun InlineAttachment(
             title = attachment.name,
             mimeType = attachment.mimeType,
             onFullScreenClick = { showMediaDialog = true },
+            modifier = attachmentModifier,
         )
         if (showMediaDialog) {
             com.m57.hermescontrol.ui.chat.components.MediaViewerDialog(
@@ -112,6 +114,7 @@ internal fun InlineAttachment(
         // Image / GIF attachment — show thumbnail with GIF badge & tap-to-play animation.
         com.m57.hermescontrol.ui.chat.components.GifImageThumbnail(
             model = attachment.uri,
+            modifier = attachmentModifier,
             diagnosticId = diagnosticId,
             frameKey = frameKey,
             contentDescription = attachment.name,
@@ -132,7 +135,7 @@ internal fun InlineAttachment(
             shape = RoundedCornerShape(12.dp),
             color = textColor.copy(alpha = 0.08f),
             border = BorderStroke(1.dp, textColor.copy(alpha = 0.16f)),
-            modifier = clickable,
+            modifier = attachmentModifier.clickable { onOpen(attachment) },
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

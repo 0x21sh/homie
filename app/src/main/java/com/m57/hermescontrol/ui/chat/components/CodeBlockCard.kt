@@ -97,6 +97,7 @@ fun CodeBlockCard(
                 softWrap = false,
                 modifier =
                     Modifier
+                        .excludeSwipeToReply()
                         .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 10.dp, vertical = 6.dp),
             )
