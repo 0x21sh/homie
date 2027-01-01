@@ -421,28 +421,26 @@ class ModelViewModelTest {
                     getCurrentScope = { scope },
                     scope = this,
                 )
-            val viewModel = ModelViewModel(catalogStore = store)
-            store.ensureLoaded()
-            advanceUntilIdle()
-            assertEquals(listOf(provider), viewModel.uiState.value.providers)
-
-            viewModel.setMainModel("tinfoil-oauth", "deepseek-v4-1-flash", "high")
-            // setMainModel runs the REST call on Dispatchers.IO; wait for the real thread to finish.
-            val deadline = System.currentTimeMillis() + 5_000
-            while (saved.isEmpty() && System.currentTimeMillis() < deadline) {
-                Thread.sleep(20)
+            val viewModel = ModelViewModel(catalogStore = store, ioDispatcher = testDispatcher)
+            try {
+                store.ensureLoaded()
                 advanceUntilIdle()
-            }
-            advanceUntilIdle()
+                assertEquals(listOf(provider), viewModel.uiState.value.providers)
 
-            assertEquals(
-                listOf(ModelRoute("deepseek-v4-1-flash", "tinfoil-oauth") to "high"),
-                saved,
-            )
-            assertTrue(
-                viewModel.uiState.value.toastMessage
-                    .orEmpty()
-                    .contains("reasoning high"),
-            )
+                viewModel.setMainModel("tinfoil-oauth", "deepseek-v4-1-flash", "high")
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf(ModelRoute("deepseek-v4-1-flash", "tinfoil-oauth") to "high"),
+                    saved,
+                )
+                assertTrue(
+                    viewModel.uiState.value.toastMessage
+                        .orEmpty()
+                        .contains("reasoning high"),
+                )
+            } finally {
+                viewModel.viewModelScope.coroutineContext.job.cancelAndJoin()
+            }
         }
 }
