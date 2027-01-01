@@ -113,9 +113,8 @@ import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.AttachmentSource
 import com.m57.hermescontrol.data.model.reasoningSupport
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
-import com.m57.hermescontrol.data.session.SessionAttentionStore
+import com.m57.hermescontrol.data.session.ChatReadCursorStore
 import com.m57.hermescontrol.data.session.SessionReadMarker
-import com.m57.hermescontrol.data.session.sessionAttentionScopeKey
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.launchExternalActivityWithLease
@@ -174,12 +173,14 @@ import com.m57.hermescontrol.ui.chat.components.VoiceLiveSheet
 import com.m57.hermescontrol.ui.chat.components.appendSharedComposerDraft
 import com.m57.hermescontrol.ui.chat.components.appendSpeechComposerDraft
 import com.m57.hermescontrol.ui.chat.components.dictationTargetKey
+import com.m57.hermescontrol.ui.chat.components.isUnreadCandidate
 import com.m57.hermescontrol.ui.chat.components.pinchToChatFontScale
 import com.m57.hermescontrol.ui.chat.components.rememberChatImagePaste
 import com.m57.hermescontrol.ui.chat.components.rememberChatMediaLaunchers
 import com.m57.hermescontrol.ui.chat.components.rememberChatScrollController
 import com.m57.hermescontrol.ui.chat.components.rememberChatSpeech
 import com.m57.hermescontrol.ui.chat.components.rememberChatTimelineListState
+import com.m57.hermescontrol.ui.chat.components.rememberChatUnreadResume
 import com.m57.hermescontrol.ui.chat.components.rememberPersistentComposerDraft
 import com.m57.hermescontrol.ui.chat.components.replaceComposerDraft
 import com.m57.hermescontrol.ui.chat.components.restoreRejectedComposerDraft
@@ -191,6 +192,7 @@ import com.m57.hermescontrol.ui.chat.fullbleed.BotSenderLook
 import com.m57.hermescontrol.ui.chat.fullbleed.FullBleedChatList
 import com.m57.hermescontrol.ui.chat.fullbleed.LocalBotSenderLook
 import com.m57.hermescontrol.ui.chat.fullbleed.TranscriptActions
+import com.m57.hermescontrol.ui.chat.knownRowId
 import com.m57.hermescontrol.ui.chat.orbit.ChatHeaderPillForDesign
 import com.m57.hermescontrol.ui.chat.orbit.LocalOrbitChatAuthor
 import com.m57.hermescontrol.ui.chat.orbit.OrbitChatAuthor
@@ -262,20 +264,6 @@ fun ChatScreen(
     val sessionControlState by viewModel.sessionControlState.collectAsStateWithLifecycle()
     val settingsViewModel: SettingsViewModel = viewModel()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
-    // Issue #1642: the open session is "seen". Clear its Done/Failed mark and suppress new ones while it is
-    // on screen; leaving Chat or backgrounding the app lets later completions mark it again.
-    androidx.lifecycle.compose.LifecycleResumeEffect(state.currentSessionId) {
-        SessionAttentionStore.setViewing(
-            sessionAttentionScopeKey(AuthManager.currentDataScope()),
-            state.currentSessionId,
-        )
-        // Shared read watermark: mark read now and again on leaving, so every device clears the Done badge.
-        val markReadOnLeave = SessionReadMarker.shared.chatOpened(state.currentSessionId)
-        onPauseOrDispose {
-            SessionAttentionStore.setViewing(null, null)
-            markReadOnLeave()
-        }
-    }
     // Snapshot-backed search state — read directly so only the scopes that
     // read its fields recompose on search changes (bar, matched bubbles).
     val searchState = viewModel.searchState
@@ -760,6 +748,28 @@ fun ChatScreen(
             !timelineState.isOpen &&
             connectionOperationState.operation == null
 
+    var explicitDestination by remember(dataScope) { mutableStateOf<String?>(null) }
+    val pendingDestination = NavigationController.pendingChatNavigation
+    val unreadResume =
+        rememberChatUnreadResume(
+            scope = dataScope,
+            sessionId = state.currentSessionId.takeUnless { state.isDraftSession },
+            messages = state.messages,
+            listState = listState,
+            scrollController = scrollController,
+            canRead = isChatContentReadable && !timelineState.isHistorical,
+            explicitDestination =
+                (explicitDestination != null && explicitDestination == state.currentSessionId) ||
+                    pendingDestination?.scrollToBottom == true || pendingDestination?.attention != null ||
+                    searchState.isActive || timelineState.isHistorical,
+            loading = state.isLoading || (!state.isSessionReady && state.messages.isEmpty()),
+            historySettled =
+                state.isSessionReady || state.isReadOnlyTranscript || state.resumeError != null || !state.isConnected,
+            hasOlder = state.hasOlderMessages,
+            loadingOlder = state.isLoadingOlder,
+            loadOlder = viewModel::loadUnreadHistoryPage,
+        )
+
     var attentionJump by remember(dataScope) { mutableStateOf<PendingChatNavigation?>(null) }
     val approvalUnavailable = stringResource(R.string.cron_inbox_attention_approval_unavailable)
     LaunchedEffect(attentionJump) {
@@ -821,6 +831,10 @@ fun ChatScreen(
         snackbarHostState = snackbarHostState,
         viewModel = viewModel,
         isOverlayActive = !isChatContentReadable,
+        onDestination = { request ->
+            explicitDestination = request?.sessionId?.takeIf { request.scrollToBottom || request.attention != null }
+            if (explicitDestination != null) unreadResume.jumpId = null
+        },
         hasUnsentWork =
             inputState.text.isNotEmpty() || state.pendingAttachments.isNotEmpty() ||
                 state.pendingSends.isNotEmpty() || state.pendingPrefillText != null ||
@@ -883,6 +897,14 @@ fun ChatScreen(
             onMarkUnread =
                 savedSessionId?.let { id ->
                     {
+                        dataScope?.let { scope ->
+                            val rows = state.messages.filter { it.isUnreadCandidate() }.mapNotNull { it.knownRowId }
+                            val previous = rows.getOrNull(rows.lastIndex - 1)
+                            unreadResume.stopTracking()
+                            ChatReadCursorStore.remove(scope, id)
+                            // With a single known reply, 0 puts the boundary right before it.
+                            if (rows.isNotEmpty()) ChatReadCursorStore.save(scope, id, previous ?: 0)
+                        }
                         SessionReadMarker.shared.markUnread(id)
                         navigateBackFromChat()
                     }
@@ -1407,6 +1429,12 @@ fun ChatScreen(
                             listState = listState,
                             scrollController = scrollController,
                             attentionKey = attentionKey,
+                            unreadDividerId = unreadResume.dividerId.takeUnless { timelineState.isHistorical },
+                            unreadJumpId =
+                                unreadResume.jumpId.takeUnless {
+                                    searchState.isActive || timelineState.isHistorical || attentionKey != null
+                                },
+                            onUnreadShown = { unreadResume.jumpId = null },
                             onAttentionShown = { attentionJump = null },
                             quoteJump =
                                 timelineState.quoteJump?.takeIf {

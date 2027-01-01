@@ -64,6 +64,7 @@ fun ChatLifecycleEffects(
     hasUnsentWork: Boolean = false,
     deferTileNavigation: Boolean = false,
     onClearDraft: () -> Unit = {},
+    onDestination: (PendingChatNavigation?) -> Unit = {},
     onOpenAttention: (PendingChatNavigation) -> Unit = {},
     // Fork (homie): a new-chat request from the home phone button starts the live call here.
     onStartLiveCall: () -> Unit = {},
@@ -123,6 +124,7 @@ fun ChatLifecycleEffects(
         }
         // A shortcut may have waited for the socket while its server/profile was switched (#1602).
         if (request?.scope != null && request.scope != AuthManager.currentDataScope()) return@LaunchedEffect
+        onDestination(request)
         val target = request?.sessionId ?: sessionId
         if (!target.isNullOrBlank()) {
             viewModel.switchSession(target, readOnly = request?.readOnly == true)

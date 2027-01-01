@@ -353,7 +353,7 @@ internal fun reissuedRowIds(
 }
 
 /** #1831: the gateway row id. The Room cache does not keep serverRowId, but a canonical REST id ends with it. */
-private val ChatMessage.knownRowId: Long?
+internal val ChatMessage.knownRowId: Long?
     get() = serverRowId ?: canonicalRestId?.substringAfterLast('-')?.toLongOrNull()
 
 /** Content-only copy for re-issue matching: a re-issued row shares no id, REST id, or completion with its original. */
