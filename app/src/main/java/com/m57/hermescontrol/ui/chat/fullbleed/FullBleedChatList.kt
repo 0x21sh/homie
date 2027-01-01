@@ -49,6 +49,7 @@ import com.m57.hermescontrol.ui.chat.components.ChatHistoryPrefetch
 import com.m57.hermescontrol.ui.chat.components.ChatScrollController
 import com.m57.hermescontrol.ui.chat.components.ClarifyBubble
 import com.m57.hermescontrol.ui.chat.components.LocalMessageMenuArea
+import com.m57.hermescontrol.ui.chat.components.LocalReplyScrollState
 import com.m57.hermescontrol.ui.chat.components.MessageReactionChips
 import com.m57.hermescontrol.ui.chat.components.ReasoningCard
 import com.m57.hermescontrol.ui.chat.components.ReasoningStep
@@ -392,7 +393,11 @@ fun FullBleedChatList(
 
         val menuArea = remember { mutableStateOf<Rect?>(null) }
         val topInsetPx = with(currentDensity) { (8.dp + topContentPadding).toPx() }
-        CompositionLocalProvider(LocalDensity provides chatDensity, LocalMessageMenuArea provides menuArea) {
+        CompositionLocalProvider(
+            LocalDensity provides chatDensity,
+            LocalMessageMenuArea provides menuArea,
+            LocalReplyScrollState provides listState,
+        ) {
             Box(Modifier.fillMaxSize().reportMessageMenuArea(menuArea, topInsetPx)) {
                 LazyColumn(
                     state = listState,

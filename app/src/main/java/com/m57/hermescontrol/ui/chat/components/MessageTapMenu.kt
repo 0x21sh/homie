@@ -107,6 +107,7 @@ fun MessageTapMenu(
     message: ChatMessage? = null,
     showLocalReaction: Boolean = true,
     selectionContent: (@Composable () -> Unit)? = null,
+    swipeToReply: Boolean = false,
     block: @Composable () -> Unit,
 ) {
     val clipboard = LocalClipboard.current
@@ -196,7 +197,13 @@ fun MessageTapMenu(
                     Modifier
                 },
         ) {
-            block()
+            if (swipeToReply && enabled && content.isNotBlank() &&
+                message != null && onReply != null
+            ) {
+                SwipeToReply(messageId = message.id, onReply = { onReply(message) }, content = block)
+            } else {
+                block()
+            }
         }
         if (showLocalReaction && localReaction != null) {
             MessageReactionChips(

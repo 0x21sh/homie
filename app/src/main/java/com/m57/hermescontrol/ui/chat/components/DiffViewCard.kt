@@ -216,6 +216,7 @@ fun DiffViewCard(
                     Modifier
                         .fillMaxWidth()
                         .then(verticalScrollModifier)
+                        .excludeSwipeToReply()
                         .horizontalScroll(rememberScrollState())
                         .width(IntrinsicSize.Max),
             ) {
