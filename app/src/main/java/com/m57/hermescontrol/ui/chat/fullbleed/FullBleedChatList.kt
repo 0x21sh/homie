@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.ui.chat.fullbleed
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +31,10 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
@@ -112,6 +118,9 @@ fun FullBleedChatList(
     /** Live chat text scale (pinch-to-zoom overrides the persisted value). */
     chatFontScale: Float = LocalChatFontScale.current,
     attentionKey: String? = null,
+    unreadDividerId: String? = null,
+    unreadJumpId: String? = null,
+    onUnreadShown: () -> Unit = {},
     onAttentionShown: () -> Unit = {},
     /** Extra space above the first item, for controls that float over the list. */
     topContentPadding: androidx.compose.ui.unit.Dp = 0.dp,
@@ -369,15 +378,15 @@ fun FullBleedChatList(
             scrollController = scrollController,
         )
 
-        LaunchedEffect(attentionKey, turns, expandedToolGroupIds, groupReasoningSteps, tailItems.keys) {
-            if (attentionKey == null) return@LaunchedEffect
+        LaunchedEffect(attentionKey, unreadJumpId, turns, expandedToolGroupIds, groupReasoningSteps, tailItems.keys) {
+            val target = attentionKey ?: unreadJumpId?.let { "prose-$it" } ?: return@LaunchedEffect
             val keys = fullBleedItemKeys(turns, expandedToolGroupIds, groupReasoningSteps) + tailItems.keys
-            val index = keys.indexOf(attentionKey)
+            val index = keys.indexOf(target)
             if (index >= 0) {
                 snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it >= keys.size }
                 scrollController.pauseFollowing()
                 listState.scrollToItem(index)
-                onAttentionShown()
+                if (attentionKey != null) onAttentionShown() else onUnreadShown()
             }
         }
 
@@ -517,6 +526,7 @@ fun FullBleedChatList(
                                                     contentType = FullBleedContentType.PROSE,
                                                 ) {
                                                     Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                                                        if (proseMessage.id == unreadDividerId) UnreadDivider()
                                                         if (proseMessage.isStreaming && typingEffectEnabled) {
                                                             StreamingFullBleedWithTypingEffect(
                                                                 streaming = proseMessage,
@@ -767,4 +777,26 @@ private fun renderUserBubble(
         onReply = onReply,
         pendingSendState = pendingSendState,
     )
+}
+
+@Composable
+private fun UnreadDivider() {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+        Text(
+            text = stringResource(R.string.chat_new_messages_divider),
+            modifier =
+                Modifier.semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge,
+        )
+        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+    }
 }
