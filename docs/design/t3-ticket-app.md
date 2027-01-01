@@ -128,9 +128,14 @@ harmlosen Vermerk mit einem kostenpflichtigen Start vermischen.
   könnte gleichzeitig starten. Lehnt er ab, zeigt die App den frischen Stand.
 - **Keine Warteschlange in v1.** Ein Start Stunden später, ohne erneute Bestätigung, wäre eine
   Überraschung. „Mir zuweisen“ reicht als Merkzettel.
-- **Empfohlene Regeländerung:** Ein Thread, der nur seinen PR beobachtet, sollte keinen Slot belegen.
-  Er kann aber bei roter CI oder einem Review wieder loslaufen, dann wären kurzzeitig vier aktiv.
-  Das ist eine Entscheidung für Thomas (Abschnitt 11), bis dahin bleibt die heutige Zählung.
+- **PR-Beobachter belegen keinen Slot** (entschieden am 01.01.2027). Gemeint sind Threads im Status
+  `waiting`, die keine Eingabe brauchen und nur noch auf ihren PR warten (`pendingBackgroundTasks`
+  enthält ausschließlich `pull-request-watch:…`). Rückfragen und andere Wartegründe zählen weiter.
+- **Folge:** Läuft ein Beobachter wegen roter CI oder eines Reviews wieder an, können kurzzeitig mehr als
+  drei Threads aktiv sein. Die App zeigt dann etwa „4 von 3 Slots belegt“. Nichts wird abgebrochen, neue
+  Starts bleiben gesperrt, bis wieder ein Slot frei ist.
+- Die Regel gehört in `t3auftrag`, damit sie für App und Cody gleich gilt. Heute zählt das Skript noch
+  jeden `waiting`-Thread.
 
 ## 6. Umfang
 
@@ -236,7 +241,7 @@ Der Umfang ist relativ angegeben (S, M, L), keine Zeitschätzung.
 | 2 | `uebersicht --json` und `stand --json` mit Phasen und einer Sammelabfrage | `dev` | M | Phasentabelle durch Tests abgedeckt, Antwort unter 3 s |
 | 3 | Plugin mit den beiden Leserouten, kurzer Zwischenspeicher | Gateway | M | Antwort auch bei ausgeschaltetem `dev` eindeutig |
 | 4 | **v1a:** Liste, Detail, Zustände | Homie | L | Auf dem Gerät geprüft |
-| 5 | Schreibbefehle mit Fehlercodes, Schutz vor doppeltem Start | `dev`, Gateway | M | Gleichzeitiger Start ergibt genau einen Thread |
+| 5 | Schreibbefehle mit Fehlercodes, neue Slot-Zählung, Schutz vor doppeltem Start | `dev`, Gateway | M | Gleichzeitiger Start ergibt genau einen Thread |
 | 6 | **v1b:** Mir zuweisen, An Agenten geben, Antworten | Homie | M | Slots voll, Timeout und Ablehnung getestet |
 | 7 | Push bei „Braucht dich“ über den Mobile Connector | Gateway, Homie | M | Nach v1, siehe `docs/specs/push-notifications.md` |
 
@@ -289,7 +294,7 @@ Transport ab, ein Wechsel ließe Homie unverändert.
 | 1 | Anbindung über das Gateway statt direkt? | **Entschieden: Ja**, per SSH zum Helfer (Thomas, 01.01.2027) |
 | 2 | v1 mit beiden Zuweisungsarten, als getrennte Aktionen? | Ja |
 | 3 | Startansicht „Alle offenen“, weil noch nichts zugewiesen ist? | Ja, „Meine“ als Filter |
-| 4 | Sollen Threads, die nur ihren PR beobachten, einen Slot belegen? | Nein, sobald die Phasen verlässlich sind |
+| 4 | Sollen Threads, die nur ihren PR beobachten, einen Slot belegen? | **Entschieden: Nein** (Thomas, 01.01.2027) |
 | 5 | Nur das Projekt `homie` in v1? | Ja, die Schnittstelle trägt das Projekt schon mit |
 | 6 | Name der App: „Tickets“? | Ja, „T3“ beschreibt die Technik und nicht den Zweck |
 
