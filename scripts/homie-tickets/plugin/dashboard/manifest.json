@@ -1,0 +1,9 @@
+{
+  "name": "homie-tickets",
+  "label": "Homie Tickets",
+  "description": "T3 ticket routes for the Homie app",
+  "version": "1.1.0",
+  "tab": { "path": "/homie-tickets", "hidden": true },
+  "entry": "dist/index.js",
+  "api": "plugin_api.py"
+}

@@ -1,0 +1,196 @@
+# homie-tickets: gateway plugin for the Tickets app
+
+A Hermes dashboard plugin with two reading and four writing routes. It runs the `t3auftrag` helper on the
+development server over SSH and passes its JSON on. Background:
+[strategy paper](../../docs/design/t3-ticket-app.md), sections 3, 8 and 9. Interface:
+[#187](https://github.com/0x21sh/homie/issues/187), "Schnittstelle (Version 1)"; the writing routes are
+described below.
+
+```
+Homie ── dashboard login ──▶ Hermes gateway ── SSH, forced command ──▶ dev: t3auftrag
+```
+
+| Route under `/api/plugins/homie-tickets` | Helper command |
+|---|---|
+| `GET /overview?project=homie` | `uebersicht homie --json` |
+| `GET /tickets/homie/{nr}` | `stand homie <nr> --json` |
+| `PUT /tickets/homie/{nr}/assignee` | `zuweisen homie <nr> --json` |
+| `DELETE /tickets/homie/{nr}/assignee` | `freigeben homie <nr> --json` |
+| `POST /tickets/homie/{nr}/start` with `{"model": "opus"}` | `umsetzen homie <nr> opus --json` |
+| `POST /tickets/homie/{nr}/messages` with `{"text": "…"}` | `antwort homie <nr> --json`, text on stdin |
+
+Successful writes answer `{"version": 1, "project": "homie", "number": 7, …}` plus:
+
+| Route | Additional fields |
+|---|---|
+| `assignee` | `assignees`: the logins after the change |
+| `start` | `thread.id`, `model` |
+| `messages` | `thread.id` |
+
+The `POST` routes need `Content-Type: application/json`; the text is limited to 20,000 characters.
+
+| Error code | HTTP | Meaning |
+|---|:-:|---|
+| `bad_request` | 400 | Unknown project, model or invalid number or body |
+| `not_found` | 404 | The issue does not exist |
+| `already_started` | 409 | The ticket has a thread, or one with the branch `t3/issue-<nr>` exists |
+| `not_started` | 409 | Message to a ticket without a thread |
+| `slots_full` | 409 | All slots are taken |
+| `github_unavailable` | 502 | The helper could not query GitHub |
+| `helper_failed` | 502 | The helper failed, answered nonsense, or the plugin is not configured (see `message`) |
+| `dev_unreachable` | 503 | SSH failed: network, host key or login (details in the dashboard log) |
+| `t3_unavailable` | 503 | The helper could not reach T3 |
+| `timeout` | 504 | No answer within `timeout_seconds` |
+
+Answers to reads, errors included, are reused for `cache_seconds`, and reads arriving at the same time
+share one SSH call. Every write runs once, is never retried and empties that cache. After `timeout` on a
+write the outcome is **unknown**: the helper may still finish, so reload the ticket before trying again.
+
+## Installation
+
+To update an installed plugin, copy `scripts/homie-tickets/plugin` over it again (step 5) and restart
+the dashboard.
+
+You need: Hermes with the dashboard you already use for Homie, an OpenSSH client on the gateway host,
+and on `dev` an SSH server plus a working `~/.local/bin/t3auftrag` that knows the commands above
+(`uebersicht homie --json` prints JSON). Replace `<host>` and `<user>` with the development server and the user that runs T3 Code there.
+Run the gateway steps as the user that runs Hermes. If Hermes runs in a container, all paths are paths
+inside it and have to be on a persistent volume.
+
+### 1. Gateway: create the key
+
+The key is only for this plugin. It has no passphrase because nobody is there to type one.
+
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+ssh-keygen -t ed25519 -N '' -C homie-tickets -f ~/.ssh/homie-tickets
+cat ~/.ssh/homie-tickets.pub
+```
+
+### 2. dev: allow the key to run the helper only
+
+Add one line to `~/.ssh/authorized_keys` of `<user>`, with the public key from step 1:
+
+```
+restrict,command="/home/<user>/.local/bin/t3auftrag" ssh-ed25519 <public key> homie-tickets
+```
+
+`command=` makes SSH run the helper whatever the client asks for; the helper reads the request from
+`SSH_ORIGINAL_COMMAND`. `restrict` turns off terminal, port, agent and X11 forwarding.
+
+The key is limited to the helper, **not to reading**: the helper also has writing actions (`issue`,
+`umsetzen`, `antwort`, `zuweisen`, `freigeben`), so whoever holds the private key can create issues and
+start agents, and so can everyone who can log in to the dashboard (except `issue`, which the plugin never
+sends). Keep the key readable for the Hermes user alone.
+
+### 3. Gateway: pin the host key
+
+```bash
+ssh-keyscan -t ed25519 <host> > ~/.ssh/homie-tickets_known_hosts
+ssh-keygen -lf ~/.ssh/homie-tickets_known_hosts
+```
+
+Compare the fingerprint with the output of `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on
+`dev`. Continue only if they match.
+
+### 4. Gateway: test SSH on its own
+
+```bash
+homie_ssh() {
+  ssh -F /dev/null -T -i ~/.ssh/homie-tickets -o BatchMode=yes -o IdentitiesOnly=yes \
+    -o IdentityAgent=none -o StrictHostKeyChecking=yes \
+    -o UserKnownHostsFile="$HOME/.ssh/homie-tickets_known_hosts" <user>@<host> "$1"
+}
+homie_ssh "uebersicht homie --json"   # JSON with "version": 1
+homie_ssh "id"                        # must fail with "unbekannte Aktion", not show a user id
+```
+
+### 5. Gateway: install and configure the plugin
+
+Hermes loads your own plugins from `~/.hermes/plugins/` (`$HERMES_HOME/plugins`), outside its source
+checkout, so updating Hermes leaves them in place. From a checkout of this repository:
+
+```bash
+mkdir -p ~/.hermes/plugins
+cp -r scripts/homie-tickets/plugin ~/.hermes/plugins/homie-tickets
+hermes plugins enable homie-tickets
+
+key=plugins.entries.homie-tickets.settings
+hermes config set $key.host <host>
+hermes config set $key.user <user>
+hermes config set $key.key_file '~/.ssh/homie-tickets'
+hermes config set $key.known_hosts_file '~/.ssh/homie-tickets_known_hosts'
+```
+
+| Setting | Default | |
+|---|---|---|
+| `host`, `user`, `key_file` | – | Required |
+| `known_hosts_file` | SSH default | Path without spaces |
+| `port` | `22` | |
+| `timeout_seconds` | `20` | Keep below the app's 30 s |
+| `cache_seconds` | `10` | `0` only merges simultaneous requests |
+
+Then restart the process that serves the dashboard so it mounts the routes (`hermes gateway restart` if
+that is the gateway, otherwise your dashboard service).
+
+**Profiles:** Homie adds `?profile=<active profile>` to plugin requests. The steps above cover the
+profile the dashboard was started with. To use the app with another profile, repeat this step for that
+profile (`hermes -p <name> …`, plugin directory `~/.hermes/profiles/<name>/plugins/`); otherwise the
+routes answer 404 there.
+
+### 6. Test the routes
+
+Without a login the dashboard must refuse:
+
+```bash
+curl -i 'http://<dashboard>/api/plugins/homie-tickets/overview?project=homie'   # 401
+```
+
+Logged in (the browser session of a dashboard with sign-in, or the `X-Hermes-Session-Token` header on a
+loopback dashboard), the same URL returns the overview, and `/tickets/homie/186` one ticket. An error
+body names the cause; see the table above and the dashboard log. With `dev` switched off the answer is
+`dev_unreachable` or `timeout`.
+
+## Removal
+
+1. Gateway:
+
+   ```bash
+   hermes plugins disable homie-tickets
+   rm -r ~/.hermes/plugins/homie-tickets
+   rm ~/.ssh/homie-tickets ~/.ssh/homie-tickets.pub ~/.ssh/homie-tickets_known_hosts
+   ```
+
+2. Delete the `homie-tickets` block under `plugins.entries` in `~/.hermes/config.yaml`, and repeat
+   step 1 for other profiles where you installed it.
+3. Restart the dashboard.
+4. On `dev`, delete the line ending in `homie-tickets` from `~/.ssh/authorized_keys`.
+
+## Tests
+
+A stand-in script replaces `ssh`; no host is contacted. With Hermes' Python (which has `fastapi`; add
+`httpx`) the suite also installs the plugin into a temporary Hermes home and checks that the real
+dashboard rejects requests without a login. Without `hermes-agent` that one test is skipped.
+
+```bash
+cd scripts/homie-tickets && python -m unittest -v test_plugin_api
+```
+
+CI does not run these tests.
+
+## Hermes plugin interface
+
+Read from [`NousResearch/hermes-agent`](https://github.com/NousResearch/hermes-agent) at commit
+[`50c16a5`](https://github.com/NousResearch/hermes-agent/tree/50c16a539ce8de5f45af19ddf32778b791f7cbc4)
+(2027-01-01):
+
+- **Routes:** `dashboard/manifest.json` names the `api` file, whose `router` is mounted under
+  `/api/plugins/<name>/`. User plugins must be in `plugins.enabled`
+  (`hermes_cli/web_server_dashboard.py`, `_mount_one_plugin_api`).
+- **Login:** the dashboard's auth middleware covers every `/api/` route that is not listed as public, plugin
+  routes included (`hermes_cli/web_server.py`, `auth_middleware` and `_dashboard_auth_gate`). The
+  plugin adds no check of its own: everyone who can log in to the dashboard can read the tickets, change
+  the assignee, start agents and write to them.
+- **Location:** `<Hermes home>/plugins/<name>/` (`_dashboard_plugin_search_dirs`).
+- **Docs:** `apps/docs/content/en/user-guide/features/extending-the-dashboard.md` and
+  `apps/docs/content/en/developer-guide/plugins/index.md` (`config_schema`).

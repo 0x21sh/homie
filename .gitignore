@@ -23,6 +23,7 @@ ktlint
 *.py
 !.github/scripts/*.py
 !scripts/*.py
+!scripts/homie-tickets/**/*.py
 .kotlin/
 *.db
 
