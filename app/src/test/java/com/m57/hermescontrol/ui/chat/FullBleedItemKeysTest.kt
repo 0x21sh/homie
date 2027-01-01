@@ -172,6 +172,46 @@ class FullBleedItemKeysTest {
     }
 
     @Test
+    fun milestonesIgnoreRowsTheTranscriptHides() {
+        val messages =
+            listOf(
+                ChatMessage("u", MessageRole.USER, "question"),
+                ChatMessage("t1", MessageRole.TOOL, "one"),
+                ChatMessage("t2", MessageRole.TOOL, "two"),
+                ChatMessage("t3", MessageRole.TOOL, "three"),
+                ChatMessage("t4", MessageRole.TOOL, "four"),
+                ChatMessage(
+                    "term",
+                    MessageRole.TOOL,
+                    "hidden",
+                    toolName = "terminal",
+                    toolStatus = ToolStatus.COMPLETED,
+                ),
+                ChatMessage("t5", MessageRole.TOOL, "five"),
+                ChatMessage(
+                    "react",
+                    MessageRole.TOOL,
+                    "reaction",
+                    toolName = "react_to_message",
+                    toolStatus = ToolStatus.COMPLETED,
+                ),
+                ChatMessage(
+                    "code",
+                    MessageRole.TOOL,
+                    "hidden",
+                    toolName = "execute_code",
+                    toolStatus = ToolStatus.COMPLETED,
+                ),
+                ChatMessage("t6", MessageRole.TOOL, "six"),
+                ChatMessage("t7", MessageRole.TOOL, "seven"),
+                ChatMessage("t8", MessageRole.TOOL, "eight"),
+                ChatMessage("t9", MessageRole.TOOL, "nine"),
+                ChatMessage("t10", MessageRole.TOOL, "ten"),
+            )
+        assertEquals(mapOf("t5" to 5, "t10" to 10), toolCallMilestones(messages))
+    }
+
+    @Test
     fun toolAnchorSurvivesPrependThatExtendsItsAgentTurn() {
         val tool = ChatMessage("live-tool", MessageRole.TOOL, "output")
         val older =

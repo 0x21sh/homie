@@ -9,9 +9,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.m57.hermescontrol.ui.chat.fullbleed.isCompletedEphemeralTerminal
 import com.m57.hermescontrol.ui.chat.fullbleed.isHiddenTool
 
 /**
@@ -50,6 +52,10 @@ internal fun ChatMessage.isUserTurnBoundary(): Boolean =
  * message whose per-turn tool-call count is a multiple of [TOOL_CALL_DIVIDER_INTERVAL] —
  * mapped to the per-turn count at that point.
  *
+ * Counts only tool rows the transcript actually renders: reaction-only rows and
+ * completed ephemeral terminal/code rows are excluded so the milestone numbers
+ * match the visible tool bubbles of the turn.
+ *
  * The counter resets at each genuine user turn boundary ([isUserTurnBoundary]), so
  * milestones read `5, 10, 15...` within a turn and restart at `5` on the next.
  */
@@ -62,7 +68,9 @@ fun toolCallMilestones(messages: List<ChatMessage>): Map<String, Int> {
                 toolCount = 0
             }
 
-            message.role == MessageRole.TOOL && !message.isHiddenTool() -> {
+            message.role == MessageRole.TOOL &&
+                !message.isHiddenTool() &&
+                !message.isCompletedEphemeralTerminal() -> {
                 toolCount += 1
                 if (toolCount % TOOL_CALL_DIVIDER_INTERVAL == 0) {
                     milestones[message.id] = toolCount
@@ -85,7 +93,9 @@ fun toolCallMilestoneIndices(messages: List<ChatMessage>): Map<Int, Int> {
                 toolCount = 0
             }
 
-            message.role == MessageRole.TOOL && !message.isHiddenTool() -> {
+            message.role == MessageRole.TOOL &&
+                !message.isHiddenTool() &&
+                !message.isCompletedEphemeralTerminal() -> {
                 toolCount += 1
                 if (toolCount % TOOL_CALL_DIVIDER_INTERVAL == 0) {
                     milestones[index] = toolCount
@@ -131,6 +141,7 @@ fun ToolCallDivider(
         modifier =
             modifier
                 .fillMaxWidth()
+                .testTag("tool_call_divider")
                 .padding(horizontal = 40.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

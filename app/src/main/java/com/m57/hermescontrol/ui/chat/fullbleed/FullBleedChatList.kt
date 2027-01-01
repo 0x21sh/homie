@@ -627,13 +627,6 @@ fun FullBleedChatList(
                                                                     }
                                                             },
                                                         )
-                                                        if (!expanded) {
-                                                            entry.entries.forEach { row ->
-                                                                toolMilestones[row.message.id]?.let { count ->
-                                                                    ToolCallDivider(count, maxToolCallsPerTurn)
-                                                                }
-                                                            }
-                                                        }
                                                     }
                                                 }
                                                 if (expanded) {

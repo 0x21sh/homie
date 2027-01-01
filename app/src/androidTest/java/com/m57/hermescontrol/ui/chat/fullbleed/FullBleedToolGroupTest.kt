@@ -102,6 +102,18 @@ class FullBleedToolGroupTest {
         compose.onAllNodesWithTag("fullbleed_tool_row").assertCountEquals(0)
     }
 
+    @Test
+    fun collapsedToolGroupDoesNotShowMilestoneDividers() {
+        showTools(6, groupConsecutiveTools = false, groupToolOutputs = true)
+        compose.onNodeWithTag("fullbleed_tool_group_t1").assertIsDisplayed()
+        compose.onAllNodesWithTag("tool_call_divider").assertCountEquals(0)
+        compose.onNodeWithTag("fullbleed_tool_group_t1").performClick()
+        compose.onAllNodesWithTag("fullbleed_tool_row").assertCountEquals(6)
+        compose.onAllNodesWithTag("tool_call_divider").assertCountEquals(1)
+        compose.onNodeWithTag("fullbleed_tool_group_t1").performClick()
+        compose.onAllNodesWithTag("tool_call_divider").assertCountEquals(0)
+    }
+
     private fun showTools(
         count: Int,
         search: ChatSearchState = ChatSearchState(),
