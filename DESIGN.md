@@ -98,7 +98,6 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
    - Pair surfaces with their corresponding foreground tokens; do not assume dark values apply to light mode.
 2. **Accents & Tints**:
    - Primary accent is reserved for interactive controls, user bubbles, and active tabs.
-   - Halo has one app-wide accent (Settings → Appearance → Accent Color, issue #146; `theme/Accent.kt`), independent of profiles. Use `primary`-family roles, never a fixed blue. Orbit keeps its own tokens.
 3. **Semantic Status Colors (`HermesStatusColors`)**:
    - Access semantic status colors through `LocalHermesStatusColors.current`. Do not substitute Material accent colors for success/warning/error/info.
    - Pair status colors with icons or labels; color alone is insufficient. The palette depends on the active design.
@@ -132,8 +131,7 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
 - **Elevation Language**: Surface luminance layering (`surfaceContainer` tiers) and restrained `dp` borders (`outline` / `outlineVariant`) replace heavy drop shadows.
 - **Flat Surface Rule**:
   - Chat background is flat `colorScheme.background`.
-  - Halo user message bubbles are solid primary (the global accent). In Orbit they use the primary container, and in light mode the user can choose another bubble style. All fills stay flat. Halo defaults to automatic text contrast and lets the user override the text colour
-    for their own messages under Appearance → Accent Color (#152).
+  - User message bubbles default to solid primary. The user can choose a soft accent tint or a neutral surface instead. All fills stay flat with automatically readable text; status colors and assistant messages are unaffected.
   - Shimmer effects (`StateViews.kt`) are used strictly as animated loading states, never as static background decorations.
 
 ## Shapes
@@ -147,8 +145,7 @@ Use `surface` for the canvas, then `surfaceContainer`, `surfaceContainerHigh` an
   title styles and metadata styles. Keep loading, empty and error states and use the same underlying
   controls, persistence and callbacks in both designs.
 - **Chat Timeline**:
-  - **User Bubbles**: Right-aligned. Halo pairs the primary fill with `onPrimary` by default. A custom
-    text colour applies to the written message, while quotes and attachments use the automatic colours.
+  - **User Bubbles**: Right-aligned, solid primary fill, high-contrast text (`onPrimary`).
   - **Assistant Content**: Preserve the active renderer's layout. Full-bleed prose renders on the chat background; do not force every assistant message into a filled card. Reuse the existing Markdown renderer.
   - **Tool Bubbles**: Expandable rows with tool vector icon, execution state indicator, parameter summary, and full payload bottom sheet.
 - **Chat chrome**: The chat header in both designs shows the bot name and avatar. Model and reasoning

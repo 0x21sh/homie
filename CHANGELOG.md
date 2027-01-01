@@ -8,6 +8,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.18] - 2027-01-01
+
+### Changed
+
+- Chat: reasoning steps are grouped per assistant turn into one card; tapping it expands or collapses all the
+  steps of that turn (#147).
+- Progress bars: the wavy progress strips (e.g. on a running Kanban ticket and in the usage limits) are now
+  straight bars with a smoothly animated progress (#148).
+- Classic home: the search field placeholder is centred in the field (#144).
+
+### Removed
+
+- The global accent colour for Halo (#146) is gone again; the per-profile colour picker is back.
+- The separate text colour setting for your own chat bubbles (#152) is removed along with it.
+
 ## [1.6.17] - 2027-01-01
 
 ### Changed

@@ -691,6 +691,7 @@ class BotsViewModel(
         name: String,
         title: String,
         description: String,
+        color: String,
         imageUrl: String?,
         selection: BotIcon?,
         onSuccess: () -> Unit,
@@ -766,6 +767,7 @@ class BotsViewModel(
                                     avatar =
                                         BotAvatarMeta(
                                             shape = BotAvatarMeta.SHAPE_CIRCLE,
+                                            color = color,
                                             image_url = cleanImage?.takeUnless { it.startsWith("data:") },
                                         ),
                                 )
@@ -885,6 +887,7 @@ class BotsViewModel(
         name: String,
         title: String,
         description: String,
+        color: String,
         imageUrl: String? = null,
         removeAvatar: Boolean = false,
         onSuccess: () -> Unit,
@@ -917,8 +920,7 @@ class BotsViewModel(
                         avatar =
                             BotAvatarMeta(
                                 shape = BotAvatarMeta.SHAPE_CIRCLE,
-                                // Not read or edited here; other clients' stored value survives.
-                                color = existingMeta.avatar?.color,
+                                color = color,
                                 image_url = effectiveImage,
                             ),
                     )

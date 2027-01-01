@@ -79,8 +79,6 @@ class HermesControlApp :
             .init(this)
         com.m57.hermescontrol.data.local.AppDesignStore
             .init(this)
-        com.m57.hermescontrol.data.local.AccentStore
-            .init(this)
         ComposerDraftStore.get(this)
         LauncherShortcuts.initialize(this, appScope)
         NetworkMonitor.init(this)

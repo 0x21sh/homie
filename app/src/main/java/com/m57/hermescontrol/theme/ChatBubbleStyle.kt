@@ -2,7 +2,6 @@ package com.m57.hermescontrol.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -14,8 +13,6 @@ import kotlinx.serialization.Serializable
 enum class ChatBubbleStyle { SOLID, SOFT, NEUTRAL }
 
 internal val LocalChatBubbleStyle = staticCompositionLocalOf { ChatBubbleStyle.SOLID }
-
-internal val LocalUserBubbleTextColor = compositionLocalOf { Color.Unspecified }
 
 internal val UserMessageBubbleShape =
     RoundedCornerShape(
