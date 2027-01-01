@@ -1,0 +1,168 @@
+package com.m57.hermescontrol.ui.tickets
+
+import com.m57.hermescontrol.data.model.TICKETS_OWNER
+import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsSlots
+import com.m57.hermescontrol.data.model.TicketsTicket
+import com.m57.hermescontrol.data.remote.NetworkError
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TicketsLogicTest {
+    private fun ticket(
+        number: Int,
+        phase: String,
+        reason: String? = null,
+        assignees: List<String> = emptyList(),
+        updatedAt: String = "2027-01-01T20:00:00Z",
+    ) = TicketsTicket(
+        number = number,
+        title = "Ticket $number",
+        phase = phase,
+        reason = reason,
+        assignees = assignees,
+        updatedAt = updatedAt,
+    )
+
+    @Test
+    fun `unknown phases land in the unknown group instead of crashing`() {
+        val groups =
+            groupTickets(
+                listOf(
+                    ticket(1, "needs_you", "question"),
+                    ticket(2, "future_phase", "weird_reason"),
+                    ticket(3, "OPEN"),
+                ),
+                TicketsFilter.ALL,
+            )
+        assertEquals(
+            listOf(TicketsPhase.NEEDS_YOU, TicketsPhase.OPEN, TicketsPhase.UNKNOWN),
+            groups.map { it.phase },
+        )
+        assertEquals(listOf(2), groups.last().tickets.map { it.number })
+        assertEquals(TicketsReason.UNKNOWN, TicketsReason.fromWire("weird_reason"))
+        assertEquals(TicketsCiStatus.UNKNOWN, TicketsCiStatus.fromWire("something_new"))
+    }
+
+    @Test
+    fun `mine filter uses the single pinned owner name case-insensitively`() {
+        val tickets =
+            listOf(
+                ticket(1, "open", assignees = listOf(TICKETS_OWNER.uppercase())),
+                ticket(2, "open", assignees = listOf("someone-else")),
+                ticket(3, "open"),
+            )
+        val mine = groupTickets(tickets, TicketsFilter.MINE).single().tickets
+        assertEquals(listOf(1), mine.map { it.number })
+        assertEquals(listOf(1, 2, 3), groupTickets(tickets, TicketsFilter.ALL).single().tickets.map { it.number })
+    }
+
+    @Test
+    fun `done group keeps the ten newest tickets by update time`() {
+        val done =
+            (1..12).map { number ->
+                ticket(
+                    number = number,
+                    phase = "done",
+                    updatedAt = "2027-01-01T20:%02d:00Z".format(number),
+                )
+            }
+        val group = groupTickets(done, TicketsFilter.ALL).single()
+        assertEquals(10, group.tickets.size)
+        assertEquals(12, group.totalCount)
+        assertEquals((12 downTo 3).toList(), group.tickets.map { it.number })
+    }
+
+    @Test
+    fun `slots can be over capacity and are unknown when t3 is off`() {
+        val over =
+            ticketsSlotsState(TicketsOverviewResponse(t3Available = true, slots = TicketsSlots(max = 3, used = 4)))
+        assertEquals(TicketsSlotsState.Known(used = 4, max = 3), over)
+
+        val t3Off =
+            ticketsSlotsState(
+                TicketsOverviewResponse(t3Available = false, slots = TicketsSlots(max = 3, used = null)),
+            )
+        assertEquals(TicketsSlotsState.Unknown, t3Off)
+
+        val missingUsed =
+            ticketsSlotsState(TicketsOverviewResponse(t3Available = true, slots = TicketsSlots(max = 3, used = null)))
+        assertEquals(TicketsSlotsState.Unknown, missingUsed)
+    }
+
+    @Test
+    fun `404 without the plugin envelope is plugin missing`() {
+        assertEquals(
+            TicketsFailure.PluginMissing,
+            classifyTicketsError(NetworkError.Http(404, "Not Found")),
+        )
+        assertEquals(
+            TicketsFailure.PluginMissing,
+            classifyTicketsError(NetworkError.Http(404, "Not Found", rawBody = "<html>404</html>")),
+        )
+        assertEquals(
+            TicketsFailure.PluginMissing,
+            classifyTicketsError(
+                NetworkError.Http(404, "Not Found", rawBody = """{"version":2,"error":{"code":"not_found"}}"""),
+            ),
+        )
+    }
+
+    @Test
+    fun `structured error codes are classified and unknown codes fall back to general`() {
+        assertEquals(
+            TicketsFailure.DevUnreachable,
+            classifyTicketsError(
+                NetworkError.Http(
+                    503,
+                    "unavailable",
+                    rawBody = """{"version":1,"error":{"code":"dev_unreachable","message":"ssh failed"}}""",
+                ),
+            ),
+        )
+        assertEquals(
+            TicketsFailure.Server("not_found", "Ticket 999"),
+            classifyTicketsError(
+                NetworkError.Http(
+                    404,
+                    "Not Found",
+                    rawBody = """{"version":1,"error":{"code":"not_found","message":"Ticket 999"}}""",
+                ),
+            ),
+        )
+        assertEquals(
+            TicketsFailure.Server("timeout", null),
+            classifyTicketsError(
+                NetworkError.Http(
+                    504,
+                    "timeout",
+                    rawBody = """{"version":1,"error":{"code":"timeout","message":""}}""",
+                ),
+            ),
+        )
+        assertEquals(
+            TicketsFailure.General(null),
+            classifyTicketsError(
+                NetworkError.Http(
+                    500,
+                    "boom",
+                    rawBody = """{"version":1,"error":{"code":"brand_new_code","message":"do not leak"}}""",
+                ),
+            ),
+        )
+        val connection =
+            classifyTicketsError(NetworkError.Connection("offline", java.io.IOException("offline")))
+        assertTrue(connection is TicketsFailure.General)
+    }
+
+    @Test
+    fun `generatedAt parses to milliseconds and invalid timestamps fall back safely`() {
+        assertEquals(1_798_837_693_000L, parseTicketInstantMillis("2027-01-01T21:08:13Z"))
+        assertNull(parseTicketInstantMillis(null))
+        assertNull(parseTicketInstantMillis("not-a-timestamp"))
+        assertEquals(2, ticketProgressStep(TicketsPhase.PR_OPEN, TicketsReason.NONE))
+        assertNull(ticketProgressStep(TicketsPhase.UNKNOWN, TicketsReason.NONE))
+    }
+}

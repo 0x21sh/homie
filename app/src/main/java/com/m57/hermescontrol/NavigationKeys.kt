@@ -76,6 +76,14 @@ internal data class BotSettingsKey(
     val taskId: String,
 ) : NavKey
 
+/** Fork (homie): read-only T3 Tickets list and ticket detail (issue #187). */
+@Serializable data object TicketsScreen : NavKey
+
+@Serializable data class TicketsDetailKey(
+    val project: String,
+    val number: Int,
+) : NavKey
+
 // ── Settings drill-down sub-pages ──────────────────────────────────────
 
 @Serializable data object SettingsConnection : NavKey

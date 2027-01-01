@@ -190,6 +190,15 @@ private fun appEntryProvider(sessionId: String?) =
                 onBack = { NavigationController.goBack() },
             )
         }
+
+        // ── Tickets detail (issue #187) ─────────────────────────────────────
+        entry<TicketsDetailKey> { key ->
+            com.m57.hermescontrol.ui.tickets.TicketsDetailScreen(
+                project = key.project,
+                number = key.number,
+                onBack = { NavigationController.goBack() },
+            )
+        }
     }
 
 @Composable

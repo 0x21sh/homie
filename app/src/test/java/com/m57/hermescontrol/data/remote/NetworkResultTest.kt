@@ -51,6 +51,15 @@ class NetworkResultTest {
     }
 
     @Test
+    fun testMapHttpError_keepsRawBodyForPluginErrorEnvelopes() {
+        val body = """{"version":1,"error":{"code":"dev_unreachable","message":"ssh failed"}}"""
+        val error = mapHttpError(503, body)
+        assertTrue(error is NetworkError.Http)
+        error as NetworkError.Http
+        assertEquals(body, error.rawBody)
+    }
+
+    @Test
     fun testIsRetryable() {
         assertTrue(!isRetryable(java.net.UnknownHostException("Host not found")))
         assertTrue(!isRetryable(javax.net.ssl.SSLException("SSL failed")))

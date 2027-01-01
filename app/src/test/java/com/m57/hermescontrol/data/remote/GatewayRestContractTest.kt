@@ -238,6 +238,8 @@ class GatewayRestContractTest {
         val EXTERNAL_PLUGIN_PREFIXES =
             setOf(
                 "/api/plugins/hermes-mobile-app-connector/",
+                // Fork (homie): homie-tickets plugin from 0x21sh/homie, issue #187.
+                "/api/plugins/homie-tickets/",
             )
 
         /**

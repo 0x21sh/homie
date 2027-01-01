@@ -1,0 +1,244 @@
+package com.m57.hermescontrol.ui.tickets
+
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsSlots
+import com.m57.hermescontrol.data.model.TicketsTicket
+import com.m57.hermescontrol.data.model.isMyTicket
+import com.m57.hermescontrol.data.remote.NetworkError
+import com.m57.hermescontrol.data.repository.parseTicketsErrorBody
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import java.text.DateFormat
+import java.time.Instant
+import java.util.Date
+import java.util.Locale
+
+internal const val TICKETS_POLL_INTERVAL_MS = 30_000L
+
+enum class TicketsFilter {
+    ALL,
+    MINE,
+}
+
+enum class TicketsPhase(
+    val wire: String,
+) {
+    NEEDS_YOU("needs_you"),
+    WORKING("working"),
+    PR_OPEN("pr_open"),
+    OPEN("open"),
+    DONE("done"),
+    UNKNOWN("unknown"),
+    ;
+
+    companion object {
+        fun fromWire(raw: String?): TicketsPhase =
+            entries.firstOrNull { it.wire == raw?.trim()?.lowercase() } ?: UNKNOWN
+    }
+}
+
+enum class TicketsReason(
+    val wire: String?,
+) {
+    NONE(null),
+    QUESTION("question"),
+    CI_FAILED("ci_failed"),
+    NO_OPEN_PR("no_open_pr"),
+    CI_RUNNING("ci_running"),
+    READY("ready"),
+    UNKNOWN(""),
+    ;
+
+    companion object {
+        fun fromWire(raw: String?): TicketsReason {
+            if (raw == null) return NONE
+            val normalized = raw.trim().lowercase()
+            return entries.firstOrNull { it != NONE && it != UNKNOWN && it.wire == normalized } ?: UNKNOWN
+        }
+    }
+}
+
+enum class TicketsCiStatus(
+    val wire: String,
+) {
+    FAILED("failed"),
+    RUNNING("running"),
+    PASSED("passed"),
+    NONE("none"),
+    UNKNOWN(""),
+    ;
+
+    companion object {
+        fun fromWire(raw: String?): TicketsCiStatus =
+            entries.firstOrNull { it != UNKNOWN && it.wire == raw?.trim()?.lowercase() } ?: UNKNOWN
+    }
+}
+
+data class TicketsGroup(
+    val phase: TicketsPhase,
+    val tickets: List<TicketsTicket>,
+    val totalCount: Int = tickets.size,
+)
+
+/** Groups tickets by the phase the helper computed; `done` stays capped at the ten newest. */
+fun groupTickets(
+    tickets: List<TicketsTicket>,
+    filter: TicketsFilter,
+): List<TicketsGroup> {
+    val filtered = tickets.filter { filter == TicketsFilter.ALL || isMyTicket(it.assignees) }
+    return TicketsPhase.entries.mapNotNull { phase ->
+        val all =
+            filtered
+                .filter { TicketsPhase.fromWire(it.phase) == phase }
+                .sortedByDescending { it.updatedAt }
+        if (all.isEmpty()) {
+            null
+        } else {
+            TicketsGroup(
+                phase = phase,
+                tickets = if (phase == TicketsPhase.DONE) all.take(10) else all,
+                totalCount = all.size,
+            )
+        }
+    }
+}
+
+sealed interface TicketsSlotsState {
+    data object Unknown : TicketsSlotsState
+
+    data class Known(
+        val used: Int,
+        val max: Int,
+    ) : TicketsSlotsState
+}
+
+fun ticketsSlotsState(
+    t3Available: Boolean,
+    slots: TicketsSlots?,
+): TicketsSlotsState {
+    if (!t3Available) return TicketsSlotsState.Unknown
+    val used = slots?.used ?: return TicketsSlotsState.Unknown
+    val max = slots.max ?: return TicketsSlotsState.Unknown
+    return TicketsSlotsState.Known(used, max)
+}
+
+fun ticketsSlotsState(overview: TicketsOverviewResponse): TicketsSlotsState =
+    ticketsSlotsState(overview.t3Available, overview.slots)
+
+/** Index into the four-step progress (open, work, PR, done) or null when no step is known. */
+fun ticketProgressStep(
+    phase: TicketsPhase,
+    reason: TicketsReason,
+): Int? =
+    when (phase) {
+        TicketsPhase.OPEN -> {
+            0
+        }
+
+        TicketsPhase.WORKING -> {
+            1
+        }
+
+        TicketsPhase.PR_OPEN -> {
+            2
+        }
+
+        TicketsPhase.DONE -> {
+            3
+        }
+
+        TicketsPhase.NEEDS_YOU -> {
+            when (reason) {
+                TicketsReason.CI_FAILED, TicketsReason.CI_RUNNING, TicketsReason.READY -> 2
+                else -> 1
+            }
+        }
+
+        TicketsPhase.UNKNOWN -> {
+            null
+        }
+    }
+
+sealed interface TicketsFailure {
+    data object PluginMissing : TicketsFailure
+
+    data object DevUnreachable : TicketsFailure
+
+    data class Server(
+        val code: String,
+        val message: String?,
+    ) : TicketsFailure
+
+    data class General(
+        val message: String?,
+    ) : TicketsFailure
+}
+
+private val KNOWN_TICKET_ERROR_CODES =
+    setOf(
+        "bad_request",
+        "not_found",
+        "github_unavailable",
+        "dev_unreachable",
+        "timeout",
+        "helper_failed",
+    )
+
+fun classifyTicketsError(error: NetworkError): TicketsFailure =
+    when (error) {
+        is NetworkError.Http -> {
+            val envelope = parseTicketsErrorBody(error.rawBody)
+            if (envelope == null) {
+                if (error.code == 404) {
+                    TicketsFailure.PluginMissing
+                } else {
+                    TicketsFailure.General(error.message)
+                }
+            } else if (envelope.code !in KNOWN_TICKET_ERROR_CODES) {
+                TicketsFailure.General(null)
+            } else if (envelope.code == "dev_unreachable") {
+                TicketsFailure.DevUnreachable
+            } else {
+                TicketsFailure.Server(envelope.code, envelope.message.takeIf { it.isNotBlank() })
+            }
+        }
+
+        is NetworkError.Connection -> {
+            TicketsFailure.General(error.message)
+        }
+
+        is NetworkError.AuthExpired -> {
+            TicketsFailure.General(error.message)
+        }
+
+        is NetworkError.Unknown -> {
+            TicketsFailure.General(error.message)
+        }
+    }
+
+fun parseTicketInstantMillis(value: String?): Long? =
+    value
+        ?.takeIf { it.isNotBlank() }
+        ?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
+
+fun formatTicketTime(
+    epochMillis: Long,
+    locale: Locale = Locale.getDefault(),
+): String = DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(Date(epochMillis))
+
+/** Polls only while the screen lifecycle is at least STARTED, so backgrounded screens stay quiet. */
+internal suspend fun runTicketsPolling(
+    lifecycle: Lifecycle,
+    intervalMs: Long = TICKETS_POLL_INTERVAL_MS,
+    onRefresh: suspend () -> Unit,
+) {
+    lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        while (currentCoroutineContext().isActive) {
+            onRefresh()
+            delay(intervalMs)
+        }
+    }
+}

@@ -28,6 +28,8 @@ sealed interface NetworkError {
         override val message: String,
         /** FastAPI's structured `detail` object when the error body carried one. */
         val detail: JsonObject? = null,
+        /** Raw error body, e.g. for plugin-specific `{ "error": { "code": … } }` envelopes. */
+        val rawBody: String? = null,
     ) : NetworkError
 
     data class Connection(
@@ -84,7 +86,7 @@ fun mapHttpError(
             in 500..599 -> "Server Error (HTTP $code): The server encountered an error."
             else -> "HTTP Error $code: Unexpected server response."
         }
-    return NetworkError.Http(code, message, detailObject)
+    return NetworkError.Http(code, message, detailObject, errorBody)
 }
 
 /** Decode the gateway's structured `api_key_rejected` 502 detail, when present. */

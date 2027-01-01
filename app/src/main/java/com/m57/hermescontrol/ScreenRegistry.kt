@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inbox
@@ -22,6 +23,7 @@ import com.m57.hermescontrol.ui.cron.CronJobsScreen as CronJobsScreenContent
 import com.m57.hermescontrol.ui.kanban.KanbanScreen as KanbanScreenContent
 import com.m57.hermescontrol.ui.sessions.SessionsScreen as HistoryScreenContent
 import com.m57.hermescontrol.ui.settings.SettingsScreen as SettingsScreenContent
+import com.m57.hermescontrol.ui.tickets.TicketsScreen as TicketsScreenContent
 
 /** Order of the tiles in „Apps entdecken“. */
 enum class AppGroup {
@@ -79,6 +81,12 @@ object ScreenRegistry {
                 Icons.Filled.Inbox,
                 null,
             ) { _, _ -> InboxMessagesContent() },
+            ScreenDefinition(
+                TicketsScreen,
+                R.string.screen_tickets,
+                Icons.Filled.ConfirmationNumber,
+                AppGroup.AUTOMATE,
+            ) { _, onBack -> TicketsScreenContent(onBack = onBack) },
             ScreenDefinition(
                 KanbanScreen,
                 R.string.screen_kanban,
