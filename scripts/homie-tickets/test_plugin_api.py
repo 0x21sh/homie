@@ -27,6 +27,8 @@ FAKE_SSH = """#!{python}
 import json, sys, time
 from pathlib import Path
 here = Path(__file__).parent
+with open(here / "stdin", "ab") as f:
+    f.write(sys.stdin.buffer.read())
 with open(here / "calls", "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\\n")
 plan = json.loads((here / "plan").read_text())
@@ -110,9 +112,68 @@ class PluginTest(unittest.TestCase):
                 self.assert_error(self.get(path), 400, "bad_request")
         self.assertEqual(self.calls(), [])
 
-    def test_only_get_is_routed(self):
-        for method in ("post", "put", "delete"):
-            self.assertEqual(getattr(self.client, method)(PREFIX + "/tickets/homie/1").status_code, 405)
+    def write(self, method, path, **kwargs):
+        return self.client.request(method, PREFIX + "/tickets/homie/" + path, **kwargs)
+
+    def stdin(self):
+        path = self.dir / "stdin"
+        return path.read_bytes().decode() if path.exists() else ""
+
+    def test_write_routes_send_fixed_commands(self):
+        text = "uebersicht homie; $(id) \"ü\"\nzweite Zeile"
+        for method, path, kwargs in (
+            ("PUT", "7/assignee", {}),
+            ("DELETE", "7/assignee", {}),
+            ("POST", "7/start", {"json": {"model": "opus"}}),
+            ("POST", "7/messages", {"json": {"text": text}}),
+        ):
+            self.assertEqual(self.write(method, path, **kwargs).status_code, 200)
+        self.assertEqual(
+            [c[-1] for c in self.calls()],
+            ["zuweisen homie 7 --json", "freigeben homie 7 --json", "umsetzen homie 7 opus --json",
+             "antwort homie 7 --json"])
+        # Only the message call leaves stdin open, and the text travels there alone.
+        self.assertEqual(["-n" in c for c in self.calls()], [True, True, True, False])
+        self.assertEqual(self.stdin(), text)
+        self.assertNotIn("zweite Zeile", json.dumps(self.calls()))
+
+    def test_invalid_write_never_reaches_ssh(self):
+        cases = [("PUT", "0/assignee", {}), ("DELETE", "1%3Bid/assignee", {}),
+                 ("POST", "x/start", {"json": {"model": "opus"}})]
+        for body in ({}, [], {"model": 1}, {"model": ""}, {"model": "opus --json"}, {"model": "opus\n"}):
+            cases.append(("POST", "1/start", {"json": body}))
+        for body in ({}, {"text": " \n "}, {"text": ["a"]}, {"text": "a" * 20_001}):
+            cases.append(("POST", "1/messages", {"json": body}))
+        cases.append(("POST", "1/messages", {"content": b'{"text": "\\ud800"}',
+                                             "headers": {"Content-Type": "application/json"}}))
+        cases.append(("POST", "1/messages", {"content": b"{", "headers": {"Content-Type": "application/json"}}))
+        # What a cross-site form could send.
+        cases.append(("POST", "1/start", {"content": b'{"model": "opus"}', "headers": {"Content-Type": "text/plain"}}))
+        for method, path, kwargs in cases:
+            with self.subTest(method=method, path=path, kwargs=str(kwargs)[:60]):
+                self.assert_error(self.write(method, path, **kwargs), 400, "bad_request")
+        self.assertEqual(self.calls(), [])
+
+    def test_writes_are_not_cached_and_refresh_reads(self):
+        self.get()
+        self.write("PUT", "1/assignee")
+        self.write("PUT", "1/assignee")
+        self.get()
+        self.assertEqual(len(self.calls()), 4)
+
+    def test_read_running_during_a_write_is_not_cached(self):
+        def load():
+            self.api._cache.clear()  # a write happens while this read runs
+            return "old"
+
+        self.assertEqual(self.api._cache.get(("k",), 10, load), "old")
+        self.assertEqual(self.api._cache.get(("k",), 10, lambda: "new"), "new")
+
+    def test_write_timeout_is_not_retried(self):
+        self.settings["timeout_seconds"] = 1
+        self.plan(sleep=5)
+        self.assert_error(self.write("POST", "1/start", json={"model": "opus"}), 504, "timeout")
+        self.assertEqual(len(self.calls()), 1)
 
     def test_unreachable(self):
         self.plan(stdout="", exit=255)
@@ -125,7 +186,8 @@ class PluginTest(unittest.TestCase):
 
     def test_helper_error_codes_are_kept(self):
         for number, (code, status) in enumerate(
-            (("not_found", 404), ("github_unavailable", 502), ("bad_request", 400)), start=1
+            (("not_found", 404), ("github_unavailable", 502), ("bad_request", 400), ("slots_full", 409),
+             ("already_started", 409), ("not_started", 409), ("t3_unavailable", 503)), start=1
         ):
             with self.subTest(code=code):
                 self.plan({"version": 1, "error": {"code": code, "message": "m"}}, exit=1)
@@ -198,15 +260,18 @@ class GatewayLoginTest(unittest.TestCase):
             client = TestClient(web_server.app, base_url="http://127.0.0.1")
             web_server.app.state.bound_host = None
             web_server.app.state.auth_required = False
-            paths = (PREFIX + "/overview?project=homie", PREFIX + "/tickets/homie/1")
-            for path in paths:
-                self.assertEqual(client.get(path).status_code, 401)
-                self.assertEqual(
-                    client.get(path, headers={"X-Hermes-Session-Token": "wrong"}).status_code, 401)
+            one = PREFIX + "/tickets/homie/1"
+            routes = (("GET", PREFIX + "/overview?project=homie", None), ("GET", one, None),
+                      ("PUT", one + "/assignee", None), ("DELETE", one + "/assignee", None),
+                      ("POST", one + "/start", {"model": "opus"}), ("POST", one + "/messages", {"text": "x"}))
+            for method, path, body in routes:
+                self.assertEqual(client.request(method, path, json=body).status_code, 401)
+                wrong = {"X-Hermes-Session-Token": "wrong"}
+                self.assertEqual(client.request(method, path, json=body, headers=wrong).status_code, 401)
             token = {"X-Hermes-Session-Token": web_server._SESSION_TOKEN}
-            for path in paths:
+            for method, path, body in routes:
                 # Logged in, but nothing is configured: the route itself answers.
-                response = client.get(path, headers=token)
+                response = client.request(method, path, json=body, headers=token)
                 self.assertEqual(response.json()["error"]["code"], "helper_failed", response.text)
 
 
