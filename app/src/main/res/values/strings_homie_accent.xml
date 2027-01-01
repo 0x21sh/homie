@@ -8,4 +8,9 @@
     <string name="settings_accent_preview_slider">Slider</string>
     <string name="settings_accent_preview_switch">Switch</string>
     <string name="bots_accent_moved_hint">Now set globally: Settings → Appearance → Accent Color</string>
+    <string name="settings_user_bubble_text">Text on accent</string>
+    <string name="settings_user_bubble_text_desc">For the text in your own chat bubbles</string>
+    <string name="settings_user_bubble_text_auto">Auto</string>
+    <string name="settings_user_bubble_text_custom">Custom chat text colour</string>
+    <string name="settings_user_bubble_text_preview">My message</string>
 </resources>

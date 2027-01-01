@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -39,7 +41,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.local.AccentStore
 import com.m57.hermescontrol.theme.AppDesign
+import com.m57.hermescontrol.theme.LocalUserBubbleTextColor
+import com.m57.hermescontrol.theme.UserMessageBubbleShape
 import com.m57.hermescontrol.theme.colorSchemeForDesign
 import com.m57.hermescontrol.theme.parseHexColor
 import com.m57.hermescontrol.ui.common.BubbleColorSpectrumPicker
@@ -68,6 +73,7 @@ internal val AccentPresets =
 internal fun AccentSection(
     accentHex: String?,
     onAccentChange: (String?) -> Unit,
+    onUserBubbleTextChange: (String?) -> Unit = AccentStore::setUserBubbleText,
 ) {
     // The active scheme already carries the accent, so this is also the default of the current mode.
     val accent = MaterialTheme.colorScheme.primary
@@ -133,8 +139,87 @@ internal fun AccentSection(
                 if (showCustom) {
                     BubbleColorSpectrumPicker(initialHex = shownHex, onColorChange = onAccentChange)
                 }
+                UserBubbleTextPicker(onUserBubbleTextChange)
                 AccentPreview()
             }
+        }
+    }
+}
+
+private val UserBubbleTextPresets = listOf("#FFFFFF", "#1C1B1F", "#E0E7FF", "#FEF3C7")
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UserBubbleTextPicker(onColorChange: (String?) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val customColor = LocalUserBubbleTextColor.current
+    val customHex = if (customColor == Color.Unspecified) null else hexOf(customColor)
+    val textColor = customColor.takeOrElse { colors.onPrimary }
+    var showCustom by rememberSaveable {
+        mutableStateOf(customHex != null && customHex !in UserBubbleTextPresets)
+    }
+
+    Column(
+        modifier = Modifier.testTag("settings_user_bubble_text"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(34.dp).background(textColor, CircleShape))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_user_bubble_text), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = stringResource(R.string.settings_user_bubble_text_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilterChip(
+                selected = !showCustom && customHex == null,
+                onClick = {
+                    showCustom = false
+                    onColorChange(null)
+                },
+                label = { Text(stringResource(R.string.settings_user_bubble_text_auto)) },
+                modifier = Modifier.testTag("user_bubble_text_auto"),
+            )
+            UserBubbleTextPresets.forEach { hex ->
+                AccentSwatch(
+                    color = parseHexColor(hex, Color.Unspecified),
+                    label = hex,
+                    tag = "user_bubble_text_$hex",
+                    selected = !showCustom && customHex == hex,
+                ) {
+                    showCustom = false
+                    onColorChange(hex)
+                }
+            }
+            CustomAccentSwatch(
+                selected = showCustom,
+                tag = "user_bubble_text_custom",
+                label = stringResource(R.string.settings_user_bubble_text_custom),
+            ) { showCustom = true }
+        }
+        Text(
+            text = stringResource(R.string.settings_user_bubble_text_preview),
+            modifier =
+                Modifier
+                    .background(colors.primary, UserMessageBubbleShape)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            color = textColor,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (showCustom) {
+            BubbleColorSpectrumPicker(initialHex = hexOf(textColor), onColorChange = onColorChange)
         }
     }
 }
@@ -150,24 +235,19 @@ private fun AccentSwatch(
     Box(
         modifier =
             Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
                 .semantics { contentDescription = label }
                 .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        val ring =
-            if (selected) {
-                Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-            } else {
-                Modifier
-            }
+        val ringColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
         Box(
             Modifier
                 .size(34.dp)
                 .clip(CircleShape)
                 .background(color)
-                .then(ring),
+                .border(if (selected) 2.dp else 1.dp, ringColor, CircleShape),
         )
     }
 }
@@ -175,16 +255,17 @@ private fun AccentSwatch(
 @Composable
 private fun CustomAccentSwatch(
     selected: Boolean,
+    tag: String = "accent_custom",
+    label: String = stringResource(R.string.settings_accent_custom),
     onClick: () -> Unit,
 ) {
-    val label = stringResource(R.string.settings_accent_custom)
     Box(
         modifier =
             Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clickable(role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = label }
-                .testTag("accent_custom"),
+                .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
         Box(

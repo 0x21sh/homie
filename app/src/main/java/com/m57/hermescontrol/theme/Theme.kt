@@ -31,6 +31,7 @@ fun HermesControlTheme(
     appFont: AppFont = AppFont.DEFAULT,
     appDesign: AppDesign = LocalAppDesign.current,
     accentHex: String? = LocalAccentHex.current,
+    userBubbleTextHex: String? = null,
     content: @Composable () -> Unit,
 ) {
     val darkTheme =
@@ -52,6 +53,14 @@ fun HermesControlTheme(
         LocalReadingFontFamily provides appFont.readingFamily,
         LocalAppFont provides appFont,
         LocalChatBubbleStyle provides chatBubbleStyle,
+        LocalUserBubbleTextColor provides
+            if (appDesign ==
+                AppDesign.CLASSIC
+            ) {
+                parseHexColor(userBubbleTextHex, Color.Unspecified)
+            } else {
+                Color.Unspecified
+            },
         LocalHermesStatusColors provides statusColors,
         LocalSpacing provides SpacingDefaults,
         LocalMotion provides MotionDefaults,
