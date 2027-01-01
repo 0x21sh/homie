@@ -181,7 +181,12 @@ fun UserBubble(
                 } else {
                     bubbleColors.content
                 }
-            MessageTapMenu(content = message.content, enabled = !message.isStreaming, message = message) {
+            MessageTapMenu(
+                content = message.content,
+                enabled = !message.isStreaming,
+                message = message,
+                swipeToReply = displayContent.isNotBlank(),
+            ) {
                 Surface(
                     modifier = Modifier.widthIn(max = maxBubbleWidth).testTag("chat_bubble_user"),
                     shape =

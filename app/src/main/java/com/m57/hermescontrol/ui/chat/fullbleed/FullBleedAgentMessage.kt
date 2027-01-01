@@ -48,10 +48,12 @@ import com.m57.hermescontrol.ui.chat.MarkdownText
 import com.m57.hermescontrol.ui.chat.MessageSegment
 import com.m57.hermescontrol.ui.chat.TokenEstimator
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
+import com.m57.hermescontrol.ui.chat.components.LocalMessageMenuActions
 import com.m57.hermescontrol.ui.chat.components.MessageReactionChips
 import com.m57.hermescontrol.ui.chat.components.MessageTapMenu
 import com.m57.hermescontrol.ui.chat.components.ReasoningCard
 import com.m57.hermescontrol.ui.chat.components.SpeechPlaybackButton
+import com.m57.hermescontrol.ui.chat.components.SwipeToReply
 import com.m57.hermescontrol.ui.chat.components.rememberCopyFeedback
 import com.m57.hermescontrol.ui.chat.orbit.LocalOrbitChatAuthor
 import com.m57.hermescontrol.ui.chat.orbit.OrbitAuthorRow
@@ -131,64 +133,71 @@ internal fun FullBleedAgentMessage(
         if (orbitAuthor != null && message.content.isNotBlank()) {
             OrbitAuthorRow(author = orbitAuthor, timestamp = message.timestamp)
         }
-        AgentBubbleContainer {
-            segments.forEach { segment ->
-                when (segment) {
-                    is MessageSegment.Text -> {
-                        val renderedMarkdown: @Composable () -> Unit = {
-                            ChatReadingTypography {
-                                MarkdownText(
-                                    text = segment.text,
-                                    textColor = textColor,
-                                    isStreaming = message.isStreaming,
-                                    searchQuery = searchQuery,
-                                    isCurrentMatch = isCurrentMatch,
-                                    onImageClick = onImageClick,
-                                    onArtifactClick = onArtifactClick,
-                                )
+        val reply = LocalMessageMenuActions.current.onReply
+        val hasProse = segments.any { it is MessageSegment.Text && it.text.isNotBlank() }
+        SwipeToReply(
+            messageId = message.id,
+            onReply = reply?.takeIf { !message.isStreaming && hasProse }?.let { { it(message) } },
+        ) {
+            AgentBubbleContainer {
+                segments.forEach { segment ->
+                    when (segment) {
+                        is MessageSegment.Text -> {
+                            val renderedMarkdown: @Composable () -> Unit = {
+                                ChatReadingTypography {
+                                    MarkdownText(
+                                        text = segment.text,
+                                        textColor = textColor,
+                                        isStreaming = message.isStreaming,
+                                        searchQuery = searchQuery,
+                                        isCurrentMatch = isCurrentMatch,
+                                        onImageClick = onImageClick,
+                                        onArtifactClick = onArtifactClick,
+                                    )
+                                }
+                            }
+                            MessageTapMenu(
+                                content = message.content,
+                                enabled = !message.isStreaming,
+                                message = message,
+                                showLocalReaction = false,
+                                selectionContent = renderedMarkdown,
+                            ) {
+                                if (message.isStreaming) {
+                                    SelectionContainer { renderedMarkdown() }
+                                } else {
+                                    renderedMarkdown()
+                                }
                             }
                         }
-                        MessageTapMenu(
-                            content = message.content,
-                            enabled = !message.isStreaming,
-                            message = message,
-                            showLocalReaction = false,
-                            selectionContent = renderedMarkdown,
-                        ) {
-                            if (message.isStreaming) {
-                                SelectionContainer { renderedMarkdown() }
-                            } else {
-                                renderedMarkdown()
-                            }
-                        }
-                    }
 
-                    is MessageSegment.Media -> {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        InlineAttachment(
-                            attachment = segment.attachment,
-                            textColor = textColor,
-                            onOpen = onOpenAttachment,
-                            onSave = onSaveAttachment,
-                            savingPath = savingAttachmentPath,
-                            openingPath = openingAttachmentPath,
-                            canSave = canSaveAttachment,
-                            onImageClick = onImageClick,
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        is MessageSegment.Media -> {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            InlineAttachment(
+                                attachment = segment.attachment,
+                                textColor = textColor,
+                                onOpen = onOpenAttachment,
+                                onSave = onSaveAttachment,
+                                savingPath = savingAttachmentPath,
+                                openingPath = openingAttachmentPath,
+                                canSave = canSaveAttachment,
+                                onImageClick = onImageClick,
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                        }
                     }
                 }
-            }
 
-            if (!message.isStreaming) {
-                val localReaction =
-                    com.m57.hermescontrol.ui.chat.components
-                        .rememberLocalReaction(message.id)
-                MessageReactionChips(
-                    com.m57.hermescontrol.ui.chat.components
-                        .withLocalReaction(message.reactions, localReaction),
-                    Modifier.padding(top = 2.dp),
-                )
+                if (!message.isStreaming) {
+                    val localReaction =
+                        com.m57.hermescontrol.ui.chat.components
+                            .rememberLocalReaction(message.id)
+                    MessageReactionChips(
+                        com.m57.hermescontrol.ui.chat.components
+                            .withLocalReaction(message.reactions, localReaction),
+                        Modifier.padding(top = 2.dp),
+                    )
+                }
             }
         }
 

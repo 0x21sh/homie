@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.hrm.latex.renderer.measure.LatexMeasurerState
 import com.m57.hermescontrol.theme.SearchHighlightColors
+import com.m57.hermescontrol.ui.chat.components.excludeSwipeToReply
 import com.m57.hermescontrol.util.BidiUtils
 
 @Composable
@@ -89,7 +90,7 @@ fun MarkdownTable(
             val scrollState = rememberScrollState()
             val scrollModifier =
                 if (layoutResult.requiresScroll) {
-                    Modifier.horizontalScroll(scrollState)
+                    Modifier.excludeSwipeToReply().horizontalScroll(scrollState)
                 } else {
                     Modifier
                 }
