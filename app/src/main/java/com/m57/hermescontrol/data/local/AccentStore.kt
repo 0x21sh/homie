@@ -10,10 +10,6 @@ interface AccentPersistence {
     fun load(): String?
 
     fun save(hex: String?)
-
-    fun loadUserBubbleText(): String?
-
-    fun saveUserBubbleText(hex: String?)
 }
 
 class SharedPreferencesAccentPersistence(
@@ -27,16 +23,9 @@ class SharedPreferencesAccentPersistence(
         prefs.edit().putString(KEY_ACCENT, hex).apply()
     }
 
-    override fun loadUserBubbleText(): String? = prefs.getString(KEY_USER_BUBBLE_TEXT, null)
-
-    override fun saveUserBubbleText(hex: String?) {
-        prefs.edit().putString(KEY_USER_BUBBLE_TEXT, hex).apply()
-    }
-
     private companion object {
         const val PREFS_NAME = "homie_accent"
         const val KEY_ACCENT = "accent_hex"
-        const val KEY_USER_BUBBLE_TEXT = "user_bubble_text_hex"
     }
 }
 
@@ -50,9 +39,6 @@ object AccentStore {
     private val _accent = MutableStateFlow<String?>(null)
     val accent: StateFlow<String?> = _accent.asStateFlow()
 
-    private val _userBubbleText = MutableStateFlow<String?>(null)
-    val userBubbleText: StateFlow<String?> = _userBubbleText.asStateFlow()
-
     fun init(context: Context) {
         attach(SharedPreferencesAccentPersistence(context))
     }
@@ -60,7 +46,6 @@ object AccentStore {
     internal fun attach(store: AccentPersistence) {
         persistence = store
         _accent.value = normalize(store.load())
-        _userBubbleText.value = normalize(store.loadUserBubbleText())
     }
 
     fun setAccent(hex: String?) {
@@ -70,14 +55,6 @@ object AccentStore {
         if (_accent.value == value) return
         _accent.value = value
         persistence?.save(value)
-    }
-
-    fun setUserBubbleText(hex: String?) {
-        val value = normalize(hex)
-        if (hex != null && value == null) return
-        if (_userBubbleText.value == value) return
-        _userBubbleText.value = value
-        persistence?.saveUserBubbleText(value)
     }
 
     private fun normalize(hex: String?): String? =

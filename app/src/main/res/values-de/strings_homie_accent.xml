@@ -8,9 +8,4 @@
     <string name="settings_accent_preview_slider">Slider</string>
     <string name="settings_accent_preview_switch">Schalter</string>
     <string name="bots_accent_moved_hint">Wird jetzt global festgelegt: Einstellungen → Darstellung → Akzentfarbe</string>
-    <string name="settings_user_bubble_text">Schrift auf Akzent</string>
-    <string name="settings_user_bubble_text_desc">Für den Text in deinen eigenen Chatblasen</string>
-    <string name="settings_user_bubble_text_auto">Auto</string>
-    <string name="settings_user_bubble_text_custom">Eigene Chat-Schriftfarbe</string>
-    <string name="settings_user_bubble_text_preview">Meine Nachricht</string>
 </resources>

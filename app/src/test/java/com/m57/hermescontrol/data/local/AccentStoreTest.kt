@@ -8,18 +8,11 @@ import org.junit.Test
 class AccentStoreTest {
     private class FakePersistence(
         var stored: String? = null,
-        var storedUserBubbleText: String? = null,
     ) : AccentPersistence {
         override fun load() = stored
 
         override fun save(hex: String?) {
             stored = hex
-        }
-
-        override fun loadUserBubbleText() = storedUserBubbleText
-
-        override fun saveUserBubbleText(hex: String?) {
-            storedUserBubbleText = hex
         }
     }
 

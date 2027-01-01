@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
@@ -60,7 +59,6 @@ import com.m57.hermescontrol.theme.ChatReadingTypography
 import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
-import com.m57.hermescontrol.theme.LocalUserBubbleTextColor
 import com.m57.hermescontrol.theme.UserBubbleColors
 import com.m57.hermescontrol.theme.UserMessageBubbleShape
 import com.m57.hermescontrol.theme.userBubbleColors
@@ -171,7 +169,6 @@ fun UserBubble(
                 }
             val bubbleColor = bubble.container
             val userBubbleTextColor = bubble.content
-            val messageTextColor = LocalUserBubbleTextColor.current.takeOrElse { userBubbleTextColor }
             MessageTapMenu(content = message.content, enabled = !message.isStreaming, message = message) {
                 Surface(
                     modifier = Modifier.widthIn(max = maxBubbleWidth).testTag("chat_bubble_user"),
@@ -218,7 +215,7 @@ fun UserBubble(
                                 ChatReadingTypography {
                                     Text(
                                         text = highlightedText,
-                                        color = messageTextColor,
+                                        color = userBubbleTextColor,
                                         style =
                                             MaterialTheme.typography.bodyMedium.copy(
                                                 textDirection =
