@@ -408,7 +408,7 @@ class ModelViewModel(
         _uiState.update { it.copy(modelPickerBusy = true) }
         viewModelScope.launch {
             val result =
-                withContext(Dispatchers.IO) {
+                withContext(ioDispatcher) {
                     safeApiCall {
                         ApiClient.hermesApi.setModelAssignment(
                             ModelAssignmentRequest(

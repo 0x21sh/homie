@@ -17,6 +17,7 @@ class ExpressiveComponentCoverageTest {
             setOf(
                 "ui/common/ExpressiveButtons.kt",
                 "ui/common/ExpressiveIconButton.kt",
+                "ui/common/ExpressiveProgress.kt",
                 "ui/common/ExpressiveSwitch.kt",
             )
         val offenders =
