@@ -471,7 +471,7 @@ fun FullBleedChatList(
                                         key = "reasoning-${firstReasoning.id}",
                                         contentType = FullBleedContentType.REASONING,
                                     ) {
-                                        Box(Modifier.padding(horizontal = 8.dp)) {
+                                        Box(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 6.dp)) {
                                             ReasoningCard(
                                                 steps =
                                                     reasoningSteps.map { message ->
