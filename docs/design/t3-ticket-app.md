@@ -3,7 +3,7 @@
 Status: **Vorschlag, wartet auf Freigabe** · Stand: 01.01.2027 · Owner: Thomas (0x21)
 
 Dieses Dokument ist das Ergebnis der Evaluierung. Es enthält bewusst keinen App-Code. Umgesetzt wird
-erst nach Freigabe der Entscheidungen in Abschnitt 10.
+erst nach Freigabe der Entscheidungen in Abschnitt 11.
 
 ## 1. Empfehlung in Kürze
 
@@ -130,7 +130,7 @@ harmlosen Vermerk mit einem kostenpflichtigen Start vermischen.
   Überraschung. „Mir zuweisen“ reicht als Merkzettel.
 - **Empfohlene Regeländerung:** Ein Thread, der nur seinen PR beobachtet, sollte keinen Slot belegen.
   Er kann aber bei roter CI oder einem Review wieder loslaufen, dann wären kurzzeitig vier aktiv.
-  Das ist eine Entscheidung für Thomas (Abschnitt 10), bis dahin bleibt die heutige Zählung.
+  Das ist eine Entscheidung für Thomas (Abschnitt 11), bis dahin bleibt die heutige Zählung.
 
 ## 6. Umfang
 
@@ -243,11 +243,50 @@ Der Umfang ist relativ angegeben (S, M, L), keine Zeitschätzung.
 Die vorhandenen Textbefehle von `t3auftrag` bleiben unverändert, damit Cody weiter funktioniert.
 Nach v1a lohnt sich ein Halt: Reicht die Übersicht im Alltag, oder fehlt etwas anderes als gedacht?
 
-## 10. Offene Entscheidungen für Thomas
+## 10. Nutzung durch andere
+
+v1 ist für Thomas' Aufbau gedacht. Damit andere die App nutzen können, gelten diese Voraussetzungen:
+
+| Wo | Voraussetzung |
+|---|---|
+| Hermes-Host | Selbst gehostetes Hermes mit dem Plugin `homie-tickets` |
+| Hermes-Host | Privater SSH-Schlüssel, lesbar nur für das Konto, unter dem Hermes läuft, und der geprüfte Host-Schlüssel des Entwicklungsservers |
+| Entwicklungsserver | Öffentlicher Teil dieses Schlüssels in `~/.ssh/authorized_keys`, beschränkt auf den Helfer |
+| Entwicklungsserver | Unter **demselben Benutzer**: laufender T3-Code-Server, angemeldete Modell-Anbieter, `gh` mit Anmeldung, der Helfer |
+| Homie | Nichts außer der vorhandenen Gateway-Anmeldung |
+
+Der private Schlüssel verlässt den Hermes-Host nie. Er wird eigens hierfür erzeugt und weder in Homie
+noch im Chat eingegeben. Im Plugin stehen nur Host, Benutzer und der Pfad zum Schlüssel. Auf dem
+Entwicklungsserver sieht der Eintrag so aus:
+
+```
+restrict,command="/home/<user>/.local/bin/t3auftrag" ssh-ed25519 <öffentlicher Schlüssel> homie-tickets
+```
+
+- **T3 Connect ist nicht nötig.** Gebraucht wird T3 Code. T3 Connect ist dessen optionaler
+  Fernzugriff. Der Helfer läuft auf demselben Rechner wie T3 und spricht es lokal an.
+- **SSH entfällt**, wenn Hermes und T3 unter demselben Benutzer auf einem Rechner laufen. Das Plugin
+  sollte den Helfer dann direkt starten können.
+- **Der Helfer muss verteilbar werden.** `t3auftrag` ist heute ein privates Skript mit festem Projekt,
+  festen Modellen und deutschen Texten. Nötig sind eine Konfigurationsdatei, ein Platz im Repo und eine
+  Prüfung der Voraussetzungen (`check`), deren Ergebnis die App anzeigt.
+
+### Gibt es ein Standardprotokoll?
+
+Teilweise. T3 Code bietet unter `/mcp` einen Server für **MCP**, einen offenen Standard, mit
+OAuth-Anmeldung und den Rechten `orchestration:read` und `orchestration:operate`. Das eigene
+HTTP/WebSocket-Protokoll der T3-Clients ist dagegen T3-spezifisch.
+
+MCP könnte SSH später ersetzen, wenn der Entwicklungsserver für Hermes erreichbar ist. Es ersetzt aber
+nicht den Helfer: Slot-Limit, Ticket-Zuordnung und der Assignee kommen nicht aus T3. Auch sind die
+MCP-Rechte breiter als der feste Befehl. Deshalb bleibt v1 bei SSH. Die Plugin-Routen hängen nicht vom
+Transport ab, ein Wechsel ließe Homie unverändert.
+
+## 11. Offene Entscheidungen für Thomas
 
 | # | Frage | Empfehlung |
 |---|---|---|
-| 1 | Anbindung über das Gateway statt direkt? | Ja |
+| 1 | Anbindung über das Gateway statt direkt? | **Entschieden: Ja**, per SSH zum Helfer (Thomas, 01.01.2027) |
 | 2 | v1 mit beiden Zuweisungsarten, als getrennte Aktionen? | Ja |
 | 3 | Startansicht „Alle offenen“, weil noch nichts zugewiesen ist? | Ja, „Meine“ als Filter |
 | 4 | Sollen Threads, die nur ihren PR beobachten, einen Slot belegen? | Nein, sobald die Phasen verlässlich sind |
