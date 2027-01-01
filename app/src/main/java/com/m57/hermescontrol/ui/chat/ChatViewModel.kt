@@ -51,6 +51,7 @@ import com.m57.hermescontrol.data.repository.VoiceLiveRepository
 import com.m57.hermescontrol.data.repository.VoiceLiveStatusInvalidation
 import com.m57.hermescontrol.data.repository.VoiceNoteRepository
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
+import com.m57.hermescontrol.data.session.ChatReadCursorStore
 import com.m57.hermescontrol.data.session.DeletedSessionEvents
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.ws.ChangeEvents
@@ -9611,6 +9612,7 @@ class ChatViewModel(
      */
     private fun recoverGoneSession(sessionId: String) {
         if (_uiState.value.currentSessionId != sessionId) return
+        AuthManager.currentDataScope()?.let { ChatReadCursorStore.remove(it, sessionId) }
         if (sessionGoneRecoveryInFlight) return
         if (_uiState.value.messages.isNotEmpty()) {
             cancelResumeRetry()
@@ -9770,6 +9772,12 @@ class ChatViewModel(
             )
         }
         resumeSession(sessionId, generation)
+    }
+
+    internal fun loadUnreadHistoryPage(): Boolean {
+        val previous = olderJob
+        loadOlderMessages()
+        return olderJob !== previous
     }
 
     fun loadOlderMessages() {

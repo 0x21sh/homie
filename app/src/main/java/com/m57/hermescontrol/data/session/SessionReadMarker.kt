@@ -83,7 +83,13 @@ class SessionReadMarker(
                         slots.withPermit {
                             val written =
                                 writeRead(id, profile, requestScope) || writeRead(id, profile, requestScope)
-                            if (written) _localReads.update { it + (id to nowSeconds()) }
+                            if (written) {
+                                _localReads.update { it + (id to nowSeconds()) }
+                                // Read as a whole: drop the chat's own cursor so it opens at the bottom.
+                                requestScope()?.let {
+                                    ChatReadCursorStore.remove(it.copy(activeProfileId = profile), id)
+                                }
+                            }
                             written
                         }
                     }
@@ -105,15 +111,9 @@ class SessionReadMarker(
         return result is NetworkResult.Success
     }
 
-    // Fork (homie): sessions the user marked unread from the chat; leaving that chat must not re-read them.
-    private val keepUnread =
-        java.util.concurrent.ConcurrentHashMap
-            .newKeySet<String>()
-
     /** Marks [sessionId] unread on the server (`{"unread": true}`) and drops this phone's local read. */
     fun markUnread(sessionId: String?) {
         val id = sessionId?.takeIf { it.isNotBlank() } ?: return
-        keepUnread += id
         _localReads.update { it - id }
         scope.launch {
             try {
@@ -129,13 +129,6 @@ class SessionReadMarker(
                 logFailure("Mark unread failed for $id", e)
             }
         }
-    }
-
-    /** Chat opened [sessionId]: marks it read now and returns the action to run when the user leaves it. */
-    fun chatOpened(sessionId: String?): () -> Unit {
-        sessionId?.let { keepUnread -= it }
-        markRead(sessionId)
-        return { if (sessionId == null || !keepUnread.remove(sessionId)) markRead(sessionId) }
     }
 
     companion object {

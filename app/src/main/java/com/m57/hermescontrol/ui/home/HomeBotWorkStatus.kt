@@ -20,6 +20,7 @@ import com.m57.hermescontrol.data.model.SessionLiveStatus
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiRead
+import com.m57.hermescontrol.data.session.ChatReadCursorStore
 import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.session.UnreadTrackingBaseline
@@ -104,7 +105,8 @@ internal fun rememberHomeBotStatuses(
                     }.map { Unit }
             val sharedChanges = ChangeEventHub.events.filter { it.type == ChangeEvents.SESSIONS }.map { Unit }
             val localReadChanges = SessionReadMarker.shared.localReads.map { Unit }
-            merge(ticks, turnChanges, sharedChanges, localReadChanges).conflate().collect {
+            val cursorChanges = ChatReadCursorStore.caughtUp.map { Unit }
+            merge(ticks, turnChanges, sharedChanges, localReadChanges, cursorChanges).conflate().collect {
                 val generation = HermesWsClient.connectionGeneration
 
                 suspend fun fetch(profile: String?): LiveSessionSnapshot? =
@@ -124,6 +126,7 @@ internal fun rememberHomeBotStatuses(
                 val legacy = if (haveSocket && !scopedSocket) quietSnapshot { fetch(null) } else null
                 val legacyWorking = workingHomeBotsFromUnscopedSnapshot(profiles, legacy)
                 val readsSnapshot = SessionReadMarker.shared.localReads.value
+                val cursorReads = ChatReadCursorStore.caughtUp.value
                 val byName = profiles.associateBy { it.name }
                 val fetched =
                     fetchHomeBotStatuses(profiles.map { it.name }) { profile ->
@@ -140,9 +143,15 @@ internal fun rememberHomeBotStatuses(
                             withoutInternalRuns(sharedSessions, BOT_STATUS_SESSION_LIMIT) {
                                 readSharedBotSessions(scope, profile, INTERNAL_RUN_SOURCES_QUERY)
                             }
+                        val botScope = scope.copy(activeProfileId = profile)
+                        val reads = readsSnapshot.toMutableMap()
+                        for (chat in chats) {
+                            val cursorRead = cursorReads[botScope.persistentKey(chat.id)] ?: continue
+                            reads[chat.id] = maxOf(reads[chat.id] ?: cursorRead, cursorRead)
+                        }
                         HomeBotProbe(
                             working = isWorking,
-                            unread = countSharedUnread(chats, readsSnapshot, untrackedSince = untrackedSince),
+                            unread = countSharedUnread(chats, reads, untrackedSince = untrackedSince),
                             waiting = countWaitingSessions(chats, snapshot),
                         )
                     }

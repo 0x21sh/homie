@@ -26,6 +26,7 @@ import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.remote.safeApiRead
+import com.m57.hermescontrol.data.session.ChatReadCursorStore
 import com.m57.hermescontrol.data.session.DeletedSessionEvents
 import com.m57.hermescontrol.data.session.INTERNAL_RUN_SOURCES_QUERY
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
@@ -59,6 +60,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -167,6 +169,8 @@ data class SessionsUiState(
     val attention: Map<String, SessionLiveStatus> = emptyMap(),
     // Reads made on this phone (session id → epoch seconds); hides a stale shared unread flag.
     val localReads: Map<String, Double> = emptyMap(),
+    val cursorReads: Map<String, Double> = emptyMap(),
+    val cursorScope: DataScope? = null,
     // Named projects used to label each row with the workspace it belongs to.
     val projects: List<ProjectInfo> = emptyList(),
 ) {
@@ -183,9 +187,15 @@ data class SessionsUiState(
         val row = sessions.firstOrNull { it.id == sessionId }
         val status =
             liveStatuses[sessionId] ?: attention[sessionId]
-                ?: row?.let { sharedStatusOf(it, localReads[sessionId], nowSeconds) }
+                ?: row?.let { sharedStatusOf(it, localReadAt(sessionId), nowSeconds) }
         // DONE is drawn as unread, which an internal run never is.
         return status.takeUnless { it == SessionLiveStatus.DONE && row?.isInternalRun == true }
+    }
+
+    private fun localReadAt(sessionId: String): Double? {
+        val cursorRead = cursorScope?.let { cursorReads[it.persistentKey(sessionId)] }
+        val explicitRead = localReads[sessionId]
+        return if (cursorRead == null) explicitRead else maxOf(cursorRead, explicitRead ?: cursorRead)
     }
 
     val archivedQuery: String? get() = if (showArchived) "only" else null
@@ -324,6 +334,11 @@ class SessionsViewModel(
         viewModelScope.launch {
             SessionReadMarker.shared.localReads.collect { reads ->
                 _uiState.update { if (it.localReads == reads) it else it.copy(localReads = reads) }
+            }
+        }
+        viewModelScope.launch {
+            combine(AuthManager.dataScopeFlow, ChatReadCursorStore.caughtUp, ::Pair).collect { (scope, reads) ->
+                _uiState.update { it.copy(cursorScope = scope, cursorReads = reads) }
             }
         }
         // Issue #784: gateway broadcasts sessions.changed — refresh the list
@@ -1501,7 +1516,10 @@ class SessionsViewModel(
             if (owner != null && currentActionScope() != owner) return@launch
             when (result) {
                 is NetworkResult.Success -> {
-                    draftScope?.let { ComposerDraftStore.initialized()?.remove(ComposerDraftKey(it, sessionId)) }
+                    draftScope?.let {
+                        ComposerDraftStore.initialized()?.remove(ComposerDraftKey(it, sessionId))
+                        ChatReadCursorStore.remove(it, sessionId)
+                    }
                     sessionAttentionScopeKey(draftScope)?.let { SessionAttentionStore.clear(it, sessionId) }
                     if (AuthManager.getLastOpenedSessionId() == sessionId) {
                         AuthManager.clearLastOpenedSessionId()
@@ -1575,7 +1593,10 @@ class SessionsViewModel(
                     DeletedSessionEvents.emit(removedIds)
                     draftScope?.let { owner ->
                         val draftStore = ComposerDraftStore.initialized()
-                        removedIds.forEach { draftStore?.remove(ComposerDraftKey(owner, it)) }
+                        removedIds.forEach {
+                            draftStore?.remove(ComposerDraftKey(owner, it))
+                            ChatReadCursorStore.remove(owner, it)
+                        }
                     }
                     sessionAttentionScopeKey(draftScope)?.let { key ->
                         removedIds.forEach { SessionAttentionStore.clear(key, it) }

@@ -2271,7 +2271,6 @@
     <string name="remote_bot_reason_unreadable">Its list of Bots cannot be read.</string>
     <string name="remote_bot_reason_unconfirmed">Joining was not confirmed.</string>
     <string name="remote_bot_reason_other">It cannot join right now.</string>
-
     <!-- Fork (homie): read-only Tickets app (issue #187) -->
     <string name="screen_tickets">Tickets</string>
     <string name="tickets_detail_title">#%1$d</string>
@@ -2345,4 +2344,6 @@
     <string name="tickets_progress_done">Done</string>
     <string name="tickets_done_expand">Show done tickets</string>
     <string name="tickets_done_collapse">Hide done tickets</string>
+
+    <string name="chat_new_messages_divider">New messages</string>
 </resources>

@@ -8,6 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Changed
+
+- A chat with unread replies opens at the first one, below a "New messages" divider (#169).
+- Opening or leaving a chat no longer marks it read on the server. Homie tracks how far this phone has read and updates its own badges; other devices keep the unread badge until you use "Mark all read" (#169).
+
 ## [1.6.19] - 2027-01-01
 
 ### Changed
