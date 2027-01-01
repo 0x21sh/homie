@@ -322,8 +322,6 @@
     <string name="settings_about_update_allow_sources">Leisti diegimą iš šio šaltinio</string>
     <string name="settings_about_update_open_settings">Atverti nustatymus</string>
     <string name="settings_about_update_retry">Bandyti dar kartą</string>
-    <string name="settings_about_rc_updates_title">Ieškoti leidimo kandidato atnaujinimų</string>
-    <string name="settings_about_rc_updates_desc">Įdiegti išankstines RC versijas. Jos gali būti mažiau stabilios.</string>
     <string name="settings_summary_profiles">Išsaugota: %1$d</string>
     <string name="settings_summary_theme_system">Sistema</string>
     <string name="settings_summary_theme_light">Šviesi</string>

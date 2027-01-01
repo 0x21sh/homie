@@ -324,8 +324,6 @@
     <string name="settings_about_update_allow_sources">Autoriser les installations à partir de cette source</string>
     <string name="settings_about_update_open_settings">Ouvrir les paramètres</string>
     <string name="settings_about_update_retry">Réessayer</string>
-    <string name="settings_about_rc_updates_title">Vérifier les mises à jour des versions candidates</string>
-    <string name="settings_about_rc_updates_desc">Installer les versions RC préliminaires. Ils peuvent être moins stables.</string>
     <string name="settings_summary_profiles">%1$d enregistré</string>
     <string name="settings_summary_theme_system">Système</string>
     <string name="settings_summary_theme_light">Lumière</string>

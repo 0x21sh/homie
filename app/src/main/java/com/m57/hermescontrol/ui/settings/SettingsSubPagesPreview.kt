@@ -374,7 +374,6 @@ private fun SettingsAboutSubPagePreview() {
             ) {
                 AboutSection(
                     updateState = AppUpdateState.UpToDate(latestTag = "v1.24.0"),
-                    checkReleaseCandidateUpdates = false,
                 )
             }
         }

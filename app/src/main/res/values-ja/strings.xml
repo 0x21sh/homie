@@ -291,8 +291,6 @@
     <string name="settings_about_update_allow_sources">このソースからインストールを許可する</string>
     <string name="settings_about_update_open_settings">設定を開く</string>
     <string name="settings_about_update_retry">再試行</string>
-    <string name="settings_about_rc_updates_title">リリース候補の更新をチェック</string>
-    <string name="settings_about_rc_updates_desc">プレリリース版（RC）も更新対象にします。通常版より不安定な場合があります。</string>
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">%1$d件保存済み</string>
     <string name="settings_summary_theme_system">端末の設定に合わせる</string>

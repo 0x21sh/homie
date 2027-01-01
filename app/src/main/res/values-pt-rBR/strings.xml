@@ -324,8 +324,6 @@
     <string name="settings_about_update_allow_sources">Permitir instalações desta fonte</string>
     <string name="settings_about_update_open_settings">Abrir configurações</string>
     <string name="settings_about_update_retry">Tentar novamente</string>
-    <string name="settings_about_rc_updates_title">Verifique as atualizações do release candidate</string>
-    <string name="settings_about_rc_updates_desc">Instale compilações RC de pré-lançamento. Eles podem ser menos estáveis.</string>
     <string name="settings_summary_profiles">%1$d salvo</string>
     <string name="settings_summary_theme_system">Sistema</string>
     <string name="settings_summary_theme_light">Luz</string>

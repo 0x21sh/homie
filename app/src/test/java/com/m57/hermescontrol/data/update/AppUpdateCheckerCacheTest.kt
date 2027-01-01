@@ -75,18 +75,16 @@ class AppUpdateCheckerCacheTest {
     fun fetchLatestRelease_concurrentRequestsCoalesceToSingleScan() =
         runTest {
             enqueue(STABLE_BODY)
-            enqueue(RELEASES_BODY_PAGE_1)
 
             val checkerInstance = checker()
 
-            val d1 = async { checkerInstance.fetchLatestRelease(includeReleaseCandidates = true) }
-            val d2 = async { checkerInstance.fetchLatestRelease(includeReleaseCandidates = true) }
+            val d1 = async { checkerInstance.fetchLatestRelease() }
+            val d2 = async { checkerInstance.fetchLatestRelease() }
             val results = awaitAll(d1, d2)
 
-            assertEquals("v1.25.0-rc.3", results[0]?.tagName)
-            assertEquals("v1.25.0-rc.3", results[1]?.tagName)
-            // 1 for stable latest + 1 for releases list = 2 requests total
-            assertEquals(2, server.requestCount)
+            assertEquals("v1.24.2", results[0]?.tagName)
+            assertEquals("v1.24.2", results[1]?.tagName)
+            assertEquals(1, server.requestCount)
         }
 
     @Test
@@ -141,7 +139,7 @@ class AppUpdateCheckerCacheTest {
     @Test
     fun fetchLatestRelease_revalidatesAllPaginationPagesWithConditionalHeadersAndReusesCachedNextLink() =
         runTest {
-            enqueue(STABLE_BODY, headers = mapOf("ETag" to "\"stable-etag-1\""))
+            enqueue("{}", headers = mapOf("ETag" to "\"stable-etag-1\""))
             val page2Url = server.url("/repos/Hy4ri/hermes-mobile/releases?per_page=100&page=2").toString()
             enqueue(
                 RELEASES_BODY_PAGE_1,
@@ -159,8 +157,8 @@ class AppUpdateCheckerCacheTest {
             var currentTime = 1_000L
             val checkerInstance = checker(nowMs = { currentTime }, metadataTtlMs = 60_000L)
 
-            val first = checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
-            assertEquals("v1.26.0-rc.1", first?.tagName)
+            val first = checkerInstance.fetchLatestRelease()
+            assertEquals("v1.26.0", first?.tagName)
             assertEquals(3, server.requestCount)
 
             server.takeRequest() // latest
@@ -174,8 +172,8 @@ class AppUpdateCheckerCacheTest {
             enqueue("", code = 304) // page 1 304 (Link absent in 304 retains cached next)
             enqueue("", code = 304) // page 2 304
 
-            val second = checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
-            assertEquals("v1.26.0-rc.1", second?.tagName)
+            val second = checkerInstance.fetchLatestRelease()
+            assertEquals("v1.26.0", second?.tagName)
 
             val revalLatest = server.takeRequest()
             assertEquals("\"stable-etag-1\"", revalLatest.getHeader("If-None-Match"))
@@ -192,14 +190,14 @@ class AppUpdateCheckerCacheTest {
     @Test
     fun fetchLatestRelease_changed200OnRevalidationUpdatesPaginationAndData() =
         runTest {
-            enqueue(STABLE_BODY, headers = mapOf("ETag" to "\"stable-1\""))
+            enqueue("{}", headers = mapOf("ETag" to "\"stable-1\""))
             enqueue(RELEASES_BODY_PAGE_1, headers = mapOf("ETag" to "\"page1-1\""))
 
             var currentTime = 1_000L
             val checkerInstance = checker(nowMs = { currentTime }, metadataTtlMs = 60_000L)
 
-            val first = checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
-            assertEquals("v1.25.0-rc.3", first?.tagName)
+            val first = checkerInstance.fetchLatestRelease()
+            assertEquals("v1.24.2", first?.tagName)
             server.takeRequest()
             server.takeRequest()
 
@@ -224,8 +222,8 @@ class AppUpdateCheckerCacheTest {
                 headers = mapOf("ETag" to "\"page2-2\""),
             )
 
-            val second = checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
-            assertEquals("v1.26.0-rc.1", second?.tagName)
+            val second = checkerInstance.fetchLatestRelease()
+            assertEquals("v1.26.0", second?.tagName)
 
             server.takeRequest() // latest
             server.takeRequest() // page 1
@@ -236,7 +234,7 @@ class AppUpdateCheckerCacheTest {
     @Test
     fun fetchLatestRelease_fullHistoryScanFindsHighestSemVerOnLaterPage() =
         runTest {
-            enqueue(STABLE_BODY)
+            enqueue("{}")
             // Page 1 has older releases
             val page2Url = server.url("/repos/Hy4ri/hermes-mobile/releases?per_page=100&page=2").toString()
             enqueue(
@@ -245,18 +243,18 @@ class AppUpdateCheckerCacheTest {
             )
             // Page 2 has a much newer release that was published earlier/later
             enqueue(
-                """[{"tag_name":"v1.99.0-rc.1","prerelease":true,"assets":[{"name":"hermes.apk","size":100,"browser_download_url":"https://example.com/rc99.apk"}]}]""",
+                """[{"tag_name":"v1.99.0","prerelease":false,"assets":[{"name":"hermes.apk","size":100,"browser_download_url":"https://example.com/rc99.apk"}]}]""",
             )
 
             val checkerInstance = checker()
-            val result = checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
-            assertEquals("v1.99.0-rc.1", result?.tagName)
+            val result = checkerInstance.fetchLatestRelease()
+            assertEquals("v1.99.0", result?.tagName)
         }
 
     @Test
     fun fetchLatestRelease_scansBeyondTenPagesWithoutArbitraryLimit() =
         runTest {
-            enqueue(STABLE_BODY)
+            enqueue("{}")
 
             val totalPages = 12
             for (p in 1..totalPages) {
@@ -272,15 +270,15 @@ class AppUpdateCheckerCacheTest {
                         emptyMap()
                     }
 
-                val tag = if (p == totalPages) "v2.50.0-rc.1" else "v1.0.$p-rc.1"
+                val tag = if (p == totalPages) "v2.50.0" else "v1.0.$p"
                 val body =
-                    """[{"tag_name":"$tag","prerelease":true,"assets":[{"name":"a.apk","size":1,"browser_download_url":"https://example.com/$tag.apk"}]}]"""
+                    """[{"tag_name":"$tag","prerelease":false,"assets":[{"name":"a.apk","size":1,"browser_download_url":"https://example.com/$tag.apk"}]}]"""
                 enqueue(body, headers = nextHeader)
             }
 
             val checkerInstance = checker()
-            val result = checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
-            assertEquals("v2.50.0-rc.1", result?.tagName)
+            val result = checkerInstance.fetchLatestRelease()
+            assertEquals("v2.50.0", result?.tagName)
             // 1 stable + 12 pages = 13 requests
             assertEquals(13, server.requestCount)
         }
@@ -288,7 +286,7 @@ class AppUpdateCheckerCacheTest {
     @Test
     fun fetchLatestRelease_paginationCycleFailsOrTerminatesWithoutHanging() =
         runTest {
-            enqueue(STABLE_BODY)
+            enqueue("{}")
             val page1Url = server.url("/repos/Hy4ri/hermes-mobile/releases?per_page=100&page=1").toString()
             val page2Url = server.url("/repos/Hy4ri/hermes-mobile/releases?per_page=100&page=2").toString()
 
@@ -305,14 +303,14 @@ class AppUpdateCheckerCacheTest {
 
             val checkerInstance = checker()
             // Must not hang: the visited-URL guard surfaces the cycle as a failure.
-            assertIoFailure("pagination cycle") { checkerInstance.fetchLatestRelease(includeReleaseCandidates = true) }
+            assertIoFailure("pagination cycle") { checkerInstance.fetchLatestRelease() }
             assertEquals(3, server.requestCount)
         }
 
     @Test
     fun fetchLatestRelease_untrustedOriginNextLinkIgnoredOrRejected() =
         runTest {
-            enqueue(STABLE_BODY)
+            enqueue("{}")
             // Next link points to a completely different origin (evil.com)
             val untrustedUrl = "https://evil.com/repos/Hy4ri/hermes-mobile/releases?page=2"
             enqueue(
@@ -323,7 +321,7 @@ class AppUpdateCheckerCacheTest {
             val checkerInstance = checker()
             // Rejected, never followed: no request reaches evil.com.
             assertIoFailure("untrusted pagination URL") {
-                checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
+                checkerInstance.fetchLatestRelease()
             }
             assertEquals(2, server.requestCount)
         }
@@ -331,7 +329,7 @@ class AppUpdateCheckerCacheTest {
     @Test
     fun fetchLatestRelease_exactOriginSchemePortBoundariesEnforced() =
         runTest {
-            enqueue(STABLE_BODY)
+            enqueue("{}")
             // Same host but different port or scheme
             val otherPort = server.port + 1
             val differentPortUrl = "http://${server.hostName}:$otherPort/repos/Hy4ri/hermes-mobile/releases?page=2"
@@ -342,7 +340,7 @@ class AppUpdateCheckerCacheTest {
 
             val checkerInstance = checker()
             assertIoFailure("untrusted pagination URL") {
-                checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
+                checkerInstance.fetchLatestRelease()
             }
             assertEquals(2, server.requestCount)
         }
@@ -350,7 +348,7 @@ class AppUpdateCheckerCacheTest {
     @Test
     fun fetchLatestRelease_numericRepoPathAllowedInNextLink() =
         runTest {
-            enqueue(STABLE_BODY)
+            enqueue("{}")
             val numericNextUrl = server.url("/repositories/987654321/releases?per_page=100&page=2").toString()
             enqueue(
                 RELEASES_BODY_PAGE_1,
@@ -359,25 +357,28 @@ class AppUpdateCheckerCacheTest {
             enqueue(RELEASES_BODY_PAGE_2)
 
             val checkerInstance = checker()
-            val result = checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
-            assertEquals("v1.26.0-rc.1", result?.tagName)
+            val result = checkerInstance.fetchLatestRelease()
+            assertEquals("v1.26.0", result?.tagName)
             assertEquals(3, server.requestCount)
         }
 
     @Test
-    fun fetchLatestRelease_channelsHaveIsolatedCaches() =
+    fun fetchLatestRelease_forcedCheckBypassesTtlAndConditionalHeaders() =
         runTest {
-            enqueue(STABLE_BODY) // For stable channel check
-            enqueue(STABLE_BODY) // For RC channel check
-            enqueue(RELEASES_BODY_PAGE_1)
-
+            enqueue(STABLE_BODY, headers = mapOf("ETag" to "version-1"))
             val checkerInstance = checker()
+            assertEquals("v1.24.2", checkerInstance.fetchLatestRelease()?.tagName)
+            server.takeRequest()
 
-            val stableResult = checkerInstance.fetchLatestRelease(includeReleaseCandidates = false)
-            assertEquals("v1.24.2", stableResult?.tagName)
-
-            val rcResult = checkerInstance.fetchLatestRelease(includeReleaseCandidates = true)
-            assertEquals("v1.25.0-rc.3", rcResult?.tagName)
+            enqueue(STABLE_BODY.replace("v1.24.2", "v1.27.0"))
+            assertEquals("v1.27.0", checkerInstance.fetchLatestRelease(force = true)?.tagName)
+            assertEquals(2, server.requestCount)
+            val request = server.takeRequest()
+            assertNull(request.getHeader("If-None-Match"))
+            assertNull(request.getHeader("If-Modified-Since"))
+            assertTrue(request.getHeader("Cache-Control").orEmpty().contains("no-cache"))
+            assertEquals("v1.27.0", checkerInstance.fetchLatestRelease()?.tagName)
+            assertEquals(2, server.requestCount)
         }
 
     @Test
@@ -519,12 +520,12 @@ class AppUpdateCheckerCacheTest {
         const val RELEASES_BODY_PAGE_2 = """
 [
   {
-    "tag_name": "v1.26.0-rc.1",
-    "prerelease": true,
+    "tag_name": "v1.26.0",
+    "prerelease": false,
     "draft": false,
     "assets": [
       {
-        "name": "hermes-mobile-v1.26.0-rc.1.apk",
+        "name": "hermes-mobile-v1.26.0.apk",
         "size": 1000,
         "browser_download_url": "https://example.com/rc26.apk"
       }

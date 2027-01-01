@@ -340,8 +340,6 @@
     <string name="settings_about_update_allow_sources">Разрешить установку из этого источника</string>
     <string name="settings_about_update_open_settings">Открыть настройки</string>
     <string name="settings_about_update_retry">Повторить</string>
-    <string name="settings_about_rc_updates_title">Проверять предварительные версии (RC)</string>
-    <string name="settings_about_rc_updates_desc">Устанавливать предварительные сборки RC. Они могут быть менее стабильными.</string>
 
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">Сохранено: %1$d</string>

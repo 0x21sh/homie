@@ -320,8 +320,6 @@
     <string name="settings_about_update_allow_sources">Izinkan pemasangan dari sumber ini</string>
     <string name="settings_about_update_open_settings">Buka pengaturan</string>
     <string name="settings_about_update_retry">Coba lagi</string>
-    <string name="settings_about_rc_updates_title">Periksa pembaruan kandidat rilis</string>
-    <string name="settings_about_rc_updates_desc">Instal rakitan RC pra-rilis. Mereka mungkin kurang stabil.</string>
     <string name="settings_summary_profiles">%1$d disimpan</string>
     <string name="settings_summary_theme_system">Sistem</string>
     <string name="settings_summary_theme_light">Lampu</string>

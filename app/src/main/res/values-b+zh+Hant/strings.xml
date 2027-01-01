@@ -320,8 +320,6 @@
     <string name="settings_about_update_allow_sources">允許從此來源安裝</string>
     <string name="settings_about_update_open_settings">開啟設定</string>
     <string name="settings_about_update_retry">重試</string>
-    <string name="settings_about_rc_updates_title">檢查候選版本更新</string>
-    <string name="settings_about_rc_updates_desc">安裝預發布 RC 版本。它們可能不太穩定。</string>
     <string name="settings_summary_profiles">%1$d 已儲存</string>
     <string name="settings_summary_theme_system">系統</string>
     <string name="settings_summary_theme_light">燈</string>

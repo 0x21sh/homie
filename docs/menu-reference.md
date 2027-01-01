@@ -272,8 +272,7 @@ Die Einstellungen (`SettingsScreen`, `ui/settings/SettingsScreen.kt`) sind in Gr
 | --- | --- | --- | --- |
 | Version, Build, Commit | Infozeilen | Zeigen Versionsnummer, Build-Art (Debug oder Release) und Commit. | – |
 | Datenschutzerklärung (`settings_privacy_policy`) | Link | Öffnet die Datenschutzerklärung. | – |
-| Nach Updates suchen (`settings_about_update_check`) | Gruppe „Update“ | Sucht eine neuere Version. „Aktualisieren“ lädt sie herunter und installiert sie. Fehlt die Erlaubnis, führt „Einstellungen öffnen“ zu „Installationen aus dieser Quelle erlauben“. | Nur in Builds, die sich selbst aktualisieren (`UpdatableAboutSection`). |
-| Nach Release-Candidate-Updates suchen (`settings_about_rc_updates_title`) | Schalter | Bietet auch Vorabversionen (RC-Builds) an. | Diese können weniger stabil sein. |
+| Aktualisieren (`settings_about_update_refresh`) | Gruppe „Update“ | Fragt GitHub direkt nach einer neueren stabilen Version. Ist ein Update verfügbar, startet der Download erst nach Bestätigung. Fehlt die Erlaubnis, führt „Einstellungen öffnen“ zu „Installationen aus dieser Quelle erlauben“. | Nur in Builds, die sich selbst aktualisieren (`UpdatableAboutSection`). |
 
 ## App-Sperre und Rechte
 
