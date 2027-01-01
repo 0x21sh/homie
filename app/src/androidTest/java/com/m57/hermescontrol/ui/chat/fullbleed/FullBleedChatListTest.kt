@@ -12,9 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -197,7 +199,7 @@ class FullBleedChatListTest {
 
         fun capture(suffix: String) {
             if (InstrumentationRegistry.getArguments().getString("captureQuoteJump") != "true") return
-            val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+            val bitmap = composeTestRule.onRoot().captureToImage().asAndroidBitmap()
             File(context.filesDir, "quote-jump-$suffix.png").outputStream().use {
                 check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
