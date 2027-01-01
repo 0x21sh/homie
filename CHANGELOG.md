@@ -8,6 +8,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.17] - 2027-01-01
+
+### Changed
+
+- Release packaging for the 1.6.16 colour settings: no user-facing changes beyond 1.6.16; this build carries the
+  accent colour and own-bubble text colour settings released in 1.6.16 together with the corrected changelog.
+
 ## [1.6.16] - 2027-01-01
 
 ### Added
