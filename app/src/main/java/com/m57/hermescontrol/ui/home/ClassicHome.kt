@@ -621,7 +621,9 @@ fun ClassicBotHome(
                     placeholder = {
                         Text(
                             text = stringResource(R.string.home_search),
+                            modifier = Modifier.fillMaxWidth(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
