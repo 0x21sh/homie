@@ -193,6 +193,8 @@ open class MainActivity : ComponentActivity() {
             .collectAsState()
         val accentHex by com.m57.hermescontrol.data.local.AccentStore.accent
             .collectAsState()
+        val userBubbleTextHex by com.m57.hermescontrol.data.local.AccentStore.userBubbleText
+            .collectAsState()
         HermesControlTheme(
             themePreference = themePreference,
             chatFontScale = chatFontScale,
@@ -200,6 +202,7 @@ open class MainActivity : ComponentActivity() {
             appFont = appFont,
             appDesign = appDesign,
             accentHex = accentHex,
+            userBubbleTextHex = userBubbleTextHex,
         ) {
             com.m57.hermescontrol.ui.viewmode.ProvideAppViewMode {
                 AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {

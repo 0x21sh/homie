@@ -10,10 +10,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.data.local.AccentStore
@@ -44,6 +48,7 @@ class AccentAppearanceTest {
     @After
     fun tearDown() {
         AccentStore.setAccent(null)
+        AccentStore.setUserBubbleText(null)
     }
 
     @Test
@@ -87,6 +92,50 @@ class AccentAppearanceTest {
         compose.runOnIdle {
             assertEquals(Color(0xFF8AB4F8), primary)
             assertEquals(null, SharedPreferencesAccentPersistence(context).load())
+        }
+    }
+
+    @Test
+    fun bubbleTextColorCanBeCustomizedReloadedAndResetIndependently() {
+        val viewModel = mockk<SettingsViewModel>()
+        every { viewModel.uiState } returns MutableStateFlow(SettingsUiState())
+        AccentStore.init(context)
+        AccentStore.setAccent("#0D9488")
+        compose.setContent {
+            val userBubbleText by AccentStore.userBubbleText.collectAsState()
+            HermesControlTheme(appDesign = AppDesign.CLASSIC, userBubbleTextHex = userBubbleText) {
+                SettingsAppearancePage(onBack = {}, viewModel = viewModel)
+            }
+        }
+
+        compose.onNodeWithTag("user_bubble_text_auto").performScrollTo().assertIsSelected()
+        compose
+            .onNodeWithTag("user_bubble_text_#FFFFFF")
+            .performScrollTo()
+            .performClick()
+            .assertIsSelected()
+        compose.onNodeWithTag("user_bubble_text_custom").performScrollTo().performClick()
+        compose
+            .onNode(hasTestTag("bot_color_hex") and hasAnyAncestor(hasTestTag("settings_user_bubble_text")))
+            .performScrollTo()
+            .requestFocus()
+            .performTextReplacement("#dcaacc")
+
+        compose.runOnIdle {
+            assertEquals("#DCAACC", SharedPreferencesAccentPersistence(context).loadUserBubbleText())
+            AccentStore.init(context)
+            assertEquals("#DCAACC", AccentStore.userBubbleText.value)
+        }
+
+        compose
+            .onNodeWithTag("user_bubble_text_auto")
+            .performScrollTo()
+            .performClick()
+            .assertIsSelected()
+        compose.runOnIdle {
+            val persistence = SharedPreferencesAccentPersistence(context)
+            assertEquals(null, persistence.loadUserBubbleText())
+            assertEquals("#0D9488", persistence.load())
         }
     }
 
