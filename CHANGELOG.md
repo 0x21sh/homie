@@ -12,8 +12,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Changed
 
-- Appearance: one global accent colour for Halo, set under Settings → Appearance. The per-profile colour picker is
-  gone; stored profile colours are no longer read (#146).
 - Chat: reasoning steps are grouped per assistant turn into one card; tapping it expands or collapses all the
   steps of that turn (#147).
 - Progress bars: the wavy progress strips (e.g. on a running Kanban ticket and in the usage limits) are now

@@ -137,6 +137,7 @@ class BotsViewModelTest {
                 name = "scout",
                 title = "Scout",
                 description = "Helper",
+                color = "#4F46E5",
                 imageUrl = dataUri,
             ) { saved = true }
             advanceUntilIdle()
@@ -200,6 +201,7 @@ class BotsViewModelTest {
                 name = "scout",
                 title = "Scout",
                 description = "",
+                color = "#0D9488",
                 imageUrl = null,
                 removeAvatar = true,
             ) {}
@@ -263,6 +265,7 @@ class BotsViewModelTest {
                 name = "scout",
                 title = "Scout",
                 description = "Helper",
+                color = "#0D9488",
                 imageUrl = null,
             ) { saved = true }
             advanceUntilIdle()
@@ -281,7 +284,7 @@ class BotsViewModelTest {
             )
             // A shape stored by an older version is normalised on the next save.
             assertEquals("circle", hermesBots["avatar"]!!.jsonObject["shape"]!!.jsonPrimitive.content)
-            assertEquals("#4F46E5", hermesBots["avatar"]!!.jsonObject["color"]!!.jsonPrimitive.content)
+            assertEquals("#0D9488", hermesBots["avatar"]!!.jsonObject["color"]!!.jsonPrimitive.content)
         }
 
     private val owner = DataScope("local", "http://example.test", "default")
@@ -392,7 +395,7 @@ class BotsViewModelTest {
             advanceUntilIdle()
             var completed = 0
 
-            vm.createBot("New-Bot", "", "", null, BotIcon.BLUE_WAVE) { completed++ }
+            vm.createBot("New-Bot", "", "", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
             advanceUntilIdle()
             assertEquals(0, completed)
             assertEquals("new-bot", vm.uiState.value.createdBotName)
@@ -400,7 +403,7 @@ class BotsViewModelTest {
             assertNull(vm.uiState.value.iconFor("new-bot"))
 
             failIconWrite = false
-            vm.createBot("New-Bot", "", "", null, BotIcon.BLUE_WAVE) { completed++ }
+            vm.createBot("New-Bot", "", "", "#4F46E5", null, BotIcon.BLUE_WAVE) { completed++ }
             advanceUntilIdle()
             coVerify(exactly = 1) { api.createProfile(any(), owner) }
             assertEquals(1, completed)
@@ -429,7 +432,7 @@ class BotsViewModelTest {
             vm.loadBots()
             advanceUntilIdle()
             var completed = 0
-            vm.createBot("New-Bot", "", "", null, null) { completed++ }
+            vm.createBot("New-Bot", "", "", "#4F46E5", null, null) { completed++ }
             advanceUntilIdle()
 
             assertEquals(1, completed)
@@ -438,7 +441,7 @@ class BotsViewModelTest {
         }
 
     @Test
-    fun profileColourIsNeitherWrittenOnCreateNorOverwrittenByAnEdit() =
+    fun accentColourIsStoredOnCreateAndReplacedByAnEdit() =
         runTest(testDispatcher) {
             var roster = listOf(ProfileInfo("default", is_default = true))
             mockIconGateway { roster }
@@ -466,30 +469,11 @@ class BotsViewModelTest {
                     ?.avatar
                     ?.color
 
-            vm.createBot("New-Bot", "", "", null, null) {}
+            vm.createBot("New-Bot", "", "", DEFAULT_BOT_ACCENT, null, null) {}
             advanceUntilIdle()
-            assertNull(storedColour())
+            assertEquals("#314B92", storedColour())
 
-            // A colour another client stored stays untouched.
-            roster =
-                roster.map {
-                    if (it.name != "new-bot") {
-                        it
-                    } else {
-                        it.copy(
-                            ui_meta =
-                                mapOf(
-                                    "hermes-bots" to
-                                        buildJsonObject {
-                                            put("avatar", buildJsonObject { put("color", JsonPrimitive("#3366CC")) })
-                                        },
-                                ),
-                        )
-                    }
-                }
-            vm.loadBots()
-            advanceUntilIdle()
-            vm.updateBotMeta(name = "new-bot", title = "Renamed", description = "", imageUrl = null) {}
+            vm.updateBotMeta(name = "new-bot", title = "", description = "", color = "#3366CC") {}
             advanceUntilIdle()
             assertEquals("#3366CC", storedColour())
         }
