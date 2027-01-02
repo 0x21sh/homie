@@ -4,8 +4,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.m57.hermescontrol.data.model.TICKETS_OWNER
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsRepositoryInfo
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsTicket
+import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.isMyTicket
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.repository.parseTicketsErrorBody
@@ -170,6 +172,7 @@ enum class TicketsStartBlock {
     CLOSED,
     SLOTS_UNKNOWN,
     SLOTS_FULL,
+    NO_WRITE_PERMISSION,
 }
 
 fun ticketsStartBlock(
@@ -177,6 +180,7 @@ fun ticketsStartBlock(
     hasThread: Boolean,
     t3Available: Boolean,
     slots: TicketsSlots?,
+    permission: String? = null,
 ): TicketsStartBlock? =
     when {
         TicketsPhase.fromWire(phase) == TicketsPhase.DONE -> {
@@ -185,6 +189,10 @@ fun ticketsStartBlock(
 
         hasThread -> {
             TicketsStartBlock.HAS_THREAD
+        }
+
+        !TicketsRepositoryInfo(permission = permission).canWrite -> {
+            TicketsStartBlock.NO_WRITE_PERMISSION
         }
 
         !t3Available -> {
@@ -201,6 +209,10 @@ fun ticketsStartBlock(
 
 /** Anyone can open issues in a public repository, and the agent will read what they wrote. */
 fun isForeignAuthor(author: String): Boolean = !author.trim().equals(TICKETS_OWNER, ignoreCase = true)
+
+/** Prefer GitHub's authorAssociation, which the helper sends; old plugins fall back to the pinned owner. */
+fun isForeignAuthor(ticket: TicketsTicketDetail): Boolean =
+    ticket.authorTrusted?.not() ?: isForeignAuthor(ticket.author)
 
 internal const val TICKETS_EXCERPT_LENGTH = 600
 
@@ -231,7 +243,17 @@ data class TicketsWriteProblem(
  * start, which fails before the thread is created; an assignment may have reached GitHub already.
  */
 private val REFUSED_WRITE_CODES =
-    setOf("bad_request", "not_found", "already_started", "not_started", "slots_full", "github_unavailable")
+    setOf(
+        "bad_request",
+        "not_found",
+        "already_started",
+        "not_started",
+        "slots_full",
+        "issue_changed",
+        "foreign_author",
+        "no_write_permission",
+        "github_unavailable",
+    )
 
 const val TICKETS_CODE_NOT_SUPPORTED = "not_supported"
 
@@ -303,6 +325,9 @@ private val KNOWN_TICKET_ERROR_CODES =
         "dev_unreachable",
         "timeout",
         "helper_failed",
+        "issue_changed",
+        "foreign_author",
+        "no_write_permission",
     )
 
 fun classifyTicketsError(error: NetworkError): TicketsFailure =

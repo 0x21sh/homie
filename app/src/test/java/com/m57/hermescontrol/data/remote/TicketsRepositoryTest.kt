@@ -186,6 +186,20 @@ class TicketsRepositoryTest {
         }
 
     @Test
+    fun `start sends the shown updatedAt and foreign confirmation when given`() =
+        runBlocking {
+            mockServer.enqueue(MockResponse().setBody("""{"version":1}"""))
+            repository.startAgent("homie", 7, "opus", "2027-01-01T20:00:00Z", foreignConfirmed = true)
+            val body =
+                Json
+                    .parseToJsonElement(mockServer.takeRequest().body.readUtf8())
+                    .jsonObject
+            assertEquals("opus", body.getValue("model").jsonPrimitive.content)
+            assertEquals("2027-01-01T20:00:00Z", body.getValue("updatedAt").jsonPrimitive.content)
+            assertEquals("true", body.getValue("foreignConfirmed").jsonPrimitive.content)
+        }
+
+    @Test
     fun `failed writes are sent exactly once`() =
         runBlocking {
             listOf(503, 504, 429).forEach { status ->

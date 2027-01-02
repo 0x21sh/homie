@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.tickets
 
 import com.m57.hermescontrol.data.model.TicketsModelOption
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsRepositoryInfo
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsThread
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
@@ -32,11 +33,13 @@ class TicketsActionsViewModelTest {
 
     private class FakeRepository : TicketsRepository {
         var slots = TicketsSlots(max = 3, used = 1)
+        var repositoryInfo: TicketsRepositoryInfo? = null
         var ticket = TicketsTicketDetail(number = 7, title = "t", author = "0x21sh", phase = "open")
         var writeResult: NetworkResult<TicketsWriteResponse> = NetworkResult.Success(TicketsWriteResponse(1))
         var writeGate: CompletableDeferred<Unit>? = null
         var readGate: CompletableDeferred<Unit>? = null
         val writes = mutableListOf<String>()
+        val starts = mutableListOf<Triple<String, String?, Boolean>>()
         var detailCalls = 0
 
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> =
@@ -57,7 +60,9 @@ class TicketsActionsViewModelTest {
         ): NetworkResult<TicketsTicketDetailResponse> {
             detailCalls++
             readGate?.await()
-            return NetworkResult.Success(TicketsTicketDetailResponse(slots = slots, ticket = ticket))
+            return NetworkResult.Success(
+                TicketsTicketDetailResponse(slots = slots, ticket = ticket, repository = repositoryInfo),
+            )
         }
 
         private suspend fun write(call: String): NetworkResult<TicketsWriteResponse> {
@@ -76,7 +81,18 @@ class TicketsActionsViewModelTest {
             project: String,
             number: Int,
             model: String,
-        ) = write("start $model")
+        ) = startAgent(project, number, model, null, false)
+
+        override suspend fun startAgent(
+            project: String,
+            number: Int,
+            model: String,
+            expectedUpdatedAt: String?,
+            foreignConfirmed: Boolean,
+        ): NetworkResult<TicketsWriteResponse> {
+            starts += Triple(model, expectedUpdatedAt, foreignConfirmed)
+            return write("start $model")
+        }
 
         override suspend fun sendMessage(
             project: String,
@@ -147,7 +163,14 @@ class TicketsActionsViewModelTest {
 
     @Test
     fun `refused start shows the reason and reloads the ticket`() {
-        listOf("slots_full" to 409, "already_started" to 409, "bad_request" to 400).forEach { (code, status) ->
+        listOf(
+            "slots_full" to 409,
+            "already_started" to 409,
+            "bad_request" to 400,
+            "issue_changed" to 409,
+            "foreign_author" to 409,
+            "no_write_permission" to 403,
+        ).forEach { (code, status) ->
             repository.writeResult = refusal(status, code)
             val reads = repository.detailCalls
             start()
@@ -158,7 +181,68 @@ class TicketsActionsViewModelTest {
             assertEquals(reads + 2, repository.detailCalls)
             viewModel.dismissProblem()
         }
-        assertEquals(3, repository.writes.size)
+        assertEquals(6, repository.writes.size)
+    }
+
+    @Test
+    fun `foreign author needs the second confirmation before start`() {
+        repository.ticket =
+            repository.ticket.copy(
+                author = "outsider",
+                authorTrusted = false,
+                updatedAt = "2027-01-01T20:00:00Z",
+            )
+        viewModel.openStartDialog()
+        idle()
+        assertTrue(state.startDialog!!.foreignAuthor)
+        assertFalse(state.startDialog!!.canConfirm)
+        viewModel.confirmStart()
+        idle()
+        assertTrue(repository.writes.isEmpty())
+        assertEquals(repository.starts, emptyList<Triple<String, String?, Boolean>>())
+
+        viewModel.setForeignConfirmed(true)
+        idle()
+        assertTrue(state.startDialog!!.canConfirm)
+        viewModel.confirmStart()
+        idle()
+
+        assertEquals(listOf("start deepseek"), repository.writes)
+        assertEquals(
+            listOf(Triple("deepseek", "2027-01-01T20:00:00Z", true)),
+            repository.starts,
+        )
+    }
+
+    @Test
+    fun `trusted author starts without second confirmation and sends the shown updatedAt`() {
+        repository.ticket =
+            repository.ticket.copy(
+                author = "someone",
+                authorTrusted = true,
+                updatedAt = "2027-01-01T20:00:00Z",
+            )
+        viewModel.openStartDialog()
+        idle()
+        assertFalse(state.startDialog!!.foreignAuthor)
+        assertTrue(state.startDialog!!.canConfirm)
+        viewModel.confirmStart()
+        idle()
+
+        assertEquals(
+            listOf(Triple("deepseek", "2027-01-01T20:00:00Z", false)),
+            repository.starts,
+        )
+    }
+
+    @Test
+    fun `read only repository locks the start dialog`() {
+        repository.repositoryInfo = TicketsRepositoryInfo(repo = "0x21sh/homie", permission = "READ")
+        start()
+
+        assertEquals(TicketsStartBlock.NO_WRITE_PERMISSION, state.startDialog?.block)
+        assertFalse(state.startDialog!!.canConfirm)
+        assertTrue(repository.writes.isEmpty())
     }
 
     @Test
@@ -266,5 +350,12 @@ class TicketsActionsViewModelTest {
         assertFalse(isForeignAuthor("0X21SH"))
         assertTrue(isForeignAuthor("someone"))
         assertTrue(isForeignAuthor(""))
+    }
+
+    @Test
+    fun `helper authorTrusted wins over the pinned owner fallback`() {
+        assertFalse(isForeignAuthor(TicketsTicketDetail(author = "someone", authorTrusted = true)))
+        assertTrue(isForeignAuthor(TicketsTicketDetail(author = "0x21sh", authorTrusted = false)))
+        assertFalse(isForeignAuthor(TicketsTicketDetail(author = "0x21sh")))
     }
 }

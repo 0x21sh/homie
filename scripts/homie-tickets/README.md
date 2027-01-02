@@ -19,7 +19,7 @@ Homie ── dashboard login ──▶ Hermes gateway ── SSH, forced command
 | `GET /tickets/<project>/{nr}` | `stand <project> <nr> --json` |
 | `PUT /tickets/<project>/{nr}/assignee` | `zuweisen <project> <nr> --json` |
 | `DELETE /tickets/<project>/{nr}/assignee` | `freigeben <project> <nr> --json` |
-| `POST /tickets/<project>/{nr}/start` with `{"model": "opus"}` | `umsetzen <project> <nr> opus --json` |
+| `POST /tickets/<project>/{nr}/start` with `{"model": "opus", "updatedAt": "…", "foreignConfirmed": true}` | `umsetzen <project> <nr> opus --updated-at … --confirm-foreign --json` |
 | `POST /tickets/<project>/{nr}/messages` with `{"text": "…"}` | `antwort <project> <nr> --json`, text on stdin |
 
 `<project>` is any project key the helper knows (T3 project IDs and the legacy alias `homie`). The plugin
@@ -40,6 +40,9 @@ Successful writes answer `{"version": 1, "project": "…", "number": 7, …}` pl
 | `messages` | `thread.id` |
 
 The `POST` routes need `Content-Type: application/json`; the text is limited to 20,000 characters.
+For a start, `updatedAt` is the issue timestamp the app showed and `foreignConfirmed` is the second
+confirmation for an untrusted author. Both fields are optional for older app versions talking to `homie`;
+when present the plugin turns them into validated helper options (`--updated-at`, `--confirm-foreign`).
 
 | Error code | HTTP | Meaning |
 |---|:-:|---|
@@ -49,6 +52,9 @@ The `POST` routes need `Content-Type: application/json`; the text is limited to 
 | `already_started` | 409 | The ticket has a thread, or one with the branch `t3/issue-<nr>` exists |
 | `not_started` | 409 | Message to a ticket without a thread |
 | `slots_full` | 409 | All slots are taken |
+| `issue_changed` | 409 | The issue changed since the app showed it; reload and try again |
+| `foreign_author` | 409 | The issue author is not a collaborator and was not explicitly confirmed |
+| `no_write_permission` | 403 | The GitHub account has no write access to the repository |
 | `github_unavailable` | 502 | The helper could not query GitHub |
 | `helper_failed` | 502 | The helper failed, answered nonsense, or the plugin is not configured (see `message`) |
 | `dev_unreachable` | 503 | SSH failed: network, host key or login (details in the dashboard log) |
@@ -83,14 +89,22 @@ The state file stays at `~/.local/state/t3auftrag.json` (`T3AUFTRAG_STATE` overr
 | `hidden` | Optional list of project keys hidden from the project list |
 | `models` | Map of model alias to `provider` and `model` |
 | `defaultModel` | Alias marked as default in the overview; optional |
-| `prompt` | Task template for new threads; `{nr}`, `{repo}`, `{title}` and `{project}` are replaced |
+| `prompt` | Task template for new threads; `{nr}`, `{repo}`, `{title}` and `{project}` are replaced. The example is English and asks the agent to answer in the language of the issue; each installation can use its own template |
 | `recommendation` | Optional `complex` and `default` model aliases for `empfehlung`; defaults to `defaultModel` |
 
-The example configuration keeps the transition values for `homie`: alias `homie`, today's models, slot limit
-`3` and the German prompt. Set its `projects.homie.path` to the existing checkout. Existing state entries
-keyed `homie#<nr>` remain readable; new entries are stored as `github.com/<owner>/<repo>#<nr>` so a renamed
-project alias does not lose a thread. A missing or invalid configuration answers `helper_failed` with a
-message naming the problem.
+The example configuration keeps the transition values for `homie`: alias `homie`, today's models and
+slot limit `3`; its prompt is now English so other installations get the same starting point. Set its
+`projects.homie.path` to the existing checkout. Existing state entries keyed `homie#<nr>` remain readable;
+new entries are stored as `github.com/<owner>/<repo>#<nr>` so a renamed project alias does not lose a thread.
+A missing or invalid configuration answers `helper_failed` with a message naming the problem.
+
+Before starting, the helper reads the repository's default branch and the caller's `viewerPermission` from
+GitHub, fetches that branch and uses `origin/<default-branch>` as the worktree base. `READ` and `TRIAGE`
+are refused with `no_write_permission`; only `WRITE`, `MAINTAIN` and `ADMIN` may start. For a foreign issue author
+(`authorAssociation` other than `OWNER`, `MEMBER`, `COLLABORATOR`) the helper requires `foreignConfirmed`
+and copies the checked issue text into the task. If `updatedAt` no longer matches GitHub, it refuses with
+`issue_changed` so the app can reload. `homie` keeps accepting old app requests without the new metadata
+until the new app is distributed; new projects require it from the start.
 
 ### Projects from T3, allow, hide and check
 
