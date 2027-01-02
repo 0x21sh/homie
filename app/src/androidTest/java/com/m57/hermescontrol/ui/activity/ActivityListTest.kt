@@ -175,9 +175,9 @@ class ActivityListTest {
             }
         }
         compose.onNodeWithTag("activity_section_watched").assertIsDisplayed()
-        compose.onNodeWithText("https://example.test/price").assertDoesNotExist()
+        compose.onNodeWithText("https://example.test/price", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("activity_task_toggle_work:watch-1").performClick()
-        compose.onNodeWithText("https://example.test/price").assertIsDisplayed()
+        compose.onNodeWithText("https://example.test/price", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("activity_task_pause_work:watch-1").performClick()
         compose.runOnIdle { assertEquals(listOf("watch-1"), toggled) }
     }
