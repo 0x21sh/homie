@@ -716,9 +716,11 @@ class Schreiben(unittest.TestCase):
     def test_projects_from_t3_use_read_only_short_lived_token(self):
         work = self.root / "work"
         (work / "neu").mkdir()
+        homie_id = "mcp:42d8187a-0323-4c31-9ab4-00a61dfea4d6"
+        other_id = "16d4bbeb-42b9-400e-8e80-c5974b013385"
         self.enable_t3([
-            self.t3_project("t3-homie", work / "homie"),
-            self.t3_project("t3-neu", work / "neu", name="newrepo"),
+            self.t3_project(homie_id, work / "homie"),
+            self.t3_project(other_id, work / "neu", name="newrepo"),
         ])
         rc, out, err = self.run_cmd("projekte", "--json")
         self.assertEqual(rc, 0, err)
@@ -727,13 +729,15 @@ class Schreiben(unittest.TestCase):
         self.assertEqual(body["helperVersion"], "0.3.0")
         self.assertTrue(body["t3Available"])
         rows = {row["key"]: row for row in body["projects"]}
+        self.assertEqual(set(rows), {"homie", other_id})
+        self.assertEqual(rows["homie"]["t3Id"], homie_id)
         self.assertEqual(rows["homie"]["repo"], REPO)
         self.assertTrue(rows["homie"]["allowed"])
         self.assertTrue(rows["homie"]["canStart"])
-        self.assertEqual(rows["t3-neu"]["repo"], "0x21sh/newrepo")
-        self.assertFalse(rows["t3-neu"]["allowed"])
-        self.assertFalse(rows["t3-neu"]["canStart"])
-        self.assertEqual(rows["t3-neu"]["reason"], "not_allowed")
+        self.assertEqual(rows[other_id]["repo"], "0x21sh/newrepo")
+        self.assertFalse(rows[other_id]["allowed"])
+        self.assertFalse(rows[other_id]["canStart"])
+        self.assertEqual(rows[other_id]["reason"], "not_allowed")
         self.assertNotIn("test-read-token", out + err)
         issue_calls = self.calls("t3 auth session issue")
         self.assertEqual(issue_calls[0][1], [
@@ -744,6 +748,10 @@ class Schreiben(unittest.TestCase):
         self.assertEqual(len(api), 1)
         self.assertEqual(api[0], {"path": "/api/orchestration/shell", "protocol": "2",
                                   "auth": "Bearer test-read-token"})
+        report = self.json_cmd("check")
+        self.assertTrue(report["ok"], report)
+        t3_check = next(check for check in report["checks"] if check["name"] == "t3")
+        self.assertTrue(t3_check["ok"])
 
     def test_new_t3_project_start_and_reply_need_approval(self):
         work = self.root / "work"
@@ -762,37 +770,38 @@ class Schreiben(unittest.TestCase):
     def test_allow_confirms_and_hide_hides_without_code_change(self):
         work = self.root / "work"
         (work / "neu").mkdir()
-        self.enable_t3([self.t3_project("t3-neu", work / "neu", name="newrepo")])
+        project = "mcp:16d4bbeb-42b9-400e-8e80-c5974b013385"
+        self.enable_t3([self.t3_project(project, work / "neu", name="newrepo")])
         self.set_repo_metas({"0x21sh/newrepo": {
             "defaultBranchRef": {"name": "develop"}, "isPrivate": False, "visibility": "PUBLIC"}})
-        rc, out, err = self.run_cmd("allow", "t3-neu", stdin="n\n")
+        rc, out, err = self.run_cmd("allow", project, stdin="n\n")
         self.assertEqual(rc, 1)
         self.assertIn("Ordner:", out)
         self.assertIn("Repo: 0x21sh/newrepo", out)
         self.assertIn("Sichtbarkeit: öffentlich", out)
         self.assertIn("Basis: origin/develop", out)
         self.assertIn("Hinweis: Öffentliches Repo", out)
-        row = next(r for r in self.json_cmd("projects")["projects"] if r["key"] == "t3-neu")
+        row = next(r for r in self.json_cmd("projects")["projects"] if r["key"] == project)
         self.assertFalse(row["allowed"])
         self.assertEqual(row["reason"], "not_allowed")
-        self.assertNotIn("t3-neu", json.loads(self.config.read_text())["projects"])
-        rc, out, err = self.run_cmd("allow", "t3-neu", stdin="y\n")
+        self.assertNotIn(project, json.loads(self.config.read_text())["projects"])
+        rc, out, err = self.run_cmd("allow", project, stdin="y\n")
         self.assertEqual(rc, 0, err)
-        self.assertIn("Freigegeben: t3-neu (0x21sh/newrepo)", out)
+        self.assertIn(f"Freigegeben: {project} (0x21sh/newrepo)", out)
         saved = json.loads(self.config.read_text())
-        self.assertEqual(saved["projects"]["t3-neu"]["repo"], "0x21sh/newrepo")
-        self.assertIs(saved["projects"]["t3-neu"]["allowed"], True)
-        row = next(r for r in self.json_cmd("projects")["projects"] if r["key"] == "t3-neu")
+        self.assertEqual(saved["projects"][project]["repo"], "0x21sh/newrepo")
+        self.assertIs(saved["projects"][project]["allowed"], True)
+        row = next(r for r in self.json_cmd("projects")["projects"] if r["key"] == project)
         self.assertTrue(row["allowed"])
         self.assertTrue(row["canStart"])
-        rc, out, err = self.run_cmd("hide", "t3-neu")
+        rc, out, err = self.run_cmd("hide", project)
         self.assertEqual(rc, 0, err)
-        self.assertIn("Ausgeblendet: t3-neu", out)
-        self.assertIn("t3-neu", json.loads(self.config.read_text())["hidden"])
+        self.assertIn(f"Ausgeblendet: {project}", out)
+        self.assertIn(project, json.loads(self.config.read_text())["hidden"])
         self.assertEqual([r["key"] for r in self.json_cmd("projects")["projects"]], ["homie"])
-        self.assertEqual(self.json_cmd("umsetzen", "t3-neu", "5", "opus")["error"]["code"], "bad_request")
-        self.assertEqual(self.run_cmd("allow", "t3-neu", stdin="y\n")[0], 0)
-        self.assertIn("t3-neu", [r["key"] for r in self.json_cmd("projects")["projects"]])
+        self.assertEqual(self.json_cmd("umsetzen", project, "5", "opus")["error"]["code"], "bad_request")
+        self.assertEqual(self.run_cmd("allow", project, stdin="y\n")[0], 0)
+        self.assertIn(project, [r["key"] for r in self.json_cmd("projects")["projects"]])
 
     def test_ssh_cannot_execute_allow_or_hide(self):
         work = self.root / "work"
