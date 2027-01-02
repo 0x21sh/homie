@@ -191,11 +191,31 @@ class PluginTest(unittest.TestCase):
         self.assert_error(self.write("POST", "1/start", json={"model": "opus"}), 504, "timeout")
         self.assertEqual(len(self.calls()), 1)
 
+    def test_start_passes_validated_issue_state_as_helper_options(self):
+        stamp = "2027-01-01T00:00:00Z"
+        cases = [
+            ({"model": "opus", "updatedAt": stamp}, ["--updated-at", stamp]),
+            ({"model": "opus", "foreignConfirmed": True}, ["--confirm-foreign"]),
+            ({"model": "opus", "updatedAt": stamp, "foreignConfirmed": False}, ["--updated-at", stamp]),
+            ({"model": "opus", "updatedAt": stamp, "foreignConfirmed": True},
+             ["--updated-at", stamp, "--confirm-foreign"]),
+        ]
+        for body, options in cases:
+            with self.subTest(body=body):
+                self.assertEqual(self.write("POST", "1/start", json=body).status_code, 200)
+                self.assertEqual(self.calls()[-1][-1],
+                                 " ".join(["umsetzen", "homie", "1", "opus", *options, "--json"]))
+                self.assertIn("-n", self.calls()[-1])
+
     def test_invalid_write_never_reaches_ssh(self):
         cases = [("PUT", "0/assignee", {}), ("DELETE", "1%3Bid/assignee", {}),
                  ("POST", "x/start", {"json": {"model": "opus"}})]
         for body in ({}, [], {"model": 1}, {"model": ""}, {"model": "opus --json"}, {"model": "opus\n"}):
             cases.append(("POST", "1/start", {"json": body}))
+        for extra in ({"updatedAt": 1}, {"updatedAt": None}, {"updatedAt": "gestern"}, {"updatedAt": "x" * 40},
+                      {"updatedAt": "2027-01-01T00:00:00Z\n"}, {"foreignConfirmed": "yes"},
+                      {"foreignConfirmed": 1}):
+            cases.append(("POST", "1/start", {"json": {"model": "opus", **extra}}))
         for body in ({}, {"text": " \n "}, {"text": ["a"]}, {"text": "a" * 20_001}):
             cases.append(("POST", "1/messages", {"json": body}))
         cases.append(("POST", "1/messages", {"content": b'{"text": "\\ud800"}',
@@ -241,7 +261,8 @@ class PluginTest(unittest.TestCase):
     def test_helper_error_codes_are_kept(self):
         for number, (code, status) in enumerate(
             (("not_found", 404), ("not_allowed", 403), ("github_unavailable", 502), ("bad_request", 400),
-             ("slots_full", 409), ("already_started", 409), ("not_started", 409), ("t3_unavailable", 503)),
+             ("slots_full", 409), ("already_started", 409), ("not_started", 409), ("issue_changed", 409),
+             ("foreign_author", 409), ("no_write_permission", 403), ("t3_unavailable", 503)),
             start=1,
         ):
             with self.subTest(code=code):

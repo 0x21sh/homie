@@ -159,6 +159,7 @@ fun TicketsDetailScreen(
                             writing = state.writing,
                             onAssign = { viewModel.setAssignee(it) },
                             onStart = viewModel::openStartDialog,
+                            permission = detail.repository?.permission,
                         )
                     }
                     item(key = "meta") {
@@ -245,6 +246,7 @@ fun TicketsDetailScreen(
             dialog = dialog,
             number = number,
             onSelectModel = viewModel::selectModel,
+            onForeignConfirmChange = viewModel::setForeignConfirmed,
             onConfirm = viewModel::confirmStart,
             onDismiss = viewModel::dismissStartDialog,
         )

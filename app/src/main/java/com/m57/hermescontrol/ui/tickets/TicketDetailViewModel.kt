@@ -41,8 +41,12 @@ data class TicketsStartDialog(
     val model: String? = null,
     val block: TicketsStartBlock? = null,
     val failure: TicketsFailure? = null,
+    val foreignConfirmed: Boolean = false,
 ) {
-    val canConfirm: Boolean get() = !isLoading && ticket != null && model != null && block == null
+    val foreignAuthor: Boolean get() = ticket?.let(::isForeignAuthor) == true
+
+    val canConfirm: Boolean
+        get() = !isLoading && ticket != null && model != null && block == null && (!foreignAuthor || foreignConfirmed)
 }
 
 /** A successful write, shown once. */
@@ -187,12 +191,25 @@ class TicketDetailViewModel(
             ticket = ticket,
             models = models,
             model = (models.firstOrNull { it.default } ?: models.firstOrNull())?.id,
-            block = ticketsStartBlock(ticket.phase, ticket.thread != null, data.t3Available, data.slots),
+            block =
+                ticketsStartBlock(
+                    ticket.phase,
+                    ticket.thread != null,
+                    data.t3Available,
+                    data.slots,
+                    data.repository?.permission,
+                ),
         )
     }
 
     fun selectModel(id: String) {
         _uiState.update { state -> state.copy(startDialog = state.startDialog?.copy(model = id)) }
+    }
+
+    fun setForeignConfirmed(confirmed: Boolean) {
+        _uiState.update { state ->
+            state.copy(startDialog = state.startDialog?.copy(foreignConfirmed = confirmed))
+        }
     }
 
     fun dismissStartDialog() {
@@ -203,8 +220,20 @@ class TicketDetailViewModel(
     fun confirmStart() {
         val dialog = _uiState.value.startDialog?.takeIf { it.canConfirm } ?: return
         val model = dialog.model ?: return
+        val ticket = dialog.ticket ?: return
         _uiState.update { it.copy(startDialog = null) }
-        write(TicketsAction.START, { repository.startAgent(project, number, model) }) { state, _ ->
+        write(
+            TicketsAction.START,
+            {
+                repository.startAgent(
+                    project = project,
+                    number = number,
+                    model = model,
+                    expectedUpdatedAt = ticket.updatedAt.takeIf { it.isNotBlank() },
+                    foreignConfirmed = dialog.foreignConfirmed,
+                )
+            },
+        ) { state, _ ->
             state.copy(notice = nextNotice(TicketsAction.START))
         }
     }

@@ -2373,9 +2373,12 @@
     <string name="tickets_start_block_closed">This ticket is closed.</string>
     <string name="tickets_start_block_slots_unknown">The slot count is unknown, so starting is locked.</string>
     <string name="tickets_start_block_slots_full">All slots are taken. New starts are locked.</string>
+    <string name="tickets_start_block_no_write_permission">You do not have write access to this repository, so starting is locked.</string>
     <string name="tickets_start_dialog_title">Hand #%1$d to an agent?</string>
     <string name="tickets_start_dialog_author">Author: %1$s</string>
     <string name="tickets_start_dialog_foreign">This issue was not written by %1$s. The agent follows its text, so check it before starting.</string>
+    <string name="tickets_start_dialog_foreign_untrusted">@%1$s is not a collaborator on this repository. The agent follows the issue text, so check it before starting.</string>
+    <string name="tickets_start_dialog_foreign_confirm">I have checked that the issue text is safe to hand to an agent</string>
     <string name="tickets_start_dialog_no_body">The issue has no description.</string>
     <string name="tickets_start_dialog_model">Model</string>
     <string name="tickets_start_dialog_default">%1$s (default)</string>
@@ -2403,6 +2406,9 @@
     <string name="tickets_error_already_started">This ticket already has a thread</string>
     <string name="tickets_error_not_started">This ticket has no agent thread</string>
     <string name="tickets_error_not_supported">The plugin on the gateway cannot write yet. Update homie-tickets.</string>
+    <string name="tickets_error_issue_changed">The issue changed since it was shown. It has been reloaded; check it and try again.</string>
+    <string name="tickets_error_foreign_author">This issue was written by someone outside the project. Check it and confirm before starting.</string>
+    <string name="tickets_error_no_write_permission">You do not have write access to this repository.</string>
 
     <string name="chat_new_messages_divider">New messages</string>
 </resources>

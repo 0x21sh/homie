@@ -46,6 +46,18 @@ interface TicketsRepository {
         model: String,
     ): NetworkResult<TicketsWriteResponse>
 
+    /**
+     * Start with the issue state the user saw and, for foreign authors, their explicit confirmation.
+     * Defaults to the old call for implementations and callers from before #210.
+     */
+    suspend fun startAgent(
+        project: String,
+        number: Int,
+        model: String,
+        expectedUpdatedAt: String?,
+        foreignConfirmed: Boolean,
+    ): NetworkResult<TicketsWriteResponse> = startAgent(project, number, model)
+
     suspend fun sendMessage(
         project: String,
         number: Int,
@@ -95,8 +107,26 @@ class TicketsRepositoryImpl(
         project: String,
         number: Int,
         model: String,
+    ): NetworkResult<TicketsWriteResponse> = startAgent(project, number, model, null, false)
+
+    override suspend fun startAgent(
+        project: String,
+        number: Int,
+        model: String,
+        expectedUpdatedAt: String?,
+        foreignConfirmed: Boolean,
     ): NetworkResult<TicketsWriteResponse> =
-        writeTicketsJson { startTicketAgent(project, number, buildJsonObject { put("model", model) }) }
+        writeTicketsJson {
+            startTicketAgent(
+                project,
+                number,
+                buildJsonObject {
+                    put("model", model)
+                    expectedUpdatedAt?.takeIf { it.isNotBlank() }?.let { put("updatedAt", it) }
+                    if (foreignConfirmed) put("foreignConfirmed", true)
+                },
+            )
+        }
 
     override suspend fun sendMessage(
         project: String,

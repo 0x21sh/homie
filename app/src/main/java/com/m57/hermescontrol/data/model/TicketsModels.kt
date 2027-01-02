@@ -18,6 +18,7 @@ data class TicketsOverviewResponse(
     val project: String = TICKETS_PROJECT,
     @SerialName("generatedAt") val generatedAt: String? = null,
     @SerialName("t3Available") val t3Available: Boolean = true,
+    val repository: TicketsRepositoryInfo? = null,
     val slots: TicketsSlots? = null,
     val models: List<TicketsModelOption> = emptyList(),
     val tickets: List<TicketsTicket> = emptyList(),
@@ -29,10 +30,32 @@ data class TicketsTicketDetailResponse(
     val project: String = TICKETS_PROJECT,
     @SerialName("generatedAt") val generatedAt: String? = null,
     @SerialName("t3Available") val t3Available: Boolean = true,
+    val repository: TicketsRepositoryInfo? = null,
     val slots: TicketsSlots? = null,
     val ticket: TicketsTicketDetail? = null,
     val messages: List<TicketsMessage> = emptyList(),
 )
+
+@Serializable
+data class TicketsRepositoryInfo(
+    val repo: String = "",
+    val permission: String? = null,
+    @SerialName("defaultBranch") val defaultBranch: String? = null,
+    val archived: Boolean = false,
+    @SerialName("issuesEnabled") val issuesEnabled: Boolean = true,
+    val visibility: String? = null,
+) {
+    /** GitHub permission that allows an agent to push. Unknown/empty is left to the helper. */
+    val canWrite: Boolean
+        get() {
+            val value = permission?.trim()?.uppercase().orEmpty()
+            return value.isEmpty() || value in WRITE_PERMISSIONS
+        }
+
+    private companion object {
+        val WRITE_PERMISSIONS = setOf("WRITE", "MAINTAIN", "ADMIN")
+    }
+}
 
 @Serializable
 data class TicketsSlots(
@@ -60,6 +83,7 @@ data class TicketsTicket(
     val title: String = "",
     val url: String = "",
     val author: String = "",
+    @SerialName("authorTrusted") val authorTrusted: Boolean? = null,
     val assignees: List<String> = emptyList(),
     val labels: List<String> = emptyList(),
     @SerialName("updatedAt") val updatedAt: String = "",
@@ -75,6 +99,7 @@ data class TicketsTicketDetail(
     val title: String = "",
     val url: String = "",
     val author: String = "",
+    @SerialName("authorTrusted") val authorTrusted: Boolean? = null,
     val assignees: List<String> = emptyList(),
     val labels: List<String> = emptyList(),
     @SerialName("updatedAt") val updatedAt: String = "",

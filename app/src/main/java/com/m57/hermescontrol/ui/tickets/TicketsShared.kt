@@ -124,6 +124,9 @@ internal fun serverErrorTitleRes(code: String): Int =
         "github_unavailable" -> R.string.tickets_error_server_github_unavailable
         "timeout" -> R.string.tickets_error_server_timeout
         "helper_failed" -> R.string.tickets_error_server_helper_failed
+        "issue_changed" -> R.string.tickets_error_issue_changed
+        "foreign_author" -> R.string.tickets_error_foreign_author
+        "no_write_permission" -> R.string.tickets_error_no_write_permission
         else -> R.string.tickets_error_general_title
     }
 

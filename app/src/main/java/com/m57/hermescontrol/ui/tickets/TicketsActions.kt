@@ -15,6 +15,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -55,9 +56,10 @@ internal fun TicketsActionsCard(
     writing: TicketsAction?,
     onAssign: (Boolean) -> Unit,
     onStart: () -> Unit,
+    permission: String? = null,
 ) {
     val mine = isMyTicket(ticket.assignees)
-    val block = ticketsStartBlock(ticket.phase, ticket.thread != null, t3Available, slots)
+    val block = ticketsStartBlock(ticket.phase, ticket.thread != null, t3Available, slots, permission)
     TonalCard(modifier = Modifier.testTag("tickets_actions")) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -110,6 +112,7 @@ private fun startBlockText(block: TicketsStartBlock): String =
             TicketsStartBlock.CLOSED -> R.string.tickets_start_block_closed
             TicketsStartBlock.SLOTS_UNKNOWN -> R.string.tickets_start_block_slots_unknown
             TicketsStartBlock.SLOTS_FULL -> R.string.tickets_start_block_slots_full
+            TicketsStartBlock.NO_WRITE_PERMISSION -> R.string.tickets_start_block_no_write_permission
         },
     )
 
@@ -169,6 +172,7 @@ internal fun TicketsStartDialogContent(
     dialog: TicketsStartDialog,
     number: Int,
     onSelectModel: (String) -> Unit,
+    onForeignConfirmChange: (Boolean) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -193,7 +197,7 @@ internal fun TicketsStartDialogContent(
             when {
                 dialog.isLoading -> LoadingState(modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp))
                 dialog.ticket == null -> Text(startFailureText(dialog.failure))
-                else -> TicketsStartSummary(dialog, dialog.ticket, onSelectModel)
+                else -> TicketsStartSummary(dialog, dialog.ticket, onSelectModel, onForeignConfirmChange)
             }
         },
     )
@@ -204,6 +208,7 @@ private fun TicketsStartSummary(
     dialog: TicketsStartDialog,
     ticket: TicketsTicketDetail,
     onSelectModel: (String) -> Unit,
+    onForeignConfirmChange: (Boolean) -> Unit,
 ) {
     Column(
         modifier = Modifier.verticalScroll(rememberScrollState()).testTag("tickets_start_summary"),
@@ -214,14 +219,35 @@ private fun TicketsStartSummary(
             text = stringResource(R.string.tickets_start_dialog_author, ticket.author.ifBlank { "?" }),
             style = MaterialTheme.typography.labelMedium,
         )
-        if (isForeignAuthor(ticket.author)) {
+        if (dialog.foreignAuthor) {
             Text(
-                text = stringResource(R.string.tickets_start_dialog_foreign, TICKETS_OWNER),
+                text =
+                    if (ticket.authorTrusted == false) {
+                        stringResource(R.string.tickets_start_dialog_foreign_untrusted, ticket.author.ifBlank { "?" })
+                    } else {
+                        stringResource(R.string.tickets_start_dialog_foreign, TICKETS_OWNER)
+                    },
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = LocalHermesStatusColors.current.warning,
                 modifier = Modifier.testTag("tickets_start_foreign"),
             )
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Checkbox(
+                    checked = dialog.foreignConfirmed,
+                    onCheckedChange = onForeignConfirmChange,
+                    modifier = Modifier.testTag("tickets_start_foreign_confirm"),
+                )
+                Text(
+                    text = stringResource(R.string.tickets_start_dialog_foreign_confirm),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
         Text(
             text =
@@ -317,6 +343,9 @@ internal fun TicketsProblemDialog(
             "slots_full" -> R.string.tickets_error_slots_full
             "already_started" -> R.string.tickets_error_already_started
             "not_started" -> R.string.tickets_error_not_started
+            "issue_changed" -> R.string.tickets_error_issue_changed
+            "foreign_author" -> R.string.tickets_error_foreign_author
+            "no_write_permission" -> R.string.tickets_error_no_write_permission
             TICKETS_CODE_NOT_SUPPORTED -> R.string.tickets_error_not_supported
             "dev_unreachable" -> R.string.tickets_dev_unreachable_title
             "t3_unavailable" -> R.string.tickets_reply_t3_off.takeIf { problem.action == TicketsAction.SEND }

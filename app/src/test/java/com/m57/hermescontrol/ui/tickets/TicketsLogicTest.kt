@@ -93,6 +93,34 @@ class TicketsLogicTest {
     }
 
     @Test
+    fun `start is locked without write permission from the helper`() {
+        val slots = TicketsSlots(max = 3, used = 0)
+        for (permission in listOf("READ", "TRIAGE")) {
+            assertEquals(
+                TicketsStartBlock.NO_WRITE_PERMISSION,
+                ticketsStartBlock(
+                    "open",
+                    hasThread = false,
+                    t3Available = true,
+                    slots = slots,
+                    permission = permission,
+                ),
+            )
+        }
+        for (permission in listOf("WRITE", "MAINTAIN", "ADMIN", null, "")) {
+            assertNull(
+                ticketsStartBlock(
+                    "open",
+                    hasThread = false,
+                    t3Available = true,
+                    slots = slots,
+                    permission = permission,
+                ),
+            )
+        }
+    }
+
+    @Test
     fun `404 without the plugin envelope is plugin missing`() {
         assertEquals(
             TicketsFailure.PluginMissing,

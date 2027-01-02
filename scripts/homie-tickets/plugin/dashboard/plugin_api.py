@@ -49,6 +49,7 @@ PROJECT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 NUMBER = re.compile(r"[1-9][0-9]{0,8}")
 # The helper holds the list of models; this only keeps anything else out of the command.
 MODEL = re.compile(r"[a-z][a-z0-9-]{0,31}")
+UPDATED_AT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})")
 MAX_TEXT = 20_000
 # Neither may start with "-", or ssh would read it as an option.
 HOST = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*")
@@ -63,6 +64,9 @@ STATUS = {
     "already_started": 409,
     "not_started": 409,
     "slots_full": 409,
+    "issue_changed": 409,
+    "foreign_author": 409,
+    "no_write_permission": 403,
     "github_unavailable": 502,
     "helper_failed": 502,
     "dev_unreachable": 503,
@@ -281,15 +285,20 @@ def _check_ticket(project: str, nr: str) -> JSONResponse | None:
     return None
 
 
-async def _json_field(request: Request, field: str) -> str | None:
-    """A string from the JSON body. Requiring the content type keeps cross-site forms out."""
+async def _json_body(request: Request) -> dict | None:
+    """The JSON object body. Requiring the content type keeps cross-site forms out."""
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         return None
     try:
         body = json.loads(await request.body())
     except (ValueError, RecursionError):
         return None
-    value = body.get(field) if isinstance(body, dict) else None
+    return body if isinstance(body, dict) else None
+
+
+async def _json_field(request: Request, field: str) -> str | None:
+    body = await _json_body(request)
+    value = body.get(field) if body is not None else None
     return value if isinstance(value, str) else None
 
 
@@ -338,10 +347,22 @@ def unassign(project: str, nr: str):
 async def start(project: str, nr: str, request: Request):
     if rejected := _check_ticket(project, nr):
         return rejected
-    model = await _json_field(request, "model")
-    if model is None or not MODEL.fullmatch(model):
+    body = await _json_body(request)
+    model = body.get("model") if body is not None else None
+    if not isinstance(model, str) or not MODEL.fullmatch(model):
         return _reject('Expected a JSON body {"model": "<id from the overview>"}')
-    return await run_in_threadpool(_write, "umsetzen", project, nr, model)
+    updated_at = body.get("updatedAt")
+    if "updatedAt" in body and (not isinstance(updated_at, str) or not UPDATED_AT.fullmatch(updated_at)):
+        return _reject("updatedAt must be an ISO 8601 timestamp from the issue")
+    foreign_confirmed = body.get("foreignConfirmed", False)
+    if type(foreign_confirmed) is not bool:
+        return _reject("foreignConfirmed must be true or false")
+    args = ["umsetzen", project, nr, model]
+    if updated_at is not None:
+        args += ["--updated-at", updated_at]
+    if foreign_confirmed:
+        args.append("--confirm-foreign")
+    return await run_in_threadpool(_write, *args)
 
 
 @router.post("/tickets/{project}/{nr}/messages")

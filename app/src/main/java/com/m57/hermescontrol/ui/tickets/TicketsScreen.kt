@@ -190,6 +190,7 @@ fun TicketsScreen(
                                                 ticket.thread != null,
                                                 overview.t3Available,
                                                 overview.slots,
+                                                overview.repository?.permission,
                                             ),
                                     )
                                 }
