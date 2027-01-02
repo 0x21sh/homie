@@ -24,7 +24,6 @@ import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
 import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
-import java.util.Locale
 import com.m57.hermescontrol.ui.common.HapticFilterChip as FilterChip
 
 private const val TOP_MODELS = 5
@@ -87,9 +86,6 @@ fun ClassicAnalyticsScreen(
                             R.string.analytics_recorded_tokens to formatTokens(summary.tokens),
                             R.string.analytics_sessions to usage.totals.total_sessions.toString(),
                             R.string.analytics_api_calls to (usage.totals.total_api_calls ?: 0).toString(),
-                            usage.totals.total_estimated_cost?.let {
-                                R.string.analytics_estimated_cost to formatCost(it)
-                            },
                         )
                     GroupedCard(
                         rows =
@@ -126,9 +122,6 @@ fun ClassicAnalyticsScreen(
 }
 
 private fun ModelsAnalyticsModelEntry.tokens(): Long = (input_tokens ?: 0) + (output_tokens ?: 0)
-
-private fun formatCost(value: Double): String =
-    if (value in 0.000001..0.01) "<$0.01" else "$" + String.format(Locale.getDefault(), "%.2f", value)
 
 private fun formatTokens(value: Long): String =
     when {
