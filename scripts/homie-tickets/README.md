@@ -1,7 +1,8 @@
 # homie-tickets: gateway plugin for the Tickets app
 
 A Hermes dashboard plugin with two reading and four writing routes. It runs the `t3auftrag` helper on the
-development server over SSH and passes its JSON on. Background:
+development server over SSH and passes its JSON on. The helper lives in this directory (`t3auftrag.py`) and
+reads projects, models, slot limit and prompt template from a JSON configuration file. Background:
 [strategy paper](../../docs/design/t3-ticket-app.md), sections 3, 8 and 9. Interface:
 [#187](https://github.com/0x21sh/homie/issues/187), "Schnittstelle (Version 1)"; the writing routes are
 described below.
@@ -46,6 +47,36 @@ Answers to reads, errors included, are reused for `cache_seconds`, and reads arr
 share one SSH call. Every write runs once, is never retried and empties that cache. After `timeout` on a
 write the outcome is **unknown**: the helper may still finish, so reload the ticket before trying again.
 
+## Helper
+
+The `t3auftrag.py` helper in this directory works directly and as an SSH forced command. Install it on the
+machine that runs T3 Code and create its configuration:
+
+```bash
+mkdir -p ~/.local/bin ~/.config/t3auftrag
+install -m 755 scripts/homie-tickets/t3auftrag.py ~/.local/bin/t3auftrag
+cp scripts/homie-tickets/t3auftrag.example.json ~/.config/t3auftrag/config.json
+# Edit projects.<name>.path in ~/.config/t3auftrag/config.json.
+```
+
+By default the helper reads `~/.config/t3auftrag/config.json`; set `T3AUFTRAG_CONFIG` to use another file.
+The state file stays at `~/.local/state/t3auftrag.json` (`T3AUFTRAG_STATE` overrides it).
+
+| Setting | Meaning |
+|---|---|
+| `maxActive` | Shared slot limit for all configured projects |
+| `projects` | Map of project alias to `path` (checkout folder) and `repo` (`owner/name` on GitHub) |
+| `models` | Map of model alias to `provider` and `model` |
+| `defaultModel` | Alias marked as default in the overview; optional |
+| `prompt` | Task template for new threads; `{nr}`, `{repo}`, `{title}` and `{project}` are replaced |
+| `recommendation` | Optional `complex` and `default` model aliases for `empfehlung`; defaults to `defaultModel` |
+
+The example configuration keeps the transition values for `homie`: alias `homie`, today's models, slot limit
+`3` and the German prompt. Set its `projects.homie.path` to the existing checkout. Existing state entries
+keyed `homie#<nr>` remain readable; new entries are stored as `github.com/<owner>/<repo>#<nr>` so a renamed
+project alias does not lose a thread. A missing or invalid configuration answers `helper_failed` with a
+message naming the problem.
+
 ## Installation
 
 To update an installed plugin, copy `scripts/homie-tickets/plugin` over it again (step 5) and restart
@@ -53,7 +84,7 @@ the dashboard.
 
 You need: Hermes with the dashboard you already use for Homie, an OpenSSH client on the gateway host,
 and on `dev` an SSH server plus a working `~/.local/bin/t3auftrag` that knows the commands above
-(`uebersicht homie --json` prints JSON). Replace `<host>` and `<user>` with the development server and the user that runs T3 Code there.
+(`uebersicht homie --json` prints JSON), configured as described under [Helper](#helper). Replace `<host>` and `<user>` with the development server and the user that runs T3 Code there.
 Run the gateway steps as the user that runs Hermes. If Hermes runs in a container, all paths are paths
 inside it and have to be on a persistent volume.
 
@@ -168,15 +199,22 @@ body names the cause; see the table above and the dashboard log. With `dev` swit
 
 ## Tests
 
-A stand-in script replaces `ssh`; no host is contacted. With Hermes' Python (which has `fastapi`; add
-`httpx`) the suite also installs the plugin into a temporary Hermes home and checks that the real
-dashboard rejects requests without a login. Without `hermes-agent` that one test is skipped.
+The helper tests need only the Python standard library and run offline in CI. A stand-in script replaces
+`t3`, `gh` and `git`; no host is contacted and no agent is started.
 
 ```bash
-cd scripts/homie-tickets && python -m unittest -v test_plugin_api
+cd scripts/homie-tickets && python3 -m unittest -v test_t3auftrag
 ```
 
-CI does not run these tests.
+For the plugin tests a stand-in script replaces `ssh`; no host is contacted. With Hermes' Python (which has
+`fastapi`; add `httpx`) the suite also installs the plugin into a temporary Hermes home and checks that the
+real dashboard rejects requests without a login. Without `hermes-agent` that one test is skipped.
+
+```bash
+cd scripts/homie-tickets && python3 -m unittest -v test_plugin_api
+```
+
+The plugin tests are not part of CI.
 
 ## Hermes plugin interface
 

@@ -1,0 +1,45 @@
+{
+  "maxActive": 3,
+  "defaultModel": "deepseek",
+  "recommendation": {
+    "complex": "sol",
+    "default": "deepseek"
+  },
+  "prompt": "Setze GitHub-Issue #{nr} aus {repo} um. Lies das Issue, teste die Änderung und öffne einen Pull Request mit 'Closes #{nr}'. Nicht mergen. Stelle Rückfragen, wenn etwas unklar ist.",
+  "projects": {
+    "homie": {
+      "path": "/path/to/homie",
+      "repo": "0x21sh/homie"
+    }
+  },
+  "models": {
+    "sonnet": {
+      "provider": "claudeAgent",
+      "model": "claude-sonnet-5-6"
+    },
+    "opus": {
+      "provider": "claudeAgent",
+      "model": "claude-opus-5-6"
+    },
+    "fable": {
+      "provider": "claudeAgent",
+      "model": "claude-fable-5-2"
+    },
+    "astra": {
+      "provider": "codex",
+      "model": "gpt-6.3-astra"
+    },
+    "sol": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol"
+    },
+    "deepseek": {
+      "provider": "opencode",
+      "model": "tinfoil/deepseek-v4-1-flash"
+    },
+    "glm": {
+      "provider": "opencode",
+      "model": "tinfoil/glm-5-3"
+    }
+  }
+}
