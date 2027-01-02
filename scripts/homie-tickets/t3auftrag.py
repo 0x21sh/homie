@@ -681,7 +681,7 @@ def _project_rows(config, t3_list):
         state = _evaluate_project(rec, meta, fork)
         reason = state["reason"]
         rows.append({
-            "key": rec["key"], "name": rec["name"], "repo": repo, "provider": rec["provider"],
+            "key": rec["key"], "name": rec["name"], "repo": repo or "", "provider": rec["provider"],
             "path": rec["path"], "t3Id": rec["id"],
             "allowed": rec["allowed"], "repoConfirmed": rec["repoConfirmed"],
             "usable": state["usable"], "canStart": state["canStart"],
