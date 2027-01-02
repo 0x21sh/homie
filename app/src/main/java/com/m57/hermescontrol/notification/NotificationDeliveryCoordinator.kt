@@ -45,6 +45,7 @@ internal enum class DeliveryResult {
 internal class NotificationDeliveryCoordinator(
     private val store: suspend (Context) -> NotificationDeliveryDao,
     private val enrollment: (DataScope) -> String?,
+    private val isMuted: (DataScope, String) -> Boolean = { _, _ -> false },
 ) {
     private val dispatch = Mutex()
 
@@ -106,7 +107,10 @@ internal class NotificationDeliveryCoordinator(
                 }
 
                 val posted =
-                    if (enrollment(event.owner) != event.enrollment || !isEligible()) {
+                    if (enrollment(event.owner) != event.enrollment ||
+                        !isEligible() ||
+                        isMuted(event.owner, event.kind)
+                    ) {
                         false
                     } else {
                         try {
@@ -158,9 +162,39 @@ internal class NotificationDeliveryCoordinator(
             NotificationDeliveryCoordinator(
                 { HermesDatabase.get(it).notificationDeliveryDao() },
                 AuthManager::notificationEnrollment,
+                ::isBotNotificationMutedForEvent,
             )
     }
 }
+
+/**
+ * A muted bot suppresses ordinary activity alerts (replies, completions, cron,
+ * Kanban, push deliveries) but never pending decisions: approvals, clarify and
+ * credential requests still deserve attention.
+ */
+internal fun isBotNotificationMutedForEvent(
+    owner: DataScope,
+    kind: String,
+): Boolean = !isBotNotificationMuteExemptKind(kind) && AuthManager.isBotNotificationMuted(owner)
+
+internal fun isBotNotificationMuteExemptKind(kind: String): Boolean {
+    val normalized = kind.substringBefore(':').trim().lowercase()
+    if (normalized.isEmpty()) return false
+    return ATTENTION_NOTIFICATION_KINDS.any { normalized.contains(it) }
+}
+
+private val ATTENTION_NOTIFICATION_KINDS =
+    listOf(
+        "approval",
+        "clarify",
+        "question",
+        "request",
+        "credential",
+        "permission",
+        "sudo",
+        "secret",
+        "vault",
+    )
 
 internal fun replyCompletionSourceKey(
     sessionId: String,

@@ -539,11 +539,17 @@ class ChatNotificationService : Service() {
                                             getString(R.string.notif_clarification_needed),
                                             null,
                                             eventOwner,
+                                            respectMute = false,
                                         )
                                     }
 
                                     is WsEvent.SudoRequest -> {
-                                        showReplyNotification(getString(R.string.notif_input_needed), null, eventOwner)
+                                        showReplyNotification(
+                                            getString(R.string.notif_input_needed),
+                                            null,
+                                            eventOwner,
+                                            respectMute = false,
+                                        )
                                     }
 
                                     is WsEvent.SecretRequest -> {
@@ -551,14 +557,19 @@ class ChatNotificationService : Service() {
                                             event.prompt?.takeIf { it.isNotBlank() }
                                                 ?: event.envVar?.takeIf { it.isNotBlank() }
                                                 ?: getString(R.string.notif_input_needed)
-                                        showReplyNotification(body, null, eventOwner)
+                                        showReplyNotification(body, null, eventOwner, respectMute = false)
                                     }
 
                                     is WsEvent.VaultUnlockRequest,
                                     is WsEvent.VaultSaveLoginRequest,
                                     is WsEvent.VaultCodeRequest,
                                     -> {
-                                        showReplyNotification(getString(R.string.notif_input_needed), null, eventOwner)
+                                        showReplyNotification(
+                                            getString(R.string.notif_input_needed),
+                                            null,
+                                            eventOwner,
+                                            respectMute = false,
+                                        )
                                     }
 
                                     else -> {}
@@ -641,8 +652,10 @@ class ChatNotificationService : Service() {
         completionId: String? = null,
         serverMessageId: Int? = null,
         allowInlineReply: Boolean = true,
+        respectMute: Boolean = true,
     ): Boolean {
         if (AuthManager.currentDataScope() != notificationOwner ||
+            (respectMute && AuthManager.isBotNotificationMuted(notificationOwner)) ||
             !LiveNotificationPostingBoundary.isChannelEnabled(this, CHAT_CHANNEL_ID)
         ) {
             return false
@@ -775,6 +788,7 @@ class ChatNotificationService : Service() {
         owner: DataScope,
         isOwnerEligible: () -> Boolean,
     ) {
+        if (AuthManager.isBotNotificationMuted(owner)) return
         LiveNotificationPostingBoundary.postIfEligible(
             context = this,
             channelId = CHAT_CHANNEL_ID,

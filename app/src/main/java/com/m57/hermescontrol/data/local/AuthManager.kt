@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.ZoneId
 import java.util.UUID
 
 /**
@@ -1210,6 +1211,60 @@ object AuthManager {
                 it.copy(notifyCronCompletions = enabled, cronNotificationRevision = UUID.randomUUID().toString())
             }
         }
+    }
+
+    // ── Per-bot notification mute (issue #171) ──────────────────────────
+
+    /** Active mute deadline for [owner], or null once expired/muted. Local to this device. */
+    fun botNotificationMuteUntil(
+        owner: DataScope,
+        nowMs: Long,
+    ): Long? =
+        serverStore
+            .getLatestState()
+            .botNotificationMuteUntil[BotNotificationMute.key(owner)]
+            ?.takeIf { BotNotificationMute.isActive(it, nowMs) }
+
+    fun isBotNotificationMuted(
+        owner: DataScope,
+        nowMs: Long,
+    ): Boolean = botNotificationMuteUntil(owner, nowMs) != null
+
+    fun isBotNotificationMuted(owner: DataScope): Boolean = isBotNotificationMuted(owner, System.currentTimeMillis())
+
+    fun setBotNotificationMuteUntil(
+        owner: DataScope,
+        untilMs: Long?,
+    ) {
+        val key = BotNotificationMute.key(owner)
+        serverStore.update { state ->
+            val updated = state.botNotificationMuteUntil.toMutableMap()
+            if (untilMs == null) {
+                updated.remove(key)
+            } else {
+                updated[key] = untilMs
+            }
+            state.copy(botNotificationMuteUntil = updated)
+        }
+    }
+
+    fun muteBotNotificationsForOneHour(
+        owner: DataScope,
+        nowMs: Long = System.currentTimeMillis(),
+    ) {
+        setBotNotificationMuteUntil(owner, BotNotificationMute.oneHourFrom(nowMs))
+    }
+
+    fun muteBotNotificationsUntilTomorrow(
+        owner: DataScope,
+        nowMs: Long = System.currentTimeMillis(),
+        zone: ZoneId = ZoneId.systemDefault(),
+    ) {
+        setBotNotificationMuteUntil(owner, BotNotificationMute.untilTomorrow(nowMs, zone))
+    }
+
+    fun unmuteBotNotifications(owner: DataScope) {
+        setBotNotificationMuteUntil(owner, null)
     }
 
     // ── Chat Font Scale (issue #1004) ───────────────────────────────────

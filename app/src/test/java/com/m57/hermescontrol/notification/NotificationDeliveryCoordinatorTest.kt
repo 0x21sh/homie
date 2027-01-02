@@ -11,6 +11,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -81,6 +82,96 @@ class NotificationDeliveryCoordinatorTest {
             coVerify(exactly = 1) { dao.purgeEnrollment("old") }
             coVerify(exactly = 0) { dao.purgeEnrollment("epoch") }
         }
+
+    @Test
+    fun mutedBotSuppressesActivityButStillAlertsApprovalRequests() =
+        runBlocking {
+            val mutedOwner = owner
+            val muted =
+                NotificationDeliveryCoordinator(
+                    { dao },
+                    { epoch },
+                ) { eventOwner, kind ->
+                    eventOwner == mutedOwner && !isBotNotificationMuteExemptKind(kind)
+                }
+            var posts = 0
+            assertEquals(
+                DeliveryResult.SUPPRESSED,
+                muted.deliver(context, event, { true }) {
+                    posts++
+                    true
+                },
+            )
+            assertEquals(NotificationDeliveryState.SUPPRESSED, state)
+            assertEquals(0, posts)
+
+            // A later replay of the muted event stays deduplicated instead of surfacing after unmute.
+            assertEquals(
+                DeliveryResult.ALREADY_OBSERVED,
+                muted.deliver(context, event, { true }) {
+                    posts++
+                    true
+                },
+            )
+            assertEquals(0, posts)
+
+            val approvalEvent = event.copy(kind = "approval", sourceKey = "approval-request")
+            var approvalState: String? = null
+            val approvalDao =
+                mockk<NotificationDeliveryDao>().apply {
+                    coEvery { insertIgnore(any<NotificationDeliveryEntity>()) } answers {
+                        if (approvalState == null) {
+                            approvalState = firstArg<NotificationDeliveryEntity>().state
+                            1L
+                        } else {
+                            -1L
+                        }
+                    }
+                    coEvery {
+                        transitionState(
+                            approvalEvent.scopeKey,
+                            approvalEvent.enrollment,
+                            approvalEvent.sourceKey,
+                            any(),
+                            any(),
+                        )
+                    } answers {
+                        if (approvalState == arg<String>(3)) {
+                            approvalState = arg<String>(4)
+                            1
+                        } else {
+                            0
+                        }
+                    }
+                }
+            val approvalCoordinator =
+                NotificationDeliveryCoordinator(
+                    { approvalDao },
+                    { epoch },
+                ) { eventOwner, kind ->
+                    eventOwner == mutedOwner && !isBotNotificationMuteExemptKind(kind)
+                }
+            assertEquals(
+                DeliveryResult.POSTED,
+                approvalCoordinator.deliver(context, approvalEvent, { true }) {
+                    posts++
+                    true
+                },
+            )
+            assertEquals(1, posts)
+        }
+
+    @Test
+    fun approvalKindsAreExemptButNormalKindsAreNot() {
+        assertTrue(isBotNotificationMuteExemptKind("approval"))
+        assertTrue(isBotNotificationMuteExemptKind("clarify"))
+        assertTrue(isBotNotificationMuteExemptKind("question"))
+        assertTrue(isBotNotificationMuteExemptKind("credential"))
+        assertTrue(isBotNotificationMuteExemptKind("approval_request"))
+        assertFalse(isBotNotificationMuteExemptKind("reply"))
+        assertFalse(isBotNotificationMuteExemptKind("cron:ok:rev"))
+        assertFalse(isBotNotificationMuteExemptKind("kanban"))
+    }
 
     @Test
     fun crashAfterClaimDoesNotRecreateMissingCard() =

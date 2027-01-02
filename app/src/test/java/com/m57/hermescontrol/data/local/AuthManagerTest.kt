@@ -157,6 +157,30 @@ class AuthManagerTest {
         }
 
     @Test
+    fun botNotificationMuteIsPerScopeAndExpiresAutomatically() =
+        kotlinx.coroutines.runBlocking {
+            val owner = DataScope("gw-1", "https://hermes.lan", "bot-a")
+            val otherBot = owner.copy(activeProfileId = "bot-b")
+            val otherGateway = owner.copy(connectionProfileId = "gw-2")
+            val start = 1_700_000_000_000L
+            AuthManager.muteBotNotificationsForOneHour(owner, start)
+
+            assertEquals(
+                BotNotificationMute.oneHourFrom(start),
+                AuthManager.botNotificationMuteUntil(owner, start),
+            )
+            org.junit.Assert.assertTrue(AuthManager.isBotNotificationMuted(owner, start))
+            org.junit.Assert.assertFalse(
+                AuthManager.isBotNotificationMuted(owner, BotNotificationMute.oneHourFrom(start)),
+            )
+            org.junit.Assert.assertFalse(AuthManager.isBotNotificationMuted(otherBot, start))
+            org.junit.Assert.assertFalse(AuthManager.isBotNotificationMuted(otherGateway, start))
+
+            AuthManager.unmuteBotNotifications(owner)
+            assertNull(AuthManager.botNotificationMuteUntil(owner, start))
+        }
+
+    @Test
     fun databaseKeyIsCreatedOnceAndCacheReturnsDefensiveCopies() =
         kotlinx.coroutines.runBlocking {
             every { mockPrefs.getString("db_password", null) } returns null

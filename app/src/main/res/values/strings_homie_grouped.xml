@@ -15,4 +15,21 @@
     <string name="bot_settings_personality">Personality</string>
     <string name="grouped_bot_notifications_help">Notify me when a reply is finished while the app is in the background.</string>
     <string name="grouped_profile_picture">Profile picture</string>
+    <string name="bot_notifications_mute_title">Mute notifications</string>
+    <string name="bot_notifications_mute_help">Temporarily silence notifications for this bot. It keeps working; approval requests still come through.</string>
+    <string name="bot_notifications_mute_active_title">Notifications muted</string>
+    <string name="bot_notifications_mute_active_detail">Until %1$s · %2$s left · approvals still notify</string>
+    <string name="bot_notifications_mute_until">Until %1$s</string>
+    <string name="bot_notifications_mute_sheet_title">Mute notifications for this bot</string>
+    <string name="bot_notifications_mute_sheet_desc">The bot keeps working. Only its notifications pause; other bots and approval requests are unaffected.</string>
+    <string name="bot_notifications_mute_sheet_active">Currently muted until %1$s.</string>
+    <string name="bot_notifications_mute_one_hour">For 1 hour</string>
+    <string name="bot_notifications_mute_one_hour_desc">Until %1$s</string>
+    <string name="bot_notifications_mute_until_tomorrow">Until tomorrow</string>
+    <string name="bot_notifications_mute_until_tomorrow_desc">Until %1$s</string>
+    <string name="bot_notifications_mute_unmute">Unmute now</string>
+    <string name="bot_notifications_mute_cancel">Cancel</string>
+    <string name="bot_notifications_mute_remaining_hours">%1$d h %2$d min</string>
+    <string name="bot_notifications_mute_remaining_minutes">%1$d min</string>
+    <string name="bot_notifications_mute_remaining_less_minute">&lt; 1 min</string>
 </resources>
