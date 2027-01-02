@@ -275,6 +275,7 @@ class TicketsScreenDeviceTest {
         rule.onNodeWithTag("tickets_start_foreign").assertIsDisplayed()
         assertEquals(emptyList<String>(), repository.starts)
         rule.onNodeWithTag("tickets_model_opus").performScrollTo().performClick()
+        rule.onNodeWithTag("tickets_start_foreign_confirm").performScrollTo().performClick()
         val gate = CompletableDeferred<Unit>()
         repository.startGate = gate
         rule.onNodeWithTag("tickets_start_confirm").performClick()
