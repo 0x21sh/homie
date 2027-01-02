@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the homie-tickets plugin. A stand-in script replaces ssh; no host is contacted.
+"""Tests for the homie-tickets plugin. Stand-in scripts replace ssh and the local helper; no host is contacted.
 
 Needs fastapi and httpx. The gateway login test also needs an importable hermes-agent.
 """
@@ -23,7 +23,7 @@ PLUGIN = Path(__file__).resolve().parent / "plugin"
 PREFIX = "/api/plugins/homie-tickets"
 
 # Reads what to do from a file next to it and records the arguments it got.
-FAKE_SSH = """#!{python}
+FAKE = """#!{python}
 import json, sys, time
 from pathlib import Path
 here = Path(__file__).parent
@@ -51,12 +51,17 @@ class PluginTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
-        ssh = self.dir / "ssh"
-        ssh.write_text(FAKE_SSH.format(python=sys.executable))
-        ssh.chmod(ssh.stat().st_mode | stat.S_IXUSR)
+        for name in ("ssh", "helper"):
+            script = self.dir / name
+            script.write_text(FAKE.format(python=sys.executable))
+            script.chmod(script.stat().st_mode | stat.S_IXUSR)
         (self.dir / "key").write_text("not a real key")
+        self.plugin_yaml = self.dir / "plugin.yaml"
+        self.plugin_yaml.write_text("name: homie-tickets\nversion: 1.2.0\n")
         self.api = load_plugin()
-        self.api.SSH = str(ssh)
+        self.api.SSH = str(self.dir / "ssh")
+        self.api.PLUGIN_YAML = self.plugin_yaml
+        self.api.RUNNING_VERSION = "1.2.0"
         self.now = 1000.0
         self.api._cache = self.api._Cache(clock=lambda: self.now)
         self.settings = {"host": "dev.example", "user": "someone", "key_file": str(self.dir / "key")}
@@ -91,6 +96,7 @@ class PluginTest(unittest.TestCase):
         self.assertEqual([c[-1] for c in self.calls()], ["uebersicht homie --json", "stand homie 186 --json"])
 
     def test_ssh_is_called_strictly(self):
+        self.settings["mode"] = "ssh"
         self.settings["known_hosts_file"] = "/etc/known"
         self.get()
         argv = self.calls()[0]
@@ -103,14 +109,25 @@ class PluginTest(unittest.TestCase):
 
     def test_invalid_input_never_reaches_ssh(self):
         for path in (
-            "/overview", "/overview?project=other", "/overview?project=homie%20--json",
-            "/tickets/other/1", "/tickets/homie/0", "/tickets/homie/-1", "/tickets/homie/1a",
-            "/tickets/homie/1%20umsetzen", "/tickets/homie/1%3Bid", "/tickets/homie/%D9%A1",
-            "/tickets/homie/1%0A", "/tickets/homie/1234567890",
+            "/overview", "/overview?project=homie%20--json", "/overview?project=-x",
+            "/overview?project=..", "/overview?project=a%2Fb", "/overview?project=" + "a" * 65,
+            "/tickets/other%20--json/1", "/tickets/-x/1", "/tickets/homie/0", "/tickets/homie/-1",
+            "/tickets/homie/1a", "/tickets/homie/1%20umsetzen", "/tickets/homie/1%3Bid",
+            "/tickets/homie/%D9%A1", "/tickets/homie/1%0A", "/tickets/homie/1234567890",
         ):
             with self.subTest(path=path):
                 self.assert_error(self.get(path), 400, "bad_request")
         self.assertEqual(self.calls(), [])
+
+    def test_any_project_is_forwarded_as_fixed_commands(self):
+        self.get("/overview?project=webshop")
+        self.get("/tickets/webshop/7")
+        self.assertEqual(
+            [c[-1] for c in self.calls()],
+            ["uebersicht webshop --json", "stand webshop 7 --json"],
+        )
+        self.client.put(PREFIX + "/tickets/my.project-1/7/assignee")
+        self.assertEqual(self.calls()[-1][-1], "zuweisen my.project-1 7 --json")
 
     def write(self, method, path, **kwargs):
         return self.client.request(method, PREFIX + "/tickets/homie/" + path, **kwargs)
@@ -136,6 +153,43 @@ class PluginTest(unittest.TestCase):
         self.assertEqual(["-n" in c for c in self.calls()], [True, True, True, False])
         self.assertEqual(self.stdin(), text)
         self.assertNotIn("zweite Zeile", json.dumps(self.calls()))
+
+    def test_local_mode_calls_helper_without_shell(self):
+        self.settings = {"mode": "local", "helper_path": str(self.dir / "helper")}
+        self.api.SSH = str(self.dir / "nope")  # must not be used
+        body = {"version": 1, "project": "webshop", "tickets": []}
+        self.plan(body)
+        self.assertEqual(self.get("/overview?project=webshop").json(), body)
+        text = "$(id); rm -rf /; \"ü\""
+        response = self.client.post(PREFIX + "/tickets/webshop/7/messages", json={"text": text})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.calls(),
+            [["uebersicht", "webshop", "--json"], ["antwort", "webshop", "7", "--json"]],
+        )
+        self.assertEqual(self.stdin(), text)
+
+    def test_local_mode_errors(self):
+        self.api.SSH = str(self.dir / "nope")
+        for settings in (
+            {"mode": "local", "helper_path": str(self.dir / "missing")},
+            {"mode": "local", "helper_path": ""},
+            {"mode": "other", "host": "dev.example", "user": "someone", "key_file": str(self.dir / "key")},
+        ):
+            with self.subTest(settings=settings):
+                self.settings = settings
+                self.assert_error(self.get(), 502, "helper_failed")
+        self.assertEqual(self.calls(), [])
+        self.settings = {"mode": "local", "helper_path": str(self.dir / "helper")}
+        self.plan(stdout="", exit=255)
+        self.assert_error(self.get(), 502, "helper_failed")  # 255 is not an SSH failure here
+        self.assertEqual(len(self.calls()), 1)
+
+    def test_local_mode_timeout_is_not_retried(self):
+        self.settings = {"mode": "local", "helper_path": str(self.dir / "helper"), "timeout_seconds": 1}
+        self.plan(sleep=5)
+        self.assert_error(self.write("POST", "1/start", json={"model": "opus"}), 504, "timeout")
+        self.assertEqual(len(self.calls()), 1)
 
     def test_invalid_write_never_reaches_ssh(self):
         cases = [("PUT", "0/assignee", {}), ("DELETE", "1%3Bid/assignee", {}),
@@ -186,14 +240,63 @@ class PluginTest(unittest.TestCase):
 
     def test_helper_error_codes_are_kept(self):
         for number, (code, status) in enumerate(
-            (("not_found", 404), ("github_unavailable", 502), ("bad_request", 400), ("slots_full", 409),
-             ("already_started", 409), ("not_started", 409), ("t3_unavailable", 503)), start=1
+            (("not_found", 404), ("not_allowed", 403), ("github_unavailable", 502), ("bad_request", 400),
+             ("slots_full", 409), ("already_started", 409), ("not_started", 409), ("t3_unavailable", 503)),
+            start=1,
         ):
             with self.subTest(code=code):
                 self.plan({"version": 1, "error": {"code": code, "message": "m"}}, exit=1)
                 response = self.get(f"/tickets/homie/{number}")
                 self.assert_error(response, status, code)
                 self.assertEqual(response.json()["error"]["message"], "m")
+
+    def test_unapproved_project_is_rejected_on_every_write_route(self):
+        self.plan({"version": 1, "error": {"code": "not_allowed", "message": "Project is not allowed"}}, exit=1)
+        for method, path, kwargs in (
+            ("PUT", "7/assignee", {}),
+            ("DELETE", "7/assignee", {}),
+            ("POST", "7/start", {"json": {"model": "opus"}}),
+            ("POST", "7/messages", {"json": {"text": "hallo"}}),
+        ):
+            with self.subTest(method=method, path=path):
+                response = self.write(method, path, **kwargs)
+                self.assert_error(response, 403, "not_allowed")
+                self.assertEqual(response.json()["error"]["message"], "Project is not allowed")
+        self.assertEqual(len(self.calls()), 4)
+
+    def test_projects_adds_versions_and_passes_fields_through(self):
+        body = {
+            "version": 1,
+            "helperVersion": "0.3.0",
+            "projects": [{
+                "key": "homie",
+                "name": "homie",
+                "repo": "0x21sh/homie",
+                "permission": "WRITE",
+                "canStart": False,
+                "reason": "not allowed",
+            }],
+        }
+        self.plan(body)
+        response = self.get("/projects")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), body | {"runningVersion": "1.2.0", "installedVersion": "1.2.0"})
+        self.assertEqual([c[-1] for c in self.calls()], ["projekte --json"])
+
+    def test_installed_version_changes_without_restart(self):
+        self.plan({"version": 1, "helperVersion": "0.3.0", "projects": []})
+        first = self.get("/projects").json()
+        self.assertEqual(first["runningVersion"], "1.2.0")
+        self.assertEqual(first["installedVersion"], "1.2.0")
+        self.plugin_yaml.write_text("name: homie-tickets\nversion: 1.3.0\n")
+        second = self.get("/projects").json()
+        self.assertEqual(second["runningVersion"], "1.2.0")
+        self.assertEqual(second["installedVersion"], "1.3.0")
+        self.assertEqual(len(self.calls()), 1)  # helper answer from cache, version still fresh
+
+    def test_projects_without_helper_version_reports_null(self):
+        self.plan({"version": 1, "projects": []})
+        self.assertIsNone(self.get("/projects").json()["helperVersion"])
 
     def test_broken_helper(self):
         cases = {
@@ -214,7 +317,7 @@ class PluginTest(unittest.TestCase):
     def test_missing_or_unsafe_configuration(self):
         good = dict(self.settings)
         for change in ({"host": ""}, {"host": "-oProxyCommand=x"}, {"user": "a b"}, {"key_file": "/nope"},
-                       {"port": "22"}, {"timeout_seconds": 0}):
+                       {"port": "22"}, {"timeout_seconds": 0}, {"mode": "nope"}):
             with self.subTest(change=change):
                 self.settings = good | change
                 self.assert_error(self.get(), 502, "helper_failed")
@@ -261,9 +364,10 @@ class GatewayLoginTest(unittest.TestCase):
             web_server.app.state.bound_host = None
             web_server.app.state.auth_required = False
             one = PREFIX + "/tickets/homie/1"
-            routes = (("GET", PREFIX + "/overview?project=homie", None), ("GET", one, None),
-                      ("PUT", one + "/assignee", None), ("DELETE", one + "/assignee", None),
-                      ("POST", one + "/start", {"model": "opus"}), ("POST", one + "/messages", {"text": "x"}))
+            routes = (("GET", PREFIX + "/projects", None), ("GET", PREFIX + "/overview?project=homie", None),
+                      ("GET", one, None), ("PUT", one + "/assignee", None), ("DELETE", one + "/assignee", None),
+                      ("POST", one + "/start", {"model": "opus"}),
+                      ("POST", one + "/messages", {"text": "x"}))
             for method, path, body in routes:
                 self.assertEqual(client.request(method, path, json=body).status_code, 401)
                 wrong = {"X-Hermes-Session-Token": "wrong"}

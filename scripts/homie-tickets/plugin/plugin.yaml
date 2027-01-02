@@ -1,12 +1,14 @@
 manifest_version: 2
 name: homie-tickets
-version: 1.1.0
-description: T3 ticket routes for the Homie app, answered by the t3auftrag helper over SSH.
+version: 1.2.0
+description: T3 ticket routes for the Homie app, answered by the t3auftrag helper over SSH or locally.
 config_schema:
-  host: {type: str, default: "", description: "Development server (host name or IP)"}
-  user: {type: str, default: "", description: "SSH user that runs T3 Code"}
-  key_file: {type: str, default: "", description: "Private key used only by this plugin"}
+  mode: {type: str, default: "ssh", description: "ssh (helper on another host) or local (helper on this host)"}
+  host: {type: str, default: "", description: "Development server (host name or IP), mode ssh only"}
+  user: {type: str, default: "", description: "SSH user that runs T3 Code, mode ssh only"}
+  key_file: {type: str, default: "", description: "Private key used only by this plugin, mode ssh only"}
   port: {type: int, default: 22, description: "SSH port"}
   known_hosts_file: {type: str, default: "", description: "Known hosts file; empty means the SSH default"}
+  helper_path: {type: str, default: "t3auftrag", description: "Helper executable, mode local only"}
   timeout_seconds: {type: int, default: 20, description: "Time limit for one helper call"}
   cache_seconds: {type: int, default: 10, description: "How long an answer is reused"}

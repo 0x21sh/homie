@@ -1,8 +1,9 @@
 # homie-tickets: gateway plugin for the Tickets app
 
-A Hermes dashboard plugin with two reading and four writing routes. It runs the `t3auftrag` helper on the
-development server over SSH and passes its JSON on. The helper lives in this directory (`t3auftrag.py`) and
-reads projects, models, slot limit and prompt template from a JSON configuration file. Background:
+A Hermes dashboard plugin with three reading and four writing routes. It runs the `t3auftrag` helper on the
+development server over SSH (`mode: ssh`) or directly on the same host (`mode: local`, without a shell) and
+passes its JSON on. The helper lives in this directory (`t3auftrag.py`) and reads projects, models, slot
+limit and prompt template from a JSON configuration file. Background:
 [strategy paper](../../docs/design/t3-ticket-app.md), sections 3, 8 and 9. Interface:
 [#187](https://github.com/0x21sh/homie/issues/187), "Schnittstelle (Version 1)"; the writing routes are
 described below.
@@ -13,14 +14,24 @@ Homie ── dashboard login ──▶ Hermes gateway ── SSH, forced command
 
 | Route under `/api/plugins/homie-tickets` | Helper command |
 |---|---|
-| `GET /overview?project=homie` | `uebersicht homie --json` |
-| `GET /tickets/homie/{nr}` | `stand homie <nr> --json` |
-| `PUT /tickets/homie/{nr}/assignee` | `zuweisen homie <nr> --json` |
-| `DELETE /tickets/homie/{nr}/assignee` | `freigeben homie <nr> --json` |
-| `POST /tickets/homie/{nr}/start` with `{"model": "opus"}` | `umsetzen homie <nr> opus --json` |
-| `POST /tickets/homie/{nr}/messages` with `{"text": "…"}` | `antwort homie <nr> --json`, text on stdin |
+| `GET /projects` | `projekte --json` |
+| `GET /overview?project=<project>` | `uebersicht <project> --json` |
+| `GET /tickets/<project>/{nr}` | `stand <project> <nr> --json` |
+| `PUT /tickets/<project>/{nr}/assignee` | `zuweisen <project> <nr> --json` |
+| `DELETE /tickets/<project>/{nr}/assignee` | `freigeben <project> <nr> --json` |
+| `POST /tickets/<project>/{nr}/start` with `{"model": "opus"}` | `umsetzen <project> <nr> opus --json` |
+| `POST /tickets/<project>/{nr}/messages` with `{"text": "…"}` | `antwort <project> <nr> --json`, text on stdin |
 
-Successful writes answer `{"version": 1, "project": "homie", "number": 7, …}` plus:
+`<project>` is any project key the helper knows (T3 project IDs and the legacy alias `homie`). The plugin
+only checks that it is a safe identifier; the helper decides whether it exists and whether it is approved.
+The old app keeps working unchanged.
+
+`GET /projects` passes the helper's project list and `helperVersion` through and adds `runningVersion`
+(captured when the plugin was loaded) and `installedVersion` (read from `plugin.yaml` on every request, so it
+changes immediately after an update without a restart). The helper answers `projekte --json` with its project
+entries (key, name, repo, permissions, `canStart`, `reason`) and `helperVersion`.
+
+Successful writes answer `{"version": 1, "project": "…", "number": 7, …}` plus:
 
 | Route | Additional fields |
 |---|---|
@@ -33,6 +44,7 @@ The `POST` routes need `Content-Type: application/json`; the text is limited to 
 | Error code | HTTP | Meaning |
 |---|:-:|---|
 | `bad_request` | 400 | Unknown project, model or invalid number or body |
+| `not_allowed` | 403 | The project is not approved for starts or replies (`not_approved`, `forbidden` are accepted too) |
 | `not_found` | 404 | The issue does not exist |
 | `already_started` | 409 | The ticket has a thread, or one with the branch `t3/issue-<nr>` exists |
 | `not_started` | 409 | Message to a ticket without a thread |
@@ -147,6 +159,7 @@ cp -r scripts/homie-tickets/plugin ~/.hermes/plugins/homie-tickets
 hermes plugins enable homie-tickets
 
 key=plugins.entries.homie-tickets.settings
+hermes config set $key.mode ssh
 hermes config set $key.host <host>
 hermes config set $key.user <user>
 hermes config set $key.key_file '~/.ssh/homie-tickets'
@@ -155,11 +168,18 @@ hermes config set $key.known_hosts_file '~/.ssh/homie-tickets_known_hosts'
 
 | Setting | Default | |
 |---|---|---|
-| `host`, `user`, `key_file` | – | Required |
-| `known_hosts_file` | SSH default | Path without spaces |
-| `port` | `22` | |
+| `mode` | `ssh` | `ssh` or `local`; `local` runs the helper on the gateway host without a shell |
+| `host`, `user`, `key_file` | – | Required in `ssh` mode |
+| `known_hosts_file` | SSH default | `ssh` mode; path without spaces |
+| `port` | `22` | `ssh` mode |
+| `helper_path` | `t3auftrag` | `local` mode executable (absolute path or name on `PATH`) |
 | `timeout_seconds` | `20` | Keep below the app's 30 s |
 | `cache_seconds` | `10` | `0` only merges simultaneous requests |
+
+With `mode: local`, Hermes and T3 run as the same user. The helper is called with a fixed argument list (no
+shell), and message text still goes over stdin. The approval in the helper config is then a guard against
+accidental dashboard starts, not a hard boundary: a bot with a terminal on that host runs as the same user.
+Use `mode: ssh` with a separate user when a hard boundary is needed.
 
 Then restart the process that serves the dashboard so it mounts the routes (`hermes gateway restart` if
 that is the gateway, otherwise your dashboard service).
@@ -214,7 +234,9 @@ real dashboard rejects requests without a login. Without `hermes-agent` that one
 cd scripts/homie-tickets && python3 -m unittest -v test_plugin_api
 ```
 
-The plugin tests are not part of CI.
+The plugin tests cover both `ssh` and `local` modes, arbitrary project keys, `GET /projects` versions
+(installed version changing without a restart), and helper rejection of unapproved projects on every write
+route. They are not part of CI.
 
 ## Hermes plugin interface
 
