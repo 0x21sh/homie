@@ -301,11 +301,13 @@ state file stays at `~/.local/state/t3auftrag.json` (`T3AUFTRAG_STATE` overrides
 | `projects` | Map of project key to `path` (checkout folder) and `repo` (`owner/name` on GitHub) |
 | `projects.<key>.allowed` | Optional, default `true`: whether starting and answering are allowed |
 | `projects.<key>.repoConfirmed` | Optional, default `false`: the repo was named explicitly with `allow --repo` |
+| `projects.<key>.recommendation.riskWords` / `easyWords` | Optional map of word to weight for `empfehlung`; extends or overrides the built-in lists per project |
+| `projects.<key>.fileExtensions` | Optional list of extensions for `empfehlung`; otherwise derived from the repository's most common file extensions |
 | `hidden` | Optional list of project keys hidden from the project list |
 | `models` | Map of model alias to `provider` and `model` |
 | `defaultModel` | Alias marked as default in the overview; optional |
 | `prompt` | Task template for new threads; `{nr}`, `{repo}`, `{title}` and `{project}` are replaced. The example is English and asks the agent to answer in the language of the issue; each installation can use its own template |
-| `recommendation` | Optional `complex` and `default` model aliases for `empfehlung`; defaults to `defaultModel` |
+| `recommendation` | Optional `complex` and `default` model aliases for `empfehlung`; defaults to `defaultModel`. `riskWords` and `easyWords` optionally extend or override the built-in word lists for all projects |
 
 The example configuration keeps the transition values for `homie`: alias `homie`, today's models and slot limit
 `3`; its prompt is now English so other installations get the same starting point. Set its `projects.homie.path`

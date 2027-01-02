@@ -1,5 +1,5 @@
 """python3 test_t3auftrag.py [pfad] – ohne Netz, ohne T3."""
-import importlib.machinery, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, threading, unittest
+import contextlib, importlib.machinery, importlib.util, io, json, os, re, shutil, subprocess, sys, tempfile, threading, unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -215,6 +215,153 @@ class Tests(unittest.TestCase):
         with self.assertRaises(a.Fehler) as c: a.stand_json("homie", "1;ls")
         self.assertEqual(c.exception.code, "bad_request")
 
+    def git(self, repo, *args, env=None):
+        git = shutil.which("git")
+        if not git:
+            self.skipTest("git not installed")
+        result = subprocess.run([git, "-C", str(repo), *args], capture_output=True, text=True,
+                                env=env, timeout=30)
+        if result.returncode:
+            self.fail(result.stderr or result.stdout)
+
+    def init_git_repo(self, repo):
+        git = shutil.which("git")
+        if not git:
+            self.skipTest("git not installed")
+        subprocess.run([git, "init", "-q", str(repo)], check=True, capture_output=True, text=True, timeout=30)
+        self.git(repo, "config", "user.email", "test@example.com")
+        self.git(repo, "config", "user.name", "Test")
+
+    def commit_all(self, repo, message):
+        self.git(repo, "add", ".")
+        self.git(repo, "commit", "-q", "-m", message)
+
+    def test_recommendation_word_overrides_and_defaults(self):
+        repo = Path(self.root.name) / "wordrepo"
+        repo.mkdir()
+        cfg = a.load_config()
+        score, why = a._recommendation_score(str(repo), "widget", cfg, "homie")
+        self.assertEqual((score, why), (0, []))
+        score, _ = a._recommendation_score(str(repo), "race", cfg, "homie")
+        self.assertEqual(score, 2)
+        # Projekt-Override erweitert die Standardliste und kann Gewichte überschreiben.
+        data = json.loads(Path(a.CONFIG).read_text())
+        data["projects"]["homie"]["recommendation"] = {"riskWords": {"widget": 4, "race": 0}}
+        Path(a.CONFIG).write_text(json.dumps(data))
+        cfg = a.load_config()
+        score, why = a._recommendation_score(str(repo), "widget", cfg, "homie")
+        self.assertEqual(score, 4)
+        self.assertTrue(any("Zustands-/Vertragsbegriffe" in item for item in why))
+        score, _ = a._recommendation_score(str(repo), "race", cfg, "homie")
+        self.assertEqual(score, 0)
+        # Ohne Projekt-Override gelten weiter die eingebauten Standardwörter.
+        self.assertEqual(a._recommendation_words(cfg, None)[0]["live"], 2)
+        score, why = a._recommendation_score(str(repo), "live", cfg, None)
+        self.assertEqual(score, 2)
+
+    def test_recommendation_config_validation(self):
+        project_cases = [
+            {"recommendation": "x"},
+            {"recommendation": {"riskWords": []}},
+            {"recommendation": {"riskWords": {"x": -1}}},
+            {"recommendation": {"riskWords": {"": 1}}},
+            {"recommendation": {"easyWords": {"x": "2"}}},
+            {"fileExtensions": ".go"},
+            {"fileExtensions": []},
+            {"fileExtensions": [""]},
+            {"fileExtensions": ["a/b"]},
+        ]
+        for change in project_cases:
+            with self.subTest(change=change):
+                data = config_data(self.root.name)
+                data["projects"]["homie"].update(change)
+                Path(a.CONFIG).write_text(json.dumps(data))
+                with self.assertRaises(a.Fehler) as caught:
+                    a.load_config()
+                self.assertEqual(caught.exception.code, "helper_failed")
+        for change in ({"recommendation": {"riskWords": []}},
+                       {"recommendation": {"easyWords": {"x": -2}}}):
+            with self.subTest(change=change):
+                data = config_data(self.root.name)
+                data["recommendation"].update(change["recommendation"])
+                Path(a.CONFIG).write_text(json.dumps(data))
+                with self.assertRaises(a.Fehler) as caught:
+                    a.load_config()
+                self.assertEqual(caught.exception.code, "helper_failed")
+
+    def test_recommendation_uses_repo_extensions_size_churn_and_spread(self):
+        repo = Path(self.root.name) / "gorepo"
+        (repo / "src").mkdir(parents=True)
+        (repo / "pkg").mkdir()
+        (repo / "docs").mkdir()
+        self.init_git_repo(repo)
+        (repo / "src" / "main.go").write_text("".join(f"line {n}\n" for n in range(100)))
+        (repo / "src" / "small.go").write_text("a\nb\n")
+        (repo / "pkg" / "util.go").write_text("".join(f"u {n}\n" for n in range(5)))
+        (repo / "pkg" / "other.go").write_text("o\n")
+        (repo / "docs" / "readme.md").write_text("d\n")
+        self.commit_all(repo, "initial")
+        files = a._repo_files(str(repo))
+        extensions = a._repo_extensions(str(repo), files)
+        self.assertIn(".go", extensions)
+        self.assertNotIn(".kt", extensions)
+        data = json.loads(Path(a.CONFIG).read_text())
+        data["projects"]["homie"]["path"] = str(repo)
+        Path(a.CONFIG).write_text(json.dumps(data))
+        cfg = a.load_config()
+        score, why = a._recommendation_score(str(repo), "Change src/main.go", cfg, "homie")
+        self.assertEqual(score, 3, why)
+        self.assertTrue(any("src/main.go" in item and "P90" in item for item in why))
+        score, why = a._recommendation_score(
+            str(repo), "Change src/main.go and pkg/util.go", cfg, "homie")
+        self.assertEqual(score, 4, why)  # Groesse +3, Spread +1 (src/pkg); ein Commit zählt noch nicht
+        self.assertTrue(any("Top-Level-Bereiche" in item for item in why))
+        self.assertEqual(a._git_churn(str(repo), ["src/main.go"]), 1)
+        for index in range(2):
+            with open(repo / "src" / "main.go", "a") as fh:
+                fh.write(f"more {index}\n")
+            self.commit_all(repo, f"change {index}")
+        self.assertEqual(a._git_churn(str(repo), ["src/main.go"]), 3)
+        score, why = a._recommendation_score(str(repo), "Change src/main.go", cfg, "homie")
+        self.assertEqual(score, 4, why)
+        self.assertTrue(any("Commits" in item for item in why))
+
+    def test_recommendation_configurable_extensions(self):
+        repo = Path(self.root.name) / "extrepo"
+        (repo / "src").mkdir(parents=True)
+        (repo / "src" / "main.go").write_text("a\n")
+        (repo / "src" / "main.rs").write_text("a\n")
+        data = json.loads(Path(a.CONFIG).read_text())
+        data["projects"]["homie"]["path"] = str(repo)
+        data["projects"]["homie"]["fileExtensions"] = [".md"]
+        (repo / "z.md").write_text("doc\n")
+        Path(a.CONFIG).write_text(json.dumps(data))
+        cfg = a.load_config()
+        score, why = a._recommendation_score(str(repo), "Change src/main.go", cfg, "homie")
+        self.assertEqual((score, why), (0, []))
+        score, why = a._recommendation_score(str(repo), "Adjust z.md", cfg, "homie")
+        self.assertEqual(score, 0, why)  # erkannt, aber klein und ohne Risk-Wörter
+        self.assertEqual(a._referenced_files("Adjust z.md", cfg["fileExtensions"]["homie"]),
+                         ["z.md"])
+
+    def test_empfehlung_prints_summary_and_uses_project_override(self):
+        repo = Path(self.root.name) / "leer"
+        repo.mkdir()
+        data = json.loads(Path(a.CONFIG).read_text())
+        data["projects"]["homie"]["path"] = str(repo)
+        data["projects"]["homie"]["recommendation"] = {"riskWords": {"widget": 4}}
+        Path(a.CONFIG).write_text(json.dumps(data))
+        old_run = a.run
+        self.addCleanup(setattr, a, "run", old_run)
+        a.run = lambda *cmd, **kwargs: json.dumps({"title": "widget", "body": ""})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pick = a.empfehlung(str(repo), REPO, "5", "homie")
+        self.assertEqual(pick, "sol")
+        lines = out.getvalue().splitlines()
+        self.assertEqual(lines[0], "Empfehlung: sol (gpt-6.2-sol), Score 4")
+        self.assertTrue(any(line.startswith("  - ") for line in lines))
+
     def test_config_validation_and_example(self):
         old = a.CONFIG
         self.addCleanup(setattr, a, "CONFIG", old)
@@ -227,6 +374,11 @@ class Tests(unittest.TestCase):
         self.assertEqual(cfg["prompt"], PROMPT)
         self.assertIs(cfg["allowed"]["homie"], True)
         self.assertEqual(cfg["hidden"], set())
+        self.assertNotIn("chatviewmodel", a.RISK_WORDS)
+        self.assertNotIn("viewmodel", a.RISK_WORDS)
+        self.assertNotIn("ktlint", a.EASY_WORDS)
+        self.assertEqual(cfg["projectRecommendation"]["homie"]["riskWords"]["chatviewmodel"], 2)
+        self.assertEqual(cfg["projectRecommendation"]["homie"]["easyWords"]["ktlint"], 1)
         bad_cases = [
             {"maxActive": 0},
             {"models": {}},

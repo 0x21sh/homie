@@ -33,17 +33,18 @@ WRITE_PERMISSIONS = {"WRITE", "MAINTAIN", "ADMIN"}
 TRUSTED_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
 
 # Heuristik für die Modellwahl: viel Umfang / Zustandslogik -> complex, sonst default.
+# Projekt-spezifische Begriffe stehen in der Konfiguration (recommendation.riskWords/easyWords).
 RISK_WORDS = {
     "voice": 2, "live": 2, "push": 2, "websocket": 2, "session": 1,
     "resume": 1, "reconnect": 2, "concurrency": 2, "race": 2, "state machine": 2,
-    "migration": 2, "schema": 2, "refactor": 1, "gateway contract": 2,
-    "chatviewmodel": 2, "viewmodel": 1,
+    "migration": 2, "schema": 2, "refactor": 1,
 }
 EASY_WORDS = {
-    "ktlint": 1, "style": 1, "format": 1, "rename": 1, "string": 1, "typo": 1,
+    "style": 1, "format": 1, "rename": 1, "string": 1, "typo": 1,
     "theme": 1, "colour": 1, "color": 1, "doc": 1, "readme": 1, "changelog": 1,
     "script": 1,
 }
+EXTENSION = re.compile(r"\.[A-Za-z0-9][A-Za-z0-9_+-]*")
 
 
 class Fehler(Exception):
@@ -64,6 +65,38 @@ def _config_value(raw, camel, snake, default=None):
     if camel in raw:
         return raw[camel]
     return raw.get(snake, default)
+
+
+def _parse_word_map(value, label):
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        _config_error(f"{label} muss ein Objekt mit Wort: Gewicht sein")
+    words = {}
+    for word, weight in value.items():
+        if not isinstance(word, str) or not word.strip():
+            _config_error(f"{label} enthält ein leeres Wort")
+        if type(weight) is not int or weight < 0:
+            _config_error(f"{label}: Gewicht für '{word}' muss eine nichtnegative ganze Zahl sein")
+        words[word.strip().lower()] = weight
+    return words
+
+
+def _normalize_extensions(value, label):
+    if not isinstance(value, list) or not value:
+        _config_error(f"{label} muss eine nichtleere Liste sein")
+    extensions = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            _config_error(f"{label} enthält eine ungültige Endung")
+        ext = item.strip().lower()
+        if not ext.startswith("."):
+            ext = "." + ext
+        if EXTENSION.fullmatch(ext) is None:
+            _config_error(f"{label} enthält eine ungültige Endung '{item}'")
+        if ext not in extensions:
+            extensions.append(ext)
+    return extensions
 
 
 def _load_config_file(path):
@@ -116,6 +149,7 @@ def _load_config_file(path):
     if not isinstance(projects_raw, dict) or not projects_raw:
         _config_error("projects fehlt oder ist leer")
     projects, allowed, repo_confirmed = {}, {}, {}
+    project_recommendation, file_extensions = {}, {}
     for name, value in projects_raw.items():
         if not isinstance(name, str) or not PROJECT_NAME.fullmatch(name):
             _config_error(f"ungültiger Projektname '{name}'")
@@ -132,6 +166,20 @@ def _load_config_file(path):
         confirmed_value = value.get("repoConfirmed", False)
         if type(confirmed_value) is not bool:
             _config_error(f"Projekt '{name}': repoConfirmed muss true oder false sein")
+        project_rec_raw = value.get("recommendation")
+        if project_rec_raw is not None and not isinstance(project_rec_raw, dict):
+            _config_error(f"Projekt '{name}': recommendation muss ein Objekt sein")
+        project_rec_raw = project_rec_raw or {}
+        project_recommendation[name] = {
+            "riskWords": _parse_word_map(project_rec_raw.get("riskWords"),
+                                         f"Projekt '{name}': recommendation.riskWords"),
+            "easyWords": _parse_word_map(project_rec_raw.get("easyWords"),
+                                         f"Projekt '{name}': recommendation.easyWords"),
+        }
+        extensions_value = value.get("fileExtensions")
+        if extensions_value is not None:
+            file_extensions[name] = _normalize_extensions(
+                extensions_value, f"Projekt '{name}': fileExtensions")
         projects[name] = (os.path.expandvars(os.path.expanduser(path.strip())), repo)
         allowed[name] = allowed_value
         repo_confirmed[name] = confirmed_value
@@ -157,6 +205,10 @@ def _load_config_file(path):
         if not isinstance(alias, str) or alias not in models:
             _config_error(f"recommendation.{key} verweist auf kein Modell")
         recommendation[key] = alias
+    recommendation_risk = _parse_word_map(recommendation_raw.get("riskWords"),
+                                          "recommendation.riskWords")
+    recommendation_easy = _parse_word_map(recommendation_raw.get("easyWords"),
+                                          "recommendation.easyWords")
 
     return {
         "maxActive": max_active,
@@ -168,6 +220,10 @@ def _load_config_file(path):
         "hidden": hidden,
         "models": models,
         "recommendation": recommendation,
+        "recommendationRiskWords": recommendation_risk,
+        "recommendationEasyWords": recommendation_easy,
+        "projectRecommendation": project_recommendation,
+        "fileExtensions": file_extensions,
     }
 
 
@@ -1570,34 +1626,134 @@ def antworten(name, nr):
     return antwort_json(name, nr, thread={"id": thread})
 
 
-def empfehlung(path, repo, nr):
-    config = load_config()
-    meta = json.loads(run(GH, "issue", "view", nr, "--repo", repo, "--json", EMPFEHLUNG_ISSUE_FIELDS))
-    text = f"{meta['title']}\n{meta.get('body') or ''}"
+def _repo_files(path):
+    result = try_capture(GIT, "ls-files", cwd=path)
+    if result is not None and result.returncode == 0 and result.stdout.strip():
+        return sorted({line.strip() for line in result.stdout.splitlines() if line.strip()})
+    files = []
+    for base, dirs, names in os.walk(path):
+        dirs[:] = sorted(d for d in dirs if d != ".git")
+        for filename in sorted(names):
+            full = os.path.join(base, filename)
+            files.append(os.path.relpath(full, path).replace(os.sep, "/"))
+    return sorted(files)
+
+
+def _repo_extensions(path, files=None):
+    counts = {}
+    for rel in files if files is not None else _repo_files(path):
+        ext = os.path.splitext(os.path.basename(rel))[1].lower()
+        if EXTENSION.fullmatch(ext):
+            counts[ext] = counts.get(ext, 0) + 1
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    return [ext for ext, _ in ranked[:5]]
+
+
+def _line_count(path):
+    try:
+        with open(path, "rb") as fh:
+            return sum(1 for _ in fh)
+    except OSError:
+        return None
+
+
+def _repo_line_counts(path, files):
+    counts = {}
+    for rel in files:
+        lines = _line_count(os.path.join(path, rel))
+        if lines is not None:
+            counts[rel] = lines
+    return counts
+
+
+def _percentile(values, fraction):
+    ordered = sorted(values)
+    return ordered[int(fraction * (len(ordered) - 1))]
+
+
+def _referenced_files(text, extensions):
+    if not extensions:
+        return []
+    alternatives = "|".join(re.escape(ext) for ext in sorted(set(extensions), key=len, reverse=True))
+    pattern = r"[\w./-]+(?:" + alternatives + r")(?![A-Za-z0-9_])"
+    found = set()
+    for match in re.findall(pattern, text, re.IGNORECASE):
+        rel = match.replace("\\", "/")
+        while rel.startswith("./"):
+            rel = rel[2:]
+        if not rel or rel.startswith("/") or ".." in rel.split("/"):
+            continue
+        found.add(rel)
+    return sorted(found)
+
+
+def _git_churn(path, files):
+    if not files:
+        return 0
+    result = try_capture(GIT, "log", "--since=90 days ago", "--format=%H", "--", *files, cwd=path)
+    if result is None or result.returncode:
+        return 0
+    return len({line.strip() for line in result.stdout.splitlines() if line.strip()})
+
+
+def _spread(files):
+    return len({rel.split("/", 1)[0] if "/" in rel else "." for rel in files})
+
+
+def _recommendation_words(config, project_name):
+    risk = dict(RISK_WORDS)
+    easy = dict(EASY_WORDS)
+    risk.update(config.get("recommendationRiskWords") or {})
+    easy.update(config.get("recommendationEasyWords") or {})
+    project = (config.get("projectRecommendation") or {}).get(project_name) or {}
+    risk.update(project.get("riskWords") or {})
+    easy.update(project.get("easyWords") or {})
+    return risk, easy
+
+
+def _recommendation_score(path, text, config, project_name):
     low = text.lower()
     score, why = 0, []
-    # 1. Dateien, die das Issue nennt: existieren sie, wie groß sind sie?
-    sizes = []
-    for m in set(re.findall(r"[\w./-]+\.(?:kt|py|xml|sh|json|yml|md)", text)):
-        f = os.path.join(path, m)
-        if os.path.isfile(f):
-            with open(f, "rb") as fh:
-                sizes.append((sum(1 for _ in fh), m))
-    if sizes:
-        lines, biggest = max(sizes)
-        if lines > 1500:
-            score += 3
-            why.append(f"{biggest} hat {lines} Zeilen (+3)")
-        if len(sizes) > 3:
-            score += min(3, len(sizes) // 3)
-            why.append(f"{len(sizes)} berührte Dateien (+{min(3, len(sizes)//3)})")
-    # 2. Wörter im Issue
-    risk = sum(w for k, w in RISK_WORDS.items() if k in low)
-    easy = sum(w for k, w in EASY_WORDS.items() if k in low)
+    repo_files = _repo_files(path)
+    extensions = (config.get("fileExtensions") or {}).get(project_name) or _repo_extensions(path, repo_files)
+    actual_files = {rel.lower(): rel for rel in repo_files}
+    referenced = []
+    for candidate in _referenced_files(text, extensions):
+        rel = actual_files.get(candidate.lower(), candidate)
+        if os.path.isfile(os.path.join(path, rel)):
+            referenced.append(rel)
+    if referenced:
+        all_files = sorted(set(repo_files) | set(referenced))
+        line_counts = _repo_line_counts(path, all_files)
+        referenced_counts = [(line_counts[rel], rel) for rel in referenced if rel in line_counts]
+        if referenced_counts and line_counts:
+            limit = _percentile(list(line_counts.values()), 0.9)
+            lines, biggest = max(referenced_counts)
+            if lines > limit:
+                score += 3
+                why.append(f"{biggest} hat {lines} Zeilen (über P90 des Repos, +3)")
+        if len(referenced) > 3:
+            points = min(3, len(referenced) // 3)
+            score += points
+            why.append(f"{len(referenced)} berührte Dateien (+{points})")
+        churn = _git_churn(path, referenced)
+        if churn >= 3:
+            points = 2 if churn >= 10 else 1
+            score += points
+            why.append(f"{churn} Commits an den Dateien in 90 Tagen (+{points})")
+        spread = _spread(referenced)
+        if spread > 1:
+            points = min(2, spread - 1)
+            score += points
+            why.append(f"{spread} Top-Level-Bereiche berührt (+{points})")
+    # Wörter im Issue; projekt-spezifische Listen erweitern die Standardlisten.
+    risk_words, easy_words = _recommendation_words(config, project_name)
+    risk = sum(w for k, w in risk_words.items() if k in low)
+    easy = sum(w for k, w in easy_words.items() if k in low)
     if risk:
         score += min(4, risk)
         why.append(f"Zustands-/Vertragsbegriffe im Text (+{min(4, risk)})")
-    # 3. Umfang: lange Beschreibung und viele Scope-Punkte = mehr Integrationsfläche
+    # Umfang: lange Beschreibung und viele Scope-Punkte = mehr Integrationsfläche
     bullets = len(re.findall(r"(?m)^\s*[-*]\s", text))
     if len(text) > 2000:
         score += 1
@@ -1612,6 +1768,25 @@ def empfehlung(path, repo, nr):
     if easy and len(text) < 1500 and bullets <= 3:
         score -= min(3, easy)
         why.append(f"einfache Änderungsklasse im Text (-{min(3, easy)})")
+    return score, why
+
+
+def _project_for_path(config, path, repo):
+    for name, (project_path, project_repo) in config["projects"].items():
+        if project_repo.casefold() == repo.casefold() or (
+                os.path.exists(path) and os.path.exists(project_path)
+                and os.path.realpath(project_path) == os.path.realpath(path)):
+            return name
+    return None
+
+
+def empfehlung(path, repo, nr, name=None):
+    config = load_config()
+    if name is None:
+        name = _project_for_path(config, path, repo)
+    meta = json.loads(run(GH, "issue", "view", nr, "--repo", repo, "--json", EMPFEHLUNG_ISSUE_FIELDS))
+    text = f"{meta['title']}\n{meta.get('body') or ''}"
+    score, why = _recommendation_score(path, text, config, name)
     complex_alias = config["recommendation"]["complex"]
     default_alias = config["recommendation"]["default"]
     pick = complex_alias if score >= 4 else default_alias
@@ -1712,7 +1887,7 @@ def _main():
                 model = positional[2] if len(positional) == 3 else None
                 path, repo = project(name)
                 if model is None:
-                    empfehlung(path, repo, number(nr))
+                    empfehlung(path, repo, number(nr), name)
                     die("kein Modell genannt — bitte Modell wählen: " + ", ".join(load_config()["models"]))
                 done = text_ausgabe(starten, name, nr, model, updated_at, confirmed)
                 print(f"Gestartet: {name}#{done['number']}, Thread {done['thread']['id']}, "
@@ -1731,7 +1906,7 @@ def _main():
             print(f"Gemergt: {name}#{done['number']}, PR #{done['mergedPullRequest']}")
         case ["empfehlung", name, nr]:
             path, repo = project(name)
-            empfehlung(path, repo, number(nr))
+            empfehlung(path, repo, number(nr), name)
         case ["uebersicht", name, "--json"]:
             json_ausgabe(uebersicht_json, name)
         case ["stand", name, nr, "--json"]:
