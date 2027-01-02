@@ -1,9 +1,9 @@
 """Ticket routes, mounted by Hermes at /api/plugins/homie-tickets/.
 
-Each request runs one fixed t3auftrag command on the development server over SSH and passes its
-JSON on; message text goes over stdin, never into the command. Authentication is the dashboard's own:
-Hermes rejects callers without it before a route runs. Interface (version 1): issues #187 and #188 of
-0x21sh/homie.
+Each request runs one fixed t3auftrag command and passes its JSON on; message text goes over stdin,
+never into the command. The helper runs either over SSH (mode ssh) or directly on this host (mode
+local, without a shell). Authentication is the dashboard's own: Hermes rejects callers without it
+before a route runs. Interface (version 1): issues #187, #188 and #208 of 0x21sh/homie.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import subprocess
 import threading
 import time
 from concurrent.futures import Future
+from pathlib import Path
 
 from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
@@ -25,7 +26,26 @@ log = logging.getLogger(__name__)
 router = APIRouter()
 
 SSH = "ssh"
-PROJECTS = frozenset({"homie"})
+HELPER = "t3auftrag"
+PLUGIN_ROOT = Path(__file__).resolve().parent.parent
+PLUGIN_YAML = PLUGIN_ROOT / "plugin.yaml"
+VERSION = re.compile(r"^version:\s*[\"']?([^\"'\s#]+)", re.MULTILINE)
+
+
+def _read_version(path: Path) -> str | None:
+    try:
+        match = VERSION.search(path.read_text(encoding="utf-8"))
+    except OSError:
+        return None
+    return match.group(1) if match else None
+
+
+# Captured when the plugin is imported. Replacing plugin.yaml on disk does not change this until
+# the process with the mounted plugin is restarted.
+RUNNING_VERSION = _read_version(PLUGIN_YAML)
+
+# T3 project keys and the legacy alias "homie". Neither may start with "-" (ssh/CLI option).
+PROJECT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 NUMBER = re.compile(r"[1-9][0-9]{0,8}")
 # The helper holds the list of models; this only keeps anything else out of the command.
 MODEL = re.compile(r"[a-z][a-z0-9-]{0,31}")
@@ -35,6 +55,10 @@ HOST = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*")
 USER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
 STATUS = {
     "bad_request": 400,
+    "not_allowed": 403,
+    "not_approved": 403,
+    "forbidden": 403,
+    "project_not_allowed": 403,
     "not_found": 404,
     "already_started": 409,
     "not_started": 409,
@@ -69,6 +93,13 @@ def _number_setting(settings: dict, key: str, default: int, low: int, high: int)
     return value
 
 
+def _mode(settings: dict) -> str:
+    mode = settings.get("mode", "ssh")
+    if mode not in ("ssh", "local"):
+        raise ValueError("mode must be ssh or local")
+    return mode
+
+
 def _ssh_command(settings: dict, *, stdin: bool = False) -> list[str]:
     host, user, key_file = (str(settings.get(k) or "") for k in ("host", "user", "key_file"))
     if not HOST.fullmatch(host):
@@ -99,17 +130,28 @@ def _ssh_command(settings: dict, *, stdin: bool = False) -> list[str]:
     return [*command, "--", host]
 
 
-def _run(command: list[str], timeout: int, text: bytes | None = None) -> Answer:
+def _local_command(settings: dict, args: tuple[str, ...]) -> list[str]:
+    """Direct ``t3auftrag <args> --json`` call, one argv entry per fixed argument, no shell."""
+    helper = settings.get("helper_path", HELPER)
+    if not isinstance(helper, str) or not helper.strip() or "\x00" in helper:
+        raise ValueError("helper_path is missing or invalid")
+    return [os.path.expanduser(helper), *args, "--json"]
+
+
+def _run(command: list[str], timeout: int, text: bytes | None = None, *, local: bool = False) -> Answer:
     stdin = {"stdin": subprocess.DEVNULL} if text is None else {"input": text}
     try:
         done = subprocess.run(command, capture_output=True, timeout=timeout, check=False, **stdin)
     except subprocess.TimeoutExpired:
         return _error("timeout", "The development server did not answer in time")
     except OSError as exc:
+        if local:
+            log.warning("homie-tickets: cannot start helper: %s", exc)
+            return _error("helper_failed", "The helper could not be started on the gateway")
         log.warning("homie-tickets: cannot start ssh: %s", exc)
         return _error("helper_failed", "SSH could not be started on the gateway")
     stderr = done.stderr.decode("utf-8", "replace").strip()[-2000:]
-    if done.returncode == 255:  # ssh's own failure: network, host key or login
+    if done.returncode == 255 and not local:  # ssh's own failure: network, host key or login
         log.warning("homie-tickets: ssh failed: %s", stderr)
         return _error("dev_unreachable", "The development server cannot be reached")
     try:
@@ -168,15 +210,19 @@ class _Cache:
 _cache = _Cache()
 
 
-def _configured(args: tuple[str, ...], *, stdin: bool = False) -> tuple[list[str], int, int]:
-    """SSH command for ``t3auftrag <args> --json``, time limit and cache time.
+def _configured(args: tuple[str, ...], *, stdin: bool = False) -> tuple[list[str], int, int, bool]:
+    """Command for ``t3auftrag <args> --json``, time limit, cache time and whether it runs locally.
 
     Every argument is a constant or was matched against a fixed pattern.
     """
     settings = _settings()
-    command = [*_ssh_command(settings, stdin=stdin), " ".join((*args, "--json"))]
+    local = _mode(settings) == "local"
+    if local:
+        command = _local_command(settings, args)
+    else:
+        command = [*_ssh_command(settings, stdin=stdin), " ".join((*args, "--json"))]
     timeout = _number_setting(settings, "timeout_seconds", 20, 1, 120)
-    return command, timeout, _number_setting(settings, "cache_seconds", 10, 0, 300)
+    return command, timeout, _number_setting(settings, "cache_seconds", 10, 0, 300), local
 
 
 def _respond(answer: Answer) -> JSONResponse:
@@ -184,27 +230,35 @@ def _respond(answer: Answer) -> JSONResponse:
     return JSONResponse(body, status_code=status, headers={"Cache-Control": "no-store"})
 
 
+def _not_configured_answer(exc: ValueError) -> Answer:
+    return _error("helper_failed", f"homie-tickets is not configured: {exc}")
+
+
 def _not_configured(exc: ValueError) -> JSONResponse:
-    return _respond(_error("helper_failed", f"homie-tickets is not configured: {exc}"))
+    return _respond(_not_configured_answer(exc))
+
+
+def _read_answer(*args: str) -> Answer:
+    try:
+        command, timeout, ttl, local = _configured(args)
+    except ValueError as exc:
+        return _not_configured_answer(exc)
+    return _cache.get(tuple(command), ttl, lambda: _run(command, timeout, local=local))
 
 
 def _read(*args: str) -> JSONResponse:
-    try:
-        command, timeout, ttl = _configured(args)
-    except ValueError as exc:
-        return _not_configured(exc)
-    return _respond(_cache.get(tuple(command), ttl, lambda: _run(command, timeout)))
+    return _respond(_read_answer(*args))
 
 
 def _write(*args: str, text: bytes | None = None) -> JSONResponse:
     """Run a writing command exactly once: never shared, cached or retried."""
     try:
-        command, timeout, _ = _configured(args, stdin=text is not None)
+        command, timeout, _, local = _configured(args, stdin=text is not None)
     except ValueError as exc:
         return _not_configured(exc)
     _cache.clear()
     try:
-        return _respond(_run(command, timeout, text))
+        return _respond(_run(command, timeout, text, local=local))
     finally:
         _cache.clear()
 
@@ -213,9 +267,15 @@ def _reject(message: str) -> JSONResponse:
     return _respond(_error("bad_request", message))
 
 
-def _check_ticket(project: str, nr: str) -> JSONResponse | None:
-    if project not in PROJECTS:
+def _check_project(project: str) -> JSONResponse | None:
+    if not PROJECT.fullmatch(project):
         return _reject("Unknown project")
+    return None
+
+
+def _check_ticket(project: str, nr: str) -> JSONResponse | None:
+    if rejected := _check_project(project):
+        return rejected
     if not NUMBER.fullmatch(nr):
         return _reject("The ticket number must be a positive number")
     return None
@@ -233,11 +293,29 @@ async def _json_field(request: Request, field: str) -> str | None:
     return value if isinstance(value, str) else None
 
 
-# Plain ``def``: FastAPI runs these in its thread pool, so a slow SSH call does not block the server.
+def _projects_answer() -> Answer:
+    status, body = _read_answer("projekte")
+    if status != 200:
+        return status, body
+    answer = dict(body)
+    answer["runningVersion"] = RUNNING_VERSION
+    # Read on every request: replacing plugin.yaml on disk must show up before a restart.
+    answer["installedVersion"] = _read_version(PLUGIN_YAML)
+    helper_version = body.get("helperVersion", body.get("helper_version"))
+    answer["helperVersion"] = helper_version if isinstance(helper_version, str) else None
+    return 200, answer
+
+
+# Plain ``def``: FastAPI runs these in its thread pool, so a slow helper call does not block the server.
+@router.get("/projects")
+def projects():
+    return _respond(_projects_answer())
+
+
 @router.get("/overview")
 def overview(project: str = ""):
-    if project not in PROJECTS:
-        return _reject("Unknown project")
+    if rejected := _check_project(project):
+        return rejected
     return _read("uebersicht", project)
 
 
