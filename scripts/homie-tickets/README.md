@@ -29,7 +29,9 @@ The old app keeps working unchanged.
 `GET /projects` passes the helper's project list and `helperVersion` through and adds `runningVersion`
 (captured when the plugin was loaded) and `installedVersion` (read from `plugin.yaml` on every request, so it
 changes immediately after an update without a restart). The helper answers `projekte --json` with its project
-entries (key, name, repo, permissions, `canStart`, `reason`) and `helperVersion`.
+entries (key, name, repo, permissions, `canStart`, `reason`) and `helperVersion`. The overview and detail
+routes also carry `viewer`, `repository` (`canStart`, `reason`) and per ticket `authorTrusted`; the app no
+longer hardcodes project or owner names.
 
 Successful writes answer `{"version": 1, "project": "…", "number": 7, …}` plus:
 
@@ -141,6 +143,9 @@ t3auftrag check [--json]     # prerequisites in order, with the next step at the
   project, and a selectable model. It prints no tokens and no paths and names the next step at the first failure.
 - `projekte --json` answers `{"version": 1, "helperVersion": "0.3.0", "projects": [...]}` with `key`, `name`,
   `repo`, `allowed`, `usable`, `canStart`, `reason`, `reasonText`, repository metadata and `helperVersion`.
+  The plugin exposes this list through `GET /projects`; the app lets the user pick any usable project and
+  shows not-approved ones as view only with the `allow` command. Overview and detail also carry `viewer`
+  and repository `canStart`/`reason`, so the app needs no hardcoded project or owner name.
 
 ## Installation
 
@@ -237,10 +242,10 @@ Use `mode: ssh` with a separate user when a hard boundary is needed.
 Then restart the process that serves the dashboard so it mounts the routes (`hermes gateway restart` if
 that is the gateway, otherwise your dashboard service).
 
-**Profiles:** Homie adds `?profile=<active profile>` to plugin requests. The steps above cover the
-profile the dashboard was started with. To use the app with another profile, repeat this step for that
-profile (`hermes -p <name> …`, plugin directory `~/.hermes/profiles/<name>/plugins/`); otherwise the
-routes answer 404 there.
+**Profiles:** Homie asks the homie-tickets routes without `?profile=`, so one installation in the profile
+the dashboard was started with serves every Hermes profile. Other plugins such as Kanban still send the
+active profile. Old app versions keep sending the profile, so existing copies in other profiles can stay
+until they are updated.
 
 ### 6. Test the routes
 
@@ -265,8 +270,8 @@ body names the cause; see the table above and the dashboard log. With `dev` swit
    rm ~/.ssh/homie-tickets ~/.ssh/homie-tickets.pub ~/.ssh/homie-tickets_known_hosts
    ```
 
-2. Delete the `homie-tickets` block under `plugins.entries` in `~/.hermes/config.yaml`, and repeat
-   step 1 for other profiles where you installed it.
+2. Delete the `homie-tickets` block under `plugins.entries` in `~/.hermes/config.yaml` (and in other
+   profiles where an old app version required a copy).
 3. Restart the dashboard.
 4. On `dev`, delete the line ending in `homie-tickets` from `~/.ssh/authorized_keys`.
 

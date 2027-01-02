@@ -17,6 +17,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.TicketsModelOption
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProject
+import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsPullRequest
 import com.m57.hermescontrol.data.model.TicketsSlotOccupant
 import com.m57.hermescontrol.data.model.TicketsSlots
@@ -46,6 +48,23 @@ class TicketsScreenDeviceTest {
     private class FakeTicketsRepository : TicketsRepository {
         var overview: TicketsOverviewResponse = TicketsOverviewResponse()
         var detail: TicketsTicketDetailResponse = TicketsTicketDetailResponse()
+        var projects: NetworkResult<TicketsProjectsResponse> =
+            NetworkResult.Success(
+                TicketsProjectsResponse(
+                    projects =
+                        listOf(
+                            TicketsProject(
+                                key = "homie",
+                                name = "homie",
+                                usable = true,
+                                allowed = true,
+                                canStart = true,
+                            ),
+                        ),
+                ),
+            )
+
+        override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> = projects
 
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> =
             NetworkResult.Success(overview)
@@ -261,6 +280,7 @@ class TicketsScreenDeviceTest {
         rule.onNodeWithTag("tickets_start_foreign").assertIsDisplayed()
         assertEquals(emptyList<String>(), repository.starts)
         rule.onNodeWithTag("tickets_model_opus").performScrollTo().performClick()
+        rule.onNodeWithTag("tickets_start_foreign_confirm").performScrollTo().performClick()
         val gate = CompletableDeferred<Unit>()
         repository.startGate = gate
         rule.onNodeWithTag("tickets_start_confirm").performClick()
@@ -307,5 +327,74 @@ class TicketsScreenDeviceTest {
         rule.onNodeWithTag("tickets_reply_send").performClick()
         rule.waitForIdle()
         assertEquals(listOf("Use option B"), repository.messages)
+    }
+
+    @Test
+    fun projectPickerHandlesNoneOneAndSeveralRepos() {
+        val noProjectRepo = FakeTicketsRepository()
+        noProjectRepo.projects =
+            NetworkResult.Success(
+                TicketsProjectsResponse(
+                    projects =
+                        listOf(
+                            TicketsProject(
+                                key = "notes",
+                                name = "notes",
+                                usable = false,
+                                reason = "no_git_repo",
+                                reasonText = "Kein Git-Repo",
+                            ),
+                        ),
+                ),
+            )
+        val noProjectVm = TicketsViewModel(noProjectRepo)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsScreen(onBack = {}, viewModel = noProjectVm)
+            }
+        }
+        rule.waitUntil(10_000) { noProjectVm.uiState.value.projectsLoaded }
+        rule.waitForIdle()
+        rule.onNodeWithTag("tickets_no_project").assertIsDisplayed()
+    }
+
+    @Test
+    fun severalReposShowPickerAndViewOnlyState() {
+        val repository = FakeTicketsRepository()
+        val projects =
+            listOf(
+                TicketsProject(key = "homie", name = "homie", usable = true, canStart = true),
+                TicketsProject(
+                    key = "webshop",
+                    name = "webshop",
+                    usable = true,
+                    canStart = false,
+                    reason = "not_allowed",
+                    reasonText = "Nicht freigegeben",
+                ),
+            )
+        repository.projects = NetworkResult.Success(TicketsProjectsResponse(projects = projects))
+        repository.overview =
+            TicketsOverviewResponse(
+                project = "homie",
+                tickets = listOf(TicketsTicket(number = 1, title = "Read me", phase = "open")),
+            )
+        val singleVm = TicketsViewModel(repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsScreen(onBack = {}, viewModel = singleVm)
+            }
+        }
+        rule.waitUntil(10_000) { singleVm.uiState.value.overview != null }
+        rule.waitForIdle()
+        rule.onNodeWithTag("tickets_project_picker").assertIsDisplayed()
+        rule.onNodeWithTag("tickets_project_picker").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("tickets_project_webshop").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("tickets_view_only").assertIsDisplayed()
+        rule.onNodeWithTag("tickets_allow_command").assertIsDisplayed()
+        rule.onNodeWithTag("tickets_list").performScrollToNode(hasTestTag("tickets_start_1"))
+        rule.onNodeWithTag("tickets_start_1").assertIsNotEnabled()
     }
 }

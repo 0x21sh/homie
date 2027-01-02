@@ -2,12 +2,15 @@ package com.m57.hermescontrol.ui.tickets
 
 import com.m57.hermescontrol.data.model.TicketsModelOption
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProject
+import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsRepositoryInfo
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsThread
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
 import com.m57.hermescontrol.data.model.TicketsWriteResponse
+import com.m57.hermescontrol.data.model.isForeignAuthor
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
@@ -34,13 +37,23 @@ class TicketsActionsViewModelTest {
     private class FakeRepository : TicketsRepository {
         var slots = TicketsSlots(max = 3, used = 1)
         var repositoryInfo: TicketsRepositoryInfo? = null
-        var ticket = TicketsTicketDetail(number = 7, title = "t", author = "0x21sh", phase = "open")
+        var ticket =
+            TicketsTicketDetail(
+                number = 7,
+                title = "t",
+                author = "0x21sh",
+                authorTrusted = true,
+                phase = "open",
+            )
         var writeResult: NetworkResult<TicketsWriteResponse> = NetworkResult.Success(TicketsWriteResponse(1))
         var writeGate: CompletableDeferred<Unit>? = null
         var readGate: CompletableDeferred<Unit>? = null
         val writes = mutableListOf<String>()
         val starts = mutableListOf<Triple<String, String?, Boolean>>()
         var detailCalls = 0
+
+        override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> =
+            NetworkResult.Success(TicketsProjectsResponse())
 
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> =
             NetworkResult.Success(
@@ -346,16 +359,16 @@ class TicketsActionsViewModelTest {
     }
 
     @Test
-    fun `only issues by the owner count as trusted`() {
-        assertFalse(isForeignAuthor("0X21SH"))
-        assertTrue(isForeignAuthor("someone"))
-        assertTrue(isForeignAuthor(""))
+    fun `author trust comes from the server instead of a pinned owner`() {
+        assertFalse(isForeignAuthor(true))
+        assertTrue(isForeignAuthor(false))
+        assertTrue(isForeignAuthor(null))
     }
 
     @Test
-    fun `helper authorTrusted wins over the pinned owner fallback`() {
+    fun `helper authorTrusted decides without a pinned owner fallback`() {
         assertFalse(isForeignAuthor(TicketsTicketDetail(author = "someone", authorTrusted = true)))
         assertTrue(isForeignAuthor(TicketsTicketDetail(author = "0x21sh", authorTrusted = false)))
-        assertFalse(isForeignAuthor(TicketsTicketDetail(author = "0x21sh")))
+        assertTrue(isForeignAuthor(TicketsTicketDetail(author = "0x21sh")))
     }
 }

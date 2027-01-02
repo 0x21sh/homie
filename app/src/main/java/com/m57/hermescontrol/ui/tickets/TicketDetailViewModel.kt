@@ -198,6 +198,7 @@ class TicketDetailViewModel(
                     data.t3Available,
                     data.slots,
                     data.repository?.permission,
+                    projectCanStart = (data.repository ?: list.repository)?.canStart != false,
                 ),
         )
     }

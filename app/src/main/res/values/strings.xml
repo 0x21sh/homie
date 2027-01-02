@@ -2326,7 +2326,7 @@
     <string name="tickets_empty_title">No tickets</string>
     <string name="tickets_empty_subtitle">There are no tickets in this project.</string>
     <string name="tickets_empty_mine_title">Nothing assigned to you</string>
-    <string name="tickets_empty_mine_subtitle">No ticket is assigned to %1$s.</string>
+    <string name="tickets_empty_mine_subtitle">No ticket is assigned to you.</string>
     <string name="tickets_plugin_missing_title">Plugin missing</string>
     <string name="tickets_plugin_missing_body">The homie-tickets plugin is not installed on the gateway.</string>
     <string name="tickets_dev_unreachable_title">dev unreachable</string>
@@ -2374,9 +2374,16 @@
     <string name="tickets_start_block_slots_unknown">The slot count is unknown, so starting is locked.</string>
     <string name="tickets_start_block_slots_full">All slots are taken. New starts are locked.</string>
     <string name="tickets_start_block_no_write_permission">You do not have write access to this repository, so starting is locked.</string>
+    <string name="tickets_plugin_update_hint">The homie-tickets plugin is outdated. Update and restart it to pick any project.</string>
+    <string name="tickets_project_picker_title">Choose project</string>
+    <string name="tickets_project_unusable_header">Not usable</string>
+    <string name="tickets_view_only">View only</string>
+    <string name="tickets_allow_command">To allow starts on the T3 machine: %1$s</string>
+    <string name="tickets_no_project_title">No usable project</string>
+    <string name="tickets_no_project_subtitle">Add a project with a GitHub repository in T3 Code, then refresh.</string>
+    <string name="tickets_start_block_not_allowed">View only. Starts and replies are locked until the project is allowed on the T3 machine: %1$s</string>
     <string name="tickets_start_dialog_title">Hand #%1$d to an agent?</string>
     <string name="tickets_start_dialog_author">Author: %1$s</string>
-    <string name="tickets_start_dialog_foreign">This issue was not written by %1$s. The agent follows its text, so check it before starting.</string>
     <string name="tickets_start_dialog_foreign_untrusted">@%1$s is not a collaborator on this repository. The agent follows the issue text, so check it before starting.</string>
     <string name="tickets_start_dialog_foreign_confirm">I have checked that the issue text is safe to hand to an agent</string>
     <string name="tickets_start_dialog_no_body">The issue has no description.</string>
@@ -2389,6 +2396,7 @@
     <string name="tickets_reply_hint">Your message</string>
     <string name="tickets_reply_send">Send</string>
     <string name="tickets_reply_t3_off">T3 is not reachable, so messages cannot be sent.</string>
+    <string name="tickets_reply_not_allowed">View only. Replies are locked until the project is allowed on the T3 machine: %1$s</string>
     <string name="tickets_notice_assigned">Assigned to you</string>
     <string name="tickets_notice_unassigned">Assignment removed</string>
     <string name="tickets_notice_started">Agent started</string>

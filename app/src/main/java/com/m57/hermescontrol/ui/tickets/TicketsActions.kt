@@ -34,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
-import com.m57.hermescontrol.data.model.TICKETS_OWNER
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.isMyTicket
@@ -51,15 +50,26 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @Composable
 internal fun TicketsActionsCard(
     ticket: TicketsTicketDetail,
+    project: String,
+    viewer: String?,
     t3Available: Boolean,
     slots: TicketsSlots?,
+    projectCanStart: Boolean,
     writing: TicketsAction?,
     onAssign: (Boolean) -> Unit,
     onStart: () -> Unit,
     permission: String? = null,
 ) {
-    val mine = isMyTicket(ticket.assignees)
-    val block = ticketsStartBlock(ticket.phase, ticket.thread != null, t3Available, slots, permission)
+    val mine = isMyTicket(ticket.assignees, viewer)
+    val block =
+        ticketsStartBlock(
+            ticket.phase,
+            ticket.thread != null,
+            t3Available,
+            slots,
+            permission = permission,
+            projectCanStart = projectCanStart,
+        )
     TonalCard(modifier = Modifier.testTag("tickets_actions")) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -92,7 +102,7 @@ internal fun TicketsActionsCard(
                 }
                 if (block != null) {
                     Text(
-                        text = startBlockText(block),
+                        text = startBlockText(block, project),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("tickets_start_block"),
@@ -104,27 +114,39 @@ internal fun TicketsActionsCard(
 }
 
 @Composable
-private fun startBlockText(block: TicketsStartBlock): String =
-    stringResource(
+private fun startBlockText(
+    block: TicketsStartBlock,
+    project: String,
+): String {
+    val res =
         when (block) {
             TicketsStartBlock.T3_OFF -> R.string.tickets_start_block_t3_off
             TicketsStartBlock.HAS_THREAD -> R.string.tickets_start_block_has_thread
             TicketsStartBlock.CLOSED -> R.string.tickets_start_block_closed
+            TicketsStartBlock.NOT_ALLOWED -> R.string.tickets_start_block_not_allowed
             TicketsStartBlock.SLOTS_UNKNOWN -> R.string.tickets_start_block_slots_unknown
             TicketsStartBlock.SLOTS_FULL -> R.string.tickets_start_block_slots_full
             TicketsStartBlock.NO_WRITE_PERMISSION -> R.string.tickets_start_block_no_write_permission
-        },
-    )
+        }
+    return if (block == TicketsStartBlock.NOT_ALLOWED) {
+        stringResource(res, "homie-tickets allow $project")
+    } else {
+        stringResource(res)
+    }
+}
 
 @Composable
 internal fun TicketsReplyCard(
     isQuestion: Boolean,
+    project: String,
     t3Available: Boolean,
+    projectCanStart: Boolean,
     draft: String,
     writing: TicketsAction?,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
 ) {
+    val canWrite = t3Available && projectCanStart
     TonalCard(modifier = Modifier.testTag("tickets_reply")) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -142,7 +164,7 @@ internal fun TicketsReplyCard(
                 value = draft,
                 onValueChange = onDraftChange,
                 placeholder = { Text(stringResource(R.string.tickets_reply_hint)) },
-                enabled = t3Available,
+                enabled = canWrite,
                 maxLines = 6,
                 // Inside the field, so that the keyboard cannot cover it.
                 trailingIcon = {
@@ -150,13 +172,20 @@ internal fun TicketsReplyCard(
                         imageVector = Icons.AutoMirrored.Filled.Send,
                         label = stringResource(R.string.tickets_reply_send),
                         onClick = onSend,
-                        enabled = t3Available && writing == null && draft.isNotBlank(),
+                        enabled = canWrite && writing == null && draft.isNotBlank(),
                         modifier = Modifier.testTag("tickets_reply_send"),
                     )
                 },
                 modifier = Modifier.fillMaxWidth().testTag("tickets_reply_field"),
             )
-            if (!t3Available) {
+            if (!projectCanStart) {
+                Text(
+                    text = stringResource(R.string.tickets_reply_not_allowed, "homie-tickets allow $project"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("tickets_reply_not_allowed"),
+                )
+            } else if (!t3Available) {
                 Text(
                     text = stringResource(R.string.tickets_reply_t3_off),
                     style = MaterialTheme.typography.bodySmall,
@@ -171,6 +200,7 @@ internal fun TicketsReplyCard(
 internal fun TicketsStartDialogContent(
     dialog: TicketsStartDialog,
     number: Int,
+    project: String,
     onSelectModel: (String) -> Unit,
     onForeignConfirmChange: (Boolean) -> Unit,
     onConfirm: () -> Unit,
@@ -195,9 +225,23 @@ internal fun TicketsStartDialogContent(
         },
         text = {
             when {
-                dialog.isLoading -> LoadingState(modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp))
-                dialog.ticket == null -> Text(startFailureText(dialog.failure))
-                else -> TicketsStartSummary(dialog, dialog.ticket, onSelectModel, onForeignConfirmChange)
+                dialog.isLoading -> {
+                    LoadingState(modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp))
+                }
+
+                dialog.ticket == null -> {
+                    Text(startFailureText(dialog.failure))
+                }
+
+                else -> {
+                    TicketsStartSummary(
+                        dialog,
+                        dialog.ticket,
+                        project,
+                        onSelectModel,
+                        onForeignConfirmChange,
+                    )
+                }
             }
         },
     )
@@ -207,6 +251,7 @@ internal fun TicketsStartDialogContent(
 private fun TicketsStartSummary(
     dialog: TicketsStartDialog,
     ticket: TicketsTicketDetail,
+    project: String,
     onSelectModel: (String) -> Unit,
     onForeignConfirmChange: (Boolean) -> Unit,
 ) {
@@ -222,11 +267,10 @@ private fun TicketsStartSummary(
         if (dialog.foreignAuthor) {
             Text(
                 text =
-                    if (ticket.authorTrusted == false) {
-                        stringResource(R.string.tickets_start_dialog_foreign_untrusted, ticket.author.ifBlank { "?" })
-                    } else {
-                        stringResource(R.string.tickets_start_dialog_foreign, TICKETS_OWNER)
-                    },
+                    stringResource(
+                        R.string.tickets_start_dialog_foreign_untrusted,
+                        ticket.author.ifBlank { "?" },
+                    ),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = LocalHermesStatusColors.current.warning,
@@ -258,7 +302,7 @@ private fun TicketsStartSummary(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         dialog.block?.let { block ->
-            Text(startBlockText(block), color = MaterialTheme.colorScheme.error)
+            Text(startBlockText(block, project), color = MaterialTheme.colorScheme.error)
         }
         Text(stringResource(R.string.tickets_start_dialog_model), style = MaterialTheme.typography.titleSmall)
         if (dialog.models.isEmpty()) {

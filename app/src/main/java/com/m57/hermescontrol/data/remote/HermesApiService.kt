@@ -543,11 +543,14 @@ interface HermesApiService : KanbanApiService {
     @GET("api/plugins/kanban/boards")
     suspend fun getKanbanBoards(): Response<KanbanBoardsResponse>
 
-    // ── homie-tickets plugin (issues #187 and #189) ──────────────────
+    // ── homie-tickets plugin (issues #187, #189 and #209) ────────────
     // Raw JSON because the plugin uses camelCase while the shared Json uses SnakeCase.
+    @GET("api/plugins/homie-tickets/projects")
+    suspend fun getTicketsProjectsRaw(): Response<JsonElement>
+
     @GET("api/plugins/homie-tickets/overview")
     suspend fun getTicketsOverviewRaw(
-        @Query("project") project: String = com.m57.hermescontrol.data.model.TICKETS_PROJECT,
+        @Query("project") project: String,
     ): Response<JsonElement>
 
     @GET("api/plugins/homie-tickets/tickets/{project}/{nr}")

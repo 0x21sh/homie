@@ -53,8 +53,9 @@ def T(status, ask=False, tasks=(), prs=()):
             "pullRequests": [{"repository": REPO, "number": n} for n in prs]}
 
 
-def issue(n, state="OPEN"):
-    return dict(number=n, title="x", state=state, url="u", author={"login": "z"}, assignees=[], labels=[], updatedAt="d", body="b")
+def issue(n, state="OPEN", association="OWNER"):
+    return dict(number=n, title="x", state=state, url="u", author={"login": "z"}, authorAssociation=association,
+                assignees=[], labels=[], updatedAt="d", body="b")
 
 
 class Tests(unittest.TestCase):
@@ -99,6 +100,12 @@ class Tests(unittest.TestCase):
                                               "permission": "WRITE", "defaultBranch": "main",
                                               "visibility": "public", "isPrivate": False}
         a.issue_associations = lambda repo: {}
+        a._viewer_login = lambda: "me"
+        a._repository_info = lambda rec: {
+            "repo": rec["repo"], "allowed": rec["allowed"], "canStart": True, "reason": None,
+            "reasonText": None, "permission": "WRITE", "archived": False, "issuesEnabled": True,
+            "defaultBranch": "main", "visibility": "public", "isPrivate": False,
+        }
 
     def test_overview(self):
         self.setup_io(lambda n: {"t": T("waiting", tasks=[PR], prs=[9])})  # PR 9 ist auf GitHub nicht mehr offen
@@ -117,6 +124,20 @@ class Tests(unittest.TestCase):
         by_number = {t["number"]: t for t in o["tickets"]}
         self.assertTrue(by_number[1]["authorTrusted"])
         self.assertFalse(by_number[2]["authorTrusted"])
+
+    def test_overview_carries_viewer_repository_and_author_trust(self):
+        a.load = lambda: {}
+        a.issues = lambda repo, st, n: ([issue(1, association="CONTRIBUTOR")] if st == "open" else [])
+        a.offene_prs = lambda repo: {}
+        a.projekt_threads = lambda n: {}
+        a._viewer_login = lambda: "me"
+        a.issue_associations = lambda repo: {1: "CONTRIBUTOR"}
+        a._repository_info = lambda rec: {"repo": rec["repo"], "canStart": False, "reason": "not_allowed"}
+        o = a.uebersicht_json("homie")
+        self.assertEqual(o["viewer"], "me")
+        self.assertFalse(o["repository"]["canStart"])
+        self.assertEqual(o["repository"]["reason"], "not_allowed")
+        self.assertFalse(o["tickets"][0]["authorTrusted"])
 
     def test_canonical_state_key_is_read(self):
         self.setup_io(lambda n: {"t": T("running")}, state={f"{KEY}1": "t"})

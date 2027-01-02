@@ -1,9 +1,9 @@
 package com.m57.hermescontrol.data.repository
 
-import com.m57.hermescontrol.data.model.TICKETS_PROJECT
 import com.m57.hermescontrol.data.model.TicketsErrorBody
 import com.m57.hermescontrol.data.model.TicketsErrorEnvelope
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
 import com.m57.hermescontrol.data.model.TicketsWriteResponse
 import com.m57.hermescontrol.data.remote.ApiClient
@@ -25,8 +25,13 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
 import retrofit2.Response
 
+/** Alias the v1 plugin served before GET /projects existed. */
+const val LEGACY_TICKETS_PROJECT = "homie"
+
 interface TicketsRepository {
-    suspend fun getOverview(project: String = TICKETS_PROJECT): NetworkResult<TicketsOverviewResponse>
+    suspend fun getProjects(): NetworkResult<TicketsProjectsResponse>
+
+    suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse>
 
     suspend fun getTicketDetail(
         project: String,
@@ -73,6 +78,13 @@ class TicketsRepositoryImpl(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val writeApiProvider: () -> HermesApiService = { ApiClient.ticketsWriteApi() },
 ) : TicketsRepository {
+    override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> =
+        withContext(ioDispatcher) {
+            readTicketsJson(TicketsProjectsResponse.serializer()) {
+                apiProvider().getTicketsProjectsRaw()
+            }
+        }
+
     override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> =
         withContext(ioDispatcher) {
             readTicketsJson(TicketsOverviewResponse.serializer()) {
