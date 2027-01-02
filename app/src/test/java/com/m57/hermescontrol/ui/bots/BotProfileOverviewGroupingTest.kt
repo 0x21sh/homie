@@ -115,6 +115,7 @@ class BotProfileOverviewGroupingTest {
                 R.string.grouped_configure_bot,
                 R.string.profile_page_model,
                 R.string.homie_speech_providers_title,
+                R.string.homie_memory_provider_title,
                 R.string.bot_settings_usage,
                 R.string.bot_settings_routines,
                 R.string.screen_skills,
@@ -226,6 +227,7 @@ class BotProfileOverviewGroupingTest {
             listOf(
                 hasText(s(R.string.profile_page_model)),
                 hasText(s(R.string.homie_speech_providers_title)),
+                hasText(s(R.string.homie_memory_provider_title)),
                 hasText(s(R.string.bot_settings_usage)),
             )
         val tops = order.map(::topOf)
@@ -239,6 +241,7 @@ class BotProfileOverviewGroupingTest {
             listOf(
                 s(R.string.profile_page_model) to BotSettingsPage.MODEL,
                 s(R.string.homie_speech_providers_title) to BotSettingsPage.SPEECH,
+                s(R.string.homie_memory_provider_title) to BotSettingsPage.MEMORY_PROVIDER,
                 s(R.string.bot_settings_usage) to BotSettingsPage.ANALYTICS,
             )
         for ((label, page) in taps) {
@@ -304,6 +307,7 @@ class BotProfileOverviewGroupingTest {
                 "SKILLS",
                 "MODEL",
                 "SPEECH",
+                "MEMORY_PROVIDER",
                 "MEMORY",
                 "PROJECTS",
                 "ANALYTICS",
@@ -315,7 +319,12 @@ class BotProfileOverviewGroupingTest {
     }
 
     private fun providerOnlyLabels(): List<Int> =
-        listOf(R.string.profile_page_model, R.string.homie_speech_providers_title, R.string.bot_settings_usage)
+        listOf(
+            R.string.profile_page_model,
+            R.string.homie_speech_providers_title,
+            R.string.homie_memory_provider_title,
+            R.string.bot_settings_usage,
+        )
 
     private fun profileOnlyLabels(): List<Int> =
         listOf(
