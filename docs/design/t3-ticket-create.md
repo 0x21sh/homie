@@ -1,6 +1,6 @@
 # Creating a ticket in the Tickets app: type or dictate, AI drafts the issue (Issue #202)
 
-Status: **Proposal, waiting for approval** · Date: 02.01.2027 · Owner: Thomas (0x21)
+Status: **Approved and implemented** · Date: 02.01.2027 · Owner: Thomas (0x21)
 
 This is the evaluation and design deliverable for #202. It contains **no app, plugin or helper code**.
 Implementation starts only after approval of the recommendation and the open questions in section 11.
@@ -68,6 +68,7 @@ helper extension, but no new credentials, no agent slot and no chat session.
 **(b) Gateway-side draft + create (recommended)**
 
 - Helper on `dev` (`~/.local/bin/t3auftrag`):
+  - `labels <projekt> --json`: prints the repository's existing label names (used to keep draft label suggestions valid).
   - `issue <projekt> --json`: reads a JSON object `{"title": "...", "body": "...", "labels": [...]}` from stdin
     (the project stays the fixed argument), validates lengths and known labels, creates the issue with
     `gh issue create --repo ... --title=<title> --body-file - --label=<label>...`, parses the issue URL printed by
@@ -202,12 +203,12 @@ The flow has three explicit stages: **Note → Draft → Created** (or error).
   - **Back to list:** return to `TicketsScreen`; the list refreshes immediately and shows the new ticket under
     Open. Returning to the list also triggers the normal lifecycle refresh, so the new issue appears even if the
     user takes the detail route first.
-- **Definitive failure before create** (`bad_request`, `model_unavailable`, `github_unavailable` before the call,
-  auth expired): show "Issue not created" with the reason and keep the draft editable; "Try again" is an explicit
-  new tap, never automatic.
-- **Unknown outcome** (`timeout`, connection lost after sending, `helper_failed`): show "Outcome unknown" — "The
-  request timed out after sending. The issue may already exist on GitHub." Actions: "Reload list" (fresh
-  `GET /overview`) and "Open GitHub"; the Create button is not shown again until the user has reloaded/checked.
+- **Definitive failure before create** (`bad_request` or a plugin without the route): show "Issue not created"
+  with the reason and keep the draft editable; "Try again" is an explicit new tap, never automatic.
+- **Unknown outcome** (`timeout`, `dev_unreachable`, `github_unavailable`, `helper_failed`, connection lost after
+  sending): show "Outcome unknown" — "The request timed out after sending. The issue may already exist on GitHub."
+  Actions: "Reload list" (fresh `GET /overview`) and "Open GitHub"; the Create button is not shown again until the
+  user has reloaded/checked.
   The app never re-sends the write automatically, matching the existing `ticketsWriteApi()` rule. If the reloaded
   overview contains the issue (matched by number once known, otherwise title/author/time), it is shown normally.
 - **Caching:** the create route uses `_write()`, so it is not cached, never shared between simultaneous callers
