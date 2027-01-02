@@ -32,7 +32,6 @@ import com.m57.hermescontrol.ui.common.SkeletonListState
 import com.m57.hermescontrol.ui.common.TonalCard
 import com.m57.hermescontrol.ui.common.TonalSectionLabel
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
-import java.util.Locale
 import com.m57.hermescontrol.ui.common.HapticFilterChip as FilterChip
 
 private const val TOP_MODELS = 5
@@ -114,9 +113,6 @@ fun AnalyticsScreen(
                     val kpis =
                         listOfNotNull(
                             AnalyticsKpi(R.string.analytics_recorded_tokens, formatTokens(summary.tokens)),
-                            usage.totals.total_estimated_cost?.let {
-                                AnalyticsKpi(R.string.analytics_estimated_cost, formatCost(it), accent = true)
-                            },
                             AnalyticsKpi(R.string.analytics_sessions, usage.totals.total_sessions.toString()),
                             AnalyticsKpi(R.string.analytics_api_calls, (usage.totals.total_api_calls ?: 0).toString()),
                         )
@@ -221,9 +217,6 @@ private fun ModelShareRow(share: ModelShare) {
 }
 
 private fun ModelsAnalyticsModelEntry.tokens(): Long = (input_tokens ?: 0) + (output_tokens ?: 0)
-
-private fun formatCost(value: Double): String =
-    if (value in 0.000001..0.01) "<$0.01" else "$" + String.format(Locale.getDefault(), "%.2f", value)
 
 private fun formatTokens(value: Long): String =
     when {
