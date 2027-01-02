@@ -800,6 +800,8 @@ object AuthManager {
             // #1605: revoke the old draft owner before auth advances or navigation flushes it.
             currentDataScope()?.let { scope ->
                 ComposerDraftStore.initialized()?.clearConnection(scope.connectionProfileId)
+                com.m57.hermescontrol.ui.chat.LibraryIndex
+                    .clearConnection(scope.connectionProfileId)
                 PinnedMessageStore.clearConnection(scope.connectionProfileId)
             }
             invalidateAuthGeneration()

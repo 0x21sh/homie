@@ -239,6 +239,8 @@ class SettingsViewModel(
 
     fun deleteProfile(profileId: String) {
         ComposerDraftStore.initialized()?.clearConnection(profileId)
+        com.m57.hermescontrol.ui.chat.LibraryIndex
+            .clearConnection(profileId)
         PinnedMessageStore.clearConnection(profileId)
         val updatedProfiles = AuthManager.getConnectionProfiles().filter { it.id != profileId }
         AuthManager.saveConnectionProfiles(updatedProfiles)
@@ -599,6 +601,8 @@ class SettingsViewModel(
         BotAvatarDiskCache.clear()
         SessionAttentionStore.clearAll()
         ChatReadCursorStore.clear()
+        com.m57.hermescontrol.ui.chat.LibraryIndex
+            .clearAll()
         PinnedMessageStore.clearAll()
         ProviderAuthHealthStore.clear()
         HermesWsClient.disconnect(clearPendingMessages = true)

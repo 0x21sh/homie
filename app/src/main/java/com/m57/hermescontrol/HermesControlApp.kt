@@ -93,6 +93,8 @@ class HermesControlApp :
         SessionAttentionStore.init(this)
         ChatReadCursorStore.init(this)
         PinnedMessageStore.init(this)
+        com.m57.hermescontrol.ui.chat.LibraryIndex
+            .init(this)
         SharedTicketsProjectSelection.init(this)
         SessionAttentionTracker.start(appScope)
         // Reply-notification turn boundaries survive process death (armed before

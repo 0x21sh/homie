@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Schedule
@@ -87,6 +88,15 @@ object ScreenRegistry {
                 Icons.Filled.ConfirmationNumber,
                 AppGroup.AUTOMATE,
             ) { _, onBack -> TicketsScreenContent(onBack = onBack) },
+            ScreenDefinition(
+                LibraryScreen,
+                R.string.chat_library,
+                Icons.Filled.Folder,
+                AppGroup.CONVERSE,
+            ) { _, onBack ->
+                com.m57.hermescontrol.ui.chat
+                    .ChatLibrary(onBack)
+            },
             ScreenDefinition(
                 KanbanScreen,
                 R.string.screen_kanban,
