@@ -265,13 +265,6 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
             )
         }
 
-        BotSettingsPage.PROFILE_MENU -> {
-            BotProfileProfileMenu(
-                onOpenPage = { page -> NavigationController.navigateTo(destination.copy(page = page)) },
-                onBack = onBack,
-            )
-        }
-
         BotSettingsPage.ROUTINES -> {
             val application = LocalContext.current.applicationContext as Application
             val routines: CronJobsViewModel =

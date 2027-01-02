@@ -42,7 +42,6 @@ internal enum class BotSettingsPage {
     PROJECTS,
     ANALYTICS,
     PROVIDER_MENU,
-    PROFILE_MENU,
 }
 
 @Serializable
