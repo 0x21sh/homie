@@ -528,7 +528,7 @@ private fun isTableStart(
 }
 
 private fun isTableSeparator(line: String): Boolean {
-    val t = line.trim().trim('|')
+    val t = line.trim().removePrefix("|").removeSuffix("|")
     if (t.isEmpty()) return false
     // every cell must be only dashes/colons/spaces, with at least one dash
     return t.split('|').all { cell ->
@@ -562,7 +562,7 @@ private fun parseTable(
 }
 
 private fun splitRow(line: String): List<String> {
-    val trimmed = line.trim().trim('|')
+    val trimmed = line.trim().removePrefix("|").removeSuffix("|")
     return trimmed.split('|').map { it.trim() }
 }
 

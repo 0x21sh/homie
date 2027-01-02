@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
@@ -61,5 +63,38 @@ class MarkdownTableRenderingTest {
         assertTrue(descHeader.right - descHeader.left > idHeader.right - idHeader.left)
         assertEquals(idHeader.right - idHeader.left, idCell.right - idCell.left)
         assertEquals(descHeader.right - descHeader.left, descCell.right - descCell.left)
+    }
+
+    @Test
+    fun tappingHeaderCyclesWholeRowsAndSwitchesColumns() {
+        composeTestRule.setContent {
+            MaterialTheme {
+                MarkdownText(
+                    text = "| Product | Price |\n| --- | --- |\n| Tea | 9 |\n| Lime | 2 |\n| Coffee | 12 |",
+                    textColor = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+
+        fun tap(
+            column: Int,
+            expected: String,
+        ) {
+            composeTestRule.onNodeWithTag("markdown_table_header_$column").performClick()
+            composeTestRule.waitUntil(5000) {
+                try {
+                    composeTestRule.onNodeWithTag("markdown_table_cell_0_0").assertTextEquals(expected)
+                    true
+                } catch (_: AssertionError) {
+                    false
+                }
+            }
+        }
+
+        tap(1, "Lime")
+        tap(1, "Coffee")
+        tap(1, "Tea")
+        tap(1, "Lime")
+        tap(0, "Coffee")
     }
 }
