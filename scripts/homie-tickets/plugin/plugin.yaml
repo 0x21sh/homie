@@ -1,6 +1,6 @@
 manifest_version: 2
 name: homie-tickets
-version: 1.3.0
+version: 1.4.0
 description: T3 ticket routes for the Homie app, answered by the t3auftrag helper over SSH or locally.
 config_schema:
   mode: {type: str, default: "ssh", description: "ssh (helper on another host) or local (helper on this host)"}

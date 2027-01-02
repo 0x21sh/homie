@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.SharedTicketsProjectSelection
 import com.m57.hermescontrol.data.local.TicketsProjectSelection
+import com.m57.hermescontrol.data.model.TicketsCheckResponse
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsProject
 import com.m57.hermescontrol.data.remote.NetworkResult
@@ -29,6 +30,10 @@ data class TicketsUiState(
     val failure: TicketsFailure? = null,
     val staleAt: Long? = null,
     val filter: TicketsFilter = TicketsFilter.ALL,
+    val setup: TicketsSetupState = TicketsSetupState(),
+    val check: TicketsCheckResponse? = null,
+    val checkLoading: Boolean = false,
+    val checkFailure: TicketsFailure? = null,
 )
 
 class TicketsViewModel(
@@ -48,6 +53,34 @@ class TicketsViewModel(
 
     fun setFilter(filter: TicketsFilter) {
         _uiState.update { it.copy(filter = filter) }
+    }
+
+    /** Loads the setup checklist: plugin/helper versions and the helper's prerequisite checks. */
+    fun loadChecklist() {
+        if (_uiState.value.checkLoading) return
+        _uiState.update { it.copy(checkLoading = true, checkFailure = null, check = null) }
+        viewModelScope.launch {
+            when (val result = repository.getCheck()) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            check = result.data,
+                            checkLoading = false,
+                            checkFailure = null,
+                        )
+                    }
+                }
+
+                is NetworkResult.Failure -> {
+                    _uiState.update {
+                        it.copy(
+                            checkLoading = false,
+                            checkFailure = classifyTicketsError(result.error),
+                        )
+                    }
+                }
+            }
+        }
     }
 
     fun selectProject(key: String) {
@@ -122,6 +155,7 @@ class TicketsViewModel(
                             isRefreshing = false,
                             failure = null,
                             staleAt = null,
+                            setup = evaluateTicketsSetup(result.data),
                         )
                     } else {
                         it.copy(
@@ -129,6 +163,7 @@ class TicketsViewModel(
                             selectedProject = chosen,
                             projectsLoaded = true,
                             legacyPlugin = false,
+                            setup = evaluateTicketsSetup(result.data),
                         )
                     }
                 }
@@ -151,10 +186,12 @@ class TicketsViewModel(
                             selectedProject = legacy,
                             projectsLoaded = true,
                             legacyPlugin = true,
+                            setup = evaluateTicketsSetup(legacyPlugin = true),
                         )
                     }
                     legacy
                 } else {
+                    val failure = classifyTicketsError(result.error)
                     _uiState.update {
                         it.copy(
                             projects = emptyList(),
@@ -164,8 +201,9 @@ class TicketsViewModel(
                             overview = null,
                             isLoading = false,
                             isRefreshing = false,
-                            failure = classifyTicketsError(result.error),
+                            failure = failure,
                             staleAt = null,
+                            setup = evaluateTicketsSetup(pluginMissing = failure is TicketsFailure.PluginMissing),
                         )
                     }
                     null
@@ -212,6 +250,12 @@ class TicketsViewModel(
                             isRefreshing = false,
                             failure = failure,
                             staleAt = null,
+                            setup =
+                                if (failure is TicketsFailure.PluginMissing) {
+                                    evaluateTicketsSetup(pluginMissing = true)
+                                } else {
+                                    it.setup
+                                },
                         )
                     }
                 }

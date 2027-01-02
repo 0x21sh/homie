@@ -56,6 +56,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -76,8 +77,26 @@ class ChatScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    companion object {
+        private var authManagerMocked = false
+
+        @AfterClass
+        @JvmStatic
+        fun restoreAuthManager() {
+            if (authManagerMocked) {
+                unmockkObject(AuthManager)
+                authManagerMocked = false
+            }
+        }
+    }
+
     @Before
     fun setUp() {
+        if (!authManagerMocked) {
+            mockkObject(AuthManager)
+            authManagerMocked = true
+        }
+        stubChatAuthManager(DataScope("local", "https://example.invalid", "work"))
         // Suppress the POST_NOTIFICATIONS runtime permission dialog that
         // the ChatScreen's LaunchedEffect(Unit) would otherwise trigger.
         // On the emulator this dialog pauses the activity and disposes the
@@ -258,7 +277,6 @@ class ChatScreenTest {
         coEvery { api.getSessionInfo("saved", "work") } returns Response.success(SessionInfo("saved", "Saved chat"))
         val previousStack = NavigationController.backStack
         val stack = NavBackStack<NavKey>(HistoryScreen)
-        mockkObject(AuthManager)
         try {
             stubChatAuthManager(scope)
             NavigationController.backStack = stack
@@ -292,7 +310,6 @@ class ChatScreenTest {
         } finally {
             NavigationController.consumeChatReturnScreen()
             NavigationController.backStack = previousStack
-            unmockkObject(AuthManager)
         }
     }
 
@@ -311,7 +328,6 @@ class ChatScreenTest {
         coEvery { api.getSessionInfo("saved", "work") } returns Response.success(SessionInfo("saved", "Saved chat"))
         val previousStack = NavigationController.backStack
         val stack = NavBackStack<NavKey>(BotHomeScreen)
-        mockkObject(AuthManager)
         try {
             stubChatAuthManager(scope)
             every { AuthManager.currentDataScope() } returns scope
@@ -348,7 +364,6 @@ class ChatScreenTest {
         } finally {
             NavigationController.consumeChatReturnScreen()
             NavigationController.backStack = previousStack
-            unmockkObject(AuthManager)
         }
     }
 
@@ -367,7 +382,6 @@ class ChatScreenTest {
         coEvery { api.getSessionInfo("saved", "work") } returns Response.success(SessionInfo("saved", "Saved chat"))
         val previousStack = NavigationController.backStack
         val stack = NavBackStack<NavKey>(BotHomeScreen)
-        mockkObject(AuthManager)
         try {
             stubChatAuthManager(scope)
             NavigationController.backStack = stack
@@ -398,7 +412,6 @@ class ChatScreenTest {
         } finally {
             NavigationController.consumeChatReturnScreen()
             NavigationController.backStack = previousStack
-            unmockkObject(AuthManager)
         }
     }
 
@@ -417,7 +430,6 @@ class ChatScreenTest {
         coEvery { api.getSessionInfo("saved", "work") } returns Response.success(SessionInfo("saved", "Saved chat"))
         val previousStack = NavigationController.backStack
         val stack = NavBackStack<NavKey>(BotHomeScreen)
-        mockkObject(AuthManager)
         try {
             stubChatAuthManager(scope)
             NavigationController.backStack = stack
@@ -453,7 +465,6 @@ class ChatScreenTest {
         } finally {
             NavigationController.consumeChatReturnScreen()
             NavigationController.backStack = previousStack
-            unmockkObject(AuthManager)
         }
     }
 

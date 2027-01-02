@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.data.remote
 
+import com.m57.hermescontrol.data.model.TicketsCheckResponse
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
 import com.m57.hermescontrol.data.repository.TicketsRepositoryImpl
@@ -333,5 +334,33 @@ class TicketsRepositoryTest {
             assertTrue(repository.draftTicket("homie", "note") is NetworkResult.Failure)
             assertTrue(repository.createTicket("homie", "Title", "Body", emptyList()) is NetworkResult.Failure)
             assertEquals(2, mockServer.requestCount)
+        }
+
+    @Test
+    fun `check request parses versions and prerequisite checks`() =
+        runBlocking {
+            mockServer.enqueue(
+                MockResponse()
+                    .setResponseCode(200)
+                    .setBody(
+                        """
+                        {
+                          "version": 1, "ok": false, "runningVersion": "1.3.0", "installedVersion": "1.4.0",
+                          "helperVersion": "0.3.0", "requiredHelperVersion": "0.3.0",
+                          "checks": [{"name": "gh", "ok": false, "message": "gh ist nicht angemeldet", "nextStep": "gh auth login"}]
+                        }
+                        """.trimIndent(),
+                    ),
+            )
+            val result = repository.getCheck()
+            assertEquals("/api/plugins/homie-tickets/check", mockServer.takeRequest().path)
+            val body = (result as NetworkResult.Success<TicketsCheckResponse>).data
+            assertTrue(!body.ok)
+            assertEquals("1.3.0", body.runningVersion)
+            assertEquals("1.4.0", body.installedVersion)
+            assertEquals("0.3.0", body.helperVersion)
+            val item = body.checks.single()
+            assertEquals("gh", item.name)
+            assertEquals("gh auth login", item.nextStep)
         }
 }

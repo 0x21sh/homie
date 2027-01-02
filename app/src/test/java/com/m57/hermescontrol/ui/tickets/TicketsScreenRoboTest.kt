@@ -16,6 +16,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.model.TicketsCheckItem
+import com.m57.hermescontrol.data.model.TicketsCheckResponse
 import com.m57.hermescontrol.data.model.TicketsCreateResponse
 import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsMessage
@@ -52,6 +54,9 @@ class TicketsScreenRoboTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     private class FakeTicketsRepository : TicketsRepository {
+        var checkProvider: () -> NetworkResult<TicketsCheckResponse> = {
+            NetworkResult.Success(TicketsCheckResponse(ok = true))
+        }
         var overviewProvider: () -> NetworkResult<TicketsOverviewResponse> = {
             NetworkResult.Success(TicketsOverviewResponse())
         }
@@ -79,6 +84,8 @@ class TicketsScreenRoboTest {
         val merges = mutableListOf<Int>()
 
         override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> = projectsProvider()
+
+        override suspend fun getCheck(): NetworkResult<TicketsCheckResponse> = checkProvider()
 
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> = overviewProvider()
 
@@ -679,5 +686,68 @@ class TicketsScreenRoboTest {
         rule.onNodeWithTag("tickets_project_name").assertIsDisplayed()
         rule.onNodeWithText("homie").assertIsDisplayed()
         rule.onNodeWithTag("tickets_plugin_update_hint").assertIsDisplayed()
+    }
+
+    @Test
+    fun missingRestartShowsBannerAndChecklistWithVersionsAndNextStep() {
+        val repository = FakeTicketsRepository()
+        repository.projectsProvider = {
+            NetworkResult.Success(
+                TicketsProjectsResponse(
+                    runningVersion = "1.3.0",
+                    installedVersion = "1.4.0",
+                    helperVersion = "0.3.0",
+                    requiredHelperVersion = "0.3.0",
+                    projects =
+                        listOf(
+                            TicketsProject(
+                                key = "homie",
+                                name = "homie",
+                                usable = true,
+                                allowed = true,
+                                canStart = true,
+                            ),
+                        ),
+                ),
+            )
+        }
+        repository.checkProvider = {
+            NetworkResult.Success(
+                TicketsCheckResponse(
+                    ok = false,
+                    runningVersion = "1.3.0",
+                    installedVersion = "1.4.0",
+                    helperVersion = "0.3.0",
+                    requiredHelperVersion = "0.3.0",
+                    checks =
+                        listOf(
+                            TicketsCheckItem(
+                                name = "gh",
+                                ok = false,
+                                message = "not logged in",
+                                nextStep = "gh auth login",
+                            ),
+                        ),
+                ),
+            )
+        }
+        val viewModel = TicketsViewModel(repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsScreen(onBack = {}, viewModel = viewModel)
+            }
+        }
+        rule.waitUntil(5_000) { viewModel.uiState.value.overview != null }
+        rule.waitForIdle()
+        rule.onNodeWithTag("tickets_setup_banner").assertIsDisplayed()
+        rule.onNodeWithText(context.getString(R.string.tickets_setup_banner_restart)).assertIsDisplayed()
+
+        rule.onNodeWithTag("tickets_checklist_button").performClick()
+        rule.waitUntil(5_000) { viewModel.uiState.value.check != null }
+        rule.waitForIdle()
+        rule.onNodeWithText(context.getString(R.string.tickets_checklist_title)).assertIsDisplayed()
+        rule.onNodeWithTag("tickets_checklist_issue_restart_needed").assertIsDisplayed()
+        rule.onNodeWithTag("tickets_checklist_check_gh").assertIsDisplayed()
+        rule.onNodeWithText("gh auth login", substring = true).assertIsDisplayed()
     }
 }

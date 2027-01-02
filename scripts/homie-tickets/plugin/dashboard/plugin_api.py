@@ -29,6 +29,8 @@ SSH = "ssh"
 HELPER = "t3auftrag"
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_YAML = PLUGIN_ROOT / "plugin.yaml"
+# Helper version this plugin expects; shown in the app checklist.
+REQUIRED_HELPER_VERSION = "0.3.0"
 VERSION = re.compile(r"^version:\s*[\"']?([^\"'\s#]+)", re.MULTILINE)
 
 
@@ -308,21 +310,70 @@ async def _json_field(request: Request, field: str) -> str | None:
     return value if isinstance(value, str) else None
 
 
-def _projects_answer() -> Answer:
-    status, body = _read_answer("projekte")
-    if status != 200:
-        return status, body
+def _with_versions(body: dict) -> dict:
     answer = dict(body)
     answer["runningVersion"] = RUNNING_VERSION
     # Read on every request: replacing plugin.yaml on disk must show up before a restart.
     answer["installedVersion"] = _read_version(PLUGIN_YAML)
     helper_version = body.get("helperVersion", body.get("helper_version"))
     answer["helperVersion"] = helper_version if isinstance(helper_version, str) else None
-    return 200, answer
+    answer["requiredHelperVersion"] = REQUIRED_HELPER_VERSION
+    return answer
+
+
+def _projects_answer() -> Answer:
+    status, body = _read_answer("projekte")
+    if status != 200:
+        return status, body
+    return 200, _with_versions(body)
+
+
+def _run_check(command: list[str], timeout: int, *, local: bool = False) -> Answer:
+    """Run ``check --json``. A failed check is a valid answer (exit 1 with a checks list)."""
+    try:
+        done = subprocess.run(command, capture_output=True, timeout=timeout, check=False,
+                              stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return _error("timeout", "The development server did not answer in time")
+    except OSError as exc:
+        log.warning("homie-tickets: cannot start check helper: %s", exc)
+        return _error("helper_failed", "The helper could not be started on the gateway")
+    stderr = done.stderr.decode("utf-8", "replace").strip()[-2000:]
+    if done.returncode == 255 and not local:
+        log.warning("homie-tickets: ssh failed: %s", stderr)
+        return _error("dev_unreachable", "The development server cannot be reached")
+    try:
+        body = json.loads(done.stdout.decode("utf-8"))
+    except ValueError:
+        body = None
+    if (
+        isinstance(body, dict)
+        and body.get("version") == 1
+        and isinstance(body.get("checks"), list)
+        and type(body.get("ok")) is bool
+    ):
+        return 200, body
+    log.warning("homie-tickets: check helper failed with exit code %s: %s", done.returncode, stderr)
+    return _error("helper_failed", "The helper on the development server failed")
+
+
+def _check_answer() -> Answer:
+    try:
+        command, timeout, ttl, local = _configured(("check",))
+    except ValueError as exc:
+        return _not_configured_answer(exc)
+    status, body = _cache.get(tuple(command), ttl, lambda: _run_check(command, timeout, local=local))
+    if status != 200:
+        return status, body
+    return 200, _with_versions(body)
 
 
 def projects():
     return _respond(_projects_answer())
+
+
+def check():
+    return _respond(_check_answer())
 
 
 # Plain ``def``: FastAPI runs these in its thread pool, so a slow helper call does not block the server.
@@ -542,6 +593,7 @@ async def create_ticket(request: Request):
 def build_router(dashboard):
     router = APIRouter()
     router.add_api_route("/projects", projects, methods=["GET"])
+    router.add_api_route("/check", check, methods=["GET"])
     router.add_api_route("/overview", overview, methods=["GET"])
     router.add_api_route("/tickets/{project}/{nr}", ticket, methods=["GET"])
     router.add_api_route("/tickets/{project}/{nr}/assignee", assign, methods=["PUT"])

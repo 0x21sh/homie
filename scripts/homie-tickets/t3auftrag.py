@@ -860,7 +860,7 @@ def check_report():
 def check_ausgabe(json_mode):
     ok, checks = check_report()
     if json_mode:
-        print(json.dumps({"version": 1, "ok": ok, "checks": checks}, ensure_ascii=False))
+        print(json.dumps({"version": 1, "ok": ok, "helperVersion": HELPER_VERSION, "checks": checks}, ensure_ascii=False))
     else:
         for check in checks:
             if check["ok"]:

@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.tickets
 
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsPullRequest
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsTicket
@@ -256,5 +257,56 @@ class TicketsLogicTest {
         assertNull(parseTicketInstantMillis("not-a-timestamp"))
         assertEquals(2, ticketProgressStep(TicketsPhase.PR_OPEN, TicketsReason.NONE))
         assertNull(ticketProgressStep(TicketsPhase.UNKNOWN, TicketsReason.NONE))
+    }
+
+    @Test
+    fun `version comparison and setup issues detect missing restart and outdated parts`() {
+        assertEquals(-1, compareTicketVersions("1.2.0", "1.3.0"))
+        assertEquals(0, compareTicketVersions("v1.4", "1.4.0"))
+        assertEquals(1, compareTicketVersions("1.4.1", "1.4.0"))
+        assertNull(compareTicketVersions("dev", "1.4.0"))
+
+        val clean =
+            evaluateTicketsSetup(
+                TicketsProjectsResponse(
+                    runningVersion = "1.4.0",
+                    installedVersion = "1.4.0",
+                    helperVersion = "0.3.0",
+                    requiredHelperVersion = "0.3.0",
+                ),
+            )
+        assertFalse(clean.needsAttention)
+
+        val restart =
+            evaluateTicketsSetup(
+                TicketsProjectsResponse(
+                    runningVersion = "1.3.0",
+                    installedVersion = "1.4.0",
+                    helperVersion = "0.3.0",
+                    requiredHelperVersion = "0.3.0",
+                ),
+            )
+        assertTrue(TicketsSetupIssue.RESTART_NEEDED in restart.issues)
+        assertEquals(TicketsSetupIssue.RESTART_NEEDED, primaryTicketsSetupIssue(restart))
+        assertEquals("1.3.0", restart.runningVersion)
+        assertEquals("1.4.0", restart.installedVersion)
+
+        val outdated =
+            evaluateTicketsSetup(
+                TicketsProjectsResponse(
+                    runningVersion = "1.3.0",
+                    installedVersion = "1.3.0",
+                    helperVersion = "0.2.0",
+                    requiredHelperVersion = "0.3.0",
+                ),
+            )
+        assertTrue(TicketsSetupIssue.PLUGIN_OUTDATED in outdated.issues)
+        assertTrue(TicketsSetupIssue.HELPER_OUTDATED in outdated.issues)
+        assertEquals(TicketsSetupIssue.PLUGIN_OUTDATED, primaryTicketsSetupIssue(outdated))
+
+        val old = evaluateTicketsSetup(legacyPlugin = true)
+        assertEquals(setOf(TicketsSetupIssue.OLD_PLUGIN), old.issues)
+        val missing = evaluateTicketsSetup(pluginMissing = true)
+        assertEquals(setOf(TicketsSetupIssue.MISSING_PLUGIN), missing.issues)
     }
 }
