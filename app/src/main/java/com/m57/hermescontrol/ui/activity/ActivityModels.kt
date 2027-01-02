@@ -132,6 +132,7 @@ internal data class ActivityFeed(
     val tasks: List<ActivityTask> = emptyList(),
     val loaded: Boolean = false,
     val failed: Boolean = false,
+    val activeComplete: Boolean = false,
 ) {
     val isEmpty: Boolean get() = approvals.isEmpty() && runs.isEmpty() && done.isEmpty() && tasks.isEmpty()
 }
@@ -211,6 +212,7 @@ internal suspend fun loadActivityFeed(
                     ),
             loaded = true,
             failed = parts.none { it.ok },
+            activeComplete = parts.all { it.activeComplete },
         )
     }
 
@@ -220,6 +222,7 @@ private data class ActivityFeedPart(
     val done: List<ActivityDone>,
     val tasks: List<ActivityTask>,
     val ok: Boolean,
+    val activeComplete: Boolean,
 )
 
 private suspend fun loadActivityProfile(
@@ -318,6 +321,8 @@ private suspend fun loadActivityProfile(
         runs = runs,
         done = done,
         tasks = jobs.orEmpty().map { it.toActivityTask(profile) },
+        activeComplete =
+            active != null && active.sessions.all { it.sessionKeyOrNull() != null && it.runtimeIdOrNull() != null },
         ok = active != null || recent != null || jobs != null,
     )
 }

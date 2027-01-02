@@ -53,6 +53,7 @@ import com.m57.hermescontrol.ui.settings.SettingsConnectionPage
 import com.m57.hermescontrol.ui.settings.SettingsNotificationsPage
 import com.m57.hermescontrol.ui.settings.SettingsSecurityPage
 import com.m57.hermescontrol.ui.settings.SettingsViewModel
+import com.m57.hermescontrol.widget.StatusWidgets
 import kotlinx.coroutines.CancellationException
 import com.m57.hermescontrol.ui.authlogin.AuthLoginScreen as AuthLoginScreenContent
 import com.m57.hermescontrol.ui.landing.LandingScreen as LandingScreenContent
@@ -226,6 +227,13 @@ fun MainNavigation(sessionId: String? = null) {
 
     val backStack = remember(startScreen) { NavBackStack(startScreen) }
     NavigationController.backStack = backStack
+    val openStatus by StatusWidgets.open.collectAsState()
+    LaunchedEffect(openStatus, hasToken) {
+        if (openStatus) {
+            StatusWidgets.open.value = false
+            NavigationController.navigateTo(if (hasToken) ActivityScreen else AuthLoginScreen)
+        }
+    }
     LauncherShortcutNavigationEffect(hasToken)
     LiveCallNavigationEffect(hasToken, backStack.lastOrNull() == ChatScreen)
     CronInboxBadgeEffect(hasToken)

@@ -36,6 +36,7 @@ import com.m57.hermescontrol.share.SHARE_INBOX_DIRECTORY
 import com.m57.hermescontrol.shortcuts.LauncherShortcuts
 import com.m57.hermescontrol.ui.chat.ChatSendStore
 import com.m57.hermescontrol.ui.chat.cleanStalePastedImages
+import com.m57.hermescontrol.widget.StatusWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -85,6 +86,7 @@ class HermesControlApp :
         com.m57.hermescontrol.data.local.AppDesignStore
             .init(this)
         ComposerDraftStore.get(this)
+        StatusWidgets.start(this, appScope)
         LauncherShortcuts.initialize(this, appScope)
         NetworkMonitor.init(this)
         SessionListCacheStore.init(this)

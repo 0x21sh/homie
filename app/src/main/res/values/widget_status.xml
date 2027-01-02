@@ -1,0 +1,10 @@
+<resources>
+    <string name="widget_status_label">Homie Status</string>
+    <string name="widget_status_pending">%1$s pending</string>
+    <string name="widget_status_running">%1$s running</string>
+    <string name="widget_status_sync">Open to sync</string>
+    <string name="widget_status_offline">Offline</string>
+    <string name="widget_status_stale">Stale</string>
+    <string name="widget_status_open">Open activity</string>
+    <string name="widget_status_time">As of %1$s</string>
+</resources>
