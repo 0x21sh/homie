@@ -7,7 +7,7 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md)
 
 <p align="center">
-  <img src="docs/screenshots/readme-1.0.19/home.png" width="360" alt="Homie home screen with the default agent at work, four more agents and a group chat" />
+  <img src="docs/screenshots/readme-1.6.21/home.png" alt="Halo home with the main agent and an unread inbox indicator" width="320">
 </p>
 
 ## Features
@@ -30,59 +30,56 @@ Homie is a native Android app for chatting with and managing your self-hosted He
 
 ### Routines and server management
 
-- **Cron Inbox.** An orange dot on the home screen’s inbox icon signals unread routine results across agents on the current connection. Open the inbox and tap the agent name to switch profiles. The selector shows unread counts by agent. Routine completion notifications are available while the app stays connected in the background.
-- **Automations and work.** Schedule and edit routines and track work on Kanban boards.
-- **Agent configuration.** Manage profiles, memory, skills and models. Providers, keys and server settings are set up in Hermes Desktop or Web.
+- **Cron Inbox.** A dot on the home screen’s inbox icon signals unread routine results across agents on the current connection. Open the inbox and tap the agent name to switch profiles. The selector shows unread counts by agent. Routine completion notifications are available while the app stays connected in the background.
+- **T3 Code.** With the `homie-tickets` plugin, open a ticket, assign it to yourself or hand it to an agent, and merge a ready pull request from your phone.
+- **Automations and work.** Describe a routine in one sentence, edit its schedule, or track work on a Kanban board.
+- **Agent configuration.** Choose models, skills, memory and speech providers for each agent. Configure provider credentials on the server.
 - **Usage.** View usage analytics.
 
 ### Android and connectivity
 
 - Save multiple server connections, switch between them, and protect access with an app lock. Connection options include TLS and client certificates, and custom headers.
-- One theme in light and dark, following the system if you like. Server-backed features depend on the gateway version, active profile, and configured providers.
+- Choose Halo or Orbit in light or dark mode, following the system if you like. Server-backed features depend on the gateway version, active profile, and configured providers.
 
 ## Screenshots
 
-The gallery shows Homie **1.0.19** in the dark theme. The home screen in full:
+Homie **1.6.21** on Android. Select a screenshot to see it at full size.
 
-<p align="center">
-  <img src="docs/screenshots/readme-1.0.19/home-current.png" width="280" alt="Homie home screen with the 0x21 portrait, four agents including a Cody unread badge, and the bottom search bar" />
-</p>
+### T3 Code
 
-### Home and apps
+| App drawer | Tickets | Agent handoff |
+| --- | --- | --- |
+| <img src="docs/screenshots/readme-1.6.21/apps.png" alt="App drawer with the T3 Code shortcut" width="208"> | <img src="docs/screenshots/readme-1.6.21/tickets.png" alt="T3 Code tickets grouped by status" width="208"> | <img src="docs/screenshots/readme-1.6.21/ticket.png" alt="Ticket #247 with Assign to me and Hand to agent actions" width="208"> |
 
-| Home | Collapsed groups | Working agent | Bot quick menu |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/readme-1.0.19/home-groups.png" width="200" alt="Home screen with four agents and an expanded group chat section" /> | <img src="docs/screenshots/readme-1.0.19/home-groups-collapsed.png" width="200" alt="Home screen with the group chat section collapsed" /> | <img src="docs/screenshots/readme-1.0.19/home-working.png" width="200" alt="Home screen with an activity ring around a working agent and a red inbox dot" /> | <img src="docs/screenshots/readme-1.0.19/bot-quick-menu.png" width="200" alt="Long-press menu of an agent with new session, sessions, routines, pin and hide" /> |
+### Agents and groups
 
-| Apps, simple view | All apps |
-| :---: | :---: |
-| <img src="docs/screenshots/readme-1.0.19/apps-simple.png" width="200" alt="App overview in the simple view with Inbox, Settings and Kanban" /> | <img src="docs/screenshots/readme-1.0.19/apps.png" width="200" alt="App overview with the expanded More Apps section" /> |
+| Orbit home | New room | Inbox |
+| --- | --- | --- |
+| <img src="docs/screenshots/readme-1.6.21/orbit.png" alt="Orbit home with a three-agent group" width="208"> | <img src="docs/screenshots/readme-1.6.21/room.png" alt="Creating a room with three agents" width="208"> | <img src="docs/screenshots/readme-1.6.21/inbox.png" alt="Inbox with an unread result for Alfred" width="208"> |
 
-### Chats and groups
+### Agent settings
 
-| New message | New group | Group chat | Chat |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/readme-1.0.19/new-message.png" width="200" alt="New message sheet listing the available agents" /> | <img src="docs/screenshots/readme-1.0.19/new-group.png" width="200" alt="New group sheet with three agents selected and a group name" /> | <img src="docs/screenshots/readme-1.0.19/group-chat.png" width="200" alt="Group chat with replies from two agents" /> | <img src="docs/screenshots/readme-1.0.19/chat.png" width="200" alt="Chat with an agent showing a formatted routine report" /> |
+| Profile | Routines | Skills |
+| --- | --- | --- |
+| <img src="docs/screenshots/readme-1.6.21/profile.png" alt="Agent profile with routines and notification controls" width="208"> | <img src="docs/screenshots/readme-1.6.21/routines.png" alt="Creating a routine from a sentence" width="208"> | <img src="docs/screenshots/readme-1.6.21/skills.png" alt="Agent skills and enable switches" width="208"> |
 
-| Message actions |
-| :---: |
-| <img src="docs/screenshots/readme-1.0.19/message-actions.png" width="200" alt="Long-press menu of a message with reactions, reply, mark as unread and copy" /> |
+### Chat and appearance
 
-### Inbox
+| Tool grouping | Text size | Appearance |
+| --- | --- | --- |
+| <img src="docs/screenshots/readme-1.6.21/chat.png" alt="Chat settings for grouping tool outputs and reasoning" width="208"> | <img src="docs/screenshots/readme-1.6.21/type.png" alt="Chat font size and message preview" width="208"> | <img src="docs/screenshots/readme-1.6.21/appearance.png" alt="Halo and Orbit designs, theme and font choices" width="208"> |
 
-| New results | All read | Cost report |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/readme-1.0.19/inbox.png" width="200" alt="Inbox listing every agent with a red dot for new results" /> | <img src="docs/screenshots/readme-1.0.19/inbox-read.png" width="200" alt="Inbox listing every agent without unread results" /> | <img src="docs/screenshots/readme-1.0.19/inbox-cost-report.png" width="200" alt="Inbox of one agent with an unread daily cost report" /> |
+### Models and memory
 
-### Bots and settings
+| Model picker | Memory | Speech settings |
+| --- | --- | --- |
+| <img src="docs/screenshots/readme-1.6.21/models.png" alt="Model picker and reasoning effort" width="208"> | <img src="docs/screenshots/readme-1.6.21/memory.png" alt="Memory provider for an agent" width="208"> | <img src="docs/screenshots/readme-1.6.21/speech.png" alt="Speech recognition and voice provider settings" width="208"> |
 
-| Bot settings | Profile | Bot editor | Bot icons |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/readme-1.0.19/bot-settings.png" width="200" alt="Bot settings with the agent carousel, chats and configuration" /> | <img src="docs/screenshots/readme-1.0.19/profile.png" width="200" alt="Agent profile with model, provider, skills and server path" /> | <img src="docs/screenshots/readme-1.0.19/bot-editor.png" width="200" alt="Bot editor with profile picture, general details and accent color" /> | <img src="docs/screenshots/readme-1.0.19/bot-icons.png" width="200" alt="Icon picker with the new bot icons" /> |
+### Voice
 
-| Settings | Appearance | Fonts and bubbles | Chat settings |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/readme-1.0.19/settings.png" width="200" alt="Settings overview with appearance, chat, notifications and security" /> | <img src="docs/screenshots/readme-1.0.19/appearance.png" width="200" alt="Appearance settings with Advanced features, theme and font family" /> | <img src="docs/screenshots/readme-1.0.19/appearance-fonts.png" width="200" alt="Font family, message bubble, keyboard and app icon options" /> | <img src="docs/screenshots/readme-1.0.19/chat-settings.png" width="200" alt="Chat settings with prompt suggestions, dictation and font size" /> |
+| Dictation | Live providers | Live call |
+| --- | --- | --- |
+| <img src="docs/screenshots/readme-1.6.21/stt.png" alt="Speech recognition provider choices" width="208"> | <img src="docs/screenshots/readme-1.6.21/voice.png" alt="Live voice provider selection" width="208"> | <img src="docs/screenshots/readme-1.6.21/call.png" alt="Live voice call with the main agent" width="208"> |
 
 ## Getting started
 
