@@ -422,7 +422,7 @@ wählbar. Die Ausgabe enthält keine Token und keine Pfade.
 | 7 | Projektwechsel statt gemeinsamer Liste? | Ja |
 | 8 | Auftragstext auf Englisch, für dich weiter Deutsch? | Ja |
 | 9 | Soll der Helfer den geprüften Issue-Text in den Auftrag kopieren? | Ja für fremde Autoren, sonst nicht |
-| 10 | Ticket-Routen ohne Hermes-Profil abfragen, also dieselben Tickets in allen Profilen? | Ja |
+| 10 | Ticket-Routen ohne Hermes-Profil abfragen, also dieselben Tickets in allen Profilen? | **Entschieden: Ja** (02.01.2027) |
 
 ## 12. Vorschläge für die Folge-Issues
 
