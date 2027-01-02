@@ -111,6 +111,16 @@ class TicketsScreenDeviceTest {
             return NetworkResult.Success(TicketsWriteResponse(1))
         }
 
+        val merges = mutableListOf<Int>()
+
+        override suspend fun mergeTicket(
+            project: String,
+            number: Int,
+        ): NetworkResult<TicketsWriteResponse> {
+            merges += number
+            return NetworkResult.Success(TicketsWriteResponse(1))
+        }
+
         override suspend fun draftTicket(
             project: String,
             text: String,

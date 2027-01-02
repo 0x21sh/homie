@@ -35,6 +35,7 @@ import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
 import com.m57.hermescontrol.theme.HermesControlTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,6 +76,8 @@ class TicketsScreenRoboTest {
             )
         }
 
+        val merges = mutableListOf<Int>()
+
         override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> = projectsProvider()
 
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> = overviewProvider()
@@ -101,6 +104,14 @@ class TicketsScreenRoboTest {
             number: Int,
             text: String,
         ): NetworkResult<TicketsWriteResponse> = error("not used")
+
+        override suspend fun mergeTicket(
+            project: String,
+            number: Int,
+        ): NetworkResult<TicketsWriteResponse> {
+            merges += number
+            return NetworkResult.Success(TicketsWriteResponse(1))
+        }
 
         override suspend fun draftTicket(
             project: String,
@@ -395,6 +406,7 @@ class TicketsScreenRoboTest {
         rule.waitUntil(5_000) { viewModel.uiState.value.detail != null }
         rule.waitForIdle()
 
+        rule.onNodeWithTag("tickets_merge").assertDoesNotExist()
         rule.onNodeWithTag("tickets_open_issue").performClick()
         rule.onNodeWithTag("tickets_detail_list").performScrollToNode(hasTestTag("tickets_open_thread"))
         rule.onNodeWithTag("tickets_open_thread").performClick()
@@ -414,6 +426,88 @@ class TicketsScreenRoboTest {
             ),
             opened,
         )
+    }
+
+    @Test
+    fun detailMergeButtonConfirmsAndMergesAReadyPullRequest() {
+        val repository = FakeTicketsRepository()
+        repository.detailProvider = {
+            NetworkResult.Success(
+                TicketsTicketDetailResponse(
+                    project = "homie",
+                    ticket =
+                        TicketsTicketDetail(
+                            number = 169,
+                            title = "Ready ticket",
+                            url = "https://github.com/0x21sh/homie/issues/169",
+                            phase = "pr_open",
+                            reason = "ready",
+                            pullRequests =
+                                listOf(
+                                    TicketsPullRequest(
+                                        number = 182,
+                                        url = "https://github.com/0x21sh/homie/pull/182",
+                                        draft = false,
+                                        ci = "passed",
+                                    ),
+                                ),
+                        ),
+                ),
+            )
+        }
+        val viewModel = TicketDetailViewModel("homie", 169, repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsDetailScreen(project = "homie", number = 169, onBack = {}, viewModel = viewModel)
+            }
+        }
+        rule.waitUntil(5_000) { viewModel.uiState.value.detail != null }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("tickets_merge").assertIsDisplayed()
+        rule.onNodeWithTag("tickets_merge").performClick()
+        rule.onNodeWithText(context.getString(R.string.tickets_merge_confirm_title, 182)).assertIsDisplayed()
+        assertTrue(repository.merges.isEmpty())
+        rule.onNodeWithTag("tickets_merge_cancel").performClick()
+        rule.waitForIdle()
+        assertTrue(repository.merges.isEmpty())
+
+        rule.onNodeWithTag("tickets_merge").performClick()
+        rule.onNodeWithTag("tickets_merge_confirm").performClick()
+        rule.waitUntil(5_000) { repository.merges == listOf(169) }
+        rule.waitForIdle()
+        rule.waitUntil(5_000) { viewModel.uiState.value.writing == null }
+    }
+
+    @Test
+    fun detailMergeButtonIsHiddenForADraftPullRequest() {
+        val repository = FakeTicketsRepository()
+        repository.detailProvider = {
+            NetworkResult.Success(
+                TicketsTicketDetailResponse(
+                    project = "homie",
+                    ticket =
+                        TicketsTicketDetail(
+                            number = 169,
+                            title = "Not ready",
+                            phase = "pr_open",
+                            pullRequests =
+                                listOf(
+                                    TicketsPullRequest(number = 182, draft = true, ci = "passed"),
+                                ),
+                        ),
+                ),
+            )
+        }
+        val viewModel = TicketDetailViewModel("homie", 169, repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsDetailScreen(project = "homie", number = 169, onBack = {}, viewModel = viewModel)
+            }
+        }
+        rule.waitUntil(5_000) { viewModel.uiState.value.detail != null }
+        rule.waitForIdle()
+        rule.onNodeWithTag("tickets_merge").assertDoesNotExist()
     }
 
     @Test

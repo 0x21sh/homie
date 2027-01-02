@@ -585,6 +585,12 @@ interface HermesApiService : KanbanApiService {
         @Body body: JsonObject,
     ): Response<JsonElement>
 
+    @POST("api/plugins/homie-tickets/tickets/{project}/{nr}/merge")
+    suspend fun mergeTicket(
+        @Path("project") project: String,
+        @Path("nr") number: Int,
+    ): Response<JsonElement>
+
     @POST("api/plugins/homie-tickets/tickets/{project}/{nr}/messages")
     suspend fun sendTicketMessage(
         @Path("project") project: String,

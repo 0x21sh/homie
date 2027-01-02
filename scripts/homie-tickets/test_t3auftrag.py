@@ -244,6 +244,13 @@ if name == "gh":
         print(json.dumps(meta))
     elif args[:2] == ["api", "graphql"]:
         print(json.dumps({{"data": {{"repository": {{"issues": {{"nodes": []}}}}}}}}))
+    elif args[:2] == ["pr", "list"]:
+        prs = (root / "prs.json").read_text() if (root / "prs.json").exists() else "[]"
+        print(prs)
+    elif args[:2] == ["pr", "merge"]:
+        print("merged")
+    elif args[:2] == ["issue", "view"] and (root / "issue_missing").exists():
+        sys.exit("Could not resolve to an Issue with the number of 99 (HTTP 404)")
     elif args[0] == "api" and args[1] != "-X":
         body = {{"pull_request": {{"url": "u"}}}} if (root / "pr").exists() else {{}}
         if "/issues/" in args[1]:
@@ -376,6 +383,9 @@ class Schreiben(unittest.TestCase):
     def api_calls(self):
         path = self.root / "api_calls"
         return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+    def set_prs(self, prs):
+        (self.root / "prs.json").write_text(json.dumps(prs))
 
     def set_remotes(self, remotes):
         (self.root / "remotes").write_text(json.dumps(remotes))
@@ -559,6 +569,58 @@ class Schreiben(unittest.TestCase):
         for fail, code in [("api user", "github_unavailable"), ("api -X", "not_found")]:
             (self.root / "fail").write_text(fail)
             self.assertEqual(self.code("zuweisen", "homie", "5"), code)
+
+    def test_merge_squashes_the_single_ready_pull_request(self):
+        self.set_prs([{"number": 12, "isDraft": False, "mergeable": "MERGEABLE",
+                       "mergeStateStatus": "CLEAN", "statusCheckRollup": [], "closingIssuesReferences": [{"number": 5}]}])
+        body = self.json_cmd("merge", "homie", "5")
+        self.assertEqual(body, {"version": 1, "project": "homie", "number": 5, "mergedPullRequest": 12})
+        merge_calls = self.calls("gh pr merge")
+        self.assertEqual([c[1] for c in merge_calls], [["pr", "merge", "12", "--repo", REPO, "--squash"]])
+        self.assertEqual(self.run_cmd("merge", "homie", "5")[:2], (0, "Gemergt: homie#5, PR #12\n"))
+
+    def test_merge_refuses_anything_but_one_ready_pull_request(self):
+        passing = {"status": "COMPLETED", "conclusion": "SUCCESS"}
+        running = {"status": "IN_PROGRESS", "conclusion": ""}
+        failing = {"status": "COMPLETED", "conclusion": "FAILURE"}
+        base = {"number": 12, "isDraft": False, "mergeable": "MERGEABLE",
+                "mergeStateStatus": "CLEAN", "statusCheckRollup": [passing],
+                "closingIssuesReferences": [{"number": 5}]}
+        cases = [
+            [],
+            [base, base | {"number": 13}],
+            [base | {"isDraft": True}],
+            [base | {"statusCheckRollup": [failing]}],
+            [base | {"statusCheckRollup": [running]}],
+            [base | {"mergeable": "CONFLICTING"}],
+            [base | {"mergeStateStatus": "BLOCKED"}],
+            [base | {"mergeStateStatus": "UNSTABLE"}],
+            [base | {"closingIssuesReferences": [{"number": 6}]}],
+        ]
+        for prs in cases:
+            with self.subTest(prs=prs):
+                self.set_prs(prs)
+                self.assertEqual(self.code("merge", "homie", "5"), "not_mergeable")
+        self.assertEqual(self.calls("gh pr merge"), [])
+
+    def test_merge_error_codes(self):
+        self.set_prs([])
+        (self.root / "issue_missing").touch()
+        self.assertEqual(self.code("merge", "homie", "5"), "not_found")
+        (self.root / "issue_missing").unlink()
+        data = json.loads(self.config.read_text())
+        data["projects"]["homie"]["allowed"] = False
+        self.config.write_text(json.dumps(data))
+        self.assertEqual(self.code("merge", "homie", "5"), "not_allowed")
+        data["projects"]["homie"]["allowed"] = True
+        self.config.write_text(json.dumps(data))
+        (self.root / "fail").write_text("pr list")
+        self.assertEqual(self.code("merge", "homie", "5"), "github_unavailable")
+        (self.root / "fail").write_text("pr merge")
+        self.set_prs([{"number": 12, "isDraft": False, "mergeable": "MERGEABLE",
+                       "mergeStateStatus": "CLEAN", "statusCheckRollup": [],
+                       "closingIssuesReferences": [{"number": 5}]}])
+        self.assertEqual(self.code("merge", "homie", "5"), "github_unavailable")
 
     def test_missing_and_invalid_config_fail_cleanly(self):
         self.config.unlink()

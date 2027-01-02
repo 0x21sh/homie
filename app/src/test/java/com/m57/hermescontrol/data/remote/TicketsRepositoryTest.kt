@@ -259,6 +259,25 @@ class TicketsRepositoryTest {
         }
 
     @Test
+    fun `merge route posts once without retry and returns the merged pull request`() =
+        runBlocking {
+            mockServer.enqueue(
+                MockResponse().setBody("""{"version":1,"project":"homie","number":7,"mergedPullRequest":12}"""),
+            )
+            val result = repository.mergeTicket("homie", 7)
+            val request = mockServer.takeRequest()
+            assertEquals("POST", request.method)
+            assertEquals("/api/plugins/homie-tickets/tickets/homie/7/merge", request.path)
+            assertTrue(result is NetworkResult.Success)
+            val body = (result as NetworkResult.Success).data
+            assertEquals(1, body.version)
+
+            mockServer.enqueue(MockResponse().setResponseCode(504))
+            assertTrue(repository.mergeTicket("homie", 7) is NetworkResult.Failure)
+            assertEquals(2, mockServer.requestCount)
+        }
+
+    @Test
     fun `failed writes are sent exactly once`() =
         runBlocking {
             listOf(503, 504, 429).forEach { status ->

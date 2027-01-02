@@ -213,6 +213,22 @@ fun ticketsStartBlock(
         }
     }
 
+/**
+ * The pull request a ready ticket can merge from the top bar, or null when there is nothing to merge.
+ *
+ * Exactly one open pull request, not a draft, no failed/running/unknown CI, and the ticket is not done.
+ * A green pull request without any checks reports `ci = "none"`, which counts as ready just like the
+ * helper accepts it.
+ */
+fun ticketsMergeTarget(ticket: TicketsTicketDetail): Int? {
+    if (TicketsPhase.fromWire(ticket.phase) == TicketsPhase.DONE) return null
+    val pr = ticket.pullRequests.singleOrNull() ?: return null
+    if (pr.draft) return null
+    val ci = TicketsCiStatus.fromWire(pr.ci)
+    if (ci != TicketsCiStatus.PASSED && ci != TicketsCiStatus.NONE) return null
+    return pr.number.takeIf { it > 0 }
+}
+
 /** Trust comes from GitHub's authorAssociation via the server; missing data is treated as foreign. */
 fun isForeignAuthor(ticket: TicketsTicketDetail): Boolean = ticket.authorTrusted != true
 
@@ -227,6 +243,7 @@ enum class TicketsAction {
     ASSIGN,
     START,
     SEND,
+    MERGE,
 }
 
 /**
@@ -260,6 +277,7 @@ private val REFUSED_WRITE_CODES =
         "slots_full",
         "issue_changed",
         "foreign_author",
+        "not_mergeable",
         "no_write_permission",
         "github_unavailable",
     )
@@ -379,6 +397,7 @@ private val KNOWN_TICKET_ERROR_CODES =
         "helper_failed",
         "issue_changed",
         "foreign_author",
+        "not_mergeable",
         "no_write_permission",
         "draft_failed",
         "model_unavailable",

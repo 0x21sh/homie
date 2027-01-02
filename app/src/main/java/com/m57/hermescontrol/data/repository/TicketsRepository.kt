@@ -67,6 +67,11 @@ interface TicketsRepository {
         foreignConfirmed: Boolean,
     ): NetworkResult<TicketsWriteResponse> = startAgent(project, number, model)
 
+    suspend fun mergeTicket(
+        project: String,
+        number: Int,
+    ): NetworkResult<TicketsWriteResponse>
+
     suspend fun sendMessage(
         project: String,
         number: Int,
@@ -157,6 +162,11 @@ class TicketsRepositoryImpl(
                 },
             )
         }
+
+    override suspend fun mergeTicket(
+        project: String,
+        number: Int,
+    ): NetworkResult<TicketsWriteResponse> = writeTicketsJson { mergeTicket(project, number) }
 
     override suspend fun sendMessage(
         project: String,
