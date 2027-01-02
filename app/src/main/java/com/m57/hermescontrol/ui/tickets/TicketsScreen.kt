@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -49,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.TicketsCreateKey
 import com.m57.hermescontrol.TicketsDetailKey
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
@@ -58,6 +60,7 @@ import com.m57.hermescontrol.data.model.isMyTicket
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton
+import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
@@ -90,6 +93,18 @@ fun TicketsScreen(
         navigationIcon = NavIcon.Back(onBack = onBack),
         onRefresh = { viewModel.refresh(isPull = true) },
         isRefreshing = state.isRefreshing,
+        actions = {
+            val project = state.selectedProject
+            HermesIconButton(
+                imageVector = Icons.Filled.Add,
+                label = stringResource(R.string.tickets_new_ticket),
+                onClick = {
+                    project?.let { NavigationController.navigateTo(TicketsCreateKey(it.key, it.repo)) }
+                },
+                enabled = project != null && project.canStart,
+                modifier = Modifier.testTag("tickets_new_ticket"),
+            )
+        },
     ) {
         val overview = state.overview
         val selected = state.selectedProject

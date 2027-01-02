@@ -127,6 +127,8 @@ internal fun serverErrorTitleRes(code: String): Int =
         "issue_changed" -> R.string.tickets_error_issue_changed
         "foreign_author" -> R.string.tickets_error_foreign_author
         "no_write_permission" -> R.string.tickets_error_no_write_permission
+        "draft_failed" -> R.string.tickets_error_server_draft_failed
+        "model_unavailable" -> R.string.tickets_error_server_model_unavailable
         else -> R.string.tickets_error_general_title
     }
 

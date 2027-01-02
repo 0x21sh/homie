@@ -35,6 +35,7 @@ import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.data.model.VoiceLiveStatusResponse
 import com.m57.hermescontrol.data.remote.HermesApiService
+import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
@@ -259,8 +260,7 @@ class ChatScreenTest {
         val stack = NavBackStack<NavKey>(HistoryScreen)
         mockkObject(AuthManager)
         try {
-            every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
-            every { AuthManager.isRetiredTunnelUrl(any()) } returns false
+            stubChatAuthManager(scope)
             NavigationController.backStack = stack
             NavigationController.openChatSession("saved", scope = scope)
             NavigationController.consumePendingChatNavigation()
@@ -313,8 +313,7 @@ class ChatScreenTest {
         val stack = NavBackStack<NavKey>(BotHomeScreen)
         mockkObject(AuthManager)
         try {
-            every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
-            every { AuthManager.isRetiredTunnelUrl(any()) } returns false
+            stubChatAuthManager(scope)
             every { AuthManager.currentDataScope() } returns scope
             NavigationController.backStack = stack
             NavigationController.openChatSession("saved", scope = scope)
@@ -370,8 +369,7 @@ class ChatScreenTest {
         val stack = NavBackStack<NavKey>(BotHomeScreen)
         mockkObject(AuthManager)
         try {
-            every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
-            every { AuthManager.isRetiredTunnelUrl(any()) } returns false
+            stubChatAuthManager(scope)
             NavigationController.backStack = stack
             NavigationController.openChatSession("saved", scope = scope)
             NavigationController.consumePendingChatNavigation()
@@ -421,8 +419,7 @@ class ChatScreenTest {
         val stack = NavBackStack<NavKey>(BotHomeScreen)
         mockkObject(AuthManager)
         try {
-            every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
-            every { AuthManager.isRetiredTunnelUrl(any()) } returns false
+            stubChatAuthManager(scope)
             NavigationController.backStack = stack
             NavigationController.openChatSession("saved", scope = scope)
             NavigationController.consumePendingChatNavigation()
@@ -458,6 +455,23 @@ class ChatScreenTest {
             NavigationController.backStack = previousStack
             unmockkObject(AuthManager)
         }
+    }
+
+    /**
+     * AuthManager is a mockkObject in these tests. Background OkHttp calls from the chat screen
+     * still reach its interceptors; stub every method they read so a late request cannot throw
+     * MockKException on a worker thread and fail the test run.
+     */
+    private fun stubChatAuthManager(scope: DataScope) {
+        every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
+        every { AuthManager.isRetiredTunnelUrl(any()) } returns false
+        every { AuthManager.currentDataScope() } returns scope
+        every { AuthManager.baseUrlFlow } returns MutableStateFlow(scope.baseUrl)
+        every { AuthManager.getToken() } returns "test-token"
+        every { AuthManager.isGatedMode() } returns false
+        every { AuthManager.destructiveProfileId() } returns scope.activeProfileId
+        every { AuthManager.endpoint() } returns ServerEndpoint.parseForBuild(scope.baseUrl)
+        every { AuthManager.endpointForBuild() } returns ServerEndpoint.parseForBuild(scope.baseUrl)
     }
 
     private fun chatViewModel(

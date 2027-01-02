@@ -587,6 +587,16 @@ interface HermesApiService : KanbanApiService {
         @Body body: JsonObject,
     ): Response<JsonElement>
 
+    @POST("api/plugins/homie-tickets/draft")
+    suspend fun draftTicket(
+        @Body body: JsonObject,
+    ): Response<JsonElement>
+
+    @POST("api/plugins/homie-tickets/tickets")
+    suspend fun createTicket(
+        @Body body: JsonObject,
+    ): Response<JsonElement>
+
     @GET("api/plugins/kanban/board")
     suspend fun getKanbanBoard(): Response<KanbanBoardResponse>
 

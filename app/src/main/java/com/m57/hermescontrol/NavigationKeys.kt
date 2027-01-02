@@ -79,6 +79,13 @@ internal data class BotSettingsKey(
 /** Fork (homie): T3 Tickets list and ticket detail (issues #187 and #189). */
 @Serializable data object TicketsScreen : NavKey
 
+/** Fork (homie): create a ticket from a rough note, review the AI draft, then post it (#202). */
+@Serializable
+data class TicketsCreateKey(
+    val project: String,
+    val repo: String,
+) : NavKey
+
 @Serializable data class TicketsDetailKey(
     val project: String,
     val number: Int,

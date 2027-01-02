@@ -9,6 +9,7 @@ import com.m57.hermescontrol.ui.tickets.classifyTicketsError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
@@ -265,5 +266,53 @@ class TicketsRepositoryTest {
                 assertTrue(repository.startAgent("homie", 7, "opus") is NetworkResult.Failure)
             }
             assertEquals(3, mockServer.requestCount)
+        }
+
+    @Test
+    fun `draft and create routes carry the fixed path and JSON body`() =
+        runBlocking {
+            mockServer.enqueue(
+                MockResponse().setResponseCode(200).setBody(
+                    """
+                    {"version":1,"promptVersion":"ticket-draft-v1","draft":{"title":"T","body":"## Goal","labels":["bug"]}}
+                    """.trimIndent(),
+                ),
+            )
+            val draft = repository.draftTicket("homie", "Bitte Ticket anlegen")
+            val draftRequest = mockServer.takeRequest()
+            assertEquals("/api/plugins/homie-tickets/draft", draftRequest.path)
+            assertEquals("POST", draftRequest.method)
+            val draftBody = Json.parseToJsonElement(draftRequest.body.readUtf8()).jsonObject
+            assertEquals("homie", draftBody.getValue("project").jsonPrimitive.content)
+            assertEquals("Bitte Ticket anlegen", draftBody.getValue("text").jsonPrimitive.content)
+            assertEquals("T", (draft as NetworkResult.Success).data.draft?.title)
+
+            mockServer.enqueue(
+                MockResponse().setResponseCode(200).setBody(
+                    """{"version":1,"project":"homie","number":205,"url":"https://github.com/0x21sh/homie/issues/205"}""",
+                ),
+            )
+            val created = repository.createTicket("homie", "Title", "Body", listOf("bug", "tickets"))
+            val createRequest = mockServer.takeRequest()
+            assertEquals("/api/plugins/homie-tickets/tickets", createRequest.path)
+            assertEquals("POST", createRequest.method)
+            val createBody = Json.parseToJsonElement(createRequest.body.readUtf8()).jsonObject
+            assertEquals("homie", createBody.getValue("project").jsonPrimitive.content)
+            assertEquals("Title", createBody.getValue("title").jsonPrimitive.content)
+            assertEquals("Body", createBody.getValue("body").jsonPrimitive.content)
+            assertEquals(
+                listOf("bug", "tickets"),
+                createBody.getValue("labels").jsonArray.map { it.jsonPrimitive.content },
+            )
+            assertEquals(205, (created as NetworkResult.Success).data.number)
+        }
+
+    @Test
+    fun `failed draft and create requests are sent once`() =
+        runBlocking {
+            repeat(2) { mockServer.enqueue(MockResponse().setResponseCode(504)) }
+            assertTrue(repository.draftTicket("homie", "note") is NetworkResult.Failure)
+            assertTrue(repository.createTicket("homie", "Title", "Body", emptyList()) is NetworkResult.Failure)
+            assertEquals(2, mockServer.requestCount)
         }
 }

@@ -191,6 +191,19 @@ private fun appEntryProvider(sessionId: String?) =
             )
         }
 
+        // ── Ticket creation (issue #202) ────────────────────────────────────
+        entry<TicketsCreateKey> { key ->
+            com.m57.hermescontrol.ui.tickets.TicketsCreateScreen(
+                onBack = { NavigationController.goBack() },
+                onOpenTicket = { number ->
+                    NavigationController.goBack()
+                    NavigationController.navigateTo(TicketsDetailKey(key.project, number))
+                },
+                project = key.project,
+                repo = key.repo,
+            )
+        }
+
         // ── Tickets detail (issue #187) ─────────────────────────────────────
         entry<TicketsDetailKey> { key ->
             com.m57.hermescontrol.ui.tickets.TicketsDetailScreen(

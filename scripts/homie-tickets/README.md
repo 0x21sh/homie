@@ -1,10 +1,12 @@
 # homie-tickets: gateway plugin for the Tickets app
 
-A Hermes dashboard plugin with three reading and four writing routes. It runs the `t3auftrag` helper on the
-development server over SSH (`mode: ssh`) or directly on the same host (`mode: local`, without a shell) and
-passes its JSON on. The helper lives in this directory (`t3auftrag.py`) and reads the project list from T3 Code
-as well as models, slot limit and prompt template from a JSON configuration file. Background:
-[strategy paper](../../docs/design/t3-ticket-app.md), sections 3, 8 and 9. Interface:
+A Hermes dashboard plugin with three reading routes, four ticket-action writes and a ticket-creation flow. It
+runs the `t3auftrag` helper on the development server over SSH (`mode: ssh`) or directly on the same host
+(`mode: local`, without a shell) and passes its JSON on; drafting uses the active Hermes profile's configured
+model through the plugin SDK. The helper lives in this directory (`t3auftrag.py`) and reads the project list
+from T3 Code as well as models, slot limit and prompt template from a JSON configuration file. Background:
+[strategy paper](../../docs/design/t3-ticket-app.md), sections 3, 8 and 9; creation flow:
+[ticket creation proposal](../../docs/design/t3-ticket-create.md). Interface:
 [#187](https://github.com/0x21sh/homie/issues/187), "Schnittstelle (Version 1)"; the writing routes are
 described below.
 
@@ -21,6 +23,8 @@ Homie ── dashboard login ──▶ Hermes gateway ── SSH, forced command
 | `DELETE /tickets/<project>/{nr}/assignee` | `freigeben <project> <nr> --json` |
 | `POST /tickets/<project>/{nr}/start` with `{"model": "opus", "updatedAt": "…", "foreignConfirmed": true}` | `umsetzen <project> <nr> opus --updated-at … --confirm-foreign --json` |
 | `POST /tickets/<project>/{nr}/messages` with `{"text": "…"}` | `antwort <project> <nr> --json`, text on stdin |
+| `POST /draft` with `{"project": "<project>", "text": "…"}` | Hermes' configured model (via plugin SDK), no helper |
+| `POST /tickets` with `{"project": "<project>", "title": "…", "body": "…", "labels": ["…"]}` | `issue <project> --json`, JSON on stdin |
 
 `<project>` is any project key the helper knows (T3 project IDs and the legacy alias `homie`). The plugin
 only checks that it is a safe identifier; the helper decides whether it exists and whether it is approved.
@@ -40,11 +44,16 @@ Successful writes answer `{"version": 1, "project": "…", "number": 7, …}` pl
 | `assignee` | `assignees`: the logins after the change |
 | `start` | `thread.id`, `model` |
 | `messages` | `thread.id` |
+| `tickets` (new issue) | `number`, `url` |
 
-The `POST` routes need `Content-Type: application/json`; the text is limited to 20,000 characters.
-For a start, `updatedAt` is the issue timestamp the app showed and `foreignConfirmed` is the second
-confirmation for an untrusted author. Both fields are optional for older app versions talking to `homie`;
-when present the plugin turns them into validated helper options (`--updated-at`, `--confirm-foreign`).
+`POST /draft` answers `{"version": 1, "promptVersion": "ticket-draft-v1", "draft": {"title": "…", "body": "…",
+"labels": ["…"]}}` and never creates anything. Labels are optional and limited to existing repository labels.
+
+The `POST` routes need `Content-Type: application/json`; text and body are limited to 20,000 characters, titles to
+300 characters and labels to 10 safe names. For a start, `updatedAt` is the issue timestamp the app showed and
+`foreignConfirmed` is the second confirmation for an untrusted author. Both fields are optional for older app
+versions talking to `homie`; when present the plugin turns them into validated helper options (`--updated-at`,
+`--confirm-foreign`).
 
 | Error code | HTTP | Meaning |
 |---|:-:|---|
@@ -59,9 +68,11 @@ when present the plugin turns them into validated helper options (`--updated-at`
 | `no_write_permission` | 403 | The GitHub account has no write access to the repository |
 | `github_unavailable` | 502 | The helper could not query GitHub |
 | `helper_failed` | 502 | The helper failed, answered nonsense, or the plugin is not configured (see `message`) |
+| `draft_failed` | 502 | The model answered without a usable title/body draft |
 | `dev_unreachable` | 503 | SSH failed: network, host key or login (details in the dashboard log) |
 | `t3_unavailable` | 503 | The helper could not reach T3 |
-| `timeout` | 504 | No answer within `timeout_seconds` |
+| `model_unavailable` | 503 | The active Hermes profile's configured model could not run the draft |
+| `timeout` | 504 | No answer within `timeout_seconds` (or `draft_timeout_seconds` for `/draft`) |
 
 Answers to reads, errors included, are reused for `cache_seconds`, and reads arriving at the same time
 share one SSH call. Every write runs once, is never retried and empties that cache. After `timeout` on a
@@ -154,7 +165,9 @@ the dashboard.
 
 You need: Hermes with the dashboard you already use for Homie, an OpenSSH client on the gateway host,
 and on `dev` an SSH server plus a working `~/.local/bin/t3auftrag` that knows the commands above
-(`uebersicht homie --json` prints JSON), configured as described under [Helper](#helper). Replace `<host>` and `<user>` with the development server and the user that runs T3 Code there.
+(`uebersicht <project> --json`, `issue <project> --json` and `labels <project> --json` print JSON), configured as described
+under [Helper](#helper). Replace `<host>` and `<user>` with the development server and the user that runs T3 Code
+there.
 Run the gateway steps as the user that runs Hermes. If Hermes runs in a container, all paths are paths
 inside it and have to be on a persistent volume.
 
@@ -181,8 +194,10 @@ restrict,command="/home/<user>/.local/bin/t3auftrag" ssh-ed25519 <public key> ho
 
 The key is limited to the helper, **not to reading**: the helper also has writing actions (`issue`,
 `umsetzen`, `antwort`, `zuweisen`, `freigeben`), so whoever holds the private key can create issues and
-start agents, and so can everyone who can log in to the dashboard (except `issue`, which the plugin never
-sends). Keep the key readable for the Hermes user alone.
+start agents. With the ticket creation flow (#202) the plugin now also sends `issue`: everyone who can log
+in to the dashboard can create issues in configured projects, change assignees, start agents and write to them. Keep the
+key readable for the Hermes user alone and add a plugin permission before giving dashboard access to more
+people.
 
 ### 3. Gateway: pin the host key
 
@@ -233,6 +248,7 @@ hermes config set $key.known_hosts_file '~/.ssh/homie-tickets_known_hosts'
 | `helper_path` | `t3auftrag` | `local` mode executable (absolute path or name on `PATH`) |
 | `timeout_seconds` | `20` | Keep below the app's 30 s |
 | `cache_seconds` | `10` | `0` only merges simultaneous requests |
+| `draft_timeout_seconds` | `60` | Time limit for one `/draft` model call |
 
 With `mode: local`, Hermes and T3 run as the same user. The helper is called with a fixed argument list (no
 shell), and message text still goes over stdin. The approval in the helper config is then a guard against
