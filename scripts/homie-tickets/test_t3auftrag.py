@@ -1,5 +1,5 @@
 """python3 test_t3auftrag.py [pfad] – ohne Netz, ohne T3."""
-import importlib.machinery, importlib.util, json, os, subprocess, sys, tempfile, threading, unittest
+import importlib.machinery, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, threading, unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -106,6 +106,59 @@ class Tests(unittest.TestCase):
             "reasonText": None, "permission": "WRITE", "archived": False, "issuesEnabled": True,
             "defaultBranch": "main", "visibility": "public", "isPrivate": False,
         }
+
+    def test_issue_fields_do_not_request_author_association(self):
+        self.assertNotIn("authorAssociation", a.ISSUE_FIELDS.split(","))
+        self.assertNotIn("closingIssuesReferences", a.MERGE_PR_FIELDS.split(","))
+
+    def test_gh_json_field_lists_are_supported(self):
+        gh = shutil.which("gh")
+        if not gh:
+            self.skipTest("gh not installed")
+        checks = [
+            (("issue", "list"), a.ISSUE_FIELDS),
+            (("issue", "view", "1"), a.ISSUE_FIELDS + ",body"),
+            (("issue", "view", "1"), a.START_ISSUE_FIELDS),
+            (("issue", "view", "1"), a.EMPFEHLUNG_ISSUE_FIELDS),
+            (("issue", "list"), a.OFFEN_ISSUE_FIELDS),
+            (("pr", "list"), a.PR_LIST_FIELDS),
+            (("pr", "list"), a.MERGE_PR_FIELDS),
+            (("repo", "view", REPO), a.REPO_VIEW_FIELDS),
+        ]
+        available = {}
+        for command, fields in checks:
+            base = command[:2]
+            if base not in available:
+                probe = [*base, "1", "--repo", REPO] if len(command) == 3 else [*base, "--repo", REPO]
+                if base == ("repo", "view"):
+                    probe = [*base, REPO]
+                result = subprocess.run([gh, *probe, "--json", "__bogus__"],
+                                        capture_output=True, text=True, timeout=10)
+                found = set(re.findall(r"^  (\w+)$", result.stderr, re.M))
+                if not found:
+                    self.skipTest(f"gh field validation unavailable for {base}: {result.stderr.strip()}")
+                available[base] = found
+            unknown = sorted(set(fields.split(",")) - available[base])
+            self.assertEqual(unknown, [], f"{base} stubt unbekannte JSON-Felder: {unknown}")
+
+    def test_merge_candidates_fetch_closing_refs_when_pr_list_omits_them(self):
+        calls = []
+
+        def fake_gh_json(*args):
+            calls.append(args)
+            if args[:2] == ("api", "graphql"):
+                return {"data": {"repository": {"pullRequest": {"closingIssuesReferences": {
+                    "nodes": [{"number": 5}, {"number": 7}]}}}}}
+            return [{"number": 12, "url": "u", "isDraft": False, "mergeable": "MERGEABLE",
+                     "mergeStateStatus": "CLEAN", "statusCheckRollup": []}]
+
+        old = a.gh_json
+        self.addCleanup(setattr, a, "gh_json", old)
+        a.gh_json = fake_gh_json
+        prs = a._merge_candidates(REPO)
+        self.assertEqual(prs[0]["closingIssuesReferences"], [{"number": 5}, {"number": 7}])
+        self.assertEqual(calls[0][:2], ("pr", "list"))
+        self.assertEqual(calls[1][:2], ("api", "graphql"))
 
     def test_overview(self):
         self.setup_io(lambda n: {"t": T("waiting", tasks=[PR], prs=[9])})  # PR 9 ist auf GitHub nicht mehr offen
@@ -228,6 +281,10 @@ if fail and fail in " ".join([name, *args]):
     sys.exit("gh: Not Found (HTTP 404)" if fail == "api -X" else "kaputt")
 threads = {{p.name: json.loads(p.read_text()) for p in (root / "threads").iterdir()}}
 if name == "gh":
+    if args[:2] in (["issue", "list"], ["issue", "view"]) and "--json" in args:
+        asked = args[args.index("--json") + 1].split(",")
+        if "authorAssociation" in asked:
+            sys.exit('Unknown JSON field: "authorAssociation"')
     if args[:2] == ["api", "user"]:
         print("me")
     elif args[:2] == ["repo", "view"]:

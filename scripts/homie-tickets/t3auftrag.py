@@ -535,9 +535,11 @@ REASON_TEXT = {
 }
 
 
+REPO_VIEW_FIELDS = "isArchived,hasIssuesEnabled,viewerPermission,defaultBranchRef,isPrivate,visibility"
+
+
 def _github_repo_meta(repo):
-    result = try_capture(GH, "repo", "view", repo, "--json",
-                         "isArchived,hasIssuesEnabled,viewerPermission,defaultBranchRef,isPrivate,visibility")
+    result = try_capture(GH, "repo", "view", repo, "--json", REPO_VIEW_FIELDS)
     if result is None or result.returncode:
         raise Fehler("github_unavailable", "GitHub-Repo konnte nicht abgefragt werden")
     try:
@@ -970,7 +972,10 @@ def lookup(name, nr):
 
 # --- JSON für die Homie-App (docs/design/t3-ticket-app.md, Abschnitte 4 und 8) ---
 
-ISSUE_FIELDS = "number,title,state,url,author,authorAssociation,assignees,labels,updatedAt"
+ISSUE_FIELDS = "number,title,state,url,author,assignees,labels,updatedAt"
+START_ISSUE_FIELDS = "title,state,url,body,author,updatedAt"
+EMPFEHLUNG_ISSUE_FIELDS = "title,body"
+OFFEN_ISSUE_FIELDS = "number,title,labels"
 TRUSTED_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
 
 
@@ -1093,9 +1098,12 @@ def ticket_json(name, repo, issue, state, threads, open_prs, associations=None):
     }
 
 
+PR_LIST_FIELDS = "number,url,isDraft,statusCheckRollup"
+
+
 def offene_prs(repo):
     prs = gh_json("pr", "list", "--repo", repo, "--state", "open", "--limit", "100",
-                  "--json", "number,url,isDraft,statusCheckRollup")
+                  "--json", PR_LIST_FIELDS)
     return {p["number"]: {"number": p["number"], "url": p["url"], "draft": p["isDraft"],
                           "ci": ci_stand(p["statusCheckRollup"] or [])} for p in prs}
 
@@ -1290,7 +1298,20 @@ def zuweisung(methode, name, nr):
         "github_unavailable", lambda: [a["login"] for a in issue["assignees"]]))
 
 
-MERGE_PR_FIELDS = "number,url,isDraft,mergeable,mergeStateStatus,statusCheckRollup,closingIssuesReferences"
+MERGE_PR_FIELDS = "number,url,isDraft,mergeable,mergeStateStatus,statusCheckRollup"
+
+
+def _closing_issue_numbers(repo, pr_number):
+    """closingIssuesReferences fehlt in älteren gh-Versionen; daher GraphQL statt pr list --json."""
+    owner, name = repo.split("/", 1)
+    query = (
+        "query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){"
+        "pullRequest(number:$number){closingIssuesReferences(first:100){nodes{number}}}}}"
+    )
+    data = gh_json("api", "graphql", "-f", f"query={query}", "-F", f"owner={owner}",
+                   "-F", f"name={name}", "-F", f"number={pr_number}")
+    nodes = data["data"]["repository"]["pullRequest"]["closingIssuesReferences"]["nodes"]
+    return [n["number"] for n in nodes if isinstance(n, dict) and type(n.get("number")) is int]
 
 
 def _merge_candidates(repo):
@@ -1298,6 +1319,11 @@ def _merge_candidates(repo):
                   "--json", MERGE_PR_FIELDS)
     if not isinstance(prs, list):
         raise Fehler("github_unavailable", "GitHub-PR-Antwort war ungültig")
+    for pr in prs:
+        if isinstance(pr, dict) and "closingIssuesReferences" not in pr and type(pr.get("number")) is int:
+            pr["closingIssuesReferences"] = [
+                {"number": n} for n in _closing_issue_numbers(repo, pr["number"])
+            ]
     return prs
 
 
@@ -1460,7 +1486,7 @@ def starten(name, nr, alias, expected_updated_at=None, foreign_confirmed=False):
         if len(active) >= config["maxActive"]:
             raise Fehler("slots_full", f"schon {config['maxActive']} Aufträge aktiv: {', '.join(active)}")
         issue = versuche("github_unavailable", gh_json, "issue", "view", nr, "--repo", repo,
-                         "--json", "title,state,url,body,author,updatedAt")
+                         "--json", START_ISSUE_FIELDS)
         # "gh issue view" nimmt auch PR-Nummern an; nur die URL verrät sie.
         if "/pull/" in issue["url"]:
             raise Fehler("bad_request", f"#{nr} ist ein Pull Request, kein Ticket")
@@ -1513,7 +1539,7 @@ def antworten(name, nr):
 
 def empfehlung(path, repo, nr):
     config = load_config()
-    meta = json.loads(run(GH, "issue", "view", nr, "--repo", repo, "--json", "title,body"))
+    meta = json.loads(run(GH, "issue", "view", nr, "--repo", repo, "--json", EMPFEHLUNG_ISSUE_FIELDS))
     text = f"{meta['title']}\n{meta.get('body') or ''}"
     low = text.lower()
     score, why = 0, []
@@ -1686,7 +1712,7 @@ def _main():
             _, repo = project(name)
             state = load()
             issues = json.loads(run(GH, "issue", "list", "--repo", repo, "--state", "open",
-                                    "--limit", "50", "--json", "number,title,labels"))
+                                    "--limit", "50", "--json", OFFEN_ISSUE_FIELDS))
             if not issues:
                 print("Keine offenen Issues.")
             for i in issues:
