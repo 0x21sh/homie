@@ -103,6 +103,8 @@ data class MessageMenuActions(
     val onReply: ((ChatMessage) -> Unit)? = null,
     val onMarkUnread: (() -> Unit)? = null,
     val onReport: ((String) -> Unit)? = null,
+    val isMessagePinned: ((ChatMessage) -> Boolean)? = null,
+    val onTogglePin: ((ChatMessage) -> Unit)? = null,
 )
 
 val LocalMessageMenuActions = compositionLocalOf { MessageMenuActions() }

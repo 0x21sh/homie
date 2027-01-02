@@ -114,6 +114,7 @@ import com.m57.hermescontrol.data.model.AttachmentSource
 import com.m57.hermescontrol.data.model.reasoningSupport
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
 import com.m57.hermescontrol.data.session.ChatReadCursorStore
+import com.m57.hermescontrol.data.session.PinnedMessageStore
 import com.m57.hermescontrol.data.session.SessionReadMarker
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
@@ -151,6 +152,8 @@ import com.m57.hermescontrol.ui.chat.components.LocalMessageMenuActions
 import com.m57.hermescontrol.ui.chat.components.MediaViewerDialog
 import com.m57.hermescontrol.ui.chat.components.MessageMenuActions
 import com.m57.hermescontrol.ui.chat.components.PendingSendRecovery
+import com.m57.hermescontrol.ui.chat.components.PinnedMessagesBanner
+import com.m57.hermescontrol.ui.chat.components.PinnedMessagesSheet
 import com.m57.hermescontrol.ui.chat.components.ProjectBadge
 import com.m57.hermescontrol.ui.chat.components.ProjectPickerChip
 import com.m57.hermescontrol.ui.chat.components.ProjectPickerSheet
@@ -332,6 +335,7 @@ fun ChatScreen(
     val preparingSpeechId by speechController.preparingId.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val activeSessionId by ActiveSessionHolder.activeSessionId.collectAsStateWithLifecycle()
+    val allPinnedMessages by PinnedMessageStore.pins.collectAsStateWithLifecycle()
     val listState = rememberChatTimelineListState()
     val scrollScope = rememberCoroutineScope()
     val scrollController = rememberChatScrollController(listState, scrollScope)
@@ -647,6 +651,24 @@ fun ChatScreen(
         snackbarHostState.showSnackbar(err)
         viewModel.dismissLiveCallError()
     }
+    LaunchedEffect(timelineState.pinnedJumpError) {
+        val error = timelineState.pinnedJumpError ?: return@LaunchedEffect
+        val message =
+            when (error) {
+                QuoteJumpError.DELETED -> R.string.chat_pinned_jump_deleted
+
+                QuoteJumpError.OFFLINE -> R.string.chat_pinned_jump_offline
+
+                QuoteJumpError.LOAD_FAILED -> R.string.chat_pinned_jump_failed
+
+                QuoteJumpError.UNAVAILABLE,
+                QuoteJumpError.MISSING_REFERENCE,
+                QuoteJumpError.OTHER_CONVERSATION,
+                -> R.string.chat_pinned_jump_unavailable
+            }
+        snackbarHostState.showSnackbar(context.getString(message))
+        viewModel.dismissPinnedJumpError()
+    }
     // A profile change or a new conversation while the permission dialog is up cancels this tap.
     val appLock = LocalAppLockController.current
     var micTarget by remember { mutableStateOf<String?>(null) }
@@ -855,6 +877,22 @@ fun ChatScreen(
         }
     var showTitleActions by remember(dataScope, savedSessionId) { mutableStateOf(false) }
     var sessionDirectAction by remember(dataScope, savedSessionId) { mutableStateOf<ChatSessionDirectAction?>(null) }
+    // Pins also work while offline on a cached transcript, so they key off the session, not connectivity.
+    val pinnedSessionId =
+        state.currentSessionId?.takeIf {
+            dataScope != null && !state.isDraftSession && state.hasConversation
+        }
+    var showPinnedMessages by remember(dataScope, pinnedSessionId) { mutableStateOf(false) }
+    val pinnedMessages =
+        remember(allPinnedMessages, dataScope, pinnedSessionId) {
+            val scope = dataScope
+            val sessionId = pinnedSessionId
+            if (scope == null || sessionId == null) {
+                emptyList()
+            } else {
+                allPinnedMessages[PinnedMessageStore.sessionKey(scope, sessionId)].orEmpty()
+            }
+        }
     val canCloseSession = !state.isMainTurnBusy && !state.isAgentTyping && !state.isSending
 
     val botsViewModel: BotsViewModel = viewModel { BotsViewModel() }
@@ -882,6 +920,8 @@ fun ChatScreen(
         }
     // Fork (homie): GrokBot long-press actions for every message bubble in this chat.
     val reportChooserTitle = stringResource(R.string.chat_message_report_chooser)
+    val pinnedFeedback = stringResource(R.string.chat_pinned_feedback_pinned)
+    val unpinnedFeedback = stringResource(R.string.chat_pinned_feedback_unpinned)
     val navigateBackFromChat: () -> Unit = {
         val pending = NavigationController.chatReturnScreen
         if (pending != null) {
@@ -918,6 +958,18 @@ fun ChatScreen(
                     }
                 launchExternalActivity { context.startActivity(Intent.createChooser(intent, reportChooserTitle)) }
             },
+            isMessagePinned = { message -> pinnedMessages.any { it.matches(message) } },
+            onTogglePin =
+                pinnedSessionId?.let { id ->
+                    { message ->
+                        dataScope?.let { scope ->
+                            val pinned = PinnedMessageStore.toggle(scope, id, message.toPinnedMessage())
+                            scrollScope.launch {
+                                snackbarHostState.showSnackbar(if (pinned) pinnedFeedback else unpinnedFeedback)
+                            }
+                        }
+                    }
+                },
         )
     // Fork (homie): avatars for messages other bots sent into this chat.
     val botSenderLook: (String) -> BotSenderLook? =
@@ -1175,6 +1227,13 @@ fun ChatScreen(
                         onReconnect = viewModel::reconnect,
                         onReloginClick = viewModel.relogin::open,
                     )
+
+                    if (pinnedMessages.isNotEmpty()) {
+                        PinnedMessagesBanner(
+                            count = pinnedMessages.size,
+                            onClick = { showPinnedMessages = true },
+                        )
+                    }
 
                     // Issue #942: compact glanceable progress strip while work is active.
                     // Bound to the same hydrated todos / subagentIndicators state.
@@ -1448,6 +1507,8 @@ fun ChatScreen(
                                 viewModel.jumpToQuote(message, offset)
                             },
                             onQuoteScrolled = viewModel::finishQuoteScroll,
+                            pinnedJump = timelineState.pinnedJump,
+                            onPinnedJumpScrolled = viewModel::finishPinnedJump,
                             // Pinch-to-zoom text scale: live value while pinching,
                             // persisted value otherwise.
                             chatFontScale = chatFontScale,
@@ -1720,6 +1781,25 @@ fun ChatScreen(
                 onLoadMore = viewModel::loadMoreTimeline,
                 onRetry = viewModel::retryTimeline,
             )
+
+            if (showPinnedMessages) {
+                PinnedMessagesSheet(
+                    pins = pinnedMessages,
+                    onDismiss = { showPinnedMessages = false },
+                    onJump = { pin ->
+                        showPinnedMessages = false
+                        viewModel.jumpToPinnedMessage(pin)
+                    },
+                    onUnpin = { pin ->
+                        dataScope?.let { scope ->
+                            pinnedSessionId?.let { id ->
+                                PinnedMessageStore.remove(scope, id, pin.messageId, pin.restId, pin.rowId)
+                                scrollScope.launch { snackbarHostState.showSnackbar(unpinnedFeedback) }
+                            }
+                        }
+                    },
+                )
+            }
 
             if (reloginState.visible) {
                 ReloginDialog(

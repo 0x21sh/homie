@@ -24,6 +24,7 @@ import com.m57.hermescontrol.data.remote.NetworkMonitor
 import com.m57.hermescontrol.data.remote.ServerCaRestrictions
 import com.m57.hermescontrol.data.remote.ServerTrust
 import com.m57.hermescontrol.data.session.ChatReadCursorStore
+import com.m57.hermescontrol.data.session.PinnedMessageStore
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.session.SessionAttentionTracker
 import com.m57.hermescontrol.notification.NotificationEnrollmentCleanup
@@ -88,6 +89,7 @@ class HermesControlApp :
         // Issue #1642: "finished, not opened yet" marks for History.
         SessionAttentionStore.init(this)
         ChatReadCursorStore.init(this)
+        PinnedMessageStore.init(this)
         SessionAttentionTracker.start(appScope)
         // Reply-notification turn boundaries survive process death (armed before
         // each mobile prompt, consumed by the matching completion).
