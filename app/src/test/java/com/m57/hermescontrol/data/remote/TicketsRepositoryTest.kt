@@ -1,0 +1,147 @@
+package com.m57.hermescontrol.data.remote
+
+import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
+import com.m57.hermescontrol.data.repository.TicketsRepositoryImpl
+import com.m57.hermescontrol.data.repository.parseTicketsErrorBody
+import com.m57.hermescontrol.ui.tickets.TicketsFailure
+import com.m57.hermescontrol.ui.tickets.classifyTicketsError
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+
+class TicketsRepositoryTest {
+    private lateinit var mockServer: MockWebServer
+    private lateinit var repository: TicketsRepositoryImpl
+
+    @Before
+    fun setUp() {
+        mockServer = MockWebServer()
+        mockServer.start()
+        val api =
+            Retrofit
+                .Builder()
+                .baseUrl(mockServer.url("/"))
+                .addConverterFactory(OkHttpProvider.json.asConverterFactory("application/json".toMediaType()))
+                .build()
+                .create(HermesApiService::class.java)
+        repository = TicketsRepositoryImpl(apiProvider = { api }, ioDispatcher = Dispatchers.Unconfined)
+    }
+
+    @After
+    fun tearDown() {
+        mockServer.shutdown()
+    }
+
+    @Test
+    fun `overview request uses the v1 route and camelCase plugin fields`() =
+        runBlocking {
+            mockServer.enqueue(
+                MockResponse()
+                    .setResponseCode(200)
+                    .setBody(
+                        """
+                        {
+                          "version": 1, "project": "homie", "generatedAt": "2027-01-01T21:08:13Z",
+                          "t3Available": true,
+                          "slots": {"max": 3, "used": 1, "occupiedBy": [{"ticket": "homie#169", "status": "running"}]},
+                          "models": [{"id": "opus", "model": "claude-opus-5-6", "default": false}],
+                          "tickets": [{
+                            "number": 169, "title": "Resume at first unread", "url": "https://github.com/0x21sh/homie/issues/169",
+                            "author": "0x21sh", "assignees": [], "labels": ["ux"],
+                            "updatedAt": "2027-01-01T20:39:53Z", "phase": "pr_open", "reason": "ci_running",
+                            "pullRequests": [{"number": 182, "url": "https://github.com/0x21sh/homie/pull/182", "draft": false, "ci": "running"}],
+                            "thread": {"id": "thr_1", "status": "waiting", "model": "opus", "link": "https://app.t3.codes/t/1", "updatedAt": "2027-01-01T20:30:00Z"}
+                          }]
+                        }
+                        """.trimIndent(),
+                    ),
+            )
+            val result = repository.getOverview()
+            assertEquals("/api/plugins/homie-tickets/overview?project=homie", mockServer.takeRequest().path)
+            val body = (result as NetworkResult.Success<TicketsOverviewResponse>).data
+            assertEquals("2027-01-01T21:08:13Z", body.generatedAt)
+            assertTrue(body.t3Available)
+            assertEquals(1, body.slots?.used)
+            assertEquals(
+                "homie#169",
+                body.slots
+                    ?.occupiedBy
+                    ?.single()
+                    ?.ticket,
+            )
+            assertEquals(1, body.models.size)
+            val ticket = body.tickets.single()
+            assertEquals("2027-01-01T20:39:53Z", ticket.updatedAt)
+            assertEquals("running", ticket.pullRequests.single().ci)
+            assertEquals("https://app.t3.codes/t/1", ticket.thread?.link)
+        }
+
+    @Test
+    fun `detail request uses the v1 route and keeps unknown values as strings`() =
+        runBlocking {
+            mockServer.enqueue(
+                MockResponse()
+                    .setResponseCode(200)
+                    .setBody(
+                        """
+                        {
+                          "version": 1, "project": "homie", "generatedAt": "2027-01-01T21:08:13Z",
+                          "t3Available": false, "slots": {"max": 3, "used": null, "occupiedBy": []},
+                          "ticket": {
+                            "number": 169, "title": "Resume at first unread", "url": "https://github.com/0x21sh/homie/issues/169",
+                            "author": "0x21sh", "assignees": [], "labels": [],
+                            "updatedAt": "2027-01-01T20:39:53Z", "phase": "future_phase", "reason": "future_reason",
+                            "pullRequests": [], "thread": {"id": "thr_1", "status": null, "model": null, "link": null, "updatedAt": null},
+                            "body": "Issue body"
+                          },
+                          "messages": [{"role": "assistant", "text": "Latest message"}]
+                        }
+                        """.trimIndent(),
+                    ),
+            )
+            val result = repository.getTicketDetail("homie", 169)
+            assertEquals("/api/plugins/homie-tickets/tickets/homie/169", mockServer.takeRequest().path)
+            val body = (result as NetworkResult.Success<TicketsTicketDetailResponse>).data
+            assertEquals("future_phase", body.ticket?.phase)
+            assertEquals("future_reason", body.ticket?.reason)
+            assertEquals("Issue body", body.ticket?.body)
+            assertEquals("Latest message", body.messages.single().text)
+            assertNull(body.ticket?.thread?.model)
+            assertTrue(!body.t3Available)
+        }
+
+    @Test
+    fun `plugin errors keep their envelope and classify 404 without envelope as missing plugin`() =
+        runBlocking {
+            repeat(3) {
+                mockServer.enqueue(
+                    MockResponse()
+                        .setResponseCode(503)
+                        .setBody("""{"version":1,"error":{"code":"dev_unreachable","message":"ssh failed"}}"""),
+                )
+            }
+            val devFailure = repository.getOverview() as NetworkResult.Failure
+            val devHttp = devFailure.error as NetworkError.Http
+            assertEquals("dev_unreachable", parseTicketsErrorBody(devHttp.rawBody)?.code)
+            assertEquals(TicketsFailure.DevUnreachable, classifyTicketsError(devHttp))
+
+            mockServer.enqueue(MockResponse().setResponseCode(404))
+            val missing = repository.getOverview() as NetworkResult.Failure
+            assertEquals(TicketsFailure.PluginMissing, classifyTicketsError(missing.error))
+
+            mockServer.enqueue(MockResponse().setResponseCode(200).setBody("{not json"))
+            val invalid = repository.getOverview() as NetworkResult.Failure
+            assertTrue(classifyTicketsError(invalid.error) is TicketsFailure.General)
+        }
+}

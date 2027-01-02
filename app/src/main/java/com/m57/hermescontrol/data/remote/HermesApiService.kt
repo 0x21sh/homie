@@ -542,6 +542,19 @@ interface HermesApiService : KanbanApiService {
     @GET("api/plugins/kanban/boards")
     suspend fun getKanbanBoards(): Response<KanbanBoardsResponse>
 
+    // ── homie-tickets plugin (read-only, issue #187) ──────────────────
+    // Raw JSON because the plugin uses camelCase while the shared Json uses SnakeCase.
+    @GET("api/plugins/homie-tickets/overview")
+    suspend fun getTicketsOverviewRaw(
+        @Query("project") project: String = com.m57.hermescontrol.data.model.TICKETS_PROJECT,
+    ): Response<JsonElement>
+
+    @GET("api/plugins/homie-tickets/tickets/{project}/{nr}")
+    suspend fun getTicketDetailRaw(
+        @Path("project") project: String,
+        @Path("nr") number: Int,
+    ): Response<JsonElement>
+
     @GET("api/plugins/kanban/board")
     suspend fun getKanbanBoard(): Response<KanbanBoardResponse>
 

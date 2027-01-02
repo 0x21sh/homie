@@ -260,6 +260,7 @@ class ChatScreenTest {
         mockkObject(AuthManager)
         try {
             every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
+            every { AuthManager.isRetiredTunnelUrl(any()) } returns false
             NavigationController.backStack = stack
             NavigationController.openChatSession("saved", scope = scope)
             NavigationController.consumePendingChatNavigation()
@@ -313,6 +314,7 @@ class ChatScreenTest {
         mockkObject(AuthManager)
         try {
             every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
+            every { AuthManager.isRetiredTunnelUrl(any()) } returns false
             every { AuthManager.currentDataScope() } returns scope
             NavigationController.backStack = stack
             NavigationController.openChatSession("saved", scope = scope)
@@ -369,6 +371,7 @@ class ChatScreenTest {
         mockkObject(AuthManager)
         try {
             every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
+            every { AuthManager.isRetiredTunnelUrl(any()) } returns false
             NavigationController.backStack = stack
             NavigationController.openChatSession("saved", scope = scope)
             NavigationController.consumePendingChatNavigation()
@@ -419,6 +422,7 @@ class ChatScreenTest {
         mockkObject(AuthManager)
         try {
             every { AuthManager.dataScopeFlow } returns MutableStateFlow(scope)
+            every { AuthManager.isRetiredTunnelUrl(any()) } returns false
             NavigationController.backStack = stack
             NavigationController.openChatSession("saved", scope = scope)
             NavigationController.consumePendingChatNavigation()
