@@ -16,7 +16,7 @@ CONFIG = os.environ.get("T3AUFTRAG_CONFIG") or os.path.join(
     os.environ.get("XDG_CONFIG_HOME") or f"{HOME}/.config", "t3auftrag", "config.json"
 )
 T3_PROTOCOL = "2"
-HELPER_VERSION = "0.3.0"
+HELPER_VERSION = "0.4.0"
 # Sekunden. Ohne Grenzen hielte ein hängender Aufruf die Startsperre für alle fest.
 CMD_TIMEOUT = 30
 START_TIMEOUT = 180  # legt auch das Worktree an
@@ -196,6 +196,7 @@ def usage():
     return """Aktionen:
   issue <projekt> "<Titel>"   (Beschreibung über stdin)
   issue <projekt> --json      (JSON {title,body,labels} über stdin)
+  bearbeiten <projekt> <nr> --json (Titel, Beschreibung und Labels ersetzen; JSON über stdin)
   labels <projekt> --json     (bekannte Labels des Repos)
   umsetzen <projekt> <nr> [modell]
   empfehlung <projekt> <nr>  (Modell-Empfehlung aus Issue + Repo-Umfang)
@@ -1218,9 +1219,8 @@ def labels_json(name):
             "labels": [r["name"] for r in rows if isinstance(r, dict) and isinstance(r.get("name"), str)]}
 
 
-def issue_json(name):
-    _, repo = versuche("bad_request", project, name)
-    data = stdin_json()
+def _issue_payload(data, repo):
+    """Validate {title, body, labels} and resolve labels against the repo's labels."""
     title, body, labels = data.get("title"), data.get("body"), data.get("labels", [])
     if not isinstance(title, str) or not title.strip():
         raise Fehler("bad_request", "Titel fehlt")
@@ -1246,6 +1246,12 @@ def issue_json(name):
             raise Fehler("bad_request", f"unbekanntes Label '{label.strip()}'")
         if canonical not in chosen:
             chosen.append(canonical)
+    return title, body, chosen
+
+
+def issue_json(name):
+    _, repo = versuche("bad_request", project, name)
+    title, body, chosen = _issue_payload(stdin_json(), repo)
     cmd = [GH, "issue", "create", "--repo", repo, f"--title={title}", "--body-file", "-"]
     for label in chosen:
         cmd.append(f"--label={label}")
@@ -1254,6 +1260,33 @@ def issue_json(name):
     if not match:
         raise Fehler("helper_failed", "GitHub hat keine Issue-Adresse geliefert")
     return {"version": 1, "project": name, "number": int(match.group(1)), "url": match.group(0)}
+
+
+def bearbeiten_json(name, nr):
+    """Replace title, body and labels; assignees and the rest of the issue stay untouched."""
+    _, repo = versuche("bad_request", project, name)
+    nr = versuche("bad_request", number, nr)
+    title, body, chosen = _issue_payload(stdin_json(), repo)
+    issue = versuche("github_unavailable", gh_json, "issue", "view", nr,
+                     "--repo", repo, "--json", "labels")
+    if not isinstance(issue, dict):
+        raise Fehler("github_unavailable", "GitHub-Issue-Antwort war ungültig")
+    rows = issue.get("labels") or []
+    if not isinstance(rows, list) or any(
+            not isinstance(row, dict) or not isinstance(row.get("name"), str) for row in rows):
+        raise Fehler("github_unavailable", "GitHub-Issue-Antwort war ungültig")
+    current = [row["name"] for row in rows]
+    current_keys = {label.casefold() for label in current}
+    chosen_keys = {label.casefold() for label in chosen}
+    cmd = [GH, "issue", "edit", nr, "--repo", repo, f"--title={title}", "--body-file", "-"]
+    for label in chosen:
+        if label.casefold() not in current_keys:
+            cmd.append(f"--add-label={label}")
+    for label in current:
+        if label.casefold() not in chosen_keys:
+            cmd.append(f"--remove-label={label}")
+    versuche("github_unavailable", lambda: run(*cmd, stdin=body))
+    return {"version": 1, "project": name, "number": int(nr)}
 
 
 def json_ausgabe(fn, *args):
@@ -1662,6 +1695,8 @@ def _main():
             json_ausgabe(labels_json, name)
         case ["issue", name, "--json"]:
             json_ausgabe(issue_json, name)
+        case ["bearbeiten", name, nr, "--json"]:
+            json_ausgabe(bearbeiten_json, name, nr)
         case ["issue", name, title]:
             _, repo = project(name)
             print(run(GH, "issue", "create", "--repo", repo, "--title", title,

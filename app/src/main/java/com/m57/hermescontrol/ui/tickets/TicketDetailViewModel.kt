@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.tickets
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.data.model.TICKETS_MAX_MESSAGE_LENGTH
+import com.m57.hermescontrol.data.model.TICKETS_MAX_TITLE_LENGTH
 import com.m57.hermescontrol.data.model.TicketsModelOption
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
@@ -32,7 +33,23 @@ data class TicketDetailUiState(
     val mergeDialog: Int? = null,
     val notice: TicketsNotice? = null,
     val problem: TicketsWriteProblem? = null,
+    val edit: TicketEditState? = null,
 )
+
+/** The editor form, prefilled from the loaded detail and kept while a save is in flight. */
+data class TicketEditState(
+    val title: String = "",
+    val body: String = "",
+    val labelsInput: String = "",
+    val isSaving: Boolean = false,
+    val problem: TicketsWriteProblem? = null,
+) {
+    val parsedLabels: List<String> get() = parseTicketLabels(labelsInput)
+
+    val outcomeUnknown: Boolean get() = problem?.outcomeUnknown == true
+
+    val canSave: Boolean get() = !isSaving && !outcomeUnknown && title.isNotBlank() && body.isNotBlank()
+}
 
 /** What the start confirmation shows, loaded when it opens and not changed by later polls. */
 data class TicketsStartDialog(
@@ -136,6 +153,115 @@ class TicketDetailViewModel(
 
     fun setDraft(text: String) {
         _uiState.update { it.copy(draft = text.take(TICKETS_MAX_MESSAGE_LENGTH)) }
+    }
+
+    fun openEditor() {
+        val state = _uiState.value
+        if (state.writing != null || state.edit != null) return
+        val ticket = state.detail?.ticket ?: return
+        _uiState.update {
+            it.copy(
+                edit =
+                    TicketEditState(
+                        title = ticket.title,
+                        body = ticket.body,
+                        labelsInput = ticket.labels.joinToString(", "),
+                    ),
+            )
+        }
+    }
+
+    fun closeEditor() {
+        _uiState.update { state ->
+            val edit = state.edit ?: return@update state
+            if (edit.isSaving) state else state.copy(edit = null)
+        }
+    }
+
+    fun setEditTitle(value: String) {
+        _uiState.update { state ->
+            val edit = state.edit ?: return@update state
+            state.copy(
+                edit =
+                    edit.copy(
+                        title = value.replace('\n', ' ').replace('\r', ' ').take(TICKETS_MAX_TITLE_LENGTH),
+                        problem = edit.problem?.takeIf { it.outcomeUnknown },
+                    ),
+            )
+        }
+    }
+
+    fun setEditBody(value: String) {
+        _uiState.update { state ->
+            val edit = state.edit ?: return@update state
+            state.copy(
+                edit =
+                    edit.copy(
+                        body = value.take(TICKETS_MAX_MESSAGE_LENGTH),
+                        problem = edit.problem?.takeIf { it.outcomeUnknown },
+                    ),
+            )
+        }
+    }
+
+    fun setEditLabels(value: String) {
+        _uiState.update { state ->
+            val edit = state.edit ?: return@update state
+            state.copy(
+                edit =
+                    edit.copy(
+                        labelsInput = value.take(500),
+                        problem = edit.problem?.takeIf { it.outcomeUnknown },
+                    ),
+            )
+        }
+    }
+
+    fun saveEdit() {
+        val state = _uiState.value
+        val edit = state.edit ?: return
+        if (state.writing != null || !edit.canSave) return
+        val title = edit.title.trim()
+        _uiState.update {
+            it.copy(
+                writing = TicketsAction.EDIT,
+                notice = null,
+                problem = null,
+                edit = edit.copy(isSaving = true, problem = null),
+            )
+        }
+        viewModelScope.launch {
+            when (val result = repository.editTicket(project, number, title, edit.body, edit.parsedLabels)) {
+                is NetworkResult.Success -> {
+                    // A poll that started before the write would show the old state.
+                    loadJob?.cancel()
+                    loadJob = null
+                    refresh()
+                    awaitReload()
+                    val notice = nextNotice(TicketsAction.EDIT)
+                    _uiState.update { current ->
+                        current.copy(
+                            writing = current.writing.takeUnless { it == TicketsAction.EDIT },
+                            edit = null,
+                            notice = notice,
+                        )
+                    }
+                }
+
+                is NetworkResult.Failure -> {
+                    val problem = classifyTicketsWrite(TicketsAction.EDIT, result.error)
+                    _uiState.update { current ->
+                        current.copy(
+                            writing = current.writing.takeUnless { it == TicketsAction.EDIT },
+                            edit = current.edit?.copy(isSaving = false, problem = problem),
+                        )
+                    }
+                    loadJob?.cancel()
+                    loadJob = null
+                    refresh()
+                }
+            }
+        }
     }
 
     fun setAssignee(

@@ -271,8 +271,8 @@ class TicketsLogicTest {
                 TicketsProjectsResponse(
                     runningVersion = "1.4.0",
                     installedVersion = "1.4.0",
-                    helperVersion = "0.3.0",
-                    requiredHelperVersion = "0.3.0",
+                    helperVersion = "0.4.0",
+                    requiredHelperVersion = "0.4.0",
                 ),
             )
         assertFalse(clean.needsAttention)
@@ -282,8 +282,8 @@ class TicketsLogicTest {
                 TicketsProjectsResponse(
                     runningVersion = "1.3.0",
                     installedVersion = "1.4.0",
-                    helperVersion = "0.3.0",
-                    requiredHelperVersion = "0.3.0",
+                    helperVersion = "0.4.0",
+                    requiredHelperVersion = "0.4.0",
                 ),
             )
         assertTrue(TicketsSetupIssue.RESTART_NEEDED in restart.issues)
@@ -296,12 +296,22 @@ class TicketsLogicTest {
                 TicketsProjectsResponse(
                     runningVersion = "1.3.0",
                     installedVersion = "1.3.0",
-                    helperVersion = "0.2.0",
-                    requiredHelperVersion = "0.3.0",
+                    helperVersion = "0.3.0",
+                    requiredHelperVersion = "0.4.0",
                 ),
             )
         assertTrue(TicketsSetupIssue.PLUGIN_OUTDATED in outdated.issues)
         assertTrue(TicketsSetupIssue.HELPER_OUTDATED in outdated.issues)
+
+        val defaultHelper =
+            evaluateTicketsSetup(
+                TicketsProjectsResponse(
+                    runningVersion = "1.4.0",
+                    installedVersion = "1.4.0",
+                    helperVersion = "0.3.0",
+                ),
+            )
+        assertTrue(TicketsSetupIssue.HELPER_OUTDATED in defaultHelper.issues)
         assertEquals(TicketsSetupIssue.PLUGIN_OUTDATED, primaryTicketsSetupIssue(outdated))
 
         val old = evaluateTicketsSetup(legacyPlugin = true)

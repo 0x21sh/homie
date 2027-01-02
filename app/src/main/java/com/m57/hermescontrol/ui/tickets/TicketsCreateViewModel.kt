@@ -37,12 +37,7 @@ data class TicketsCreateUiState(
     val hasContent: Boolean
         get() = note.isNotBlank() || title.isNotBlank() || body.isNotBlank() || labelsInput.isNotBlank()
     val parsedLabels: List<String>
-        get() =
-            labelsInput
-                .split(',')
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .distinct()
+        get() = parseTicketLabels(labelsInput)
 }
 
 class TicketsCreateViewModel(

@@ -271,7 +271,7 @@ STUB = """#!{python}
 import json, os, sys, time, uuid
 from pathlib import Path
 root, args, name = Path({root!r}), sys.argv[1:], Path(sys.argv[0]).name
-data = sys.stdin.read() if args[-1:] == ["-"] else None
+data = sys.stdin.read() if "-" in args else None
 with open(root / "calls", "a") as f:
     f.write(json.dumps([name, args, data]) + "\\n")
 if (root / "hang").exists() and (root / "hang").read_text() in " ".join([name, *args]):
@@ -306,6 +306,12 @@ if name == "gh":
         print(prs)
     elif args[:2] == ["pr", "merge"]:
         print("merged")
+    elif args[:2] == ["label", "list"]:
+        labels = ((root / "labels").read_text().splitlines()
+                  if (root / "labels").exists() else ["bug", "enhancement", "old"])
+        print(json.dumps([{{"name": n}} for n in labels if n]))
+    elif args[:2] == ["issue", "edit"]:
+        print("edited")
     elif args[:2] == ["issue", "view"] and (root / "issue_missing").exists():
         sys.exit("Could not resolve to an Issue with the number of 99 (HTTP 404)")
     elif args[0] == "api" and args[1] != "-X":
@@ -318,7 +324,8 @@ if name == "gh":
         print(json.dumps({{"assignees": [{{"login": "me"}}] if args[2] == "POST" else []}}))
     else:
         issue = {{"title": "Titel", "state": "OPEN", "url": "https://github.com/0x21sh/homie/issues/5",
-                  "body": "Body text", "author": {{"login": "z"}}, "updatedAt": "2027-01-01T00:00:00Z"}}
+                  "body": "Body text", "author": {{"login": "z"}}, "updatedAt": "2027-01-01T00:00:00Z",
+                  "labels": []}}
         if (root / "issue").exists():
             issue.update(json.loads((root / "issue").read_text()))
         print(json.dumps(issue))
@@ -679,6 +686,71 @@ class Schreiben(unittest.TestCase):
                        "closingIssuesReferences": [{"number": 5}]}])
         self.assertEqual(self.code("merge", "homie", "5"), "github_unavailable")
 
+    def test_edit_replaces_title_body_and_reconciles_labels(self):
+        (self.root / "labels").write_text("bug\nenhancement\nold\n")
+        (self.root / "issue").write_text(json.dumps({"labels": [{"name": "bug"}, {"name": "old"}]}))
+        payload = {"title": "  Neuer Titel  ", "body": "Neuer Body\nZeile 2",
+                   "labels": ["bug", "Enhancement"]}
+        rc, out, err = self.run_cmd("bearbeiten", "homie", "5", "--json", stdin=json.dumps(payload))
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(json.loads(out), {"version": 1, "project": "homie", "number": 5})
+        views = self.calls("gh issue view")
+        self.assertEqual(views[0][1], ["issue", "view", "5", "--repo", REPO, "--json", "labels"])
+        edits = self.calls("gh issue edit")
+        self.assertEqual(
+            edits[0][1],
+            ["issue", "edit", "5", "--repo", REPO, "--title=Neuer Titel", "--body-file", "-",
+             "--add-label=enhancement", "--remove-label=old"])
+        self.assertEqual(edits[0][2], "Neuer Body\nZeile 2")
+
+    def test_edit_can_remove_all_labels_and_keeps_unchanged_labels(self):
+        (self.root / "labels").write_text("bug\nenhancement\nold\n")
+        (self.root / "issue").write_text(json.dumps({"labels": [{"name": "bug"}, {"name": "old"}]}))
+        payload = {"title": "T", "body": "B", "labels": []}
+        self.assertEqual(self.json_cmd("bearbeiten", "homie", "5", stdin=json.dumps(payload))["number"], 5)
+        self.assertEqual(
+            self.calls("gh issue edit")[0][1],
+            ["issue", "edit", "5", "--repo", REPO, "--title=T", "--body-file", "-",
+             "--remove-label=bug", "--remove-label=old"])
+        (self.root / "issue").write_text(json.dumps({"labels": [{"name": "bug"}]}))
+        payload = {"title": "T", "body": "B", "labels": ["Bug"]}
+        self.json_cmd("bearbeiten", "homie", "5", stdin=json.dumps(payload))
+        self.assertEqual(
+            self.calls("gh issue edit")[1][1],
+            ["issue", "edit", "5", "--repo", REPO, "--title=T", "--body-file", "-"])
+
+    def test_edit_rejects_invalid_input_before_calling_github(self):
+        cases = [
+            {"body": "b"}, {"title": " ", "body": "b"}, {"title": "t", "body": " "},
+            {"title": "t" * 301, "body": "b"}, {"title": "t", "body": "b" * 20_001},
+            {"title": "t", "body": "b", "labels": "bug"},
+            {"title": "t", "body": "b", "labels": ["a"] * 11},
+            {"title": "t", "body": "b", "labels": ["bad\nlabel"]},
+            {"title": "t", "body": "b", "labels": ["invented"]},
+            {"title": "t", "body": "b", "labels": [1]},
+        ]
+        (self.root / "labels").write_text("bug\n")
+        for payload in cases:
+            with self.subTest(payload=str(payload)[:60]):
+                self.assertEqual(self.code("bearbeiten", "homie", "5", stdin=json.dumps(payload)), "bad_request")
+        self.assertEqual(self.code("bearbeiten", "homie", "5", stdin="kein json"), "bad_request")
+        self.assertEqual(self.code("bearbeiten", "homie", "x", stdin=json.dumps(
+            {"title": "t", "body": "b"})), "bad_request")
+        self.assertEqual(self.code("bearbeiten", "fremd", "5", stdin=json.dumps(
+            {"title": "t", "body": "b"})), "bad_request")
+        self.assertEqual(self.calls("gh issue edit"), [])
+
+    def test_edit_error_codes(self):
+        (self.root / "issue_missing").touch()
+        self.assertEqual(self.code("bearbeiten", "homie", "5", stdin=json.dumps(
+            {"title": "t", "body": "b"})), "not_found")
+        (self.root / "issue_missing").unlink()
+        payload = json.dumps({"title": "t", "body": "b", "labels": ["bug"]})
+        for fail, code in (("label list", "github_unavailable"), ("issue view", "github_unavailable"),
+                           ("issue edit", "github_unavailable")):
+            (self.root / "fail").write_text(fail)
+            self.assertEqual(self.code("bearbeiten", "homie", "5", stdin=payload), code, fail)
+
     def test_missing_and_invalid_config_fail_cleanly(self):
         self.config.unlink()
         self.assertEqual(self.code("umsetzen", "homie", "5", "opus"), "helper_failed")
@@ -781,7 +853,7 @@ class Schreiben(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         body = json.loads(out)
         self.assertEqual(body["version"], 1)
-        self.assertEqual(body["helperVersion"], "0.3.0")
+        self.assertEqual(body["helperVersion"], "0.4.0")
         self.assertTrue(body["t3Available"])
         rows = {row["key"]: row for row in body["projects"]}
         self.assertEqual(rows["homie"]["repo"], REPO)

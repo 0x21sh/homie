@@ -601,6 +601,13 @@ interface HermesApiService : KanbanApiService {
         @Body body: JsonObject,
     ): Response<JsonElement>
 
+    @PUT("api/plugins/homie-tickets/tickets/{project}/{nr}")
+    suspend fun editTicket(
+        @Path("project") project: String,
+        @Path("nr") number: Int,
+        @Body body: JsonObject,
+    ): Response<JsonElement>
+
     @POST("api/plugins/homie-tickets/draft")
     suspend fun draftTicket(
         @Body body: JsonObject,

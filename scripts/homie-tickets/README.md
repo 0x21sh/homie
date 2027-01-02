@@ -17,6 +17,7 @@ Homie ── dashboard login ──▶ Hermes gateway ── local or SSH ──
 | `GET /check` | `check --json` |
 | `GET /overview?project=<project>` | `uebersicht <project> --json` |
 | `GET /tickets/<project>/{nr}` | `stand <project> <nr> --json` |
+| `PUT /tickets/<project>/{nr}` with `{"title": "…", "body": "…", "labels": ["…"]}` | `bearbeiten <project> <nr> --json`, JSON on stdin |
 | `PUT /tickets/<project>/{nr}/assignee` | `zuweisen <project> <nr> --json` |
 | `DELETE /tickets/<project>/{nr}/assignee` | `freigeben <project> <nr> --json` |
 | `POST /tickets/<project>/{nr}/start` with `{"model": "opus", "updatedAt": "…", "foreignConfirmed": true}` | `umsetzen <project> <nr> opus --updated-at … --confirm-foreign --json` |
@@ -48,7 +49,7 @@ Successful writes answer `{"version": 1, "project": "…", "number": 7, …}` pl
 `POST /draft` answers `{"version": 1, "promptVersion": "ticket-draft-v1", "draft": {"title": "…", "body": "…",
 "labels": ["…"]}}` and never creates anything. Labels are optional and limited to existing repository labels.
 
-The `POST` routes with a body need `Content-Type: application/json`; `merge` needs no body. Text and body
+The routes with a body (`POST`, and `PUT /tickets/<project>/{nr}`) need `Content-Type: application/json`; `merge` needs no body. Text and body
 are limited to 20,000 characters, titles to
 300 characters and labels to 10 safe names. For a start, `updatedAt` is the issue timestamp the app showed and
 `foreignConfirmed` is the second confirmation for an untrusted author. Both fields are optional for older app
@@ -354,7 +355,7 @@ t3auftrag check [--json]     # prerequisites in order, with the next step at the
 - `check` checks, in order: configuration/helper, T3 running and supported, `gh` logged in, at least one usable
   project, and a selectable model. It prints no tokens and no paths and names the next step at the first failure.
   The app shows the same report in its setup checklist.
-- `projekte --json` answers `{"version": 1, "helperVersion": "0.3.0", "projects": [...]}` with `key`, `name`,
+- `projekte --json` answers `{"version": 1, "helperVersion": "0.4.0", "projects": [...]}` with `key`, `name`,
   `repo`, `allowed`, `usable`, `canStart`, `reason`, `reasonText`, repository metadata and `helperVersion`.
 
 ### `local` or `ssh`?

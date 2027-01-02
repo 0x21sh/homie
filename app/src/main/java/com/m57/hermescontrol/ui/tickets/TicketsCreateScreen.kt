@@ -842,7 +842,7 @@ private fun TicketsCreatedContent(
 }
 
 @Composable
-private fun TicketsErrorCard(
+internal fun TicketsErrorCard(
     title: String,
     message: String,
     modifier: Modifier = Modifier,

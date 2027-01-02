@@ -328,6 +328,31 @@ class TicketsRepositoryTest {
         }
 
     @Test
+    fun `edit route puts the fixed path and JSON body once`() =
+        runBlocking {
+            mockServer.enqueue(
+                MockResponse().setResponseCode(200).setBody("""{"version":1,"project":"homie","number":7}"""),
+            )
+            val result = repository.editTicket("homie", 7, "New title", "New body", listOf("bug", "tickets"))
+            val request = mockServer.takeRequest()
+            assertEquals("PUT", request.method)
+            assertEquals("/api/plugins/homie-tickets/tickets/homie/7", request.path)
+            val body = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
+            assertEquals("New title", body.getValue("title").jsonPrimitive.content)
+            assertEquals("New body", body.getValue("body").jsonPrimitive.content)
+            assertEquals(
+                listOf("bug", "tickets"),
+                body.getValue("labels").jsonArray.map { it.jsonPrimitive.content },
+            )
+            assertTrue(result is NetworkResult.Success)
+            assertEquals(1, (result as NetworkResult.Success).data.version)
+
+            mockServer.enqueue(MockResponse().setResponseCode(504))
+            assertTrue(repository.editTicket("homie", 7, "New title", "New body", emptyList()) is NetworkResult.Failure)
+            assertEquals(2, mockServer.requestCount)
+        }
+
+    @Test
     fun `failed draft and create requests are sent once`() =
         runBlocking {
             repeat(2) { mockServer.enqueue(MockResponse().setResponseCode(504)) }
