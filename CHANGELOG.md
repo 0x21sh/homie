@@ -8,14 +8,35 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.6.20] - 2027-01-02
+
 ### Added
 
-- Tickets: "Assign to me" with undo, "Hand to agent" with model choice and confirmation (warns about issues written by others), and replying to an agent's thread (#189). A failed or timed-out action is never sent again automatically. Needs the updated `homie-tickets` plugin on the gateway.
+- T3 Code (formerly Tickets): a Tickets app for T3-based work — a read-only ticket list, creating tickets (type or dictate, the AI drafts the whole issue), "Assign to me" with undo, "Hand to agent" with model choice and confirmation (warns about issues written by others), replying to an agent's thread, and a Merge button in the ticket detail for a ready pull request (#187, #189, #202, #215). A failed or timed-out action is never sent again automatically. Needs the updated `homie-tickets` plugin on the gateway.
+- T3 Code works with any repository: projects are picked from T3, per-project settings control allowed and hidden projects, and starts are safe by default (default branch, prompt template, checks on foreign or changed issues); project ids with colons are accepted (#200, #206, #207, #208, #209, #210, #237).
+- Chat: swipe a message to reply, tap a quote to jump to its original message, and pin individual messages (#167, #168, #170).
+- Markdown tables in chat can be sorted locally — ascending, descending, or back to the original order; numbers, dates and currencies are read in the phone's locale (#176).
+- Notifications: temporarily mute a bot (#171).
+- Activities: upcoming and watched tasks (#173).
+- Apps: a file and artifact library across chats (#174).
+- Android home screen status widget showing open decisions and running agents (#175).
+- Orbit home: the first three bottom-navigation slots can be configured from the app drawer (#179).
+- Speech providers: pick the STT provider and model, including Gemini live mode (#191, #193).
+- Bot provider settings: choose the memory provider (#192).
+- Routines: create a routine from one sentence (#199).
+- Chat: unsent drafts, including their attachments, are restored (#172).
+- Setup: a setup command for the gateway and an in-app setup checklist (#211).
 
 ### Changed
 
-- A chat with unread replies opens at the first one, below a "New messages" divider (#169).
-- Opening or leaving a chat no longer marks it read on the server. Homie tracks how far this phone has read and updates its own badges; other devices keep the unread badge until you use "Mark all read" (#169).
+- Chat profile settings: the Profil block is flattened into the main navigation; Verlauf and Gruppen are gone (#225).
+- Chat ⋯ menu: new Gruppen entry between Verlauf and Umbenennen (#226).
+- Analytics: provider usage limits moved to the top of the screen, and the estimated cost item is removed (#183, #184).
+- A chat with unread replies opens at the first one, below a "New messages" divider. Opening or leaving a chat no longer marks it read on the server: Homie tracks how far this phone has read and updates its own badges; other devices keep the unread badge until you use "Mark all read" (#169).
+
+### Fixed
+
+- Chat: tool-call milestone dividers no longer pile up under a collapsed turn-wide tool group (#165).
 
 ## [1.6.19] - 2027-01-01
 
