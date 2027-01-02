@@ -80,6 +80,32 @@ class NavigationControllerTest {
     }
 
     @Test
+    fun `routine ask new chat carries the initial prompt and delivery callback`() {
+        val scope = DataScope("gateway", "https://gateway.example", "default")
+        val stack = NavBackStack<NavKey>(BotHomeScreen, BotSettingsKey(scope.inMemoryKey(), BotSettingsPage.ROUTINES))
+        NavigationController.backStack = stack
+        var delivered = false
+
+        NavigationController.openNewChat(
+            returnToList = true,
+            scope = scope,
+            initialPrompt = "Set up a routine: test",
+            onInitialPromptSubmitted = { delivered = true },
+        )
+
+        val request = NavigationController.consumePendingNewChatNavigation()
+        assertEquals("Set up a routine: test", request?.initialPrompt)
+        assertEquals(scope, request?.scope)
+        request?.onInitialPromptSubmitted?.invoke()
+        assertTrue(delivered)
+        assertEquals(ChatScreen, stack.lastOrNull())
+        assertEquals(
+            BotSettingsKey(scope.inMemoryKey(), BotSettingsPage.ROUTINES),
+            NavigationController.chatReturnScreen,
+        )
+    }
+
+    @Test
     fun `tile request waits through login without navigating around authentication`() {
         val stack = NavBackStack<NavKey>(LandingScreen, AuthLoginScreen)
         NavigationController.backStack = stack

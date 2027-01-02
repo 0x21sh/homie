@@ -31,10 +31,12 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.applock.Dialog
+import com.m57.hermescontrol.data.local.AgentDisplayName
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.theme.LocalSpacing
+import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.connectionOwner
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ErrorState
@@ -57,6 +59,9 @@ fun CronJobsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val wsStatus by HermesWsClient.connectionStatus.collectAsStateWithLifecycle()
+    val botsViewModel: BotsViewModel = viewModel { BotsViewModel() }
+    val botsState by botsViewModel.uiState.collectAsStateWithLifecycle()
+    val agentNames by AgentDisplayName.names.collectAsStateWithLifecycle()
     val spacing = LocalSpacing.current
     LaunchedEffect(dataScope) {
         viewModel.clearScopeOwnedState()
@@ -97,6 +102,36 @@ fun CronJobsScreen(
             routinesOnly -> R.string.bot_settings_routines
             else -> R.string.screen_cron
         }
+
+    val ownerMatches = dataScope != null && botsState.connectionOwner == dataScope?.connectionOwner()
+    val profiles = if (ownerMatches) botsState.profiles else emptyList()
+    val botNote =
+        if (dataScope != null && profiles.size > 1) {
+            val activeName =
+                profiles
+                    .firstOrNull { it.name == dataScope?.activeProfileId }
+                    ?.effectiveTitle
+                    ?: AgentDisplayName.resolve(
+                        dataScope?.connectionProfileId,
+                        dataScope?.activeProfileId,
+                        agentNames,
+                    )
+            stringResource(R.string.routine_ask_bot_note, activeName)
+        } else {
+            null
+        }
+
+    LaunchedEffect(state.routineAskHandoff?.requestId) {
+        val handoff = state.routineAskHandoff ?: return@LaunchedEffect
+        val scope = dataScope ?: return@LaunchedEffect
+        viewModel.consumeRoutineAskHandoff()
+        NavigationController.openNewChat(
+            returnToList = true,
+            scope = scope,
+            initialPrompt = handoff.prompt,
+            onInitialPromptSubmitted = viewModel::clearRoutineAsk,
+        )
+    }
 
     if (state.editorState.isOpen) {
         RoutineEditor(
@@ -144,6 +179,22 @@ fun CronJobsScreen(
                 CronSectionTabs(
                     activeSection = state.activeSection,
                     onSelectSection = viewModel::selectSection,
+                )
+            }
+
+            if (!showingInbox) {
+                RoutineAskField(
+                    value = state.routineAskText,
+                    onValueChange = viewModel::updateRoutineAskText,
+                    onSubmit = {
+                        viewModel.submitRoutineAsk { sentence ->
+                            context.getString(R.string.routine_ask_prefix, sentence)
+                        }
+                    },
+                    blocked = state.routineAskBlocked,
+                    submitting = state.routineAskSubmitting,
+                    showExamples = state.jobs.isEmpty() && !state.isLoading && state.errorMessage == null,
+                    botNote = botNote,
                 )
             }
 
