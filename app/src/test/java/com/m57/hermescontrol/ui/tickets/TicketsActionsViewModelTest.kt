@@ -247,6 +247,14 @@ class TicketsActionsViewModelTest {
     }
 
     @Test
+    fun `lost GitHub answer is unclear for an assignment but refuses a start`() {
+        val error = refusal(502, "github_unavailable").error
+
+        assertTrue(classifyTicketsWrite(TicketsAction.ASSIGN, error).outcomeUnknown)
+        assertFalse(classifyTicketsWrite(TicketsAction.START, error).outcomeUnknown)
+    }
+
+    @Test
     fun `a plugin without write routes is reported as such`() {
         val problem = classifyTicketsWrite(TicketsAction.START, NetworkError.Http(405, "Method Not Allowed"))
         assertEquals(TICKETS_CODE_NOT_SUPPORTED, problem.code)

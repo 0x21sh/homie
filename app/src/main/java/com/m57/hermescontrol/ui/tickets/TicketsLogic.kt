@@ -226,7 +226,10 @@ data class TicketsWriteProblem(
     val message: String?,
 )
 
-/** Refusals the helper or plugin give before anything happens. */
+/**
+ * Refusals the helper or plugin give before anything happens. `github_unavailable` is one only for a
+ * start, which fails before the thread is created; an assignment may have reached GitHub already.
+ */
 private val REFUSED_WRITE_CODES =
     setOf("bad_request", "not_found", "already_started", "not_started", "slots_full", "github_unavailable")
 
@@ -247,7 +250,9 @@ fun classifyTicketsWrite(
             val envelope = parseTicketsErrorBody(error.rawBody)
             when {
                 envelope != null -> {
-                    problem(envelope.code !in REFUSED_WRITE_CODES, envelope.code, envelope.message)
+                    val lostAnswer = action == TicketsAction.ASSIGN && envelope.code == "github_unavailable"
+                    val unknown = lostAnswer || envelope.code !in REFUSED_WRITE_CODES
+                    problem(unknown, envelope.code, envelope.message)
                 }
 
                 // No plugin, or one from before it could write.
