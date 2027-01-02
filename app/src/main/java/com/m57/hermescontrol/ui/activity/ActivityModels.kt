@@ -2,7 +2,9 @@ package com.m57.hermescontrol.ui.activity
 
 import com.m57.hermescontrol.data.model.ActiveSessionItem
 import com.m57.hermescontrol.data.model.ActiveSessionsResponse
+import com.m57.hermescontrol.data.model.CronJob
 import com.m57.hermescontrol.data.model.SessionInfo
+import com.m57.hermescontrol.ui.cron.CronJobDisplayState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -13,16 +15,42 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.time.Instant
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Locale
 
 /** Fork (homie): filter chips of the activity screen. */
 internal enum class ActivityFilter {
     ALL,
+    UPCOMING,
+    WATCHED,
     RUNNING,
     WAITING,
     DONE,
 }
+
+/** A watch monitors a condition and only wakes the agent when it changes; a routine runs on a schedule. */
+internal enum class ActivityTaskKind {
+    WATCH,
+    ROUTINE,
+}
+
+internal enum class ActivityTaskOutcome {
+    OK,
+    NO_CHANGE,
+    FAILED,
+    BLOCKED,
+    MISSED,
+    NEVER,
+    RUNNING,
+}
+
+internal fun ActivityTaskOutcome.isFailure(): Boolean =
+    this == ActivityTaskOutcome.FAILED ||
+        this == ActivityTaskOutcome.BLOCKED ||
+        this == ActivityTaskOutcome.MISSED
 
 internal data class ActivityProfile(
     val name: String,
@@ -62,14 +90,50 @@ internal data class ActivityDone(
     val source: String?,
 )
 
+/** A cron job surfaced on the activity screen as an upcoming routine or a watched condition. */
+internal data class ActivityTask(
+    val profileName: String,
+    val profileTitle: String,
+    val jobId: String,
+    val title: String,
+    val kind: ActivityTaskKind,
+    val scheduleText: String,
+    val state: CronJobDisplayState,
+    val nextCheck: OffsetDateTime?,
+    val lastRunAt: OffsetDateTime?,
+    val lastOutcome: ActivityTaskOutcome,
+    val lastOutcomeAt: OffsetDateTime?,
+    val lastOutcomeDetail: String?,
+    val monitorSource: String?,
+    val lastError: String?,
+    val deliveryError: String?,
+    val fireError: String?,
+    val prompt: String?,
+    val timezone: String?,
+    val graceMinutes: Int?,
+    val catchUp: Boolean?,
+) {
+    val key: String get() = "$profileName:$jobId"
+
+    val isPaused: Boolean get() = state == CronJobDisplayState.PAUSED
+
+    val canPause: Boolean get() = state == CronJobDisplayState.ACTIVE
+
+    val canResume: Boolean get() = state == CronJobDisplayState.PAUSED || state == CronJobDisplayState.ERROR
+
+    fun withPaused(paused: Boolean): ActivityTask =
+        copy(state = if (paused) CronJobDisplayState.PAUSED else CronJobDisplayState.ACTIVE)
+}
+
 internal data class ActivityFeed(
     val approvals: List<ActivityApproval> = emptyList(),
     val runs: List<ActivityRun> = emptyList(),
     val done: List<ActivityDone> = emptyList(),
+    val tasks: List<ActivityTask> = emptyList(),
     val loaded: Boolean = false,
     val failed: Boolean = false,
 ) {
-    val isEmpty: Boolean get() = approvals.isEmpty() && runs.isEmpty() && done.isEmpty()
+    val isEmpty: Boolean get() = approvals.isEmpty() && runs.isEmpty() && done.isEmpty() && tasks.isEmpty()
 }
 
 internal data class ActivityDoneGroup(
@@ -99,6 +163,7 @@ internal suspend fun loadActivityFeed(
     activeSessions: suspend (String) -> ActiveSessionsResponse?,
     pendingApprovals: suspend (profile: String, runtimeId: String) -> List<PendingApprovalRow>?,
     recentSessions: suspend (String) -> List<SessionInfo>?,
+    cronJobs: suspend (String) -> List<CronJob>? = { null },
 ): ActivityFeed =
     coroutineScope {
         if (profiles.isEmpty()) return@coroutineScope ActivityFeed(loaded = true)
@@ -117,6 +182,7 @@ internal suspend fun loadActivityFeed(
                                 activeSessions = activeSessions,
                                 pendingApprovals = pendingApprovals,
                                 recentSessions = recentSessions,
+                                cronJobs = cronJobs,
                             )
                         }
                     }
@@ -135,6 +201,14 @@ internal suspend fun loadActivityFeed(
                             .thenByDescending { it.since ?: 0.0 },
                     ),
             done = parts.flatMap { it.done }.sortedByDescending { it.completedAt },
+            tasks =
+                parts
+                    .flatMap { it.tasks }
+                    .sortedWith(
+                        compareBy<ActivityTask> { it.nextCheck?.toInstant() ?: Instant.MAX }
+                            .thenBy { it.profileTitle.lowercase(Locale.ROOT) }
+                            .thenBy { it.title.lowercase(Locale.ROOT) },
+                    ),
             loaded = true,
             failed = parts.none { it.ok },
         )
@@ -144,6 +218,7 @@ private data class ActivityFeedPart(
     val approvals: List<ActivityApproval>,
     val runs: List<ActivityRun>,
     val done: List<ActivityDone>,
+    val tasks: List<ActivityTask>,
     val ok: Boolean,
 )
 
@@ -155,9 +230,11 @@ private suspend fun loadActivityProfile(
     activeSessions: suspend (String) -> ActiveSessionsResponse?,
     pendingApprovals: suspend (profile: String, runtimeId: String) -> List<PendingApprovalRow>?,
     recentSessions: suspend (String) -> List<SessionInfo>?,
+    cronJobs: suspend (String) -> List<CronJob>?,
 ): ActivityFeedPart {
     val active = activeSessions(profile.name)
     val recent = recentSessions(profile.name)
+    val jobs = cronJobs(profile.name)
     val sharedById = recent.orEmpty().associateBy { it.id }
     val approvals = mutableListOf<ActivityApproval>()
     val runs = mutableListOf<ActivityRun>()
@@ -240,8 +317,94 @@ private suspend fun loadActivityProfile(
         approvals = approvals,
         runs = runs,
         done = done,
-        ok = active != null || recent != null,
+        tasks = jobs.orEmpty().map { it.toActivityTask(profile) },
+        ok = active != null || recent != null || jobs != null,
     )
+}
+
+internal fun CronJob.toActivityTask(profile: ActivityProfile): ActivityTask {
+    val source = monitorSource?.trim()?.takeIf(String::isNotEmpty)
+    val displayState = CronJobDisplayState.from(state)
+    val next = parseActivityTimestamp(next_run_at) ?: parseActivityTimestamp(next_run)
+    val last = parseActivityTimestamp(last_run_at)
+    val error = last_error?.trim()?.takeIf(String::isNotEmpty)
+    val delivery = last_delivery_error?.trim()?.takeIf(String::isNotEmpty)
+    val fire = last_fire_error?.detail?.trim()?.takeIf(String::isNotEmpty)
+    val fireAt = parseActivityTimestamp(last_fire_error?.at)
+    val status = lastRunStatus.trim().lowercase(Locale.ROOT)
+    val failedStatus = status in setOf("error", "failed", "blocked_config")
+    val outcome =
+        when {
+            isRunInFlight -> {
+                ActivityTaskOutcome.RUNNING
+            }
+
+            status == "blocked_config" -> {
+                ActivityTaskOutcome.BLOCKED
+            }
+
+            last_fire_error != null -> {
+                ActivityTaskOutcome.MISSED
+            }
+
+            displayState == CronJobDisplayState.ERROR || failedStatus || delivery != null -> {
+                ActivityTaskOutcome.FAILED
+            }
+
+            last == null -> {
+                ActivityTaskOutcome.NEVER
+            }
+
+            status == "no_change" -> {
+                ActivityTaskOutcome.NO_CHANGE
+            }
+
+            else -> {
+                ActivityTaskOutcome.OK
+            }
+        }
+    val outcomeAt =
+        when (outcome) {
+            ActivityTaskOutcome.MISSED -> fireAt ?: last
+            else -> last
+        }
+    val outcomeDetail =
+        if (outcome.isFailure()) {
+            error ?: delivery ?: fire
+        } else {
+            null
+        }
+    return ActivityTask(
+        profileName = profile.name,
+        profileTitle = profile.title,
+        jobId = id,
+        title = name.trim().ifEmpty { id },
+        kind = if (source != null) ActivityTaskKind.WATCH else ActivityTaskKind.ROUTINE,
+        scheduleText = scheduleText.trim(),
+        state = displayState,
+        nextCheck = next,
+        lastRunAt = last,
+        lastOutcome = outcome,
+        lastOutcomeAt = outcomeAt,
+        lastOutcomeDetail = outcomeDetail,
+        monitorSource = source,
+        lastError = error,
+        deliveryError = delivery,
+        fireError = fire,
+        prompt = prompt?.trim()?.takeIf(String::isNotEmpty),
+        timezone = timezone?.trim()?.takeIf(String::isNotEmpty),
+        graceMinutes = grace_minutes?.takeIf { it >= 0 },
+        catchUp = catch_up,
+    )
+}
+
+internal fun parseActivityTimestamp(raw: String?): OffsetDateTime? {
+    val text = raw?.trim()?.takeIf(String::isNotEmpty) ?: return null
+    return runCatching { OffsetDateTime.parse(text) }.getOrNull()
+        ?: runCatching { Instant.parse(text).atOffset(ZoneOffset.UTC) }.getOrNull()
+        ?: runCatching {
+            LocalDateTime.parse(text).atZone(ZoneId.systemDefault()).toOffsetDateTime()
+        }.getOrNull()
 }
 
 internal fun parsePendingApprovalRows(result: JsonElement?): List<PendingApprovalRow>? {
@@ -327,6 +490,17 @@ internal fun formatActivityElapsed(
         String.format(Locale.ROOT, "%d:%02d:%02d", hours, minutes, seconds)
     } else {
         String.format(Locale.ROOT, "%d:%02d", minutes, seconds)
+    }
+}
+
+/** Duration without a sign: `45s`, `5 min`, `2 h`, `4 d`. */
+internal fun formatActivitySpan(seconds: Long): String {
+    val total = kotlin.math.abs(seconds)
+    return when {
+        total < 60 -> "${total}s"
+        total < 3600 -> "${total / 60} min"
+        total < 86_400 -> "${total / 3600} h"
+        else -> "${total / 86_400} d"
     }
 }
 

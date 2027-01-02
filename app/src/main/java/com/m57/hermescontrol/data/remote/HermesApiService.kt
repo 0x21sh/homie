@@ -341,16 +341,21 @@ interface HermesApiService : KanbanApiService {
     @GET("api/cron/jobs")
     suspend fun getCronJobs(
         @Query("profile") profile: String? = null,
+        @Tag scope: DataScope? = null,
     ): Response<List<CronJob>>
 
     @POST("api/cron/jobs/{id}/pause")
     suspend fun pauseCronJob(
         @Path("id") id: String,
+        @Query("profile") profile: String? = null,
+        @Tag scope: DataScope? = null,
     ): Response<Unit>
 
     @POST("api/cron/jobs/{id}/resume")
     suspend fun resumeCronJob(
         @Path("id") id: String,
+        @Query("profile") profile: String? = null,
+        @Tag scope: DataScope? = null,
     ): Response<Unit>
 
     @GET("api/cron/jobs/{id}")
