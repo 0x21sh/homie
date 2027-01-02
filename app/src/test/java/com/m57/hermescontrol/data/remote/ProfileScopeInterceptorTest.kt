@@ -466,4 +466,34 @@ class ProfileScopeInterceptorTest {
 
         assertNull(url.queryParameter("profile"))
     }
+
+    @Test
+    fun ticketsRoutes_areNeverProfileScoped() {
+        val client = clientFor("work")
+        for (path in listOf(
+            "api/plugins/homie-tickets/projects",
+            "api/plugins/homie-tickets/overview?project=homie",
+            "api/plugins/homie-tickets/tickets/homie/7/start",
+        )) {
+            val url = requestedUrl(client, path, method = if (path.endsWith("/start")) "POST" else "GET")
+            assertNull(url.queryParameter("profile"))
+            assertEquals("/" + path.substringBefore("?"), url.encodedPath)
+        }
+    }
+
+    @Test
+    fun kanbanStillGetsTheActiveProfile() {
+        val client = clientFor("work")
+        for (path in listOf("api/plugins/kanban/boards", "api/plugins/kanban/tasks/t_1")) {
+            val url = requestedUrl(client, path)
+            assertEquals("work", url.queryParameter("profile"))
+        }
+    }
+
+    @Test
+    fun lookalikeTicketsPluginPath_stillScoped() {
+        val client = clientFor("work")
+        val url = requestedUrl(client, "api/plugins/homie-tickets-other/overview")
+        assertEquals("work", url.queryParameter("profile"))
+    }
 }

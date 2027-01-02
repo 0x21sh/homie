@@ -15,14 +15,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,16 +52,20 @@ import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.TicketsCreateKey
 import com.m57.hermescontrol.TicketsDetailKey
-import com.m57.hermescontrol.data.model.TICKETS_OWNER
-import com.m57.hermescontrol.data.model.TICKETS_PROJECT
+import com.m57.hermescontrol.applock.ModalBottomSheet
+import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProject
 import com.m57.hermescontrol.data.model.TicketsTicket
 import com.m57.hermescontrol.data.model.isMyTicket
+import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
+import com.m57.hermescontrol.ui.common.SheetHeader
+import com.m57.hermescontrol.ui.common.SheetRow
 import com.m57.hermescontrol.ui.common.TonalCard
 import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalFilterChip
@@ -70,6 +80,7 @@ fun TicketsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     var showSlotsDialog by rememberSaveable { mutableStateOf(false) }
+    var showProjectSheet by rememberSaveable { mutableStateOf(false) }
     var doneExpanded by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(lifecycleOwner, viewModel) {
@@ -83,17 +94,30 @@ fun TicketsScreen(
         onRefresh = { viewModel.refresh(isPull = true) },
         isRefreshing = state.isRefreshing,
         actions = {
+            val project = state.selectedProject
             HermesIconButton(
                 imageVector = Icons.Filled.Add,
                 label = stringResource(R.string.tickets_new_ticket),
-                onClick = { NavigationController.navigateTo(TicketsCreateKey) },
+                onClick = {
+                    project?.let { NavigationController.navigateTo(TicketsCreateKey(it.key, it.repo)) }
+                },
+                enabled = project != null && project.canStart,
                 modifier = Modifier.testTag("tickets_new_ticket"),
             )
         },
     ) {
         val overview = state.overview
+        val selected = state.selectedProject
         when {
-            overview == null && state.failure != null -> {
+            selected == null && state.projectsLoaded && state.failure == null -> {
+                TicketsNoProjectContent(
+                    projects = state.projects,
+                    onRetry = { viewModel.refresh(isPull = true) },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            selected == null && state.failure != null -> {
                 TicketsFailureContent(
                     failure = state.failure!!,
                     onRetry = { viewModel.refresh() },
@@ -101,115 +125,55 @@ fun TicketsScreen(
                 )
             }
 
-            overview == null -> {
+            selected == null -> {
                 LoadingState(modifier = Modifier.fillMaxSize())
             }
 
             else -> {
-                val groups = remember(overview.tickets, state.filter) { groupTickets(overview.tickets, state.filter) }
-                val slotsState = remember(overview.t3Available, overview.slots) { ticketsSlotsState(overview) }
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize().testTag("tickets_list"),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    val staleAt = state.staleAt
-                    if (state.failure is TicketsFailure.DevUnreachable && staleAt != null) {
-                        item(key = "stale") {
-                            TicketsStaleBanner(staleAt = staleAt)
-                        }
-                    }
-                    item(key = "slots") {
-                        TicketsSlotsCard(
-                            state = slotsState,
-                            t3Available = overview.t3Available,
-                            onClick = { showSlotsDialog = true },
-                        )
-                    }
-                    if (slotsState is TicketsSlotsState.Known && slotsState.used >= slotsState.max) {
-                        item(key = "slots_full") {
-                            Text(
-                                text = stringResource(R.string.tickets_start_block_slots_full),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("tickets_slots_full"),
+                Column(modifier = Modifier.fillMaxSize()) {
+                    TicketsProjectHeader(
+                        project = selected,
+                        canPick = state.projects.count { it.usable && it.key.isNotBlank() } > 1,
+                        legacyPlugin = state.legacyPlugin,
+                        onPick = { showProjectSheet = true },
+                    )
+                    when {
+                        overview == null && state.failure != null -> {
+                            TicketsFailureContent(
+                                failure = state.failure!!,
+                                onRetry = { viewModel.refresh() },
+                                modifier = Modifier.fillMaxSize().weight(1f),
                             )
                         }
-                    }
-                    item(key = "filters") {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            TonalFilterChip(
-                                label = stringResource(R.string.tickets_filter_all),
-                                selected = state.filter == TicketsFilter.ALL,
-                                onClick = { viewModel.setFilter(TicketsFilter.ALL) },
-                                modifier = Modifier.testTag("tickets_filter_all"),
-                            )
-                            TonalFilterChip(
-                                label = stringResource(R.string.tickets_filter_mine),
-                                selected = state.filter == TicketsFilter.MINE,
-                                onClick = { viewModel.setFilter(TicketsFilter.MINE) },
-                                modifier = Modifier.testTag("tickets_filter_mine"),
-                            )
+
+                        overview == null -> {
+                            LoadingState(modifier = Modifier.fillMaxSize().weight(1f))
                         }
-                    }
-                    if (groups.isEmpty()) {
-                        item(key = "empty") {
-                            Box(modifier = Modifier.fillMaxWidth().height(260.dp)) {
-                                EmptyState(
-                                    title =
-                                        if (state.filter == TicketsFilter.MINE) {
-                                            stringResource(R.string.tickets_empty_mine_title)
-                                        } else {
-                                            stringResource(R.string.tickets_empty_title)
-                                        },
-                                    subtitle =
-                                        if (state.filter == TicketsFilter.MINE) {
-                                            stringResource(
-                                                R.string.tickets_empty_mine_subtitle,
-                                                TICKETS_OWNER,
-                                            )
-                                        } else {
-                                            stringResource(R.string.tickets_empty_subtitle)
-                                        },
-                                    modifier = Modifier.testTag("tickets_empty"),
-                                )
-                            }
-                        }
-                    } else {
-                        groups.forEach { group ->
-                            val collapsed = group.phase == TicketsPhase.DONE && !doneExpanded
-                            item(key = "header_${group.phase.wire}") {
-                                TicketsGroupHeader(
-                                    phase = group.phase,
-                                    count = group.totalCount,
-                                    expandable = group.phase == TicketsPhase.DONE,
-                                    expanded = doneExpanded,
-                                    onToggle = { doneExpanded = !doneExpanded },
-                                )
-                            }
-                            if (!collapsed) {
-                                items(group.tickets, key = { "ticket_${it.number}" }) { ticket ->
-                                    TicketsTicketRow(
-                                        ticket = ticket,
-                                        project = overview.project.ifBlank { TICKETS_PROJECT },
-                                        startBlock =
-                                            ticketsStartBlock(
-                                                ticket.phase,
-                                                ticket.thread != null,
-                                                overview.t3Available,
-                                                overview.slots,
-                                                overview.repository?.permission,
-                                            ),
-                                    )
-                                }
-                            }
+
+                        else -> {
+                            TicketsOverviewList(
+                                overview = overview,
+                                state = state,
+                                selected = selected,
+                                viewModel = viewModel,
+                                onShowSlotsDialog = { showSlotsDialog = it },
+                                doneExpanded = doneExpanded,
+                                onDoneExpanded = { doneExpanded = it },
+                                modifier = Modifier.fillMaxSize().weight(1f),
+                            )
                         }
                     }
                 }
-                if (showSlotsDialog) {
+                if (showProjectSheet) {
+                    TicketsProjectPickerSheet(
+                        projects = state.projects,
+                        selected = selected,
+                        onSelect = viewModel::selectProject,
+                        onDismiss = { showProjectSheet = false },
+                    )
+                }
+                if (showSlotsDialog && overview != null) {
+                    val slotsState = remember(overview.t3Available, overview.slots) { ticketsSlotsState(overview) }
                     TicketsSlotsDialog(
                         state = slotsState,
                         slots = overview.slots,
@@ -218,6 +182,311 @@ fun TicketsScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TicketsOverviewList(
+    overview: TicketsOverviewResponse,
+    state: TicketsUiState,
+    selected: TicketsProject,
+    viewModel: TicketsViewModel,
+    onShowSlotsDialog: (Boolean) -> Unit,
+    doneExpanded: Boolean,
+    onDoneExpanded: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val groups =
+        remember(overview.tickets, state.filter, overview.viewer) {
+            groupTickets(overview.tickets, state.filter, overview.viewer)
+        }
+    val slotsState = remember(overview.t3Available, overview.slots) { ticketsSlotsState(overview) }
+    val projectKey = selected.key.ifBlank { overview.project }
+    LazyColumn(
+        modifier = modifier.testTag("tickets_list"),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        val staleAt = state.staleAt
+        if (state.failure is TicketsFailure.DevUnreachable && staleAt != null) {
+            item(key = "stale") {
+                TicketsStaleBanner(staleAt = staleAt)
+            }
+        }
+        item(key = "slots") {
+            TicketsSlotsCard(
+                state = slotsState,
+                t3Available = overview.t3Available,
+                onClick = { onShowSlotsDialog(true) },
+            )
+        }
+        if (slotsState is TicketsSlotsState.Known && slotsState.used >= slotsState.max) {
+            item(key = "slots_full") {
+                Text(
+                    text = stringResource(R.string.tickets_start_block_slots_full),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("tickets_slots_full"),
+                )
+            }
+        }
+        item(key = "filters") {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TonalFilterChip(
+                    label = stringResource(R.string.tickets_filter_all),
+                    selected = state.filter == TicketsFilter.ALL,
+                    onClick = { viewModel.setFilter(TicketsFilter.ALL) },
+                    modifier = Modifier.testTag("tickets_filter_all"),
+                )
+                TonalFilterChip(
+                    label = stringResource(R.string.tickets_filter_mine),
+                    selected = state.filter == TicketsFilter.MINE,
+                    onClick = { viewModel.setFilter(TicketsFilter.MINE) },
+                    modifier = Modifier.testTag("tickets_filter_mine"),
+                )
+            }
+        }
+        if (groups.isEmpty()) {
+            item(key = "empty") {
+                Box(modifier = Modifier.fillMaxWidth().height(260.dp)) {
+                    EmptyState(
+                        title =
+                            if (state.filter == TicketsFilter.MINE) {
+                                stringResource(R.string.tickets_empty_mine_title)
+                            } else {
+                                stringResource(R.string.tickets_empty_title)
+                            },
+                        subtitle =
+                            if (state.filter == TicketsFilter.MINE) {
+                                stringResource(R.string.tickets_empty_mine_subtitle)
+                            } else {
+                                stringResource(R.string.tickets_empty_subtitle)
+                            },
+                        modifier = Modifier.testTag("tickets_empty"),
+                    )
+                }
+            }
+        } else {
+            groups.forEach { group ->
+                val collapsed = group.phase == TicketsPhase.DONE && !doneExpanded
+                item(key = "header_${group.phase.wire}") {
+                    TicketsGroupHeader(
+                        phase = group.phase,
+                        count = group.totalCount,
+                        expandable = group.phase == TicketsPhase.DONE,
+                        expanded = doneExpanded,
+                        onToggle = { onDoneExpanded(!doneExpanded) },
+                    )
+                }
+                if (!collapsed) {
+                    items(group.tickets, key = { "ticket_${it.number}" }) { ticket ->
+                        TicketsTicketRow(
+                            ticket = ticket,
+                            project = projectKey,
+                            viewer = overview.viewer,
+                            startBlock =
+                                ticketsStartBlock(
+                                    ticket.phase,
+                                    ticket.thread != null,
+                                    overview.t3Available,
+                                    overview.slots,
+                                    permission = overview.repository?.permission,
+                                    projectCanStart = selected.canStart,
+                                ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TicketsProjectHeader(
+    project: TicketsProject,
+    canPick: Boolean,
+    legacyPlugin: Boolean,
+    onPick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        if (legacyPlugin) {
+            Text(
+                text = stringResource(R.string.tickets_plugin_update_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalHermesStatusColors.current.warning,
+                modifier = Modifier.padding(bottom = 4.dp).testTag("tickets_plugin_update_hint"),
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (canPick) {
+                Row(
+                    modifier =
+                        Modifier
+                            .clip(TonalDefaults.ChipShape)
+                            .clickable(role = Role.Button, onClick = onPick)
+                            .padding(vertical = 4.dp)
+                            .testTag("tickets_project_picker"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = project.name.ifBlank { project.key },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Icon(
+                        imageVector = Icons.Filled.ArrowDropDown,
+                        contentDescription = stringResource(R.string.tickets_project_picker_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                Text(
+                    text = project.name.ifBlank { project.key },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.testTag("tickets_project_name"),
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            if (!project.canStart) {
+                Text(
+                    text = stringResource(R.string.tickets_view_only),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = LocalHermesStatusColors.current.warning,
+                    modifier = Modifier.testTag("tickets_view_only"),
+                )
+            }
+        }
+        if (!project.canStart) {
+            project.reasonText?.takeIf { it.isNotBlank() }?.let { reason ->
+                Text(
+                    text = reason,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (project.reason == "not_allowed") {
+                Text(
+                    text = stringResource(R.string.tickets_allow_command, "homie-tickets allow ${project.key}"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("tickets_allow_command"),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TicketsProjectPickerSheet(
+    projects: List<TicketsProject>,
+    selected: TicketsProject,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 16.dp),
+        ) {
+            SheetHeader(title = stringResource(R.string.tickets_project_picker_title), onClose = onDismiss)
+            val usable = projects.filter { it.usable && it.key.isNotBlank() }
+            usable.forEach { project ->
+                val supporting =
+                    when {
+                        !project.canStart && project.reason == "not_allowed" -> {
+                            stringResource(R.string.tickets_view_only) + " · " +
+                                stringResource(
+                                    R.string.tickets_allow_command,
+                                    "homie-tickets allow ${project.key}",
+                                )
+                        }
+
+                        !project.canStart -> {
+                            project.reasonText ?: stringResource(R.string.tickets_view_only)
+                        }
+
+                        else -> {
+                            project.repo.takeIf { it.isNotBlank() }
+                        }
+                    }
+                SheetRow(
+                    label = project.name.ifBlank { project.key },
+                    supporting = supporting,
+                    selected = project.key == selected.key,
+                    onClick = {
+                        onSelect(project.key)
+                        onDismiss()
+                    },
+                    modifier = Modifier.testTag("tickets_project_${project.key}"),
+                )
+            }
+            val unusable = projects.filter { !it.usable }
+            if (unusable.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.tickets_project_unusable_header),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                )
+                unusable.forEach { project ->
+                    SheetRow(
+                        label = project.name.ifBlank { project.key },
+                        supporting = project.reasonText?.takeIf { it.isNotBlank() },
+                        enabled = false,
+                        onClick = {},
+                        modifier = Modifier.testTag("tickets_project_unusable_${project.key}"),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TicketsNoProjectContent(
+    projects: List<TicketsProject>,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            EmptyState(
+                title = stringResource(R.string.tickets_no_project_title),
+                subtitle = stringResource(R.string.tickets_no_project_subtitle),
+                actionLabel = stringResource(R.string.action_retry),
+                onAction = onRetry,
+                modifier = Modifier.testTag("tickets_no_project"),
+            )
+        }
+        projects.filter { !it.usable }.forEach { project ->
+            Text(
+                text =
+                    listOfNotNull(
+                        project.name.ifBlank { project.key },
+                        project.reasonText?.takeIf { it.isNotBlank() },
+                    ).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
         }
     }
 }
@@ -279,6 +548,7 @@ private fun TicketsGroupHeader(
 private fun TicketsTicketRow(
     ticket: TicketsTicket,
     project: String,
+    viewer: String?,
     startBlock: TicketsStartBlock?,
 ) {
     val phase = TicketsPhase.fromWire(ticket.phase)
@@ -291,7 +561,7 @@ private fun TicketsTicketRow(
             pullRequests = ticket.pullRequests,
             labels = ticket.labels,
         )
-    val mine = isMyTicket(ticket.assignees)
+    val mine = isMyTicket(ticket.assignees, viewer)
     TonalCard(
         onClick = { NavigationController.navigateTo(TicketsDetailKey(project, ticket.number)) },
         modifier = Modifier.testTag("tickets_ticket_${ticket.number}"),

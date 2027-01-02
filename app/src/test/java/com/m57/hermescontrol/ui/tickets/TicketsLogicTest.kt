@@ -1,11 +1,12 @@
 package com.m57.hermescontrol.ui.tickets
 
-import com.m57.hermescontrol.data.model.TICKETS_OWNER
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsTicket
+import com.m57.hermescontrol.data.model.isForeignAuthor
 import com.m57.hermescontrol.data.remote.NetworkError
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,6 +37,7 @@ class TicketsLogicTest {
                     ticket(3, "OPEN"),
                 ),
                 TicketsFilter.ALL,
+                viewer = "0x21sh",
             )
         assertEquals(
             listOf(TicketsPhase.NEEDS_YOU, TicketsPhase.OPEN, TicketsPhase.UNKNOWN),
@@ -47,16 +49,55 @@ class TicketsLogicTest {
     }
 
     @Test
-    fun `mine filter uses the single pinned owner name case-insensitively`() {
+    fun `mine filter uses the server viewer name case-insensitively`() {
         val tickets =
             listOf(
-                ticket(1, "open", assignees = listOf(TICKETS_OWNER.uppercase())),
+                ticket(1, "open", assignees = listOf("0X21SH")),
                 ticket(2, "open", assignees = listOf("someone-else")),
                 ticket(3, "open"),
             )
-        val mine = groupTickets(tickets, TicketsFilter.MINE).single().tickets
+        val mine = groupTickets(tickets, TicketsFilter.MINE, viewer = "0x21sh").single().tickets
         assertEquals(listOf(1), mine.map { it.number })
-        assertEquals(listOf(1, 2, 3), groupTickets(tickets, TicketsFilter.ALL).single().tickets.map { it.number })
+        assertEquals(
+            listOf(1, 2, 3),
+            groupTickets(tickets, TicketsFilter.ALL, viewer = "0x21sh").single().tickets.map { it.number },
+        )
+        assertTrue(groupTickets(tickets, TicketsFilter.MINE, viewer = null).isEmpty())
+    }
+
+    @Test
+    fun `author trust and not allowed block come from the server`() {
+        assertFalse(isForeignAuthor(true))
+        assertTrue(isForeignAuthor(false))
+        assertTrue(isForeignAuthor(null))
+        assertEquals(
+            TicketsStartBlock.NOT_ALLOWED,
+            ticketsStartBlock("open", hasThread = false, t3Available = true, slots = null, projectCanStart = false),
+        )
+        assertNull(
+            ticketsStartBlock(
+                "open",
+                hasThread = false,
+                t3Available = true,
+                slots = TicketsSlots(max = 3, used = 0),
+                projectCanStart = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `only a plain 404 on projects is treated as an old plugin`() {
+        assertTrue(isProjectsRouteUnsupported(NetworkError.Http(404, "Not Found")))
+        assertFalse(
+            isProjectsRouteUnsupported(
+                NetworkError.Http(
+                    404,
+                    "Not Found",
+                    rawBody = """{"version":1,"error":{"code":"not_found","message":"x"}}""",
+                ),
+            ),
+        )
+        assertFalse(isProjectsRouteUnsupported(NetworkError.Http(503, "unavailable")))
     }
 
     @Test
@@ -69,7 +110,7 @@ class TicketsLogicTest {
                     updatedAt = "2027-01-01T20:%02d:00Z".format(number),
                 )
             }
-        val group = groupTickets(done, TicketsFilter.ALL).single()
+        val group = groupTickets(done, TicketsFilter.ALL, viewer = "0x21sh").single()
         assertEquals(10, group.tickets.size)
         assertEquals(12, group.totalCount)
         assertEquals((12 downTo 3).toList(), group.tickets.map { it.number })

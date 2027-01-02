@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.data.model.TICKETS_MAX_MESSAGE_LENGTH
 import com.m57.hermescontrol.data.model.TICKETS_MAX_TITLE_LENGTH
-import com.m57.hermescontrol.data.model.TICKETS_PROJECT
 import com.m57.hermescontrol.data.model.TicketsCreateResponse
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
@@ -47,7 +46,7 @@ data class TicketsCreateUiState(
 }
 
 class TicketsCreateViewModel(
-    private val project: String = TICKETS_PROJECT,
+    private val project: String,
     private val repository: TicketsRepository = TicketsRepositoryImpl(),
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TicketsCreateUiState())

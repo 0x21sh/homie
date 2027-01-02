@@ -17,6 +17,7 @@ import com.m57.hermescontrol.data.local.ComposerDraftStore
 import com.m57.hermescontrol.data.local.ComposerKeyboardBehavior
 import com.m57.hermescontrol.data.local.RemovedFeatureCleanup
 import com.m57.hermescontrol.data.local.SessionListCacheStore
+import com.m57.hermescontrol.data.local.SharedTicketsProjectSelection
 import com.m57.hermescontrol.data.remote.CertificateImageInterceptor
 import com.m57.hermescontrol.data.remote.ClientCertificates
 import com.m57.hermescontrol.data.remote.MediaDataSourceProvider
@@ -90,6 +91,7 @@ class HermesControlApp :
         SessionAttentionStore.init(this)
         ChatReadCursorStore.init(this)
         PinnedMessageStore.init(this)
+        SharedTicketsProjectSelection.init(this)
         SessionAttentionTracker.start(appScope)
         // Reply-notification turn boundaries survive process death (armed before
         // each mobile prompt, consumed by the matching completion).

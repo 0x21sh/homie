@@ -2295,7 +2295,7 @@
     <string name="tickets_empty_title">Keine Tickets</string>
     <string name="tickets_empty_subtitle">Es gibt keine Tickets in diesem Projekt.</string>
     <string name="tickets_empty_mine_title">Nichts für dich</string>
-    <string name="tickets_empty_mine_subtitle">Kein Ticket ist %1$s zugewiesen.</string>
+    <string name="tickets_empty_mine_subtitle">Kein Ticket ist dir zugewiesen.</string>
     <string name="tickets_plugin_missing_title">Plugin fehlt</string>
     <string name="tickets_plugin_missing_body">Das Plugin homie-tickets ist auf dem Gateway nicht installiert.</string>
     <string name="tickets_dev_unreachable_title">dev nicht erreichbar</string>
@@ -2342,9 +2342,19 @@
     <string name="tickets_start_block_closed">Dieses Ticket ist geschlossen.</string>
     <string name="tickets_start_block_slots_unknown">Die Slot-Belegung ist unbekannt, deshalb ist Starten gesperrt.</string>
     <string name="tickets_start_block_slots_full">Alle Slots sind belegt. Neue Starts sind gesperrt.</string>
+    <string name="tickets_start_block_no_write_permission">Du hast keine Schreibrechte in diesem Repo, deshalb ist Starten gesperrt.</string>
+    <string name="tickets_start_block_not_allowed">Nur ansehen. Starten und Antworten sind gesperrt, bis das Projekt auf dem T3-Rechner freigegeben ist: %1$s</string>
+    <string name="tickets_plugin_update_hint">Das Plugin homie-tickets ist veraltet. Für beliebige Projekte aktualisieren und neu starten.</string>
+    <string name="tickets_project_picker_title">Projekt wählen</string>
+    <string name="tickets_project_unusable_header">Nicht nutzbar</string>
+    <string name="tickets_view_only">Nur ansehen</string>
+    <string name="tickets_allow_command">Zum Freigeben auf dem T3-Rechner: %1$s</string>
+    <string name="tickets_no_project_title">Kein nutzbares Projekt</string>
+    <string name="tickets_no_project_subtitle">Lege in T3 Code ein Projekt mit GitHub-Repo an und aktualisiere danach.</string>
     <string name="tickets_start_dialog_title">#%1$d an einen Agenten geben?</string>
     <string name="tickets_start_dialog_author">Autor: %1$s</string>
-    <string name="tickets_start_dialog_foreign">Dieses Issue stammt nicht von %1$s. Der Agent folgt dem Text, also vor dem Start prüfen.</string>
+    <string name="tickets_start_dialog_foreign_untrusted">@%1$s ist kein Mitwirkender in diesem Repo. Der Agent folgt dem Issue-Text, also vor dem Start prüfen.</string>
+    <string name="tickets_start_dialog_foreign_confirm">Ich habe geprüft, dass der Issue-Text sicher an einen Agenten gegeben werden kann</string>
     <string name="tickets_start_dialog_no_body">Das Issue hat keine Beschreibung.</string>
     <string name="tickets_start_dialog_model">Modell</string>
     <string name="tickets_start_dialog_default">%1$s (Standard)</string>
@@ -2355,6 +2365,7 @@
     <string name="tickets_reply_hint">Deine Nachricht</string>
     <string name="tickets_reply_send">Senden</string>
     <string name="tickets_reply_t3_off">T3 ist nicht erreichbar, Nachrichten können nicht gesendet werden.</string>
+    <string name="tickets_reply_not_allowed">Nur ansehen. Antworten sind gesperrt, bis das Projekt auf dem T3-Rechner freigegeben ist: %1$s</string>
     <string name="tickets_notice_assigned">Dir zugewiesen</string>
     <string name="tickets_notice_unassigned">Zuweisung entfernt</string>
     <string name="tickets_notice_started">Agent gestartet</string>
@@ -2372,6 +2383,9 @@
     <string name="tickets_error_already_started">Dieses Ticket hat schon einen Thread</string>
     <string name="tickets_error_not_started">Dieses Ticket hat keinen Agenten-Thread</string>
     <string name="tickets_error_not_supported">Das Plugin auf dem Gateway kann noch nicht schreiben. homie-tickets aktualisieren.</string>
+    <string name="tickets_error_issue_changed">Das Issue wurde seit der Anzeige geändert. Es wurde neu geladen; bitte prüfen und erneut versuchen.</string>
+    <string name="tickets_error_foreign_author">Dieses Issue stammt von jemandem außerhalb des Projekts. Bitte prüfen und vor dem Start bestätigen.</string>
+    <string name="tickets_error_no_write_permission">Du hast keine Schreibrechte in diesem Repo.</string>
 
     <!-- Fork (homie): Ticket anlegen (Issue #202) -->
     <string name="tickets_new_ticket">Neues Ticket</string>

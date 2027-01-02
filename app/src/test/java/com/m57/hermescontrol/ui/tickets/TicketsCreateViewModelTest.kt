@@ -4,6 +4,7 @@ import com.m57.hermescontrol.data.model.TicketsCreateResponse
 import com.m57.hermescontrol.data.model.TicketsDraft
 import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
 import com.m57.hermescontrol.data.model.TicketsWriteResponse
 import com.m57.hermescontrol.data.remote.NetworkError
@@ -41,6 +42,9 @@ class TicketsCreateViewModelTest {
             )
         val draftCalls = mutableListOf<String>()
         val createCalls = mutableListOf<List<String>>()
+
+        override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> =
+            NetworkResult.Success(TicketsProjectsResponse())
 
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> =
             NetworkResult.Success(TicketsOverviewResponse())

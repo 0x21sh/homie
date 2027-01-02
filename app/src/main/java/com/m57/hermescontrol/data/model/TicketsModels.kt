@@ -3,24 +3,51 @@ package com.m57.hermescontrol.data.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Project shown by the Tickets app in v1. */
-const val TICKETS_PROJECT = "homie"
-
 /** Limit the plugin puts on one message to an agent, and on a note or issue body. */
 const val TICKETS_MAX_MESSAGE_LENGTH = 20_000
 
 /** Limit the plugin puts on one issue title. */
 const val TICKETS_MAX_TITLE_LENGTH = 300
 
-/** GitHub login of the owner in v1 („Meine“, foreign-author warning). The only place this name is pinned. */
-const val TICKETS_OWNER = "0x21sh"
+@Serializable
+data class TicketsProjectsResponse(
+    val version: Int = 1,
+    @SerialName("generatedAt") val generatedAt: String? = null,
+    @SerialName("t3Available") val t3Available: Boolean = true,
+    val projects: List<TicketsProject> = emptyList(),
+    @SerialName("runningVersion") val runningVersion: String? = null,
+    @SerialName("installedVersion") val installedVersion: String? = null,
+    @SerialName("helperVersion") val helperVersion: String? = null,
+)
+
+@Serializable
+data class TicketsProject(
+    val key: String = "",
+    val name: String = "",
+    val repo: String = "",
+    val provider: String? = null,
+    val allowed: Boolean = false,
+    val usable: Boolean = false,
+    @SerialName("canStart") val canStart: Boolean = false,
+    val reason: String? = null,
+    @SerialName("reasonText") val reasonText: String? = null,
+    val archived: Boolean = false,
+    @SerialName("issuesEnabled") val issuesEnabled: Boolean? = null,
+    val permission: String? = null,
+    @SerialName("defaultBranch") val defaultBranch: String? = null,
+    val visibility: String? = null,
+    @SerialName("isPrivate") val isPrivate: Boolean? = null,
+    val fork: Boolean = false,
+    val source: String? = null,
+)
 
 @Serializable
 data class TicketsOverviewResponse(
     val version: Int = 1,
-    val project: String = TICKETS_PROJECT,
+    val project: String = "",
     @SerialName("generatedAt") val generatedAt: String? = null,
     @SerialName("t3Available") val t3Available: Boolean = true,
+    val viewer: String? = null,
     val repository: TicketsRepositoryInfo? = null,
     val slots: TicketsSlots? = null,
     val models: List<TicketsModelOption> = emptyList(),
@@ -30,9 +57,10 @@ data class TicketsOverviewResponse(
 @Serializable
 data class TicketsTicketDetailResponse(
     val version: Int = 1,
-    val project: String = TICKETS_PROJECT,
+    val project: String = "",
     @SerialName("generatedAt") val generatedAt: String? = null,
     @SerialName("t3Available") val t3Available: Boolean = true,
+    val viewer: String? = null,
     val repository: TicketsRepositoryInfo? = null,
     val slots: TicketsSlots? = null,
     val ticket: TicketsTicketDetail? = null,
@@ -42,10 +70,14 @@ data class TicketsTicketDetailResponse(
 @Serializable
 data class TicketsRepositoryInfo(
     val repo: String = "",
+    val allowed: Boolean = true,
+    @SerialName("canStart") val canStart: Boolean = true,
+    val reason: String? = null,
+    @SerialName("reasonText") val reasonText: String? = null,
     val permission: String? = null,
     @SerialName("defaultBranch") val defaultBranch: String? = null,
     val archived: Boolean = false,
-    @SerialName("issuesEnabled") val issuesEnabled: Boolean = true,
+    @SerialName("issuesEnabled") val issuesEnabled: Boolean? = null,
     val visibility: String? = null,
 ) {
     /** GitHub permission that allows an agent to push. Unknown/empty is left to the helper. */
@@ -155,7 +187,7 @@ data class TicketsDraftResponse(
 @Serializable
 data class TicketsCreateResponse(
     val version: Int = 1,
-    val project: String = TICKETS_PROJECT,
+    val project: String = "",
     val number: Int = 0,
     val url: String = "",
 )
@@ -180,4 +212,13 @@ data class TicketsErrorBody(
 )
 
 /** Case-insensitive because GitHub logins are compared that way. */
-fun isMyTicket(assignees: List<String>): Boolean = assignees.any { it.trim().equals(TICKETS_OWNER, ignoreCase = true) }
+fun isMyTicket(
+    assignees: List<String>,
+    viewer: String?,
+): Boolean {
+    val me = viewer?.trim()?.takeIf { it.isNotEmpty() } ?: return false
+    return assignees.any { it.trim().equals(me, ignoreCase = true) }
+}
+
+/** Trust comes from GitHub's authorAssociation via the server; never from a local owner name. */
+fun isForeignAuthor(authorTrusted: Boolean?): Boolean = authorTrusted != true

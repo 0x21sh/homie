@@ -93,6 +93,7 @@ fun TicketsDetailScreen(
 
     val detail = state.detail
     val ticket = detail?.ticket
+    val projectCanStart = detail?.repository?.canStart != false
     HermesScaffold(
         modifier = modifier,
         title = { Text(stringResource(R.string.tickets_detail_title, ticket?.number ?: number)) },
@@ -154,8 +155,11 @@ fun TicketsDetailScreen(
                     item(key = "actions") {
                         TicketsActionsCard(
                             ticket = ticket,
+                            project = project,
+                            viewer = detail.viewer,
                             t3Available = detail.t3Available,
                             slots = detail.slots,
+                            projectCanStart = projectCanStart,
                             writing = state.writing,
                             onAssign = { viewModel.setAssignee(it) },
                             onStart = viewModel::openStartDialog,
@@ -228,7 +232,9 @@ fun TicketsDetailScreen(
                         item(key = "reply") {
                             TicketsReplyCard(
                                 isQuestion = TicketsReason.fromWire(ticket.reason) == TicketsReason.QUESTION,
+                                project = project,
                                 t3Available = detail.t3Available,
+                                projectCanStart = projectCanStart,
                                 draft = state.draft,
                                 writing = state.writing,
                                 onDraftChange = viewModel::setDraft,
@@ -245,6 +251,7 @@ fun TicketsDetailScreen(
         TicketsStartDialogContent(
             dialog = dialog,
             number = number,
+            project = project,
             onSelectModel = viewModel::selectModel,
             onForeignConfirmChange = viewModel::setForeignConfirmed,
             onConfirm = viewModel::confirmStart,
