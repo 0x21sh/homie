@@ -68,6 +68,8 @@ internal data class BotSettingsKey(
 
 // Fork (homie): standalone destinations kept after upstream folded them
 // into the System / Models / Channels / Analytics hubs (upstream v5.3.x).
+@Serializable data object LibraryScreen : NavKey
+
 @Serializable data object KanbanScreen : NavKey
 
 @Serializable data class KanbanTaskDetailKey(

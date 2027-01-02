@@ -338,6 +338,16 @@ fun ChatScreen(
     val speakingMessageId by speechController.speakingId.collectAsStateWithLifecycle()
     val preparingSpeechId by speechController.preparingId.collectAsStateWithLifecycle()
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
+    LaunchedEffect(dataScope, state.composerScope, state.currentSessionId, state.messages, state.isSessionReady) {
+        val owner = dataScope ?: return@LaunchedEffect
+        val session = state.currentSessionId ?: return@LaunchedEffect
+        if (state.composerScope != owner || !state.isSessionReady || state.isDraftSession) return@LaunchedEffect
+        val messages = state.messages
+        kotlinx.coroutines.delay(350)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { LibraryIndex.update(owner, messages.flatMap { it.libraryItems(session) }.map { it.ref }) }
+        }
+    }
     val activeSessionId by ActiveSessionHolder.activeSessionId.collectAsStateWithLifecycle()
     val allPinnedMessages by PinnedMessageStore.pins.collectAsStateWithLifecycle()
     val listState = rememberChatTimelineListState()
