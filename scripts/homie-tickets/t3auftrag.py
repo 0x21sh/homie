@@ -23,7 +23,7 @@ START_TIMEOUT = 180  # legt auch das Worktree an
 LOCK_TIMEOUT = 15    # kürzer als das Limit des Gateway-Plugins (20)
 ACTIVE = {"preparing", "queued", "starting", "running", "waiting"}
 
-PROJECT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+PROJECT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}")
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 MODEL_ALIAS = re.compile(r"[a-z][a-z0-9-]{0,31}")
 BRANCH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")

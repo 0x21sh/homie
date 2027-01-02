@@ -132,6 +132,7 @@ class PluginTest(unittest.TestCase):
         for path in (
             "/overview", "/overview?project=homie%20--json", "/overview?project=-x",
             "/overview?project=..", "/overview?project=a%2Fb", "/overview?project=" + "a" * 65,
+            "/overview?project=%3Ax", "/overview?project=a%3Ab%2Fc",
             "/tickets/other%20--json/1", "/tickets/-x/1", "/tickets/homie/0", "/tickets/homie/-1",
             "/tickets/homie/1a", "/tickets/homie/1%20umsetzen", "/tickets/homie/1%3Bid",
             "/tickets/homie/%D9%A1", "/tickets/homie/1%0A", "/tickets/homie/1234567890",
@@ -149,6 +150,21 @@ class PluginTest(unittest.TestCase):
         )
         self.client.put(PREFIX + "/tickets/my.project-1/7/assignee")
         self.assertEqual(self.calls()[-1][-1], "zuweisen my.project-1 7 --json")
+
+    def test_colon_project_keys_are_forwarded(self):
+        key = "mcp:42d8187a-0323-4c31-9ab4-00a61dfea4d6"
+        self.get(f"/overview?project={key}")
+        self.get(f"/tickets/{key}/7")
+        self.assertEqual(
+            [c[-1] for c in self.calls()],
+            [f"uebersicht {key} --json", f"stand {key} 7 --json"],
+        )
+        self.now += 100
+        self.get("/overview?project=" + key.replace(":", "%3A"))
+        self.assertEqual(
+            [c[-1] for c in self.calls()],
+            [f"uebersicht {key} --json", f"stand {key} 7 --json", f"uebersicht {key} --json"],
+        )
 
     def write(self, method, path, **kwargs):
         return self.client.request(method, PREFIX + "/tickets/homie/" + path, **kwargs)

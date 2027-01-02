@@ -47,7 +47,7 @@ def _read_version(path: Path) -> str | None:
 RUNNING_VERSION = _read_version(PLUGIN_YAML)
 
 # T3 project keys and the legacy alias "homie". Neither may start with "-" (ssh/CLI option).
-PROJECT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+PROJECT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}")
 NUMBER = re.compile(r"[1-9][0-9]{0,8}")
 # The helper holds the list of models; this only keeps anything else out of the command.
 MODEL = re.compile(r"[a-z][a-z0-9-]{0,31}")
