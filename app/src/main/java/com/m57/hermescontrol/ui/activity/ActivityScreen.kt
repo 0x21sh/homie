@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -96,6 +98,8 @@ fun ActivityScreenContent(
     var refreshKey by remember { mutableIntStateOf(0) }
     var answered by remember(dataScope) { mutableStateOf(emptySet<String>()) }
     var busyKey by remember { mutableStateOf<String?>(null) }
+    var busyTaskKey by remember { mutableStateOf<String?>(null) }
+    var taskOverrides by remember(dataScope) { mutableStateOf(emptyMap<String, Boolean>()) }
     var opening by remember { mutableStateOf(false) }
     var toast by remember { mutableStateOf<String?>(null) }
     var nowSeconds by remember { mutableStateOf(System.currentTimeMillis() / 1000.0) }
@@ -104,6 +108,15 @@ fun ActivityScreenContent(
     val approvalFailed = stringResource(R.string.activity_approval_failed)
     val openFailed = stringResource(R.string.activity_open_failed)
     val unreachable = stringResource(R.string.activity_unreachable)
+    val pauseFailed = stringResource(R.string.activity_pause_failed)
+    val resumeFailed = stringResource(R.string.activity_resume_failed)
+    val pausedToast = stringResource(R.string.activity_paused_toast)
+    val resumedToast = stringResource(R.string.activity_resumed_toast)
+
+    LaunchedEffect(feed.tasks) {
+        val serverStates = feed.tasks.associate { it.key to it.isPaused }
+        taskOverrides = taskOverrides.filter { (key, paused) -> serverStates[key] != paused }
+    }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -152,6 +165,29 @@ fun ActivityScreenContent(
         }
     }
 
+    fun toggleTask(task: ActivityTask) {
+        val owner = dataScope ?: return
+        if (busyTaskKey != null) return
+        val nextPaused = !task.isPaused
+        busyTaskKey = task.key
+        scope.launch {
+            val ok = setActivityTaskPaused(owner, task, nextPaused)
+            busyTaskKey = null
+            if (ok) {
+                taskOverrides = taskOverrides + (task.key to nextPaused)
+                toast =
+                    String.format(
+                        Locale.getDefault(),
+                        if (nextPaused) pausedToast else resumedToast,
+                        task.title,
+                    )
+            } else {
+                toast = if (nextPaused) pauseFailed else resumeFailed
+            }
+            refreshKey++
+        }
+    }
+
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_activity)) },
         navigationIcon = NavIcon.Back(onBack = onBack),
@@ -195,16 +231,41 @@ fun ActivityScreenContent(
 
             else -> {
                 val approvals = feed.approvals.filterNot { it.requestId != null && it.requestId in answered }
+                val tasks =
+                    feed.tasks.map { task ->
+                        taskOverrides[task.key]?.let { paused -> task.withPaused(paused) } ?: task
+                    }
+                val watched = tasks.filter { it.kind == ActivityTaskKind.WATCH }
+                val upcoming = tasks.filter { it.kind == ActivityTaskKind.ROUTINE }
                 val showWaiting = filter == ActivityFilter.ALL || filter == ActivityFilter.WAITING
                 val showRunning = filter == ActivityFilter.ALL || filter == ActivityFilter.RUNNING
+                val showWatched = filter == ActivityFilter.ALL || filter == ActivityFilter.WATCHED
+                val showUpcoming = filter == ActivityFilter.ALL || filter == ActivityFilter.UPCOMING
                 val showDone = filter == ActivityFilter.ALL || filter == ActivityFilter.DONE
                 val hasVisible =
                     (showWaiting && approvals.isNotEmpty()) ||
                         (showRunning && feed.runs.isNotEmpty()) ||
+                        (showWatched && watched.isNotEmpty()) ||
+                        (showUpcoming && upcoming.isNotEmpty()) ||
                         (showDone && feed.done.isNotEmpty())
                 Column(Modifier.fillMaxSize()) {
+                    if (connection != ConnectionStatus.CONNECTED && feed.loaded) {
+                        Text(
+                            text = stringResource(R.string.activity_offline_stale),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                                    .testTag("activity_offline_stale"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     ActivityFilterRow(
                         filter = filter,
+                        upcoming = upcoming.size,
+                        watched = watched.size,
                         waiting = approvals.size,
                         running = feed.runs.size,
                         done = feed.done.size,
@@ -228,6 +289,8 @@ fun ActivityScreenContent(
                             val emptyTitle =
                                 when (filter) {
                                     ActivityFilter.ALL -> allDoneTitle
+                                    ActivityFilter.UPCOMING -> stringResource(R.string.activity_empty_filter_upcoming)
+                                    ActivityFilter.WATCHED -> stringResource(R.string.activity_empty_filter_watched)
                                     ActivityFilter.RUNNING -> stringResource(R.string.activity_empty_filter_running)
                                     ActivityFilter.WAITING -> stringResource(R.string.activity_empty_filter_waiting)
                                     ActivityFilter.DONE -> stringResource(R.string.activity_empty_filter_done)
@@ -250,6 +313,13 @@ fun ActivityScreenContent(
                                 onDetails = { open(it.profileName, it.sessionId, it.requestId) },
                                 onOpenRun = { open(it.profileName, it.sessionId, null) },
                                 onOpenDone = { open(it.profileName, it.sessionId, null) },
+                                tasks =
+                                    buildList {
+                                        if (showWatched) addAll(watched)
+                                        if (showUpcoming) addAll(upcoming)
+                                    },
+                                busyTaskKey = busyTaskKey,
+                                onToggleTaskPause = ::toggleTask,
                             )
                         }
                     }
@@ -262,6 +332,8 @@ fun ActivityScreenContent(
 @Composable
 private fun ActivityFilterRow(
     filter: ActivityFilter,
+    upcoming: Int,
+    watched: Int,
     waiting: Int,
     running: Int,
     done: Int,
@@ -275,12 +347,22 @@ private fun ActivityFilterRow(
         count: Int,
     ): String = if (count > 0) "$label $count" else label
     val allLabel = stringResource(R.string.activity_filter_all)
+    val upcomingLabel = stringResource(R.string.activity_filter_upcoming)
+    val watchedLabel = stringResource(R.string.activity_filter_watched)
     val runningLabel = stringResource(R.string.activity_filter_running)
     val waitingLabel = stringResource(R.string.activity_filter_waiting)
     val doneLabel = stringResource(R.string.activity_filter_done)
     if (LocalAppDesign.current == AppDesign.ORBIT) {
         OrbitChoiceChips(
-            options = listOf(allLabel, runningLabel, waitingLabel, doneLabel),
+            options =
+                listOf(
+                    allLabel,
+                    countLabel(upcomingLabel, upcoming),
+                    countLabel(watchedLabel, watched),
+                    countLabel(runningLabel, running),
+                    countLabel(waitingLabel, waiting),
+                    doneLabel,
+                ),
             selectedIndex = filter.ordinal,
             onSelect = { index ->
                 haptic()
@@ -290,6 +372,8 @@ private fun ActivityFilterRow(
             testTags =
                 listOf(
                     "activity_filter_all",
+                    "activity_filter_upcoming",
+                    "activity_filter_watched",
                     "activity_filter_running",
                     "activity_filter_waiting",
                     "activity_filter_done",
@@ -314,6 +398,24 @@ private fun ActivityFilterRow(
                 onSelect(ActivityFilter.ALL)
             },
             modifier = Modifier.testTag("activity_filter_all"),
+        )
+        TonalFilterChip(
+            label = countLabel(upcomingLabel, upcoming),
+            selected = filter == ActivityFilter.UPCOMING,
+            onClick = {
+                haptic()
+                onSelect(ActivityFilter.UPCOMING)
+            },
+            modifier = Modifier.testTag("activity_filter_upcoming"),
+        )
+        TonalFilterChip(
+            label = countLabel(watchedLabel, watched),
+            selected = filter == ActivityFilter.WATCHED,
+            onClick = {
+                haptic()
+                onSelect(ActivityFilter.WATCHED)
+            },
+            modifier = Modifier.testTag("activity_filter_watched"),
         )
         TonalFilterChip(
             label = countLabel(runningLabel, running),
@@ -357,6 +459,9 @@ internal fun ActivityList(
     onDetails: (ActivityApproval) -> Unit,
     onOpenRun: (ActivityRun) -> Unit,
     onOpenDone: (ActivityDone) -> Unit,
+    tasks: List<ActivityTask> = emptyList(),
+    busyTaskKey: String? = null,
+    onToggleTaskPause: (ActivityTask) -> Unit = {},
 ) {
     if (LocalAppDesign.current == AppDesign.ORBIT) {
         OrbitActivityList(
@@ -370,11 +475,18 @@ internal fun ActivityList(
             onDetails = onDetails,
             onOpenRun = onOpenRun,
             onOpenDone = onOpenDone,
+            tasks = tasks,
+            busyTaskKey = busyTaskKey,
+            onToggleTaskPause = onToggleTaskPause,
         )
         return
     }
     val spacing = LocalSpacing.current
     val doneGroups = remember(done) { groupActivityDone(done) }
+    val watchedTasks =
+        remember(tasks) { tasks.filter { it.kind == ActivityTaskKind.WATCH }.sortedBy { it.nextCheck?.toInstant() } }
+    val upcomingTasks =
+        remember(tasks) { tasks.filter { it.kind == ActivityTaskKind.ROUTINE }.sortedBy { it.nextCheck?.toInstant() } }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = spacing.lg, end = spacing.lg, top = spacing.sm, bottom = spacing.xl),
@@ -412,6 +524,44 @@ internal fun ActivityList(
             }
             item(key = "running-card") {
                 RunningCard(runs = runs, nowSeconds = nowSeconds, onOpen = onOpenRun)
+            }
+        }
+        if (watchedTasks.isNotEmpty()) {
+            item(key = "watched-header") {
+                TonalSectionLabel(
+                    stringResource(R.string.activity_section_watched),
+                    modifier = Modifier.testTag("activity_section_watched"),
+                )
+            }
+            items(
+                items = watchedTasks,
+                key = { task -> "watch-${task.key}" },
+            ) { task ->
+                TaskCard(
+                    task = task,
+                    nowSeconds = nowSeconds,
+                    busy = busyTaskKey == task.key,
+                    onTogglePause = { onToggleTaskPause(task) },
+                )
+            }
+        }
+        if (upcomingTasks.isNotEmpty()) {
+            item(key = "upcoming-header") {
+                TonalSectionLabel(
+                    stringResource(R.string.activity_section_upcoming),
+                    modifier = Modifier.testTag("activity_section_upcoming"),
+                )
+            }
+            items(
+                items = upcomingTasks,
+                key = { task -> "routine-${task.key}" },
+            ) { task ->
+                TaskCard(
+                    task = task,
+                    nowSeconds = nowSeconds,
+                    busy = busyTaskKey == task.key,
+                    onTogglePause = { onToggleTaskPause(task) },
+                )
             }
         }
         if (done.isNotEmpty()) {
@@ -594,6 +744,134 @@ private fun RunningRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TaskCard(
+    task: ActivityTask,
+    nowSeconds: Double,
+    busy: Boolean,
+    onTogglePause: () -> Unit,
+) {
+    val haptic = rememberHapticClick()
+    var expanded by rememberSaveable(task.key) { mutableStateOf(false) }
+    val kindLabel = activityTaskKindTag(task.kind)
+    val nextLabel = activityNextCheckLabel(task, nowSeconds)
+    val outcomeLabel = activityOutcomeLabel(task, nowSeconds)
+    val outcomeColor =
+        if (task.lastOutcome.isFailure()) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    val subtitle = listOf(task.profileTitle, nextLabel).joinToString(" · ")
+    TonalCard(modifier = Modifier.testTag("activity_task_${task.key}")) {
+        Column(Modifier.padding(14.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(
+                    imageVector =
+                        if (task.kind == ActivityTaskKind.WATCH) {
+                            Icons.Filled.Visibility
+                        } else {
+                            Icons.Filled.Schedule
+                        },
+                    contentDescription = null,
+                    tint =
+                        if (task.lastOutcome.isFailure()) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
+                    modifier = Modifier.size(20.dp),
+                )
+                Column(Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = task.title,
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        StatusPill(
+                            text = kindLabel,
+                            tone = if (task.kind == ActivityTaskKind.WATCH) PillTone.Active else PillTone.Neutral,
+                        )
+                    }
+                    if (subtitle.isNotEmpty()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Text(
+                        text = outcomeLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = outcomeColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier.testTag("activity_task_toggle_${task.key}"),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        stringResource(
+                            if (expanded) R.string.activity_action_hide_details else R.string.activity_action_details,
+                        ),
+                        maxLines = 1,
+                    )
+                }
+                if (task.canPause || task.canResume) {
+                    ExpressiveOutlinedButton(
+                        onClick = {
+                            haptic()
+                            onTogglePause()
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.testTag("activity_task_pause_${task.key}"),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (task.canResume) R.string.activity_action_resume else R.string.activity_action_pause,
+                            ),
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+            if (expanded) {
+                TonalDivider(Modifier.padding(vertical = 8.dp))
+                activityTaskDetailLines(task).forEach { line ->
+                    Text(
+                        text = line,
+                        modifier = Modifier.padding(top = 2.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
