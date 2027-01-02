@@ -8,6 +8,10 @@
     <string name="orbit_tab_activity">Aktivität</string>
     <string name="orbit_tab_inbox">Eingang</string>
     <string name="orbit_tab_apps">Apps</string>
+    <string name="orbit_nav_picker_title">Tab %1$d</string>
+    <string name="orbit_nav_picker_long_press">Lange drücken, um diesen Tab zu ändern</string>
+    <string name="orbit_nav_picker_assigned">Bereits belegt</string>
+    <string name="orbit_nav_picker_current">Aktueller Tab</string>
     <string name="orbit_brand_mark">Homie</string>
     <string name="orbit_activity_badge">Wartet auf dich</string>
     <string name="orbit_live_title">Live</string>

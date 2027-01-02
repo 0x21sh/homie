@@ -50,7 +50,7 @@ object ScreenRegistry {
                 R.string.screen_chat,
                 Icons.AutoMirrored.Filled.Chat,
                 AppGroup.CONVERSE,
-            ) { sessionId, _ -> ChatScreenContent(sessionId = sessionId) },
+            ) { sessionId, onBack -> ChatScreenContent(sessionId = sessionId, onBack = onBack) },
             ScreenDefinition(
                 HistoryScreen,
                 R.string.screen_history,
@@ -74,7 +74,7 @@ object ScreenRegistry {
                 R.string.cron_inbox_title,
                 Icons.Filled.Inbox,
                 AppGroup.CONVERSE,
-            ) { _, _ -> InboxOverviewContent() },
+            ) { _, onBack -> InboxOverviewContent(onBack = onBack) },
             ScreenDefinition(
                 InboxMessagesScreen,
                 R.string.cron_inbox_title,
@@ -98,18 +98,19 @@ object ScreenRegistry {
                 R.string.screen_connections,
                 Icons.Filled.Dns,
                 AppGroup.CONFIGURE,
-            ) { _, _ -> ConnectionsPage() },
+            ) { _, onBack -> ConnectionsPage(onBack = onBack) },
             ScreenDefinition(
                 SettingsScreen,
                 R.string.screen_settings,
                 Icons.Filled.Settings,
                 // Fork (homie): „Apps entdecken“ adds settings itself.
                 null,
-            ) { _, _ ->
+            ) { _, onBack ->
                 SettingsScreenContent(
                     onNavigateToLogin = {
                         NavigationController.navigateTo(AuthLoginScreen)
                     },
+                    onBack = onBack,
                 )
             },
         )

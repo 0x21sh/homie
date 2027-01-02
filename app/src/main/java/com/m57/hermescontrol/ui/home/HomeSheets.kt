@@ -71,6 +71,7 @@ import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import com.m57.hermescontrol.ui.common.TonalDefaults
+import com.m57.hermescontrol.ui.orbit.OrbitAgentTabIcon
 import com.m57.hermescontrol.ui.orbit.OrbitTileButton
 import com.m57.hermescontrol.ui.settings.components.SettingsSegmentedCard
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -79,13 +80,75 @@ import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 private val HomeSheetTileShape: androidx.compose.ui.graphics.Shape
     @Composable get() = TonalDefaults.CardShape
 
-private data class HomeAppTile(
+internal data class HomeAppTile(
     val id: Any,
+    /** Stable id used by the Orbit nav store and picker; independent of the tile's nav key. */
+    val stableId: String,
     val label: Int,
     val icon: ImageVector,
     val onClick: () -> Unit,
     val testTag: String = "home_app_tile",
 )
+
+/** One active-profile page offered in the app drawer and the Orbit nav picker. */
+internal data class HomeProfilePage(
+    val navId: String,
+    val tileId: String,
+    val label: Int,
+    val icon: ImageVector,
+    val page: BotSettingsPage?,
+)
+
+internal val HomeProfilePages: List<HomeProfilePage> =
+    listOf(
+        HomeProfilePage(
+            "home_apps_profile_settings",
+            "profile_settings",
+            R.string.home_apps_profile_settings,
+            Icons.Outlined.ManageAccounts,
+            null,
+        ),
+        HomeProfilePage(
+            "screen_memory",
+            "bot_memory",
+            R.string.screen_memory,
+            Icons.Outlined.Psychology,
+            BotSettingsPage.MEMORY,
+        ),
+        HomeProfilePage(
+            "screen_projects",
+            "bot_projects",
+            R.string.screen_projects,
+            Icons.Outlined.Workspaces,
+            BotSettingsPage.PROJECTS,
+        ),
+        HomeProfilePage(
+            "screen_skills",
+            "bot_skills",
+            R.string.screen_skills,
+            Icons.Outlined.AutoAwesome,
+            BotSettingsPage.SKILLS,
+        ),
+        HomeProfilePage(
+            "screen_analytics",
+            "bot_analytics",
+            R.string.screen_analytics,
+            Icons.Outlined.BarChart,
+            BotSettingsPage.ANALYTICS,
+        ),
+    )
+
+/** Stable app id for a drawer tile; Activity and Inbox keep the original Orbit tab ids. */
+internal fun homeAppStableId(
+    resources: android.content.res.Resources,
+    label: Int,
+): String =
+    when (label) {
+        R.string.screen_activity -> "activity"
+        R.string.cron_inbox_title -> "inbox"
+        R.string.orbit_tab_agents -> ORBIT_NAV_AGENTS_ID
+        else -> resources.getResourceEntryName(label)
+    }
 
 /**
  * Fork (homie): "Apps entdecken" behind the home grid button. Offers every destination the old
@@ -112,65 +175,9 @@ internal fun HomeAppsSheet(onDismiss: () -> Unit) {
 internal fun HomeAppsContent(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenAgents: (() -> Unit)? = null,
 ) {
-    val allTiles = rememberHomeAppTiles(onDismiss)
-    val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
-    // Same target as the profile name in the chat header: Bot Settings of the active profile.
-    val profileTile =
-        dataScope?.let { scope ->
-            HomeAppTile(
-                id = "profile_settings",
-                label = R.string.home_apps_profile_settings,
-                icon = Icons.Outlined.ManageAccounts,
-                onClick = {
-                    onDismiss()
-                    NavigationController.navigateTo(BotSettingsKey(scope.inMemoryKey()))
-                },
-                testTag = "home_apps_profile_settings",
-            )
-        }
-    // Fork (homie): the remaining per-profile pages stay reachable from the drawer too.
-    val profilePages =
-        remember(dataScope) {
-            dataScope
-                ?.let { scope ->
-                    val key = scope.inMemoryKey()
-
-                    fun page(
-                        id: String,
-                        label: Int,
-                        icon: ImageVector,
-                        page: BotSettingsPage,
-                    ) = HomeAppTile(
-                        id = id,
-                        label = label,
-                        icon = icon,
-                        onClick = {
-                            onDismiss()
-                            NavigationController.navigateTo(BotSettingsKey(key, page))
-                        },
-                        testTag = "home_apps_$id",
-                    )
-                    listOf(
-                        page("bot_memory", R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
-                        page(
-                            "bot_projects",
-                            R.string.screen_projects,
-                            Icons.Outlined.Workspaces,
-                            BotSettingsPage.PROJECTS,
-                        ),
-                        page("bot_skills", R.string.screen_skills, Icons.Outlined.AutoAwesome, BotSettingsPage.SKILLS),
-                        page(
-                            "bot_analytics",
-                            R.string.screen_analytics,
-                            Icons.Outlined.BarChart,
-                            BotSettingsPage.ANALYTICS,
-                        ),
-                    )
-                }.orEmpty()
-        }
-    // Default apps first (pinned order), everything else in registry order.
-    val tiles = homeAppsOrder(allTiles + listOfNotNull(profileTile) + profilePages, HomeAppsPinned) { it.id }
+    val tiles = rememberHomeAppDrawerTiles(onDismiss = onDismiss, onOpenAgents = onOpenAgents)
     // Fork (homie): the apps chosen with the pencil; the rest sits in the collapsed group below them.
     val resources = LocalContext.current.resources
     val idOf: (HomeAppTile) -> String = { resources.getResourceEntryName(it.label) }
@@ -217,6 +224,46 @@ internal fun HomeAppsContent(
             }
         }
     }
+}
+
+/** Fork (homie): every tile of the app drawer, in drawer order (independent of visibility). */
+@Composable
+internal fun rememberHomeAppDrawerTiles(
+    onDismiss: () -> Unit,
+    onOpenAgents: (() -> Unit)? = null,
+): List<HomeAppTile> {
+    val allTiles = rememberHomeAppTiles(onDismiss, onOpenAgents)
+    val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
+    val resources = LocalContext.current.resources
+    val profileTiles =
+        remember(dataScope, resources, onDismiss) {
+            dataScope
+                ?.let { scope ->
+                    val key = scope.inMemoryKey()
+                    HomeProfilePages.map { entry ->
+                        HomeAppTile(
+                            id = entry.tileId,
+                            stableId = entry.navId,
+                            label = entry.label,
+                            icon = entry.icon,
+                            onClick = {
+                                onDismiss()
+                                val destination = entry.page
+                                NavigationController.navigateTo(
+                                    if (destination == null) {
+                                        BotSettingsKey(key)
+                                    } else {
+                                        BotSettingsKey(key, destination)
+                                    },
+                                )
+                            },
+                            testTag = "home_apps_${entry.tileId}",
+                        )
+                    }
+                }.orEmpty()
+        }
+    // Default apps first (pinned order), everything else in registry order.
+    return homeAppsOrder(allTiles + profileTiles, HomeAppsPinned) { it.id }
 }
 
 /** Classic apps sheet: pencil bottom left opens the visible-apps editor. */
@@ -313,16 +360,41 @@ private fun HomeAppEditCell(
 
 /** Fork (homie): every app of the registry, in group order. */
 @Composable
-private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
+private fun rememberHomeAppTiles(
+    onDismiss: () -> Unit,
+    onOpenAgents: (() -> Unit)? = null,
+): List<HomeAppTile> {
+    val resources = LocalContext.current.resources
+
     fun tile(
         key: NavKey,
         label: Int,
         icon: ImageVector,
-    ) = HomeAppTile(key, label, icon, onClick = {
-        onDismiss()
-        NavigationController.navigateTo(key)
-    })
+    ) = HomeAppTile(
+        id = key,
+        stableId = homeAppStableId(resources, label),
+        label = label,
+        icon = icon,
+        onClick = {
+            onDismiss()
+            NavigationController.navigateTo(key)
+        },
+    )
     return buildList {
+        if (onOpenAgents != null) {
+            add(
+                HomeAppTile(
+                    id = ORBIT_NAV_AGENTS_ID,
+                    stableId = ORBIT_NAV_AGENTS_ID,
+                    label = R.string.orbit_tab_agents,
+                    icon = OrbitAgentTabIcon,
+                    onClick = {
+                        onDismiss()
+                        onOpenAgents()
+                    },
+                ),
+            )
+        }
         com.m57.hermescontrol.AppGroup.entries.forEach { group ->
             ScreenRegistry.ALL_SCREENS
                 .filter { it.appGroup == group }
@@ -335,10 +407,10 @@ private fun rememberHomeAppTiles(onDismiss: () -> Unit): List<HomeAppTile> {
 
 /** Fork (homie): the default apps lead in this order; everything else follows in registry order. */
 private val HomeAppsPinned: List<Any> =
-    listOf(SettingsScreen, "profile_settings", KanbanScreen)
+    listOf("agents", SettingsScreen, "profile_settings", KanbanScreen)
 
 @Composable
-private fun HomeAppTileCell(tile: HomeAppTile) {
+internal fun HomeAppTileCell(tile: HomeAppTile) {
     if (LocalAppDesign.current == AppDesign.ORBIT) {
         // Orbit `.tiles`: 62×58dp icon plate with a 12sp label, no card background.
         OrbitTileButton(

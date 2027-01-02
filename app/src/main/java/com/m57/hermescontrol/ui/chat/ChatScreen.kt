@@ -252,6 +252,7 @@ internal fun canStartAttachmentSave(
 fun ChatScreen(
     modifier: Modifier = Modifier,
     sessionId: String? = null,
+    onBack: (() -> Unit)? = null,
     viewModel: ChatViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -938,15 +939,16 @@ fun ChatScreen(
     val reportChooserTitle = stringResource(R.string.chat_message_report_chooser)
     val pinnedFeedback = stringResource(R.string.chat_pinned_feedback_pinned)
     val unpinnedFeedback = stringResource(R.string.chat_pinned_feedback_unpinned)
-    val navigateBackFromChat: () -> Unit = {
-        val pending = NavigationController.chatReturnScreen
-        if (pending != null) {
-            NavigationController.consumeChatReturnScreen()
-            NavigationController.navigateTo(pending)
-        } else {
-            NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen)
+    val navigateBackFromChat: () -> Unit =
+        onBack ?: {
+            val pending = NavigationController.chatReturnScreen
+            if (pending != null) {
+                NavigationController.consumeChatReturnScreen()
+                NavigationController.navigateTo(pending)
+            } else {
+                NavigationController.navigateTo(com.m57.hermescontrol.BotHomeScreen)
+            }
         }
-    }
     val messageMenuActions =
         MessageMenuActions(
             onReply = viewModel::setReplyToMessage,

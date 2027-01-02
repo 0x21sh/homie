@@ -8,10 +8,10 @@ import com.m57.hermescontrol.data.local.AuthManager
 
 /** Reuse the connection settings flow, including before the first server login. */
 @Composable
-internal fun ConnectionsPage() {
+internal fun ConnectionsPage(onBack: () -> Unit = { NavigationController.goBack() }) {
     val token by AuthManager.tokenFlow.collectAsStateWithLifecycle()
     SettingsConnectionPage(
-        onBack = { NavigationController.goBack() },
+        onBack = onBack,
         onLogout = {},
         showLogout = !token.isNullOrBlank(),
     )

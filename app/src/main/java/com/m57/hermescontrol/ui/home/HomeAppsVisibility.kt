@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 internal val HOME_APPS_DEFAULT_VISIBLE: List<String> =
     listOf(
+        "orbit_tab_agents",
         "screen_settings",
         "home_apps_profile_settings",
         "screen_activity",

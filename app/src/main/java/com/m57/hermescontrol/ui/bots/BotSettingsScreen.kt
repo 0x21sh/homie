@@ -82,16 +82,22 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 private const val SCOPE_FLOW_TIMEOUT_MS = 2_000L
 
 @Composable
-internal fun BotSettingsDestination(destination: BotSettingsKey) {
+internal fun BotSettingsDestination(
+    destination: BotSettingsKey,
+    onBack: (() -> Unit)? = null,
+) {
     // Bot settings share the Home/chat shell palette in every preset (redesign phase 1).
-    BotSettingsDestinationContent(destination)
+    BotSettingsDestinationContent(destination, onBack)
 }
 
 @Composable
-private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
+private fun BotSettingsDestinationContent(
+    destination: BotSettingsKey,
+    onBackOverride: (() -> Unit)?,
+) {
     val dataScope by AuthManager.dataScopeFlow.collectAsStateWithLifecycle()
     val scope = dataScope
-    val onBack: () -> Unit = { NavigationController.goBack() }
+    val onBack: () -> Unit = onBackOverride ?: { NavigationController.goBack() }
     var switching by remember { mutableStateOf<BotCarouselSwitch?>(null) }
     var finishedSwitches by remember { mutableIntStateOf(0) }
     // While the carousel switches, route and scope change one after the other; both ends are ours.
