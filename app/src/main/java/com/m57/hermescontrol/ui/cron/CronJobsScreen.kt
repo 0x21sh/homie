@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -91,6 +92,7 @@ fun CronJobsScreen(
     val attention = if (showingInbox) rememberInboxAttention(dataScope, attentionRefresh) else null
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val openError = stringResource(R.string.bots_open_profile_failed)
     var openingAttention by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -188,7 +190,7 @@ fun CronJobsScreen(
                     onValueChange = viewModel::updateRoutineAskText,
                     onSubmit = {
                         viewModel.submitRoutineAsk { sentence ->
-                            context.getString(R.string.routine_ask_prefix, sentence)
+                            resources.getString(R.string.routine_ask_prefix, sentence)
                         }
                     },
                     blocked = state.routineAskBlocked,
