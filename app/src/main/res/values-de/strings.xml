@@ -2260,7 +2260,7 @@
     <string name="remote_bot_reason_unconfirmed">Der Beitritt wurde nicht bestätigt.</string>
     <string name="remote_bot_reason_other">Der Bot kann gerade nicht beitreten.</string>
     <!-- Fork (homie): read-only Tickets app (issue #187) -->
-    <string name="screen_tickets">Tickets</string>
+    <string name="screen_tickets">T3 Code</string>
     <string name="tickets_detail_title">#%1$d</string>
     <string name="tickets_filter_all">Alle</string>
     <string name="tickets_filter_mine">Meine</string>
