@@ -117,7 +117,7 @@ internal fun TicketsFailureContent(
     }
 }
 
-private fun serverErrorTitleRes(code: String): Int =
+internal fun serverErrorTitleRes(code: String): Int =
     when (code) {
         "bad_request" -> R.string.tickets_error_server_bad_request
         "not_found" -> R.string.tickets_error_server_not_found

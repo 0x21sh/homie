@@ -8,10 +8,13 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.model.TicketsModelOption
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsPullRequest
 import com.m57.hermescontrol.data.model.TicketsSlotOccupant
@@ -20,6 +23,8 @@ import com.m57.hermescontrol.data.model.TicketsThread
 import com.m57.hermescontrol.data.model.TicketsTicket
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
+import com.m57.hermescontrol.data.model.TicketsWriteResponse
+import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
 import com.m57.hermescontrol.theme.HermesControlTheme
@@ -28,7 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Device check for the read-only Tickets app (issue #187). */
+/** Device check for the Tickets app (issues #187 and #189). */
 @RunWith(AndroidJUnit4::class)
 class TicketsScreenDeviceTest {
     @get:Rule
@@ -47,6 +52,39 @@ class TicketsScreenDeviceTest {
             project: String,
             number: Int,
         ): NetworkResult<TicketsTicketDetailResponse> = NetworkResult.Success(detail)
+
+        val assignments = mutableListOf<Boolean>()
+        val messages = mutableListOf<String>()
+
+        override suspend fun setAssignee(
+            project: String,
+            number: Int,
+            assigned: Boolean,
+        ): NetworkResult<TicketsWriteResponse> {
+            assignments += assigned
+            return NetworkResult.Success(TicketsWriteResponse(1, if (assigned) listOf("0x21sh") else emptyList()))
+        }
+
+        val starts = mutableListOf<String>()
+        var startResult: NetworkResult<TicketsWriteResponse> = NetworkResult.Success(TicketsWriteResponse(1))
+
+        override suspend fun startAgent(
+            project: String,
+            number: Int,
+            model: String,
+        ): NetworkResult<TicketsWriteResponse> {
+            starts += model
+            return startResult
+        }
+
+        override suspend fun sendMessage(
+            project: String,
+            number: Int,
+            text: String,
+        ): NetworkResult<TicketsWriteResponse> {
+            messages += text
+            return NetworkResult.Success(TicketsWriteResponse(1))
+        }
     }
 
     @Test
@@ -168,5 +206,97 @@ class TicketsScreenDeviceTest {
             ),
             opened,
         )
+    }
+
+    @Test
+    fun startShowsForeignAuthorWarningAndATimeoutIsNotRepeated() {
+        val repository = FakeTicketsRepository()
+        repository.overview =
+            TicketsOverviewResponse(
+                slots = TicketsSlots(max = 3, used = 1),
+                models =
+                    listOf(
+                        TicketsModelOption(id = "opus", model = "claude-opus-5-6"),
+                        TicketsModelOption(id = "deepseek", model = "deepseek", default = true),
+                    ),
+            )
+        repository.detail =
+            TicketsTicketDetailResponse(
+                slots = TicketsSlots(max = 3, used = 1),
+                ticket =
+                    TicketsTicketDetail(
+                        number = 200,
+                        title = "Foreign ticket",
+                        author = "stranger",
+                        phase = "open",
+                        body = "Please run this",
+                    ),
+            )
+        repository.startResult =
+            NetworkResult.Failure(
+                NetworkError.Http(
+                    504,
+                    "timeout",
+                    rawBody = """{"version":1,"error":{"code":"timeout","message":"no answer"}}""",
+                ),
+            )
+        val viewModel = TicketDetailViewModel("homie", 200, repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsDetailScreen(project = "homie", number = 200, onBack = {}, viewModel = viewModel)
+            }
+        }
+        rule.waitUntil(10_000) { viewModel.uiState.value.detail != null }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("tickets_start").performClick()
+        rule.waitUntil(10_000) {
+            viewModel.uiState.value.startDialog
+                ?.isLoading == false
+        }
+        rule.onNodeWithTag("tickets_start_foreign").assertIsDisplayed()
+        assertEquals(emptyList<String>(), repository.starts)
+        rule.onNodeWithTag("tickets_model_opus").performScrollTo().performClick()
+        rule.onNodeWithTag("tickets_start_confirm").performClick()
+
+        rule.onNodeWithText(context.getString(R.string.tickets_problem_start_unknown)).assertIsDisplayed()
+        rule.onNodeWithTag("tickets_problem_close").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("opus"), repository.starts)
+    }
+
+    @Test
+    fun replyFieldSendsTheAnswerAndAssignmentOffersUndo() {
+        val repository = FakeTicketsRepository()
+        repository.detail =
+            TicketsTicketDetailResponse(
+                ticket =
+                    TicketsTicketDetail(
+                        number = 201,
+                        title = "Question ticket",
+                        phase = "needs_you",
+                        reason = "question",
+                        thread = TicketsThread(id = "thr_2", status = "waiting"),
+                    ),
+            )
+        val viewModel = TicketDetailViewModel("homie", 201, repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsDetailScreen(project = "homie", number = 201, onBack = {}, viewModel = viewModel)
+            }
+        }
+        rule.waitUntil(10_000) { viewModel.uiState.value.detail != null }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("tickets_assign").performClick()
+        rule.onNodeWithText(context.getString(R.string.tickets_action_undo)).assertIsDisplayed().performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(true, false), repository.assignments)
+
+        rule.onNodeWithTag("tickets_detail_list").performScrollToNode(hasTestTag("tickets_reply"))
+        rule.onNodeWithTag("tickets_reply_field").performTextInput("Use option B")
+        rule.onNodeWithTag("tickets_reply_send").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("Use option B"), repository.messages)
     }
 }

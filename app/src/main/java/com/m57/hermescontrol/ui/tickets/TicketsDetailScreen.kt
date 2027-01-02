@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,10 +22,16 @@ import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +45,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.TicketsPullRequest
 import com.m57.hermescontrol.data.model.TicketsThread
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
@@ -56,7 +64,12 @@ fun TicketsDetailScreen(
     number: Int,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TicketDetailViewModel = viewModel { TicketDetailViewModel(project, number) },
+    startRequested: Boolean = false,
+    // Keyed: without a key every ticket would share the first one's ViewModel, and its actions.
+    viewModel: TicketDetailViewModel =
+        viewModel(key = "ticket:${AuthManager.currentDataScope()?.inMemoryKey()}:$project:$number") {
+            TicketDetailViewModel(project, number)
+        },
     openUrl: ((String) -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -67,6 +80,17 @@ fun TicketsDetailScreen(
         runTicketsPolling(lifecycleOwner.lifecycle) { viewModel.refresh() }
     }
 
+    var startHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(viewModel) {
+        if (startRequested && !startHandled) {
+            startHandled = true
+            viewModel.openStartDialog()
+        }
+    }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    TicketsNoticeEffect(state.notice, snackbarHostState, viewModel)
+
     val detail = state.detail
     val ticket = detail?.ticket
     HermesScaffold(
@@ -75,6 +99,7 @@ fun TicketsDetailScreen(
         navigationIcon = NavIcon.Back(onBack = onBack),
         onRefresh = { viewModel.refresh(isPull = true) },
         isRefreshing = state.isRefreshing,
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.imePadding()) },
         actions = {
             if (ticket?.url?.isNotBlank() == true) {
                 HermesIconButton(
@@ -109,7 +134,7 @@ fun TicketsDetailScreen(
 
             else -> {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().testTag("tickets_detail_list"),
+                    modifier = Modifier.fillMaxSize().imePadding().testTag("tickets_detail_list"),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -124,6 +149,16 @@ fun TicketsDetailScreen(
                             ticket = ticket,
                             t3Available = detail.t3Available,
                             open = open,
+                        )
+                    }
+                    item(key = "actions") {
+                        TicketsActionsCard(
+                            ticket = ticket,
+                            t3Available = detail.t3Available,
+                            slots = detail.slots,
+                            writing = state.writing,
+                            onAssign = { viewModel.setAssignee(it) },
+                            onStart = viewModel::openStartDialog,
                         )
                     }
                     item(key = "meta") {
@@ -188,9 +223,34 @@ fun TicketsDetailScreen(
                             }
                         }
                     }
+                    if (ticket.thread != null) {
+                        item(key = "reply") {
+                            TicketsReplyCard(
+                                isQuestion = TicketsReason.fromWire(ticket.reason) == TicketsReason.QUESTION,
+                                t3Available = detail.t3Available,
+                                draft = state.draft,
+                                writing = state.writing,
+                                onDraftChange = viewModel::setDraft,
+                                onSend = viewModel::sendMessage,
+                            )
+                        }
+                    }
                 }
             }
         }
+    }
+
+    state.startDialog?.let { dialog ->
+        TicketsStartDialogContent(
+            dialog = dialog,
+            number = number,
+            onSelectModel = viewModel::selectModel,
+            onConfirm = viewModel::confirmStart,
+            onDismiss = viewModel::dismissStartDialog,
+        )
+    }
+    state.problem?.let { problem ->
+        TicketsProblemDialog(problem = problem, onDismiss = viewModel::dismissProblem)
     }
 }
 

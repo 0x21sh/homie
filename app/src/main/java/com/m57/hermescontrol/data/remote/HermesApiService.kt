@@ -95,6 +95,7 @@ import com.m57.hermescontrol.data.model.VoiceLiveSessionRequest
 import com.m57.hermescontrol.data.model.VoiceLiveSessionResponse
 import com.m57.hermescontrol.data.model.VoiceLiveStatusResponse
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -542,7 +543,7 @@ interface HermesApiService : KanbanApiService {
     @GET("api/plugins/kanban/boards")
     suspend fun getKanbanBoards(): Response<KanbanBoardsResponse>
 
-    // ── homie-tickets plugin (read-only, issue #187) ──────────────────
+    // ── homie-tickets plugin (issues #187 and #189) ──────────────────
     // Raw JSON because the plugin uses camelCase while the shared Json uses SnakeCase.
     @GET("api/plugins/homie-tickets/overview")
     suspend fun getTicketsOverviewRaw(
@@ -553,6 +554,34 @@ interface HermesApiService : KanbanApiService {
     suspend fun getTicketDetailRaw(
         @Path("project") project: String,
         @Path("nr") number: Int,
+    ): Response<JsonElement>
+
+    // Writes (issue #189). Only call these through ApiClient.ticketsWriteApi(), which never re-sends.
+    @PUT("api/plugins/homie-tickets/tickets/{project}/{nr}/assignee")
+    suspend fun assignTicket(
+        @Path("project") project: String,
+        @Path("nr") number: Int,
+        @Body body: JsonObject,
+    ): Response<JsonElement>
+
+    @DELETE("api/plugins/homie-tickets/tickets/{project}/{nr}/assignee")
+    suspend fun unassignTicket(
+        @Path("project") project: String,
+        @Path("nr") number: Int,
+    ): Response<JsonElement>
+
+    @POST("api/plugins/homie-tickets/tickets/{project}/{nr}/start")
+    suspend fun startTicketAgent(
+        @Path("project") project: String,
+        @Path("nr") number: Int,
+        @Body body: JsonObject,
+    ): Response<JsonElement>
+
+    @POST("api/plugins/homie-tickets/tickets/{project}/{nr}/messages")
+    suspend fun sendTicketMessage(
+        @Path("project") project: String,
+        @Path("nr") number: Int,
+        @Body body: JsonObject,
     ): Response<JsonElement>
 
     @GET("api/plugins/kanban/board")

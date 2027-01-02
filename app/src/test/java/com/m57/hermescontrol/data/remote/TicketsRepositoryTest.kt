@@ -8,6 +8,9 @@ import com.m57.hermescontrol.ui.tickets.TicketsFailure
 import com.m57.hermescontrol.ui.tickets.classifyTicketsError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -35,7 +38,12 @@ class TicketsRepositoryTest {
                 .addConverterFactory(OkHttpProvider.json.asConverterFactory("application/json".toMediaType()))
                 .build()
                 .create(HermesApiService::class.java)
-        repository = TicketsRepositoryImpl(apiProvider = { api }, ioDispatcher = Dispatchers.Unconfined)
+        repository =
+            TicketsRepositoryImpl(
+                apiProvider = { api },
+                ioDispatcher = Dispatchers.Unconfined,
+                writeApiProvider = { api },
+            )
     }
 
     @After
@@ -143,5 +151,47 @@ class TicketsRepositoryTest {
             mockServer.enqueue(MockResponse().setResponseCode(200).setBody("{not json"))
             val invalid = repository.getOverview() as NetworkResult.Failure
             assertTrue(classifyTicketsError(invalid.error) is TicketsFailure.General)
+        }
+
+    @Test
+    fun `write routes carry the fixed method, path and JSON body`() =
+        runBlocking {
+            repeat(4) { mockServer.enqueue(MockResponse().setBody("""{"version":1,"assignees":["0x21sh"]}""")) }
+            repository.setAssignee("homie", 7, assigned = true)
+            repository.setAssignee("homie", 7, assigned = false)
+            repository.startAgent("homie", 7, "opus")
+            repository.sendMessage("homie", 7, "a \"quoted\"\nanswer")
+
+            val sent = List(4) { mockServer.takeRequest() }
+            val ticket = "/api/plugins/homie-tickets/tickets/homie/7"
+            assertEquals(
+                listOf(
+                    "PUT $ticket/assignee",
+                    "DELETE $ticket/assignee",
+                    "POST $ticket/start",
+                    "POST $ticket/messages",
+                ),
+                sent.map { "${it.method} ${it.path}" },
+            )
+            assertEquals("""{"model":"opus"}""", sent[2].body.readUtf8())
+            assertEquals(
+                "a \"quoted\"\nanswer",
+                Json
+                    .parseToJsonElement(sent[3].body.readUtf8())
+                    .jsonObject
+                    .getValue("text")
+                    .jsonPrimitive.content,
+            )
+            assertTrue(sent[2].getHeader("Content-Type")!!.startsWith("application/json"))
+        }
+
+    @Test
+    fun `failed writes are sent exactly once`() =
+        runBlocking {
+            listOf(503, 504, 429).forEach { status ->
+                mockServer.enqueue(MockResponse().setResponseCode(status))
+                assertTrue(repository.startAgent("homie", 7, "opus") is NetworkResult.Failure)
+            }
+            assertEquals(3, mockServer.requestCount)
         }
 }

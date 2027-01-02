@@ -3,10 +3,13 @@ package com.m57.hermescontrol.data.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Project shown by the read-only Tickets app in v1. */
+/** Project shown by the Tickets app in v1. */
 const val TICKETS_PROJECT = "homie"
 
-/** GitHub login used for the „Meine" filter in v1. The only place this name is pinned. */
+/** Limit the plugin puts on one message to an agent. */
+const val TICKETS_MAX_MESSAGE_LENGTH = 20_000
+
+/** GitHub login of the owner in v1 („Meine“, foreign-author warning). The only place this name is pinned. */
 const val TICKETS_OWNER = "0x21sh"
 
 @Serializable
@@ -103,6 +106,13 @@ data class TicketsThread(
 data class TicketsMessage(
     val role: String = "",
     val text: String = "",
+)
+
+/** Answer to a writing route; only the assignee routes carry [assignees]. */
+@Serializable
+data class TicketsWriteResponse(
+    val version: Int,
+    val assignees: List<String>? = null,
 )
 
 @Serializable

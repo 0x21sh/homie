@@ -196,6 +196,7 @@ private fun appEntryProvider(sessionId: String?) =
             com.m57.hermescontrol.ui.tickets.TicketsDetailScreen(
                 project = key.project,
                 number = key.number,
+                startRequested = key.startRequested,
                 onBack = { NavigationController.goBack() },
             )
         }

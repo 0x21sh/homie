@@ -5,11 +5,13 @@ import com.m57.hermescontrol.data.model.TicketsErrorBody
 import com.m57.hermescontrol.data.model.TicketsErrorEnvelope
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
+import com.m57.hermescontrol.data.model.TicketsWriteResponse
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.HermesApiService
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.remote.OkHttpProvider
+import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.remote.safeApiRead
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +19,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.put
 import retrofit2.Response
 
 interface TicketsRepository {
@@ -27,6 +32,25 @@ interface TicketsRepository {
         project: String,
         number: Int,
     ): NetworkResult<TicketsTicketDetailResponse>
+
+    /** The writes below are sent exactly once. After a failure, reload instead of calling again. */
+    suspend fun setAssignee(
+        project: String,
+        number: Int,
+        assigned: Boolean,
+    ): NetworkResult<TicketsWriteResponse>
+
+    suspend fun startAgent(
+        project: String,
+        number: Int,
+        model: String,
+    ): NetworkResult<TicketsWriteResponse>
+
+    suspend fun sendMessage(
+        project: String,
+        number: Int,
+        text: String,
+    ): NetworkResult<TicketsWriteResponse>
 }
 
 /** The plugin's v1 contract uses camelCase field names, unlike the rest of the gateway. */
@@ -35,6 +59,7 @@ private val ticketsJson = Json { ignoreUnknownKeys = true }
 class TicketsRepositoryImpl(
     private val apiProvider: () -> HermesApiService = { ApiClient.hermesApi },
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val writeApiProvider: () -> HermesApiService = { ApiClient.ticketsWriteApi() },
 ) : TicketsRepository {
     override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> =
         withContext(ioDispatcher) {
@@ -53,11 +78,51 @@ class TicketsRepositoryImpl(
             }
         }
 
+    override suspend fun setAssignee(
+        project: String,
+        number: Int,
+        assigned: Boolean,
+    ): NetworkResult<TicketsWriteResponse> =
+        writeTicketsJson {
+            if (assigned) {
+                assignTicket(project, number, JsonObject(emptyMap()))
+            } else {
+                unassignTicket(project, number)
+            }
+        }
+
+    override suspend fun startAgent(
+        project: String,
+        number: Int,
+        model: String,
+    ): NetworkResult<TicketsWriteResponse> =
+        writeTicketsJson { startTicketAgent(project, number, buildJsonObject { put("model", model) }) }
+
+    override suspend fun sendMessage(
+        project: String,
+        number: Int,
+        text: String,
+    ): NetworkResult<TicketsWriteResponse> =
+        writeTicketsJson { sendTicketMessage(project, number, buildJsonObject { put("text", text) }) }
+
+    private suspend fun writeTicketsJson(
+        call: suspend HermesApiService.() -> Response<JsonElement>,
+    ): NetworkResult<TicketsWriteResponse> =
+        withContext(ioDispatcher) {
+            val result = safeApiCall<JsonElement>(retries = 0) { writeApiProvider().call() }
+            decodeTicketsJson(TicketsWriteResponse.serializer(), result)
+        }
+
     private suspend fun <T> readTicketsJson(
         serializer: KSerializer<T>,
         call: suspend () -> Response<JsonElement>,
+    ): NetworkResult<T> = decodeTicketsJson(serializer, safeApiRead<JsonElement> { call() })
+
+    private fun <T> decodeTicketsJson(
+        serializer: KSerializer<T>,
+        result: NetworkResult<JsonElement>,
     ): NetworkResult<T> =
-        when (val result = safeApiRead<JsonElement> { call() }) {
+        when (result) {
             is NetworkResult.Success -> {
                 try {
                     NetworkResult.Success(ticketsJson.decodeFromJsonElement(serializer, result.data))

@@ -2,11 +2,17 @@ package com.m57.hermescontrol.ui.tickets
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.m57.hermescontrol.data.model.TICKETS_MAX_MESSAGE_LENGTH
+import com.m57.hermescontrol.data.model.TicketsModelOption
+import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
+import com.m57.hermescontrol.data.model.TicketsWriteResponse
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
 import com.m57.hermescontrol.data.repository.TicketsRepositoryImpl
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +25,32 @@ data class TicketDetailUiState(
     val isRefreshing: Boolean = false,
     val failure: TicketsFailure? = null,
     val staleAt: Long? = null,
+    /** The write in flight; every other write is ignored until it ends. */
+    val writing: TicketsAction? = null,
+    val draft: String = "",
+    val startDialog: TicketsStartDialog? = null,
+    val notice: TicketsNotice? = null,
+    val problem: TicketsWriteProblem? = null,
+)
+
+/** What the start confirmation shows, loaded when it opens and not changed by later polls. */
+data class TicketsStartDialog(
+    val isLoading: Boolean = true,
+    val ticket: TicketsTicketDetail? = null,
+    val models: List<TicketsModelOption> = emptyList(),
+    val model: String? = null,
+    val block: TicketsStartBlock? = null,
+    val failure: TicketsFailure? = null,
+) {
+    val canConfirm: Boolean get() = !isLoading && ticket != null && model != null && block == null
+}
+
+/** A successful write, shown once. */
+data class TicketsNotice(
+    val id: Long,
+    val action: TicketsAction,
+    val assigned: Boolean = false,
+    val canUndo: Boolean = false,
 )
 
 class TicketDetailViewModel(
@@ -32,6 +64,8 @@ class TicketDetailViewModel(
 
     private var loadJob: Job? = null
     private var lastSuccessAt: Long? = null
+    private var dialogJob: Job? = null
+    private var noticeId = 0L
 
     fun refresh(isPull: Boolean = false) {
         if (isPull) {
@@ -93,5 +127,133 @@ class TicketDetailViewModel(
                     }
                 }
             }
+    }
+
+    fun setDraft(text: String) {
+        _uiState.update { it.copy(draft = text.take(TICKETS_MAX_MESSAGE_LENGTH)) }
+    }
+
+    fun setAssignee(
+        assigned: Boolean,
+        canUndo: Boolean = true,
+    ) {
+        write(TicketsAction.ASSIGN, { repository.setAssignee(project, number, assigned) }) { state, response ->
+            val detail = state.detail
+            val ticket = detail?.ticket
+            val updated =
+                if (ticket != null && response.assignees != null) {
+                    detail.copy(ticket = ticket.copy(assignees = response.assignees))
+                } else {
+                    detail
+                }
+            state.copy(detail = updated, notice = nextNotice(TicketsAction.ASSIGN, assigned, canUndo))
+        }
+    }
+
+    fun openStartDialog() {
+        if (_uiState.value.writing != null) return
+        dialogJob?.cancel()
+        _uiState.update { it.copy(startDialog = TicketsStartDialog()) }
+        dialogJob =
+            viewModelScope.launch {
+                // Fresh on purpose: the agent reads the ticket as it is now. Models only come with the overview.
+                val overview = async { repository.getOverview(project) }
+                val detail = repository.getTicketDetail(project, number)
+                val dialog = startDialogFor(overview.await(), detail)
+                _uiState.update { if (it.startDialog == null) it else it.copy(startDialog = dialog) }
+            }
+    }
+
+    private fun startDialogFor(
+        overview: NetworkResult<TicketsOverviewResponse>,
+        detail: NetworkResult<TicketsTicketDetailResponse>,
+    ): TicketsStartDialog {
+        fun failed(failure: TicketsFailure) = TicketsStartDialog(isLoading = false, failure = failure)
+
+        val list =
+            when (overview) {
+                is NetworkResult.Success -> overview.data
+                is NetworkResult.Failure -> return failed(classifyTicketsError(overview.error))
+            }
+        val data =
+            when (detail) {
+                is NetworkResult.Success -> detail.data
+                is NetworkResult.Failure -> return failed(classifyTicketsError(detail.error))
+            }
+        val ticket = data.ticket ?: return failed(TicketsFailure.General(null))
+        val models = list.models.filter { it.id.isNotBlank() }
+        return TicketsStartDialog(
+            isLoading = false,
+            ticket = ticket,
+            models = models,
+            model = (models.firstOrNull { it.default } ?: models.firstOrNull())?.id,
+            block = ticketsStartBlock(ticket.phase, ticket.thread != null, data.t3Available, data.slots),
+        )
+    }
+
+    fun selectModel(id: String) {
+        _uiState.update { state -> state.copy(startDialog = state.startDialog?.copy(model = id)) }
+    }
+
+    fun dismissStartDialog() {
+        dialogJob?.cancel()
+        _uiState.update { it.copy(startDialog = null) }
+    }
+
+    fun confirmStart() {
+        val dialog = _uiState.value.startDialog?.takeIf { it.canConfirm } ?: return
+        val model = dialog.model ?: return
+        _uiState.update { it.copy(startDialog = null) }
+        write(TicketsAction.START, { repository.startAgent(project, number, model) }) { state, _ ->
+            state.copy(notice = nextNotice(TicketsAction.START))
+        }
+    }
+
+    fun sendMessage() {
+        val text = _uiState.value.draft
+        if (text.isBlank()) return
+        write(TicketsAction.SEND, { repository.sendMessage(project, number, text) }) { state, _ ->
+            // Keep whatever was typed while the message was on its way.
+            val draft = if (state.draft == text) "" else state.draft
+            state.copy(draft = draft, notice = nextNotice(TicketsAction.SEND))
+        }
+    }
+
+    fun consumeNotice() {
+        _uiState.update { it.copy(notice = null) }
+    }
+
+    fun dismissProblem() {
+        _uiState.update { it.copy(problem = null) }
+    }
+
+    private fun nextNotice(
+        action: TicketsAction,
+        assigned: Boolean = false,
+        canUndo: Boolean = false,
+    ) = TicketsNotice(++noticeId, action, assigned, canUndo)
+
+    /** Sends [call] once. Whatever the answer, the ticket is reloaded afterwards. */
+    private fun write(
+        action: TicketsAction,
+        call: suspend () -> NetworkResult<TicketsWriteResponse>,
+        onSuccess: (TicketDetailUiState, TicketsWriteResponse) -> TicketDetailUiState,
+    ) {
+        if (_uiState.value.writing != null) return
+        _uiState.update { it.copy(writing = action, notice = null, problem = null) }
+        viewModelScope.launch {
+            val result = call()
+            _uiState.update { state ->
+                val done = state.copy(writing = null)
+                when (result) {
+                    is NetworkResult.Success -> onSuccess(done, result.data)
+                    is NetworkResult.Failure -> done.copy(problem = classifyTicketsWrite(action, result.error))
+                }
+            }
+            // A poll that started before the write would show the old state.
+            loadJob?.cancel()
+            loadJob = null
+            refresh()
+        }
     }
 }
