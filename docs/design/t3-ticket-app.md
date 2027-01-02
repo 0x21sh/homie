@@ -249,6 +249,8 @@ Nach v1a lohnt sich ein Halt: Reicht die Übersicht im Alltag, oder fehlt etwas 
 
 ## 10. Nutzung durch andere
 
+Weitergeführt in [Tickets-App für beliebige Repos](t3-tickets-any-repo.md) (Issue #200).
+
 v1 ist für Thomas' Aufbau gedacht. Damit andere die App nutzen können, gelten diese Voraussetzungen:
 
 | Wo | Voraussetzung |
