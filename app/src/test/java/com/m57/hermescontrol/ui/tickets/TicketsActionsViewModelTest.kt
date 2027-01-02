@@ -51,6 +51,7 @@ class TicketsActionsViewModelTest {
         var writeGate: CompletableDeferred<Unit>? = null
         var readGate: CompletableDeferred<Unit>? = null
         val writes = mutableListOf<String>()
+        val merges = mutableListOf<Int>()
         val starts = mutableListOf<Triple<String, String?, Boolean>>()
         var detailCalls = 0
 
@@ -114,6 +115,14 @@ class TicketsActionsViewModelTest {
             number: Int,
             text: String,
         ) = write("send $text")
+
+        override suspend fun mergeTicket(
+            project: String,
+            number: Int,
+        ): NetworkResult<TicketsWriteResponse> {
+            merges += number
+            return write("merge $number")
+        }
 
         override suspend fun draftTicket(
             project: String,
@@ -340,6 +349,78 @@ class TicketsActionsViewModelTest {
 
         assertEquals("answer", state.draft)
         assertTrue(state.problem!!.outcomeUnknown)
+    }
+
+    @Test
+    fun `merge needs confirmation, writes once and reloads the ticket`() {
+        viewModel.openMergeDialog(12)
+        idle()
+        assertEquals(12, state.mergeDialog)
+        assertTrue(repository.writes.isEmpty())
+
+        viewModel.dismissMergeDialog()
+        idle()
+        assertNull(state.mergeDialog)
+        assertTrue(repository.writes.isEmpty())
+
+        viewModel.openMergeDialog(12)
+        viewModel.confirmMerge()
+        viewModel.confirmMerge()
+        idle()
+
+        assertEquals(listOf("merge 7"), repository.writes)
+        assertEquals(listOf(7), repository.merges)
+        assertNull(state.mergeDialog)
+        assertEquals(TicketsAction.MERGE, state.notice?.action)
+        assertTrue(repository.detailCalls > 0)
+    }
+
+    @Test
+    fun `refused merge shows not_mergeable and reloads without marking the outcome unknown`() {
+        repository.writeResult = refusal(409, "not_mergeable")
+        val reads = repository.detailCalls
+        viewModel.openMergeDialog(12)
+        viewModel.confirmMerge()
+        idle()
+
+        assertEquals(listOf("merge 7"), repository.writes)
+        assertEquals("not_mergeable", state.problem?.code)
+        assertFalse(state.problem!!.outcomeUnknown)
+        assertEquals(reads + 1, repository.detailCalls)
+        assertNull(state.writing)
+    }
+
+    @Test
+    fun `timed out merge is reloaded and never sent again`() {
+        repository.writeResult = refusal(504, "timeout")
+        val reads = repository.detailCalls
+        viewModel.openMergeDialog(12)
+        viewModel.confirmMerge()
+        idle()
+        viewModel.refresh()
+        idle()
+        viewModel.refresh(isPull = true)
+        idle()
+
+        assertEquals(listOf("merge 7"), repository.writes)
+        assertTrue(state.problem!!.outcomeUnknown)
+        assertTrue(repository.detailCalls > reads)
+    }
+
+    @Test
+    fun `merge stays locked while another write is in flight`() {
+        repository.writeGate = CompletableDeferred()
+        viewModel.openMergeDialog(12)
+        viewModel.confirmMerge()
+        idle()
+        assertEquals(TicketsAction.MERGE, state.writing)
+        viewModel.openMergeDialog(13)
+        assertNull(state.mergeDialog)
+        assertTrue(repository.writes.size == 1)
+
+        repository.writeGate?.complete(Unit)
+        idle()
+        assertNull(state.writing)
     }
 
     @Test

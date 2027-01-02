@@ -1,8 +1,10 @@
 package com.m57.hermescontrol.ui.tickets
 
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsPullRequest
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsTicket
+import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.isForeignAuthor
 import com.m57.hermescontrol.data.remote.NetworkError
 import org.junit.Assert.assertEquals
@@ -98,6 +100,27 @@ class TicketsLogicTest {
             ),
         )
         assertFalse(isProjectsRouteUnsupported(NetworkError.Http(503, "unavailable")))
+    }
+
+    @Test
+    fun `merge target needs one open non-draft pull request with green or no checks and an open ticket`() {
+        fun detail(
+            phase: String = "pr_open",
+            vararg prs: TicketsPullRequest,
+        ) = TicketsTicketDetail(phase = phase, pullRequests = prs.toList())
+        val ready = TicketsPullRequest(number = 12, draft = false, ci = "passed")
+        assertEquals(12, ticketsMergeTarget(detail(prs = arrayOf(ready))))
+        // A pull request without any checks reports "none" and counts as green.
+        assertEquals(12, ticketsMergeTarget(detail(prs = arrayOf(ready.copy(ci = "none")))))
+
+        assertNull(ticketsMergeTarget(detail(phase = "done", prs = arrayOf(ready))))
+        assertNull(ticketsMergeTarget(detail()))
+        assertNull(ticketsMergeTarget(detail(prs = arrayOf(ready, ready.copy(number = 13)))))
+        assertNull(ticketsMergeTarget(detail(prs = arrayOf(ready.copy(draft = true)))))
+        for (ci in listOf("running", "failed", null, "something_new")) {
+            assertNull(ticketsMergeTarget(detail(prs = arrayOf(ready.copy(ci = ci)))))
+        }
+        assertNull(ticketsMergeTarget(detail(prs = arrayOf(ready.copy(number = 0)))))
     }
 
     @Test

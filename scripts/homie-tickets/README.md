@@ -1,6 +1,6 @@
 # homie-tickets: gateway plugin for the Tickets app
 
-A Hermes dashboard plugin with three reading routes, four ticket-action writes and a ticket-creation flow. It
+A Hermes dashboard plugin with three reading routes, five ticket-action writes and a ticket-creation flow. It
 runs the `t3auftrag` helper on the development server over SSH (`mode: ssh`) or directly on the same host
 (`mode: local`, without a shell) and passes its JSON on; drafting uses the active Hermes profile's configured
 model through the plugin SDK. The helper lives in this directory (`t3auftrag.py`) and reads the project list
@@ -23,6 +23,7 @@ Homie ── dashboard login ──▶ Hermes gateway ── SSH, forced command
 | `DELETE /tickets/<project>/{nr}/assignee` | `freigeben <project> <nr> --json` |
 | `POST /tickets/<project>/{nr}/start` with `{"model": "opus", "updatedAt": "…", "foreignConfirmed": true}` | `umsetzen <project> <nr> opus --updated-at … --confirm-foreign --json` |
 | `POST /tickets/<project>/{nr}/messages` with `{"text": "…"}` | `antwort <project> <nr> --json`, text on stdin |
+| `POST /tickets/<project>/{nr}/merge` (no body needed) | `merge <project> <nr> --json` |
 | `POST /draft` with `{"project": "<project>", "text": "…"}` | Hermes' configured model (via plugin SDK), no helper |
 | `POST /tickets` with `{"project": "<project>", "title": "…", "body": "…", "labels": ["…"]}` | `issue <project> --json`, JSON on stdin |
 
@@ -44,12 +45,14 @@ Successful writes answer `{"version": 1, "project": "…", "number": 7, …}` pl
 | `assignee` | `assignees`: the logins after the change |
 | `start` | `thread.id`, `model` |
 | `messages` | `thread.id` |
+| `merge` | `mergedPullRequest`: the number of the squash-merged pull request |
 | `tickets` (new issue) | `number`, `url` |
 
 `POST /draft` answers `{"version": 1, "promptVersion": "ticket-draft-v1", "draft": {"title": "…", "body": "…",
 "labels": ["…"]}}` and never creates anything. Labels are optional and limited to existing repository labels.
 
-The `POST` routes need `Content-Type: application/json`; text and body are limited to 20,000 characters, titles to
+The `POST` routes with a body need `Content-Type: application/json`; `merge` needs no body. Text and body
+are limited to 20,000 characters, titles to
 300 characters and labels to 10 safe names. For a start, `updatedAt` is the issue timestamp the app showed and
 `foreignConfirmed` is the second confirmation for an untrusted author. Both fields are optional for older app
 versions talking to `homie`; when present the plugin turns them into validated helper options (`--updated-at`,
@@ -65,6 +68,7 @@ versions talking to `homie`; when present the plugin turns them into validated h
 | `slots_full` | 409 | All slots are taken |
 | `issue_changed` | 409 | The issue changed since the app showed it; reload and try again |
 | `foreign_author` | 409 | The issue author is not a collaborator and was not explicitly confirmed |
+| `not_mergeable` | 409 | The ticket has no single open, non-draft, green and mergeable pull request |
 | `no_write_permission` | 403 | The GitHub account has no write access to the repository |
 | `github_unavailable` | 502 | The helper could not query GitHub |
 | `helper_failed` | 502 | The helper failed, answered nonsense, or the plugin is not configured (see `message`) |
@@ -193,7 +197,7 @@ restrict,command="/home/<user>/.local/bin/t3auftrag" ssh-ed25519 <public key> ho
 `SSH_ORIGINAL_COMMAND`. `restrict` turns off terminal, port, agent and X11 forwarding.
 
 The key is limited to the helper, **not to reading**: the helper also has writing actions (`issue`,
-`umsetzen`, `antwort`, `zuweisen`, `freigeben`), so whoever holds the private key can create issues and
+`umsetzen`, `antwort`, `zuweisen`, `freigeben`, `merge`), so whoever holds the private key can create issues and
 start agents. With the ticket creation flow (#202) the plugin now also sends `issue`: everyone who can log
 in to the dashboard can create issues in configured projects, change assignees, start agents and write to them. Keep the
 key readable for the Hermes user alone and add a plugin permission before giving dashboard access to more

@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Merge
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Icon
@@ -93,6 +94,7 @@ fun TicketsDetailScreen(
 
     val detail = state.detail
     val ticket = detail?.ticket
+    val mergeTarget = ticket?.let(::ticketsMergeTarget)
     val projectCanStart = detail?.repository?.canStart != false
     HermesScaffold(
         modifier = modifier,
@@ -102,6 +104,22 @@ fun TicketsDetailScreen(
         isRefreshing = state.isRefreshing,
         snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.imePadding()) },
         actions = {
+            if (mergeTarget != null) {
+                HermesIconButton(
+                    imageVector = Icons.Filled.Merge,
+                    label =
+                        stringResource(
+                            if (state.writing == TicketsAction.MERGE) {
+                                R.string.tickets_merge_merging
+                            } else {
+                                R.string.tickets_merge
+                            },
+                        ),
+                    onClick = { viewModel.openMergeDialog(mergeTarget) },
+                    enabled = state.writing == null,
+                    modifier = Modifier.testTag("tickets_merge"),
+                )
+            }
             if (ticket?.url?.isNotBlank() == true) {
                 HermesIconButton(
                     imageVector = Icons.AutoMirrored.Filled.OpenInNew,
@@ -256,6 +274,13 @@ fun TicketsDetailScreen(
             onForeignConfirmChange = viewModel::setForeignConfirmed,
             onConfirm = viewModel::confirmStart,
             onDismiss = viewModel::dismissStartDialog,
+        )
+    }
+    state.mergeDialog?.let { prNumber ->
+        TicketsMergeDialogContent(
+            prNumber = prNumber,
+            onConfirm = viewModel::confirmMerge,
+            onDismiss = viewModel::dismissMergeDialog,
         )
     }
     state.problem?.let { problem ->

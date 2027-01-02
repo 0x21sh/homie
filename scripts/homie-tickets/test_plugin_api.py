@@ -164,14 +164,15 @@ class PluginTest(unittest.TestCase):
             ("DELETE", "7/assignee", {}),
             ("POST", "7/start", {"json": {"model": "opus"}}),
             ("POST", "7/messages", {"json": {"text": text}}),
+            ("POST", "7/merge", {}),
         ):
             self.assertEqual(self.write(method, path, **kwargs).status_code, 200)
         self.assertEqual(
             [c[-1] for c in self.calls()],
             ["zuweisen homie 7 --json", "freigeben homie 7 --json", "umsetzen homie 7 opus --json",
-             "antwort homie 7 --json"])
+             "antwort homie 7 --json", "merge homie 7 --json"])
         # Only the message call leaves stdin open, and the text travels there alone.
-        self.assertEqual(["-n" in c for c in self.calls()], [True, True, True, False])
+        self.assertEqual(["-n" in c for c in self.calls()], [True, True, True, False, True])
         self.assertEqual(self.stdin(), text)
         self.assertNotIn("zweite Zeile", json.dumps(self.calls()))
 
@@ -426,7 +427,7 @@ class PluginTest(unittest.TestCase):
         for number, (code, status) in enumerate(
             (("not_found", 404), ("not_allowed", 403), ("github_unavailable", 502), ("bad_request", 400),
              ("slots_full", 409), ("already_started", 409), ("not_started", 409), ("issue_changed", 409),
-             ("foreign_author", 409), ("no_write_permission", 403), ("t3_unavailable", 503)),
+             ("foreign_author", 409), ("not_mergeable", 409), ("no_write_permission", 403), ("t3_unavailable", 503)),
             start=1,
         ):
             with self.subTest(code=code):
@@ -442,12 +443,13 @@ class PluginTest(unittest.TestCase):
             ("DELETE", "7/assignee", {}),
             ("POST", "7/start", {"json": {"model": "opus"}}),
             ("POST", "7/messages", {"json": {"text": "hallo"}}),
+            ("POST", "7/merge", {}),
         ):
             with self.subTest(method=method, path=path):
                 response = self.write(method, path, **kwargs)
                 self.assert_error(response, 403, "not_allowed")
                 self.assertEqual(response.json()["error"]["message"], "Project is not allowed")
-        self.assertEqual(len(self.calls()), 4)
+        self.assertEqual(len(self.calls()), 5)
 
     def test_projects_adds_versions_and_passes_fields_through(self):
         body = {

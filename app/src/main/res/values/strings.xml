@@ -2340,6 +2340,11 @@
     <string name="tickets_error_server_timeout">Request timed out</string>
     <string name="tickets_error_server_helper_failed">Helper failed</string>
     <string name="tickets_open_issue">Open issue</string>
+    <string name="tickets_merge">Merge pull request</string>
+    <string name="tickets_merge_confirm_title">Merge pull request #%1$d?</string>
+    <string name="tickets_merge_confirm_body">This squash-merges the pull request into the base branch and closes the issue.</string>
+    <string name="tickets_merge_confirm">Merge</string>
+    <string name="tickets_merge_merging">Merging…</string>
     <string name="tickets_open_in_t3">Open in T3</string>
     <string name="tickets_open_link_failed">Could not open link</string>
     <string name="tickets_detail_assignees">Assignee</string>
@@ -2401,15 +2406,19 @@
     <string name="tickets_notice_unassigned">Assignment removed</string>
     <string name="tickets_notice_started">Agent started</string>
     <string name="tickets_notice_sent">Message sent</string>
+    <string name="tickets_merge_done">Pull request merged</string>
     <string name="tickets_problem_assign">Assignment not changed</string>
     <string name="tickets_problem_start">Agent not started</string>
     <string name="tickets_problem_send">Message not sent</string>
+    <string name="tickets_problem_merge">Pull request not merged</string>
     <string name="tickets_problem_assign_unknown">Assignment unclear</string>
     <string name="tickets_problem_start_unknown">Start unclear</string>
     <string name="tickets_problem_send_unknown">Delivery unclear</string>
+    <string name="tickets_problem_merge_unknown">Merge unclear</string>
     <string name="tickets_problem_assign_unknown_body">The change may or may not have gone through. Nothing is sent again. The ticket is being reloaded.</string>
     <string name="tickets_problem_start_unknown_body">The agent may have started or may still be starting. Nothing is sent again. The ticket is being reloaded; a start can take a few minutes to appear.</string>
     <string name="tickets_problem_send_unknown_body">The message may have arrived. Nothing is sent again. Check the latest messages or T3 before you send it again.</string>
+    <string name="tickets_problem_merge_unknown_body">The merge may have gone through. Nothing is sent again. The ticket is being reloaded.</string>
     <string name="tickets_error_slots_full">All slots are taken</string>
     <string name="tickets_error_already_started">This ticket already has a thread</string>
     <string name="tickets_error_not_started">This ticket has no agent thread</string>
@@ -2417,6 +2426,7 @@
     <string name="tickets_error_issue_changed">The issue changed since it was shown. It has been reloaded; check it and try again.</string>
     <string name="tickets_error_foreign_author">This issue was written by someone outside the project. Check it and confirm before starting.</string>
     <string name="tickets_error_no_write_permission">You do not have write access to this repository.</string>
+    <string name="tickets_error_not_mergeable">The pull request is not ready to merge: it is a draft, CI is not green, it has conflicts, or there is not exactly one open pull request.</string>
 
     <!-- Fork (homie): ticket creation (issue #202) -->
     <string name="tickets_new_ticket">New ticket</string>

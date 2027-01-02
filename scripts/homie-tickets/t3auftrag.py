@@ -207,11 +207,12 @@ def usage():
   antwort <projekt> <nr>      (Text über stdin)
   zuweisen <projekt> <nr>     (Issue dem eigenen GitHub-Konto zuweisen)
   freigeben <projekt> <nr>    (eigene Zuweisung entfernen)
+  merge <projekt> <nr>        (bereiten offenen PR per Squash mergen)
   projekte [--json]          (sichtbare T3-Projekte und ihr Zustand)
   check [--json]              (Voraussetzungen prüfen und nächsten Schritt nennen)
   allow <projekt> [--repo owner/name]  (nur lokal auf dem T3-Rechner freigeben)
   hide <projekt>              (nur lokal auf dem T3-Rechner ausblenden)
-  zuweisen, freigeben, umsetzen <projekt> <nr> <modell> und antwort nehmen auch --json
+  zuweisen, freigeben, merge, umsetzen <projekt> <nr> <modell> und antwort nehmen auch --json
 Projekte: """ + ", ".join(config["projects"]) + (
         f"\nModelle: {', '.join(config['models'])} (ohne Modell gibt es nur die Empfehlung, es startet nichts)"
     )
@@ -1289,6 +1290,50 @@ def zuweisung(methode, name, nr):
         "github_unavailable", lambda: [a["login"] for a in issue["assignees"]]))
 
 
+MERGE_PR_FIELDS = "number,url,isDraft,mergeable,mergeStateStatus,statusCheckRollup,closingIssuesReferences"
+
+
+def _merge_candidates(repo):
+    prs = gh_json("pr", "list", "--repo", repo, "--state", "open", "--limit", "100",
+                  "--json", MERGE_PR_FIELDS)
+    if not isinstance(prs, list):
+        raise Fehler("github_unavailable", "GitHub-PR-Antwort war ungültig")
+    return prs
+
+
+def _pr_closes_issue(pr, nr):
+    refs = pr.get("closingIssuesReferences")
+    return isinstance(refs, list) and any(
+        isinstance(ref, dict) and ref.get("number") == nr for ref in refs)
+
+
+def merge_json(name, nr):
+    rec = versuche("bad_request", _resolve_project, name)
+    if not rec["allowed"]:
+        raise Fehler("not_allowed", f"Projekt '{rec['key']}' ist nicht freigegeben")
+    repo = rec["repo"]
+    nr = versuche("bad_request", number, nr)
+    issue_nr = int(nr)
+    versuche("github_unavailable", gh_json, "issue", "view", nr, "--repo", repo, "--json", "number")
+    prs = versuche("github_unavailable", _merge_candidates, repo)
+    matches = [pr for pr in prs if isinstance(pr, dict) and _pr_closes_issue(pr, issue_nr)]
+    if len(matches) != 1:
+        raise Fehler("not_mergeable",
+                     f"{name}#{nr} hat {len(matches)} passende offene Pull Requests; genau einer wird gebraucht")
+    pr = matches[0]
+    pr_number = pr.get("number")
+    if type(pr_number) is not int:
+        raise Fehler("github_unavailable", "GitHub-PR-Antwort war ungültig")
+    if pr.get("isDraft") is True:
+        raise Fehler("not_mergeable", f"Pull Request #{pr_number} ist ein Entwurf")
+    if ci_stand(pr.get("statusCheckRollup") or []) not in {"passed", "none"}:
+        raise Fehler("not_mergeable", f"CI von Pull Request #{pr_number} ist nicht grün")
+    if pr.get("mergeable") != "MERGEABLE" or pr.get("mergeStateStatus") in {"BLOCKED", "UNSTABLE"}:
+        raise Fehler("not_mergeable", f"Pull Request #{pr_number} kann nicht gemergt werden")
+    versuche("github_unavailable", lambda: run(GH, "pr", "merge", str(pr_number), "--repo", repo, "--squash"))
+    return antwort_json(name, nr, mergedPullRequest=pr_number)
+
+
 def speichern(state):
     """In einem Schritt ersetzen: "uebersicht" liest die Datei ohne Sperre."""
     with open(STATE + ".tmp", "w") as f:
@@ -1618,6 +1663,11 @@ def _main():
             else:
                 done = text_ausgabe(zuweisung, methode, name, nr)
                 print(f"{wort}: {name}#{done['number']}")
+        case ["merge", name, nr, "--json"]:
+            json_ausgabe(merge_json, name, nr)
+        case ["merge", name, nr]:
+            done = text_ausgabe(merge_json, name, nr)
+            print(f"Gemergt: {name}#{done['number']}, PR #{done['mergedPullRequest']}")
         case ["empfehlung", name, nr]:
             path, repo = project(name)
             empfehlung(path, repo, number(nr))

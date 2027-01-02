@@ -29,6 +29,7 @@ data class TicketDetailUiState(
     val writing: TicketsAction? = null,
     val draft: String = "",
     val startDialog: TicketsStartDialog? = null,
+    val mergeDialog: Int? = null,
     val notice: TicketsNotice? = null,
     val problem: TicketsWriteProblem? = null,
 )
@@ -249,6 +250,23 @@ class TicketDetailViewModel(
         }
     }
 
+    fun openMergeDialog(prNumber: Int) {
+        if (_uiState.value.writing != null) return
+        _uiState.update { it.copy(mergeDialog = prNumber) }
+    }
+
+    fun dismissMergeDialog() {
+        _uiState.update { it.copy(mergeDialog = null) }
+    }
+
+    fun confirmMerge() {
+        _uiState.value.mergeDialog ?: return
+        _uiState.update { it.copy(mergeDialog = null) }
+        write(TicketsAction.MERGE, { repository.mergeTicket(project, number) }) { state, _ ->
+            state.copy(notice = nextNotice(TicketsAction.MERGE))
+        }
+    }
+
     fun consumeNotice() {
         _uiState.update { it.copy(notice = null) }
     }
@@ -273,8 +291,9 @@ class TicketDetailViewModel(
         _uiState.update { it.copy(writing = action, notice = null, problem = null) }
         viewModelScope.launch {
             val result = call()
-            // A start stays locked until the reload shows its thread, or the button would be free again.
-            val locked = action.takeIf { it == TicketsAction.START }
+            // A start or merge stays locked until the reload shows its result, or the button would be
+            // free again before the ticket reflects the write.
+            val locked = action.takeIf { it == TicketsAction.START || it == TicketsAction.MERGE }
             _uiState.update { state ->
                 val done = state.copy(writing = locked)
                 when (result) {

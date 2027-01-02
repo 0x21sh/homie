@@ -374,12 +374,17 @@ internal fun TicketsProblemDialog(
             TicketsAction.SEND -> {
                 if (unknown) R.string.tickets_problem_send_unknown else R.string.tickets_problem_send
             }
+
+            TicketsAction.MERGE -> {
+                if (unknown) R.string.tickets_problem_merge_unknown else R.string.tickets_problem_merge
+            }
         }
     val explanation =
         when {
             !unknown -> null
             problem.action == TicketsAction.ASSIGN -> R.string.tickets_problem_assign_unknown_body
             problem.action == TicketsAction.START -> R.string.tickets_problem_start_unknown_body
+            problem.action == TicketsAction.MERGE -> R.string.tickets_problem_merge_unknown_body
             else -> R.string.tickets_problem_send_unknown_body
         }
     val cause =
@@ -389,6 +394,7 @@ internal fun TicketsProblemDialog(
             "not_started" -> R.string.tickets_error_not_started
             "issue_changed" -> R.string.tickets_error_issue_changed
             "foreign_author" -> R.string.tickets_error_foreign_author
+            "not_mergeable" -> R.string.tickets_error_not_mergeable
             "no_write_permission" -> R.string.tickets_error_no_write_permission
             TICKETS_CODE_NOT_SUPPORTED -> R.string.tickets_error_not_supported
             "dev_unreachable" -> R.string.tickets_dev_unreachable_title
@@ -416,6 +422,29 @@ internal fun TicketsProblemDialog(
     )
 }
 
+@Composable
+internal fun TicketsMergeDialogContent(
+    prNumber: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.tickets_merge_confirm_title, prNumber)) },
+        text = { Text(stringResource(R.string.tickets_merge_confirm_body)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag("tickets_merge_confirm")) {
+                Text(stringResource(R.string.tickets_merge_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("tickets_merge_cancel")) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
 /** Confirms a finished write; an assignment can be taken back from here. */
 @Composable
 internal fun TicketsNoticeEffect(
@@ -437,6 +466,10 @@ internal fun TicketsNoticeEffect(
 
                     TicketsAction.SEND -> {
                         R.string.tickets_notice_sent
+                    }
+
+                    TicketsAction.MERGE -> {
+                        R.string.tickets_merge_done
                     }
                 },
             )

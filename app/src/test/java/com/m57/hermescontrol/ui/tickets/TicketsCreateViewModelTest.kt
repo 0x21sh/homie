@@ -72,6 +72,11 @@ class TicketsCreateViewModelTest {
             text: String,
         ): NetworkResult<TicketsWriteResponse> = error("not used")
 
+        override suspend fun mergeTicket(
+            project: String,
+            number: Int,
+        ): NetworkResult<TicketsWriteResponse> = error("not used")
+
         override suspend fun draftTicket(
             project: String,
             text: String,
