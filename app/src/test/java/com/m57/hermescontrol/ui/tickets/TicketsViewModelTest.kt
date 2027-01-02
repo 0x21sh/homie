@@ -1,6 +1,8 @@
 package com.m57.hermescontrol.ui.tickets
 
 import com.m57.hermescontrol.data.local.TicketsProjectSelection
+import com.m57.hermescontrol.data.model.TicketsCheckItem
+import com.m57.hermescontrol.data.model.TicketsCheckResponse
 import com.m57.hermescontrol.data.model.TicketsCreateResponse
 import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
@@ -54,6 +56,14 @@ class TicketsViewModelTest {
         var overview: NetworkResult<TicketsOverviewResponse> =
             NetworkResult.Success(TicketsOverviewResponse())
         var projectsCalls = 0
+        var check: NetworkResult<TicketsCheckResponse> =
+            NetworkResult.Success(
+                TicketsCheckResponse(
+                    ok = true,
+                    checks = listOf(TicketsCheckItem(name = "helper", ok = true, message = "ok")),
+                ),
+            )
+        var checkCalls = 0
         var detail: NetworkResult<TicketsTicketDetailResponse> =
             NetworkResult.Success(TicketsTicketDetailResponse())
         var overviewCalls = 0
@@ -62,6 +72,11 @@ class TicketsViewModelTest {
         override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> {
             projectsCalls++
             return projects
+        }
+
+        override suspend fun getCheck(): NetworkResult<TicketsCheckResponse> {
+            checkCalls++
+            return check
         }
 
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> {
@@ -347,5 +362,64 @@ class TicketsViewModelTest {
         viewModel.refresh(isPull = true)
         dispatcher.scheduler.advanceUntilIdle()
         assertEquals(2, repository.projectsCalls)
+    }
+
+    @Test
+    fun `missing restart is detected from versions and checklist loads checks`() {
+        val repository = FakeRepository()
+        repository.projects =
+            NetworkResult.Success(
+                TicketsProjectsResponse(
+                    runningVersion = "1.3.0",
+                    installedVersion = "1.4.0",
+                    helperVersion = "0.3.0",
+                    requiredHelperVersion = "0.3.0",
+                    projects =
+                        listOf(
+                            TicketsProject(
+                                key = "homie",
+                                name = "homie",
+                                usable = true,
+                                allowed = true,
+                                canStart = true,
+                            ),
+                        ),
+                ),
+            )
+        val viewModel = TicketsViewModel(repository, MemorySelection(), connectionProfileId = { "conn" })
+        viewModel.refresh()
+        dispatcher.scheduler.advanceUntilIdle()
+        val setup = viewModel.uiState.value.setup
+        assertTrue(TicketsSetupIssue.RESTART_NEEDED in setup.issues)
+        assertEquals("1.3.0", setup.runningVersion)
+        assertEquals("1.4.0", setup.installedVersion)
+
+        repository.check =
+            NetworkResult.Success(
+                TicketsCheckResponse(
+                    ok = false,
+                    checks =
+                        listOf(
+                            TicketsCheckItem(
+                                name = "gh",
+                                ok = false,
+                                message = "not logged in",
+                                nextStep = "gh auth login",
+                            ),
+                        ),
+                ),
+            )
+        viewModel.loadChecklist()
+        dispatcher.scheduler.advanceUntilIdle()
+        val state = viewModel.uiState.value
+        assertEquals(1, repository.checkCalls)
+        assertTrue(!state.checkLoading)
+        assertEquals(
+            "gh auth login",
+            state.check
+                ?.checks
+                ?.single()
+                ?.nextStep,
+        )
     }
 }

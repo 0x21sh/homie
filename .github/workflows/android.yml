@@ -111,6 +111,8 @@ jobs:
         run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
       - name: Run offline ticket helper tests
         run: python3 -m unittest discover -s scripts/homie-tickets -p 'test_t3auftrag.py' -v
+      - name: Run offline ticket setup tests
+        run: python3 -m unittest discover -s scripts/homie-tickets -p 'test_setup.py' -v
 
   # ─────────────────────────────────────────────────────────────────────
   # Job 1: ktlint (code style) — fastest feedback, runs in parallel.

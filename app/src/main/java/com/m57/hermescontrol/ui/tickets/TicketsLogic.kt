@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.tickets
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsRepositoryInfo
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsTicket
@@ -464,3 +465,105 @@ internal suspend fun runTicketsPolling(
         }
     }
 }
+
+/** Plugin version this app expects; older running plugins show "update plugin" in the checklist. */
+const val TICKETS_REQUIRED_PLUGIN_VERSION = "1.4.0"
+
+enum class TicketsSetupIssue {
+    OLD_PLUGIN,
+    MISSING_PLUGIN,
+    PLUGIN_OUTDATED,
+    RESTART_NEEDED,
+    HELPER_OUTDATED,
+}
+
+data class TicketsSetupState(
+    val issues: Set<TicketsSetupIssue> = emptySet(),
+    val runningVersion: String? = null,
+    val installedVersion: String? = null,
+    val helperVersion: String? = null,
+    val requiredHelperVersion: String? = null,
+) {
+    val needsAttention: Boolean get() = issues.isNotEmpty()
+}
+
+/**
+ * Compares dot-separated versions numerically. Missing leading `v` is accepted; a pre-release or
+ * unparsable version returns null and is not treated as older.
+ */
+fun compareTicketVersions(
+    actual: String?,
+    required: String?,
+): Int? {
+    fun parts(value: String?): List<Int>? {
+        val text = value?.trim()?.removePrefix("v").orEmpty()
+        if (text.isEmpty()) return null
+        val segments = text.split(".")
+        if (segments.any { it.isEmpty() || !it.all(Char::isDigit) }) return null
+        return segments.map { it.toInt() }
+    }
+    val a = parts(actual) ?: return null
+    val b = parts(required) ?: return null
+    for (index in 0 until maxOf(a.size, b.size)) {
+        val left = a.getOrElse(index) { 0 }
+        val right = b.getOrElse(index) { 0 }
+        if (left != right) return left.compareTo(right)
+    }
+    return 0
+}
+
+/** Detects missing restarts and outdated plugins/helpers from the projects response. */
+fun evaluateTicketsSetup(
+    projects: TicketsProjectsResponse? = null,
+    legacyPlugin: Boolean = false,
+    pluginMissing: Boolean = false,
+): TicketsSetupState {
+    val issues = linkedSetOf<TicketsSetupIssue>()
+    if (pluginMissing) {
+        issues += TicketsSetupIssue.MISSING_PLUGIN
+        return TicketsSetupState(issues = issues)
+    }
+    if (legacyPlugin) {
+        issues += TicketsSetupIssue.OLD_PLUGIN
+        return TicketsSetupState(issues = issues)
+    }
+    val response = projects ?: return TicketsSetupState()
+    val running = response.runningVersion?.takeIf { it.isNotBlank() }
+    val installed = response.installedVersion?.takeIf { it.isNotBlank() }
+    val helper = response.helperVersion?.takeIf { it.isNotBlank() }
+    val requiredHelper = response.requiredHelperVersion?.takeIf { it.isNotBlank() } ?: "0.3.0"
+    if (installed != null) {
+        if (compareTicketVersions(installed, TICKETS_REQUIRED_PLUGIN_VERSION)?.let { it < 0 } == true) {
+            issues += TicketsSetupIssue.PLUGIN_OUTDATED
+        }
+        if (running != null && running != installed) {
+            issues += TicketsSetupIssue.RESTART_NEEDED
+        } else if (running == null) {
+            issues += TicketsSetupIssue.PLUGIN_OUTDATED
+        }
+    } else if (running == null ||
+        compareTicketVersions(running, TICKETS_REQUIRED_PLUGIN_VERSION)?.let { it < 0 } == true
+    ) {
+        issues += TicketsSetupIssue.PLUGIN_OUTDATED
+    }
+    if (helper == null || compareTicketVersions(helper, requiredHelper)?.let { it < 0 } == true) {
+        issues += TicketsSetupIssue.HELPER_OUTDATED
+    }
+    return TicketsSetupState(
+        issues = issues,
+        runningVersion = running,
+        installedVersion = installed,
+        helperVersion = helper,
+        requiredHelperVersion = requiredHelper,
+    )
+}
+
+/** The one issue the compact banner should name first. */
+fun primaryTicketsSetupIssue(state: TicketsSetupState): TicketsSetupIssue? =
+    listOf(
+        TicketsSetupIssue.MISSING_PLUGIN,
+        TicketsSetupIssue.OLD_PLUGIN,
+        TicketsSetupIssue.PLUGIN_OUTDATED,
+        TicketsSetupIssue.RESTART_NEEDED,
+        TicketsSetupIssue.HELPER_OUTDATED,
+    ).firstOrNull { it in state.issues }

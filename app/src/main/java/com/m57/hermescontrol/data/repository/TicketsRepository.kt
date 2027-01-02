@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.data.repository
 
+import com.m57.hermescontrol.data.model.TicketsCheckResponse
 import com.m57.hermescontrol.data.model.TicketsCreateResponse
 import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsErrorBody
@@ -34,6 +35,10 @@ const val LEGACY_TICKETS_PROJECT = "homie"
 
 interface TicketsRepository {
     suspend fun getProjects(): NetworkResult<TicketsProjectsResponse>
+
+    /** Plugin/helper versions and the helper's prerequisite checks for the setup checklist. */
+    suspend fun getCheck(): NetworkResult<TicketsCheckResponse> =
+        NetworkResult.Failure(NetworkError.Http(404, "Not Found"))
 
     suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse>
 
@@ -105,6 +110,13 @@ class TicketsRepositoryImpl(
         withContext(ioDispatcher) {
             readTicketsJson(TicketsProjectsResponse.serializer()) {
                 apiProvider().getTicketsProjectsRaw()
+            }
+        }
+
+    override suspend fun getCheck(): NetworkResult<TicketsCheckResponse> =
+        withContext(ioDispatcher) {
+            readTicketsJson(TicketsCheckResponse.serializer()) {
+                apiProvider().getTicketsCheckRaw()
             }
         }
 
