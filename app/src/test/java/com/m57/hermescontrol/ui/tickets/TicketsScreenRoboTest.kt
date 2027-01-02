@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.tickets
 import android.app.Application
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -19,6 +20,8 @@ import com.m57.hermescontrol.data.model.TicketsCreateResponse
 import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsMessage
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProject
+import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsPullRequest
 import com.m57.hermescontrol.data.model.TicketsSlotOccupant
 import com.m57.hermescontrol.data.model.TicketsSlots
@@ -32,6 +35,7 @@ import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
 import com.m57.hermescontrol.theme.HermesControlTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +58,27 @@ class TicketsScreenRoboTest {
         var detailProvider: () -> NetworkResult<TicketsTicketDetailResponse> = {
             NetworkResult.Success(TicketsTicketDetailResponse())
         }
+
+        var projectsProvider: () -> NetworkResult<TicketsProjectsResponse> = {
+            NetworkResult.Success(
+                TicketsProjectsResponse(
+                    projects =
+                        listOf(
+                            TicketsProject(
+                                key = "homie",
+                                name = "homie",
+                                usable = true,
+                                allowed = true,
+                                canStart = true,
+                            ),
+                        ),
+                ),
+            )
+        }
+
+        val merges = mutableListOf<Int>()
+
+        override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> = projectsProvider()
 
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> = overviewProvider()
 
@@ -80,6 +105,14 @@ class TicketsScreenRoboTest {
             text: String,
         ): NetworkResult<TicketsWriteResponse> = error("not used")
 
+        override suspend fun mergeTicket(
+            project: String,
+            number: Int,
+        ): NetworkResult<TicketsWriteResponse> {
+            merges += number
+            return NetworkResult.Success(TicketsWriteResponse(1))
+        }
+
         override suspend fun draftTicket(
             project: String,
             text: String,
@@ -96,8 +129,12 @@ class TicketsScreenRoboTest {
     private fun showList(
         overview: TicketsOverviewResponse,
         repository: FakeTicketsRepository = FakeTicketsRepository(),
+        projects: List<TicketsProject>? = null,
     ): TicketsViewModel {
         repository.overviewProvider = { NetworkResult.Success(overview) }
+        if (projects != null) {
+            repository.projectsProvider = { NetworkResult.Success(TicketsProjectsResponse(projects = projects)) }
+        }
         val viewModel = TicketsViewModel(repository)
         rule.setContent {
             HermesControlTheme {
@@ -164,6 +201,7 @@ class TicketsScreenRoboTest {
             TicketsOverviewResponse(
                 project = "homie",
                 t3Available = true,
+                viewer = "0x21sh",
                 slots = TicketsSlots(max = 3, used = 0),
                 tickets =
                     listOf(
@@ -368,6 +406,7 @@ class TicketsScreenRoboTest {
         rule.waitUntil(5_000) { viewModel.uiState.value.detail != null }
         rule.waitForIdle()
 
+        rule.onNodeWithTag("tickets_merge").assertDoesNotExist()
         rule.onNodeWithTag("tickets_open_issue").performClick()
         rule.onNodeWithTag("tickets_detail_list").performScrollToNode(hasTestTag("tickets_open_thread"))
         rule.onNodeWithTag("tickets_open_thread").performClick()
@@ -387,6 +426,88 @@ class TicketsScreenRoboTest {
             ),
             opened,
         )
+    }
+
+    @Test
+    fun detailMergeButtonConfirmsAndMergesAReadyPullRequest() {
+        val repository = FakeTicketsRepository()
+        repository.detailProvider = {
+            NetworkResult.Success(
+                TicketsTicketDetailResponse(
+                    project = "homie",
+                    ticket =
+                        TicketsTicketDetail(
+                            number = 169,
+                            title = "Ready ticket",
+                            url = "https://github.com/0x21sh/homie/issues/169",
+                            phase = "pr_open",
+                            reason = "ready",
+                            pullRequests =
+                                listOf(
+                                    TicketsPullRequest(
+                                        number = 182,
+                                        url = "https://github.com/0x21sh/homie/pull/182",
+                                        draft = false,
+                                        ci = "passed",
+                                    ),
+                                ),
+                        ),
+                ),
+            )
+        }
+        val viewModel = TicketDetailViewModel("homie", 169, repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsDetailScreen(project = "homie", number = 169, onBack = {}, viewModel = viewModel)
+            }
+        }
+        rule.waitUntil(5_000) { viewModel.uiState.value.detail != null }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("tickets_merge").assertIsDisplayed()
+        rule.onNodeWithTag("tickets_merge").performClick()
+        rule.onNodeWithText(context.getString(R.string.tickets_merge_confirm_title, 182)).assertIsDisplayed()
+        assertTrue(repository.merges.isEmpty())
+        rule.onNodeWithTag("tickets_merge_cancel").performClick()
+        rule.waitForIdle()
+        assertTrue(repository.merges.isEmpty())
+
+        rule.onNodeWithTag("tickets_merge").performClick()
+        rule.onNodeWithTag("tickets_merge_confirm").performClick()
+        rule.waitUntil(5_000) { repository.merges == listOf(169) }
+        rule.waitForIdle()
+        rule.waitUntil(5_000) { viewModel.uiState.value.writing == null }
+    }
+
+    @Test
+    fun detailMergeButtonIsHiddenForADraftPullRequest() {
+        val repository = FakeTicketsRepository()
+        repository.detailProvider = {
+            NetworkResult.Success(
+                TicketsTicketDetailResponse(
+                    project = "homie",
+                    ticket =
+                        TicketsTicketDetail(
+                            number = 169,
+                            title = "Not ready",
+                            phase = "pr_open",
+                            pullRequests =
+                                listOf(
+                                    TicketsPullRequest(number = 182, draft = true, ci = "passed"),
+                                ),
+                        ),
+                ),
+            )
+        }
+        val viewModel = TicketDetailViewModel("homie", 169, repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsDetailScreen(project = "homie", number = 169, onBack = {}, viewModel = viewModel)
+            }
+        }
+        rule.waitUntil(5_000) { viewModel.uiState.value.detail != null }
+        rule.waitForIdle()
+        rule.onNodeWithTag("tickets_merge").assertDoesNotExist()
     }
 
     @Test
@@ -416,5 +537,147 @@ class TicketsScreenRoboTest {
         rule.waitUntil(5_000) { viewModel.uiState.value.detail != null }
         rule.waitForIdle()
         rule.onNodeWithTag("tickets_detail_t3_off").assertIsDisplayed()
+    }
+
+    @Test
+    fun singleProjectShowsItsNameWithoutAPicker() {
+        showList(
+            overview = TicketsOverviewResponse(project = "homie"),
+            projects = listOf(TicketsProject(key = "homie", name = "homie", usable = true, canStart = true)),
+        )
+        rule.onNodeWithTag("tickets_project_name").assertIsDisplayed()
+        rule.onNodeWithTag("tickets_project_picker").assertDoesNotExist()
+    }
+
+    @Test
+    fun multipleProjectsOpenAPickerAndSwitchProject() {
+        val viewModel =
+            showList(
+                overview = TicketsOverviewResponse(project = "homie"),
+                projects =
+                    listOf(
+                        TicketsProject(
+                            key = "homie",
+                            name = "homie",
+                            repo = "0x21sh/homie",
+                            usable = true,
+                            canStart = true,
+                        ),
+                        TicketsProject(
+                            key = "webshop",
+                            name = "webshop",
+                            repo = "0x21sh/webshop",
+                            usable = true,
+                            canStart = true,
+                        ),
+                        TicketsProject(
+                            key = "notes",
+                            name = "notes",
+                            usable = false,
+                            reason = "no_git_repo",
+                            reasonText = "Kein Git-Repo",
+                        ),
+                    ),
+            )
+        rule.onNodeWithTag("tickets_project_picker").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText(context.getString(R.string.tickets_project_picker_title)).assertIsDisplayed()
+        rule.onNodeWithTag("tickets_project_unusable_notes").assertIsNotEnabled()
+        rule.onNodeWithTag("tickets_project_webshop").performClick()
+        rule.waitForIdle()
+        assertEquals(
+            "webshop",
+            viewModel.uiState.value.selectedProject
+                ?.key,
+        )
+    }
+
+    @Test
+    fun nonApprovedProjectShowsViewOnlyAndAllowCommand() {
+        showList(
+            overview =
+                TicketsOverviewResponse(
+                    project = "webshop",
+                    t3Available = true,
+                    slots = TicketsSlots(max = 3, used = 0),
+                    repository =
+                        com.m57.hermescontrol.data.model.TicketsRepositoryInfo(
+                            repo = "0x21sh/webshop",
+                            allowed = false,
+                            canStart = false,
+                            reason = "not_allowed",
+                            reasonText = "Nicht freigegeben",
+                        ),
+                    tickets = listOf(TicketsTicket(number = 1, title = "Read me", phase = "open")),
+                ),
+            projects =
+                listOf(
+                    TicketsProject(
+                        key = "webshop",
+                        name = "webshop",
+                        usable = true,
+                        allowed = false,
+                        canStart = false,
+                        reason = "not_allowed",
+                        reasonText = "Nicht freigegeben",
+                    ),
+                ),
+        )
+        rule.onNodeWithTag("tickets_view_only").assertIsDisplayed()
+        rule.onNodeWithText(context.getString(R.string.tickets_view_only)).assertIsDisplayed()
+        rule.onNodeWithTag("tickets_allow_command").assertIsDisplayed()
+        rule.onNodeWithText("homie-tickets allow webshop", substring = true).assertIsDisplayed()
+        rule.onNodeWithTag("tickets_list").performScrollToNode(hasTestTag("tickets_start_1"))
+        rule.onNodeWithTag("tickets_start_1").assertIsNotEnabled()
+    }
+
+    @Test
+    fun noUsableProjectShowsEmptyStateWithNextStep() {
+        val repository = FakeTicketsRepository()
+        repository.projectsProvider = {
+            NetworkResult.Success(
+                TicketsProjectsResponse(
+                    projects =
+                        listOf(
+                            TicketsProject(
+                                key = "notes",
+                                name = "notes",
+                                usable = false,
+                                reason = "no_git_repo",
+                                reasonText = "Kein Git-Repo",
+                            ),
+                        ),
+                ),
+            )
+        }
+        val viewModel = TicketsViewModel(repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsScreen(onBack = {}, viewModel = viewModel)
+            }
+        }
+        rule.waitUntil(5_000) { viewModel.uiState.value.projectsLoaded }
+        rule.waitForIdle()
+        rule.onNodeWithTag("tickets_no_project").assertIsDisplayed()
+        rule.onNodeWithText(context.getString(R.string.tickets_no_project_title)).assertIsDisplayed()
+        rule.onNodeWithText("notes · Kein Git-Repo").assertIsDisplayed()
+    }
+
+    @Test
+    fun oldPluginFallsBackToHomieAndShowsUpdateHint() {
+        val repository = FakeTicketsRepository()
+        repository.projectsProvider = { NetworkResult.Failure(NetworkError.Http(404, "Not Found")) }
+        repository.overviewProvider = { NetworkResult.Success(TicketsOverviewResponse(project = "homie")) }
+        val viewModel = TicketsViewModel(repository)
+        rule.setContent {
+            HermesControlTheme {
+                TicketsScreen(onBack = {}, viewModel = viewModel)
+            }
+        }
+        rule.waitUntil(5_000) { viewModel.uiState.value.overview != null }
+        rule.waitForIdle()
+        rule.onNodeWithTag("tickets_project_name").assertIsDisplayed()
+        rule.onNodeWithText("homie").assertIsDisplayed()
+        rule.onNodeWithTag("tickets_plugin_update_hint").assertIsDisplayed()
     }
 }

@@ -2,12 +2,16 @@ package com.m57.hermescontrol.ui.activity
 
 import com.m57.hermescontrol.data.model.ActiveSessionItem
 import com.m57.hermescontrol.data.model.ActiveSessionsResponse
+import com.m57.hermescontrol.data.model.CronJob
+import com.m57.hermescontrol.data.model.CronJobFireError
 import com.m57.hermescontrol.data.model.SessionInfo
+import com.m57.hermescontrol.ui.cron.CronJobDisplayState
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -230,5 +234,145 @@ class ActivityFeedTest {
         assertEquals("1:02:05", formatActivityElapsed(dayStart, dayStart + 3_725.0))
         assertEquals("3 min", formatActivityAge(dayStart, dayStart + 180.0))
         assertNull(formatActivityElapsed(null, now))
+    }
+
+    @Test
+    fun `maps monitor jobs to watched tasks and scheduled jobs to upcoming routines`() =
+        runBlocking {
+            val jobs =
+                listOf(
+                    CronJob(
+                        id = "watch-1",
+                        name = "Price watch",
+                        schedule = null,
+                        schedule_display = "every 15m",
+                        state = "scheduled",
+                        monitor_url = "https://example.test/price",
+                        next_run_at = "2026-01-02T09:15:00+01:00",
+                        last_run_at = "2026-01-02T09:00:00+01:00",
+                        last_run_status = "no_change",
+                        timezone = "Europe/Berlin",
+                        prompt = "Tell me when the price drops",
+                    ),
+                    CronJob(
+                        id = "routine-1",
+                        name = "Morning mail",
+                        schedule_display = "0 9 * * *",
+                        state = "paused",
+                        last_run_status = "ok",
+                        last_run_at = "2026-01-02T08:00:00+01:00",
+                    ),
+                    CronJob(
+                        id = "routine-2",
+                        name = "Broken report",
+                        state = "error",
+                        last_run_status = "failed",
+                        last_error = "boom",
+                        last_run_at = "2026-01-02T08:30:00+01:00",
+                    ),
+                    CronJob(
+                        id = "watch-missed",
+                        name = "Gateway watch",
+                        state = "scheduled",
+                        monitor_script = "watch.sh",
+                        last_fire_error = CronJobFireError(at = "2026-01-02T08:45:00+01:00", detail = "gateway down"),
+                    ),
+                )
+            val feed =
+                loadActivityFeed(
+                    profiles = listOf(work),
+                    nowSeconds = now,
+                    dayStart = dayStart,
+                    activeSessions = { null },
+                    pendingApprovals = { _, _ -> null },
+                    recentSessions = { null },
+                    cronJobs = { profile -> if (profile == "work") jobs else null },
+                )
+
+            assertTrue(feed.loaded)
+            assertFalse(feed.failed)
+            assertFalse(feed.isEmpty)
+            assertEquals(4, feed.tasks.size)
+
+            val watch = feed.tasks.first { it.jobId == "watch-1" }
+            assertEquals(ActivityTaskKind.WATCH, watch.kind)
+            assertEquals("Alfred", watch.profileTitle)
+            assertEquals("https://example.test/price", watch.monitorSource)
+            assertEquals(ActivityTaskOutcome.NO_CHANGE, watch.lastOutcome)
+            assertNotNull(watch.nextCheck)
+            assertEquals("Europe/Berlin", watch.timezone)
+
+            val routine = feed.tasks.first { it.jobId == "routine-1" }
+            assertEquals(ActivityTaskKind.ROUTINE, routine.kind)
+            assertEquals(CronJobDisplayState.PAUSED, routine.state)
+            assertTrue(routine.isPaused)
+            assertTrue(routine.canResume)
+            assertFalse(routine.canPause)
+            assertEquals(ActivityTaskOutcome.OK, routine.lastOutcome)
+
+            val broken = feed.tasks.first { it.jobId == "routine-2" }
+            assertEquals(ActivityTaskOutcome.FAILED, broken.lastOutcome)
+            assertEquals("boom", broken.lastOutcomeDetail)
+            assertTrue(broken.lastOutcome.isFailure())
+
+            val missed = feed.tasks.first { it.jobId == "watch-missed" }
+            assertEquals(ActivityTaskKind.WATCH, missed.kind)
+            assertEquals(ActivityTaskOutcome.MISSED, missed.lastOutcome)
+            assertEquals("gateway down", missed.lastOutcomeDetail)
+            assertNotNull(missed.lastOutcomeAt)
+        }
+
+    @Test
+    fun `a cron-only read still counts as reachable`() =
+        runBlocking {
+            val feed =
+                loadActivityFeed(
+                    profiles = listOf(work),
+                    nowSeconds = now,
+                    dayStart = dayStart,
+                    activeSessions = { null },
+                    pendingApprovals = { _, _ -> null },
+                    recentSessions = { null },
+                    cronJobs = { emptyList() },
+                )
+            assertTrue(feed.loaded)
+            assertFalse(feed.failed)
+            assertTrue(feed.isEmpty)
+        }
+
+    @Test
+    fun `pausing and resuming a task flips its state and formats spans`() {
+        val task =
+            ActivityTask(
+                profileName = "work",
+                profileTitle = "Alfred",
+                jobId = "job",
+                title = "Watch",
+                kind = ActivityTaskKind.WATCH,
+                scheduleText = "every 5m",
+                state = CronJobDisplayState.ACTIVE,
+                nextCheck = null,
+                lastRunAt = null,
+                lastOutcome = ActivityTaskOutcome.NEVER,
+                lastOutcomeAt = null,
+                lastOutcomeDetail = null,
+                monitorSource = "watch.sh",
+                lastError = null,
+                deliveryError = null,
+                fireError = null,
+                prompt = null,
+                timezone = null,
+                graceMinutes = null,
+                catchUp = null,
+            )
+        assertTrue(task.canPause)
+        val paused = task.withPaused(true)
+        assertTrue(paused.isPaused)
+        assertTrue(paused.canResume)
+        assertFalse(task.withPaused(false).isPaused)
+        assertEquals("45s", formatActivitySpan(45))
+        assertEquals("5 min", formatActivitySpan(300))
+        assertEquals("2 h", formatActivitySpan(7_200))
+        assertEquals("2 d", formatActivitySpan(-172_800))
     }
 }

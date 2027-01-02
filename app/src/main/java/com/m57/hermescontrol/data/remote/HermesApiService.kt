@@ -341,16 +341,21 @@ interface HermesApiService : KanbanApiService {
     @GET("api/cron/jobs")
     suspend fun getCronJobs(
         @Query("profile") profile: String? = null,
+        @Tag scope: DataScope? = null,
     ): Response<List<CronJob>>
 
     @POST("api/cron/jobs/{id}/pause")
     suspend fun pauseCronJob(
         @Path("id") id: String,
+        @Query("profile") profile: String? = null,
+        @Tag scope: DataScope? = null,
     ): Response<Unit>
 
     @POST("api/cron/jobs/{id}/resume")
     suspend fun resumeCronJob(
         @Path("id") id: String,
+        @Query("profile") profile: String? = null,
+        @Tag scope: DataScope? = null,
     ): Response<Unit>
 
     @GET("api/cron/jobs/{id}")
@@ -543,11 +548,14 @@ interface HermesApiService : KanbanApiService {
     @GET("api/plugins/kanban/boards")
     suspend fun getKanbanBoards(): Response<KanbanBoardsResponse>
 
-    // ── homie-tickets plugin (issues #187 and #189) ──────────────────
+    // ── homie-tickets plugin (issues #187, #189 and #209) ────────────
     // Raw JSON because the plugin uses camelCase while the shared Json uses SnakeCase.
+    @GET("api/plugins/homie-tickets/projects")
+    suspend fun getTicketsProjectsRaw(): Response<JsonElement>
+
     @GET("api/plugins/homie-tickets/overview")
     suspend fun getTicketsOverviewRaw(
-        @Query("project") project: String = com.m57.hermescontrol.data.model.TICKETS_PROJECT,
+        @Query("project") project: String,
     ): Response<JsonElement>
 
     @GET("api/plugins/homie-tickets/tickets/{project}/{nr}")
@@ -575,6 +583,12 @@ interface HermesApiService : KanbanApiService {
         @Path("project") project: String,
         @Path("nr") number: Int,
         @Body body: JsonObject,
+    ): Response<JsonElement>
+
+    @POST("api/plugins/homie-tickets/tickets/{project}/{nr}/merge")
+    suspend fun mergeTicket(
+        @Path("project") project: String,
+        @Path("nr") number: Int,
     ): Response<JsonElement>
 
     @POST("api/plugins/homie-tickets/tickets/{project}/{nr}/messages")

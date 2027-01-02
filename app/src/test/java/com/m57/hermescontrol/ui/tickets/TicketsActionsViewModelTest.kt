@@ -4,12 +4,15 @@ import com.m57.hermescontrol.data.model.TicketsCreateResponse
 import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsModelOption
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProject
+import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsRepositoryInfo
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsThread
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
 import com.m57.hermescontrol.data.model.TicketsWriteResponse
+import com.m57.hermescontrol.data.model.isForeignAuthor
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
@@ -36,13 +39,24 @@ class TicketsActionsViewModelTest {
     private class FakeRepository : TicketsRepository {
         var slots = TicketsSlots(max = 3, used = 1)
         var repositoryInfo: TicketsRepositoryInfo? = null
-        var ticket = TicketsTicketDetail(number = 7, title = "t", author = "0x21sh", phase = "open")
+        var ticket =
+            TicketsTicketDetail(
+                number = 7,
+                title = "t",
+                author = "0x21sh",
+                authorTrusted = true,
+                phase = "open",
+            )
         var writeResult: NetworkResult<TicketsWriteResponse> = NetworkResult.Success(TicketsWriteResponse(1))
         var writeGate: CompletableDeferred<Unit>? = null
         var readGate: CompletableDeferred<Unit>? = null
         val writes = mutableListOf<String>()
+        val merges = mutableListOf<Int>()
         val starts = mutableListOf<Triple<String, String?, Boolean>>()
         var detailCalls = 0
+
+        override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> =
+            NetworkResult.Success(TicketsProjectsResponse())
 
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> =
             NetworkResult.Success(
@@ -101,6 +115,14 @@ class TicketsActionsViewModelTest {
             number: Int,
             text: String,
         ) = write("send $text")
+
+        override suspend fun mergeTicket(
+            project: String,
+            number: Int,
+        ): NetworkResult<TicketsWriteResponse> {
+            merges += number
+            return write("merge $number")
+        }
 
         override suspend fun draftTicket(
             project: String,
@@ -330,6 +352,78 @@ class TicketsActionsViewModelTest {
     }
 
     @Test
+    fun `merge needs confirmation, writes once and reloads the ticket`() {
+        viewModel.openMergeDialog(12)
+        idle()
+        assertEquals(12, state.mergeDialog)
+        assertTrue(repository.writes.isEmpty())
+
+        viewModel.dismissMergeDialog()
+        idle()
+        assertNull(state.mergeDialog)
+        assertTrue(repository.writes.isEmpty())
+
+        viewModel.openMergeDialog(12)
+        viewModel.confirmMerge()
+        viewModel.confirmMerge()
+        idle()
+
+        assertEquals(listOf("merge 7"), repository.writes)
+        assertEquals(listOf(7), repository.merges)
+        assertNull(state.mergeDialog)
+        assertEquals(TicketsAction.MERGE, state.notice?.action)
+        assertTrue(repository.detailCalls > 0)
+    }
+
+    @Test
+    fun `refused merge shows not_mergeable and reloads without marking the outcome unknown`() {
+        repository.writeResult = refusal(409, "not_mergeable")
+        val reads = repository.detailCalls
+        viewModel.openMergeDialog(12)
+        viewModel.confirmMerge()
+        idle()
+
+        assertEquals(listOf("merge 7"), repository.writes)
+        assertEquals("not_mergeable", state.problem?.code)
+        assertFalse(state.problem!!.outcomeUnknown)
+        assertEquals(reads + 1, repository.detailCalls)
+        assertNull(state.writing)
+    }
+
+    @Test
+    fun `timed out merge is reloaded and never sent again`() {
+        repository.writeResult = refusal(504, "timeout")
+        val reads = repository.detailCalls
+        viewModel.openMergeDialog(12)
+        viewModel.confirmMerge()
+        idle()
+        viewModel.refresh()
+        idle()
+        viewModel.refresh(isPull = true)
+        idle()
+
+        assertEquals(listOf("merge 7"), repository.writes)
+        assertTrue(state.problem!!.outcomeUnknown)
+        assertTrue(repository.detailCalls > reads)
+    }
+
+    @Test
+    fun `merge stays locked while another write is in flight`() {
+        repository.writeGate = CompletableDeferred()
+        viewModel.openMergeDialog(12)
+        viewModel.confirmMerge()
+        idle()
+        assertEquals(TicketsAction.MERGE, state.writing)
+        viewModel.openMergeDialog(13)
+        assertNull(state.mergeDialog)
+        assertTrue(repository.writes.size == 1)
+
+        repository.writeGate?.complete(Unit)
+        idle()
+        assertNull(state.writing)
+    }
+
+    @Test
     fun `assignment can be undone once`() {
         repository.ticket = repository.ticket.copy(thread = TicketsThread(id = "t"))
         repository.writeResult = NetworkResult.Success(TicketsWriteResponse(1, listOf("0x21sh")))
@@ -360,16 +454,16 @@ class TicketsActionsViewModelTest {
     }
 
     @Test
-    fun `only issues by the owner count as trusted`() {
-        assertFalse(isForeignAuthor("0X21SH"))
-        assertTrue(isForeignAuthor("someone"))
-        assertTrue(isForeignAuthor(""))
+    fun `author trust comes from the server instead of a pinned owner`() {
+        assertFalse(isForeignAuthor(true))
+        assertTrue(isForeignAuthor(false))
+        assertTrue(isForeignAuthor(null))
     }
 
     @Test
-    fun `helper authorTrusted wins over the pinned owner fallback`() {
+    fun `helper authorTrusted decides without a pinned owner fallback`() {
         assertFalse(isForeignAuthor(TicketsTicketDetail(author = "someone", authorTrusted = true)))
         assertTrue(isForeignAuthor(TicketsTicketDetail(author = "0x21sh", authorTrusted = false)))
-        assertFalse(isForeignAuthor(TicketsTicketDetail(author = "0x21sh")))
+        assertTrue(isForeignAuthor(TicketsTicketDetail(author = "0x21sh")))
     }
 }

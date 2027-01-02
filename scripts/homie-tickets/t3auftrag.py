@@ -207,11 +207,12 @@ def usage():
   antwort <projekt> <nr>      (Text über stdin)
   zuweisen <projekt> <nr>     (Issue dem eigenen GitHub-Konto zuweisen)
   freigeben <projekt> <nr>    (eigene Zuweisung entfernen)
+  merge <projekt> <nr>        (bereiten offenen PR per Squash mergen)
   projekte [--json]          (sichtbare T3-Projekte und ihr Zustand)
   check [--json]              (Voraussetzungen prüfen und nächsten Schritt nennen)
   allow <projekt> [--repo owner/name]  (nur lokal auf dem T3-Rechner freigeben)
   hide <projekt>              (nur lokal auf dem T3-Rechner ausblenden)
-  zuweisen, freigeben, umsetzen <projekt> <nr> <modell> und antwort nehmen auch --json
+  zuweisen, freigeben, merge, umsetzen <projekt> <nr> <modell> und antwort nehmen auch --json
 Projekte: """ + ", ".join(config["projects"]) + (
         f"\nModelle: {', '.join(config['models'])} (ohne Modell gibt es nur die Empfehlung, es startet nichts)"
     )
@@ -504,12 +505,17 @@ def _find_any(name, *, require_t3=False):
     return rec
 
 
-def project(name):
+def _resolve_project(name):
     rec = _record_for_visible(name)
     if rec["provider"] != "github":
         raise Fehler("unsupported_provider", f"Projekt '{name}' nutzt einen noch nicht unterstützten Anbieter")
     if not rec["repo"]:
         raise Fehler("no_git_repo", f"Projekt '{name}' hat kein GitHub-Repo")
+    return rec
+
+
+def project(name):
+    rec = _resolve_project(name)
     return rec["path"], rec["repo"]
 
 
@@ -636,6 +642,20 @@ def _evaluate_project(rec, meta, fork):
     elif meta["permission"] is not None and meta["permission"] not in WRITE_PERMISSIONS:
         reason = "no_write_permission"
     return {"usable": usable, "canStart": reason is None, "reason": reason}
+
+
+def _repository_info(rec):
+    repo = rec["repo"]
+    fork = _fork_state(rec["path"], rec["t3Repo"] or repo)
+    meta = _repo_meta_or_none(repo) if rec["provider"] in {None, "github"} and repo else None
+    state = _evaluate_project(rec, meta, fork)
+    reason = state["reason"]
+    base = meta or {"repo": repo}
+    return base | {
+        "allowed": rec["allowed"], "canStart": state["canStart"],
+        "reason": reason, "reasonText": REASON_TEXT.get(reason),
+        "archived": bool(rec["archivedProject"] or (meta and meta["archived"])),
+    }
 
 
 def _project_rows(config, t3_list):
@@ -950,7 +970,8 @@ def lookup(name, nr):
 
 # --- JSON für die Homie-App (docs/design/t3-ticket-app.md, Abschnitte 4 und 8) ---
 
-ISSUE_FIELDS = "number,title,state,url,author,assignees,labels,updatedAt"
+ISSUE_FIELDS = "number,title,state,url,author,authorAssociation,assignees,labels,updatedAt"
+TRUSTED_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
 
 
 def versuche(code, fn, *args):
@@ -977,6 +998,15 @@ def _repo_meta_or_none(repo):
     if isinstance(branch, str) and (not BRANCH.fullmatch(branch) or ".." in branch or branch.endswith("/")):
         meta = meta | {"defaultBranch": None}
     return meta | {"repo": repo}
+
+
+def _viewer_login():
+    """Own GitHub login for „Meine“ and assignment; missing login must not hide the tickets."""
+    result = try_capture(GH, "api", "user", "--jq", ".login")
+    if result is None or result.returncode:
+        return None
+    login = result.stdout.strip()
+    return login or None
 
 
 def trusted_association(association):
@@ -1099,22 +1129,24 @@ def jetzt():
 def uebersicht_json(name):
     from concurrent.futures import ThreadPoolExecutor
     config = load_config()
-    _, repo = versuche("bad_request", project, name)
+    rec = versuche("bad_request", _resolve_project, name)
+    repo = rec["repo"]
     state = load()
     with ThreadPoolExecutor() as pool:
         f_open = pool.submit(versuche, "github_unavailable", issues, repo, "open", 200)
         f_done = pool.submit(versuche, "github_unavailable", issues, repo, "closed", 10)
         f_prs = pool.submit(versuche, "github_unavailable", offene_prs, repo)
         f_threads = pool.submit(threads_oder_none, name)
-        f_meta = pool.submit(_repo_meta_or_none, repo)
+        f_repository = pool.submit(_repository_info, rec)
         f_assoc = pool.submit(issue_associations, repo)
+        f_viewer = pool.submit(_viewer_login)
         # Offene zuletzt: Sie gewinnen, falls der Suchindex hinterherhinkt.
         found = {i["number"]: i for i in f_done.result() + f_open.result()}
         prs, threads = f_prs.result(), f_threads.result()
-        meta, associations = f_meta.result(), f_assoc.result()
+        meta, associations = f_repository.result(), f_assoc.result()
     return {
         "version": 1, "project": name, "generatedAt": jetzt(), "t3Available": threads is not None,
-        "repository": meta,
+        "viewer": f_viewer.result(), "repository": meta,
         "slots": slots_json(state, threads),
         "models": [{"id": k, "model": m, "default": k == config["defaultModel"]}
                    for k, (_, m) in config["models"].items()],
@@ -1124,13 +1156,14 @@ def uebersicht_json(name):
 
 
 def stand_json(name, nr):
-    _, repo = versuche("bad_request", project, name)
+    rec = versuche("bad_request", _resolve_project, name)
+    repo = rec["repo"]
     nr = versuche("bad_request", number, nr)
     state = load()
     issue = versuche("github_unavailable", gh_json, "issue", "view", nr, "--repo", repo,
                      "--json", ISSUE_FIELDS + ",body")
     threads = threads_oder_none(name)
-    meta = _repo_meta_or_none(repo)
+    meta = _repository_info(rec)
     associations = {}
     try:
         associations[issue["number"]] = versuche("github_unavailable", issue_association, repo, nr)
@@ -1145,7 +1178,7 @@ def stand_json(name, nr):
         except Fehler:
             pass
     return {"version": 1, "project": name, "generatedAt": jetzt(), "t3Available": threads is not None,
-            "repository": meta,
+            "viewer": _viewer_login(), "repository": meta,
             "slots": slots_json(state, threads), "ticket": ticket | {"body": issue["body"]},
             "messages": [{"role": m["role"], "text": m["text"]} for m in messages]}
 
@@ -1255,6 +1288,50 @@ def zuweisung(methode, name, nr):
                      f"repos/{repo}/issues/{nr}/assignees", "-f", f"assignees[]={login}")
     return antwort_json(name, nr, assignees=versuche(
         "github_unavailable", lambda: [a["login"] for a in issue["assignees"]]))
+
+
+MERGE_PR_FIELDS = "number,url,isDraft,mergeable,mergeStateStatus,statusCheckRollup,closingIssuesReferences"
+
+
+def _merge_candidates(repo):
+    prs = gh_json("pr", "list", "--repo", repo, "--state", "open", "--limit", "100",
+                  "--json", MERGE_PR_FIELDS)
+    if not isinstance(prs, list):
+        raise Fehler("github_unavailable", "GitHub-PR-Antwort war ungültig")
+    return prs
+
+
+def _pr_closes_issue(pr, nr):
+    refs = pr.get("closingIssuesReferences")
+    return isinstance(refs, list) and any(
+        isinstance(ref, dict) and ref.get("number") == nr for ref in refs)
+
+
+def merge_json(name, nr):
+    rec = versuche("bad_request", _resolve_project, name)
+    if not rec["allowed"]:
+        raise Fehler("not_allowed", f"Projekt '{rec['key']}' ist nicht freigegeben")
+    repo = rec["repo"]
+    nr = versuche("bad_request", number, nr)
+    issue_nr = int(nr)
+    versuche("github_unavailable", gh_json, "issue", "view", nr, "--repo", repo, "--json", "number")
+    prs = versuche("github_unavailable", _merge_candidates, repo)
+    matches = [pr for pr in prs if isinstance(pr, dict) and _pr_closes_issue(pr, issue_nr)]
+    if len(matches) != 1:
+        raise Fehler("not_mergeable",
+                     f"{name}#{nr} hat {len(matches)} passende offene Pull Requests; genau einer wird gebraucht")
+    pr = matches[0]
+    pr_number = pr.get("number")
+    if type(pr_number) is not int:
+        raise Fehler("github_unavailable", "GitHub-PR-Antwort war ungültig")
+    if pr.get("isDraft") is True:
+        raise Fehler("not_mergeable", f"Pull Request #{pr_number} ist ein Entwurf")
+    if ci_stand(pr.get("statusCheckRollup") or []) not in {"passed", "none"}:
+        raise Fehler("not_mergeable", f"CI von Pull Request #{pr_number} ist nicht grün")
+    if pr.get("mergeable") != "MERGEABLE" or pr.get("mergeStateStatus") in {"BLOCKED", "UNSTABLE"}:
+        raise Fehler("not_mergeable", f"Pull Request #{pr_number} kann nicht gemergt werden")
+    versuche("github_unavailable", lambda: run(GH, "pr", "merge", str(pr_number), "--repo", repo, "--squash"))
+    return antwort_json(name, nr, mergedPullRequest=pr_number)
 
 
 def speichern(state):
@@ -1586,6 +1663,11 @@ def _main():
             else:
                 done = text_ausgabe(zuweisung, methode, name, nr)
                 print(f"{wort}: {name}#{done['number']}")
+        case ["merge", name, nr, "--json"]:
+            json_ausgabe(merge_json, name, nr)
+        case ["merge", name, nr]:
+            done = text_ausgabe(merge_json, name, nr)
+            print(f"Gemergt: {name}#{done['number']}, PR #{done['mergedPullRequest']}")
         case ["empfehlung", name, nr]:
             path, repo = project(name)
             empfehlung(path, repo, number(nr))

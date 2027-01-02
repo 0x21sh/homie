@@ -2,8 +2,13 @@ package com.m57.hermescontrol.ui.tickets
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.SharedTicketsProjectSelection
+import com.m57.hermescontrol.data.local.TicketsProjectSelection
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProject
 import com.m57.hermescontrol.data.remote.NetworkResult
+import com.m57.hermescontrol.data.repository.LEGACY_TICKETS_PROJECT
 import com.m57.hermescontrol.data.repository.TicketsRepository
 import com.m57.hermescontrol.data.repository.TicketsRepositoryImpl
 import kotlinx.coroutines.Job
@@ -14,6 +19,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class TicketsUiState(
+    val projects: List<TicketsProject> = emptyList(),
+    val selectedProject: TicketsProject? = null,
+    val projectsLoaded: Boolean = false,
+    val legacyPlugin: Boolean = false,
     val overview: TicketsOverviewResponse? = null,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
@@ -24,6 +33,11 @@ data class TicketsUiState(
 
 class TicketsViewModel(
     private val repository: TicketsRepository = TicketsRepositoryImpl(),
+    private val projectSelection: TicketsProjectSelection = SharedTicketsProjectSelection,
+    private val connectionProfileId: () -> String = {
+        runCatching { AuthManager.currentDataScope()?.connectionProfileId }.getOrNull()
+            ?: AuthManager.DEFAULT_PROFILE_ID
+    },
     private val nowMillis: () -> Long = { System.currentTimeMillis() },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TicketsUiState())
@@ -34,6 +48,25 @@ class TicketsViewModel(
 
     fun setFilter(filter: TicketsFilter) {
         _uiState.update { it.copy(filter = filter) }
+    }
+
+    fun selectProject(key: String) {
+        val current = _uiState.value
+        val project = current.projects.firstOrNull { it.usable && it.key == key } ?: return
+        if (project.key == current.selectedProject?.key) return
+        projectSelection.select(connectionProfileId(), project.key)
+        loadJob?.cancel()
+        _uiState.update {
+            it.copy(
+                selectedProject = project,
+                overview = null,
+                isLoading = true,
+                isRefreshing = false,
+                failure = null,
+                staleAt = null,
+            )
+        }
+        loadJob = viewModelScope.launch { loadOverview(project.key) }
     }
 
     /** [isPull] replaces a running poll; background polls skip while one request is in flight. */
@@ -53,49 +86,136 @@ class TicketsViewModel(
         }
         loadJob =
             viewModelScope.launch {
-                when (val result = repository.getOverview()) {
-                    is NetworkResult.Success -> {
-                        lastSuccessAt = nowMillis()
-                        _uiState.update {
-                            it.copy(
-                                overview = result.data,
-                                isLoading = false,
-                                isRefreshing = false,
-                                failure = null,
-                                staleAt = null,
-                            )
-                        }
+                val state = _uiState.value
+                val loadProjects = isPull || !state.projectsLoaded || state.selectedProject == null
+                val selected =
+                    if (loadProjects) {
+                        loadProjects() ?: return@launch
+                    } else {
+                        state.selectedProject
                     }
+                loadOverview(selected.key)
+            }
+    }
 
-                    is NetworkResult.Failure -> {
-                        val failure = classifyTicketsError(result.error)
-                        val current = _uiState.value
-                        if (failure is TicketsFailure.DevUnreachable && current.overview != null) {
-                            val staleAt =
-                                parseTicketInstantMillis(current.overview.generatedAt)
-                                    ?: lastSuccessAt
-                                    ?: nowMillis()
-                            _uiState.update {
-                                it.copy(
-                                    isLoading = false,
-                                    isRefreshing = false,
-                                    failure = failure,
-                                    staleAt = staleAt,
-                                )
-                            }
-                        } else {
-                            _uiState.update {
-                                it.copy(
-                                    overview = null,
-                                    isLoading = false,
-                                    isRefreshing = false,
-                                    failure = failure,
-                                    staleAt = null,
-                                )
-                            }
-                        }
+    /** Loads the project list, applies the remembered choice and returns the selected project. */
+    private suspend fun loadProjects(): TicketsProject? =
+        when (val result = repository.getProjects()) {
+            is NetworkResult.Success -> {
+                val projects = result.data.projects
+                val usable = projects.filter { it.usable && it.key.isNotBlank() }
+                val currentKey = _uiState.value.selectedProject?.key
+                val savedKey = projectSelection.selected(connectionProfileId())
+                val chosen =
+                    usable.firstOrNull { it.key == currentKey }
+                        ?: usable.firstOrNull { it.key == savedKey }
+                        ?: usable.firstOrNull()
+                _uiState.update {
+                    if (chosen == null) {
+                        it.copy(
+                            projects = projects,
+                            selectedProject = null,
+                            projectsLoaded = true,
+                            legacyPlugin = false,
+                            overview = null,
+                            isLoading = false,
+                            isRefreshing = false,
+                            failure = null,
+                            staleAt = null,
+                        )
+                    } else {
+                        it.copy(
+                            projects = projects,
+                            selectedProject = chosen,
+                            projectsLoaded = true,
+                            legacyPlugin = false,
+                        )
+                    }
+                }
+                chosen
+            }
+
+            is NetworkResult.Failure -> {
+                if (isProjectsRouteUnsupported(result.error)) {
+                    val legacy =
+                        TicketsProject(
+                            key = LEGACY_TICKETS_PROJECT,
+                            name = LEGACY_TICKETS_PROJECT,
+                            usable = true,
+                            allowed = true,
+                            canStart = true,
+                        )
+                    _uiState.update {
+                        it.copy(
+                            projects = listOf(legacy),
+                            selectedProject = legacy,
+                            projectsLoaded = true,
+                            legacyPlugin = true,
+                        )
+                    }
+                    legacy
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            projects = emptyList(),
+                            selectedProject = null,
+                            projectsLoaded = true,
+                            legacyPlugin = false,
+                            overview = null,
+                            isLoading = false,
+                            isRefreshing = false,
+                            failure = classifyTicketsError(result.error),
+                            staleAt = null,
+                        )
+                    }
+                    null
+                }
+            }
+        }
+
+    private suspend fun loadOverview(project: String) {
+        when (val result = repository.getOverview(project)) {
+            is NetworkResult.Success -> {
+                lastSuccessAt = nowMillis()
+                _uiState.update {
+                    it.copy(
+                        overview = result.data,
+                        isLoading = false,
+                        isRefreshing = false,
+                        failure = null,
+                        staleAt = null,
+                    )
+                }
+            }
+
+            is NetworkResult.Failure -> {
+                val failure = classifyTicketsError(result.error)
+                val current = _uiState.value
+                if (failure is TicketsFailure.DevUnreachable && current.overview != null) {
+                    val staleAt =
+                        parseTicketInstantMillis(current.overview.generatedAt)
+                            ?: lastSuccessAt
+                            ?: nowMillis()
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isRefreshing = false,
+                            failure = failure,
+                            staleAt = staleAt,
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            overview = null,
+                            isLoading = false,
+                            isRefreshing = false,
+                            failure = failure,
+                            staleAt = null,
+                        )
                     }
                 }
             }
+        }
     }
 }

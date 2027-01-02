@@ -15,6 +15,7 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkResult
+import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.remote.safeApiRead
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.ws.ChangeEventHub
@@ -90,7 +91,10 @@ internal fun rememberActivityFeed(
                         event is WsEvent.MessageComplete ||
                         event is WsEvent.MessageDone
                 }.map { Unit }
-        val sharedChanges = ChangeEventHub.events.filter { it.type == ChangeEvents.SESSIONS }.map { Unit }
+        val sharedChanges =
+            ChangeEventHub.events
+                .filter { it.type == ChangeEvents.SESSIONS || it.type == ChangeEvents.CRON }
+                .map { Unit }
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             merge(ticks, turnChanges, sharedChanges).conflate().collect {
                 val generation = HermesWsClient.connectionGeneration
@@ -143,6 +147,13 @@ internal fun rememberActivityFeed(
                                 }
                             }.let { result -> (result as? NetworkResult.Success)?.data?.sessions }
                         },
+                        cronJobs = { profile ->
+                            withTimeoutOrNull(ACTIVITY_TIMEOUT_MS) {
+                                safeApiRead(retries = 0) {
+                                    ApiClient.hermesApi.getCronJobs(profile = profile, scope = owner)
+                                }
+                            }.let { result -> (result as? NetworkResult.Success)?.data }
+                        },
                     )
                 if (AuthManager.currentDataScope() == owner &&
                     HermesWsClient.connectionGeneration == generation
@@ -181,6 +192,36 @@ internal suspend fun respondActivityApproval(
             )
         } ?: return false
     return isApprovalAnswered(result)
+}
+
+/** Pauses or resumes a routine/watch from the activity card, without touching the active bot. */
+internal suspend fun setActivityTaskPaused(
+    scope: DataScope,
+    task: ActivityTask,
+    paused: Boolean,
+): Boolean {
+    val generation = HermesWsClient.connectionGeneration
+    val result =
+        quiet {
+            safeApiCall {
+                if (paused) {
+                    ApiClient.hermesApi.pauseCronJob(
+                        id = task.jobId,
+                        profile = task.profileName,
+                        scope = scope,
+                    )
+                } else {
+                    ApiClient.hermesApi.resumeCronJob(
+                        id = task.jobId,
+                        profile = task.profileName,
+                        scope = scope,
+                    )
+                }
+            }
+        }
+    return result is NetworkResult.Success &&
+        AuthManager.currentDataScope()?.connectionOwner() == scope.connectionOwner() &&
+        HermesWsClient.connectionGeneration == generation
 }
 
 /** True when the gateway resolved the approval now or already answered it (the card is gone). */

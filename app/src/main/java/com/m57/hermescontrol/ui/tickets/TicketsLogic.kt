@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.tickets
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.m57.hermescontrol.data.model.TICKETS_OWNER
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsRepositoryInfo
 import com.m57.hermescontrol.data.model.TicketsSlots
@@ -90,8 +89,9 @@ data class TicketsGroup(
 fun groupTickets(
     tickets: List<TicketsTicket>,
     filter: TicketsFilter,
+    viewer: String?,
 ): List<TicketsGroup> {
-    val filtered = tickets.filter { filter == TicketsFilter.ALL || isMyTicket(it.assignees) }
+    val filtered = tickets.filter { filter == TicketsFilter.ALL || isMyTicket(it.assignees, viewer) }
     return TicketsPhase.entries.mapNotNull { phase ->
         val all =
             filtered
@@ -170,6 +170,7 @@ enum class TicketsStartBlock {
     T3_OFF,
     HAS_THREAD,
     CLOSED,
+    NOT_ALLOWED,
     SLOTS_UNKNOWN,
     SLOTS_FULL,
     NO_WRITE_PERMISSION,
@@ -181,6 +182,7 @@ fun ticketsStartBlock(
     t3Available: Boolean,
     slots: TicketsSlots?,
     permission: String? = null,
+    projectCanStart: Boolean = true,
 ): TicketsStartBlock? =
     when {
         TicketsPhase.fromWire(phase) == TicketsPhase.DONE -> {
@@ -189,6 +191,10 @@ fun ticketsStartBlock(
 
         hasThread -> {
             TicketsStartBlock.HAS_THREAD
+        }
+
+        !projectCanStart -> {
+            TicketsStartBlock.NOT_ALLOWED
         }
 
         !TicketsRepositoryInfo(permission = permission).canWrite -> {
@@ -207,12 +213,24 @@ fun ticketsStartBlock(
         }
     }
 
-/** Anyone can open issues in a public repository, and the agent will read what they wrote. */
-fun isForeignAuthor(author: String): Boolean = !author.trim().equals(TICKETS_OWNER, ignoreCase = true)
+/**
+ * The pull request a ready ticket can merge from the top bar, or null when there is nothing to merge.
+ *
+ * Exactly one open pull request, not a draft, no failed/running/unknown CI, and the ticket is not done.
+ * A green pull request without any checks reports `ci = "none"`, which counts as ready just like the
+ * helper accepts it.
+ */
+fun ticketsMergeTarget(ticket: TicketsTicketDetail): Int? {
+    if (TicketsPhase.fromWire(ticket.phase) == TicketsPhase.DONE) return null
+    val pr = ticket.pullRequests.singleOrNull() ?: return null
+    if (pr.draft) return null
+    val ci = TicketsCiStatus.fromWire(pr.ci)
+    if (ci != TicketsCiStatus.PASSED && ci != TicketsCiStatus.NONE) return null
+    return pr.number.takeIf { it > 0 }
+}
 
-/** Prefer GitHub's authorAssociation, which the helper sends; old plugins fall back to the pinned owner. */
-fun isForeignAuthor(ticket: TicketsTicketDetail): Boolean =
-    ticket.authorTrusted?.not() ?: isForeignAuthor(ticket.author)
+/** Trust comes from GitHub's authorAssociation via the server; missing data is treated as foreign. */
+fun isForeignAuthor(ticket: TicketsTicketDetail): Boolean = ticket.authorTrusted != true
 
 internal const val TICKETS_EXCERPT_LENGTH = 600
 
@@ -225,6 +243,7 @@ enum class TicketsAction {
     ASSIGN,
     START,
     SEND,
+    MERGE,
 }
 
 /**
@@ -258,6 +277,7 @@ private val REFUSED_WRITE_CODES =
         "slots_full",
         "issue_changed",
         "foreign_author",
+        "not_mergeable",
         "no_write_permission",
         "github_unavailable",
     )
@@ -377,6 +397,7 @@ private val KNOWN_TICKET_ERROR_CODES =
         "helper_failed",
         "issue_changed",
         "foreign_author",
+        "not_mergeable",
         "no_write_permission",
         "draft_failed",
         "model_unavailable",
@@ -413,6 +434,12 @@ fun classifyTicketsError(error: NetworkError): TicketsFailure =
             TicketsFailure.General(error.message)
         }
     }
+
+/** Old v1 plugins answer GET /projects with a plain 404; the view then falls back to `homie`. */
+fun isProjectsRouteUnsupported(error: NetworkError): Boolean =
+    error is NetworkError.Http &&
+        error.code == 404 &&
+        parseTicketsErrorBody(error.rawBody) == null
 
 fun parseTicketInstantMillis(value: String?): Long? =
     value

@@ -69,6 +69,7 @@ STATUS = {
     "slots_full": 409,
     "issue_changed": 409,
     "foreign_author": 409,
+    "not_mergeable": 409,
     "no_write_permission": 403,
     "github_unavailable": 502,
     "helper_failed": 502,
@@ -343,6 +344,10 @@ def unassign(project: str, nr: str):
     return _check_ticket(project, nr) or _write("freigeben", project, nr)
 
 
+def merge(project: str, nr: str):
+    return _check_ticket(project, nr) or _write("merge", project, nr)
+
+
 async def start(project: str, nr: str, request: Request):
     if rejected := _check_ticket(project, nr):
         return rejected
@@ -542,6 +547,7 @@ def build_router(dashboard):
     router.add_api_route("/tickets/{project}/{nr}/assignee", assign, methods=["PUT"])
     router.add_api_route("/tickets/{project}/{nr}/assignee", unassign, methods=["DELETE"])
     router.add_api_route("/tickets/{project}/{nr}/start", start, methods=["POST"])
+    router.add_api_route("/tickets/{project}/{nr}/merge", merge, methods=["POST"])
     router.add_api_route("/tickets/{project}/{nr}/messages", message, methods=["POST"])
     router.add_api_route("/tickets", create_ticket, methods=["POST"])
 

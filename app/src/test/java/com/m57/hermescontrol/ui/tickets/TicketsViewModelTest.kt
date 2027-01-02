@@ -1,8 +1,11 @@
 package com.m57.hermescontrol.ui.tickets
 
+import com.m57.hermescontrol.data.local.TicketsProjectSelection
 import com.m57.hermescontrol.data.model.TicketsCreateResponse
 import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
+import com.m57.hermescontrol.data.model.TicketsProject
+import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
 import com.m57.hermescontrol.data.model.TicketsWriteResponse
 import com.m57.hermescontrol.data.remote.NetworkError
@@ -32,16 +35,38 @@ class TicketsViewModelTest {
         )
 
     private class FakeRepository : TicketsRepository {
+        var projects: NetworkResult<TicketsProjectsResponse> =
+            NetworkResult.Success(
+                TicketsProjectsResponse(
+                    projects =
+                        listOf(
+                            TicketsProject(
+                                key = "homie",
+                                name = "homie",
+                                usable = true,
+                                allowed = true,
+                                canStart = true,
+                            ),
+                        ),
+                ),
+            )
+        var overviews = mutableMapOf<String, NetworkResult<TicketsOverviewResponse>>()
         var overview: NetworkResult<TicketsOverviewResponse> =
             NetworkResult.Success(TicketsOverviewResponse())
+        var projectsCalls = 0
         var detail: NetworkResult<TicketsTicketDetailResponse> =
             NetworkResult.Success(TicketsTicketDetailResponse())
         var overviewCalls = 0
         var detailCalls = 0
 
+        override suspend fun getProjects(): NetworkResult<TicketsProjectsResponse> {
+            projectsCalls++
+            return projects
+        }
+
         override suspend fun getOverview(project: String): NetworkResult<TicketsOverviewResponse> {
             overviewCalls++
-            return overview
+            return overviews[project] ?: overview
         }
 
         override suspend fun getTicketDetail(
@@ -70,6 +95,11 @@ class TicketsViewModelTest {
             text: String,
         ): NetworkResult<TicketsWriteResponse> = error("not used")
 
+        override suspend fun mergeTicket(
+            project: String,
+            number: Int,
+        ): NetworkResult<TicketsWriteResponse> = error("not used")
+
         override suspend fun draftTicket(
             project: String,
             text: String,
@@ -81,6 +111,19 @@ class TicketsViewModelTest {
             body: String,
             labels: List<String>,
         ): NetworkResult<TicketsCreateResponse> = error("not used")
+    }
+
+    private class MemorySelection : TicketsProjectSelection {
+        val values = mutableMapOf<String, String>()
+
+        override fun selected(connectionProfileId: String): String? = values[connectionProfileId]
+
+        override fun select(
+            connectionProfileId: String,
+            projectKey: String,
+        ) {
+            values[connectionProfileId] = projectKey
+        }
     }
 
     @Before
@@ -179,5 +222,130 @@ class TicketsViewModelTest {
         assertEquals(TicketsFailure.PluginMissing, viewModel.uiState.value.failure)
         assertNull(viewModel.uiState.value.detail)
         assertEquals(3, repository.detailCalls)
+    }
+
+    @Test
+    fun `old plugin without projects falls back to homie and recommends an update`() {
+        val repository = FakeRepository()
+        repository.projects = NetworkResult.Failure(NetworkError.Http(404, "Not Found"))
+        val viewModel = TicketsViewModel(repository, MemorySelection(), connectionProfileId = { "conn" })
+        viewModel.refresh()
+        dispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals("homie", state.selectedProject?.key)
+        assertTrue(state.legacyPlugin)
+        assertNotNull(state.overview)
+        assertEquals(1, repository.projectsCalls)
+    }
+
+    @Test
+    fun `project picker remembers the choice per connection profile and falls back to the first usable`() {
+        val repository = FakeRepository()
+        val projects =
+            listOf(
+                TicketsProject(key = "homie", name = "homie", usable = true, allowed = true, canStart = true),
+                TicketsProject(key = "webshop", name = "webshop", usable = true, allowed = true, canStart = true),
+                TicketsProject(key = "notes", name = "notes", usable = true, allowed = true, canStart = true),
+            )
+        repository.projects = NetworkResult.Success(TicketsProjectsResponse(projects = projects))
+        repository.overviews =
+            mutableMapOf(
+                "homie" to NetworkResult.Success(TicketsOverviewResponse(project = "homie")),
+                "webshop" to NetworkResult.Success(TicketsOverviewResponse(project = "webshop")),
+                "notes" to NetworkResult.Success(TicketsOverviewResponse(project = "notes")),
+            )
+        val selection = MemorySelection()
+        val viewModel = TicketsViewModel(repository, selection, connectionProfileId = { "conn-a" })
+        viewModel.refresh()
+        dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(
+            "homie",
+            viewModel.uiState.value.selectedProject
+                ?.key,
+        )
+
+        viewModel.selectProject("webshop")
+        dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(
+            "webshop",
+            viewModel.uiState.value.selectedProject
+                ?.key,
+        )
+        assertEquals("webshop", selection.selected("conn-a"))
+        assertEquals(
+            "webshop",
+            viewModel.uiState.value.overview
+                ?.project,
+        )
+
+        // A new connection profile starts at the first usable project, not conn-a's choice.
+        val other = TicketsViewModel(repository, selection, connectionProfileId = { "conn-b" })
+        other.refresh()
+        dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(
+            "homie",
+            other.uiState.value.selectedProject
+                ?.key,
+        )
+
+        // The remembered project disappeared: fall back to the first usable one.
+        repository.projects =
+            NetworkResult.Success(TicketsProjectsResponse(projects = projects.filter { it.key != "webshop" }))
+        val again = TicketsViewModel(repository, selection, connectionProfileId = { "conn-a" })
+        again.refresh()
+        dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(
+            "homie",
+            again.uiState.value.selectedProject
+                ?.key,
+        )
+    }
+
+    @Test
+    fun `no usable project is a terminal state with the next step`() {
+        val repository = FakeRepository()
+        repository.projects =
+            NetworkResult.Success(
+                TicketsProjectsResponse(
+                    projects =
+                        listOf(
+                            TicketsProject(
+                                key = "notes",
+                                name = "notes",
+                                usable = false,
+                                canStart = false,
+                                reason = "no_git_repo",
+                                reasonText = "Kein Git-Repo",
+                            ),
+                        ),
+                ),
+            )
+        val viewModel = TicketsViewModel(repository, MemorySelection(), connectionProfileId = { "conn" })
+        viewModel.refresh()
+        dispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.projectsLoaded)
+        assertNull(state.selectedProject)
+        assertNull(state.overview)
+        assertNull(state.failure)
+        assertEquals(0, repository.overviewCalls)
+    }
+
+    @Test
+    fun `background poll refreshes the overview without reloading projects`() {
+        val repository = FakeRepository()
+        val viewModel = TicketsViewModel(repository, MemorySelection(), connectionProfileId = { "conn" })
+        viewModel.refresh()
+        dispatcher.scheduler.advanceUntilIdle()
+        viewModel.refresh()
+        dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(1, repository.projectsCalls)
+        assertEquals(2, repository.overviewCalls)
+
+        viewModel.refresh(isPull = true)
+        dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(2, repository.projectsCalls)
     }
 }

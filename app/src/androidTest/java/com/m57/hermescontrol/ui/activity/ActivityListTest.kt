@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.m57.hermescontrol.theme.HermesControlTheme
+import com.m57.hermescontrol.ui.cron.CronJobDisplayState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -127,5 +128,57 @@ class ActivityListTest {
         compose.onNodeWithTag("activity_deny_req-2").performClick()
         compose.runOnIdle { assertEquals(listOf("req-2"), denied) }
         compose.onNodeWithTag("activity_approval_req-2").assertDoesNotExist()
+    }
+
+    @Test
+    fun taskCardExpandsDetailsAndPausesWatch() {
+        val task =
+            ActivityTask(
+                profileName = "work",
+                profileTitle = "Alfred",
+                jobId = "watch-1",
+                title = "Price watch",
+                kind = ActivityTaskKind.WATCH,
+                scheduleText = "every 15m",
+                state = CronJobDisplayState.ACTIVE,
+                nextCheck = null,
+                lastRunAt = null,
+                lastOutcome = ActivityTaskOutcome.NO_CHANGE,
+                lastOutcomeAt = null,
+                lastOutcomeDetail = null,
+                monitorSource = "https://example.test/price",
+                lastError = null,
+                deliveryError = null,
+                fireError = null,
+                prompt = null,
+                timezone = null,
+                graceMinutes = null,
+                catchUp = null,
+            )
+        val toggled = mutableListOf<String>()
+        compose.setContent {
+            HermesControlTheme {
+                ActivityList(
+                    approvals = emptyList(),
+                    runs = emptyList(),
+                    done = emptyList(),
+                    nowSeconds = 200.0,
+                    busyKey = null,
+                    onAllow = {},
+                    onDeny = {},
+                    onDetails = {},
+                    onOpenRun = {},
+                    onOpenDone = {},
+                    tasks = listOf(task),
+                    onToggleTaskPause = { toggled += it.jobId },
+                )
+            }
+        }
+        compose.onNodeWithTag("activity_section_watched").assertIsDisplayed()
+        compose.onNodeWithText("https://example.test/price", substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("activity_task_toggle_work:watch-1").performClick()
+        compose.onNodeWithText("https://example.test/price", substring = true).assertIsDisplayed()
+        compose.onNodeWithTag("activity_task_pause_work:watch-1").performClick()
+        compose.runOnIdle { assertEquals(listOf("watch-1"), toggled) }
     }
 }

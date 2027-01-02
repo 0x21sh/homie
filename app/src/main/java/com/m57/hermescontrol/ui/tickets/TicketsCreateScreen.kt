@@ -56,8 +56,6 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.TICKETS_MAX_MESSAGE_LENGTH
-import com.m57.hermescontrol.data.model.TICKETS_OWNER
-import com.m57.hermescontrol.data.model.TICKETS_PROJECT
 import com.m57.hermescontrol.data.model.VoiceInputMode
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.VoiceNoteRepository
@@ -92,7 +90,9 @@ fun TicketsCreateScreen(
     onBack: () -> Unit,
     onOpenTicket: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TicketsCreateViewModel = viewModel { TicketsCreateViewModel() },
+    project: String = "",
+    repo: String = "",
+    viewModel: TicketsCreateViewModel = viewModel { TicketsCreateViewModel(project) },
     openUrlHandler: ((String) -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -308,7 +308,9 @@ fun TicketsCreateScreen(
                     onCreate = viewModel::create,
                     onCancel = leave,
                     onReloadList = onBack,
-                    openRepo = { open("https://github.com/$TICKETS_OWNER/$TICKETS_PROJECT/issues") },
+                    openRepo = {
+                        repo.takeIf { it.isNotBlank() }?.let { open("https://github.com/$it/issues") }
+                    },
                 )
             }
 

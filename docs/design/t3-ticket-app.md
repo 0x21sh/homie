@@ -149,7 +149,7 @@ harmlosen Vermerk mit einem kostenpflichtigen Start vermischen.
 | Push bei „Braucht dich“ | | | ✅ | – |
 | Ticket anlegen, neuer Anlauf, Thread abschließen | | | ✅ | Je Aktion |
 | Stoppen | | | ✅ | **Ja**, braucht erst einen Weg in T3 |
-| PR mergen | | | ❌ | Bleibt auf GitHub |
+| PR mergen | | ✅ | | **Ja**, nur bereite PRs (ein offener, kein Entwurf, CI grün, mergebar) per Squash |
 
 Zum Startdialog gehören Ticketnummer, aktueller Titel, der Anfang des Textes, Modell und die
 Empfehlung des Helfers. Der Text ist wichtig: Bei #181 selbst wurde die Beschreibung kurz nach dem

@@ -76,7 +76,7 @@ class TicketsRepositoryTest {
                         """.trimIndent(),
                     ),
             )
-            val result = repository.getOverview()
+            val result = repository.getOverview("homie")
             assertEquals("/api/plugins/homie-tickets/overview?project=homie", mockServer.takeRequest().path)
             val body = (result as NetworkResult.Success<TicketsOverviewResponse>).data
             assertEquals("2027-01-01T21:08:13Z", body.generatedAt)
@@ -94,6 +94,64 @@ class TicketsRepositoryTest {
             assertEquals("2027-01-01T20:39:53Z", ticket.updatedAt)
             assertEquals("running", ticket.pullRequests.single().ci)
             assertEquals("https://app.t3.codes/t/1", ticket.thread?.link)
+        }
+
+    @Test
+    fun `projects request uses the projects route and parses versions and project state`() =
+        runBlocking {
+            mockServer.enqueue(
+                MockResponse()
+                    .setResponseCode(200)
+                    .setBody(
+                        """
+                        {
+                          "version": 1, "generatedAt": "2027-01-01T21:08:13Z", "t3Available": true,
+                          "runningVersion": "1.2.0", "installedVersion": "1.3.0", "helperVersion": "0.4.0",
+                          "projects": [{
+                            "key": "homie", "name": "homie", "repo": "0x21sh/homie",
+                            "allowed": true, "usable": true, "canStart": false,
+                            "reason": "not_allowed", "reasonText": "Nicht freigegeben"
+                          }]
+                        }
+                        """.trimIndent(),
+                    ),
+            )
+            val result = repository.getProjects()
+            assertEquals("/api/plugins/homie-tickets/projects", mockServer.takeRequest().path)
+            val body = (result as NetworkResult.Success).data
+            assertEquals("1.2.0", body.runningVersion)
+            assertEquals("1.3.0", body.installedVersion)
+            assertEquals("0.4.0", body.helperVersion)
+            val project = body.projects.single()
+            assertEquals("homie", project.key)
+            assertEquals(false, project.canStart)
+            assertEquals("not_allowed", project.reason)
+        }
+
+    @Test
+    fun `overview parses viewer, repository state and author trust from the server`() =
+        runBlocking {
+            mockServer.enqueue(
+                MockResponse()
+                    .setResponseCode(200)
+                    .setBody(
+                        """
+                        {
+                          "version": 1, "project": "webshop", "viewer": "octocat",
+                          "repository": {"repo": "0x21sh/webshop", "allowed": false,
+                            "canStart": false, "reason": "not_allowed", "reasonText": "Nur ansehen"},
+                          "tickets": [{"number": 7, "title": "x", "author": "stranger", "authorTrusted": false}]
+                        }
+                        """.trimIndent(),
+                    ),
+            )
+            val result = repository.getOverview("webshop")
+            assertEquals("/api/plugins/homie-tickets/overview?project=webshop", mockServer.takeRequest().path)
+            val body = (result as NetworkResult.Success<TicketsOverviewResponse>).data
+            assertEquals("octocat", body.viewer)
+            assertEquals(false, body.repository?.canStart)
+            assertEquals("not_allowed", body.repository?.reason)
+            assertEquals(false, body.tickets.single().authorTrusted)
         }
 
     @Test
@@ -140,17 +198,17 @@ class TicketsRepositoryTest {
                         .setBody("""{"version":1,"error":{"code":"dev_unreachable","message":"ssh failed"}}"""),
                 )
             }
-            val devFailure = repository.getOverview() as NetworkResult.Failure
+            val devFailure = repository.getOverview("homie") as NetworkResult.Failure
             val devHttp = devFailure.error as NetworkError.Http
             assertEquals("dev_unreachable", parseTicketsErrorBody(devHttp.rawBody)?.code)
             assertEquals(TicketsFailure.DevUnreachable, classifyTicketsError(devHttp))
 
             mockServer.enqueue(MockResponse().setResponseCode(404))
-            val missing = repository.getOverview() as NetworkResult.Failure
+            val missing = repository.getOverview("homie") as NetworkResult.Failure
             assertEquals(TicketsFailure.PluginMissing, classifyTicketsError(missing.error))
 
             mockServer.enqueue(MockResponse().setResponseCode(200).setBody("{not json"))
-            val invalid = repository.getOverview() as NetworkResult.Failure
+            val invalid = repository.getOverview("homie") as NetworkResult.Failure
             assertTrue(classifyTicketsError(invalid.error) is TicketsFailure.General)
         }
 
@@ -198,6 +256,25 @@ class TicketsRepositoryTest {
             assertEquals("opus", body.getValue("model").jsonPrimitive.content)
             assertEquals("2027-01-01T20:00:00Z", body.getValue("updatedAt").jsonPrimitive.content)
             assertEquals("true", body.getValue("foreignConfirmed").jsonPrimitive.content)
+        }
+
+    @Test
+    fun `merge route posts once without retry and returns the merged pull request`() =
+        runBlocking {
+            mockServer.enqueue(
+                MockResponse().setBody("""{"version":1,"project":"homie","number":7,"mergedPullRequest":12}"""),
+            )
+            val result = repository.mergeTicket("homie", 7)
+            val request = mockServer.takeRequest()
+            assertEquals("POST", request.method)
+            assertEquals("/api/plugins/homie-tickets/tickets/homie/7/merge", request.path)
+            assertTrue(result is NetworkResult.Success)
+            val body = (result as NetworkResult.Success).data
+            assertEquals(1, body.version)
+
+            mockServer.enqueue(MockResponse().setResponseCode(504))
+            assertTrue(repository.mergeTicket("homie", 7) is NetworkResult.Failure)
+            assertEquals(2, mockServer.requestCount)
         }
 
     @Test

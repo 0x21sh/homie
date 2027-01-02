@@ -24,6 +24,16 @@ import okhttp3.Response
  *    wholesale, so future machine-global operations stay untouched.
  */
 object ProfileScopeInterceptor : Interceptor {
+    /**
+     * Routes that belong to the machine, not a Hermes profile. The homie-tickets plugin reads T3
+     * projects and its helper config once in the launch profile; asking without ?profile= makes
+     * tickets work in every Hermes profile without installing the plugin in each (issue #209).
+     */
+    private val UNSCOPED_PREFIXES =
+        listOf(
+            "/api/plugins/homie-tickets",
+        )
+
     private val PROFILE_SCOPED_PREFIXES =
         listOf(
             "/api/analytics",
@@ -109,10 +119,13 @@ object ProfileScopeInterceptor : Interceptor {
     ): Boolean = path == prefix || path.startsWith("$prefix/")
 
     private fun isProfileScopedPath(path: String): Boolean =
-        path in PROFILE_SCOPED_EXACT_PATHS ||
-            DASHBOARD_PLUGIN_VISIBILITY_REGEX.matches(path) ||
-            PROFILE_SCOPED_PREFIXES.any { prefix -> matchesPrefix(path, prefix) } ||
-            PROFILE_SCOPED_OPS_PREFIXES.any { prefix -> matchesPrefix(path, prefix) }
+        UNSCOPED_PREFIXES.none { prefix -> matchesPrefix(path, prefix) } &&
+            (
+                path in PROFILE_SCOPED_EXACT_PATHS ||
+                    DASHBOARD_PLUGIN_VISIBILITY_REGEX.matches(path) ||
+                    PROFILE_SCOPED_PREFIXES.any { prefix -> matchesPrefix(path, prefix) } ||
+                    PROFILE_SCOPED_OPS_PREFIXES.any { prefix -> matchesPrefix(path, prefix) }
+            )
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()

@@ -1,6 +1,6 @@
 # homie-tickets: gateway plugin for the Tickets app
 
-A Hermes dashboard plugin with three reading routes, four ticket-action writes and a ticket-creation flow. It
+A Hermes dashboard plugin with three reading routes, five ticket-action writes and a ticket-creation flow. It
 runs the `t3auftrag` helper on the development server over SSH (`mode: ssh`) or directly on the same host
 (`mode: local`, without a shell) and passes its JSON on; drafting uses the active Hermes profile's configured
 model through the plugin SDK. The helper lives in this directory (`t3auftrag.py`) and reads the project list
@@ -23,6 +23,7 @@ Homie ── dashboard login ──▶ Hermes gateway ── SSH, forced command
 | `DELETE /tickets/<project>/{nr}/assignee` | `freigeben <project> <nr> --json` |
 | `POST /tickets/<project>/{nr}/start` with `{"model": "opus", "updatedAt": "…", "foreignConfirmed": true}` | `umsetzen <project> <nr> opus --updated-at … --confirm-foreign --json` |
 | `POST /tickets/<project>/{nr}/messages` with `{"text": "…"}` | `antwort <project> <nr> --json`, text on stdin |
+| `POST /tickets/<project>/{nr}/merge` (no body needed) | `merge <project> <nr> --json` |
 | `POST /draft` with `{"project": "<project>", "text": "…"}` | Hermes' configured model (via plugin SDK), no helper |
 | `POST /tickets` with `{"project": "<project>", "title": "…", "body": "…", "labels": ["…"]}` | `issue <project> --json`, JSON on stdin |
 
@@ -33,7 +34,9 @@ The old app keeps working unchanged.
 `GET /projects` passes the helper's project list and `helperVersion` through and adds `runningVersion`
 (captured when the plugin was loaded) and `installedVersion` (read from `plugin.yaml` on every request, so it
 changes immediately after an update without a restart). The helper answers `projekte --json` with its project
-entries (key, name, repo, permissions, `canStart`, `reason`) and `helperVersion`.
+entries (key, name, repo, permissions, `canStart`, `reason`) and `helperVersion`. The overview and detail
+routes also carry `viewer`, `repository` (`canStart`, `reason`) and per ticket `authorTrusted`; the app no
+longer hardcodes project or owner names.
 
 Successful writes answer `{"version": 1, "project": "…", "number": 7, …}` plus:
 
@@ -42,12 +45,14 @@ Successful writes answer `{"version": 1, "project": "…", "number": 7, …}` pl
 | `assignee` | `assignees`: the logins after the change |
 | `start` | `thread.id`, `model` |
 | `messages` | `thread.id` |
+| `merge` | `mergedPullRequest`: the number of the squash-merged pull request |
 | `tickets` (new issue) | `number`, `url` |
 
 `POST /draft` answers `{"version": 1, "promptVersion": "ticket-draft-v1", "draft": {"title": "…", "body": "…",
 "labels": ["…"]}}` and never creates anything. Labels are optional and limited to existing repository labels.
 
-The `POST` routes need `Content-Type: application/json`; text and body are limited to 20,000 characters, titles to
+The `POST` routes with a body need `Content-Type: application/json`; `merge` needs no body. Text and body
+are limited to 20,000 characters, titles to
 300 characters and labels to 10 safe names. For a start, `updatedAt` is the issue timestamp the app showed and
 `foreignConfirmed` is the second confirmation for an untrusted author. Both fields are optional for older app
 versions talking to `homie`; when present the plugin turns them into validated helper options (`--updated-at`,
@@ -63,6 +68,7 @@ versions talking to `homie`; when present the plugin turns them into validated h
 | `slots_full` | 409 | All slots are taken |
 | `issue_changed` | 409 | The issue changed since the app showed it; reload and try again |
 | `foreign_author` | 409 | The issue author is not a collaborator and was not explicitly confirmed |
+| `not_mergeable` | 409 | The ticket has no single open, non-draft, green and mergeable pull request |
 | `no_write_permission` | 403 | The GitHub account has no write access to the repository |
 | `github_unavailable` | 502 | The helper could not query GitHub |
 | `helper_failed` | 502 | The helper failed, answered nonsense, or the plugin is not configured (see `message`) |
@@ -152,6 +158,9 @@ t3auftrag check [--json]     # prerequisites in order, with the next step at the
   project, and a selectable model. It prints no tokens and no paths and names the next step at the first failure.
 - `projekte --json` answers `{"version": 1, "helperVersion": "0.3.0", "projects": [...]}` with `key`, `name`,
   `repo`, `allowed`, `usable`, `canStart`, `reason`, `reasonText`, repository metadata and `helperVersion`.
+  The plugin exposes this list through `GET /projects`; the app lets the user pick any usable project and
+  shows not-approved ones as view only with the `allow` command. Overview and detail also carry `viewer`
+  and repository `canStart`/`reason`, so the app needs no hardcoded project or owner name.
 
 ## Installation
 
@@ -188,7 +197,7 @@ restrict,command="/home/<user>/.local/bin/t3auftrag" ssh-ed25519 <public key> ho
 `SSH_ORIGINAL_COMMAND`. `restrict` turns off terminal, port, agent and X11 forwarding.
 
 The key is limited to the helper, **not to reading**: the helper also has writing actions (`issue`,
-`umsetzen`, `antwort`, `zuweisen`, `freigeben`), so whoever holds the private key can create issues and
+`umsetzen`, `antwort`, `zuweisen`, `freigeben`, `merge`), so whoever holds the private key can create issues and
 start agents. With the ticket creation flow (#202) the plugin now also sends `issue`: everyone who can log
 in to the dashboard can create issues in configured projects, change assignees, start agents and write to them. Keep the
 key readable for the Hermes user alone and add a plugin permission before giving dashboard access to more
@@ -253,10 +262,10 @@ Use `mode: ssh` with a separate user when a hard boundary is needed.
 Then restart the process that serves the dashboard so it mounts the routes (`hermes gateway restart` if
 that is the gateway, otherwise your dashboard service).
 
-**Profiles:** Homie adds `?profile=<active profile>` to plugin requests. The steps above cover the
-profile the dashboard was started with. To use the app with another profile, repeat this step for that
-profile (`hermes -p <name> …`, plugin directory `~/.hermes/profiles/<name>/plugins/`); otherwise the
-routes answer 404 there.
+**Profiles:** Homie asks the homie-tickets routes without `?profile=`, so one installation in the profile
+the dashboard was started with serves every Hermes profile. Other plugins such as Kanban still send the
+active profile. Old app versions keep sending the profile, so existing copies in other profiles can stay
+until they are updated.
 
 ### 6. Test the routes
 
@@ -281,8 +290,8 @@ body names the cause; see the table above and the dashboard log. With `dev` swit
    rm ~/.ssh/homie-tickets ~/.ssh/homie-tickets.pub ~/.ssh/homie-tickets_known_hosts
    ```
 
-2. Delete the `homie-tickets` block under `plugins.entries` in `~/.hermes/config.yaml`, and repeat
-   step 1 for other profiles where you installed it.
+2. Delete the `homie-tickets` block under `plugins.entries` in `~/.hermes/config.yaml` (and in other
+   profiles where an old app version required a copy).
 3. Restart the dashboard.
 4. On `dev`, delete the line ending in `homie-tickets` from `~/.ssh/authorized_keys`.
 
