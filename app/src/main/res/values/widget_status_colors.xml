@@ -1,0 +1,5 @@
+<resources>
+    <color name="status_card">#FAFAFF</color>
+    <color name="status_ink">#191C22</color>
+    <color name="status_accent">#164DA0</color>
+</resources>

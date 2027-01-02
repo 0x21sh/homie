@@ -29,6 +29,7 @@ import com.m57.hermescontrol.data.ws.contract.ApprovalRespondParams
 import com.m57.hermescontrol.data.ws.contract.RpcMethods
 import com.m57.hermescontrol.data.ws.contract.SessionActiveListParams
 import com.m57.hermescontrol.ui.bots.connectionOwner
+import com.m57.hermescontrol.widget.StatusWidgets
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
@@ -159,6 +160,7 @@ internal fun rememberActivityFeed(
                     HermesWsClient.connectionGeneration == generation
                 ) {
                     feed = fetched
+                    if (targets.isNotEmpty()) StatusWidgets.publish(owner, fetched)
                 }
             }
         }

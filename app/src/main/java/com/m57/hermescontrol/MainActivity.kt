@@ -62,6 +62,7 @@ import com.m57.hermescontrol.ui.authlogin.AuthLoginScreen
 import com.m57.hermescontrol.ui.common.ErrorState
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.util.LocaleContextWrapper
+import com.m57.hermescontrol.widget.StatusWidgets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -199,7 +200,10 @@ open class MainActivity : ComponentActivity() {
             appDesign = appDesign,
         ) {
             com.m57.hermescontrol.ui.viewmode.ProvideAppViewMode {
-                AppLockHost(appLockController, onExit = { moveTaskToBack(true) }) {
+                AppLockHost(appLockController, onExit = {
+                    StatusWidgets.open.value = false
+                    moveTaskToBack(true)
+                }) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background,
@@ -429,6 +433,11 @@ open class MainActivity : ComponentActivity() {
     }
 
     private fun consumeTileIntent(intent: Intent?) {
+        if (intent?.action == StatusWidgets.ACTION_OPEN) {
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) StatusWidgets.open.value = true
+            intent.action = Intent.ACTION_MAIN
+            return
+        }
         if (intent?.action != ACTION_NEW_CHAT_FROM_TILE) return
         intent.action = null
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return

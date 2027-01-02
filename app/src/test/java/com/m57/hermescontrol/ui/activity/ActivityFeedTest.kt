@@ -6,6 +6,7 @@ import com.m57.hermescontrol.data.model.CronJob
 import com.m57.hermescontrol.data.model.CronJobFireError
 import com.m57.hermescontrol.data.model.SessionInfo
 import com.m57.hermescontrol.ui.cron.CronJobDisplayState
+import com.m57.hermescontrol.widget.statusSample
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -21,6 +22,42 @@ class ActivityFeedTest {
     private val now = dayStart + 5_000.0
     private val work = ActivityProfile("work", "Alfred")
     private val personal = ActivityProfile("personal", "Jenny")
+
+    // #175 Waiting placeholders and partial profile reads must never become exact counts.
+    @Test
+    fun `widget distinguishes unavailable approvals and partial profiles from zero`() =
+        runBlocking {
+            suspend fun sample(
+                profiles: List<ActivityProfile>,
+                rows: List<PendingApprovalRow>?,
+            ) = loadActivityFeed(
+                profiles = profiles,
+                nowSeconds = now,
+                dayStart = dayStart,
+                activeSessions = { profile ->
+                    if (profile == work.name) {
+                        ActiveSessionsResponse(listOf(active("rt", "s", "waiting")))
+                    } else {
+                        null
+                    }
+                },
+                pendingApprovals = { _, _ -> rows },
+                recentSessions = { emptyList() },
+            ).statusSample(1000L)
+
+            val unknown = sample(listOf(work), null)
+            assertNull(unknown.pending)
+            assertEquals(0, unknown.running)
+            val rows = listOf("a", "a", "b").map { PendingApprovalRow(it, "private", "command") }
+            val complete = sample(listOf(work), rows)
+            assertEquals(2, complete.pending)
+            assertFalse(complete.stale(1000L + 1_799_999L))
+            assertTrue(complete.stale(1000L + 1_800_000L))
+            assertTrue(complete.stale(999L))
+            val partial = sample(listOf(work, personal), rows)
+            assertNull(partial.pending)
+            assertNull(partial.running)
+        }
 
     private fun active(
         runtimeId: String,

@@ -1,0 +1,55 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/status_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/status_card"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="12dp">
+    <TextView
+        android:id="@+id/status_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/status_accent"
+        android:textSize="16sp"
+        android:importantForAccessibility="no"
+        android:text="@string/widget_status_label" />
+    <LinearLayout
+        android:id="@+id/status_metrics"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/status_pending"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/status_accent"
+            android:textSize="15sp"
+            android:importantForAccessibility="no"
+            android:text="" />
+        <TextView
+            android:id="@+id/status_running"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/status_ink"
+            android:textSize="15sp"
+            android:importantForAccessibility="no"
+            android:text="" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/status_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/status_ink"
+        android:textSize="12sp"
+        android:importantForAccessibility="no"
+        android:text="@string/widget_status_sync" />
+    <TextView
+        android:id="@+id/status_open"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/status_accent"
+        android:textSize="14sp"
+        android:importantForAccessibility="no"
+        android:text="@string/widget_status_open" />
+</LinearLayout>
