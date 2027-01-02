@@ -62,7 +62,8 @@ class SpeechProvidersViewModelTest {
         server = json("""{"tts":{"provider":"gemini","gemini":{"model":"m"}},"voice":{"voice_chat_mode":"gpt-live"}}""")
         schema =
             json(
-                """{"fields":{"tts.provider":{"type":"select","options":["edge","gemini"]},
+                """{"fields":{"stt.provider":{"options":["local","tinfoil-oauth"]},
+                "tts.provider":{"type":"select","options":["edge","gemini"]},
                 "voice.voice_chat_mode":{"type":"select","options":["auto","chained","gpt-live"]}}}""",
             )
         val state = viewModel().uiState.value
@@ -75,9 +76,14 @@ class SpeechProvidersViewModelTest {
 
     @Test
     fun `an unset config shows default and voice list falls back to the app engines`() {
-        schema = json("""{"fields":{"tts.provider":{"type":"select","options":["edge","gemini"]}}}""")
+        schema =
+            json(
+                """{"fields":{"stt.provider":{"options":["local","tinfoil-oauth"]},
+                "tts.provider":{"type":"select","options":["edge","gemini"]}}}""",
+            )
         val state = viewModel().uiState.value
         assertNull(state.providers.ttsProvider)
+        assertNull(state.providers.sttProvider)
         assertNull(state.providers.voiceLiveMode)
         assertEquals(VoiceLiveMode.entries.map { it.wire }, state.voiceOptions)
     }
@@ -99,7 +105,8 @@ class SpeechProvidersViewModelTest {
             )
         schema =
             json(
-                """{"fields":{"tts.provider":{"options":["edge","gemini"]},
+                """{"fields":{"stt.provider":{"options":["local","tinfoil-oauth"]},
+                "tts.provider":{"options":["edge","gemini"]},
                 "voice.voice_chat_mode":{"options":["auto","gpt-live"]}}}""",
             )
         val vm = viewModel()
@@ -125,7 +132,8 @@ class SpeechProvidersViewModelTest {
         server = json("""{"tts":{"provider":"edge"},"voice":{"voice_chat_mode":"auto"}}""")
         schema =
             json(
-                """{"fields":{"tts.provider":{"options":["edge","gemini"]},
+                """{"fields":{"stt.provider":{"options":["local","tinfoil-oauth"]},
+                "tts.provider":{"options":["edge","gemini"]},
                 "voice.voice_chat_mode":{"options":["auto","gpt-live"]}}}""",
             )
         val vm = viewModel()
@@ -147,7 +155,11 @@ class SpeechProvidersViewModelTest {
     @Test
     fun `picking the current value writes nothing`() {
         server = json("""{"tts":{"provider":"gemini"}}""")
-        schema = json("""{"fields":{"tts.provider":{"options":["edge","gemini"]}}}""")
+        schema =
+            json(
+                """{"fields":{"stt.provider":{"options":["local","tinfoil-oauth"]},
+                "tts.provider":{"options":["edge","gemini"]}}}""",
+            )
         val vm = viewModel()
         vm.openPicker(SpeechProviderSetting.TTS)
         vm.choose("gemini")
@@ -159,7 +171,8 @@ class SpeechProvidersViewModelTest {
         server = json("""{"tts":{"provider":"edge"},"voice":{"voice_chat_mode":"auto"}}""")
         schema =
             json(
-                """{"fields":{"tts.provider":{"options":["edge","gemini"]},
+                """{"fields":{"stt.provider":{"options":["local","tinfoil-oauth"]},
+                "tts.provider":{"options":["edge","gemini"]},
                 "voice.voice_chat_mode":{"options":["auto","chained"]}}}""",
             )
         failWrite = true
@@ -170,5 +183,36 @@ class SpeechProvidersViewModelTest {
         assertEquals("auto", state.providers.voiceLiveMode)
         assertEquals(R.string.homie_speech_save_failed, state.message)
         assertFalse(state.busy)
+    }
+
+    @Test
+    fun `loads and saves STT providers in the active profile and keeps the value on failure`() {
+        server = json("""{"stt":{"provider":"local"}}""")
+        schema =
+            json(
+                """{"fields":{"tts.provider":{"options":["edge"]},
+                "stt.provider":{"options":["local","tinfoil-oauth"]}}}""",
+            )
+
+        val vm = viewModel()
+        assertEquals("local", vm.uiState.value.providers.sttProvider)
+        assertEquals(listOf("local", "tinfoil-oauth"), vm.uiState.value.sttOptions)
+        vm.openPicker(SpeechProviderSetting.STT)
+        vm.choose("tinfoil-oauth")
+
+        assertEquals(json("""{"stt":{"provider":"tinfoil-oauth"}}"""), writes.single().config)
+        assertEquals("work", writes.single().profile)
+        assertEquals("tinfoil-oauth", vm.uiState.value.providers.sttProvider)
+        assertEquals(0, voiceLiveInvalidations)
+
+        server = writes.single().config
+        vm.load()
+        assertEquals("tinfoil-oauth", vm.uiState.value.providers.sttProvider)
+
+        failWrite = true
+        vm.openPicker(SpeechProviderSetting.STT)
+        vm.choose("local")
+        assertEquals("tinfoil-oauth", vm.uiState.value.providers.sttProvider)
+        assertEquals(R.string.homie_speech_save_failed, vm.uiState.value.message)
     }
 }

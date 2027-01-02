@@ -8,6 +8,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -38,7 +39,7 @@ import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 import com.m57.hermescontrol.ui.common.HapticRadioButton as RadioButton
 
-/** Fork (homie): TTS and voice-live provider of the active profile, both read from its config. */
+/** Fork (homie): TTS, STT and voice-live providers of the active profile, read from its config. */
 @Composable
 internal fun SpeechProvidersScreen(
     onBack: () -> Unit,
@@ -87,6 +88,16 @@ internal fun SpeechProvidersScreen(
                                 },
                                 {
                                     SpeechProviderRow(
+                                        title = stringResource(R.string.homie_stt_provider_title),
+                                        icon = Icons.Outlined.Mic,
+                                        value = state.providers.sttProvider ?: defaultLabel,
+                                        enabled = !state.busy,
+                                        setting = SpeechProviderSetting.STT,
+                                        onClick = viewModel::openPicker,
+                                    )
+                                },
+                                {
+                                    SpeechProviderRow(
                                         title = stringResource(R.string.homie_voice_live_provider_title),
                                         icon = Icons.Outlined.RecordVoiceOver,
                                         value = state.providers.voiceLiveMode ?: defaultLabel,
@@ -108,11 +119,13 @@ internal fun SpeechProvidersScreen(
             options =
                 when (setting) {
                     SpeechProviderSetting.TTS -> state.ttsOptions
+                    SpeechProviderSetting.STT -> state.sttOptions
                     SpeechProviderSetting.VOICE_LIVE -> state.voiceOptions
                 },
             selected =
                 when (setting) {
                     SpeechProviderSetting.TTS -> state.providers.ttsProvider
+                    SpeechProviderSetting.STT -> state.providers.sttProvider
                     SpeechProviderSetting.VOICE_LIVE -> state.providers.voiceLiveMode
                 },
             onSelect = viewModel::choose,
@@ -140,6 +153,7 @@ private fun SpeechProviderRow(
             Modifier.testTag(
                 when (setting) {
                     SpeechProviderSetting.TTS -> "speech_tts_provider"
+                    SpeechProviderSetting.STT -> "speech_stt_provider"
                     SpeechProviderSetting.VOICE_LIVE -> "speech_voice_live_provider"
                 },
             ),
@@ -158,6 +172,7 @@ private fun SpeechProviderPickerDialog(
         stringResource(
             when (setting) {
                 SpeechProviderSetting.TTS -> R.string.homie_tts_provider_choose
+                SpeechProviderSetting.STT -> R.string.homie_stt_provider_choose
                 SpeechProviderSetting.VOICE_LIVE -> R.string.homie_voice_live_provider_choose
             },
         )

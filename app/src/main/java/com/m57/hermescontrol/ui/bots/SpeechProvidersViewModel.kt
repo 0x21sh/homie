@@ -28,13 +28,14 @@ data class SpeechProvidersUiState(
     val loadFailed: Boolean = false,
     val providers: SpeechProviders = SpeechProviders(),
     val ttsOptions: List<String> = emptyList(),
+    val sttOptions: List<String> = emptyList(),
     val voiceOptions: List<String> = emptyList(),
     val busy: Boolean = false,
     @param:StringRes val message: Int? = null,
     val picker: SpeechProviderSetting? = null,
 )
 
-/** Fork (homie): per-profile TTS and voice-live provider selection, stored in the profile config. */
+/** Fork (homie): per-profile TTS, STT and voice-live provider selection, stored in the profile config. */
 class SpeechProvidersViewModel(
     private val currentScope: () -> DataScope? = { AuthManager.currentDataScope() },
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -74,7 +75,8 @@ class SpeechProvidersViewModel(
                 val schemaData = (schema as? NetworkResult.Success)?.data
                 val ttsOptions =
                     schemaSelectOptions(schemaData, SpeechProviderSetting.TTS.schemaKey)
-                if (configData == null || ttsOptions == null) {
+                val sttOptions = schemaSelectOptions(schemaData, SpeechProviderSetting.STT.schemaKey)
+                if (configData == null || ttsOptions == null || sttOptions == null) {
                     _uiState.update { it.copy(loading = false, loadFailed = true) }
                     return@launch
                 }
@@ -87,6 +89,7 @@ class SpeechProvidersViewModel(
                         loadFailed = false,
                         providers = parseSpeechProviders(configData),
                         ttsOptions = ttsOptions,
+                        sttOptions = sttOptions,
                         voiceOptions = voiceOptions,
                     )
                 }
@@ -113,6 +116,7 @@ class SpeechProvidersViewModel(
         val current =
             when (setting) {
                 SpeechProviderSetting.TTS -> before.ttsProvider
+                SpeechProviderSetting.STT -> before.sttProvider
                 SpeechProviderSetting.VOICE_LIVE -> before.voiceLiveMode
             }
         if (value == current) return
@@ -133,6 +137,7 @@ class SpeechProvidersViewModel(
                     val providers =
                         when (setting) {
                             SpeechProviderSetting.TTS -> before.copy(ttsProvider = value)
+                            SpeechProviderSetting.STT -> before.copy(sttProvider = value)
                             SpeechProviderSetting.VOICE_LIVE -> before.copy(voiceLiveMode = value)
                         }
                     it.copy(busy = false, providers = providers)

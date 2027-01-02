@@ -6,13 +6,14 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Fork (homie): the two per-profile speech-provider settings stored in the profile's config. */
+/** Fork (homie): the per-profile speech-provider settings stored in the profile's config. */
 enum class SpeechProviderSetting(
     val schemaKey: String,
     val section: String,
     val field: String,
 ) {
     TTS("tts.provider", "tts", "provider"),
+    STT("stt.provider", "stt", "provider"),
     VOICE_LIVE("voice.voice_chat_mode", "voice", "voice_chat_mode"),
     ;
 
@@ -24,12 +25,14 @@ enum class SpeechProviderSetting(
 /** Values currently saved in the profile's config; null = never set (server default applies). */
 data class SpeechProviders(
     val ttsProvider: String? = null,
+    val sttProvider: String? = null,
     val voiceLiveMode: String? = null,
 )
 
 internal fun parseSpeechProviders(config: Map<String, JsonElement>): SpeechProviders =
     SpeechProviders(
         ttsProvider = config.stringAt("tts", "provider"),
+        sttProvider = config.stringAt("stt", "provider"),
         voiceLiveMode = config.stringAt("voice", "voice_chat_mode"),
     )
 
