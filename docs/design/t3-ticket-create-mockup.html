@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homie · New ticket in Tickets app · Mockups (#202)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 28px 64px;
+    background: #e8ebf0;
+    color: #1b1c20;
+    font: 400 14px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page-head { max-width: 1120px; margin: 0 auto 32px; }
+  .page-head h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+  .page-head p { margin: 0; color: #4d5562; max-width: 820px; }
+  .legend { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; font-size: 12px; color: #4d5562; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  section.state {
+    max-width: 1120px;
+    margin: 0 auto 38px;
+    padding: 22px;
+    border-radius: 22px;
+    background: #f7f8fa;
+    border: 1px solid #d9dee6;
+  }
+  section.state > h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  section.state > p { margin: 0 0 18px; color: #4d5562; max-width: 860px; font-size: 13px; }
+  .pair { display: flex; gap: 26px; flex-wrap: wrap; align-items: flex-start; }
+  .shot { display: flex; flex-direction: column; gap: 8px; }
+  .shot-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #657080; padding-left: 16px; }
+  .phone {
+    width: 360px;
+    min-height: 760px;
+    border-radius: 28px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 1px solid var(--hairline);
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 10px 28px rgba(18, 21, 30, .14);
+    --bg: #F3F5F8;
+    --surface: #FFFFFF;
+    --surface-high: #EAEEF4;
+    --surface-highest: #DFE5EE;
+    --ink: #1B1C20;
+    --muted: #5C606C;
+    --accent: #1669D5;
+    --on-accent: #FFFFFF;
+    --accent-container: #D2E3FC;
+    --on-accent-container: #0C2C59;
+    --error: #C5221F;
+    --error-container: #F8DEDC;
+    --warning: #725C00;
+    --warning-container: #E3E8EA;
+    --outline: #6F797B;
+    --hairline: rgba(0, 0, 0, .09);
+  }
+  .phone.dark {
+    --bg: #121318;
+    --surface: #1B1C22;
+    --surface-high: #24262E;
+    --surface-highest: #2E313B;
+    --ink: #E4E5EC;
+    --muted: #989BA8;
+    --accent: #8AB4F8;
+    --on-accent: #0B2242;
+    --accent-container: #1E2D44;
+    --on-accent-container: #E8F0FE;
+    --error: #F28B82;
+    --error-container: #3D2A2A;
+    --warning: #ECC248;
+    --warning-container: #282A2F;
+    --outline: #889294;
+    --hairline: rgba(255, 255, 255, .09);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+  }
+  .statusbar {
+    height: 26px;
+    padding: 7px 18px 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex: none;
+  }
+  .appbar {
+    height: 52px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+    background: var(--bg);
+  }
+  .apptitle { flex: 1; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; padding-left: 4px; }
+  .ib {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    padding: 0;
+    border-radius: 22px;
+    background: transparent;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .ib svg { width: 22px; height: 22px; }
+  .actions { display: flex; align-items: center; gap: 2px; }
+  .action-wrap { position: relative; }
+  .tooltip {
+    position: absolute;
+    top: 44px;
+    right: 0;
+    white-space: nowrap;
+    background: var(--surface-highest);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+    z-index: 4;
+  }
+  .screen { padding: 8px 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+  .screen.center { justify-content: center; align-items: center; text-align: center; gap: 14px; }
+  .spacer { flex: 1; min-height: 8px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .card.tonal { background: var(--surface-high); }
+  .card.accent { border-color: var(--accent); background: var(--accent-container); }
+  .card.warn { background: var(--warning-container); }
+  .card.err { background: var(--error-container); }
+  .slots { display: flex; align-items: center; gap: 10px; padding: 14px 14px; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-highest); display: block; }
+  .dots i.on { background: var(--accent); }
+  .slots span.label { font-size: 13px; font-weight: 500; flex: 1; }
+  .chips { display: flex; gap: 8px; padding: 2px 0; }
+  .chip {
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 7px 13px;
+    border-radius: 18px;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .chip.active { background: var(--accent-container); color: var(--on-accent-container); border-color: transparent; }
+  .grouphead { display: flex; justify-content: space-between; align-items: center; padding: 5px 4px 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .ticket { padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
+  .ticket .row1 { display: flex; align-items: baseline; gap: 8px; }
+  .ticket .num { color: var(--accent); font-size: 12.5px; font-weight: 600; flex: none; }
+  .ticket .ttl { font-size: 13.5px; font-weight: 500; line-height: 1.35; }
+  .ticket .sub { font-size: 11.5px; color: var(--muted); }
+  .ticket .btn { margin-top: 4px; align-self: flex-start; }
+  .ticket.new { border-color: var(--accent); background: var(--accent-container); }
+  .ticket.new .num, .ticket.new .ttl { color: var(--on-accent-container); }
+  .ticket.new .sub { color: var(--on-accent-container); opacity: .82; }
+  .newbadge { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--accent); color: var(--on-accent); border-radius: 8px; padding: 2px 6px; margin-left: auto; }
+  .mini-label { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 2px 2px 0; }
+  .field {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--outline);
+    border-radius: 14px;
+    padding: 12px 44px 12px 13px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    min-height: 60px;
+    color: var(--ink);
+    white-space: pre-wrap;
+  }
+  .field.plain { padding-right: 13px; }
+  .field.tall { min-height: 110px; }
+  .field.body { min-height: 190px; padding-right: 13px; font-size: 12.5px; }
+  .field .placeholder { color: var(--muted); }
+  .field .mic {
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    border: 0;
+    background: var(--accent-container);
+    color: var(--on-accent-container);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .field .mic svg { width: 20px; height: 20px; }
+  .field .mic.active { background: var(--accent); color: var(--on-accent); }
+  .field-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--muted); padding: 0 2px; }
+  .hintcard { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--muted); background: var(--surface-high); border-radius: 12px; padding: 9px 11px; line-height: 1.4; }
+  .hintcard svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+  .btn {
+    border: 0;
+    border-radius: 22px;
+    min-height: 44px;
+    padding: 0 18px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn.primary { background: var(--accent); color: var(--on-accent); width: 100%; }
+  .btn.primary.disabled { opacity: .38; }
+  .btn.tonal { background: var(--accent-container); color: var(--on-accent-container); width: 100%; }
+  .btn.outline { background: transparent; color: var(--ink); border: 1px solid var(--outline); width: 100%; }
+  .btn.text { background: transparent; color: var(--accent); width: 100%; min-height: 38px; }
+  .btn.compact { min-height: 34px; padding: 0 12px; font-size: 12px; border-radius: 17px; }
+  .btn svg { width: 17px; height: 17px; }
+  .caption { font-size: 11.5px; color: var(--muted); padding: 0 3px; line-height: 1.4; }
+  .caption-row { display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; background: var(--accent-container); color: var(--on-accent-container); border-radius: 10px; padding: 3px 8px; }
+  .badge.warn { background: var(--warning-container); color: var(--warning); }
+  .comment { font-size: 12px; color: var(--muted); }
+  details.note summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  details.note summary::-webkit-details-marker { display: none; }
+  details.note summary .editlink { margin-left: auto; color: var(--accent); font-weight: 600; }
+  details.note .notetext { margin-top: 8px; font-size: 12.5px; color: var(--ink); line-height: 1.42; white-space: pre-wrap; }
+  .labelrow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lbl { font-size: 11.5px; font-weight: 500; background: var(--accent-container); color: var(--on-accent-container); border-radius: 13px; padding: 5px 10px; }
+  .lbl.add { background: transparent; border: 1px dashed var(--outline); color: var(--muted); }
+  .loading { display: flex; align-items: center; gap: 12px; padding: 16px 14px; }
+  .spinner { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--surface-highest); border-top-color: var(--accent); flex: none; }
+  .loading b { display: block; font-size: 13px; }
+  .loading small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .wave { display: flex; align-items: center; gap: 3px; height: 26px; }
+  .wave i { display: block; width: 3px; border-radius: 2px; background: var(--accent); }
+  .listening { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .listening b { font-size: 13px; display: block; }
+  .listening small { font-size: 11.5px; color: var(--muted); }
+  .icon-circle { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-container); color: var(--on-accent-container); display: inline-flex; align-items: center; justify-content: center; }
+  .icon-circle svg { width: 32px; height: 32px; }
+  .icon-circle.warn { background: var(--warning-container); color: var(--warning); }
+  .icon-circle.error { background: var(--error-container); color: var(--error); }
+  .center h2 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  .center p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .createdcard { width: 100%; text-align: left; }
+  .createdcard .url { font-size: 11.5px; color: var(--accent); margin-top: 5px; word-break: break-all; }
+  .errrow { display: flex; gap: 10px; align-items: flex-start; }
+  .errrow svg { width: 21px; height: 21px; flex: none; margin-top: 2px; }
+  .errrow b { display: block; font-size: 13.5px; margin-bottom: 3px; }
+  .errrow p { margin: 0; font-size: 12.5px; line-height: 1.42; }
+  .errrow.warnbox { color: var(--ink); }
+  .errrow.warnbox svg { color: var(--warning); }
+  .errrow.errbox svg { color: var(--error); }
+  .emptywrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 12px; }
+  .emptywrap h3 { margin: 0; font-size: 17px; }
+  .emptywrap p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .emptywrap svg { width: 40px; height: 40px; color: var(--warning); flex: none; }
+  @media (max-width: 820px) {
+    body { padding: 18px 12px 40px; }
+    section.state { padding: 16px; }
+    .phone { width: 100%; max-width: 360px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-head">
+  <h1>Homie · New ticket in the Tickets app (Issue #202)</h1>
+  <p>Design proposal mockups for type-or-dictate → AI draft → review → create in the Tickets app. Every state is
+    shown side by side in dark and light, using the Classic (Halo) palette from
+    <code>app/src/main/java/com/m57/hermescontrol/theme/ClassicDesign.kt</code>. Labels are English app strings;
+    German translations belong in <code>res/values-de/strings.xml</code>. Static states only — no network, account or
+    real API calls.</p>
+  <div class="legend">
+    <span><i class="dot" style="background:#1669D5"></i> Light: canvas #F3F5F8 · accent #1669D5</span>
+    <span><i class="dot" style="background:#121318;border:1px solid #555"></i> Dark: canvas #121318 · accent #8AB4F8</span>
+    <span>No FAB · top-bar action · tonal cards · 48dp targets in the app</span>
+  </div>
+</div>
+<main id="root"></main>
+<script>
+const icons = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0 2 5.3M20 4v7h-7"/></svg>',
+  add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3L12 4zM12 10v4M12 17.2v.2"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5l-8 8M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg>'
+};
+
+function statusbar() {
+  return '<div class="statusbar"><span>9:41</span><span>Wi-Fi · 100%</span></div>';
+}
+function appbar(title, opts = {}) {
+  const back = opts.back === null ? null : (opts.back || 'back');
+  const backIcon = back === 'close' ? icons.close : icons.back;
+  const showRefresh = opts.refresh !== false;
+  const showAdd = !!opts.add;
+  const tooltip = !!opts.tooltip;
+  const addHtml = showAdd
+    ? '<div class="action-wrap"><button class="ib" aria-label="New ticket">' + icons.add + '</button>' +
+      (tooltip ? '<span class="tooltip">New ticket</span>' : '') + '</div>'
+    : '';
+  return '<div class="appbar">' +
+    (back ? '<button class="ib" aria-label="' + (back === 'close' ? 'Close' : 'Back') + '">' + backIcon + '</button>' : '') +
+    '<div class="apptitle">' + title + '</div>' +
+    '<div class="actions">' + (showRefresh ? '<button class="ib" aria-label="Refresh">' + icons.refresh + '</button>' : '') + addHtml + '</div>' +
+    '</div>';
+}
+function phone(theme, inner) {
+  return '<div class="phone ' + theme + '">' + statusbar() + inner + '</div>';
+}
+function shot(theme, inner) {
+  return '<div class="shot"><div class="shot-label">' + (theme === 'dark' ? 'Dark' : 'Light') + '</div>' +
+    phone(theme, inner) + '</div>';
+}
+function pair(render) {
+  return '<div class="pair">' + shot('dark', render()) + shot('light', render()) + '</div>';
+}
+
+const note = 'Im Tickets-Bereich möchte ich ein neues Issue anlegen können, indem ich einfach reinspreche oder tippe. Die KI soll daraus ein vollständiges Ticket machen, das ich vor dem Anlegen noch bearbeiten kann.';
+
+function home({tooltip = false, newTicket = false, error = false} = {}) {
+  let body;
+  if (error) {
+    body = '<div class="emptywrap">' + icons.warn +
+      '<h3>dev unreachable</h3><p>The helper could not reach the dev server.</p>' +
+      '<button class="btn tonal compact" style="padding:0 18px">Retry</button></div>';
+    return appbar('Tickets', {back: 'back', add: true, tooltip}) + '<div class="screen">' + body + '</div>';
+  }
+  const openGroup = newTicket
+    ? '<div class="grouphead"><span>Open</span><span>12</span></div>' +
+      '<div class="card ticket new" style="margin-bottom:4px"><div class="row1"><span class="num">#205</span>' +
+      '<span class="ttl">Create a ticket in the Tickets app: type or dictate, AI drafts…</span><span class="newbadge">New</span></div>' +
+      '<div class="sub">Open · just created</div></div>'
+    : '';
+  const needs = newTicket
+    ? ''
+    : '<div class="grouphead"><span>Needs you</span><span>1</span></div>' +
+      '<div class="card ticket"><div class="row1"><span class="num">#172</span><span class="ttl">Restore unsent drafts after reconnect</span></div><div class="sub">Question</div></div>';
+  const working = newTicket
+    ? ''
+    : '<div class="grouphead"><span>In progress</span><span>1</span></div>' +
+      '<div class="card ticket"><div class="row1"><span class="num">#181</span><span class="ttl">T3 Code control app</span></div><div class="sub">Opus</div></div>';
+  const pr = newTicket
+    ? ''
+    : '<div class="grouphead"><span>PR open</span><span>1</span></div>' +
+      '<div class="card ticket"><div class="row1"><span class="num">#169</span><span class="ttl">Resume at first unread</span></div><div class="sub">PR #182 · CI running</div></div>';
+  const open = newTicket
+    ? ''
+    : '<div class="grouphead"><span>Open</span><span>11</span></div>' +
+      '<div class="card ticket"><div class="row1"><span class="num">#184</span><span class="ttl">Remove estimated cost from overview</span></div><div class="sub">Open</div>' +
+      '<button class="btn tonal compact">Hand to agent</button></div>';
+  return appbar('Tickets', {back: 'back', add: true, tooltip}) +
+    '<div class="screen">' +
+      '<div class="card slots"><div class="dots"><i class="on"></i><i class="on"></i><i></i></div>' +
+      '<span class="label">2 of 3 slots occupied</span>' + icons.chev.replace('<svg ', '<svg style="width:19px;height:19px;color:var(--muted)" ') + '</div>' +
+      '<div class="chips"><span class="chip active">All</span><span class="chip">Mine</span></div>' +
+      openGroup + needs + working + pr + open +
+    '</div>';
+}
+
+function input({text = '', dictating = false} = {}) {
+  const hasText = text.length > 0;
+  const field = '<div class="field tall">' +
+    (hasText ? text : '<span class="placeholder">Type or dictate what the ticket should be about…</span>') +
+    '<button class="mic ' + (dictating ? 'active' : '') + '" aria-label="Dictate">' + icons.mic + '</button></div>';
+  const listening = dictating
+    ? '<div class="card tonal listening"><div class="wave">' +
+      [8, 16, 24, 12, 20, 9, 22, 14, 18].map(h => '<i style="height:' + h + 'px"></i>').join('') +
+      '</div><div><b>Listening…</b><small>Tap the mic to stop</small></div></div>'
+    : '';
+  return appbar('New ticket', {back: 'close', refresh: false}) +
+    '<div class="screen">' +
+      '<div class="mini-label">Rough note</div>' + field +
+      '<div class="field-meta"><span>' + (dictating ? 'Dictation appends to your note' : 'Type or dictate freely') + '</span><span>' + (hasText ? text.length.toLocaleString('en-US') : '0') + ' / 20,000</span></div>' +
+      listening +
+      '<div class="hintcard">' + icons.info + '<span>Write in German if you like — the AI drafts the ticket in English.</span></div>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary ' + (hasText && !dictating ? '' : 'disabled') + '">Draft ticket</button>' +
+      '<div class="caption">Your note stays here if drafting fails.</div>' +
+    '</div>';
+}
+
+function drafting() {
+  return appbar('New ticket', {back: 'back', refresh: false}) +
+    '<div class="screen">' +
+      '<div class="mini-label">Your note</div>' +
+      '<div class="card"><div class="comment" style="color:var(--ink)">' + note + '</div></div>' +
+      '<div class="card loading"><span class="spinner"></span><div><b>Writing ticket…</b><small>This usually takes a few seconds.</small></div></div>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn tonal">Cancel</button>' +
+      '<div class="caption">Nothing is posted yet.</div>' +
+    '</div>';
+}
+
+function review() {
+  const body = '## Goal\n\nCreate a ticket from the Tickets home by typing or dictating a rough note. The AI drafts a complete GitHub issue that stays editable until Create is tapped.\n\n## Scope\n\n- Entry point in the Tickets top bar\n- Rough note with dictation and typing\n- Editable AI draft (title, body, labels)\n\n## Acceptance criteria\n\n- Nothing is created before Create issue\n- The new ticket appears in the list after creation';
+  return appbar('Review draft', {back: 'back', refresh: false}) +
+    '<div class="screen">' +
+      '<div class="caption-row"><span class="badge">AI draft</span><span class="caption">Draft · nothing posted yet</span></div>' +
+      '<details class="card note"><summary>Your note <span class="editlink">Edit note</span></summary><div class="notetext">' + note + '</div></details>' +
+      '<div class="mini-label">Title</div>' +
+      '<div class="field plain">Create a ticket in the Tickets app: type or dictate, AI drafts the issue</div>' +
+      '<div class="mini-label">Description</div>' +
+      '<div class="field body">' + body + '</div>' +
+      '<div class="mini-label">Labels</div>' +
+      '<div class="labelrow"><span class="lbl">enhancement</span><span class="lbl">tickets</span><span class="lbl add">+ Add label</span></div>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary">Create issue</button>' +
+      '<button class="btn text">Cancel</button>' +
+    '</div>';
+}
+
+function created() {
+  return appbar('Ticket created', {back: 'close', refresh: false}) +
+    '<div class="screen center">' +
+      '<div class="icon-circle">' + icons.check + '</div>' +
+      '<h2>Ticket #205 created</h2>' +
+      '<p>It is now in the Tickets list under Open.</p>' +
+      '<div class="card createdcard"><div style="font-size:13.5px;font-weight:600;line-height:1.4">Create a ticket in the Tickets app: type or dictate, AI drafts the issue</div>' +
+      '<div class="url">https://github.com/0x21sh/homie/issues/205</div></div>' +
+      '<button class="btn primary">Open ticket</button>' +
+      '<button class="btn tonal">Back to list</button>' +
+      '<div class="caption">The list refreshes before it is shown.</div>' +
+    '</div>';
+}
+
+function draftError() {
+  return appbar('New ticket', {back: 'back', refresh: false}) +
+    '<div class="screen">' +
+      '<div class="mini-label">Your note</div>' +
+      '<div class="card"><div class="comment" style="color:var(--ink)">' + note + '</div></div>' +
+      '<div class="card err"><div class="errrow errbox">' + icons.warn.replace('<svg ', '<svg style="color:var(--error)" ') +
+      '<div><b>Couldn\'t draft ticket</b><p>The development server cannot be reached. Nothing was posted — your note is still here.</p></div></div></div>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary">Try again</button>' +
+      '<button class="btn text">Edit note</button>' +
+    '</div>';
+}
+
+function createUnknown() {
+  return appbar('Review draft', {back: 'back', refresh: false}) +
+    '<div class="screen">' +
+      '<div class="caption-row"><span class="badge">AI draft</span><span class="caption">Create issue sent</span></div>' +
+      '<div class="card warn"><div class="errrow warnbox">' + icons.warn.replace('<svg ', '<svg style="color:var(--warning)" ') +
+      '<div><b>Outcome unknown</b><p>The request timed out after sending. The issue may already exist on GitHub. Reload the list before doing anything else.</p></div></div></div>' +
+      '<div class="hintcard">' + icons.info + '<span>No automatic retry. The create request is sent exactly once.</span></div>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary">Reload list</button>' +
+      '<button class="btn outline">Open GitHub ' + icons.ext.replace('<svg ', '<svg style="width:15px;height:15px" ') + '</button>' +
+    '</div>';
+}
+
+const sections = [
+  {
+    title: '1 · Tickets home with the entry point',
+    desc: 'A "+" icon action in the HermesScaffold top bar with the "New ticket" tooltip. Slots card, filters and phase groups stay untouched; the action is present in loading, empty and error states too.',
+    render: () => home({tooltip: true})
+  },
+  {
+    title: '2a · Input — empty',
+    desc: 'Typing is always available. "Draft ticket" stays disabled until the note has text. The hint states the language rule: the note may be German, the ticket is written in English.',
+    render: () => input({})
+  },
+  {
+    title: '2b · Input — typed',
+    desc: 'Free-text multiline note, 20,000-character limit with counter. The mic button reuses the existing dictation paths (on-device recognizer or gateway transcription via the selected VoiceInputMode).',
+    render: () => input({text: note})
+  },
+  {
+    title: '2c · Input — dictating',
+    desc: 'Active listening/recording state with the mic highlighted. Dictated text is appended to the note; cancelling or a failed transcription leaves the typed text untouched.',
+    render: () => input({text: note.slice(0, 118) + ' …', dictating: true})
+  },
+  {
+    title: '3 · Drafting in progress',
+    desc: 'Single request, indeterminate progress, no token streaming. The note stays visible; Cancel only stops waiting. Nothing is created or posted in this state.',
+    render: () => drafting()
+  },
+  {
+    title: '4 · AI draft — editable review before create',
+    desc: 'Raw note is visible and editable. Title, body and optional labels are editable fields. The Create issue button is the only way to post; there is no automatic create or automatic retry.',
+    render: () => review()
+  },
+  {
+    title: '5 · Created state',
+    desc: 'Success shows the issue number, title and URL. The user can open the ticket detail or return to the refreshed list; no abrupt jump is forced.',
+    render: () => created()
+  },
+  {
+    title: '6 · Tickets home after creation',
+    desc: 'The list refreshes and shows the new issue at the top of Open, marked as new. Normal polling/refresh behaviour continues afterwards.',
+    render: () => home({newTicket: true})
+  },
+  {
+    title: '7a · Offline / draft error',
+    desc: 'Model/gateway failure while drafting: the note is preserved, nothing is posted, and the user can retry or edit the note. Same layout for plugin missing or timeout while drafting.',
+    render: () => draftError()
+  },
+  {
+    title: '7b · Create outcome unknown',
+    desc: 'Timeout or connection loss after sending the create request: the app says the outcome is unknown, offers Reload list and Open GitHub, and never re-sends the write automatically.',
+    render: () => createUnknown()
+  },
+  {
+    title: '8 · Home error state still has the entry point',
+    desc: 'The top-bar "+" action is rendered by HermesScaffold independently of the content branch, so it is reachable while loading, offline, empty or plugin missing. Drafting then shows the honest error state instead of pretending to work.',
+    render: () => home({error: true})
+  }
+];
+
+document.getElementById('root').innerHTML = sections.map(s =>
+  '<section class="state"><h2>' + s.title + '</h2><p>' + s.desc + '</p>' + pair(s.render) + '</section>'
+).join('');
+</script>
+</body>
+</html>

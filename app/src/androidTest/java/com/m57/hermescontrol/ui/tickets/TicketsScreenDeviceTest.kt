@@ -15,6 +15,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.model.TicketsCreateResponse
+import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsModelOption
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsPullRequest
@@ -89,6 +91,18 @@ class TicketsScreenDeviceTest {
             messages += text
             return NetworkResult.Success(TicketsWriteResponse(1))
         }
+
+        override suspend fun draftTicket(
+            project: String,
+            text: String,
+        ): NetworkResult<TicketsDraftResponse> = error("not used")
+
+        override suspend fun createTicket(
+            project: String,
+            title: String,
+            body: String,
+            labels: List<String>,
+        ): NetworkResult<TicketsCreateResponse> = error("not used")
     }
 
     @Test
@@ -261,6 +275,7 @@ class TicketsScreenDeviceTest {
         rule.onNodeWithTag("tickets_start_foreign").assertIsDisplayed()
         assertEquals(emptyList<String>(), repository.starts)
         rule.onNodeWithTag("tickets_model_opus").performScrollTo().performClick()
+        rule.onNodeWithTag("tickets_start_foreign_confirm").performScrollTo().performClick()
         val gate = CompletableDeferred<Unit>()
         repository.startGate = gate
         rule.onNodeWithTag("tickets_start_confirm").performClick()

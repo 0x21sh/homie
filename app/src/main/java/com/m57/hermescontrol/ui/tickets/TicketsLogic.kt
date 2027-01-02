@@ -238,6 +238,13 @@ data class TicketsWriteProblem(
     val message: String?,
 )
 
+/** A failed create. Only [outcomeUnknown] is false when the helper refused before calling GitHub. */
+data class TicketsCreateProblem(
+    val outcomeUnknown: Boolean,
+    val code: String? = null,
+    val message: String? = null,
+)
+
 /**
  * Refusals the helper or plugin give before anything happens. `github_unavailable` is one only for a
  * start, which fails before the thread is created; an assignment may have reached GitHub already.
@@ -302,6 +309,49 @@ fun classifyTicketsWrite(
     }
 }
 
+private val REFUSED_CREATE_CODES =
+    setOf("bad_request", "not_allowed", "not_approved", "forbidden", "project_not_allowed", "no_write_permission")
+
+/** Same envelope rules as [classifyTicketsWrite], narrowed to the create route. */
+fun classifyTicketsCreate(error: NetworkError): TicketsCreateProblem {
+    fun problem(
+        unknown: Boolean,
+        code: String? = null,
+        message: String? = null,
+    ) = TicketsCreateProblem(unknown, code, message?.takeIf { it.isNotBlank() })
+
+    return when (error) {
+        is NetworkError.Http -> {
+            val envelope = parseTicketsErrorBody(error.rawBody)
+            when {
+                envelope != null -> {
+                    problem(envelope.code !in REFUSED_CREATE_CODES, envelope.code, envelope.message)
+                }
+
+                error.code == 404 || error.code == 405 -> {
+                    problem(false, TICKETS_CODE_NOT_SUPPORTED)
+                }
+
+                else -> {
+                    problem(error.code !in 400..499, message = error.message)
+                }
+            }
+        }
+
+        is NetworkError.AuthExpired -> {
+            problem(false, message = error.message)
+        }
+
+        is NetworkError.Connection -> {
+            problem(true, message = error.message)
+        }
+
+        is NetworkError.Unknown -> {
+            problem(true, message = error.message)
+        }
+    }
+}
+
 sealed interface TicketsFailure {
     data object PluginMissing : TicketsFailure
 
@@ -328,6 +378,8 @@ private val KNOWN_TICKET_ERROR_CODES =
         "issue_changed",
         "foreign_author",
         "no_write_permission",
+        "draft_failed",
+        "model_unavailable",
     )
 
 fun classifyTicketsError(error: NetworkError): TicketsFailure =

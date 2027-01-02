@@ -6,8 +6,11 @@ import kotlinx.serialization.Serializable
 /** Project shown by the Tickets app in v1. */
 const val TICKETS_PROJECT = "homie"
 
-/** Limit the plugin puts on one message to an agent. */
+/** Limit the plugin puts on one message to an agent, and on a note or issue body. */
 const val TICKETS_MAX_MESSAGE_LENGTH = 20_000
+
+/** Limit the plugin puts on one issue title. */
+const val TICKETS_MAX_TITLE_LENGTH = 300
 
 /** GitHub login of the owner in v1 („Meine“, foreign-author warning). The only place this name is pinned. */
 const val TICKETS_OWNER = "0x21sh"
@@ -131,6 +134,30 @@ data class TicketsThread(
 data class TicketsMessage(
     val role: String = "",
     val text: String = "",
+)
+
+/** The editable draft returned by the model before anything is created. */
+@Serializable
+data class TicketsDraft(
+    val title: String = "",
+    val body: String = "",
+    val labels: List<String> = emptyList(),
+)
+
+@Serializable
+data class TicketsDraftResponse(
+    val version: Int = 1,
+    val promptVersion: String = "",
+    val draft: TicketsDraft? = null,
+)
+
+/** Answer from the create route: the new issue number and GitHub URL. */
+@Serializable
+data class TicketsCreateResponse(
+    val version: Int = 1,
+    val project: String = TICKETS_PROJECT,
+    val number: Int = 0,
+    val url: String = "",
 )
 
 /** Answer to a writing route; only the assignee routes carry [assignees]. */

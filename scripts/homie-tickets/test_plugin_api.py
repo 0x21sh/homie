@@ -13,8 +13,10 @@ import stat
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -66,8 +68,27 @@ class PluginTest(unittest.TestCase):
         self.api._cache = self.api._Cache(clock=lambda: self.now)
         self.settings = {"host": "dev.example", "user": "someone", "key_file": str(self.dir / "key")}
         self.api._settings = lambda: self.settings
+        self.draft_calls = []
+        self.draft_answer = {
+            "title": "Add ticket creation",
+            "body": "## Goal\n\nCreate tickets from the app.",
+            "labels": ["enhancement"],
+        }
+        self.draft_error = None
+
+        class FakeLlm:
+            def __init__(self, owner):
+                self.owner = owner
+
+            async def astructured(self, instructions, inputs, **kwargs):
+                self.owner.draft_calls.append((instructions, list(inputs), kwargs))
+                if self.owner.draft_error is not None:
+                    raise self.owner.draft_error
+                return SimpleNamespace(data=self.owner.draft_answer, text=json.dumps(self.owner.draft_answer))
+
+        self.dashboard = SimpleNamespace(services=SimpleNamespace(llm=FakeLlm(self)))
         app = FastAPI()
-        app.include_router(self.api.router, prefix=PREFIX)
+        app.include_router(self.api.build_router(self.dashboard), prefix=PREFIX)
         self.client = TestClient(app)
         self.plan()
 
@@ -249,6 +270,149 @@ class PluginTest(unittest.TestCase):
         self.assert_error(self.write("POST", "1/start", json={"model": "opus"}), 504, "timeout")
         self.assertEqual(len(self.calls()), 1)
 
+    def test_draft_calls_model_with_known_labels_and_returns_editable_draft(self):
+        self.plan({"version": 1, "project": "homie", "labels": ["enhancement", "tickets", "bug"]})
+        self.draft_answer = {
+            "title": "  Add ticket creation  ",
+            "body": "## Goal\n\nCreate tickets from the app.",
+            "labels": ["enhancement", "invented", "bug"],
+        }
+        response = self.client.post(PREFIX + "/draft", json={"project": "homie", "text": "Bitte Ticket anlegen"})
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["version"], 1)
+        self.assertEqual(body["promptVersion"], "ticket-draft-v1")
+        self.assertEqual(body["draft"]["title"], "Add ticket creation")
+        self.assertEqual(body["draft"]["labels"], ["enhancement", "bug"])
+        self.assertEqual(len(self.draft_calls), 1)
+        instructions, inputs, kwargs = self.draft_calls[0]
+        self.assertEqual(inputs, ["Bitte Ticket anlegen"])
+        self.assertIn("enhancement, tickets, bug", instructions)
+        self.assertIn("English", kwargs["system"])
+        self.assertEqual(kwargs["purpose"], "homie-tickets draft")
+        self.assertEqual(kwargs["timeout"], 60)
+        self.assertEqual([c[-1] for c in self.calls()], ["labels homie --json"])
+
+    def test_draft_works_without_labels_and_is_not_cached(self):
+        self.plan(stdout="not json", exit=1)
+        for _ in range(2):
+            response = self.client.post(PREFIX + "/draft", json={"project": "homie", "text": "note"})
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.json()["draft"]["labels"], [])
+        self.assertEqual(len(self.draft_calls), 2)
+        self.assertIn("(none)", self.draft_calls[0][0])
+
+    def test_draft_errors_are_mapped(self):
+        self.plan({"version": 1, "project": "homie", "labels": []})
+        bad = [
+            {},
+            {"project": "-x", "text": "x"},
+            {"project": "a/b", "text": "x"},
+            {"project": "homie", "text": " "},
+            {"project": "homie", "text": "x" * 20_001},
+            {"project": "homie", "text": ["x"]},
+        ]
+        for body in bad:
+            with self.subTest(body=str(body)[:60]):
+                self.assert_error(self.client.post(PREFIX + "/draft", json=body), 400, "bad_request")
+        self.assertEqual(self.draft_calls, [])
+
+        self.draft_error = TimeoutError()
+        self.assert_error(self.client.post(PREFIX + "/draft", json={"project": "homie", "text": "x"}), 504, "timeout")
+        self.draft_error = RuntimeError("no model")
+        self.assert_error(
+            self.client.post(PREFIX + "/draft", json={"project": "homie", "text": "x"}), 503, "model_unavailable"
+        )
+        self.draft_error = None
+        for answer in (
+            {"title": "", "body": "b", "labels": []},
+            {"title": "t", "body": " ", "labels": []},
+            {"title": "t" * 301, "body": "b", "labels": []},
+            {"title": "t", "body": "b" * 20_001, "labels": []},
+        ):
+            self.draft_answer = answer
+            self.assert_error(
+                self.client.post(PREFIX + "/draft", json={"project": "homie", "text": "x"}), 502, "draft_failed"
+            )
+        self.draft_answer = "nope"
+        self.assert_error(
+            self.client.post(PREFIX + "/draft", json={"project": "homie", "text": "x"}), 502, "draft_failed"
+        )
+        # A cross-site form is refused before the model is called.
+        calls = len(self.draft_calls)
+        response = self.client.post(
+            PREFIX + "/draft",
+            content=b'{"project":"homie","text":"x"}',
+            headers={"Content-Type": "text/plain"},
+        )
+        self.assert_error(response, 400, "bad_request")
+        self.assertEqual(len(self.draft_calls), calls)
+
+    def test_create_ticket_passes_json_on_stdin_and_never_caches(self):
+        created = {"version": 1, "project": "homie", "number": 204, "url": "https://github.com/0x21sh/homie/issues/204"}
+        self.plan(created)
+        body = {
+            "project": "homie",
+            "title": "  Add ticket creation  ",
+            "body": "## Goal\n\nCreate tickets.",
+            "labels": ["enhancement", "bug", "bug"],
+        }
+        response = self.client.post(PREFIX + "/tickets", json=body)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), created)
+        self.assertEqual([c[-1] for c in self.calls()], ["issue homie --json"])
+        self.assertNotIn("-n", self.calls()[0])
+        self.assertEqual(
+            json.loads(self.stdin()),
+            {"title": "Add ticket creation", "body": "## Goal\n\nCreate tickets.", "labels": ["enhancement", "bug"]},
+        )
+        # A second create is a second write, not a cached answer.
+        self.client.post(PREFIX + "/tickets", json=body)
+        self.assertEqual(len(self.calls()), 2)
+
+    def test_invalid_create_never_reaches_ssh(self):
+        cases = [
+            {},
+            {"project": "-x", "title": "t", "body": "b"},
+            {"project": "a/b", "title": "t", "body": "b"},
+            {"project": "homie", "title": " ", "body": "b"},
+            {"project": "homie", "title": "t", "body": " "},
+            {"project": "homie", "title": "t" * 301, "body": "b"},
+            {"project": "homie", "title": "t", "body": "b" * 20_001},
+            {"project": "homie", "title": "t", "body": "b", "labels": "bug"},
+            {"project": "homie", "title": "t", "body": "b", "labels": ["a"] * 11},
+            {"project": "homie", "title": "t\nx", "body": "b"},
+            {"project": "homie", "title": "t", "body": "b", "labels": ["bad\nlabel"]},
+            {"project": "homie", "title": "t", "body": "b", "labels": [1]},
+        ]
+        for body in cases:
+            with self.subTest(body=str(body)[:70]):
+                self.assert_error(self.client.post(PREFIX + "/tickets", json=body), 400, "bad_request")
+        self.assert_error(
+            self.client.post(
+                PREFIX + "/tickets",
+                content=b'{"project":"homie","title":"t","body":"b"}',
+                headers={"Content-Type": "text/plain"},
+            ),
+            400,
+            "bad_request",
+        )
+        surrogate = b'{"project":"homie","title":"\\ud800","body":"b"}'
+        self.assert_error(
+            self.client.post(PREFIX + "/tickets", content=surrogate, headers={"Content-Type": "application/json"}),
+            400,
+            "bad_request",
+        )
+        self.assertEqual(self.calls(), [])
+
+    def test_create_keeps_helper_error_codes(self):
+        self.plan({"version": 1, "error": {"code": "bad_request", "message": "unknown label"}}, exit=1)
+        self.assert_error(
+            self.client.post(PREFIX + "/tickets", json={"project": "homie", "title": "t", "body": "b"}),
+            400,
+            "bad_request",
+        )
+
     def test_unreachable(self):
         self.plan(stdout="", exit=255)
         self.assert_error(self.get(), 503, "dev_unreachable")
@@ -385,19 +549,26 @@ class GatewayLoginTest(unittest.TestCase):
             web_server.app.state.bound_host = None
             web_server.app.state.auth_required = False
             one = PREFIX + "/tickets/homie/1"
-            routes = (("GET", PREFIX + "/projects", None), ("GET", PREFIX + "/overview?project=homie", None),
-                      ("GET", one, None), ("PUT", one + "/assignee", None), ("DELETE", one + "/assignee", None),
-                      ("POST", one + "/start", {"model": "opus"}),
-                      ("POST", one + "/messages", {"text": "x"}))
+            old_routes = (("GET", PREFIX + "/projects", None),
+                          ("GET", PREFIX + "/overview?project=homie", None), ("GET", one, None),
+                          ("PUT", one + "/assignee", None), ("DELETE", one + "/assignee", None),
+                          ("POST", one + "/start", {"model": "opus"}), ("POST", one + "/messages", {"text": "x"}))
+            new_routes = (("POST", PREFIX + "/draft", {"project": "homie", "text": "x"}),
+                          ("POST", PREFIX + "/tickets", {"project": "homie", "title": "t", "body": "b"}))
+            routes = old_routes + new_routes
             for method, path, body in routes:
                 self.assertEqual(client.request(method, path, json=body).status_code, 401)
                 wrong = {"X-Hermes-Session-Token": "wrong"}
                 self.assertEqual(client.request(method, path, json=body, headers=wrong).status_code, 401)
             token = {"X-Hermes-Session-Token": web_server._SESSION_TOKEN}
-            for method, path, body in routes:
+            for method, path, body in old_routes:
                 # Logged in, but nothing is configured: the route itself answers.
                 response = client.request(method, path, json=body, headers=token)
                 self.assertEqual(response.json()["error"]["code"], "helper_failed", response.text)
+            for method, path, body in new_routes:
+                # The new routes answer too (helper_failed for create, model_unavailable for draft without a model).
+                response = client.request(method, path, json=body, headers=token)
+                self.assertIn(response.json()["error"]["code"], {"helper_failed", "model_unavailable"}, response.text)
 
 
 if __name__ == "__main__":

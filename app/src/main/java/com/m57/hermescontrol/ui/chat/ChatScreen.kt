@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -275,6 +276,7 @@ fun ChatScreen(
     val displayedMessages = transcriptState.messages
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val focusManager = LocalFocusManager.current
     val softwareKeyboard = LocalSoftwareKeyboardController.current
 
@@ -666,7 +668,7 @@ fun ChatScreen(
                 QuoteJumpError.OTHER_CONVERSATION,
                 -> R.string.chat_pinned_jump_unavailable
             }
-        snackbarHostState.showSnackbar(context.getString(message))
+        snackbarHostState.showSnackbar(resources.getString(message))
         viewModel.dismissPinnedJumpError()
     }
     // A profile change or a new conversation while the permission dialog is up cancels this tap.
