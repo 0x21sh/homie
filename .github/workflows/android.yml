@@ -91,6 +91,7 @@ jobs:
               - '.github/scripts/**'
               - '.github/workflows/**'
               - 'scripts/sync-gateway-contract.sh'
+              - 'scripts/homie-tickets/**'
       - name: Select all checks for manual runs
         if: github.event_name == 'workflow_dispatch'
         id: manual
@@ -108,6 +109,8 @@ jobs:
           persist-credentials: false
       - name: Run offline tooling tests
         run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+      - name: Run offline ticket helper tests
+        run: python3 -m unittest discover -s scripts/homie-tickets -p 'test_t3auftrag.py' -v
 
   # ─────────────────────────────────────────────────────────────────────
   # Job 1: ktlint (code style) — fastest feedback, runs in parallel.
