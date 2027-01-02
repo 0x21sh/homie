@@ -1,9 +1,9 @@
 # Tickets-App für beliebige Repos (Issue #200)
 
-Status: **Vorschlag, wartet auf Freigabe** · Stand: 02.01.2027 · Owner: Thomas (0x21)
+Status: **Empfehlungen freigegeben am 02.01.2027** · Stand: 02.01.2027 · Owner: Thomas (0x21)
 
-Ergebnis der Recherche, ohne Code. Baut auf dem [Strategiepapier](t3-ticket-app.md) auf. Umgesetzt wird erst
-nach Freigabe der Fragen in Abschnitt 11.
+Ergebnis der Recherche, ohne Code. Baut auf dem [Strategiepapier](t3-ticket-app.md) auf. Umgesetzt wird
+in eigenen Folge-Issues (Abschnitt 12).
 
 ## 1. Empfehlung in Kürze
 
@@ -409,9 +409,11 @@ wählbar. Die Ausgabe enthält keine Token und keine Pfade.
 | neu | alt | `GET /projects` gibt 404, die App lädt `homie` wie bisher und rät zum Aktualisieren |
 | neu | neu | Alle Projekte |
 
-## 11. Offene Entscheidungen für Thomas
+## 11. Entscheidungen
 
-| # | Frage | Empfehlung |
+Alle Fragen sind am 02.01.2027 wie empfohlen entschieden.
+
+| # | Frage | Entschieden |
 |---|---|---|
 | 1 | Projektliste aus T3, obwohl die Abfrage T3s interne HTTP-Schnittstelle nutzt? | Ja, mit klarer Fehlermeldung bei neuer Version |
 | 2 | Helfer verallgemeinern statt auf MCP wechseln? | Ja, MCP später erneut prüfen |
@@ -422,7 +424,7 @@ wählbar. Die Ausgabe enthält keine Token und keine Pfade.
 | 7 | Projektwechsel statt gemeinsamer Liste? | Ja |
 | 8 | Auftragstext auf Englisch, für dich weiter Deutsch? | Ja |
 | 9 | Soll der Helfer den geprüften Issue-Text in den Auftrag kopieren? | Ja für fremde Autoren, sonst nicht |
-| 10 | Ticket-Routen ohne Hermes-Profil abfragen, also dieselben Tickets in allen Profilen? | **Entschieden: Ja** (02.01.2027) |
+| 10 | Ticket-Routen ohne Hermes-Profil abfragen, also dieselben Tickets in allen Profilen? | Ja |
 
 ## 12. Vorschläge für die Folge-Issues
 
