@@ -963,8 +963,12 @@ class Schreiben(unittest.TestCase):
             "0x21sh/arch": {"isArchived": True},
         })
         rows = {row["key"]: row for row in self.json_cmd("projects")["projects"]}
+        self.assertIn("t3-nogit", rows)
+        self.assertEqual(rows["t3-nogit"]["repo"], "")
+        self.assertIsInstance(rows["t3-nogit"]["repo"], str)
         self.assertEqual(rows["t3-nogit"]["reason"], "no_git_repo")
         self.assertFalse(rows["t3-nogit"]["usable"])
+        self.assertFalse(rows["t3-nogit"]["canStart"])
         self.assertEqual(rows["issuesaus"]["reason"], "issues_disabled")
         self.assertFalse(rows["issuesaus"]["usable"])
         self.assertEqual(rows["arch"]["reason"], "archived")
