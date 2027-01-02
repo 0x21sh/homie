@@ -8,7 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
-## [1.6.20] - 2027-01-02
+## [1.6.21] - 2027-01-02
 
 ### Added
 
@@ -26,17 +26,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Routines: create a routine from one sentence (#199).
 - Chat: unsent drafts, including their attachments, are restored (#172).
 - Setup: a setup command for the gateway and an in-app setup checklist (#211).
+- T3 Code: tickets can be edited in the app — change title, body and fields and save (#240).
 
 ### Changed
 
 - Chat profile settings: the Profil block is flattened into the main navigation; Verlauf and Gruppen are gone (#225).
-- Chat ⋯ menu: new Gruppen entry between Verlauf and Umbenennen (#226).
+- Groups now open from a tile in the home app drawer instead of the chat ⋯ menu (#226, #245).
 - Analytics: provider usage limits moved to the top of the screen, and the estimated cost item is removed (#183, #184).
 - A chat with unread replies opens at the first one, below a "New messages" divider. Opening or leaving a chat no longer marks it read on the server: Homie tracks how far this phone has read and updates its own badges; other devices keep the unread badge until you use "Mark all read" (#169).
 
 ### Fixed
 
 - Chat: tool-call milestone dividers no longer pile up under a collapsed turn-wide tool group (#165).
+- T3 ticket helper: works with older `gh` versions and with projects that are not git repositories (#241, #244).
 
 ## [1.6.19] - 2027-01-01
 
