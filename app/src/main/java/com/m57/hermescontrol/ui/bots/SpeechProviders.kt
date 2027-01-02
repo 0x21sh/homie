@@ -8,18 +8,23 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** Fork (homie): the per-profile speech-provider settings stored in the profile's config. */
 enum class SpeechProviderSetting(
-    val schemaKey: String,
-    val section: String,
-    val field: String,
+    private vararg val keys: String,
 ) {
-    TTS("tts.provider", "tts", "provider"),
-    STT("stt.provider", "stt", "provider"),
-    VOICE_LIVE("voice.voice_chat_mode", "voice", "voice_chat_mode"),
+    TTS("tts", "provider"),
+    STT("stt", "provider"),
+    STT_MODEL("stt"),
+    STT_GEMINI_MODE("stt", "gemini", "mode"),
+    VOICE_LIVE("voice", "voice_chat_mode"),
     ;
 
-    /** Partial config write; the server deep-merges it, so sibling keys stay untouched. */
-    fun patch(value: String): Map<String, JsonElement> =
-        mapOf(section to JsonObject(mapOf(field to JsonPrimitive(value))))
+    val schemaKey: String get() = keys.joinToString(".")
+
+    internal fun configPath(provider: String?): List<String>? =
+        when (this) {
+            STT_MODEL -> provider?.let { listOf("stt", it, if (it == "elevenlabs") "model_id" else "model") }
+            STT_GEMINI_MODE -> keys.toList().takeIf { provider == "gemini" }
+            else -> keys.toList()
+        }
 }
 
 /** Values currently saved in the profile's config; null = never set (server default applies). */
@@ -27,14 +32,45 @@ data class SpeechProviders(
     val ttsProvider: String? = null,
     val sttProvider: String? = null,
     val voiceLiveMode: String? = null,
-)
+    val sttModel: String? = null,
+    val sttGeminiMode: String? = null,
+) {
+    internal fun selected(setting: SpeechProviderSetting): String? =
+        when (setting) {
+            SpeechProviderSetting.TTS -> ttsProvider
+            SpeechProviderSetting.STT -> sttProvider
+            SpeechProviderSetting.VOICE_LIVE -> voiceLiveMode
+            SpeechProviderSetting.STT_MODEL -> sttModel
+            SpeechProviderSetting.STT_GEMINI_MODE -> sttGeminiMode
+        }
+}
 
-internal fun parseSpeechProviders(config: Map<String, JsonElement>): SpeechProviders =
-    SpeechProviders(
-        ttsProvider = config.stringAt("tts", "provider"),
-        sttProvider = config.stringAt("stt", "provider"),
-        voiceLiveMode = config.stringAt("voice", "voice_chat_mode"),
+internal fun parseSpeechProviders(config: Map<String, JsonElement>): SpeechProviders {
+    val provider = config.stringAt(SpeechProviderSetting.STT.configPath(null))
+    return SpeechProviders(
+        ttsProvider = config.stringAt(SpeechProviderSetting.TTS.configPath(null)),
+        sttProvider = provider,
+        voiceLiveMode = config.stringAt(SpeechProviderSetting.VOICE_LIVE.configPath(null)),
+        sttModel = config.stringAt(SpeechProviderSetting.STT_MODEL.configPath(provider)),
+        sttGeminiMode = config.stringAt(SpeechProviderSetting.STT_GEMINI_MODE.configPath(provider)),
     )
+}
+
+/** Updates a single config leaf, preserving its siblings. An empty map builds a partial write. */
+internal fun Map<String, JsonElement>.withSpeechSetting(
+    path: List<String>,
+    value: String,
+): Map<String, JsonElement> {
+    val key = path.first()
+    val updated =
+        if (path.size == 1) {
+            JsonPrimitive(value)
+        } else {
+            val section = this[key] as? JsonObject
+            JsonObject(section.orEmpty().withSpeechSetting(path.drop(1), value))
+        }
+    return this + (key to updated)
+}
 
 /** `options` of a select field in the gateway's `/api/config/schema`; null when absent. */
 internal fun schemaSelectOptions(
@@ -51,10 +87,7 @@ internal fun schemaSelectOptions(
 /** Engine list the app itself knows, used when the gateway schema omits `voice.voice_chat_mode`. */
 internal fun appVoiceLiveOptions(): List<String> = VoiceLiveMode.entries.map { it.wire }
 
-private fun Map<String, JsonElement>.stringAt(
-    section: String,
-    key: String,
-): String? {
-    val block = this[section] as? JsonObject ?: return null
-    return (block[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+private fun Map<String, JsonElement>.stringAt(path: List<String>?): String? {
+    val value = path?.fold(JsonObject(this) as JsonElement?) { node, key -> (node as? JsonObject)?.get(key) }
+    return (value as? JsonPrimitive)?.takeIf { it.isString }?.content
 }

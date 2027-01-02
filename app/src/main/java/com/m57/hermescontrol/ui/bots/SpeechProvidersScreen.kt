@@ -75,8 +75,8 @@ internal fun SpeechProvidersScreen(
                 SettingsPageColumn {
                     GroupedCard(
                         rows =
-                            listOf(
-                                {
+                            buildList {
+                                add {
                                     SpeechProviderRow(
                                         title = stringResource(R.string.homie_tts_provider_title),
                                         icon = Icons.Outlined.GraphicEq,
@@ -85,8 +85,8 @@ internal fun SpeechProvidersScreen(
                                         setting = SpeechProviderSetting.TTS,
                                         onClick = viewModel::openPicker,
                                     )
-                                },
-                                {
+                                }
+                                add {
                                     SpeechProviderRow(
                                         title = stringResource(R.string.homie_stt_provider_title),
                                         icon = Icons.Outlined.Mic,
@@ -95,8 +95,32 @@ internal fun SpeechProvidersScreen(
                                         setting = SpeechProviderSetting.STT,
                                         onClick = viewModel::openPicker,
                                     )
-                                },
-                                {
+                                }
+                                if (state.sttModelOptions.isNotEmpty()) {
+                                    add {
+                                        SpeechProviderRow(
+                                            title = stringResource(R.string.homie_stt_model_title),
+                                            icon = Icons.Outlined.GraphicEq,
+                                            value = state.providers.sttModel ?: defaultLabel,
+                                            enabled = !state.busy,
+                                            setting = SpeechProviderSetting.STT_MODEL,
+                                            onClick = viewModel::openPicker,
+                                        )
+                                    }
+                                }
+                                if (state.sttGeminiModeOptions.isNotEmpty()) {
+                                    add {
+                                        SpeechProviderRow(
+                                            title = stringResource(R.string.homie_stt_gemini_mode_title),
+                                            icon = Icons.Outlined.Mic,
+                                            value = state.providers.sttGeminiMode ?: defaultLabel,
+                                            enabled = !state.busy,
+                                            setting = SpeechProviderSetting.STT_GEMINI_MODE,
+                                            onClick = viewModel::openPicker,
+                                        )
+                                    }
+                                }
+                                add {
                                     SpeechProviderRow(
                                         title = stringResource(R.string.homie_voice_live_provider_title),
                                         icon = Icons.Outlined.RecordVoiceOver,
@@ -105,8 +129,8 @@ internal fun SpeechProvidersScreen(
                                         setting = SpeechProviderSetting.VOICE_LIVE,
                                         onClick = viewModel::openPicker,
                                     )
-                                },
-                            ),
+                                }
+                            },
                     )
                 }
             }
@@ -116,18 +140,8 @@ internal fun SpeechProvidersScreen(
     state.picker?.let { setting ->
         SpeechProviderPickerDialog(
             setting = setting,
-            options =
-                when (setting) {
-                    SpeechProviderSetting.TTS -> state.ttsOptions
-                    SpeechProviderSetting.STT -> state.sttOptions
-                    SpeechProviderSetting.VOICE_LIVE -> state.voiceOptions
-                },
-            selected =
-                when (setting) {
-                    SpeechProviderSetting.TTS -> state.providers.ttsProvider
-                    SpeechProviderSetting.STT -> state.providers.sttProvider
-                    SpeechProviderSetting.VOICE_LIVE -> state.providers.voiceLiveMode
-                },
+            options = state.options(setting),
+            selected = state.providers.selected(setting),
             onSelect = viewModel::choose,
             onDismiss = viewModel::closePicker,
         )
@@ -154,6 +168,8 @@ private fun SpeechProviderRow(
                 when (setting) {
                     SpeechProviderSetting.TTS -> "speech_tts_provider"
                     SpeechProviderSetting.STT -> "speech_stt_provider"
+                    SpeechProviderSetting.STT_MODEL -> "speech_stt_model"
+                    SpeechProviderSetting.STT_GEMINI_MODE -> "speech_stt_gemini_mode"
                     SpeechProviderSetting.VOICE_LIVE -> "speech_voice_live_provider"
                 },
             ),
@@ -173,6 +189,8 @@ private fun SpeechProviderPickerDialog(
             when (setting) {
                 SpeechProviderSetting.TTS -> R.string.homie_tts_provider_choose
                 SpeechProviderSetting.STT -> R.string.homie_stt_provider_choose
+                SpeechProviderSetting.STT_MODEL -> R.string.homie_stt_model_choose
+                SpeechProviderSetting.STT_GEMINI_MODE -> R.string.homie_stt_gemini_mode_choose
                 SpeechProviderSetting.VOICE_LIVE -> R.string.homie_voice_live_provider_choose
             },
         )
