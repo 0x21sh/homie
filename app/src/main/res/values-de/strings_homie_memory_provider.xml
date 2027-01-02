@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): Memory-Provider je Profil. -->
+<resources>
+    <string name="homie_memory_provider_title">Speicher-Provider</string>
+    <string name="homie_memory_provider_builtin">Eingebaut</string>
+    <string name="homie_memory_provider_choose">Speicher-Provider wählen</string>
+    <string name="homie_memory_provider_load_failed">Provider-Liste konnte nicht geladen werden.</string>
+    <string name="homie_memory_save_failed">Provider konnte nicht gespeichert werden.</string>
+</resources>
