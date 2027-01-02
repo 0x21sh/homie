@@ -378,6 +378,10 @@ internal fun TicketsProblemDialog(
             TicketsAction.MERGE -> {
                 if (unknown) R.string.tickets_problem_merge_unknown else R.string.tickets_problem_merge
             }
+
+            TicketsAction.EDIT -> {
+                if (unknown) R.string.tickets_problem_edit_unknown else R.string.tickets_problem_edit
+            }
         }
     val explanation =
         when {
@@ -385,6 +389,7 @@ internal fun TicketsProblemDialog(
             problem.action == TicketsAction.ASSIGN -> R.string.tickets_problem_assign_unknown_body
             problem.action == TicketsAction.START -> R.string.tickets_problem_start_unknown_body
             problem.action == TicketsAction.MERGE -> R.string.tickets_problem_merge_unknown_body
+            problem.action == TicketsAction.EDIT -> R.string.tickets_problem_edit_unknown_body
             else -> R.string.tickets_problem_send_unknown_body
         }
     val cause =
@@ -470,6 +475,10 @@ internal fun TicketsNoticeEffect(
 
                     TicketsAction.MERGE -> {
                         R.string.tickets_merge_done
+                    }
+
+                    TicketsAction.EDIT -> {
+                        R.string.tickets_notice_edited
                     }
                 },
             )

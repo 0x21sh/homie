@@ -430,6 +430,79 @@ class PluginTest(unittest.TestCase):
             "bad_request",
         )
 
+    def test_edit_ticket_passes_json_on_stdin_and_never_caches(self):
+        edited = {"version": 1, "project": "homie", "number": 7}
+        self.plan(edited)
+        body = {
+            "title": "  Neuer Titel  ",
+            "body": "## Goal\n\nUpdated.",
+            "labels": ["enhancement", "bug", "bug"],
+        }
+        response = self.client.put(PREFIX + "/tickets/homie/7", json=body)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), edited)
+        self.assertEqual([c[-1] for c in self.calls()], ["bearbeiten homie 7 --json"])
+        self.assertNotIn("-n", self.calls()[0])
+        self.assertEqual(
+            json.loads(self.stdin()),
+            {"title": "Neuer Titel", "body": "## Goal\n\nUpdated.", "labels": ["enhancement", "bug"]},
+        )
+        self.client.put(PREFIX + "/tickets/homie/7", json=body)
+        self.assertEqual(len(self.calls()), 2)
+
+    def test_edit_ticket_invalid_input_never_reaches_ssh(self):
+        cases = [
+            {},
+            {"title": " ", "body": "b"},
+            {"title": "t", "body": " "},
+            {"title": "t" * 301, "body": "b"},
+            {"title": "t", "body": "b" * 20_001},
+            {"title": "t", "body": "b", "labels": "bug"},
+            {"title": "t", "body": "b", "labels": ["a"] * 11},
+            {"title": "t\nx", "body": "b"},
+            {"title": "t", "body": "b", "labels": ["bad\nlabel"]},
+            {"title": "t", "body": "b", "labels": [1]},
+        ]
+        for body in cases:
+            with self.subTest(body=str(body)[:70]):
+                self.assert_error(self.client.put(PREFIX + "/tickets/homie/7", json=body), 400, "bad_request")
+        for path, body in (
+            ("/tickets/-x/7", {"title": "t", "body": "b"}),
+            ("/tickets/homie/x", {"title": "t", "body": "b"}),
+            ("/tickets/homie/0", {"title": "t", "body": "b"}),
+        ):
+            with self.subTest(path=path):
+                self.assert_error(self.client.put(PREFIX + path, json=body), 400, "bad_request")
+        self.assert_error(
+            self.client.put(
+                PREFIX + "/tickets/homie/7",
+                content=b'{"title":"t","body":"b"}',
+                headers={"Content-Type": "text/plain"},
+            ),
+            400,
+            "bad_request",
+        )
+        surrogate = b'{"title":"\\ud800","body":"b"}'
+        self.assert_error(
+            self.client.put(PREFIX + "/tickets/homie/7", content=surrogate,
+                            headers={"Content-Type": "application/json"}),
+            400,
+            "bad_request",
+        )
+        self.assertEqual(self.calls(), [])
+
+    def test_edit_keeps_helper_error_codes_and_old_helper_fails_cleanly(self):
+        self.plan({"version": 1, "error": {"code": "bad_request", "message": "unknown label"}}, exit=1)
+        self.assert_error(
+            self.client.put(PREFIX + "/tickets/homie/7", json={"title": "t", "body": "b"}),
+            400,
+            "bad_request",
+        )
+        # An old helper without the edit action answers with plain text and exit 1.
+        self.plan(stdout="FEHLER: unbekannte Aktion", exit=1)
+        response = self.client.put(PREFIX + "/tickets/homie/7", json={"title": "t", "body": "b"})
+        self.assert_error(response, 502, "helper_failed")
+
     def test_unreachable(self):
         self.plan(stdout="", exit=255)
         self.assert_error(self.get(), 503, "dev_unreachable")
@@ -457,6 +530,7 @@ class PluginTest(unittest.TestCase):
         for method, path, kwargs in (
             ("PUT", "7/assignee", {}),
             ("DELETE", "7/assignee", {}),
+            ("PUT", "7", {"json": {"title": "t", "body": "b"}}),
             ("POST", "7/start", {"json": {"model": "opus"}}),
             ("POST", "7/messages", {"json": {"text": "hallo"}}),
             ("POST", "7/merge", {}),
@@ -465,7 +539,7 @@ class PluginTest(unittest.TestCase):
                 response = self.write(method, path, **kwargs)
                 self.assert_error(response, 403, "not_allowed")
                 self.assertEqual(response.json()["error"]["message"], "Project is not allowed")
-        self.assertEqual(len(self.calls()), 5)
+        self.assertEqual(len(self.calls()), 6)
 
     def test_projects_adds_versions_and_passes_fields_through(self):
         body = {
@@ -485,7 +559,7 @@ class PluginTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(
             response.json(),
-            body | {"runningVersion": "1.2.0", "installedVersion": "1.2.0", "requiredHelperVersion": "0.3.0"},
+            body | {"runningVersion": "1.2.0", "installedVersion": "1.2.0", "requiredHelperVersion": "0.4.0"},
         )
         self.assertEqual([c[-1] for c in self.calls()], ["projekte --json"])
 
@@ -516,7 +590,7 @@ class PluginTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(
             response.json(),
-            body | {"runningVersion": "1.2.0", "installedVersion": "1.2.0", "requiredHelperVersion": "0.3.0"},
+            body | {"runningVersion": "1.2.0", "installedVersion": "1.2.0", "requiredHelperVersion": "0.4.0"},
         )
         self.assertEqual([c[-1] for c in self.calls()], ["check --json"])
 

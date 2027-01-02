@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Merge
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -96,168 +97,200 @@ fun TicketsDetailScreen(
     val ticket = detail?.ticket
     val mergeTarget = ticket?.let(::ticketsMergeTarget)
     val projectCanStart = detail?.repository?.canStart != false
+    val editing = state.edit != null
     HermesScaffold(
         modifier = modifier,
-        title = { Text(stringResource(R.string.tickets_detail_title, ticket?.number ?: number)) },
-        navigationIcon = NavIcon.Back(onBack = onBack),
+        title = {
+            Text(
+                stringResource(
+                    if (editing) R.string.tickets_edit_title else R.string.tickets_detail_title,
+                    ticket?.number ?: number,
+                ),
+            )
+        },
+        navigationIcon = NavIcon.Back(onBack = if (editing) viewModel::closeEditor else onBack),
         onRefresh = { viewModel.refresh(isPull = true) },
         isRefreshing = state.isRefreshing,
         snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.imePadding()) },
         actions = {
-            if (mergeTarget != null) {
-                HermesIconButton(
-                    imageVector = Icons.Filled.Merge,
-                    label =
-                        stringResource(
-                            if (state.writing == TicketsAction.MERGE) {
-                                R.string.tickets_merge_merging
-                            } else {
-                                R.string.tickets_merge
-                            },
-                        ),
-                    onClick = { viewModel.openMergeDialog(mergeTarget) },
-                    enabled = state.writing == null,
-                    modifier = Modifier.testTag("tickets_merge"),
-                )
-            }
-            if (ticket?.url?.isNotBlank() == true) {
-                HermesIconButton(
-                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                    label = stringResource(R.string.tickets_open_issue),
-                    onClick = { open(ticket.url) },
-                    modifier = Modifier.testTag("tickets_open_issue"),
-                )
+            if (!editing) {
+                if (ticket != null) {
+                    HermesIconButton(
+                        imageVector = Icons.Filled.Edit,
+                        label = stringResource(R.string.tickets_edit),
+                        onClick = viewModel::openEditor,
+                        enabled = state.writing == null,
+                        modifier = Modifier.testTag("tickets_edit"),
+                    )
+                }
+                if (mergeTarget != null) {
+                    HermesIconButton(
+                        imageVector = Icons.Filled.Merge,
+                        label =
+                            stringResource(
+                                if (state.writing == TicketsAction.MERGE) {
+                                    R.string.tickets_merge_merging
+                                } else {
+                                    R.string.tickets_merge
+                                },
+                            ),
+                        onClick = { viewModel.openMergeDialog(mergeTarget) },
+                        enabled = state.writing == null,
+                        modifier = Modifier.testTag("tickets_merge"),
+                    )
+                }
+                if (ticket?.url?.isNotBlank() == true) {
+                    HermesIconButton(
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        label = stringResource(R.string.tickets_open_issue),
+                        onClick = { open(ticket.url) },
+                        modifier = Modifier.testTag("tickets_open_issue"),
+                    )
+                }
             }
         },
     ) {
-        when {
-            detail == null && state.failure != null -> {
-                TicketsFailureContent(
-                    failure = state.failure!!,
-                    onRetry = { viewModel.refresh() },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+        val edit = state.edit
+        if (edit != null) {
+            TicketsEditContent(
+                state = edit,
+                agentActive = ticketsThreadActive(ticket?.thread),
+                onTitle = viewModel::setEditTitle,
+                onBody = viewModel::setEditBody,
+                onLabels = viewModel::setEditLabels,
+                onSave = viewModel::saveEdit,
+                onCancel = viewModel::closeEditor,
+            )
+        } else {
+            when {
+                detail == null && state.failure != null -> {
+                    TicketsFailureContent(
+                        failure = state.failure!!,
+                        onRetry = { viewModel.refresh() },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
 
-            detail == null -> {
-                LoadingState(modifier = Modifier.fillMaxSize())
-            }
+                detail == null -> {
+                    LoadingState(modifier = Modifier.fillMaxSize())
+                }
 
-            ticket == null -> {
-                EmptyState(
-                    title = stringResource(R.string.tickets_empty_title),
-                    subtitle = stringResource(R.string.tickets_detail_missing),
-                    modifier = Modifier.testTag("tickets_detail_missing"),
-                )
-            }
+                ticket == null -> {
+                    EmptyState(
+                        title = stringResource(R.string.tickets_empty_title),
+                        subtitle = stringResource(R.string.tickets_detail_missing),
+                        modifier = Modifier.testTag("tickets_detail_missing"),
+                    )
+                }
 
-            else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize().imePadding().testTag("tickets_detail_list"),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    val staleAt = state.staleAt
-                    if (state.failure is TicketsFailure.DevUnreachable && staleAt != null) {
-                        item(key = "stale") {
-                            TicketsStaleBanner(staleAt = staleAt)
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().imePadding().testTag("tickets_detail_list"),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        val staleAt = state.staleAt
+                        if (state.failure is TicketsFailure.DevUnreachable && staleAt != null) {
+                            item(key = "stale") {
+                                TicketsStaleBanner(staleAt = staleAt)
+                            }
                         }
-                    }
-                    item(key = "head") {
-                        TicketsHeaderCard(
-                            ticket = ticket,
-                            t3Available = detail.t3Available,
-                            open = open,
-                        )
-                    }
-                    item(key = "actions") {
-                        TicketsActionsCard(
-                            ticket = ticket,
-                            project = project,
-                            viewer = detail.viewer,
-                            t3Available = detail.t3Available,
-                            slots = detail.slots,
-                            projectCanStart = projectCanStart,
-                            writing = state.writing,
-                            onAssign = { viewModel.setAssignee(it) },
-                            onStart = viewModel::openStartDialog,
-                            permission = detail.repository?.permission,
-                        )
-                    }
-                    item(key = "meta") {
-                        TicketsMetaCard(
-                            ticket = ticket,
-                            t3Available = detail.t3Available,
-                            open = open,
-                        )
-                    }
-                    if (ticket.body.isNotBlank()) {
-                        item(key = "body") {
-                            TonalCard(modifier = Modifier.testTag("tickets_detail_body")) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.tickets_detail_body),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                    SelectionContainer {
+                        item(key = "head") {
+                            TicketsHeaderCard(
+                                ticket = ticket,
+                                t3Available = detail.t3Available,
+                                open = open,
+                            )
+                        }
+                        item(key = "actions") {
+                            TicketsActionsCard(
+                                ticket = ticket,
+                                project = project,
+                                viewer = detail.viewer,
+                                t3Available = detail.t3Available,
+                                slots = detail.slots,
+                                projectCanStart = projectCanStart,
+                                writing = state.writing,
+                                onAssign = { viewModel.setAssignee(it) },
+                                onStart = viewModel::openStartDialog,
+                                permission = detail.repository?.permission,
+                            )
+                        }
+                        item(key = "meta") {
+                            TicketsMetaCard(
+                                ticket = ticket,
+                                t3Available = detail.t3Available,
+                                open = open,
+                            )
+                        }
+                        if (ticket.body.isNotBlank()) {
+                            item(key = "body") {
+                                TonalCard(modifier = Modifier.testTag("tickets_detail_body")) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
                                         Text(
-                                            text = ticket.body,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurface,
+                                            text = stringResource(R.string.tickets_detail_body),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
                                         )
+                                        SelectionContainer {
+                                            Text(
+                                                text = ticket.body,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                    if (detail.messages.isNotEmpty()) {
-                        item(key = "messages") {
-                            TonalCard(modifier = Modifier.testTag("tickets_detail_messages")) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.tickets_detail_messages),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                    detail.messages.forEach { message ->
-                                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Text(
-                                                text = messageRoleLabel(message.role),
-                                                style = MaterialTheme.typography.labelLarge,
-                                                color = MaterialTheme.colorScheme.primary,
-                                            )
-                                            SelectionContainer {
+                        if (detail.messages.isNotEmpty()) {
+                            item(key = "messages") {
+                                TonalCard(modifier = Modifier.testTag("tickets_detail_messages")) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.tickets_detail_messages),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                        detail.messages.forEach { message ->
+                                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                                 Text(
-                                                    text = message.text,
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    text = messageRoleLabel(message.role),
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.primary,
                                                 )
+                                                SelectionContainer {
+                                                    Text(
+                                                        text = message.text,
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        color = MaterialTheme.colorScheme.onSurface,
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
-                    if (ticket.thread != null) {
-                        item(key = "reply") {
-                            TicketsReplyCard(
-                                isQuestion = TicketsReason.fromWire(ticket.reason) == TicketsReason.QUESTION,
-                                project = project,
-                                t3Available = detail.t3Available,
-                                projectCanStart = projectCanStart,
-                                draft = state.draft,
-                                writing = state.writing,
-                                onDraftChange = viewModel::setDraft,
-                                onSend = viewModel::sendMessage,
-                            )
+                        if (ticket.thread != null) {
+                            item(key = "reply") {
+                                TicketsReplyCard(
+                                    isQuestion = TicketsReason.fromWire(ticket.reason) == TicketsReason.QUESTION,
+                                    project = project,
+                                    t3Available = detail.t3Available,
+                                    projectCanStart = projectCanStart,
+                                    draft = state.draft,
+                                    writing = state.writing,
+                                    onDraftChange = viewModel::setDraft,
+                                    onSend = viewModel::sendMessage,
+                                )
+                            }
                         }
                     }
                 }

@@ -51,6 +51,7 @@ class TicketsActionsViewModelTest {
         var writeGate: CompletableDeferred<Unit>? = null
         var readGate: CompletableDeferred<Unit>? = null
         val writes = mutableListOf<String>()
+        val edits = mutableListOf<List<String>>()
         val merges = mutableListOf<Int>()
         val starts = mutableListOf<Triple<String, String?, Boolean>>()
         var detailCalls = 0
@@ -122,6 +123,17 @@ class TicketsActionsViewModelTest {
         ): NetworkResult<TicketsWriteResponse> {
             merges += number
             return write("merge $number")
+        }
+
+        override suspend fun editTicket(
+            project: String,
+            number: Int,
+            title: String,
+            body: String,
+            labels: List<String>,
+        ): NetworkResult<TicketsWriteResponse> {
+            edits += listOf(title, body, labels.joinToString(","))
+            return write("edit $title")
         }
 
         override suspend fun draftTicket(
@@ -443,7 +455,9 @@ class TicketsActionsViewModelTest {
         val error = refusal(502, "github_unavailable").error
 
         assertTrue(classifyTicketsWrite(TicketsAction.ASSIGN, error).outcomeUnknown)
+        assertTrue(classifyTicketsWrite(TicketsAction.EDIT, error).outcomeUnknown)
         assertFalse(classifyTicketsWrite(TicketsAction.START, error).outcomeUnknown)
+        assertFalse(classifyTicketsWrite(TicketsAction.EDIT, refusal(403, "not_allowed").error).outcomeUnknown)
     }
 
     @Test
@@ -451,6 +465,107 @@ class TicketsActionsViewModelTest {
         val problem = classifyTicketsWrite(TicketsAction.START, NetworkError.Http(405, "Method Not Allowed"))
         assertEquals(TICKETS_CODE_NOT_SUPPORTED, problem.code)
         assertFalse(problem.outcomeUnknown)
+    }
+
+    @Test
+    fun `edit prefills from detail saves trimmed title and parsed labels once`() {
+        repository.ticket =
+            repository.ticket.copy(
+                title = "Old title",
+                body = "Old body",
+                labels = listOf("bug", "tickets"),
+            )
+        viewModel.refresh()
+        idle()
+        viewModel.openEditor()
+        assertEquals("Old title", state.edit?.title)
+        assertEquals("Old body", state.edit?.body)
+        assertEquals("bug, tickets", state.edit?.labelsInput)
+        assertTrue(state.edit!!.canSave)
+
+        viewModel.setEditTitle("New title\nline")
+        assertEquals("New title line", state.edit?.title)
+        viewModel.setEditTitle("  New title  ")
+        viewModel.setEditBody("New body")
+        viewModel.setEditLabels(" bug, enhancement ,bug ")
+        viewModel.saveEdit()
+        viewModel.saveEdit()
+        idle()
+
+        assertEquals(listOf(listOf("New title", "New body", "bug,enhancement")), repository.edits)
+        assertEquals(listOf("edit New title"), repository.writes)
+        assertNull(state.edit)
+        assertEquals(TicketsAction.EDIT, state.notice?.action)
+        assertTrue(repository.detailCalls >= 2)
+    }
+
+    @Test
+    fun `edit saves without messaging an active thread and hints about it`() {
+        repository.ticket =
+            repository.ticket.copy(
+                title = "T",
+                body = "B",
+                thread = TicketsThread(id = "thr_1", status = "running"),
+            )
+        viewModel.refresh()
+        idle()
+        viewModel.openEditor()
+        assertTrue(ticketsThreadActive(state.detail?.ticket?.thread))
+        viewModel.setEditBody("New body")
+        viewModel.saveEdit()
+        idle()
+
+        assertEquals(listOf("edit T"), repository.writes)
+        assertFalse(repository.writes.any { it.startsWith("send") })
+        assertFalse(ticketsThreadActive(TicketsThread(id = "thr_1", status = "done")))
+    }
+
+    @Test
+    fun `edit blocks blank title and body before calling the repository`() {
+        viewModel.refresh()
+        idle()
+        viewModel.openEditor()
+        viewModel.setEditTitle("   ")
+        viewModel.setEditBody("Body")
+        assertFalse(state.edit!!.canSave)
+        viewModel.saveEdit()
+        idle()
+        viewModel.setEditTitle("Title")
+        viewModel.setEditBody("   ")
+        assertFalse(state.edit!!.canSave)
+        viewModel.saveEdit()
+        idle()
+
+        assertTrue(repository.edits.isEmpty())
+        assertNull(repository.writes.find { it.startsWith("edit") })
+    }
+
+    @Test
+    fun `edit refusal stays retryable and an unclear save is never sent again`() {
+        viewModel.refresh()
+        idle()
+        viewModel.openEditor()
+        viewModel.setEditTitle("Title")
+        viewModel.setEditBody("Body")
+        repository.writeResult = refusal(400, "bad_request")
+        viewModel.saveEdit()
+        idle()
+        assertEquals(1, repository.edits.size)
+        assertFalse(state.edit!!.problem!!.outcomeUnknown)
+        assertTrue(state.edit!!.canSave)
+
+        repository.writeResult = refusal(504, "timeout")
+        val reads = repository.detailCalls
+        viewModel.saveEdit()
+        idle()
+        assertEquals(2, repository.edits.size)
+        assertTrue(state.edit!!.problem!!.outcomeUnknown)
+        assertFalse(state.edit!!.canSave)
+        assertTrue(repository.detailCalls > reads)
+
+        viewModel.saveEdit()
+        idle()
+        assertEquals(2, repository.edits.size)
     }
 
     @Test

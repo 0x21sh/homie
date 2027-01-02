@@ -30,7 +30,7 @@ HELPER = "t3auftrag"
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_YAML = PLUGIN_ROOT / "plugin.yaml"
 # Helper version this plugin expects; shown in the app checklist.
-REQUIRED_HELPER_VERSION = "0.3.0"
+REQUIRED_HELPER_VERSION = "0.4.0"
 VERSION = re.compile(r"^version:\s*[\"']?([^\"'\s#]+)", re.MULTILINE)
 
 
@@ -554,13 +554,8 @@ async def draft(dashboard, request: Request):
     )
 
 
-async def create_ticket(request: Request):
-    body = await _json_body(request)
-    if body is None:
-        return _reject('Expected a JSON body {"project": "<project>", "title": "…", "body": "…", "labels": []}')
-    project = body.get("project")
-    if not isinstance(project, str) or not PROJECT.fullmatch(project):
-        return _reject("Unknown project")
+def _issue_payload(body: dict):
+    """Validated {title, body, labels} from a create/edit body, or an error response."""
     title, body_text = body.get("title"), body.get("body")
     if (
         not isinstance(title, str)
@@ -568,26 +563,59 @@ async def create_ticket(request: Request):
         or len(title.strip()) > MAX_TITLE
         or any(ch in title for ch in "\r\n")
     ):
-        return _reject(f"Title must contain 1 to {MAX_TITLE} characters without line breaks")
+        return None, _reject(f"Title must contain 1 to {MAX_TITLE} characters without line breaks")
     if not isinstance(body_text, str) or not body_text.strip() or len(body_text) > MAX_TEXT:
-        return _reject(f"Description must contain 1 to {MAX_TEXT} characters")
+        return None, _reject(f"Description must contain 1 to {MAX_TEXT} characters")
     raw_labels = body.get("labels", [])
     if raw_labels is None:
         raw_labels = []
     if not isinstance(raw_labels, list) or len(raw_labels) > MAX_LABELS:
-        return _reject(f"Labels must be a list of at most {MAX_LABELS} names")
+        return None, _reject(f"Labels must be a list of at most {MAX_LABELS} names")
     labels = []
     for raw in raw_labels:
         if not isinstance(raw, str) or not LABEL.fullmatch(raw.strip()):
-            return _reject("A label contains invalid characters")
+            return None, _reject("A label contains invalid characters")
         if raw.strip() not in labels:
             labels.append(raw.strip())
-    payload = {"title": title.strip(), "body": body_text, "labels": labels}
+    return {"title": title.strip(), "body": body_text, "labels": labels}, None
+
+
+def _issue_json_bytes(payload: dict):
     try:
-        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        return json.dumps(payload, ensure_ascii=False).encode("utf-8"), None
     except UnicodeEncodeError:
-        return _reject("The text is not valid Unicode")
+        return None, _reject("The text is not valid Unicode")
+
+
+async def create_ticket(request: Request):
+    body = await _json_body(request)
+    if body is None:
+        return _reject('Expected a JSON body {"project": "<project>", "title": "…", "body": "…", "labels": []}')
+    project = body.get("project")
+    if not isinstance(project, str) or not PROJECT.fullmatch(project):
+        return _reject("Unknown project")
+    payload, rejected = _issue_payload(body)
+    if rejected is not None:
+        return rejected
+    data, rejected = _issue_json_bytes(payload)
+    if rejected is not None:
+        return rejected
     return await run_in_threadpool(_write, "issue", project, text=data)
+
+
+async def edit_ticket(project: str, nr: str, request: Request):
+    if rejected := _check_ticket(project, nr):
+        return rejected
+    body = await _json_body(request)
+    if body is None:
+        return _reject('Expected a JSON body {"title": "…", "body": "…", "labels": []}')
+    payload, rejected = _issue_payload(body)
+    if rejected is not None:
+        return rejected
+    data, rejected = _issue_json_bytes(payload)
+    if rejected is not None:
+        return rejected
+    return await run_in_threadpool(_write, "bearbeiten", project, nr, text=data)
 
 
 def build_router(dashboard):
@@ -596,6 +624,7 @@ def build_router(dashboard):
     router.add_api_route("/check", check, methods=["GET"])
     router.add_api_route("/overview", overview, methods=["GET"])
     router.add_api_route("/tickets/{project}/{nr}", ticket, methods=["GET"])
+    router.add_api_route("/tickets/{project}/{nr}", edit_ticket, methods=["PUT"])
     router.add_api_route("/tickets/{project}/{nr}/assignee", assign, methods=["PUT"])
     router.add_api_route("/tickets/{project}/{nr}/assignee", unassign, methods=["DELETE"])
     router.add_api_route("/tickets/{project}/{nr}/start", start, methods=["POST"])

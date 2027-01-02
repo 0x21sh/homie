@@ -96,6 +96,15 @@ interface TicketsRepository {
         body: String,
         labels: List<String>,
     ): NetworkResult<TicketsCreateResponse>
+
+    /** Replaces title, body and labels once. Never retried; after a timeout reload the ticket. */
+    suspend fun editTicket(
+        project: String,
+        number: Int,
+        title: String,
+        body: String,
+        labels: List<String>,
+    ): NetworkResult<TicketsWriteResponse> = NetworkResult.Failure(NetworkError.Http(404, "Not Found"))
 }
 
 /** The plugin's v1 contract uses camelCase field names, unlike the rest of the gateway. */
@@ -228,6 +237,34 @@ class TicketsRepositoryImpl(
                     )
                 }
             decodeTicketsJson(TicketsCreateResponse.serializer(), result)
+        }
+
+    override suspend fun editTicket(
+        project: String,
+        number: Int,
+        title: String,
+        body: String,
+        labels: List<String>,
+    ): NetworkResult<TicketsWriteResponse> =
+        withContext(ioDispatcher) {
+            val result =
+                safeApiCall<JsonElement>(retries = 0) {
+                    writeApiProvider().editTicket(
+                        project,
+                        number,
+                        buildJsonObject {
+                            put("title", title)
+                            put("body", body)
+                            put(
+                                "labels",
+                                buildJsonArray {
+                                    labels.forEach { add(JsonPrimitive(it)) }
+                                },
+                            )
+                        },
+                    )
+                }
+            decodeTicketsJson(TicketsWriteResponse.serializer(), result)
         }
 
     private suspend fun writeTicketsJson(

@@ -6,6 +6,7 @@ import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsProjectsResponse
 import com.m57.hermescontrol.data.model.TicketsRepositoryInfo
 import com.m57.hermescontrol.data.model.TicketsSlots
+import com.m57.hermescontrol.data.model.TicketsThread
 import com.m57.hermescontrol.data.model.TicketsTicket
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.isMyTicket
@@ -230,6 +231,17 @@ fun ticketsMergeTarget(ticket: TicketsTicketDetail): Int? {
     return pr.number.takeIf { it > 0 }
 }
 
+/** True while an agent thread can still be working on or messaging about the ticket. */
+fun ticketsThreadActive(thread: TicketsThread?): Boolean {
+    if (thread == null || thread.id.isBlank()) return false
+    val status =
+        thread.status
+            ?.trim()
+            ?.lowercase()
+            .orEmpty()
+    return status !in setOf("done", "completed", "finished", "cancelled", "canceled", "failed", "stopped")
+}
+
 /** Trust comes from GitHub's authorAssociation via the server; missing data is treated as foreign. */
 fun isForeignAuthor(ticket: TicketsTicketDetail): Boolean = ticket.authorTrusted != true
 
@@ -245,7 +257,16 @@ enum class TicketsAction {
     START,
     SEND,
     MERGE,
+    EDIT,
 }
+
+/** Comma-separated labels as typed in the create and edit forms. */
+fun parseTicketLabels(labelsInput: String): List<String> =
+    labelsInput
+        .split(',')
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
 
 /**
  * A failed write. With [outcomeUnknown] the command may still have run, or still be running, so the
@@ -300,8 +321,13 @@ fun classifyTicketsWrite(
             val envelope = parseTicketsErrorBody(error.rawBody)
             when {
                 envelope != null -> {
-                    val lostAnswer = action == TicketsAction.ASSIGN && envelope.code == "github_unavailable"
-                    val unknown = lostAnswer || envelope.code !in REFUSED_WRITE_CODES
+                    val lostAnswer =
+                        envelope.code == "github_unavailable" &&
+                            (action == TicketsAction.ASSIGN || action == TicketsAction.EDIT)
+                    val refusedProject =
+                        action == TicketsAction.EDIT &&
+                            envelope.code in setOf("not_allowed", "not_approved", "forbidden", "project_not_allowed")
+                    val unknown = lostAnswer || (envelope.code !in REFUSED_WRITE_CODES && !refusedProject)
                     problem(unknown, envelope.code, envelope.message)
                 }
 
@@ -531,7 +557,7 @@ fun evaluateTicketsSetup(
     val running = response.runningVersion?.takeIf { it.isNotBlank() }
     val installed = response.installedVersion?.takeIf { it.isNotBlank() }
     val helper = response.helperVersion?.takeIf { it.isNotBlank() }
-    val requiredHelper = response.requiredHelperVersion?.takeIf { it.isNotBlank() } ?: "0.3.0"
+    val requiredHelper = response.requiredHelperVersion?.takeIf { it.isNotBlank() } ?: "0.4.0"
     if (installed != null) {
         if (compareTicketVersions(installed, TICKETS_REQUIRED_PLUGIN_VERSION)?.let { it < 0 } == true) {
             issues += TicketsSetupIssue.PLUGIN_OUTDATED
