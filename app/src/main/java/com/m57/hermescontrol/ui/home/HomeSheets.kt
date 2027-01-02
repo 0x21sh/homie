@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Settings
@@ -60,6 +61,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.BotSettingsPage
+import com.m57.hermescontrol.GroupListKey
 import com.m57.hermescontrol.KanbanScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
@@ -240,26 +242,39 @@ internal fun rememberHomeAppDrawerTiles(
             dataScope
                 ?.let { scope ->
                     val key = scope.inMemoryKey()
-                    HomeProfilePages.map { entry ->
+                    val groupTile =
                         HomeAppTile(
-                            id = entry.tileId,
-                            stableId = entry.navId,
-                            label = entry.label,
-                            icon = entry.icon,
+                            id = "group_list_title",
+                            stableId = "group_list_title",
+                            label = R.string.group_list_title,
+                            icon = Icons.Outlined.Group,
                             onClick = {
                                 onDismiss()
-                                val destination = entry.page
-                                NavigationController.navigateTo(
-                                    if (destination == null) {
-                                        BotSettingsKey(key)
-                                    } else {
-                                        BotSettingsKey(key, destination)
-                                    },
-                                )
+                                NavigationController.navigateTo(GroupListKey(key))
                             },
-                            testTag = "home_apps_${entry.tileId}",
+                            testTag = "home_apps_group_list_title",
                         )
-                    }
+                    listOf(groupTile) +
+                        HomeProfilePages.map { entry ->
+                            HomeAppTile(
+                                id = entry.tileId,
+                                stableId = entry.navId,
+                                label = entry.label,
+                                icon = entry.icon,
+                                onClick = {
+                                    onDismiss()
+                                    val destination = entry.page
+                                    NavigationController.navigateTo(
+                                        if (destination == null) {
+                                            BotSettingsKey(key)
+                                        } else {
+                                            BotSettingsKey(key, destination)
+                                        },
+                                    )
+                                },
+                                testTag = "home_apps_${entry.tileId}",
+                            )
+                        }
                 }.orEmpty()
         }
     // Default apps first (pinned order), everything else in registry order.
@@ -407,7 +422,7 @@ private fun rememberHomeAppTiles(
 
 /** Fork (homie): the default apps lead in this order; everything else follows in registry order. */
 private val HomeAppsPinned: List<Any> =
-    listOf("agents", SettingsScreen, "profile_settings", KanbanScreen)
+    listOf("agents", SettingsScreen, "profile_settings", KanbanScreen, "group_list_title")
 
 @Composable
 internal fun HomeAppTileCell(tile: HomeAppTile) {

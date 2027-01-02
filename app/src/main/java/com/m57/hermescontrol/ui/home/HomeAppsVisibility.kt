@@ -17,12 +17,12 @@ internal val HOME_APPS_DEFAULT_VISIBLE: List<String> =
         "home_apps_profile_settings",
         "screen_activity",
         "screen_kanban",
+        "group_list_title",
     )
 
-/** Tiles that no longer exist; a saved choice may still name them. Group chats live on the home screen. */
+/** Tiles that no longer exist; a saved choice may still name them. */
 private val RETIRED_HOME_APPS =
     setOf(
-        "group_list_title",
         "screen_achievements",
         "screen_billing",
         "screen_capabilities",

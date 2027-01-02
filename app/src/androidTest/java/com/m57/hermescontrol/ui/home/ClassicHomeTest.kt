@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -30,6 +31,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.m57.hermescontrol.BotHomeScreen
 import com.m57.hermescontrol.ChatScreen
+import com.m57.hermescontrol.GroupListKey
 import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
@@ -170,6 +172,34 @@ class ClassicHomeTest {
         assertTrue("search ${search.right} vs compose ${compose.left}", search.right < compose.left)
         val gaps = (search.left - apps.right) + (compose.left - search.right)
         assertTrue("field fills the space, gaps $gaps", gaps < 24.dp)
+    }
+
+    @Test
+    fun appsDrawer_groupsTileOpensTheGroupsOverview() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        HomeAppsVisibilityStore.attach(
+            object : HomeAppsVisibilityPersistence {
+                override fun load(): Set<String>? = null
+
+                override fun save(ids: Set<String>) = Unit
+            },
+        )
+        try {
+            showHome()
+            rule.onNodeWithTag("home_apps_button").performClick()
+            rule.waitUntil(TIMEOUT_MS) {
+                rule.onAllNodesWithTag("home_apps_sheet").fetchSemanticsNodes().isNotEmpty()
+            }
+            rule
+                .onNodeWithTag("home_apps_sheet")
+                .performScrollToNode(hasTestTag("home_apps_group_list_title"))
+            rule.onNodeWithTag("home_apps_group_list_title").performClick()
+            rule.waitForIdle()
+            val scope = AuthManager.currentDataScope()!!
+            assertEquals(GroupListKey(scope.inMemoryKey()), stack.last())
+        } finally {
+            HomeAppsVisibilityStore.init(context)
+        }
     }
 
     @Test

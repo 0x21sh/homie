@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -51,7 +50,6 @@ internal fun ChatSessionActions(
     onDismiss: () -> Unit,
     onGoHome: () -> Unit,
     onOpenHistory: () -> Unit,
-    onOpenGroups: () -> Unit,
     canCloseSession: Boolean,
     snackbar: SnackbarHostState,
     onRenamed: (DataScope, String, String) -> Unit,
@@ -152,17 +150,6 @@ internal fun ChatSessionActions(
             modifier = Modifier.testTag("chat_action_history"),
         )
     }
-    val groupsAction: @Composable () -> Unit = {
-        SheetRow(
-            label = stringResource(R.string.group_list_title),
-            icon = Icons.Outlined.Group,
-            onClick = {
-                onDismiss()
-                onOpenGroups()
-            },
-            modifier = Modifier.testTag("chat_action_groups"),
-        )
-    }
     val discardDraftAction: @Composable () -> Unit = {
         if (hasDraft) {
             SheetRow(
@@ -179,7 +166,6 @@ internal fun ChatSessionActions(
     val leadingActions: @Composable () -> Unit = {
         homeAction()
         historyAction()
-        groupsAction()
         discardDraftAction()
     }
     if (owner == null || sessionId == null) {

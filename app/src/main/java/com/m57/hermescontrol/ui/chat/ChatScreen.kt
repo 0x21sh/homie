@@ -97,7 +97,6 @@ import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.ExternalActivityLifecycleGuard
-import com.m57.hermescontrol.GroupListKey
 import com.m57.hermescontrol.HistoryScreen
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.PendingChatNavigation
@@ -1032,16 +1031,6 @@ fun ChatScreen(
                     NavigationController.navigateTo(HistoryScreen)
                 } else {
                     open(BotSettingsPage.HISTORY)
-                }
-            },
-            onOpenGroups = {
-                val open = openBotSettings
-                if (open == null) {
-                    dataScope?.let { scope ->
-                        NavigationController.navigateTo(GroupListKey(scope.inMemoryKey()))
-                    }
-                } else {
-                    open(BotSettingsPage.GROUPS)
                 }
             },
             canCloseSession = canCloseSession,
