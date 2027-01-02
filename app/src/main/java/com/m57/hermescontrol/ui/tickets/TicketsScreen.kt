@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.TicketsCreateKey
 import com.m57.hermescontrol.TicketsDetailKey
 import com.m57.hermescontrol.data.model.TICKETS_OWNER
 import com.m57.hermescontrol.data.model.TICKETS_PROJECT
@@ -50,6 +52,7 @@ import com.m57.hermescontrol.data.model.TicketsTicket
 import com.m57.hermescontrol.data.model.isMyTicket
 import com.m57.hermescontrol.ui.common.EmptyState
 import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton
+import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
@@ -79,6 +82,14 @@ fun TicketsScreen(
         navigationIcon = NavIcon.Back(onBack = onBack),
         onRefresh = { viewModel.refresh(isPull = true) },
         isRefreshing = state.isRefreshing,
+        actions = {
+            HermesIconButton(
+                imageVector = Icons.Filled.Add,
+                label = stringResource(R.string.tickets_new_ticket),
+                onClick = { NavigationController.navigateTo(TicketsCreateKey) },
+                modifier = Modifier.testTag("tickets_new_ticket"),
+            )
+        },
     ) {
         val overview = state.overview
         when {

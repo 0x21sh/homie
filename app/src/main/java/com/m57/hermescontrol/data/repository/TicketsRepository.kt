@@ -1,6 +1,8 @@
 package com.m57.hermescontrol.data.repository
 
 import com.m57.hermescontrol.data.model.TICKETS_PROJECT
+import com.m57.hermescontrol.data.model.TicketsCreateResponse
+import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsErrorBody
 import com.m57.hermescontrol.data.model.TicketsErrorEnvelope
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
@@ -20,6 +22,8 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
@@ -63,6 +67,20 @@ interface TicketsRepository {
         number: Int,
         text: String,
     ): NetworkResult<TicketsWriteResponse>
+
+    /** Turns a rough note into an editable draft; nothing is created. */
+    suspend fun draftTicket(
+        project: String,
+        text: String,
+    ): NetworkResult<TicketsDraftResponse>
+
+    /** Creates the issue once. Never retried; after a timeout reload instead of sending again. */
+    suspend fun createTicket(
+        project: String,
+        title: String,
+        body: String,
+        labels: List<String>,
+    ): NetworkResult<TicketsCreateResponse>
 }
 
 /** The plugin's v1 contract uses camelCase field names, unlike the rest of the gateway. */
@@ -134,6 +152,49 @@ class TicketsRepositoryImpl(
         text: String,
     ): NetworkResult<TicketsWriteResponse> =
         writeTicketsJson { sendTicketMessage(project, number, buildJsonObject { put("text", text) }) }
+
+    override suspend fun draftTicket(
+        project: String,
+        text: String,
+    ): NetworkResult<TicketsDraftResponse> =
+        withContext(ioDispatcher) {
+            val result =
+                safeApiCall<JsonElement>(retries = 0) {
+                    apiProvider().draftTicket(
+                        buildJsonObject {
+                            put("project", project)
+                            put("text", text)
+                        },
+                    )
+                }
+            decodeTicketsJson(TicketsDraftResponse.serializer(), result)
+        }
+
+    override suspend fun createTicket(
+        project: String,
+        title: String,
+        body: String,
+        labels: List<String>,
+    ): NetworkResult<TicketsCreateResponse> =
+        withContext(ioDispatcher) {
+            val result =
+                safeApiCall<JsonElement>(retries = 0) {
+                    writeApiProvider().createTicket(
+                        buildJsonObject {
+                            put("project", project)
+                            put("title", title)
+                            put("body", body)
+                            put(
+                                "labels",
+                                buildJsonArray {
+                                    labels.forEach { add(JsonPrimitive(it)) }
+                                },
+                            )
+                        },
+                    )
+                }
+            decodeTicketsJson(TicketsCreateResponse.serializer(), result)
+        }
 
     private suspend fun writeTicketsJson(
         call: suspend HermesApiService.() -> Response<JsonElement>,

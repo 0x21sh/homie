@@ -1,5 +1,7 @@
 package com.m57.hermescontrol.ui.tickets
 
+import com.m57.hermescontrol.data.model.TicketsCreateResponse
+import com.m57.hermescontrol.data.model.TicketsDraftResponse
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
 import com.m57.hermescontrol.data.model.TicketsWriteResponse
@@ -67,6 +69,18 @@ class TicketsViewModelTest {
             number: Int,
             text: String,
         ): NetworkResult<TicketsWriteResponse> = error("not used")
+
+        override suspend fun draftTicket(
+            project: String,
+            text: String,
+        ): NetworkResult<TicketsDraftResponse> = error("not used")
+
+        override suspend fun createTicket(
+            project: String,
+            title: String,
+            body: String,
+            labels: List<String>,
+        ): NetworkResult<TicketsCreateResponse> = error("not used")
     }
 
     @Before
