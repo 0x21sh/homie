@@ -361,6 +361,12 @@ internal fun BotProfileProviderMenu(
                             onOpenPage,
                         ),
                         botMenuRow(
+                            R.string.homie_memory_provider_title,
+                            Icons.Outlined.Psychology,
+                            BotSettingsPage.MEMORY_PROVIDER,
+                            onOpenPage,
+                        ),
+                        botMenuRow(
                             R.string.bot_settings_usage,
                             Icons.Outlined.BarChart,
                             BotSettingsPage.ANALYTICS,

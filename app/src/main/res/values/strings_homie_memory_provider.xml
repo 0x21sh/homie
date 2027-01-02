@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork (homie): per-profile memory provider selection. -->
+<resources>
+    <string name="homie_memory_provider_title">Memory provider</string>
+    <string name="homie_memory_provider_builtin">Built-in</string>
+    <string name="homie_memory_provider_choose">Select memory provider</string>
+    <string name="homie_memory_provider_load_failed">Could not load the provider list.</string>
+    <string name="homie_memory_save_failed">Could not save the provider.</string>
+</resources>

@@ -246,6 +246,10 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
             SpeechProvidersScreen(onBack = onBack)
         }
 
+        BotSettingsPage.MEMORY_PROVIDER -> {
+            MemoryProviderScreen(onBack = onBack)
+        }
+
         BotSettingsPage.MEMORY -> {
             MemoryScreen(onBack = onBack)
         }
