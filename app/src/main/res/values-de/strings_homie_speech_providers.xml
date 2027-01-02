@@ -9,4 +9,6 @@
     <string name="homie_voice_live_provider_choose">Voice-Live-Provider wählen</string>
     <string name="homie_speech_providers_load_failed">Provider-Liste konnte nicht geladen werden.</string>
     <string name="homie_speech_save_failed">Provider konnte nicht gespeichert werden.</string>
+    <string name="homie_stt_provider_title">STT-Provider</string>
+    <string name="homie_stt_provider_choose">STT-Provider wählen</string>
 </resources>

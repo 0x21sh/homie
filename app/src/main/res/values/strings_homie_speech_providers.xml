@@ -9,4 +9,6 @@
     <string name="homie_voice_live_provider_choose">Select voice-live provider</string>
     <string name="homie_speech_providers_load_failed">Could not load the provider list.</string>
     <string name="homie_speech_save_failed">Could not save the provider.</string>
+    <string name="homie_stt_provider_title">STT provider</string>
+    <string name="homie_stt_provider_choose">Select STT provider</string>
 </resources>
