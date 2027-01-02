@@ -47,10 +47,11 @@ class OrbitLiveCallLayoutTest {
 
     @Test
     fun actionsAreCentredWithEqualGapsAcrossWidths() {
+        var design by mutableStateOf(AppDesign.ORBIT)
         var widthDp by mutableStateOf(320)
         var fontScale by mutableStateOf(1f)
         rule.setContent {
-            HermesControlTheme(appDesign = AppDesign.ORBIT) {
+            HermesControlTheme(appDesign = design) {
                 val base = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale)) {
                     Box(Modifier.requiredSize(widthDp.dp, 800.dp).testTag("frame")) {
@@ -68,27 +69,30 @@ class OrbitLiveCallLayoutTest {
                 }
             }
         }
-        for ((width, scale) in listOf(320 to 1f, 360 to 1f, 390 to 1f, 412 to 1f, 320 to 2f, 412 to 2f)) {
-            widthDp = width
-            fontScale = scale
-            rule.waitForIdle()
-            val pxPerDp = with(rule.density) { 1.dp.toPx() }
-            val frame = rule.onNodeWithTag("frame", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-            val bounds =
-                actionTags.map {
-                    rule.onNodeWithTag(it, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        for (currentDesign in AppDesign.entries) {
+            design = currentDesign
+            for ((width, scale) in listOf(320 to 1f, 360 to 1f, 390 to 1f, 412 to 1f, 320 to 2f, 412 to 2f)) {
+                widthDp = width
+                fontScale = scale
+                rule.waitForIdle()
+                val pxPerDp = with(rule.density) { 1.dp.toPx() }
+                val frame = rule.onNodeWithTag("frame", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                val bounds =
+                    actionTags.map {
+                        rule.onNodeWithTag(it, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                    }
+                val label = "design=${currentDesign.id} w=${width}dp fontScale=$scale"
+                val leftGap = bounds.first().left - frame.left
+                val rightGap = frame.right - bounds.last().right
+                assertEquals("$label: outer margins differ", leftGap, rightGap, pxPerDp)
+                val gapOne = bounds[1].left - bounds[0].right
+                val gapTwo = bounds[2].left - bounds[1].right
+                assertEquals("$label: gaps differ", gapOne, gapTwo, pxPerDp)
+                assertTrue("$label: gap collapsed", gapOne >= 12.dp.value * pxPerDp)
+                bounds.forEach { node ->
+                    assertTrue("$label: touch target too small", node.width >= 48.dp.value * pxPerDp)
+                    assertTrue("$label: touch target too small", node.height >= 48.dp.value * pxPerDp)
                 }
-            val label = "w=${width}dp fontScale=$scale"
-            val leftGap = bounds.first().left - frame.left
-            val rightGap = frame.right - bounds.last().right
-            assertEquals("$label: outer margins differ", leftGap, rightGap, pxPerDp)
-            val gapOne = bounds[1].left - bounds[0].right
-            val gapTwo = bounds[2].left - bounds[1].right
-            assertEquals("$label: gaps differ", gapOne, gapTwo, pxPerDp)
-            assertTrue("$label: gap collapsed", gapOne >= 12.dp.value * pxPerDp)
-            bounds.forEach { node ->
-                assertTrue("$label: touch target too small", node.width >= 48.dp.value * pxPerDp)
-                assertTrue("$label: touch target too small", node.height >= 48.dp.value * pxPerDp)
             }
         }
     }
@@ -99,7 +103,7 @@ class OrbitLiveCallLayoutTest {
         var muteToggled = false
         var hungUp = false
         rule.setContent {
-            HermesControlTheme(appDesign = AppDesign.ORBIT) {
+            HermesControlTheme(appDesign = AppDesign.CLASSIC) {
                 OrbitLiveCall(
                     state = callState(),
                     botName = "Reiseplaner",

@@ -173,7 +173,6 @@ import com.m57.hermescontrol.ui.chat.components.SubagentInspectionSheet
 import com.m57.hermescontrol.ui.chat.components.TaskProgressChip
 import com.m57.hermescontrol.ui.chat.components.VoiceCallLog
 import com.m57.hermescontrol.ui.chat.components.VoiceLiveFloatingPill
-import com.m57.hermescontrol.ui.chat.components.VoiceLiveSheet
 import com.m57.hermescontrol.ui.chat.components.appendSharedComposerDraft
 import com.m57.hermescontrol.ui.chat.components.appendSpeechComposerDraft
 import com.m57.hermescontrol.ui.chat.components.dictationTargetKey
@@ -2087,44 +2086,31 @@ fun ChatScreen(
         }
 
         if (voiceLiveState.isActive && voiceLiveState.isExpanded) {
-            if (LocalAppDesign.current == AppDesign.ORBIT) {
-                OrbitLiveCall(
-                    state = voiceLiveState,
-                    botName = headerBot?.effectiveTitle ?: agentName,
-                    avatar = { size ->
-                        if (headerBot != null) {
-                            BotAvatar(
-                                name = headerBot.effectiveTitle,
-                                avatar = headerBot.resolvedBotAvatar(botsState.avatarDataUrls)?.copy(shape = "circle"),
-                                mobileIcon = botsState.iconFor(headerBot.name),
-                                defaultLogo = botsState.usesDefaultLogo(headerBot.name),
-                                size = size,
-                                showPresence = false,
-                                animateImage = false,
-                                backgroundColor = MaterialTheme.colorScheme.background,
-                            )
-                        }
-                    },
-                    onCollapse = { viewModel.setLiveCallExpanded(false) },
-                    onToggleMute = viewModel::toggleLiveCallMute,
-                    onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
-                    onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
-                    onHangUp = viewModel::endLiveCall,
-                    onSelectVoice = viewModel::setLiveCallVoice,
-                    onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
-                )
-            } else {
-                VoiceLiveSheet(
-                    state = voiceLiveState,
-                    onCollapse = { viewModel.setLiveCallExpanded(false) },
-                    onToggleMute = viewModel::toggleLiveCallMute,
-                    onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
-                    onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
-                    onHangUp = viewModel::endLiveCall,
-                    onSelectVoice = viewModel::setLiveCallVoice,
-                    onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
-                )
-            }
+            OrbitLiveCall(
+                state = voiceLiveState,
+                botName = headerBot?.effectiveTitle ?: agentName,
+                avatar = { size ->
+                    if (headerBot != null) {
+                        BotAvatar(
+                            name = headerBot.effectiveTitle,
+                            avatar = headerBot.resolvedBotAvatar(botsState.avatarDataUrls)?.copy(shape = "circle"),
+                            mobileIcon = botsState.iconFor(headerBot.name),
+                            defaultLogo = botsState.usesDefaultLogo(headerBot.name),
+                            size = size,
+                            showPresence = false,
+                            animateImage = false,
+                            backgroundColor = MaterialTheme.colorScheme.background,
+                        )
+                    }
+                },
+                onCollapse = { viewModel.setLiveCallExpanded(false) },
+                onToggleMute = viewModel::toggleLiveCallMute,
+                onSelectAudioRoute = viewModel::selectLiveCallAudioRoute,
+                onToggleKeepScreenOn = viewModel::toggleLiveCallKeepScreenOn,
+                onHangUp = viewModel::endLiveCall,
+                onSelectVoice = viewModel::setLiveCallVoice,
+                onToggleTranscript = viewModel::setLiveCallTranscriptVisible,
+            )
         }
     }
 }

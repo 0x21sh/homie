@@ -71,7 +71,7 @@ import com.m57.hermescontrol.ui.common.HapticFilledTonalIconButton as FilledTona
 
 /**
  * Fork (homie): Orbit live call from `docs/design/orbit/Homie-Orbit.html` (`live` / `audio`).
- * Same [VoiceLiveUiState] and callbacks as `VoiceLiveSheet`, different structure: top bar with
+ * Shared by both app designs (Halo and Orbit). Same [VoiceLiveUiState] and callbacks: top bar with
  * collapse chevron, "Live" title, keep-screen-on sun and audio settings; bot name plus status
  * ("Hört zu · 02:14" / "Stummgeschaltet"); the 11-ring orb around the bot avatar; the latest
  * transcript line in quotes; route · voice line; three round actions (route, mute, hang up).
