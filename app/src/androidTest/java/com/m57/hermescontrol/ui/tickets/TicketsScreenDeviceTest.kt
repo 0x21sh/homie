@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.tickets
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -28,6 +29,7 @@ import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
 import com.m57.hermescontrol.theme.HermesControlTheme
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -66,6 +68,7 @@ class TicketsScreenDeviceTest {
         }
 
         val starts = mutableListOf<String>()
+        var startGate: CompletableDeferred<Unit>? = null
         var startResult: NetworkResult<TicketsWriteResponse> = NetworkResult.Success(TicketsWriteResponse(1))
 
         override suspend fun startAgent(
@@ -74,6 +77,7 @@ class TicketsScreenDeviceTest {
             model: String,
         ): NetworkResult<TicketsWriteResponse> {
             starts += model
+            startGate?.await()
             return startResult
         }
 
@@ -257,7 +261,12 @@ class TicketsScreenDeviceTest {
         rule.onNodeWithTag("tickets_start_foreign").assertIsDisplayed()
         assertEquals(emptyList<String>(), repository.starts)
         rule.onNodeWithTag("tickets_model_opus").performScrollTo().performClick()
+        val gate = CompletableDeferred<Unit>()
+        repository.startGate = gate
         rule.onNodeWithTag("tickets_start_confirm").performClick()
+        rule.onNodeWithText(context.getString(R.string.tickets_action_starting)).assertIsDisplayed()
+        rule.onNodeWithTag("tickets_start").assertIsNotEnabled()
+        gate.complete(Unit)
 
         rule.onNodeWithText(context.getString(R.string.tickets_problem_start_unknown)).assertIsDisplayed()
         rule.onNodeWithTag("tickets_problem_close").performClick()

@@ -2347,6 +2347,7 @@
     <string name="tickets_action_assign">Assign to me</string>
     <string name="tickets_action_unassign">Unassign me</string>
     <string name="tickets_action_start">Hand to agent</string>
+    <string name="tickets_action_starting">Starting agent…</string>
     <string name="tickets_action_undo">Undo</string>
     <string name="tickets_start_block_t3_off">T3 is not reachable. Starting is locked because the agent status is unknown.</string>
     <string name="tickets_start_block_has_thread">This ticket already has an agent thread.</string>

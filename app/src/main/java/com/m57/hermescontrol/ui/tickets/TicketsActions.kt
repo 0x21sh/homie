@@ -3,9 +3,12 @@ package com.m57.hermescontrol.ui.tickets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -35,6 +38,7 @@ import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.isMyTicket
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.TonalCard
@@ -73,7 +77,16 @@ internal fun TicketsActionsCard(
                     enabled = writing == null && block == null,
                     modifier = Modifier.fillMaxWidth().testTag("tickets_start"),
                 ) {
-                    Text(stringResource(R.string.tickets_action_start))
+                    if (writing == TicketsAction.START) {
+                        ExpressiveCircularProgressIndicator(
+                            modifier = Modifier.size(18.dp).testTag("tickets_start_progress"),
+                            strokeWidth = 2.dp,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.tickets_action_starting))
+                    } else {
+                        Text(stringResource(R.string.tickets_action_start))
+                    }
                 }
                 if (block != null) {
                     Text(

@@ -35,6 +35,7 @@ class TicketsActionsViewModelTest {
         var ticket = TicketsTicketDetail(number = 7, title = "t", author = "0x21sh", phase = "open")
         var writeResult: NetworkResult<TicketsWriteResponse> = NetworkResult.Success(TicketsWriteResponse(1))
         var writeGate: CompletableDeferred<Unit>? = null
+        var readGate: CompletableDeferred<Unit>? = null
         val writes = mutableListOf<String>()
         var detailCalls = 0
 
@@ -55,6 +56,7 @@ class TicketsActionsViewModelTest {
             number: Int,
         ): NetworkResult<TicketsTicketDetailResponse> {
             detailCalls++
+            readGate?.await()
             return NetworkResult.Success(TicketsTicketDetailResponse(slots = slots, ticket = ticket))
         }
 
@@ -145,7 +147,7 @@ class TicketsActionsViewModelTest {
 
     @Test
     fun `refused start shows the reason and reloads the ticket`() {
-        listOf("slots_full" to 409, "already_started" to 409).forEach { (code, status) ->
+        listOf("slots_full" to 409, "already_started" to 409, "bad_request" to 400).forEach { (code, status) ->
             repository.writeResult = refusal(status, code)
             val reads = repository.detailCalls
             start()
@@ -156,7 +158,7 @@ class TicketsActionsViewModelTest {
             assertEquals(reads + 2, repository.detailCalls)
             viewModel.dismissProblem()
         }
-        assertEquals(2, repository.writes.size)
+        assertEquals(3, repository.writes.size)
     }
 
     @Test
@@ -199,6 +201,23 @@ class TicketsActionsViewModelTest {
         idle()
         assertNull(state.writing)
         assertEquals("", state.draft)
+    }
+
+    @Test
+    fun `start stays locked until the ticket has been reloaded`() {
+        viewModel.openStartDialog()
+        idle()
+        repository.readGate = CompletableDeferred()
+        viewModel.confirmStart()
+        idle()
+
+        assertEquals(TicketsAction.START, state.writing)
+        viewModel.openStartDialog()
+        assertNull(state.startDialog)
+
+        repository.readGate?.complete(Unit)
+        idle()
+        assertNull(state.writing)
     }
 
     @Test

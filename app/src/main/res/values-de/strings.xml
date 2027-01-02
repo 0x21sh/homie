@@ -2335,6 +2335,7 @@
     <string name="tickets_action_assign">Mir zuweisen</string>
     <string name="tickets_action_unassign">Zuweisung entfernen</string>
     <string name="tickets_action_start">An Agenten geben</string>
+    <string name="tickets_action_starting">Agent wird gestartet …</string>
     <string name="tickets_action_undo">Rückgängig</string>
     <string name="tickets_start_block_t3_off">T3 ist nicht erreichbar. Starten ist gesperrt, weil der Agentenstatus unbekannt ist.</string>
     <string name="tickets_start_block_has_thread">Dieses Ticket hat schon einen Agenten-Thread.</string>

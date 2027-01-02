@@ -243,8 +243,10 @@ class TicketDetailViewModel(
         _uiState.update { it.copy(writing = action, notice = null, problem = null) }
         viewModelScope.launch {
             val result = call()
+            // A start stays locked until the reload shows its thread, or the button would be free again.
+            val locked = action.takeIf { it == TicketsAction.START }
             _uiState.update { state ->
-                val done = state.copy(writing = null)
+                val done = state.copy(writing = locked)
                 when (result) {
                     is NetworkResult.Success -> onSuccess(done, result.data)
                     is NetworkResult.Failure -> done.copy(problem = classifyTicketsWrite(action, result.error))
@@ -254,6 +256,18 @@ class TicketDetailViewModel(
             loadJob?.cancel()
             loadJob = null
             refresh()
+            if (locked != null) {
+                awaitReload()
+                _uiState.update { it.copy(writing = null) }
+            }
         }
+    }
+
+    /** Also covers a pull to refresh which replaced the reload after a write. */
+    private suspend fun awaitReload() {
+        do {
+            val job = loadJob
+            job?.join()
+        } while (job !== loadJob)
     }
 }
