@@ -40,6 +40,10 @@ data class PendingNewChatNavigation(
     val scope: DataScope? = null,
     // Fork (homie): the home phone button starts a live call in the new chat once it is open.
     val startLiveCall: Boolean = false,
+    // Issue #199: the first message of the fresh chat (already localized, e.g. routine request).
+    val initialPrompt: String? = null,
+    // Runs only when that first message was accepted into the new chat's send path.
+    val onInitialPromptSubmitted: (() -> Unit)? = null,
 ) {
     val protectsDraft: Boolean get() = fromTile || scope != null
 }
@@ -252,13 +256,21 @@ object NavigationController {
         returnToList: Boolean = false,
         scope: DataScope? = null,
         startLiveCall: Boolean = false,
+        initialPrompt: String? = null,
+        onInitialPromptSubmitted: (() -> Unit)? = null,
     ) {
         pendingChatNavigation = null
         val returnScreen =
             if (returnToList) {
                 backStack
                     ?.lastOrNull()
-                    ?.takeIf { it != ChatScreen && (isPrimaryScreen(it) || it == BotHomeScreen) }
+                    ?.takeIf { entry ->
+                        when (entry) {
+                            ChatScreen -> false
+                            BotHomeScreen, is BotSettingsKey -> true
+                            else -> isPrimaryScreen(entry)
+                        }
+                    }
             } else {
                 null
             }
@@ -268,6 +280,8 @@ object NavigationController {
                 project = project,
                 scope = scope,
                 startLiveCall = startLiveCall,
+                initialPrompt = initialPrompt,
+                onInitialPromptSubmitted = onInitialPromptSubmitted,
             )
         navigateTo(ChatScreen)
         chatReturnScreen = returnScreen

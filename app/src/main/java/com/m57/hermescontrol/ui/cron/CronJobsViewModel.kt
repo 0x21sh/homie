@@ -19,8 +19,10 @@ import com.m57.hermescontrol.data.remote.safeApiRead
 import com.m57.hermescontrol.data.session.fetchSessionMutationFence
 import com.m57.hermescontrol.data.ws.ChangeEventHub
 import com.m57.hermescontrol.data.ws.ChangeEvents
+import com.m57.hermescontrol.data.ws.ConnectionStatus
 import com.m57.hermescontrol.data.ws.CronInboxBadgeStore
 import com.m57.hermescontrol.data.ws.CronInboxSource
+import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.data.ws.INBOX_LIST_LIMIT
 import com.m57.hermescontrol.data.ws.WsCronInboxSource
 import com.m57.hermescontrol.data.ws.contract.InboxItem
@@ -76,6 +78,17 @@ data class CronJobsUiState(
     /** Swiped-away items waiting out the undo window before `DELETE /api/sessions/{id}`. */
     val pendingInboxDeleteIds: Set<String> = emptySet(),
     val inboxUnavailable: Boolean = false,
+    // One-sentence routine handoff to a fresh chat (issue #199)
+    val routineAskText: String = "",
+    val routineAskBlocked: Boolean = false,
+    val routineAskSubmitting: Boolean = false,
+    val routineAskHandoff: RoutineAskHandoff? = null,
+)
+
+/** A routed sentence that the screen opens as the first message of a new chat. */
+data class RoutineAskHandoff(
+    val requestId: Long,
+    val prompt: String,
 )
 
 data class CronJobEditorState(
@@ -147,9 +160,17 @@ class CronJobsViewModel(
     private var loadJob: Job? = null
     private var inboxLoadJob: Job? = null
     private var inboxGeneration: Long = 0L
+    private var routineAskGeneration: Long = 0L
     internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
     internal var inboxSource: CronInboxSource = WsCronInboxSource
     internal var scopeProvider: () -> DataScope? = { runCatching { AuthManager.currentDataScope() }.getOrNull() }
+    internal var routineAskConnection: () -> ConnectionStatus = { HermesWsClient.connectionStatus.value }
+    internal var routineAskModelAvailable: suspend (String?) -> Boolean = { profile ->
+        when (val result = safeApiRead { api.getModelInfo(profile) }) {
+            is NetworkResult.Success -> !result.data.model.isNullOrBlank()
+            is NetworkResult.Failure -> false
+        }
+    }
     private val jobsCache = SwrCache<String, List<CronJob>>()
     private val inboxDeleteJobs = mutableMapOf<String, Job>()
 
@@ -173,6 +194,7 @@ class CronJobsViewModel(
         inboxLoadJob?.cancel()
         inboxLoadJob = null
         inboxGeneration += 1
+        routineAskGeneration += 1
         // A pending swipe belongs to the old profile: drop it rather than delete under a new scope.
         inboxDeleteJobs.values.forEach { it.cancel() }
         inboxDeleteJobs.clear()
@@ -194,9 +216,78 @@ class CronJobsViewModel(
                 pendingInboxReadIds = emptySet(),
                 pendingInboxDeleteIds = emptySet(),
                 inboxUnavailable = false,
+                routineAskText = "",
+                routineAskBlocked = false,
+                routineAskSubmitting = false,
+                routineAskHandoff = null,
             )
         }
     }
+
+    fun updateRoutineAskText(text: String) {
+        _uiState.update { it.copy(routineAskText = text, routineAskBlocked = false) }
+    }
+
+    /**
+     * Sends the typed sentence to a new chat as `prefix + sentence`.
+     * Offline or without a configured model the text stays in the field and the note shows.
+     * [clearRoutineAsk] runs only after the chat submitted the first message.
+     */
+    fun submitRoutineAsk(formatPrompt: (String) -> String) {
+        val state = _uiState.value
+        val sentence = state.routineAskText.trim()
+        if (sentence.isEmpty() || state.routineAskSubmitting) return
+        val requestScope = scopeProvider()
+        if (requestScope == null ||
+            AuthManager.currentDataScope() != requestScope ||
+            routineAskConnection() != ConnectionStatus.CONNECTED
+        ) {
+            _uiState.update { it.copy(routineAskBlocked = true) }
+            return
+        }
+        val prompt = formatPrompt(sentence)
+        val generation = ++routineAskGeneration
+        _uiState.update { it.copy(routineAskSubmitting = true, routineAskBlocked = false) }
+        viewModelScope.launch {
+            val modelReady = routineAskModelAvailable(requestScope.activeProfileId.takeIf(String::isNotBlank))
+            if (generation != routineAskGeneration || scopeProvider() != requestScope) return@launch
+            val current = _uiState.value
+            if (current.routineAskText.trim() != sentence) {
+                _uiState.update { it.copy(routineAskSubmitting = false) }
+                return@launch
+            }
+            if (!modelReady) {
+                _uiState.update { it.copy(routineAskSubmitting = false, routineAskBlocked = true) }
+                return@launch
+            }
+            _uiState.update {
+                it.copy(
+                    routineAskSubmitting = false,
+                    routineAskBlocked = false,
+                    routineAskHandoff = RoutineAskHandoff(requestId = ++nextRoutineAskRequestId, prompt = prompt),
+                )
+            }
+        }
+    }
+
+    fun consumeRoutineAskHandoff() {
+        _uiState.update { it.copy(routineAskHandoff = null) }
+    }
+
+    /** Clears the field after the new chat accepted the first message. */
+    fun clearRoutineAsk() {
+        routineAskGeneration += 1
+        _uiState.update {
+            it.copy(
+                routineAskText = "",
+                routineAskBlocked = false,
+                routineAskSubmitting = false,
+                routineAskHandoff = null,
+            )
+        }
+    }
+
+    private var nextRoutineAskRequestId = 0L
 
     init {
         // Issue #784: gateway broadcasts cron.changed — refresh the list

@@ -79,6 +79,14 @@ fun ChatLifecycleEffects(
     fun canStart(request: PendingNewChatNavigation): Boolean =
         request.scope == null || request.scope == AuthManager.currentDataScope()
 
+    fun startRequested(request: PendingNewChatNavigation) {
+        val accepted = viewModel.startNewChat(request.project, request.initialPrompt)
+        if (request.initialPrompt.isNullOrBlank() || accepted) {
+            request.onInitialPromptSubmitted?.invoke()
+        }
+        if (request.startLiveCall) onStartLiveCall()
+    }
+
     val tileNavigationAllowed =
         TileNavigationGuard(
             request = pendingNewChatNavigation?.takeIf(::canStart),
@@ -90,8 +98,7 @@ fun ChatLifecycleEffects(
                 NavigationController.consumePendingNewChatNavigation()?.let { request ->
                     if (canStart(request)) {
                         onClearDraft()
-                        viewModel.startNewChat(request.project)
-                        if (request.startLiveCall) onStartLiveCall()
+                        startRequested(request)
                     }
                 }
             },
@@ -118,8 +125,7 @@ fun ChatLifecycleEffects(
             }
             if (!canStart(newChatRequest)) return@LaunchedEffect
             if (newChatRequest.protectsDraft) onClearDraft()
-            viewModel.startNewChat(newChatRequest.project)
-            if (newChatRequest.startLiveCall) onStartLiveCall()
+            startRequested(newChatRequest)
             return@LaunchedEffect
         }
         // A shortcut may have waited for the socket while its server/profile was switched (#1602).

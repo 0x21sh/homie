@@ -1206,6 +1206,40 @@ class ChatViewModelTest {
             verify { store.pruneBlobs(any()) }
         }
 
+    @Test
+    fun routineAskStartNewChatSendsPrefixedSentenceAsFirstMessage() =
+        runTest {
+            val viewModel = openDraft()
+            val prompt = "Set up a routine: Every weekday at 8, summarize the news"
+
+            assertTrue(viewModel.startNewChat(null, prompt))
+            advanceUntilIdle()
+            assertTrue(
+                viewModel.uiState.value.messages
+                    .any { it.role == MessageRole.USER && it.content == prompt },
+            )
+
+            mockEventsFlow.emit(WsEvent.RpcResult(createRequestId(), mapOf("session_id" to "session-routine")))
+            advanceUntilIdle()
+
+            verify(exactly = 1) {
+                HermesWsClient.sendMessage(any(), prompt, any(), any())
+            }
+        }
+
+    @Test
+    fun routineAskStartNewChatReportsRefusedPrompt() =
+        runTest {
+            val viewModel = openDraft()
+            mockConnectionStatus.value = ConnectionStatus.DISCONNECTED
+
+            assertFalse(viewModel.startNewChat(null, "Set up a routine: test"))
+            assertTrue(
+                viewModel.uiState.value.messages
+                    .none { it.content == "Set up a routine: test" },
+            )
+        }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     /** Create a ViewModel with the fake repo injected directly. */

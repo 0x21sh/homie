@@ -1032,6 +1032,14 @@
     <string name="cron_action_stop">Stop</string>
     <string name="cron_action_edit">Edit</string>
     <string name="cron_action_add">Add routine</string>
+    <string name="routine_ask_prefix">Set up a routine: %1$s</string>
+    <string name="routine_ask_placeholder">Describe what should happen and when</string>
+    <string name="routine_ask_example_1">Every weekday at 8, summarize my unread mail</string>
+    <string name="routine_ask_example_2">Tomorrow at 9, remind me to call the bank</string>
+    <string name="routine_ask_example_3">Every Monday at 7, plan my week</string>
+    <string name="routine_ask_send_desc">Send routine</string>
+    <string name="routine_ask_blocked">Can\'t send right now — you are offline or no model is connected. Your text stays here.</string>
+    <string name="routine_ask_bot_note">Opens a chat with %1$s</string>
     <string name="cron_edit_title">Edit routine</string>
     <string name="cron_edit_title_new">New routine</string>
     <string name="cron_edit_start_from">Start from</string>
