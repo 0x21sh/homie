@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.tickets
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.m57.hermescontrol.data.model.TICKETS_OWNER
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsSlots
 import com.m57.hermescontrol.data.model.TicketsTicket
@@ -161,6 +162,123 @@ fun ticketProgressStep(
             null
         }
     }
+
+/** Why „An Agenten geben“ is locked. The helper still decides; this only mirrors what it last said. */
+enum class TicketsStartBlock {
+    T3_OFF,
+    HAS_THREAD,
+    CLOSED,
+    SLOTS_UNKNOWN,
+    SLOTS_FULL,
+}
+
+fun ticketsStartBlock(
+    phase: String,
+    hasThread: Boolean,
+    t3Available: Boolean,
+    slots: TicketsSlots?,
+): TicketsStartBlock? =
+    when {
+        TicketsPhase.fromWire(phase) == TicketsPhase.DONE -> {
+            TicketsStartBlock.CLOSED
+        }
+
+        hasThread -> {
+            TicketsStartBlock.HAS_THREAD
+        }
+
+        !t3Available -> {
+            TicketsStartBlock.T3_OFF
+        }
+
+        else -> {
+            when (val state = ticketsSlotsState(true, slots)) {
+                TicketsSlotsState.Unknown -> TicketsStartBlock.SLOTS_UNKNOWN
+                is TicketsSlotsState.Known -> TicketsStartBlock.SLOTS_FULL.takeIf { state.used >= state.max }
+            }
+        }
+    }
+
+/** Anyone can open issues in a public repository, and the agent will read what they wrote. */
+fun isForeignAuthor(author: String): Boolean = !author.trim().equals(TICKETS_OWNER, ignoreCase = true)
+
+internal const val TICKETS_EXCERPT_LENGTH = 600
+
+fun ticketBodyExcerpt(body: String): String {
+    val text = body.trim()
+    return if (text.length <= TICKETS_EXCERPT_LENGTH) text else text.take(TICKETS_EXCERPT_LENGTH).trimEnd() + "…"
+}
+
+enum class TicketsAction {
+    ASSIGN,
+    START,
+    SEND,
+}
+
+/**
+ * A failed write. With [outcomeUnknown] the command may still have run, or still be running, so the
+ * app reloads the ticket and never sends it again by itself.
+ */
+data class TicketsWriteProblem(
+    val action: TicketsAction,
+    val outcomeUnknown: Boolean,
+    val code: String?,
+    val message: String?,
+)
+
+/**
+ * Refusals the helper or plugin give before anything happens. `github_unavailable` is one only for a
+ * start, which fails before the thread is created; an assignment may have reached GitHub already.
+ */
+private val REFUSED_WRITE_CODES =
+    setOf("bad_request", "not_found", "already_started", "not_started", "slots_full", "github_unavailable")
+
+const val TICKETS_CODE_NOT_SUPPORTED = "not_supported"
+
+fun classifyTicketsWrite(
+    action: TicketsAction,
+    error: NetworkError,
+): TicketsWriteProblem {
+    fun problem(
+        unknown: Boolean,
+        code: String? = null,
+        message: String? = null,
+    ) = TicketsWriteProblem(action, unknown, code, message?.takeIf { it.isNotBlank() })
+
+    return when (error) {
+        is NetworkError.Http -> {
+            val envelope = parseTicketsErrorBody(error.rawBody)
+            when {
+                envelope != null -> {
+                    val lostAnswer = action == TicketsAction.ASSIGN && envelope.code == "github_unavailable"
+                    val unknown = lostAnswer || envelope.code !in REFUSED_WRITE_CODES
+                    problem(unknown, envelope.code, envelope.message)
+                }
+
+                // No plugin, or one from before it could write.
+                error.code == 404 || error.code == 405 -> {
+                    problem(false, TICKETS_CODE_NOT_SUPPORTED)
+                }
+
+                else -> {
+                    problem(error.code !in 400..499, message = error.message)
+                }
+            }
+        }
+
+        is NetworkError.AuthExpired -> {
+            problem(false, message = error.message)
+        }
+
+        is NetworkError.Connection -> {
+            problem(true, message = error.message)
+        }
+
+        is NetworkError.Unknown -> {
+            problem(true, message = error.message)
+        }
+    }
+}
 
 sealed interface TicketsFailure {
     data object PluginMissing : TicketsFailure

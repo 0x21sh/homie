@@ -8,6 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+
+- Tickets: "Assign to me" with undo, "Hand to agent" with model choice and confirmation (warns about issues written by others), and replying to an agent's thread (#189). A failed or timed-out action is never sent again automatically. Needs the updated `homie-tickets` plugin on the gateway.
+
 ### Changed
 
 - A chat with unread replies opens at the first one, below a "New messages" divider (#169).

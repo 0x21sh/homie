@@ -6,8 +6,10 @@ import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -193,5 +195,24 @@ class ApiClientTest {
             assertEquals("Bearer expired-token", mockWebServer.takeRequest().getHeader("Authorization"))
             assertEquals("/", mockWebServer.takeRequest().path)
             assertEquals("Bearer fresh-token", mockWebServer.takeRequest().getHeader("Authorization"))
+        }
+
+    @Test
+    fun ticketWritesUseAFreshConnectionAndAreNotResentWhenItDrops() =
+        runTest {
+            every { AuthManager.getToken() } returns "t"
+            every { AuthManager.currentDataScope() } returns null
+            mockWebServer.enqueue(MockResponse().setBody("{}"))
+            mockWebServer.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            mockWebServer.enqueue(MockResponse().setBody("{}"))
+            val api = ApiClient.ticketsWriteApi()
+            api.unassignTicket("homie", 7)
+
+            val result = safeApiCall(retries = 0) { api.startTicketAgent("homie", 7, JsonObject(emptyMap())) }
+
+            assertTrue(result is NetworkResult.Failure)
+            assertEquals(2, mockWebServer.requestCount)
+            // A reused socket may already be closed by the dashboard, and nothing would retry the write.
+            assertEquals(listOf(0, 0), List(2) { mockWebServer.takeRequest().sequenceNumber })
         }
 }

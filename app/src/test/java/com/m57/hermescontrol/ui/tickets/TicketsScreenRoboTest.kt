@@ -24,6 +24,7 @@ import com.m57.hermescontrol.data.model.TicketsThread
 import com.m57.hermescontrol.data.model.TicketsTicket
 import com.m57.hermescontrol.data.model.TicketsTicketDetail
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
+import com.m57.hermescontrol.data.model.TicketsWriteResponse
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
@@ -58,6 +59,24 @@ class TicketsScreenRoboTest {
             project: String,
             number: Int,
         ): NetworkResult<TicketsTicketDetailResponse> = detailProvider()
+
+        override suspend fun setAssignee(
+            project: String,
+            number: Int,
+            assigned: Boolean,
+        ): NetworkResult<TicketsWriteResponse> = error("not used")
+
+        override suspend fun startAgent(
+            project: String,
+            number: Int,
+            model: String,
+        ): NetworkResult<TicketsWriteResponse> = error("not used")
+
+        override suspend fun sendMessage(
+            project: String,
+            number: Int,
+            text: String,
+        ): NetworkResult<TicketsWriteResponse> = error("not used")
     }
 
     private fun showList(

@@ -49,6 +49,7 @@ import com.m57.hermescontrol.data.model.TICKETS_PROJECT
 import com.m57.hermescontrol.data.model.TicketsTicket
 import com.m57.hermescontrol.data.model.isMyTicket
 import com.m57.hermescontrol.ui.common.EmptyState
+import com.m57.hermescontrol.ui.common.ExpressiveFilledTonalButton
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.LoadingState
 import com.m57.hermescontrol.ui.common.NavIcon
@@ -114,6 +115,16 @@ fun TicketsScreen(
                             onClick = { showSlotsDialog = true },
                         )
                     }
+                    if (slotsState is TicketsSlotsState.Known && slotsState.used >= slotsState.max) {
+                        item(key = "slots_full") {
+                            Text(
+                                text = stringResource(R.string.tickets_start_block_slots_full),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("tickets_slots_full"),
+                            )
+                        }
+                    }
                     item(key = "filters") {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -173,6 +184,13 @@ fun TicketsScreen(
                                     TicketsTicketRow(
                                         ticket = ticket,
                                         project = overview.project.ifBlank { TICKETS_PROJECT },
+                                        startBlock =
+                                            ticketsStartBlock(
+                                                ticket.phase,
+                                                ticket.thread != null,
+                                                overview.t3Available,
+                                                overview.slots,
+                                            ),
                                     )
                                 }
                             }
@@ -249,6 +267,7 @@ private fun TicketsGroupHeader(
 private fun TicketsTicketRow(
     ticket: TicketsTicket,
     project: String,
+    startBlock: TicketsStartBlock?,
 ) {
     val phase = TicketsPhase.fromWire(ticket.phase)
     val reason = TicketsReason.fromWire(ticket.reason)
@@ -295,6 +314,19 @@ private fun TicketsTicketRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (phase == TicketsPhase.OPEN && ticket.thread == null) {
+                    ExpressiveFilledTonalButton(
+                        onClick = {
+                            NavigationController.navigateTo(
+                                TicketsDetailKey(project, ticket.number, startRequested = true),
+                            )
+                        },
+                        enabled = startBlock == null,
+                        modifier = Modifier.padding(top = 8.dp).testTag("tickets_start_${ticket.number}"),
+                    ) {
+                        Text(stringResource(R.string.tickets_action_start))
+                    }
+                }
             }
             Spacer(modifier = Modifier.width(8.dp))
             Icon(

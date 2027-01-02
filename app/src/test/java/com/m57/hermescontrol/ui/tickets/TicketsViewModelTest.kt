@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.tickets
 
 import com.m57.hermescontrol.data.model.TicketsOverviewResponse
 import com.m57.hermescontrol.data.model.TicketsTicketDetailResponse
+import com.m57.hermescontrol.data.model.TicketsWriteResponse
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
 import com.m57.hermescontrol.data.repository.TicketsRepository
@@ -48,6 +49,24 @@ class TicketsViewModelTest {
             detailCalls++
             return detail
         }
+
+        override suspend fun setAssignee(
+            project: String,
+            number: Int,
+            assigned: Boolean,
+        ): NetworkResult<TicketsWriteResponse> = error("not used")
+
+        override suspend fun startAgent(
+            project: String,
+            number: Int,
+            model: String,
+        ): NetworkResult<TicketsWriteResponse> = error("not used")
+
+        override suspend fun sendMessage(
+            project: String,
+            number: Int,
+            text: String,
+        ): NetworkResult<TicketsWriteResponse> = error("not used")
     }
 
     @Before

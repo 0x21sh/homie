@@ -3,6 +3,7 @@ package com.m57.hermescontrol.data.remote
 import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
+import okhttp3.ConnectionPool
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -233,6 +234,31 @@ object ApiClient {
                 // (safeApiCall still runs with retries = 0). Risk small, not
                 // zero (review, PR #1280).
                 .retryOnConnectionFailure(true)
+                .build()
+        return Retrofit
+            .Builder()
+            .baseUrl(AuthManager.endpointForBuild().baseUrl)
+            .client(client)
+            .addConverterFactory(OkHttpProvider.json.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(HermesApiService::class.java)
+    }
+
+    /**
+     * Client for the writing ticket routes (#189). A start costs money and a message must not arrive
+     * twice, so OkHttp's transport-level retry is off. Without that retry a pooled socket the dashboard
+     * has already closed would fail the write, so every write dials its own connection.
+     */
+    fun ticketsWriteApi(): HermesApiService {
+        val client =
+            OkHttpProvider
+                .base
+                .newBuilder()
+                .addInterceptor(restAuthInterceptor())
+                .addInterceptor(ProfileScopeInterceptor)
+                .authenticator(TokenRefreshAuthenticator)
+                .retryOnConnectionFailure(false)
+                .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
                 .build()
         return Retrofit
             .Builder()
