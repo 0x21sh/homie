@@ -6,7 +6,11 @@ import android.content.SharedPreferences
 import android.net.Uri
 import android.util.Log
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.ComposerDraftAttachment
+import com.m57.hermescontrol.data.local.ComposerDraftKey
+import com.m57.hermescontrol.data.local.ComposerDraftStore
 import com.m57.hermescontrol.data.local.DataScope
+import com.m57.hermescontrol.data.local.DraftAttachmentImportResult
 import com.m57.hermescontrol.data.local.HermesDatabase
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.AttachmentSource
@@ -1092,6 +1096,117 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun draftAttachments_restoreUnavailableBlocksSendAndRemoveCallsStore() =
+        runTest(testDispatcher) {
+            val owner = DataScope("connection", "http://test.local", "main")
+            every { AuthManager.currentDataScope() } returns owner
+            val store = mockk<ComposerDraftStore>(relaxed = true)
+            every { store.removeAttachment(any(), any()) } returns CompletableDeferred(Unit)
+            every { store.pruneBlobs(any()) } returns CompletableDeferred(Unit)
+            val (viewModel, _) = createViewModelWithSession(composerDraftStore = store)
+            viewModel.restoreDraftAttachments(
+                listOf(
+                    ComposerDraftAttachment(
+                        id = "a1",
+                        name = "lost.png",
+                        mimeType = "image/png",
+                        size = 12,
+                        sendOriginal = false,
+                        uri = "file:///missing",
+                        unavailable = true,
+                    ),
+                ),
+            )
+            runCurrent()
+            val restored =
+                viewModel.uiState.value.pendingAttachments
+                    .single()
+            assertTrue(restored.draftUnavailable)
+            assertEquals("a1", restored.draftId)
+            assertFalse(viewModel.sendMessage("keep the text"))
+            verify(exactly = 0) { HermesWsClient.sendMessage(any(), any(), any(), any()) }
+
+            viewModel.removeAttachment(0)
+            advanceUntilIdle()
+            assertTrue(
+                viewModel.uiState.value.pendingAttachments
+                    .isEmpty(),
+            )
+            verify { store.removeAttachment(ComposerDraftKey(owner, null), "a1") }
+        }
+
+    @Test
+    fun draftAttachments_tooLargeIsKeptInSessionOnly() =
+        runTest(testDispatcher) {
+            val owner = DataScope("connection", "http://test.local", "main")
+            every { AuthManager.currentDataScope() } returns owner
+            val store = mockk<ComposerDraftStore>(relaxed = true)
+            every { store.pruneBlobs(any()) } returns CompletableDeferred(Unit)
+            every {
+                store.importAttachment(any(), any(), any(), any(), any(), any(), any())
+            } returns CompletableDeferred(DraftAttachmentImportResult.TooLarge)
+            val viewModel = createViewModel(composerDraftStore = store)
+            viewModel.addAttachment("content://test/big.bin", "big.bin", "application/octet-stream", 60L * 1024 * 1024)
+            runCurrent()
+            val added =
+                viewModel.uiState.value.pendingAttachments
+                    .single()
+            assertNotNull(added.draftId)
+            advanceUntilIdle()
+            runCurrent()
+            assertFalse(
+                viewModel.uiState.value.pendingAttachments
+                    .single()
+                    .draftPersisted,
+            )
+            verify(exactly = 1) {
+                store.importAttachment(
+                    ComposerDraftKey(owner, null),
+                    added.draftId!!,
+                    "big.bin",
+                    "application/octet-stream",
+                    60L * 1024 * 1024,
+                    false,
+                    any(),
+                )
+            }
+        }
+
+    @Test
+    fun discardDraftClearsComposerAttachmentState() =
+        runTest(testDispatcher) {
+            val owner = DataScope("connection", "http://test.local", "main")
+            every { AuthManager.currentDataScope() } returns owner
+            val store = mockk<ComposerDraftStore>(relaxed = true)
+            every { store.pruneBlobs(any()) } returns CompletableDeferred(Unit)
+            val viewModel = createViewModel(composerDraftStore = store)
+            viewModel.restoreDraftAttachments(
+                listOf(
+                    ComposerDraftAttachment(
+                        id = "a1",
+                        name = "photo.png",
+                        mimeType = "image/png",
+                        size = 10,
+                        sendOriginal = false,
+                        uri = "file:///draft/a1",
+                        unavailable = false,
+                    ),
+                ),
+            )
+            runCurrent()
+            assertEquals(1, viewModel.uiState.value.pendingAttachments.size)
+            viewModel.discardDraft()
+            advanceUntilIdle()
+            assertTrue(
+                viewModel.uiState.value.pendingAttachments
+                    .isEmpty(),
+            )
+            assertNull(viewModel.uiState.value.replyTarget)
+            assertNull(viewModel.uiState.value.pendingSharedText)
+            verify { store.pruneBlobs(any()) }
+        }
+
+    @Test
     fun routineAskStartNewChatSendsPrefixedSentenceAsFirstMessage() =
         runTest {
             val viewModel = openDraft()
@@ -1133,6 +1248,7 @@ class ChatViewModelTest {
         historyDispatcher: kotlinx.coroutines.CoroutineDispatcher = testDispatcher,
         sendStore: ChatSendStore = ChatSendStore(),
         repository: ChatPersistenceRepository = fakeRepo,
+        composerDraftStore: ComposerDraftStore? = null,
     ): ChatViewModel =
         // All injected dispatchers share the test scheduler so RPC ordering is deterministic.
         ChatViewModel(
@@ -1145,6 +1261,7 @@ class ChatViewModelTest {
             historyDispatcher,
             sendStore,
             attachmentStager = fakeStager,
+            composerDraftStore = composerDraftStore,
         )
 
     /**
@@ -1159,8 +1276,10 @@ class ChatViewModelTest {
         historyDispatcher: kotlinx.coroutines.CoroutineDispatcher = testDispatcher,
         sendStore: ChatSendStore = ChatSendStore(),
         repository: ChatPersistenceRepository = fakeRepo,
+        composerDraftStore: ComposerDraftStore? = null,
     ): Pair<ChatViewModel, String> {
-        val viewModel = createViewModel(startCleanup, historyDispatcher, sendStore, repository)
+        val viewModel =
+            createViewModel(startCleanup, historyDispatcher, sendStore, repository, composerDraftStore)
         advanceUntilIdle()
 
         mockConnectionStatus.value = ConnectionStatus.CONNECTED

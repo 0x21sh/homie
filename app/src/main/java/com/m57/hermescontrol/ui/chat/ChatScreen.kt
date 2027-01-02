@@ -461,6 +461,7 @@ fun ChatScreen(
             // Unsaved gateway sessions disappear on restart; retain the new-chat slot until a send.
             sessionId = state.composerDraftSessionId,
             onFailure = viewModel::reportComposerDraftFailure,
+            onAttachmentsRestored = viewModel::restoreDraftAttachments,
         )
     val inputState = composerDraft.input
 
@@ -543,8 +544,20 @@ fun ChatScreen(
         }
 
     fun submitComposer() {
+        val unavailable =
+            viewModel.uiState.value.pendingAttachments
+                .firstOrNull { it.draftUnavailable }
+        if (unavailable != null) {
+            scrollScope.launch {
+                snackbarHostState.showSnackbar(
+                    resources.getString(R.string.chat_attachment_unavailable_snackbar, unavailable.name),
+                )
+            }
+            return
+        }
         if (!imagePaste.isReceiving && viewModel.sendMessage(inputState.text.toString())) {
             composerDraft.accepted()
+            viewModel.onDraftSendAccepted()
             // Fork (homie): collapse the keyboard only while the setting is on.
             if (shouldCollapseKeyboardAfterSend(ComposerKeyboardBehavior.isCollapseAfterSendEnabled())) {
                 focusManager.clearFocus(force = true)
@@ -878,6 +891,7 @@ fun ChatScreen(
             dataScope != null && state.isConnected && !state.isDraftSession && state.hasConversation
         }
     var showTitleActions by remember(dataScope, savedSessionId) { mutableStateOf(false) }
+    var showDiscardDraftDialog by rememberSaveable { mutableStateOf(false) }
     var sessionDirectAction by remember(dataScope, savedSessionId) { mutableStateOf<ChatSessionDirectAction?>(null) }
     // Pins also work while offline on a cached transcript, so they key off the session, not connectivity.
     val pinnedSessionId =
@@ -1013,6 +1027,8 @@ fun ChatScreen(
             onArchived = viewModel::onChatArchived,
             directAction = sessionDirectAction,
             onDirectActionHandled = { sessionDirectAction = null },
+            hasDraft = inputState.text.isNotBlank() || state.pendingAttachments.isNotEmpty(),
+            onDiscardDraft = { showDiscardDraftDialog = true },
         )
     }
     CompositionLocalProvider(
@@ -1185,7 +1201,16 @@ fun ChatScreen(
                     onRemoveAttachment = viewModel::removeAttachment,
                     onSendOriginalChange = viewModel::setAttachmentSendOriginal,
                     onPreviewAttachment = { attachment ->
-                        if (attachment.isImage) {
+                        if (attachment.draftUnavailable) {
+                            scrollScope.launch {
+                                snackbarHostState.showSnackbar(
+                                    resources.getString(
+                                        R.string.chat_attachment_unavailable_snackbar,
+                                        attachment.name,
+                                    ),
+                                )
+                            }
+                        } else if (attachment.isImage) {
                             viewingImage =
                                 ImageViewerModel(
                                     model = attachment.uri,
@@ -1885,6 +1910,38 @@ fun ChatScreen(
                     dismissButton = {
                         TextButton(onClick = viewModel::dismissUndoConfirm) {
                             Text(stringResource(R.string.common_cancel))
+                        }
+                    },
+                )
+            }
+
+            if (showDiscardDraftDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDiscardDraftDialog = false },
+                    title = { Text(stringResource(R.string.chat_draft_discard_title)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                R.string.chat_draft_discard_body,
+                                state.pendingAttachments.size,
+                            ),
+                        )
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                composerDraft.discard()
+                                viewModel.discardDraft()
+                                showDiscardDraftDialog = false
+                            },
+                            modifier = Modifier.testTag("chat_discard_draft_confirm"),
+                        ) {
+                            Text(stringResource(R.string.chat_draft_discard_confirm))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDiscardDraftDialog = false }) {
+                            Text(stringResource(R.string.chat_draft_discard_cancel))
                         }
                     },
                 )

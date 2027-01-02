@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.chat.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +56,8 @@ internal fun ChatSessionActions(
     onArchived: (DataScope, String) -> Unit,
     directAction: ChatSessionDirectAction? = null,
     onDirectActionHandled: () -> Unit = {},
+    hasDraft: Boolean = false,
+    onDiscardDraft: () -> Unit = {},
 ) {
     val actions: SessionsViewModel = viewModel(key = "chatSessionActions", factory = sessionActionsFactory)
     val state by actions.uiState.collectAsStateWithLifecycle()
@@ -147,9 +150,23 @@ internal fun ChatSessionActions(
             modifier = Modifier.testTag("chat_action_history"),
         )
     }
+    val discardDraftAction: @Composable () -> Unit = {
+        if (hasDraft) {
+            SheetRow(
+                label = stringResource(R.string.chat_draft_discard_action),
+                icon = Icons.Filled.Delete,
+                onClick = {
+                    onDismiss()
+                    onDiscardDraft()
+                },
+                modifier = Modifier.testTag("chat_action_discard_draft"),
+            )
+        }
+    }
     val leadingActions: @Composable () -> Unit = {
         homeAction()
         historyAction()
+        discardDraftAction()
     }
     if (owner == null || sessionId == null) {
         if (expanded) {

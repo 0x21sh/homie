@@ -1796,6 +1796,16 @@
     <string name="trust_user_cas_restart_required">Restart the app process to apply this change.</string>
     <string name="shortcut_unavailable">This conversation shortcut is no longer available. Open History to choose a chat.</string>
     <string name="chat_draft_storage_error">Could not access saved drafts. Keep a copy of your unfinished message.</string>
+    <string name="chat_attachment_unavailable">Unavailable</string>
+    <string name="chat_attachment_unavailable_desc">%1$s unavailable</string>
+    <string name="chat_attachment_unavailable_snackbar">%1$s is no longer available</string>
+    <string name="chat_attachment_unavailable_count">%1$d attachment unavailable — remove it to send.</string>
+    <string name="chat_attachment_not_saved">Not saved as draft</string>
+    <string name="chat_draft_discard_action">Discard draft</string>
+    <string name="chat_draft_discard_title">Discard draft?</string>
+    <string name="chat_draft_discard_body">The text and %1$d attachment(s) in this draft will be removed from this device.</string>
+    <string name="chat_draft_discard_confirm">Discard</string>
+    <string name="chat_draft_discard_cancel">Cancel</string>
     <string name="sessions_undo_action">Undo</string>
     <string name="sessions_feedback_pinned">Session pinned</string>
     <string name="sessions_feedback_unpinned">Session unpinned</string>

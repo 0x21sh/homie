@@ -1425,6 +1425,16 @@
     <!-- Missing strings and plurals for parity -->
     <string name="chat_attachment_send_original">Original senden</string>
     <string name="chat_draft_storage_error">Auf gespeicherte Entwürfe konnte nicht zugegriffen werden. Behalte eine Kopie deiner unvollständigen Nachricht.</string>
+    <string name="chat_attachment_unavailable">Nicht verfügbar</string>
+    <string name="chat_attachment_unavailable_desc">%1$s nicht verfügbar</string>
+    <string name="chat_attachment_unavailable_snackbar">%1$s ist nicht mehr verfügbar</string>
+    <string name="chat_attachment_unavailable_count">%1$d Anhang nicht verfügbar – entfernen, um zu senden.</string>
+    <string name="chat_attachment_not_saved">Nicht als Entwurf gespeichert</string>
+    <string name="chat_draft_discard_action">Entwurf verwerfen</string>
+    <string name="chat_draft_discard_title">Entwurf verwerfen?</string>
+    <string name="chat_draft_discard_body">Text und %1$d Anhang/Anhänge dieses Entwurfs werden von diesem Gerät entfernt.</string>
+    <string name="chat_draft_discard_confirm">Verwerfen</string>
+    <string name="chat_draft_discard_cancel">Abbrechen</string>
     <string name="chat_pending_offline_hint">Zum Senden erneut verbinden</string>
     <string name="chat_pending_sheet_hint">Wartet auf diesem Gerät. Jetzt senden oder verwerfen.</string>
     <string name="chat_undo_confirm_action">Zurückspulen</string>

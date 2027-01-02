@@ -8,7 +8,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.ComposerDraftAttachment
+import com.m57.hermescontrol.data.local.ComposerDraftKey
+import com.m57.hermescontrol.data.local.ComposerDraftStore
 import com.m57.hermescontrol.data.local.DataScope
+import com.m57.hermescontrol.data.local.DraftAttachmentImportResult
 import com.m57.hermescontrol.data.local.HermesDatabase
 import com.m57.hermescontrol.data.local.SlashUsageStore
 import com.m57.hermescontrol.data.model.AccountUsageResponse
@@ -178,6 +182,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
@@ -626,7 +631,7 @@ data class ContextBreakdown(
     val messageCount: Int,
 )
 
-class ChatViewModel(
+class ChatViewModel internal constructor(
     application: Application,
     private val startCleanup: Boolean,
     repo: ChatPersistenceRepository =
@@ -644,6 +649,7 @@ class ChatViewModel(
     private val projectsSource: ProjectsSource = HermesProjectsSource(),
     private val promptHistoryRepository: PromptHistoryRepository = PromptHistoryRepository(),
     private val attachmentStager: ChatAttachmentStager = HttpChatAttachmentStager(),
+    private val composerDraftStore: ComposerDraftStore? = ComposerDraftStore.initialized(),
 ) : AndroidViewModel(application) {
     constructor(application: Application) : this(application, startCleanup = true)
 
@@ -1616,6 +1622,7 @@ class ChatViewModel(
     init {
         refreshSettings()
         refreshMaxToolCallsPerTurn()
+        pruneDraftBlobs()
 
         connectWebSocket(setLoading = false)
         viewModelScope.launch {
@@ -3679,10 +3686,11 @@ class ChatViewModel(
                 markPendingSend(messageId, PendingSendState.REJECTED, refusalReason = reason)
                 removeUnconfirmedBubble(messageId)
                 if (receipt != null && receipt.attachments.isNotEmpty()) {
+                    val restored = restoreAttachmentsForDraft(receipt.attachments)
                     _uiState.update { state ->
                         if (state.currentSessionId == receipt.sessionId) {
                             state.copy(
-                                pendingAttachments = receipt.attachments + state.pendingAttachments,
+                                pendingAttachments = restored + state.pendingAttachments,
                                 composerTextToRestore = receipt.text.takeIf { it.isNotBlank() },
                                 errorMessage =
                                     "This gateway does not support attachments on mid-turn corrections. " +
@@ -3791,10 +3799,11 @@ class ChatViewModel(
         pendingInitialPrompt = null
         publishPendingSends()
         if (pending == null) return
+        val restored = restoreAttachmentsForDraft(pending.attachments)
         _uiState.update {
             it.copy(
                 messages = it.messages.filterNot { message -> message.id == pending.userMessage.id },
-                pendingAttachments = pending.attachments + it.pendingAttachments,
+                pendingAttachments = restored + it.pendingAttachments,
                 composerTextToRestore = pending.text,
                 isAgentTyping = false,
                 errorMessage = errorMessage ?: it.errorMessage,
@@ -4116,10 +4125,11 @@ class ChatViewModel(
             if (e is CancellationException) throw e
             if (withCurrentSendOwner(owner) { true } == true) {
                 if (reservation.originalPending == null) {
+                    val restored = restoreAttachmentsForDraft(reservation.pending.attachments)
                     _uiState.update { state ->
                         state.copy(
                             messages = state.messages.filterNot { it.id == reservation.pending.id },
-                            pendingAttachments = reservation.pending.attachments + state.pendingAttachments,
+                            pendingAttachments = restored + state.pendingAttachments,
                             composerTextToRestore = reservation.pending.text,
                             errorMessage = "Could not retain attachment",
                         )
@@ -4229,6 +4239,7 @@ class ChatViewModel(
             viewModelScope.launch(ioDispatcher) { deleteQueuedAttachmentSnapshot(messageId) }
         }
         publishPendingSends()
+        pruneDraftBlobs()
     }
 
     private fun visibleBubbleReferencesSnapshot(messageId: String): Boolean =
@@ -4843,6 +4854,7 @@ class ChatViewModel(
         modeOverride: BusySendMode? = null,
     ): Boolean {
         if (!canSubmitMessage()) return false
+        if (_uiState.value.pendingAttachments.any { it.draftUnavailable }) return false
         if (text.isBlank() && _uiState.value.pendingAttachments.isEmpty()) return false
         dismissPromptSuggestion()
 
@@ -5411,10 +5423,11 @@ class ChatViewModel(
                         restoreKnownUnsentReceipt(attemptedReceipt, rollbackReceipt, deleteSnapshotOnRollback)
                     }
                     if (isCurrentSendContext(owner)) {
+                        val restored = restoreAttachmentsForDraft(attachments)
                         _uiState.update { state ->
                             state.copy(
                                 messages = state.messages.filterNot { it.id == msgToPersist.id },
-                                pendingAttachments = attachments + state.pendingAttachments,
+                                pendingAttachments = restored + state.pendingAttachments,
                                 composerTextToRestore = msgToPersist.content,
                                 errorMessage = "Failed to save message",
                                 isAgentTyping = wasStreaming,
@@ -5915,10 +5928,11 @@ class ChatViewModel(
         Log.w(TAG, "Rejecting oversized attachment: ${attachment.name}")
         if (generation != sessionGeneration) return
         removePendingSend(chatMessage.id)
+        val restored = restoreAttachmentsForDraft(attachments)
         _uiState.update { state ->
             state.copy(
                 messages = state.messages.filterNot { it.id == chatMessage.id },
-                pendingAttachments = attachments + state.pendingAttachments,
+                pendingAttachments = restored + state.pendingAttachments,
                 composerTextToRestore = chatMessage.content,
                 errorMessage = message,
                 isAgentTyping = wasStreaming,
@@ -5928,24 +5942,177 @@ class ChatViewModel(
 
     // ── Attachment management ─────────────────────────────────────────────
 
+    private fun currentDraftKey(): ComposerDraftKey? {
+        val state = _uiState.value
+        val scope = state.composerScope ?: return null
+        return ComposerDraftKey(scope, state.composerDraftSessionId)
+    }
+
+    private fun restoreAttachmentsForDraft(attachments: List<Attachment>): List<Attachment> {
+        if (attachments.isEmpty()) return attachments
+        val key = currentDraftKey() ?: return attachments
+        val store = composerDraftStore ?: return attachments
+        val prepared = draftAttachmentsWithIds(attachments)
+        persistDraftAttachments(key, prepared)
+        return prepared
+    }
+
+    private fun draftAttachmentsWithIds(attachments: List<Attachment>): List<Attachment> =
+        attachments.map { attachment ->
+            attachment.copy(
+                draftId = attachment.draftId ?: UUID.randomUUID().toString(),
+                draftUnavailable = false,
+                draftPersisted = true,
+            )
+        }
+
+    private fun markDraftAttachmentPersisted(
+        draftId: String,
+        persisted: Boolean,
+    ) {
+        _uiState.update { state ->
+            if (state.pendingAttachments.none { it.draftId == draftId && it.draftPersisted != persisted }) {
+                state
+            } else {
+                state.copy(
+                    pendingAttachments =
+                        state.pendingAttachments.map { attachment ->
+                            if (attachment.draftId == draftId) {
+                                attachment.copy(draftPersisted = persisted)
+                            } else {
+                                attachment
+                            }
+                        },
+                )
+            }
+        }
+    }
+
+    private fun persistDraftAttachments(
+        key: ComposerDraftKey,
+        attachments: List<Attachment>,
+    ) {
+        val store = composerDraftStore ?: return
+        val persisted = attachments.filter { it.draftId != null }
+        if (persisted.isEmpty()) return
+        viewModelScope.launch(ioDispatcher, start = CoroutineStart.UNDISPATCHED) {
+            for (attachment in persisted) {
+                val id = attachment.draftId ?: continue
+                val result =
+                    runCatching {
+                        store
+                            .importAttachment(
+                                key = key,
+                                attachmentId = id,
+                                name = attachment.name,
+                                mimeType = attachment.mimeType,
+                                declaredSize = attachment.size,
+                                sendOriginal = attachment.sendOriginal,
+                                open = {
+                                    getApplication<Application>()
+                                        .contentResolver
+                                        .openInputStream(Uri.parse(attachment.uri))
+                                },
+                            ).await()
+                    }.getOrNull()
+                if (result is DraftAttachmentImportResult.Imported) {
+                    if (currentDraftKey() == key && _uiState.value.pendingAttachments.none { it.draftId == id }) {
+                        runCatching { store.removeAttachment(key, id).await() }
+                    }
+                } else {
+                    markDraftAttachmentPersisted(id, false)
+                }
+            }
+        }
+    }
+
+    /** Restores saved draft attachments without uploading or reading attachment content. */
+    internal fun restoreDraftAttachments(attachments: List<ComposerDraftAttachment>) {
+        if (attachments.isEmpty()) return
+        val state = _uiState.value
+        val scope = state.composerScope ?: return
+        if (scope != AuthManager.currentDataScope()) return
+        if (state.pendingAttachments.isNotEmpty()) {
+            val key = currentDraftKey() ?: return
+            val store = composerDraftStore ?: return
+            viewModelScope.launch(ioDispatcher) {
+                attachments.forEach { draft ->
+                    runCatching { store.removeAttachment(key, draft.id).await() }
+                }
+            }
+            return
+        }
+        _uiState.update { current ->
+            if (current.pendingAttachments.isNotEmpty()) {
+                current
+            } else {
+                current.copy(
+                    pendingAttachments =
+                        attachments.map { draft ->
+                            Attachment(
+                                uri = draft.uri,
+                                name = draft.name,
+                                mimeType = draft.mimeType,
+                                size = draft.size,
+                                sendOriginal = draft.sendOriginal,
+                                draftId = draft.id,
+                                draftUnavailable = draft.unavailable,
+                                draftPersisted = true,
+                            )
+                        },
+                )
+            }
+        }
+    }
+
     /**
      * Add a picked file as a pending attachment.
      * [uri] should be a content:// URI string; the ViewModel will read
-     * the content and encode it for sending.
+     * the content and encode it for sending. With a local draft owner the bytes are copied into
+     * app-private draft storage immediately so a later restore never needs the temporary URI grant.
      */
     fun addAttachment(
         uri: String,
         name: String,
         mimeType: String,
         size: Long,
-    ) = attachmentsDelegate.addAttachment(uri, name, mimeType, size)
+    ) = addAttachments(
+        listOf(
+            Attachment(
+                uri = uri,
+                name = name,
+                mimeType = mimeType,
+                size = size,
+            ),
+        ),
+    )
 
-    fun addAttachments(attachments: List<Attachment>) = attachmentsDelegate.addAttachments(attachments)
+    fun addAttachments(attachments: List<Attachment>) {
+        if (attachments.isEmpty()) return
+        val key = currentDraftKey()
+        val store = composerDraftStore
+        if (key == null || store == null) {
+            attachmentsDelegate.addAttachments(attachments)
+            return
+        }
+        val pending = draftAttachmentsWithIds(attachments)
+        attachmentsDelegate.addAttachments(pending)
+        persistDraftAttachments(key, pending)
+    }
 
     fun setAttachmentSendOriginal(
         index: Int,
         sendOriginal: Boolean,
-    ) = attachmentsDelegate.setSendOriginal(index, sendOriginal)
+    ) {
+        attachmentsDelegate.setSendOriginal(index, sendOriginal)
+        val attachment = _uiState.value.pendingAttachments.getOrNull(index) ?: return
+        val id = attachment.draftId ?: return
+        val key = currentDraftKey() ?: return
+        val store = composerDraftStore ?: return
+        viewModelScope.launch(ioDispatcher, start = CoroutineStart.UNDISPATCHED) {
+            runCatching { store.updateAttachmentSendOriginal(key, id, sendOriginal).await() }
+        }
+    }
 
     /** Clipboard reads are asynchronous: bind them to this exact session generation and server. */
     internal fun captureAttachmentTarget(): ChatAttachmentTarget? {
@@ -5973,11 +6140,20 @@ class ChatViewModel(
         attachments: List<Attachment>,
     ): Boolean {
         if (captureAttachmentTarget() != target) return false
-        attachmentsDelegate.addAttachments(attachments)
+        addAttachments(attachments)
         return true
     }
 
-    fun removeAttachment(index: Int) = attachmentsDelegate.removeAttachment(index)
+    fun removeAttachment(index: Int) {
+        val removed = _uiState.value.pendingAttachments.getOrNull(index) ?: return
+        attachmentsDelegate.removeAttachment(index)
+        val id = removed.draftId ?: return
+        val key = currentDraftKey() ?: return
+        val store = composerDraftStore ?: return
+        viewModelScope.launch(ioDispatcher, start = CoroutineStart.UNDISPATCHED) {
+            runCatching { store.removeAttachment(key, id).await() }
+        }
+    }
 
     fun openAttachment(attachment: Attachment) = mediaDelegate.openAttachment(attachment)
 
@@ -5997,6 +6173,44 @@ class ChatViewModel(
     fun gatewayPathFor(attachment: Attachment): String = mediaDelegate.gatewayPathFor(attachment)
 
     fun clearAttachments() = attachmentsDelegate.clearAttachments()
+
+    /** Clears composer state for an explicit discard; the draft binding removes text and stored blobs. */
+    fun discardDraft() {
+        clearAttachments()
+        _uiState.update {
+            it.copy(
+                replyTarget = null,
+                pendingSharedText = null,
+                pendingPrefillText = null,
+                composerTextToRestore = null,
+            )
+        }
+        pruneDraftBlobs()
+    }
+
+    /** Called after a send clears the stored draft; keeps blobs still owned by a pending send. */
+    fun onDraftSendAccepted() {
+        pruneDraftBlobs()
+    }
+
+    private fun pruneDraftBlobs() {
+        val store = composerDraftStore ?: return
+        val protectedUris =
+            buildSet {
+                sendStore.all().forEach { row -> row.attachments.forEach { add(it.uri) } }
+                synchronized(pendingSendReservationLock) {
+                    pendingSendReservations.forEach { reservation ->
+                        reservation.pending.attachments.forEach { add(it.uri) }
+                    }
+                }
+                _uiState.value.messages.forEach { message ->
+                    message.attachments.orEmpty().forEach { add(it.uri) }
+                }
+            }
+        viewModelScope.launch(ioDispatcher) {
+            runCatching { store.pruneBlobs(protectedUris).await() }
+        }
+    }
 
     private fun handleSlashCommand(command: String) {
         // Classify FIRST (pure logic) — /queue's optimistic bubble must show
@@ -6333,7 +6547,8 @@ class ChatViewModel(
         val sessionId = runtimeSessionId ?: _uiState.value.currentSessionId
         if (sessionId.isNullOrBlank()) {
             if (attachments.isNotEmpty()) {
-                _uiState.update { it.copy(pendingAttachments = attachments + it.pendingAttachments) }
+                val restored = restoreAttachmentsForDraft(attachments)
+                _uiState.update { it.copy(pendingAttachments = restored + it.pendingAttachments) }
             }
             addAssistantMessage("No active session for side questions. Start a chat first.")
             return
@@ -6501,7 +6716,8 @@ class ChatViewModel(
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 if (attachments.isNotEmpty()) {
-                    _uiState.update { it.copy(pendingAttachments = attachments + it.pendingAttachments) }
+                    val restored = restoreAttachmentsForDraft(attachments)
+                    _uiState.update { it.copy(pendingAttachments = restored + it.pendingAttachments) }
                 }
                 val unsupportedAttachments =
                     sideAttachments.isNotEmpty() &&
@@ -7562,15 +7778,20 @@ class ChatViewModel(
             share.failed.takeIf { it.isNotEmpty() }?.let {
                 getApplication<Application>().getString(R.string.share_attach_failed, describeFailedShares(it))
             }
+        val key = currentDraftKey()
+        val store = composerDraftStore
+        val distinct = share.attachments.distinctBy { it.uri }
+        val added = if (key != null && store != null) draftAttachmentsWithIds(distinct) else distinct
         _uiState.update { state ->
             state.copy(
-                pendingAttachments = (state.pendingAttachments + share.attachments).distinctBy { it.uri },
+                pendingAttachments = (state.pendingAttachments + added).distinctBy { it.uri },
                 pendingSharedText =
                     share.text?.let { text -> state.pendingSharedText?.let { "$it\n\n$text" } ?: text }
                         ?: state.pendingSharedText,
                 errorMessage = failure ?: state.errorMessage,
             )
         }
+        if (key != null && store != null) persistDraftAttachments(key, added)
     }
 
     // ── Session management ───────────────────────────────────────────────
