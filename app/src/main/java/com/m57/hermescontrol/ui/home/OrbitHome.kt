@@ -4,6 +4,7 @@ import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,9 +37,11 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.PostAdd
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -45,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -58,6 +66,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
@@ -66,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.HomeChatPreviewDisplay
 import com.m57.hermescontrol.data.local.homeRowPreviewText
 import com.m57.hermescontrol.data.model.ProfileInfo
@@ -79,15 +91,18 @@ import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import com.m57.hermescontrol.ui.common.HoodieBotLogo
+import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.mostRecentBotSession
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.orbit.OrbitAgentTabIcon
 
 /**
- * Fork (homie): Orbit home pieces — four permanent destinations (Agenten · Aktivität · Eingang · Apps),
- * tonal focus-card hero (no artwork) with a separate avatar well, agent rows with one status
- * indicator and the bottom tab bar. Data and dialogs stay in [BotHome]. No second "open chat" button
- * and no overflow: a tap opens the chat, a long press opens [HomeBotMenu].
+ * Fork (homie): Orbit home pieces — the four bottom-bar slots (three configurable apps plus the
+ * fixed Apps drawer), tonal focus-card hero (no artwork) with a separate avatar well, agent rows
+ * with one status indicator and the bottom tab bar. [OrbitTab] holds the original fixed ids and
+ * icons; configurable slots are resolved from the app drawer catalog. Data and dialogs stay in
+ * [BotHome]. No second "open chat" button and no overflow: a tap opens the chat, a long press opens
+ * [HomeBotMenu].
  */
 internal enum class OrbitTab(
     val id: String,
@@ -494,16 +509,28 @@ internal fun OrbitBotListRow(
     )
 }
 
-/** Four permanent destinations at the bottom; badge = unread dot, count stays in the content. */
+/** One bottom-bar slot: either a configured app or the fixed Apps drawer. */
+internal data class OrbitNavBarItem(
+    val id: String,
+    val label: Int,
+    val icon: ImageVector,
+    val badge: Boolean = false,
+    /** 1–3 for the configurable slots; null for the fixed Apps slot. */
+    val configurableSlot: Int? = null,
+)
+
+/** Four fixed slots at the bottom; badge = unread dot, count stays in the content. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun OrbitBottomNav(
-    selected: OrbitTab,
-    inboxBadge: Boolean,
-    activityBadge: Boolean,
-    onSelect: (OrbitTab) -> Unit,
+    items: List<OrbitNavBarItem>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
+    onConfigureSlot: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val pickerLabel = stringResource(R.string.orbit_nav_picker_long_press)
     Row(
         modifier =
             modifier
@@ -514,14 +541,9 @@ internal fun OrbitBottomNav(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OrbitTab.entries.forEach { tab ->
-            val isSelected = tab == selected
-            val badge =
-                when (tab) {
-                    OrbitTab.INBOX -> inboxBadge
-                    OrbitTab.ACTIVITY -> activityBadge
-                    else -> false
-                }
+        items.forEach { item ->
+            val isSelected = item.id == selectedId
+            val slot = item.configurableSlot
             Column(
                 modifier =
                     Modifier
@@ -529,22 +551,24 @@ internal fun OrbitBottomNav(
                         .heightIn(min = OrbitSizeTokens.ControlHeight)
                         .clip(RoundedCornerShape(OrbitShapeTokens.CardCorner))
                         .background(if (isSelected) scheme.primaryContainer else Color.Transparent)
-                        .selectable(
-                            selected = isSelected,
+                        .combinedClickable(
                             role = Role.Tab,
-                            onClick = { onSelect(tab) },
-                        ).padding(vertical = 5.dp)
-                        .testTag("orbit_tab_${tab.id}"),
+                            onClick = { onSelect(item.id) },
+                            onLongClickLabel = if (slot != null) pickerLabel else null,
+                            onLongClick = if (slot != null) ({ onConfigureSlot(slot) }) else null,
+                        ).semantics { selected = isSelected }
+                        .padding(vertical = 5.dp)
+                        .testTag("orbit_tab_${item.id}"),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Box {
                     Icon(
-                        imageVector = tab.icon,
+                        imageVector = item.icon,
                         contentDescription = null,
                         tint = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
                     )
-                    if (badge) {
+                    if (item.badge) {
                         Box(
                             modifier =
                                 Modifier
@@ -552,12 +576,12 @@ internal fun OrbitBottomNav(
                                     .size(8.dp)
                                     .clip(CircleShape)
                                     .background(scheme.primary)
-                                    .testTag("orbit_tab_badge_${tab.id}"),
+                                    .testTag("orbit_tab_badge_${item.id}"),
                         )
                     }
                 }
                 Text(
-                    text = stringResource(tab.label),
+                    text = stringResource(item.label),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
                     maxLines = 1,
@@ -565,5 +589,127 @@ internal fun OrbitBottomNav(
                 )
             }
         }
+    }
+}
+
+/**
+ * Fork (homie): long-press picker for one configurable Orbit slot. Lists every app of the drawer
+ * (folded ones too); apps already used by another slot stay visible but disabled.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun OrbitNavPickerSheet(
+    slot: Int,
+    apps: List<HomeAppTile>,
+    assignedIds: List<String>,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val currentId = assignedIds.getOrNull(slot - 1)
+    val usedElsewhere =
+        assignedIds.mapIndexedNotNull { index, id ->
+            if (index + 1 == slot) null else id
+        }
+    val assignedLabel = stringResource(R.string.orbit_nav_picker_assigned)
+    val selectedLabel = stringResource(R.string.orbit_nav_picker_current)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        Text(
+            text = stringResource(R.string.orbit_nav_picker_title, slot),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
+                    .semantics { heading() }
+                    .testTag("orbit_nav_picker_title"),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            modifier = Modifier.fillMaxWidth().testTag("orbit_nav_picker"),
+            contentPadding =
+                androidx.compose.foundation.layout
+                    .PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(0.dp)) }
+            items(apps, key = { it.stableId }) { app ->
+                val usedByOther = app.stableId in usedElsewhere
+                val isCurrent = app.stableId == currentId
+                OrbitNavPickerTile(
+                    app = app,
+                    enabled = !usedByOther,
+                    selected = isCurrent,
+                    stateLabel =
+                        if (usedByOther) {
+                            assignedLabel
+                        } else if (isCurrent) {
+                            selectedLabel
+                        } else {
+                            null
+                        },
+                    onClick = {
+                        onPick(app.stableId)
+                        onDismiss()
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OrbitNavPickerTile(
+    app: HomeAppTile,
+    enabled: Boolean,
+    selected: Boolean,
+    stateLabel: String?,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .alpha(if (enabled) 1f else 0.45f)
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .semantics {
+                    this.selected = selected
+                    if (!enabled) disabled()
+                    stateLabel?.let { stateDescription = it }
+                }.padding(top = 2.dp, bottom = 5.dp)
+                .testTag("orbit_nav_option_${app.stableId}"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(width = 62.dp, height = 58.dp)
+                    .clip(RoundedCornerShape(21.dp))
+                    .background(if (selected) scheme.primaryContainer else scheme.surfaceContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = app.icon,
+                contentDescription = null,
+                tint = scheme.primary,
+                modifier = Modifier.size(25.dp),
+            )
+        }
+        Text(
+            text = stringResource(app.label),
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

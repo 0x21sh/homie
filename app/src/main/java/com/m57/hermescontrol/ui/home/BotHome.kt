@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -36,9 +37,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.m57.hermescontrol.BotSettingsKey
 import com.m57.hermescontrol.HostedRoomsKey
 import com.m57.hermescontrol.NavigationController
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.ScreenRegistry
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.local.HomeLayout
@@ -53,7 +56,7 @@ import com.m57.hermescontrol.data.ws.HomeCronInboxStore
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
-import com.m57.hermescontrol.ui.activity.ActivityScreenContent
+import com.m57.hermescontrol.ui.bots.BotSettingsDestination
 import com.m57.hermescontrol.ui.bots.BotsUiState
 import com.m57.hermescontrol.ui.bots.BotsViewModel
 import com.m57.hermescontrol.ui.bots.CreateBotDialog
@@ -73,7 +76,7 @@ import com.m57.hermescontrol.ui.common.TonalDefaults
 import com.m57.hermescontrol.ui.common.TonalDivider
 import com.m57.hermescontrol.ui.common.resolvedBotAvatar
 import com.m57.hermescontrol.ui.cron.rememberInboxAttention
-import com.m57.hermescontrol.ui.inbox.InboxOverviewContent
+import com.m57.hermescontrol.ui.orbit.OrbitAgentTabIcon
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -116,7 +119,19 @@ fun BotHome(
         state.displayProfiles.filter { profile ->
             profile.name != center?.name
         }
-    var orbitTab by rememberSaveable { mutableStateOf(OrbitTab.AGENTS) }
+    val orbitSlots by OrbitNavStore.slots.collectAsStateWithLifecycle()
+    var orbitDestination by rememberSaveable { mutableStateOf<String?>(null) }
+    var orbitPickerSlot by remember { mutableStateOf<Int?>(null) }
+    val orbitTiles =
+        rememberHomeAppDrawerTiles(
+            onDismiss = { orbitDestination = ORBIT_NAV_AGENTS_ID },
+            onOpenAgents = { orbitDestination = ORBIT_NAV_AGENTS_ID },
+        )
+    val orbitTilesById = remember(orbitTiles) { orbitTiles.associateBy { it.stableId } }
+    val activeOrbitDestination =
+        orbitDestination?.takeIf {
+            it == ORBIT_NAV_APPS_ID || it == ORBIT_NAV_AGENTS_ID || it in orbitSlots
+        } ?: orbitSlots.firstOrNull() ?: ORBIT_NAV_AGENTS_ID
     var orbitSearchActive by rememberSaveable { mutableStateOf(false) }
     // Fork (homie): "Layout der Startseite" (Darstellung); minimal lists the default bot as the first row.
     val homeLayout by HomeLayoutStore.layout.collectAsStateWithLifecycle()
@@ -248,8 +263,8 @@ fun BotHome(
     ) {
         HomeCronInboxRefresh(state.connectionOwner, inboxProfiles)
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (orbitTab) {
-                OrbitTab.AGENTS -> {
+            when (activeOrbitDestination) {
+                ORBIT_NAV_AGENTS_ID -> {
                     Column(Modifier.fillMaxSize().statusBarsPadding()) {
                         if (choosingShareBot) {
                             ShareHomeBanner(onCancel = ShareInbox::discardPending)
@@ -450,33 +465,104 @@ fun BotHome(
                     }
                 }
 
-                OrbitTab.ACTIVITY -> {
-                    ActivityScreenContent(onBack = { orbitTab = OrbitTab.AGENTS })
-                }
-
-                OrbitTab.INBOX -> {
-                    InboxOverviewContent(onBack = { orbitTab = OrbitTab.AGENTS })
-                }
-
-                OrbitTab.APPS -> {
+                ORBIT_NAV_APPS_ID -> {
                     Box(Modifier.fillMaxSize().statusBarsPadding()) {
                         HomeAppsContent(
-                            onDismiss = { orbitTab = OrbitTab.AGENTS },
+                            onDismiss = { orbitDestination = ORBIT_NAV_AGENTS_ID },
+                            onOpenAgents = { orbitDestination = ORBIT_NAV_AGENTS_ID },
                             modifier = Modifier.fillMaxSize().testTag("orbit_apps_tab"),
                         )
                     }
                 }
+
+                else -> {
+                    OrbitAppContent(
+                        id = activeOrbitDestination,
+                        onBack = { orbitDestination = ORBIT_NAV_AGENTS_ID },
+                        dataScope = dataScope,
+                    )
+                }
             }
         }
+        val barItems =
+            orbitSlots.take(ORBIT_NAV_SLOT_COUNT).mapIndexed { index, id ->
+                val tile = orbitTilesById[id]
+                val legacy = OrbitTab.entries.firstOrNull { it.id == id }
+                OrbitNavBarItem(
+                    id = id,
+                    label = legacy?.label ?: tile?.label ?: R.string.orbit_tab_agents,
+                    icon = legacy?.icon ?: tile?.icon ?: OrbitAgentTabIcon,
+                    badge =
+                        when (id) {
+                            "inbox" -> inboxBadge
+                            "activity" -> activityBadge
+                            else -> false
+                        },
+                    configurableSlot = index + 1,
+                )
+            } +
+                OrbitNavBarItem(
+                    id = ORBIT_NAV_APPS_ID,
+                    label = OrbitTab.APPS.label,
+                    icon = OrbitTab.APPS.icon,
+                )
         OrbitBottomNav(
-            selected = orbitTab,
-            inboxBadge = inboxBadge,
-            activityBadge = activityBadge,
-            onSelect = { orbitTab = it },
+            items = barItems,
+            selectedId = activeOrbitDestination,
+            onSelect = { orbitDestination = it },
+            onConfigureSlot = { orbitPickerSlot = it },
             modifier = Modifier.navigationBarsPadding(),
         )
     }
-    HapticBackHandler(enabled = orbitTab != OrbitTab.AGENTS) { orbitTab = OrbitTab.AGENTS }
+    orbitPickerSlot?.let { slot ->
+        OrbitNavPickerSheet(
+            slot = slot,
+            apps = orbitTiles,
+            assignedIds = orbitSlots,
+            onPick = { id ->
+                if (OrbitNavStore.assign(slot, id)) {
+                    orbitDestination = id
+                }
+            },
+            onDismiss = { orbitPickerSlot = null },
+        )
+    }
+    HapticBackHandler(enabled = activeOrbitDestination != ORBIT_NAV_AGENTS_ID) {
+        orbitDestination = ORBIT_NAV_AGENTS_ID
+    }
+}
+
+/** Fork (homie): renders a configured slot's app inline inside the Orbit shell. */
+@Composable
+private fun OrbitAppContent(
+    id: String,
+    onBack: () -> Unit,
+    dataScope: DataScope?,
+) {
+    val resources = LocalContext.current.resources
+    val screen =
+        remember(id, resources) {
+            ScreenRegistry.ALL_SCREENS.firstOrNull { homeAppStableId(resources, it.labelRes) == id }
+        }
+    val profilePage = HomeProfilePages.firstOrNull { it.navId == id }
+    when {
+        screen != null -> {
+            screen.content(null, onBack)
+        }
+
+        profilePage != null -> {
+            val key = dataScope?.inMemoryKey().orEmpty()
+            val page = profilePage.page
+            BotSettingsDestination(
+                destination = if (page == null) BotSettingsKey(key) else BotSettingsKey(key, page),
+                onBack = onBack,
+            )
+        }
+
+        else -> {
+            Box(Modifier.fillMaxSize())
+        }
+    }
 }
 
 /**

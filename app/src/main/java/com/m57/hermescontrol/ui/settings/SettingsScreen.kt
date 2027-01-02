@@ -64,6 +64,7 @@ fun SettingsScreen(
     onNavigateToLogin: () -> Unit = {},
     onLogout: () -> Unit = {},
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,7 +79,7 @@ fun SettingsScreen(
     HermesScaffold(
         title = { Text(stringResource(R.string.screen_settings)) },
         // Redesign phase 1: settings is a destination, not a root, so it gets the up arrow.
-        navigationIcon = NavIcon.Back { NavigationController.goBack() },
+        navigationIcon = NavIcon.Back { onBack?.invoke() ?: NavigationController.goBack() },
     ) {
         SettingsPageColumn(modifier = modifier) {
             SettingsHubContent(sections = sections)

@@ -78,6 +78,8 @@ class HermesControlApp :
             .init(this)
         com.m57.hermescontrol.ui.home.HomeAppsVisibilityStore
             .init(this)
+        com.m57.hermescontrol.ui.home.OrbitNavStore
+            .init(this)
         com.m57.hermescontrol.data.local.AppViewModeStore
             .init(this)
         com.m57.hermescontrol.data.local.AppDesignStore
