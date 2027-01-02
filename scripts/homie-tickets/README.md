@@ -2,8 +2,8 @@
 
 A Hermes dashboard plugin with three reading and four writing routes. It runs the `t3auftrag` helper on the
 development server over SSH (`mode: ssh`) or directly on the same host (`mode: local`, without a shell) and
-passes its JSON on. The helper lives in this directory (`t3auftrag.py`) and reads projects, models, slot
-limit and prompt template from a JSON configuration file. Background:
+passes its JSON on. The helper lives in this directory (`t3auftrag.py`) and reads the project list from T3 Code
+as well as models, slot limit and prompt template from a JSON configuration file. Background:
 [strategy paper](../../docs/design/t3-ticket-app.md), sections 3, 8 and 9. Interface:
 [#187](https://github.com/0x21sh/homie/issues/187), "Schnittstelle (Version 1)"; the writing routes are
 described below.
@@ -77,7 +77,10 @@ The state file stays at `~/.local/state/t3auftrag.json` (`T3AUFTRAG_STATE` overr
 | Setting | Meaning |
 |---|---|
 | `maxActive` | Shared slot limit for all configured projects |
-| `projects` | Map of project alias to `path` (checkout folder) and `repo` (`owner/name` on GitHub) |
+| `projects` | Map of project key to `path` (checkout folder) and `repo` (`owner/name` on GitHub) |
+| `projects.<key>.allowed` | Optional, default `true`: whether starting and answering are allowed |
+| `projects.<key>.repoConfirmed` | Optional, default `false`: the repo was named explicitly with `allow --repo` |
+| `hidden` | Optional list of project keys hidden from the project list |
 | `models` | Map of model alias to `provider` and `model` |
 | `defaultModel` | Alias marked as default in the overview; optional |
 | `prompt` | Task template for new threads; `{nr}`, `{repo}`, `{title}` and `{project}` are replaced |
@@ -88,6 +91,42 @@ The example configuration keeps the transition values for `homie`: alias `homie`
 keyed `homie#<nr>` remain readable; new entries are stored as `github.com/<owner>/<repo>#<nr>` so a renamed
 project alias does not lose a thread. A missing or invalid configuration answers `helper_failed` with a
 message naming the problem.
+
+### Projects from T3, allow, hide and check
+
+The helper reads the visible projects from the running T3 Code server with a short-lived session that only has
+`orchestration:read` and is revoked immediately after reading (`t3 auth session issue --scope orchestration:read
+--ttl 1m`). The URL comes from T3's `server-runtime.json`; `T3AUFTRAG_RUNTIME` can point to another file. A T3
+version that rejects the protocol or response shape answers `t3_unsupported` with a clear message instead of an
+empty project list. Projects that are already in `projects` keep working from the configuration if T3 is
+unavailable.
+
+```bash
+t3auftrag projekte [--json]  # visible T3/config projects, status and reason
+t3auftrag allow <project> [--repo owner/name]
+t3auftrag hide <project>
+t3auftrag check [--json]     # prerequisites in order, with the next step at the first failure
+```
+
+`projects` is accepted as an alias of `projekte`.
+
+- New T3 projects with a GitHub repo are visible without a code change, but starting and answering are off
+  until the owner runs `allow` locally on the T3 machine. `allow` shows folder, repo, visibility and base branch
+  and asks for confirmation; it refuses archived repos, repos with Issues disabled and repos without write
+  permission.
+- When `upstream` and `origin` point to different GitHub repos (a fork), `allow` requires `--repo owner/name` and
+  stores `repoConfirmed`; until then starting and answering fail with `ambiguous_repo`. If T3 later reports a
+  different repo than the approval, the approval is invalid (`repo_mismatch`).
+- `hide` writes the project key to `hidden`. `allow` unhides it again. Both commands refuse to run over SSH
+  (`SSH_ORIGINAL_COMMAND` is set), so the plugin key cannot grant itself access.
+- Projects without a Git repo, with an unsupported provider, with Issues disabled, or archived are shown with
+  their reason and cannot be started. Starting or answering without approval fails with `not_allowed`; other
+  rejection codes are `no_git_repo`, `unsupported_provider`, `issues_disabled`, `archived`, `project_archived`,
+  `repo_mismatch`, `ambiguous_repo` and `no_write_permission`.
+- `check` checks, in order: configuration/helper, T3 running and supported, `gh` logged in, at least one usable
+  project, and a selectable model. It prints no tokens and no paths and names the next step at the first failure.
+- `projekte --json` answers `{"version": 1, "helperVersion": "0.3.0", "projects": [...]}` with `key`, `name`,
+  `repo`, `allowed`, `usable`, `canStart`, `reason`, `reasonText`, repository metadata and `helperVersion`.
 
 ## Installation
 

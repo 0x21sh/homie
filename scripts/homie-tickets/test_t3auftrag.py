@@ -1,5 +1,6 @@
 """python3 test_t3auftrag.py [pfad] – ohne Netz, ohne T3."""
-import importlib.machinery, importlib.util, json, os, subprocess, sys, tempfile, unittest
+import importlib.machinery, importlib.util, json, os, subprocess, sys, tempfile, threading, unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -62,6 +63,9 @@ class Tests(unittest.TestCase):
         self.addCleanup(self.root.cleanup)
         self.old_config = a.CONFIG
         self.addCleanup(setattr, a, "CONFIG", self.old_config)
+        self.old_home = a.HOME
+        self.addCleanup(setattr, a, "HOME", self.old_home)
+        a.HOME = self.root.name
         (Path(self.root.name) / "work" / "homie").mkdir(parents=True)
         a.CONFIG = str(write_config(Path(self.root.name) / "config.json", self.root.name))
 
@@ -133,6 +137,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(cfg["models"]["opus"], ("claudeAgent", "claude-opus-5-6"))
         self.assertEqual(cfg["defaultModel"], "deepseek")
         self.assertEqual(cfg["prompt"], PROMPT)
+        self.assertIs(cfg["allowed"]["homie"], True)
+        self.assertEqual(cfg["hidden"], set())
         bad_cases = [
             {"maxActive": 0},
             {"models": {}},
@@ -141,6 +147,10 @@ class Tests(unittest.TestCase):
             {"projects": {}},
             {"projects": {"homie": {"path": "", "repo": REPO}}},
             {"projects": {"homie": {"path": "/tmp/x", "repo": "not a repo"}}},
+            {"projects": {"homie": {"path": "/tmp/x", "repo": REPO, "allowed": "yes"}}},
+            {"projects": {"homie": {"path": "/tmp/x", "repo": REPO, "repoConfirmed": "yes"}}},
+            {"hidden": "homie"},
+            {"hidden": ["bad name"]},
             {"prompt": "Hallo {unknown}"},
             {"prompt": "Hallo {"},
             {"recommendation": {"complex": "missing"}},
@@ -185,6 +195,14 @@ threads = {{p.name: json.loads(p.read_text()) for p in (root / "threads").iterdi
 if name == "gh":
     if args[:2] == ["api", "user"]:
         print("me")
+    elif args[:2] == ["repo", "view"]:
+        meta = {{"isArchived": False, "hasIssuesEnabled": True, "viewerPermission": "WRITE",
+                 "defaultBranchRef": {{"name": "main"}}, "isPrivate": False, "visibility": "PUBLIC"}}
+        if (root / "repo_meta").exists():
+            meta.update(json.loads((root / "repo_meta").read_text()))
+        if (root / "repo_metas.json").exists():
+            meta.update(json.loads((root / "repo_metas.json").read_text()).get(args[2], {{}}))
+        print(json.dumps(meta))
     elif args[0] == "api" and args[1] != "-X":
         print(json.dumps({{"pull_request": {{"url": "u"}}}} if (root / "pr").exists() else {{}}))
     elif args[0] == "api":
@@ -194,12 +212,26 @@ if name == "gh":
         if (root / "issue").exists():
             issue.update(json.loads((root / "issue").read_text()))
         print(json.dumps(issue))
+elif name == "t3" and args[:3] == ["auth", "session", "issue"]:
+    print(json.dumps({{"sessionId": "test-session", "token": "test-read-token", "method": "bearer-access-token"}}))
+elif name == "t3" and args[:3] == ["auth", "session", "revoke"]:
+    pass
 elif name == "t3" and args[1] == "list":
     print(json.dumps(list(threads.values())))
 elif name == "t3" and args[1] == "show":
     if args[2] not in threads:
         sys.exit(f"Thread {{args[2]}} is no longer available. Thread ids belong to one environment")
     print(json.dumps({{"thread": threads[args[2]], "messages": []}}))
+elif name == "git" and args[0] == "rev-parse":
+    if (root / "nogit").exists():
+        sys.exit(128)
+    print("true")
+elif name == "git" and args[:2] == ["remote", "get-url"]:
+    remotes = json.loads((root / "remotes").read_text()) if (root / "remotes").exists() else {{}}
+    if args[2] in remotes:
+        print(remotes[args[2]])
+    else:
+        sys.exit(2)
 elif name == "git" and args[0] == "branch":
     if (root / "branches").exists() and args[2] in (root / "branches").read_text().split():
         print("+ " + args[2])
@@ -210,6 +242,47 @@ elif name == "t3" and args[1] == "start":
     (root / "threads" / tid).write_text(json.dumps(thread))
     print(json.dumps({{"threadId": tid}}))
 """
+
+
+class FakeT3:
+    """Kleiner lokaler HTTP-Stand-in für /api/orchestration/shell; zeichnet die Kopfdaten auf."""
+
+    def __init__(self, root):
+        self.root = root
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(handler):
+                with open(root / "api_calls", "a") as f:
+                    f.write(json.dumps({
+                        "path": handler.path,
+                        "protocol": handler.headers.get("x-t3-orchestration-protocol"),
+                        "auth": handler.headers.get("Authorization"),
+                    }) + "\n")
+                status = int((root / "shell_status").read_text()) if (root / "shell_status").exists() else 200
+                if handler.headers.get("x-t3-orchestration-protocol") != "2":
+                    status = 400
+                if (root / "shell_raw").exists():
+                    data = (root / "shell_raw").read_text().encode()
+                else:
+                    body = json.loads((root / "shell_response").read_text())
+                    data = json.dumps(body).encode()
+                handler.send_response(status)
+                handler.send_header("Content-Type", "application/json")
+                handler.send_header("Content-Length", str(len(data)))
+                handler.end_headers()
+                handler.wfile.write(data)
+
+            def log_message(handler, *args):
+                pass
+
+        self.server = HTTPServer(("127.0.0.1", 0), Handler)
+        self.port = self.server.server_address[1]
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
 
 
 class Schreiben(unittest.TestCase):
@@ -225,16 +298,44 @@ class Schreiben(unittest.TestCase):
         self.state = self.root / ".local/state/t3auftrag.json"
         self.config = write_config(self.root / "config.json", self.root)
 
-    def start_process(self, *args):
+    def start_process(self, *args, env=None):
+        merged = dict(os.environ, HOME=str(self.root), SSH_ORIGINAL_COMMAND="",
+                      T3AUFTRAG_CONFIG=str(self.config))
+        if env:
+            merged.update(env)
         return subprocess.Popen(
             [sys.executable, "-c", RUNNER, PATH, str(self.root / "gh"), str(self.root / "git"), *args],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-            env=dict(os.environ, HOME=str(self.root), SSH_ORIGINAL_COMMAND="", T3AUFTRAG_CONFIG=str(self.config)))
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=merged)
 
-    def run_cmd(self, *args, stdin=""):
-        p = self.start_process(*args)
+    def run_cmd(self, *args, stdin="", env=None):
+        p = self.start_process(*args, env=env)
         out, err = p.communicate(stdin, timeout=30)
         return p.returncode, out, err
+
+    def enable_t3(self, projects, status=200, raw=None):
+        runtime = self.root / ".t3" / "userdata"
+        runtime.mkdir(parents=True, exist_ok=True)
+        fake = FakeT3(self.root)
+        self.addCleanup(fake.close)
+        (runtime / "server-runtime.json").write_text(json.dumps({
+            "version": 1, "pid": 1, "origin": f"http://127.0.0.1:{fake.port}", "serverVersion": "0.1.18",
+        }))
+        if raw is not None:
+            (self.root / "shell_raw").write_text(raw)
+        else:
+            (self.root / "shell_response").write_text(json.dumps({"schemaVersion": 1, "projects": projects}))
+        if status != 200:
+            (self.root / "shell_status").write_text(str(status))
+
+    def api_calls(self):
+        path = self.root / "api_calls"
+        return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+    def set_remotes(self, remotes):
+        (self.root / "remotes").write_text(json.dumps(remotes))
+
+    def set_repo_metas(self, metas):
+        (self.root / "repo_metas.json").write_text(json.dumps(metas))
 
     def json_cmd(self, *args, stdin=""):
         rc, out, err = self.run_cmd(*args, "--json", stdin=stdin)
@@ -433,6 +534,236 @@ class Schreiben(unittest.TestCase):
         self.assertEqual(self.code("antwort", "fremd", "5", stdin="x"), "bad_request")
         self.assertEqual(self.code("stand", "fremd", "5"), "bad_request")
         self.assertEqual(self.calls(""), [])
+
+    # --- Projekte aus T3, allow/hide, Forks, check ---
+
+    def t3_project(self, pid, path, owner="0x21sh", name="homie", provider="github"):
+        identity = None if provider is None else {
+            "provider": provider, "owner": owner, "name": name, "locator": {"remoteName": "origin"},
+        }
+        return {"id": pid, "title": pid, "workspaceRoot": str(path), "repositoryIdentity": identity}
+
+    def test_projects_from_t3_use_read_only_short_lived_token(self):
+        work = self.root / "work"
+        (work / "neu").mkdir()
+        self.enable_t3([
+            self.t3_project("t3-homie", work / "homie"),
+            self.t3_project("t3-neu", work / "neu", name="newrepo"),
+        ])
+        rc, out, err = self.run_cmd("projekte", "--json")
+        self.assertEqual(rc, 0, err)
+        body = json.loads(out)
+        self.assertEqual(body["version"], 1)
+        self.assertEqual(body["helperVersion"], "0.3.0")
+        self.assertTrue(body["t3Available"])
+        rows = {row["key"]: row for row in body["projects"]}
+        self.assertEqual(rows["homie"]["repo"], REPO)
+        self.assertTrue(rows["homie"]["allowed"])
+        self.assertTrue(rows["homie"]["canStart"])
+        self.assertEqual(rows["t3-neu"]["repo"], "0x21sh/newrepo")
+        self.assertFalse(rows["t3-neu"]["allowed"])
+        self.assertFalse(rows["t3-neu"]["canStart"])
+        self.assertEqual(rows["t3-neu"]["reason"], "not_allowed")
+        self.assertNotIn("test-read-token", out + err)
+        issue_calls = self.calls("t3 auth session issue")
+        self.assertEqual(issue_calls[0][1], [
+            "auth", "session", "issue", "--scope", "orchestration:read", "--ttl", "1m", "--json"])
+        revoke_calls = self.calls("t3 auth session revoke")
+        self.assertEqual(revoke_calls[0][1], ["auth", "session", "revoke", "test-session"])
+        api = self.api_calls()
+        self.assertEqual(len(api), 1)
+        self.assertEqual(api[0], {"path": "/api/orchestration/shell", "protocol": "2",
+                                  "auth": "Bearer test-read-token"})
+
+    def test_new_t3_project_start_and_reply_need_approval(self):
+        work = self.root / "work"
+        (work / "neu").mkdir()
+        self.enable_t3([self.t3_project("t3-neu", work / "neu", name="newrepo")])
+        start = self.json_cmd("umsetzen", "t3-neu", "5", "opus")
+        self.assertEqual(start["error"]["code"], "not_allowed")
+        self.assertIn("allow t3-neu", start["error"]["message"])
+        reply = self.json_cmd("antwort", "t3-neu", "5", stdin="x")
+        self.assertEqual(reply["error"]["code"], "not_allowed")
+        self.assertEqual(self.calls("t3 thread start"), [])
+        self.assertEqual(self.calls("t3 thread send"), [])
+        self.assertEqual(self.calls("gh issue view"), [])
+        self.assertEqual(self.calls("git fetch"), [])
+
+    def test_allow_confirms_and_hide_hides_without_code_change(self):
+        work = self.root / "work"
+        (work / "neu").mkdir()
+        self.enable_t3([self.t3_project("t3-neu", work / "neu", name="newrepo")])
+        self.set_repo_metas({"0x21sh/newrepo": {
+            "defaultBranchRef": {"name": "develop"}, "isPrivate": False, "visibility": "PUBLIC"}})
+        rc, out, err = self.run_cmd("allow", "t3-neu", stdin="n\n")
+        self.assertEqual(rc, 1)
+        self.assertIn("Ordner:", out)
+        self.assertIn("Repo: 0x21sh/newrepo", out)
+        self.assertIn("Sichtbarkeit: öffentlich", out)
+        self.assertIn("Basis: origin/develop", out)
+        self.assertIn("Hinweis: Öffentliches Repo", out)
+        row = next(r for r in self.json_cmd("projects")["projects"] if r["key"] == "t3-neu")
+        self.assertFalse(row["allowed"])
+        self.assertEqual(row["reason"], "not_allowed")
+        self.assertNotIn("t3-neu", json.loads(self.config.read_text())["projects"])
+        rc, out, err = self.run_cmd("allow", "t3-neu", stdin="y\n")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("Freigegeben: t3-neu (0x21sh/newrepo)", out)
+        saved = json.loads(self.config.read_text())
+        self.assertEqual(saved["projects"]["t3-neu"]["repo"], "0x21sh/newrepo")
+        self.assertIs(saved["projects"]["t3-neu"]["allowed"], True)
+        row = next(r for r in self.json_cmd("projects")["projects"] if r["key"] == "t3-neu")
+        self.assertTrue(row["allowed"])
+        self.assertTrue(row["canStart"])
+        rc, out, err = self.run_cmd("hide", "t3-neu")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("Ausgeblendet: t3-neu", out)
+        self.assertIn("t3-neu", json.loads(self.config.read_text())["hidden"])
+        self.assertEqual([r["key"] for r in self.json_cmd("projects")["projects"]], ["homie"])
+        self.assertEqual(self.json_cmd("umsetzen", "t3-neu", "5", "opus")["error"]["code"], "bad_request")
+        self.assertEqual(self.run_cmd("allow", "t3-neu", stdin="y\n")[0], 0)
+        self.assertIn("t3-neu", [r["key"] for r in self.json_cmd("projects")["projects"]])
+
+    def test_ssh_cannot_execute_allow_or_hide(self):
+        work = self.root / "work"
+        (work / "neu").mkdir()
+        self.enable_t3([self.t3_project("t3-neu", work / "neu", name="newrepo")])
+        rc, out, err = self.run_cmd(env={"SSH_ORIGINAL_COMMAND": "allow t3-neu"})
+        self.assertEqual(rc, 1)
+        self.assertIn("nur lokal", err)
+        rc, out, err = self.run_cmd("hide", "homie", env={"SSH_ORIGINAL_COMMAND": "hide homie"})
+        self.assertEqual(rc, 1)
+        self.assertIn("nur lokal", err)
+        saved = json.loads(self.config.read_text())
+        self.assertNotIn("t3-neu", saved["projects"])
+        self.assertNotIn("hidden", saved)
+        self.assertEqual(self.calls(""), [])
+        self.assertEqual(self.api_calls(), [])
+
+    def test_fork_allow_requires_named_repo_and_start_uses_it(self):
+        work = self.root / "work"
+        (work / "fork").mkdir()
+        self.enable_t3([self.t3_project("t3-fork", work / "fork", owner="someone", name="project")])
+        self.set_remotes({"origin": "git@github.com:me/project.git",
+                          "upstream": "https://github.com/someone/project.git"})
+        rc, out, err = self.run_cmd("allow", "t3-fork", stdin="y\n")
+        self.assertEqual(rc, 1)
+        self.assertIn("upstream und origin", err)
+        self.assertNotIn("t3-fork", json.loads(self.config.read_text())["projects"])
+        rc, out, err = self.run_cmd("allow", "t3-fork", "--repo", "me/project", stdin="y\n")
+        self.assertEqual(rc, 0, err)
+        saved = json.loads(self.config.read_text())
+        self.assertEqual(saved["projects"]["t3-fork"]["repo"], "me/project")
+        self.assertIs(saved["projects"]["t3-fork"]["repoConfirmed"], True)
+        body = self.json_cmd("umsetzen", "t3-fork", "5", "opus")
+        self.assertEqual(body["model"], "opus")
+        self.assertEqual(self.mapping(), {"github.com/me/project#5": body["thread"]["id"]})
+        self.assertEqual(len(self.calls("t3 thread start")), 1)
+
+    def test_allowed_fork_without_named_repo_blocks_start(self):
+        work = self.root / "work"
+        (work / "fork").mkdir()
+        data = config_data(self.root)
+        data["projects"]["falke"] = {"path": str(work / "fork"), "repo": "me/project"}
+        self.config.write_text(json.dumps(data))
+        self.enable_t3([self.t3_project("t3-falke", work / "fork", owner="me", name="project")])
+        self.set_remotes({"origin": "https://github.com/me/project",
+                          "upstream": "https://github.com/someone/project"})
+        body = self.json_cmd("umsetzen", "falke", "5", "opus")
+        self.assertEqual(body["error"]["code"], "ambiguous_repo")
+        self.assertEqual(self.calls("t3 thread start"), [])
+
+    def test_t3_repo_change_invalidates_approval(self):
+        work = self.root / "work"
+        (work / "wechsel").mkdir()
+        data = config_data(self.root)
+        data["projects"]["wechsel"] = {"path": str(work / "wechsel"), "repo": "me/alt"}
+        self.config.write_text(json.dumps(data))
+        self.enable_t3([self.t3_project("t3-wechsel", work / "wechsel", owner="me", name="neu")])
+        self.set_remotes({"origin": "https://github.com/me/neu"})
+        body = self.json_cmd("umsetzen", "wechsel", "5", "opus")
+        self.assertEqual(body["error"]["code"], "repo_mismatch")
+        self.assertEqual(self.calls("t3 thread start"), [])
+
+    def test_projects_without_git_issues_disabled_and_archived(self):
+        work = self.root / "work"
+        for name in ("nogit", "issues", "arch"):
+            (work / name).mkdir()
+        data = config_data(self.root)
+        data["projects"]["issuesaus"] = {"path": str(work / "issues"), "repo": "0x21sh/noissues"}
+        data["projects"]["arch"] = {"path": str(work / "arch"), "repo": "0x21sh/arch"}
+        self.config.write_text(json.dumps(data))
+        self.enable_t3([
+            self.t3_project("t3-nogit", work / "nogit", provider=None),
+            self.t3_project("issuesaus", work / "issues", name="noissues"),
+            self.t3_project("arch", work / "arch", name="arch"),
+        ])
+        self.set_repo_metas({
+            "0x21sh/noissues": {"hasIssuesEnabled": False},
+            "0x21sh/arch": {"isArchived": True},
+        })
+        rows = {row["key"]: row for row in self.json_cmd("projects")["projects"]}
+        self.assertEqual(rows["t3-nogit"]["reason"], "no_git_repo")
+        self.assertFalse(rows["t3-nogit"]["usable"])
+        self.assertEqual(rows["issuesaus"]["reason"], "issues_disabled")
+        self.assertFalse(rows["issuesaus"]["usable"])
+        self.assertEqual(rows["arch"]["reason"], "archived")
+        self.assertFalse(rows["arch"]["usable"])
+        for project, code in (("t3-nogit", "no_git_repo"), ("issuesaus", "issues_disabled"),
+                              ("arch", "archived")):
+            with self.subTest(project=project):
+                self.assertEqual(self.code("umsetzen", project, "5", "opus"), code)
+                self.assertEqual(self.code("antwort", project, "5", stdin="x"), code)
+        self.assertEqual(self.calls("t3 thread start"), [])
+        rc, out, err = self.run_cmd("allow", "t3-nogit", stdin="y\n")
+        self.assertEqual(rc, 1)
+        self.assertIn("kein Git-Repo", err)
+
+    def test_unsupported_t3_version_is_clear_not_empty_list(self):
+        self.enable_t3([], status=400)
+        rc, out, err = self.run_cmd("projects", "--json")
+        self.assertEqual(rc, 1)
+        body = json.loads(out)
+        self.assertEqual(body["error"]["code"], "t3_unsupported")
+        self.assertIn("T3-Version", body["error"]["message"])
+        self.assertIn("nicht unterstützt", body["error"]["message"])
+        self.assertNotIn("test-read-token", out + err)
+        self.assertEqual(len(self.calls("t3 auth session revoke")), 1)
+        rc, out, err = self.run_cmd("check")
+        self.assertEqual(rc, 1)
+        self.assertIn("T3-Version nicht unterstützt", err)
+        self.assertIn("Nächster Schritt: T3 Code aktualisieren", err)
+        self.assertNotIn(str(self.root), out + err)
+        self.assertNotIn("test-read-token", out + err)
+        rc, out, err = self.run_cmd("check", "--json")
+        self.assertEqual(rc, 1)
+        report = json.loads(out)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["checks"][-1]["nextStep"], "T3 Code aktualisieren")
+
+    def test_check_success_and_first_failure_with_next_step(self):
+        work = self.root / "work"
+        self.enable_t3([self.t3_project("t3-homie", work / "homie")])
+        rc, out, err = self.run_cmd("check")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("OK  Helfer erreichbar", out)
+        self.assertIn("OK  T3 läuft", out)
+        self.assertIn("OK  gh ist angemeldet", out)
+        self.assertIn("OK  1 nutzbares Projekt", out)
+        self.assertIn("OK  3 Modell(e) wählbar", out)
+        self.assertNotIn(str(self.root), out + err)
+        self.assertNotIn("test-read-token", out + err)
+        (self.root / "fail").write_text("api user")
+        rc, out, err = self.run_cmd("check")
+        self.assertEqual(rc, 1)
+        self.assertIn("FEHLER: gh ist nicht angemeldet", err)
+        self.assertIn("Nächster Schritt: gh auth login", err)
+        (self.root / "fail").unlink()
+        (self.root / "nogit").touch()
+        rc, out, err = self.run_cmd("check")
+        self.assertEqual(rc, 1)
+        self.assertIn("Kein nutzbares Projekt", err)
+        self.assertIn("Nächster Schritt:", err)
 
 
 if __name__ == "__main__":

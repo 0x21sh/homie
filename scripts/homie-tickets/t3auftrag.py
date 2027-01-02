@@ -5,6 +5,7 @@ Projekte, Modelle, Slot-Limit und Auftragsvorlage kommen aus einer Konfiguration
 (siehe t3auftrag.example.json). Der Speicherort lässt sich mit T3AUFTRAG_CONFIG setzen.
 """
 import fcntl, json, os, re, shlex, shutil, string, subprocess, sys, time
+import urllib.error, urllib.parse, urllib.request
 
 HOME = os.path.expanduser("~")
 T3 = os.environ.get("T3AUFTRAG_T3") or f"{HOME}/.local/bin/t3"
@@ -14,6 +15,8 @@ STATE = os.environ.get("T3AUFTRAG_STATE") or f"{HOME}/.local/state/t3auftrag.jso
 CONFIG = os.environ.get("T3AUFTRAG_CONFIG") or os.path.join(
     os.environ.get("XDG_CONFIG_HOME") or f"{HOME}/.config", "t3auftrag", "config.json"
 )
+T3_PROTOCOL = "2"
+HELPER_VERSION = "0.3.0"
 # Sekunden. Ohne Grenzen hielte ein hängender Aufruf die Startsperre für alle fest.
 CMD_TIMEOUT = 30
 START_TIMEOUT = 180  # legt auch das Worktree an
@@ -24,6 +27,7 @@ PROJECT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 MODEL_ALIAS = re.compile(r"[a-z][a-z0-9-]{0,31}")
 PROMPT_FIELDS = {"nr", "repo", "title", "project"}
+WRITE_PERMISSIONS = {"WRITE", "MAINTAIN", "ADMIN"}
 
 # Heuristik für die Modellwahl: viel Umfang / Zustandslogik -> complex, sonst default.
 RISK_WORDS = {
@@ -59,13 +63,13 @@ def _config_value(raw, camel, snake, default=None):
     return raw.get(snake, default)
 
 
-def load_config():
+def _load_config_file(path):
     """Liest und prüft die Konfigurationsdatei. Projekte, Modelle, Limit und Vorlage stehen dort."""
     try:
-        with open(CONFIG, encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             raw = json.load(f)
     except FileNotFoundError:
-        _config_error(f"Datei fehlt: {CONFIG}")
+        _config_error(f"Datei fehlt: {path}")
     except OSError as e:
         _config_error(f"Datei nicht lesbar: {e}")
     except (ValueError, RecursionError) as e:
@@ -98,10 +102,17 @@ def load_config():
     if default_model is not None and (not isinstance(default_model, str) or default_model not in models):
         _config_error("defaultModel verweist auf kein Modell")
 
+    hidden_raw = raw.get("hidden", [])
+    if not isinstance(hidden_raw, list) or any(
+        not isinstance(item, str) or not PROJECT_NAME.fullmatch(item) for item in hidden_raw
+    ):
+        _config_error("hidden muss eine Liste gültiger Projektschlüssel sein")
+    hidden = set(hidden_raw)
+
     projects_raw = raw.get("projects")
     if not isinstance(projects_raw, dict) or not projects_raw:
         _config_error("projects fehlt oder ist leer")
-    projects = {}
+    projects, allowed, repo_confirmed = {}, {}, {}
     for name, value in projects_raw.items():
         if not isinstance(name, str) or not PROJECT_NAME.fullmatch(name):
             _config_error(f"ungültiger Projektname '{name}'")
@@ -112,7 +123,15 @@ def load_config():
             _config_error(f"Projekt '{name}' braucht path und repo")
         if not isinstance(repo, str) or not REPO.fullmatch(repo):
             _config_error(f"Projekt '{name}': repo muss owner/name sein")
+        allowed_value = value.get("allowed", True)
+        if type(allowed_value) is not bool:
+            _config_error(f"Projekt '{name}': allowed muss true oder false sein")
+        confirmed_value = value.get("repoConfirmed", False)
+        if type(confirmed_value) is not bool:
+            _config_error(f"Projekt '{name}': repoConfirmed muss true oder false sein")
         projects[name] = (os.path.expandvars(os.path.expanduser(path.strip())), repo)
+        allowed[name] = allowed_value
+        repo_confirmed[name] = confirmed_value
 
     prompt = raw.get("prompt")
     if not isinstance(prompt, str) or not prompt.strip():
@@ -141,9 +160,32 @@ def load_config():
         "defaultModel": default_model,
         "prompt": prompt,
         "projects": projects,
+        "allowed": allowed,
+        "repoConfirmed": repo_confirmed,
+        "hidden": hidden,
         "models": models,
         "recommendation": recommendation,
     }
+
+
+def load_config():
+    return _load_config_file(CONFIG)
+
+
+def save_config(raw):
+    """Schreibt die Konfiguration atomar und prüft sie vor dem Ersetzen."""
+    directory = os.path.dirname(os.path.abspath(CONFIG))
+    os.makedirs(directory, exist_ok=True)
+    tmp = CONFIG + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(raw, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        _load_config_file(tmp)
+        os.replace(tmp, CONFIG)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
 
 
 def usage():
@@ -162,6 +204,10 @@ def usage():
   antwort <projekt> <nr>      (Text über stdin)
   zuweisen <projekt> <nr>     (Issue dem eigenen GitHub-Konto zuweisen)
   freigeben <projekt> <nr>    (eigene Zuweisung entfernen)
+  projekte [--json]          (sichtbare T3-Projekte und ihr Zustand)
+  check [--json]              (Voraussetzungen prüfen und nächsten Schritt nennen)
+  allow <projekt> [--repo owner/name]  (nur lokal auf dem T3-Rechner freigeben)
+  hide <projekt>              (nur lokal auf dem T3-Rechner ausblenden)
   zuweisen, freigeben, umsetzen <projekt> <nr> <modell> und antwort nehmen auch --json
 Projekte: """ + ", ".join(config["projects"]) + (
         f"\nModelle: {', '.join(config['models'])} (ohne Modell gibt es nur die Empfehlung, es startet nichts)"
@@ -174,14 +220,632 @@ def run(*cmd, cwd=None, stdin=None, timeout=None):
         r = subprocess.run(cmd, cwd=cwd, input=stdin, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         die(f"{os.path.basename(cmd[0])} antwortet nicht (nach {timeout} s abgebrochen)")
+    except OSError as e:
+        die(str(e))
     if r.returncode:
         die((r.stderr or r.stdout).strip())
     return r.stdout.strip()
 
 
+def try_capture(*cmd, cwd=None, stdin=None, timeout=None):
+    """Wie run, aber Fehler und Timeouts werden als None zurückgegeben."""
+    try:
+        return subprocess.run(cmd, cwd=cwd, input=stdin, capture_output=True, text=True,
+                              timeout=timeout or CMD_TIMEOUT)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def _runtime_paths():
+    if os.environ.get("T3AUFTRAG_RUNTIME"):
+        return [os.environ["T3AUFTRAG_RUNTIME"]]
+    base = os.environ.get("T3CODE_HOME") or os.path.join(HOME, ".t3")
+    return [os.path.join(base, "userdata", "server-runtime.json"), os.path.join(base, "server-runtime.json")]
+
+
+def _runtime_info():
+    path = next((p for p in _runtime_paths() if os.path.isfile(p)), None)
+    if path is None:
+        raise Fehler("t3_unavailable", "T3 läuft nicht oder wurde noch nicht gestartet")
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, ValueError, RecursionError):
+        raise Fehler("t3_unavailable", "T3 ist nicht erreichbar") from None
+    if not isinstance(raw, dict) or raw.get("version") != 1:
+        raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Laufzeitformat)")
+    origin = raw.get("origin")
+    if not isinstance(origin, str):
+        raise Fehler("t3_unavailable", "T3 ist nicht erreichbar")
+    parts = urllib.parse.urlsplit(origin)
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        raise Fehler("t3_unavailable", "T3 ist nicht erreichbar")
+    version = raw.get("serverVersion") if isinstance(raw.get("serverVersion"), str) else None
+    return f"{parts.scheme}://{parts.netloc}", version
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _http_get_json(url, token):
+    request = urllib.request.Request(url, headers={
+        "Authorization": f"Bearer {token}",
+        "x-t3-orchestration-protocol": T3_PROTOCOL,
+        "Accept": "application/json",
+    })
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    try:
+        with opener.open(request, timeout=CMD_TIMEOUT) as response:
+            body = response.read(5_000_000)
+    except urllib.error.HTTPError as exc:
+        if exc.code in {400, 404, 405, 406, 415, 422, 501}:
+            raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Protokoll 2)") from None
+        if exc.code in {401, 403}:
+            raise Fehler("t3_unavailable", "T3 hat die Leseanfrage abgelehnt") from None
+        raise Fehler("t3_unavailable", f"T3 antwortet nicht (HTTP {exc.code})") from None
+    except (urllib.error.URLError, OSError, ValueError):
+        raise Fehler("t3_unavailable", "T3 ist nicht erreichbar") from None
+    try:
+        return json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (ungültige Antwort)") from None
+
+
+def _parse_t3_projects(data):
+    if not isinstance(data, dict) or not isinstance(data.get("projects"), list):
+        raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Projektliste fehlt)")
+    projects = []
+    for raw in data["projects"]:
+        if not isinstance(raw, dict):
+            raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Projektformat)")
+        pid, path = raw.get("id"), raw.get("workspaceRoot")
+        if (not isinstance(pid, str) or not PROJECT_NAME.fullmatch(pid)
+                or not isinstance(path, str) or not path.strip()):
+            raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Projektformat)")
+        title = raw.get("title") if isinstance(raw.get("title"), str) and raw["title"].strip() else pid
+        identity = raw.get("repositoryIdentity")
+        provider = repo = None
+        if isinstance(identity, dict):
+            raw_provider = identity.get("provider")
+            if isinstance(raw_provider, str) and raw_provider.strip():
+                provider = raw_provider.strip().lower()
+            owner, name = identity.get("owner"), identity.get("name")
+            if isinstance(owner, str) and isinstance(name, str) and REPO.fullmatch(f"{owner}/{name}"):
+                repo = f"{owner}/{name}"
+        elif identity is not None:
+            raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Projektformat)")
+        projects.append({
+            "id": pid, "title": title, "path": path, "archived": bool(raw.get("archivedAt")),
+            "provider": provider, "repo": repo,
+        })
+    return projects
+
+
+def _t3_projects():
+    origin, version = _runtime_info()
+    issued = try_capture(T3, "auth", "session", "issue", "--scope", "orchestration:read",
+                         "--ttl", "1m", "--json")
+    if issued is None:
+        raise Fehler("t3_unavailable", "T3 ist nicht erreichbar")
+    if issued.returncode:
+        error = (issued.stderr or issued.stdout or "").lower()
+        if any(word in error for word in ("unknown option", "unknown scope", "unexpected argument", "invalid value")):
+            raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Sitzungstoken)")
+        raise Fehler("t3_unavailable", "T3 konnte keine Leseberechtigung ausstellen")
+    try:
+        session = json.loads(issued.stdout)
+    except (ValueError, RecursionError):
+        raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Sitzungstoken)") from None
+    token, session_id = (session.get("token"), session.get("sessionId")) if isinstance(session, dict) else (None, None)
+    if not isinstance(session_id, str) or not session_id:
+        raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Sitzungstoken)")
+    try:
+        if not isinstance(token, str) or not token:
+            raise Fehler("t3_unsupported", "T3-Version nicht unterstützt (Sitzungstoken)")
+        data = _http_get_json(f"{origin}/api/orchestration/shell", token)
+    finally:
+        # Nur lesen und sofort widerrufen; Fehler beim Widerruf verdecken nicht die Antwort.
+        try:
+            subprocess.run([T3, "auth", "session", "revoke", session_id],
+                           capture_output=True, text=True, timeout=min(CMD_TIMEOUT, 10), check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    return _parse_t3_projects(data), version
+
+
+def _norm_path(path):
+    return os.path.realpath(os.path.expanduser(path.strip()))
+
+
+def _config_record(config, name):
+    path, repo = config["projects"][name]
+    return {
+        "key": name, "id": None, "name": name, "path": path, "repo": repo, "t3Repo": None,
+        "provider": "github", "allowed": config["allowed"].get(name, True),
+        "repoConfirmed": config["repoConfirmed"].get(name, False),
+        "hidden": name in config["hidden"], "archivedProject": False,
+        "fromConfig": True, "fromT3": False,
+    }
+
+
+def _t3_record(config, tp):
+    alias = next((name for name, (path, _) in config["projects"].items()
+                  if _norm_path(path) == _norm_path(tp["path"])), None)
+    if alias is None and tp["id"] in config["projects"]:
+        alias = tp["id"]
+    key = alias or tp["id"]
+    hidden = key in config["hidden"] or tp["id"] in config["hidden"]
+    if alias is not None:
+        path, repo = config["projects"][alias]
+        return {
+            "key": alias, "id": tp["id"], "name": tp["title"], "path": path, "repo": repo,
+            "t3Repo": tp["repo"], "provider": tp["provider"] or "github",
+            "allowed": config["allowed"].get(alias, True),
+            "repoConfirmed": config["repoConfirmed"].get(alias, False),
+            "hidden": hidden, "archivedProject": tp["archived"],
+            "fromConfig": True, "fromT3": True,
+        }
+    repo = tp["repo"] if tp["provider"] == "github" else None
+    return {
+        "key": key, "id": tp["id"], "name": tp["title"], "path": tp["path"], "repo": repo,
+        "t3Repo": tp["repo"], "provider": tp["provider"],
+        "allowed": False, "repoConfirmed": False, "hidden": hidden,
+        "archivedProject": tp["archived"], "fromConfig": False, "fromT3": True,
+    }
+
+
+def _merge_records(config, t3_list):
+    records = [_t3_record(config, tp) for tp in t3_list]
+    matched = {rec["key"] for rec in records if rec["fromConfig"]}
+    matched_paths = {_norm_path(tp["path"]) for tp in t3_list}
+    for name in config["projects"]:
+        if name in matched:
+            continue
+        rec = _config_record(config, name)
+        if _norm_path(rec["path"]) in matched_paths:
+            continue
+        records.append(rec)
+    return records
+
+
+def _match_records(records, name):
+    strict = [rec for rec in records if rec["key"] == name or rec["id"] == name]
+    if len(strict) == 1:
+        return strict[0]
+    if len(strict) > 1:
+        raise Fehler("bad_request", f"mehrere Projekte passen zu '{name}'")
+    matches = []
+    norm = _norm_path(name) if os.path.isabs(os.path.expanduser(name)) else None
+    for rec in records:
+        if rec["name"] == name:
+            matches.append(rec)
+        elif rec["repo"] and rec["repo"].casefold() == name.casefold():
+            matches.append(rec)
+        elif norm is not None and _norm_path(rec["path"]) == norm:
+            matches.append(rec)
+    if not matches:
+        raise Fehler("bad_request", f"unbekanntes Projekt '{name}'")
+    if len(matches) > 1:
+        raise Fehler("bad_request", f"mehrere Projekte passen zu '{name}'")
+    return matches[0]
+
+
+def _record_for_visible(name):
+    config = load_config()
+    if name in config["projects"]:
+        rec = _config_record(config, name)
+        if rec["hidden"]:
+            raise Fehler("bad_request", f"Projekt '{name}' ist ausgeblendet")
+        return rec
+    try:
+        t3_list, _ = _t3_projects()
+    except Fehler as exc:
+        if exc.code == "t3_unavailable" and not any(os.path.isfile(p) for p in _runtime_paths()):
+            raise Fehler("bad_request", f"unbekanntes Projekt '{name}'") from None
+        raise
+    rec = _match_records(_merge_records(config, t3_list), name)
+    if rec["hidden"]:
+        raise Fehler("bad_request", f"Projekt '{name}' ist ausgeblendet")
+    return rec
+
+
+def _record_for_start(name):
+    config = load_config()
+    if name in config["projects"]:
+        rec = _config_record(config, name)
+        if rec["hidden"]:
+            raise Fehler("bad_request", f"Projekt '{name}' ist ausgeblendet")
+        try:
+            t3_list, _ = _t3_projects()
+        except Fehler:
+            return rec
+        match = next((tp for tp in t3_list if _norm_path(tp["path"]) == _norm_path(rec["path"])), None)
+        if match is not None:
+            rec = dict(rec)
+            rec.update({"id": match["id"], "name": match["title"], "t3Repo": match["repo"],
+                        "provider": match["provider"] or rec["provider"],
+                        "archivedProject": match["archived"], "fromT3": True})
+        return rec
+    try:
+        t3_list, _ = _t3_projects()
+    except Fehler as exc:
+        if exc.code == "t3_unavailable" and not any(os.path.isfile(p) for p in _runtime_paths()):
+            raise Fehler("bad_request", f"unbekanntes Projekt '{name}'") from None
+        raise
+    rec = _match_records(_merge_records(config, t3_list), name)
+    if rec["hidden"]:
+        raise Fehler("bad_request", f"Projekt '{name}' ist ausgeblendet")
+    return rec
+
+
+def _find_any(name, *, require_t3=False):
+    config = load_config()
+    t3_list, t3_error = [], None
+    try:
+        t3_list, _ = _t3_projects()
+    except Fehler as exc:
+        t3_error = exc
+    if require_t3 and t3_error is not None:
+        raise t3_error
+    records = _merge_records(config, t3_list)
+    try:
+        rec = _match_records(records, name)
+    except Fehler:
+        if t3_error is not None and (require_t3 or name not in config["projects"]):
+            raise t3_error from None
+        raise
+    if require_t3 and not rec["fromT3"]:
+        raise Fehler("bad_request", f"Projekt '{name}' steht nicht in T3")
+    return rec
+
+
 def project(name):
-    projects = load_config()["projects"]
-    return projects.get(name) or die(f"unbekanntes Projekt '{name}'")
+    rec = _record_for_visible(name)
+    if rec["provider"] != "github":
+        raise Fehler("unsupported_provider", f"Projekt '{name}' nutzt einen noch nicht unterstützten Anbieter")
+    if not rec["repo"]:
+        raise Fehler("no_git_repo", f"Projekt '{name}' hat kein GitHub-Repo")
+    return rec["path"], rec["repo"]
+
+
+# --- T3-Projekte, Freigabe und Prüfung (docs/design/t3-tickets-any-repo.md, Abschnitte 3, 7, 8, 9) ---
+
+REASON_TEXT = {
+    "project_archived": "T3-Projekt ist archiviert",
+    "unsupported_provider": "Anbieter wird noch nicht unterstützt",
+    "no_git_repo": "Kein Git-Repo",
+    "archived": "Repo ist archiviert – nur ansehen",
+    "issues_disabled": "Issues sind aus",
+    "repo_mismatch": "Freigegebenes Repo passt nicht zu T3",
+    "ambiguous_repo": "Fork mit upstream und origin: Repo bei der Freigabe nennen",
+    "not_allowed": "Nicht freigegeben – Starten und Antworten sind aus",
+    "github_unavailable": "GitHub nicht erreichbar",
+    "no_write_permission": "Keine Schreibrechte im Repo",
+}
+
+
+def _github_repo_meta(repo):
+    result = try_capture(GH, "repo", "view", repo, "--json",
+                         "isArchived,hasIssuesEnabled,viewerPermission,defaultBranchRef,isPrivate,visibility")
+    if result is None or result.returncode:
+        raise Fehler("github_unavailable", "GitHub-Repo konnte nicht abgefragt werden")
+    try:
+        meta = json.loads(result.stdout)
+    except (ValueError, RecursionError):
+        raise Fehler("github_unavailable", "GitHub-Repo-Antwort war ungültig") from None
+    if not isinstance(meta, dict):
+        raise Fehler("github_unavailable", "GitHub-Repo-Antwort war ungültig")
+    branch = meta.get("defaultBranchRef")
+    if isinstance(branch, dict):
+        branch = branch.get("name")
+    if not isinstance(branch, str) or not branch:
+        branch = None
+    permission = meta.get("viewerPermission")
+    permission = permission.upper() if isinstance(permission, str) else None
+    is_private = meta.get("isPrivate") if type(meta.get("isPrivate")) is bool else None
+    visibility = meta.get("visibility")
+    if isinstance(visibility, str):
+        visibility = visibility.lower()
+    elif is_private is not None:
+        visibility = "private" if is_private else "public"
+    else:
+        visibility = None
+    return {
+        "archived": meta.get("isArchived") is True,
+        "issuesEnabled": meta.get("hasIssuesEnabled") is True,
+        "permission": permission,
+        "defaultBranch": branch,
+        "isPrivate": is_private,
+        "visibility": visibility,
+    }
+
+
+def _repo_from_url(url):
+    text = url.strip().rstrip("/")
+    if text.endswith(".git"):
+        text = text[:-4]
+    match = re.fullmatch(r"https?://(?:[^@/]+@)?(?:www\.)?github\.com/([^/]+)/([^/]+)", text, re.I)
+    if match is None:
+        match = re.fullmatch(r"(?:ssh://)?(?:[^@/]+@)?github\.com[:/]([^/]+)/([^/]+)", text, re.I)
+    if match is None:
+        return None
+    repo = f"{match.group(1)}/{match.group(2)}"
+    return repo if REPO.fullmatch(repo) else None
+
+
+def _git_remote_repo(path, remote):
+    result = try_capture(GIT, "remote", "get-url", remote, cwd=path)
+    if result is None or result.returncode:
+        return None
+    return _repo_from_url(result.stdout)
+
+
+def _fork_state(path, t3_repo):
+    inside = try_capture(GIT, "rev-parse", "--is-inside-work-tree", cwd=path)
+    is_repo = bool(inside is not None and inside.returncode == 0 and inside.stdout.strip() == "true")
+    origin = _git_remote_repo(path, "origin") if is_repo else None
+    upstream = _git_remote_repo(path, "upstream") if is_repo else None
+    candidates = []
+    for repo in (origin, upstream, t3_repo):
+        if repo and all(repo.casefold() != old.casefold() for old in candidates):
+            candidates.append(repo)
+    ambiguous = bool(origin and upstream and origin.casefold() != upstream.casefold())
+    return {"isRepo": is_repo, "origin": origin, "upstream": upstream,
+            "ambiguous": ambiguous, "candidates": candidates}
+
+
+def _candidate_in(repo, fork):
+    return any(repo.casefold() == candidate.casefold() for candidate in fork["candidates"])
+
+
+def _evaluate_project(rec, meta, fork):
+    structural = None
+    if rec["archivedProject"]:
+        structural = "project_archived"
+    elif rec["provider"] is not None and rec["provider"] != "github":
+        structural = "unsupported_provider"
+    elif not rec["repo"] or not fork["isRepo"]:
+        structural = "no_git_repo"
+    if structural is not None:
+        return {"usable": False, "canStart": False, "reason": structural}
+    if meta is None:
+        return {"usable": False, "canStart": False, "reason": "github_unavailable"}
+    usable = not meta["archived"] and meta["issuesEnabled"]
+    reason = None
+    if meta["archived"]:
+        reason = "archived"
+    elif not meta["issuesEnabled"]:
+        reason = "issues_disabled"
+    elif (rec["fromT3"] and rec["t3Repo"] and rec["repo"]
+          and rec["t3Repo"].casefold() != rec["repo"].casefold()
+          and not (rec["repoConfirmed"] and _candidate_in(rec["repo"], fork))):
+        reason = "repo_mismatch"
+    elif rec["allowed"] and fork["ambiguous"] and not rec["repoConfirmed"]:
+        reason = "ambiguous_repo"
+    elif not rec["allowed"]:
+        reason = "not_allowed"
+    elif rec["repoConfirmed"] and fork["candidates"] and not _candidate_in(rec["repo"], fork):
+        reason = "repo_mismatch"
+    elif fork["ambiguous"] and not rec["repoConfirmed"]:
+        reason = "ambiguous_repo"
+    elif meta["permission"] is not None and meta["permission"] not in WRITE_PERMISSIONS:
+        reason = "no_write_permission"
+    return {"usable": usable, "canStart": reason is None, "reason": reason}
+
+
+def _project_rows(config, t3_list):
+    records = [rec for rec in _merge_records(config, t3_list) if not rec["hidden"]]
+    rows, meta_cache, fork_cache = [], {}, {}
+    for rec in records:
+        repo = rec["repo"]
+        fork_key = (rec["path"], (rec["t3Repo"] or repo or "").casefold())
+        if fork_key not in fork_cache:
+            fork_cache[fork_key] = _fork_state(rec["path"], rec["t3Repo"] or repo)
+        fork = fork_cache[fork_key]
+        meta = None
+        if rec["provider"] in {None, "github"} and repo:
+            meta_key = repo.casefold()
+            if meta_key not in meta_cache:
+                try:
+                    meta_cache[meta_key] = _github_repo_meta(repo)
+                except Fehler:
+                    meta_cache[meta_key] = None
+            meta = meta_cache[meta_key]
+        state = _evaluate_project(rec, meta, fork)
+        reason = state["reason"]
+        rows.append({
+            "key": rec["key"], "name": rec["name"], "repo": repo, "provider": rec["provider"],
+            "path": rec["path"], "t3Id": rec["id"],
+            "allowed": rec["allowed"], "repoConfirmed": rec["repoConfirmed"],
+            "usable": state["usable"], "canStart": state["canStart"],
+            "reason": reason, "reasonText": REASON_TEXT.get(reason),
+            "archived": bool(rec["archivedProject"] or (meta and meta["archived"])),
+            "issuesEnabled": meta["issuesEnabled"] if meta else None,
+            "permission": meta["permission"] if meta else None,
+            "defaultBranch": meta["defaultBranch"] if meta else None,
+            "visibility": meta["visibility"] if meta else None,
+            "isPrivate": meta["isPrivate"] if meta else None,
+            "fork": fork["ambiguous"], "source": "t3" if rec["fromT3"] else "config",
+        })
+    return rows
+
+
+def projects_json():
+    config = load_config()
+    t3_list, t3_version = _t3_projects()
+    return {"version": 1, "helperVersion": HELPER_VERSION, "generatedAt": jetzt(),
+            "t3Available": True, "t3Version": t3_version,
+            "projects": _project_rows(config, t3_list)}
+
+
+def projects_text():
+    rows = projects_json()["projects"]
+    if not rows:
+        print("Keine Projekte.")
+    for row in rows:
+        state = row["reasonText"] or "Start möglich"
+        print(f"{row['key']}\t{row['repo'] or '-'}\t{state}")
+
+
+def _read_raw_config():
+    try:
+        with open(CONFIG, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, ValueError, RecursionError) as exc:
+        _config_error(str(exc))
+    if not isinstance(raw, dict):
+        _config_error("JSON-Objekt erwartet")
+    return raw
+
+
+def allow_project(name, repo_choice=None):
+    config = load_config()
+    rec = _find_any(name, require_t3=True)
+    if rec["provider"] not in {None, "github"}:
+        raise Fehler("unsupported_provider", f"Projekt '{name}' nutzt einen noch nicht unterstützten Anbieter")
+    if rec["archivedProject"]:
+        raise Fehler("project_archived", f"Projekt '{name}' ist in T3 archiviert")
+    if not rec["t3Repo"]:
+        raise Fehler("no_git_repo", f"Projekt '{name}' hat kein Git-Repo")
+    fork = _fork_state(rec["path"], rec["t3Repo"])
+    if not fork["isRepo"]:
+        raise Fehler("no_git_repo", f"Projekt '{name}' hat kein Git-Repo")
+    candidates = fork["candidates"]
+    if repo_choice is not None:
+        repo_choice = repo_choice.strip()
+        if not REPO.fullmatch(repo_choice):
+            raise Fehler("bad_request", "--repo muss owner/name sein")
+        chosen = next((c for c in candidates if c.casefold() == repo_choice.casefold()), None)
+        if chosen is None:
+            raise Fehler("bad_request",
+                         f"Repo '{repo_choice}' gehört nicht zum Projekt; möglich: {', '.join(candidates)}")
+        confirmed = True
+    elif fork["ambiguous"]:
+        raise Fehler("ambiguous_repo",
+                     f"upstream und origin unterscheiden sich; Repo nennen: allow {rec['key']} --repo <repo> "
+                     f"({', '.join(candidates)})")
+    else:
+        chosen = rec["t3Repo"]
+        confirmed = bool(rec["repoConfirmed"] and rec["repo"].casefold() == chosen.casefold())
+    meta = _github_repo_meta(chosen)
+    if meta["archived"]:
+        raise Fehler("archived", f"Repo {chosen} ist archiviert und nicht freigebbar")
+    if not meta["issuesEnabled"]:
+        raise Fehler("issues_disabled", f"Repo {chosen} hat Issues ausgeschaltet")
+    if meta["permission"] is not None and meta["permission"] not in WRITE_PERMISSIONS:
+        raise Fehler("no_write_permission", f"Keine Schreibrechte in {chosen}")
+    branch = meta["defaultBranch"] or "main"
+    public = meta["isPrivate"] is False or meta["visibility"] == "public"
+    visibility = "öffentlich" if public else "privat" if meta["isPrivate"] is True or meta["visibility"] == "private" else "unbekannt"
+    print(f"Projekt: {rec['name']} ({rec['key']})")
+    print(f"Ordner: {rec['path']}")
+    print(f"Repo: {chosen}")
+    print(f"Sichtbarkeit: {visibility}")
+    print(f"Basis: origin/{branch}")
+    if public:
+        print("Hinweis: Öffentliches Repo – jeder kann dort Issues schreiben.")
+    print("Freigeben? [y/N] ", end="", flush=True)
+    answer = sys.stdin.readline().strip().lower()
+    if answer not in {"y", "yes", "j", "ja"}:
+        die("Freigabe abgebrochen")
+    raw = _read_raw_config()
+    projects_raw = raw.setdefault("projects", {})
+    if not isinstance(projects_raw, dict):
+        _config_error("projects fehlt oder ist leer")
+    entry = projects_raw.get(rec["key"])
+    entry = dict(entry) if isinstance(entry, dict) else {}
+    entry["path"] = rec["path"]
+    entry["repo"] = chosen
+    entry["allowed"] = True
+    if confirmed:
+        entry["repoConfirmed"] = True
+    else:
+        entry.pop("repoConfirmed", None)
+    projects_raw[rec["key"]] = entry
+    hidden = raw.get("hidden")
+    if isinstance(hidden, list):
+        remove = {rec["key"]} | ({rec["id"]} if rec["id"] else set())
+        hidden = [item for item in hidden if item not in remove]
+        if hidden:
+            raw["hidden"] = hidden
+        else:
+            raw.pop("hidden", None)
+    save_config(raw)
+    return {"version": 1, "project": rec["key"], "repo": chosen, "allowed": True}
+
+
+def hide_project(name):
+    rec = _find_any(name, require_t3=False)
+    raw = _read_raw_config()
+    hidden = raw.get("hidden")
+    hidden = list(hidden) if isinstance(hidden, list) else []
+    keys = [rec["key"]] + ([rec["id"]] if rec["id"] and rec["id"] != rec["key"] else [])
+    for key in keys:
+        if key not in hidden:
+            hidden.append(key)
+    raw["hidden"] = hidden
+    save_config(raw)
+    return {"version": 1, "project": rec["key"], "hidden": True}
+
+
+def check_report():
+    checks = []
+
+    def add(name, ok, message, next_step=None):
+        checks.append({"name": name, "ok": ok, "message": message, "nextStep": next_step})
+
+    try:
+        config = load_config()
+    except Fehler:
+        add("helper", False, "Konfiguration fehlt oder ist ungültig",
+            "t3auftrag.example.json als Konfiguration kopieren und anpassen")
+        return False, checks
+    add("helper", True, "Helfer erreichbar und Konfiguration gültig")
+    try:
+        t3_list, t3_version = _t3_projects()
+    except Fehler as exc:
+        if exc.code == "t3_unsupported":
+            add("t3", False, "T3-Version nicht unterstützt", "T3 Code aktualisieren")
+        else:
+            add("t3", False, "T3 läuft nicht oder ist nicht erreichbar", "T3 Code auf dem T3-Rechner starten")
+        return False, checks
+    detail = "T3 läuft und wird unterstützt" + (f" ({t3_version})" if t3_version else "")
+    add("t3", True, detail)
+    gh = try_capture(GH, "api", "user", "--jq", ".login")
+    if gh is None or gh.returncode or not gh.stdout.strip():
+        add("gh", False, "gh ist nicht angemeldet", "gh auth login")
+        return False, checks
+    add("gh", True, "gh ist angemeldet")
+    rows = _project_rows(config, t3_list)
+    usable = [row for row in rows if row["usable"]]
+    if not usable:
+        reasons = sorted({row["reasonText"] for row in rows if row["reasonText"]})
+        message = "Kein nutzbares Projekt" + (f" ({'; '.join(reasons)})" if reasons else "")
+        add("projects", False, message,
+            "Projekt in T3 Code mit GitHub-Repo anlegen oder die genannte Ursache beheben")
+        return False, checks
+    add("projects", True, f"{len(usable)} nutzbares Projekt(e)")
+    if not config["models"]:
+        add("models", False, "Kein Modell konfiguriert", "Modelle in der Konfiguration eintragen")
+        return False, checks
+    add("models", True, f"{len(config['models'])} Modell(e) wählbar")
+    return True, checks
+
+
+def check_ausgabe(json_mode):
+    ok, checks = check_report()
+    if json_mode:
+        print(json.dumps({"version": 1, "ok": ok, "checks": checks}, ensure_ascii=False))
+    else:
+        for check in checks:
+            if check["ok"]:
+                print(f"OK  {check['message']}")
+            else:
+                print(f"FEHLER: {check['message']}", file=sys.stderr)
+                print(f"Nächster Schritt: {check['nextStep']}", file=sys.stderr)
+    sys.exit(0 if ok else 1)
 
 
 def number(s):
@@ -569,14 +1233,50 @@ def sperren(lock):
             time.sleep(0.1)
 
 
+def _check_startable(rec):
+    fork = _fork_state(rec["path"], rec["t3Repo"] or rec["repo"])
+    key = rec["key"]
+    if rec["archivedProject"]:
+        raise Fehler("project_archived", f"Projekt '{key}' ist in T3 archiviert – nur ansehen")
+    if rec["provider"] is not None and rec["provider"] != "github":
+        raise Fehler("unsupported_provider", f"Projekt '{key}' nutzt einen noch nicht unterstützten Anbieter")
+    if not rec["repo"] or not fork["isRepo"]:
+        raise Fehler("no_git_repo", f"Projekt '{key}' hat kein Git-Repo")
+    if (rec["fromT3"] and rec["t3Repo"] and rec["t3Repo"].casefold() != rec["repo"].casefold()
+            and not (rec["repoConfirmed"] and _candidate_in(rec["repo"], fork))):
+        raise Fehler("repo_mismatch",
+                     f"Repo von T3 ({rec['t3Repo']}) passt nicht zur Freigabe ({rec['repo']})")
+    if not rec["allowed"]:
+        raise Fehler("not_allowed",
+                     f"Projekt '{key}' ist nicht freigegeben; nächster Schritt auf dem T3-Rechner: "
+                     f"homie-tickets allow {key}")
+    if fork["ambiguous"] and not rec["repoConfirmed"]:
+        raise Fehler("ambiguous_repo",
+                     f"upstream und origin unterscheiden sich; auf dem T3-Rechner neu freigeben: "
+                     f"homie-tickets allow {key} --repo owner/name")
+    if rec["repoConfirmed"] and fork["candidates"] and not _candidate_in(rec["repo"], fork):
+        raise Fehler("repo_mismatch", f"Freigegebenes Repo '{rec['repo']}' gehört nicht zu Projekt '{key}'")
+    meta = _github_repo_meta(rec["repo"])
+    if meta["archived"]:
+        raise Fehler("archived", f"Repo {rec['repo']} ist archiviert – nur ansehen")
+    if not meta["issuesEnabled"]:
+        raise Fehler("issues_disabled", f"Repo {rec['repo']} hat Issues ausgeschaltet")
+    if meta["permission"] is not None and meta["permission"] not in WRITE_PERMISSIONS:
+        raise Fehler("no_write_permission", f"Keine Schreibrechte in {rec['repo']}")
+
+
 def starten(name, nr, alias):
     config = load_config()
-    path, repo = versuche("bad_request", project, name)
+    rec = versuche("bad_request", _record_for_start, name)
+    path, repo = rec["path"], rec["repo"]
+    if not repo:
+        raise Fehler("no_git_repo", f"Projekt '{name}' hat kein Git-Repo")
     alias = alias.lower()
     if alias not in config["models"]:
         raise Fehler("bad_request", f"unbekanntes Modell '{alias}', möglich: {', '.join(config['models'])}")
     provider, model = config["models"][alias]
     nr = versuche("bad_request", number, nr)
+    _check_startable(rec)
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     with open(STATE + ".lock", "w") as lock:
         sperren(lock)
@@ -619,8 +1319,9 @@ def starten(name, nr, alias):
 
 
 def antworten(name, nr):
-    versuche("bad_request", project, name)
+    rec = versuche("bad_request", _record_for_start, name)
     nr = versuche("bad_request", number, nr)
+    _check_startable(rec)
     versuche("helper_failed", load)
     thread = versuche("not_started", lookup, name, nr)
     text = versuche("bad_request", stdin_text)
@@ -682,6 +1383,7 @@ def empfehlung(path, repo, nr):
 
 
 def _main():
+    via_ssh = bool(os.environ.get("SSH_ORIGINAL_COMMAND"))
     args = sys.argv[1:]
     if not args:
         try:
@@ -690,7 +1392,30 @@ def _main():
             die(str(e))
     if args and os.path.basename(args[0]) in {"t3auftrag", "t3auftrag.py"}:
         args = args[1:]
+    if via_ssh and args and args[0] in {"allow", "hide"}:
+        die("allow und hide sind nur lokal auf dem T3-Rechner erlaubt")
     match args:
+        case ["allow", name, "--repo", repo]:
+            done = allow_project(name, repo)
+            print(f"Freigegeben: {done['project']} ({done['repo']})")
+        case ["allow", name]:
+            done = allow_project(name)
+            print(f"Freigegeben: {done['project']} ({done['repo']})")
+        case ["hide", name]:
+            done = hide_project(name)
+            print(f"Ausgeblendet: {done['project']}")
+        case ["projekte"]:
+            projects_text()
+        case ["projekte", "--json"]:
+            json_ausgabe(projects_json)
+        case ["projects"]:
+            projects_text()
+        case ["projects", "--json"]:
+            json_ausgabe(projects_json)
+        case ["check"]:
+            check_ausgabe(False)
+        case ["check", "--json"]:
+            check_ausgabe(True)
         case ["labels", name, "--json"]:
             json_ausgabe(labels_json, name)
         case ["issue", name, "--json"]:
