@@ -30,6 +30,7 @@ import com.m57.hermescontrol.data.remote.NativeSessionStore
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.data.remote.ServerHeaders
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
+import com.m57.hermescontrol.data.session.PinnedMessageStore
 import com.m57.hermescontrol.notification.NotificationEnrollmentCleanup
 import com.m57.hermescontrol.theme.AppFont
 import com.m57.hermescontrol.theme.AppFontStore
@@ -796,7 +797,10 @@ object AuthManager {
     ) {
         if (token == null) {
             // #1605: revoke the old draft owner before auth advances or navigation flushes it.
-            currentDataScope()?.let { ComposerDraftStore.initialized()?.clearConnection(it.connectionProfileId) }
+            currentDataScope()?.let { scope ->
+                ComposerDraftStore.initialized()?.clearConnection(scope.connectionProfileId)
+                PinnedMessageStore.clearConnection(scope.connectionProfileId)
+            }
             invalidateAuthGeneration()
         }
         val selectedId =

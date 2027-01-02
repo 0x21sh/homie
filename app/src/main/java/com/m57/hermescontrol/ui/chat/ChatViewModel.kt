@@ -53,6 +53,8 @@ import com.m57.hermescontrol.data.repository.VoiceNoteRepository
 import com.m57.hermescontrol.data.session.ActiveSessionHolder
 import com.m57.hermescontrol.data.session.ChatReadCursorStore
 import com.m57.hermescontrol.data.session.DeletedSessionEvents
+import com.m57.hermescontrol.data.session.PinnedMessage
+import com.m57.hermescontrol.data.session.PinnedMessageStore
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.ws.ChangeEvents
 import com.m57.hermescontrol.data.ws.ClarifyActivityNotice
@@ -481,6 +483,8 @@ data class ChatTimelineState(
     val historyHasNewer: Boolean = false,
     val quoteJump: QuoteJump? = null,
     val quoteError: QuoteJumpError? = null,
+    val pinnedJump: PinnedJump? = null,
+    val pinnedJumpError: QuoteJumpError? = null,
 ) {
     val isHistorical: Boolean get() = historyMessages != null
 }
@@ -8589,9 +8593,97 @@ class ChatViewModel(
 
     fun jumpToTimelineEntry(rowId: Int) = loadHistoryWindow(rowId)
 
+    /** Tap on a pinned-message list entry: scroll to a loaded source or load its history window. */
+    fun jumpToPinnedMessage(pin: PinnedMessage) {
+        val chat = _uiState.value
+        val sessionId = chat.currentSessionId ?: return
+        val timeline = _timelineState.value
+        val visible = TranscriptUiState.resolve(chat, timeline, _streamingState.value, null, null).messages
+        val liveMatch = chat.messages.firstOrNull { pin.matches(it) }
+        val loaded = visible.firstOrNull { pin.matches(it) } ?: liveMatch
+        if (loaded != null) {
+            cancelHistoryWindowRequest()
+            val leaveHistorical = timeline.isHistorical && visible.none { it.id == loaded.id }
+            _timelineState.update {
+                val base =
+                    if (leaveHistorical) {
+                        it.copy(
+                            isOpen = false,
+                            historyMessages = null,
+                            historyAnchorRowId = null,
+                            historyHasOlder = false,
+                            historyHasNewer = false,
+                            windowErrorMessage = null,
+                        )
+                    } else {
+                        it
+                    }
+                base.copy(
+                    isOpen = false,
+                    quoteJump = null,
+                    quoteError = null,
+                    pinnedJump = PinnedJump(loaded.id),
+                    pinnedJumpError = null,
+                )
+            }
+            return
+        }
+        val rowId = pin.rowId?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
+        if (rowId == null) {
+            markPinnedUnavailable(sessionId, pin)
+            _timelineState.update {
+                it.copy(isOpen = false, pinnedJump = null, pinnedJumpError = QuoteJumpError.UNAVAILABLE)
+            }
+            return
+        }
+        if (!NetworkMonitor.isConnected.value) {
+            _timelineState.update {
+                it.copy(isOpen = false, pinnedJump = null, pinnedJumpError = QuoteJumpError.OFFLINE)
+            }
+            return
+        }
+        _timelineState.update { it.copy(isOpen = false, pinnedJump = null, pinnedJumpError = null) }
+        loadHistoryWindow(rowId, pinnedMessage = pin)
+    }
+
+    fun finishPinnedJump(
+        jump: PinnedJump,
+        found: Boolean,
+    ) {
+        _timelineState.update {
+            if (it.pinnedJump != jump) {
+                it
+            } else {
+                it.copy(
+                    pinnedJump = null,
+                    pinnedJumpError = if (found) null else QuoteJumpError.UNAVAILABLE,
+                )
+            }
+        }
+    }
+
+    fun dismissPinnedJumpError() {
+        _timelineState.update { it.copy(pinnedJumpError = null) }
+    }
+
+    private fun markPinnedUnavailable(
+        sessionId: String,
+        pin: PinnedMessage,
+    ) {
+        val scope = runCatching { AuthManager.currentDataScope() }.getOrNull() ?: return
+        PinnedMessageStore.markUnavailable(
+            scope = scope,
+            sessionId = sessionId,
+            messageId = pin.messageId,
+            restId = pin.restId,
+            rowId = pin.rowId,
+        )
+    }
+
     private fun loadHistoryWindow(
         rowId: Int,
         quoteJump: QuoteJump? = null,
+        pinnedMessage: PinnedMessage? = null,
     ) {
         if (rowId <= 0) return
         val sessionId = _uiState.value.currentSessionId ?: return
@@ -8607,6 +8699,8 @@ class ChatViewModel(
                 windowErrorMessage = null,
                 quoteJump = quoteJump,
                 quoteError = null,
+                pinnedJump = null,
+                pinnedJumpError = null,
             )
         }
         val valid = {
@@ -8664,18 +8758,39 @@ class ChatViewModel(
                             if (!valid()) return@launch
                             val targetId = RestMessageId.of(sessionId, rowId)
                             val target =
-                                if (quoteJump != null) {
-                                    page.findQuotedMessage(checkNotNull(quoteJump.retryReply.replyTo))
-                                } else {
-                                    page.firstOrNull { it.id == targetId || it.canonicalRestId == targetId }
+                                when {
+                                    quoteJump != null -> {
+                                        page.findQuotedMessage(checkNotNull(quoteJump.retryReply.replyTo))
+                                    }
+
+                                    pinnedMessage != null -> {
+                                        page.firstOrNull { pinnedMessage.matches(it) }
+                                            ?: page.firstOrNull { it.id == targetId || it.canonicalRestId == targetId }
+                                    }
+
+                                    else -> {
+                                        page.firstOrNull { it.id == targetId || it.canonicalRestId == targetId }
+                                    }
                                 }
                             if (target == null) {
-                                _timelineState.update {
-                                    it.historyWindowFailure(
-                                        quoteJump,
-                                        "The selected prompt is no longer available.",
-                                        QuoteJumpError.UNAVAILABLE,
-                                    )
+                                if (pinnedMessage != null) {
+                                    markPinnedUnavailable(sessionId, pinnedMessage)
+                                    _timelineState.update {
+                                        it.copy(
+                                            jumpingRowId = null,
+                                            pinnedJump = null,
+                                            pinnedJumpError = QuoteJumpError.UNAVAILABLE,
+                                            windowErrorMessage = "The pinned message is no longer available.",
+                                        )
+                                    }
+                                } else {
+                                    _timelineState.update {
+                                        it.historyWindowFailure(
+                                            quoteJump,
+                                            "The selected prompt is no longer available.",
+                                            QuoteJumpError.UNAVAILABLE,
+                                        )
+                                    }
                                 }
                                 return@launch
                             }
@@ -8688,20 +8803,37 @@ class ChatViewModel(
                                     historyHasOlder = response.pagination.has_older,
                                     historyHasNewer = response.pagination.has_newer,
                                     quoteJump = quoteJump?.copy(targetId = target.id),
+                                    pinnedJump = pinnedMessage?.let { PinnedJump(target.id) },
+                                    pinnedJumpError = null,
                                     windowErrorMessage = null,
                                 )
                             }
                         }
 
                         is NetworkResult.Failure -> {
+                            val jumpError = result.error.toQuoteJumpError()
+                            if (pinnedMessage != null &&
+                                (jumpError == QuoteJumpError.DELETED || jumpError == QuoteJumpError.UNAVAILABLE)
+                            ) {
+                                markPinnedUnavailable(sessionId, pinnedMessage)
+                            }
                             _timelineState.update {
                                 if (valid()) {
                                     val error = result.error
-                                    it.historyWindowFailure(
-                                        quoteJump,
-                                        "Failed to load message: ${error.message}",
-                                        error.toQuoteJumpError(),
-                                    )
+                                    if (pinnedMessage != null) {
+                                        it.copy(
+                                            jumpingRowId = null,
+                                            windowErrorMessage = "Failed to load message: ${error.message}",
+                                            pinnedJump = null,
+                                            pinnedJumpError = jumpError,
+                                        )
+                                    } else {
+                                        it.historyWindowFailure(
+                                            quoteJump,
+                                            "Failed to load message: ${error.message}",
+                                            jumpError,
+                                        )
+                                    }
                                 } else {
                                     it
                                 }
@@ -8713,10 +8845,19 @@ class ChatViewModel(
                 } catch (e: Exception) {
                     if (valid()) {
                         _timelineState.update {
-                            it.historyWindowFailure(
-                                quoteJump,
-                                "Failed to load message: ${e.message}",
-                            )
+                            if (pinnedMessage != null) {
+                                it.copy(
+                                    jumpingRowId = null,
+                                    windowErrorMessage = "Failed to load message: ${e.message}",
+                                    pinnedJump = null,
+                                    pinnedJumpError = QuoteJumpError.LOAD_FAILED,
+                                )
+                            } else {
+                                it.historyWindowFailure(
+                                    quoteJump,
+                                    "Failed to load message: ${e.message}",
+                                )
+                            }
                         }
                     }
                 } finally {
@@ -8737,6 +8878,8 @@ class ChatViewModel(
                 historyHasNewer = false,
                 quoteJump = null,
                 quoteError = null,
+                pinnedJump = null,
+                pinnedJumpError = null,
             )
         }
     }

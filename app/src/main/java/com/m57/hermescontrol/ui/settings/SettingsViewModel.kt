@@ -21,6 +21,7 @@ import com.m57.hermescontrol.data.remote.logoutNativeSession
 import com.m57.hermescontrol.data.remote.nativeAuthClient
 import com.m57.hermescontrol.data.remote.safeApiCall
 import com.m57.hermescontrol.data.session.ChatReadCursorStore
+import com.m57.hermescontrol.data.session.PinnedMessageStore
 import com.m57.hermescontrol.data.session.ProfileSwitchCoordinator
 import com.m57.hermescontrol.data.session.SessionAttentionStore
 import com.m57.hermescontrol.data.ws.HermesWsClient
@@ -238,6 +239,7 @@ class SettingsViewModel(
 
     fun deleteProfile(profileId: String) {
         ComposerDraftStore.initialized()?.clearConnection(profileId)
+        PinnedMessageStore.clearConnection(profileId)
         val updatedProfiles = AuthManager.getConnectionProfiles().filter { it.id != profileId }
         AuthManager.saveConnectionProfiles(updatedProfiles)
         AuthManager.setProfileToken(profileId, null)
@@ -597,6 +599,7 @@ class SettingsViewModel(
         BotAvatarDiskCache.clear()
         SessionAttentionStore.clearAll()
         ChatReadCursorStore.clear()
+        PinnedMessageStore.clearAll()
         ProviderAuthHealthStore.clear()
         HermesWsClient.disconnect(clearPendingMessages = true)
         // Don't rebuild ApiClient here — let the navigation complete first

@@ -13,6 +13,11 @@ enum class QuoteJumpError {
     LOAD_FAILED,
 }
 
+/** Scroll/highlight request for a pinned message source (#170). */
+data class PinnedJump(
+    val targetId: String,
+)
+
 data class QuoteJump(
     val replyId: String,
     val replyScrollOffset: Int,

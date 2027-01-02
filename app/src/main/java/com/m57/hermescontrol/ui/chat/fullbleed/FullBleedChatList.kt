@@ -49,6 +49,7 @@ import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ChatSearchState
 import com.m57.hermescontrol.ui.chat.ImageViewerModel
 import com.m57.hermescontrol.ui.chat.PendingSendState
+import com.m57.hermescontrol.ui.chat.PinnedJump
 import com.m57.hermescontrol.ui.chat.PluginCardBubble
 import com.m57.hermescontrol.ui.chat.QuoteJump
 import com.m57.hermescontrol.ui.chat.SearchTarget
@@ -132,6 +133,8 @@ fun FullBleedChatList(
     quoteJump: QuoteJump? = null,
     onQuoteClick: ((ChatMessage, Int) -> Unit)? = null,
     onQuoteScrolled: (QuoteJump, Boolean) -> Unit = { _, _ -> },
+    pinnedJump: PinnedJump? = null,
+    onPinnedJumpScrolled: (PinnedJump, Boolean) -> Unit = { _, _ -> },
     /** Extra space above the first item, for controls that float over the list. */
     topContentPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
@@ -400,9 +403,9 @@ fun FullBleedChatList(
             }
         }
 
-        var highlightedQuote by remember(pagingSessionId) { mutableStateOf<QuoteJump?>(null) }
-        val highlightedQuoteId = highlightedQuote?.targetId
+        var highlightedMessageId by remember(pagingSessionId) { mutableStateOf<String?>(null) }
         val onQuoteScrolledState by rememberUpdatedState(onQuoteScrolled)
+        val onPinnedJumpScrolledState by rememberUpdatedState(onPinnedJumpScrolled)
         LaunchedEffect(quoteJump, turns, expandedToolGroupIds, groupReasoningSteps, tailItems.keys) {
             val jump = quoteJump?.takeUnless { it.shown } ?: return@LaunchedEffect
             val targetId = jump.targetId ?: return@LaunchedEffect
@@ -415,13 +418,28 @@ fun FullBleedChatList(
             snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it >= keys.size }
             scrollController.pauseFollowing()
             listState.scrollToItem(index, if (jump.returning) jump.replyScrollOffset else 0)
-            highlightedQuote = jump
+            highlightedMessageId = targetId
             onQuoteScrolledState(jump, true)
         }
-        LaunchedEffect(highlightedQuote) {
-            if (highlightedQuote != null) {
+        LaunchedEffect(pinnedJump, turns, expandedToolGroupIds, groupReasoningSteps, tailItems.keys) {
+            val jump = pinnedJump ?: return@LaunchedEffect
+            val targetId = jump.targetId
+            val keys = fullBleedItemKeys(turns, expandedToolGroupIds, groupReasoningSteps) + tailItems.keys
+            val index = keys.indexOfFirst { it == "user-$targetId" || it == "prose-$targetId" }
+            if (index < 0) {
+                onPinnedJumpScrolledState(jump, false)
+                return@LaunchedEffect
+            }
+            snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it >= keys.size }
+            scrollController.pauseFollowing()
+            listState.scrollToItem(index)
+            highlightedMessageId = targetId
+            onPinnedJumpScrolledState(jump, true)
+        }
+        LaunchedEffect(highlightedMessageId) {
+            if (highlightedMessageId != null) {
                 delay(1_800)
-                highlightedQuote = null
+                highlightedMessageId = null
             }
         }
         val quoteOutline = MaterialTheme.colorScheme.primary
@@ -459,7 +477,7 @@ fun FullBleedChatList(
                                     contentType = FullBleedContentType.USER,
                                 ) {
                                     val quoteHighlight =
-                                        Modifier.quoteHighlight(userMessage.id == highlightedQuoteId, quoteOutline)
+                                        Modifier.quoteHighlight(userMessage.id == highlightedMessageId, quoteOutline)
                                     val botMessage = remember(userMessage) { userMessage.botMessage }
                                     if (botMessage != null) {
                                         Column(modifier = Modifier.padding(bottom = 12.dp).then(quoteHighlight)) {
@@ -582,7 +600,7 @@ fun FullBleedChatList(
                                                             Modifier
                                                                 .padding(bottom = 12.dp)
                                                                 .quoteHighlight(
-                                                                    proseMessage.id == highlightedQuoteId,
+                                                                    proseMessage.id == highlightedMessageId,
                                                                     quoteOutline,
                                                                 ),
                                                     ) {

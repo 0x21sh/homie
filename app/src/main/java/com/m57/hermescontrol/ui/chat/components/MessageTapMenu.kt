@@ -4,9 +4,13 @@ import android.content.ClipData
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -16,10 +20,13 @@ import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.MarkChatUnread
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,8 +45,10 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
@@ -120,12 +129,17 @@ fun MessageTapMenu(
     val unreadLabel = stringResource(R.string.chat_message_mark_unread)
     val requestIdLabel = stringResource(R.string.chat_message_copy_request_id)
     val reportLabel = stringResource(R.string.chat_message_report)
+    val pinLabel = stringResource(R.string.chat_message_pin)
+    val unpinLabel = stringResource(R.string.chat_message_unpin)
+    val pinnedLabel = stringResource(R.string.chat_message_pinned_label)
     var menuOpen by remember { mutableStateOf(false) }
     var selecting by remember { mutableStateOf(false) }
     var bounds by remember { mutableStateOf<Rect?>(null) }
     val reactionKey = message?.id
     val localReaction = rememberLocalReaction(reactionKey)
     val alignEnd = message?.role == MessageRole.USER
+    val pinned = message != null && actions.isMessagePinned?.invoke(message) == true
+    val onTogglePin = actions.onTogglePin?.takeIf { message != null }
 
     val copy: (String) -> Unit = { text ->
         scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, text))) }
@@ -143,6 +157,18 @@ fun MessageTapMenu(
             }
             actions.onMarkUnread?.let {
                 add(MessageMenuEntry(unreadLabel, Icons.Filled.MarkChatUnread, 0, "message_menu_unread", onClick = it))
+            }
+            if (onTogglePin != null && message != null) {
+                add(
+                    MessageMenuEntry(
+                        label = if (pinned) unpinLabel else pinLabel,
+                        icon = if (pinned) Icons.Outlined.PushPin else Icons.Filled.PushPin,
+                        group = 0,
+                        testTag = if (pinned) "message_menu_unpin" else "message_menu_pin",
+                    ) {
+                        onTogglePin(message)
+                    },
+                )
             }
             add(MessageMenuEntry(copyLabel, Icons.Filled.ContentCopy, 1, "message_menu_copy") { copy(content) })
             add(
@@ -170,6 +196,29 @@ fun MessageTapMenu(
         modifier = modifier,
         horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
     ) {
+        if (pinned) {
+            Row(
+                modifier =
+                    Modifier
+                        .padding(bottom = 2.dp)
+                        .testTag("message_pinned_indicator")
+                        .semantics { contentDescription = pinnedLabel },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.PushPin,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(12.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = pinnedLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
         Box(
             modifier =
                 if (enabled && content.isNotBlank()) {
