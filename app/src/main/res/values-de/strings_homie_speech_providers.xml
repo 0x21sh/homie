@@ -11,4 +11,8 @@
     <string name="homie_speech_save_failed">Provider konnte nicht gespeichert werden.</string>
     <string name="homie_stt_provider_title">STT-Provider</string>
     <string name="homie_stt_provider_choose">STT-Provider wählen</string>
+    <string name="homie_stt_model_title">STT-Modell</string>
+    <string name="homie_stt_model_choose">STT-Modell wählen</string>
+    <string name="homie_stt_gemini_mode_title">Transkriptions-Modus</string>
+    <string name="homie_stt_gemini_mode_choose">Transkriptions-Modus wählen</string>
 </resources>

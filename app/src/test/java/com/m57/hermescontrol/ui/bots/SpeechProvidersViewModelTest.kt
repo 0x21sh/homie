@@ -215,4 +215,107 @@ class SpeechProvidersViewModelTest {
         assertEquals("tinfoil-oauth", vm.uiState.value.providers.sttProvider)
         assertEquals(R.string.homie_speech_save_failed, vm.uiState.value.message)
     }
+
+    private fun modelSchema() =
+        json(
+            """{"fields":{"tts.provider":{"options":["edge"]},
+            "stt.provider":{"options":["local","groq","elevenlabs","tinfoil-oauth","gemini"]},
+            "stt.local.model":{"options":["tinyasr","small"]},
+            "stt.groq.model":{"options":["whisper-large-v3"]},
+            "stt.elevenlabs.model_id":{"options":["scribe_v1","scribe_v2"]},
+            "stt.gemini.model":{"options":["gemini-transcribe-1"]},
+            "stt.gemini.mode":{"options":["verbatim","smart"]}}}""",
+        )
+
+    @Test
+    fun `switching provider updates model options and restores each saved value`() {
+        server = json("""{"stt":{"provider":"local","groq":{"model":"whisper-large-v3"}}}""")
+        schema = modelSchema()
+        val vm = viewModel()
+
+        fun select(provider: String) {
+            vm.openPicker(SpeechProviderSetting.STT)
+            vm.choose(provider)
+        }
+
+        assertEquals(listOf("tinyasr", "small"), vm.uiState.value.sttModelOptions)
+        assertNull(vm.uiState.value.providers.sttModel)
+        vm.openPicker(SpeechProviderSetting.STT_MODEL)
+        vm.choose("small")
+        assertEquals(json("""{"stt":{"local":{"model":"small"}}}"""), writes.single().config)
+        assertEquals("work", writes.single().profile)
+
+        select("groq")
+        assertEquals(listOf("whisper-large-v3"), vm.uiState.value.sttModelOptions)
+        assertEquals("whisper-large-v3", vm.uiState.value.providers.sttModel)
+
+        select("tinfoil-oauth")
+        assertTrue(
+            vm.uiState.value.sttModelOptions
+                .isEmpty(),
+        )
+        assertNull(vm.uiState.value.providers.sttModel)
+        vm.openPicker(SpeechProviderSetting.STT_MODEL)
+        assertNull(vm.uiState.value.picker)
+
+        select("local")
+        assertEquals("small", vm.uiState.value.providers.sttModel)
+    }
+
+    @Test
+    fun `ElevenLabs uses model_id for reads and writes and keeps the model on a failed save`() {
+        schema = modelSchema()
+        server = json("""{"stt":{"provider":"elevenlabs","elevenlabs":{"model_id":"scribe_v1"}}}""")
+        val vm = viewModel()
+        assertEquals(listOf("scribe_v1", "scribe_v2"), vm.uiState.value.sttModelOptions)
+        assertEquals("scribe_v1", vm.uiState.value.providers.sttModel)
+
+        vm.openPicker(SpeechProviderSetting.STT_MODEL)
+        vm.choose("scribe_v2")
+        assertEquals(json("""{"stt":{"elevenlabs":{"model_id":"scribe_v2"}}}"""), writes.single().config)
+        assertEquals("work", writes.single().profile)
+        assertEquals(0, voiceLiveInvalidations)
+
+        server = json("""{"stt":{"provider":"elevenlabs","elevenlabs":{"model_id":"scribe_v2"}}}""")
+        vm.load()
+        assertEquals("scribe_v2", vm.uiState.value.providers.sttModel)
+        failWrite = true
+        vm.openPicker(SpeechProviderSetting.STT_MODEL)
+        vm.choose("scribe_v1")
+        assertEquals("scribe_v2", vm.uiState.value.providers.sttModel)
+        assertEquals(R.string.homie_speech_save_failed, vm.uiState.value.message)
+    }
+
+    @Test
+    fun `Gemini mode is available and saved only while Gemini is selected`() {
+        schema = modelSchema()
+        val vm = viewModel()
+        assertTrue(
+            vm.uiState.value.sttModelOptions
+                .isEmpty(),
+        )
+        assertTrue(
+            vm.uiState.value.sttGeminiModeOptions
+                .isEmpty(),
+        )
+
+        vm.openPicker(SpeechProviderSetting.STT)
+        vm.choose("gemini")
+        assertEquals(listOf("gemini-transcribe-1"), vm.uiState.value.sttModelOptions)
+        assertEquals(listOf("verbatim", "smart"), vm.uiState.value.sttGeminiModeOptions)
+        assertNull(vm.uiState.value.providers.sttGeminiMode)
+        vm.openPicker(SpeechProviderSetting.STT_GEMINI_MODE)
+        vm.choose("smart")
+        assertEquals(json("""{"stt":{"gemini":{"mode":"smart"}}}"""), writes.last().config)
+        assertEquals("work", writes.last().profile)
+        assertEquals("smart", vm.uiState.value.providers.sttGeminiMode)
+
+        vm.openPicker(SpeechProviderSetting.STT)
+        vm.choose("local")
+        assertTrue(
+            vm.uiState.value.sttGeminiModeOptions
+                .isEmpty(),
+        )
+        assertNull(vm.uiState.value.providers.sttGeminiMode)
+    }
 }

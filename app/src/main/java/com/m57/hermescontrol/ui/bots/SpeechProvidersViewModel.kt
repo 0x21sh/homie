@@ -29,11 +29,22 @@ data class SpeechProvidersUiState(
     val providers: SpeechProviders = SpeechProviders(),
     val ttsOptions: List<String> = emptyList(),
     val sttOptions: List<String> = emptyList(),
+    val sttModelOptions: List<String> = emptyList(),
+    val sttGeminiModeOptions: List<String> = emptyList(),
     val voiceOptions: List<String> = emptyList(),
     val busy: Boolean = false,
     @param:StringRes val message: Int? = null,
     val picker: SpeechProviderSetting? = null,
-)
+) {
+    internal fun options(setting: SpeechProviderSetting): List<String> =
+        when (setting) {
+            SpeechProviderSetting.TTS -> ttsOptions
+            SpeechProviderSetting.STT -> sttOptions
+            SpeechProviderSetting.STT_MODEL -> sttModelOptions
+            SpeechProviderSetting.STT_GEMINI_MODE -> sttGeminiModeOptions
+            SpeechProviderSetting.VOICE_LIVE -> voiceOptions
+        }
+}
 
 /** Fork (homie): per-profile TTS, STT and voice-live provider selection, stored in the profile config. */
 class SpeechProvidersViewModel(
@@ -56,6 +67,8 @@ class SpeechProvidersViewModel(
     val uiState: StateFlow<SpeechProvidersUiState> = _uiState.asStateFlow()
     private var scope: DataScope? = null
     private var job: Job? = null
+    private var savedConfig: Map<String, JsonElement> = emptyMap()
+    private var schema: Map<String, JsonElement>? = null
 
     fun load() {
         val requested = currentScope() ?: return
@@ -64,6 +77,7 @@ class SpeechProvidersViewModel(
             scope = requested
             _uiState.value = SpeechProvidersUiState()
         }
+        if (_uiState.value.busy) return
         job?.cancel()
         _uiState.update { it.copy(loading = true, loadFailed = false) }
         job =
@@ -83,22 +97,24 @@ class SpeechProvidersViewModel(
                 val voiceOptions =
                     schemaSelectOptions(schemaData, SpeechProviderSetting.VOICE_LIVE.schemaKey)
                         ?: appVoiceLiveOptions()
+                savedConfig = configData
+                this@SpeechProvidersViewModel.schema = schemaData
                 _uiState.update {
-                    it.copy(
-                        loading = false,
-                        loadFailed = false,
-                        providers = parseSpeechProviders(configData),
-                        ttsOptions = ttsOptions,
-                        sttOptions = sttOptions,
-                        voiceOptions = voiceOptions,
-                    )
+                    it
+                        .copy(
+                            loading = false,
+                            loadFailed = false,
+                            ttsOptions = ttsOptions,
+                            sttOptions = sttOptions,
+                            voiceOptions = voiceOptions,
+                        ).withSavedProviders()
                 }
             }
     }
 
     fun openPicker(setting: SpeechProviderSetting) {
         val state = _uiState.value
-        if (state.loading || state.loadFailed || state.busy) return
+        if (state.loading || state.loadFailed || state.busy || state.options(setting).isEmpty()) return
         _uiState.update { it.copy(picker = setting) }
     }
 
@@ -111,43 +127,46 @@ class SpeechProvidersViewModel(
         val setting = _uiState.value.picker ?: return
         val requested = scope ?: return
         closePicker()
-        if (_uiState.value.busy) return
-        val before = _uiState.value.providers
-        val current =
-            when (setting) {
-                SpeechProviderSetting.TTS -> before.ttsProvider
-                SpeechProviderSetting.STT -> before.sttProvider
-                SpeechProviderSetting.VOICE_LIVE -> before.voiceLiveMode
-            }
-        if (value == current) return
+        val state = _uiState.value
+        if (state.busy || state.loading || state.loadFailed || currentScope() != requested) return
+        if (value == state.providers.selected(setting) || value !in state.options(setting)) return
+        val path = setting.configPath(state.providers.sttProvider) ?: return
         _uiState.update { it.copy(busy = true) }
         viewModelScope.launch {
             val written =
                 withContext(ioDispatcher) {
                     writeConfig(
                         ConfigUpdateRequest(
-                            config = setting.patch(value),
+                            config = emptyMap<String, JsonElement>().withSpeechSetting(path, value),
                             profile = requested.activeProfileId,
                         ),
                     )
                 }
             if (currentScope() != requested) return@launch
-            _uiState.update {
-                if (written is NetworkResult.Success) {
-                    val providers =
-                        when (setting) {
-                            SpeechProviderSetting.TTS -> before.copy(ttsProvider = value)
-                            SpeechProviderSetting.STT -> before.copy(sttProvider = value)
-                            SpeechProviderSetting.VOICE_LIVE -> before.copy(voiceLiveMode = value)
-                        }
-                    it.copy(busy = false, providers = providers)
-                } else {
-                    it.copy(busy = false, message = R.string.homie_speech_save_failed)
-                }
-            }
-            if (written is NetworkResult.Success && setting == SpeechProviderSetting.VOICE_LIVE) {
-                onVoiceLiveConfigChanged()
+            if (written is NetworkResult.Success) {
+                savedConfig = savedConfig.withSpeechSetting(path, value)
+                _uiState.update { it.copy(busy = false).withSavedProviders() }
+                if (setting == SpeechProviderSetting.VOICE_LIVE) onVoiceLiveConfigChanged()
+            } else {
+                _uiState.update { it.copy(busy = false, message = R.string.homie_speech_save_failed) }
             }
         }
+    }
+
+    private fun SpeechProvidersUiState.withSavedProviders(): SpeechProvidersUiState {
+        val providers = parseSpeechProviders(savedConfig)
+
+        fun options(setting: SpeechProviderSetting): List<String> =
+            setting
+                .configPath(providers.sttProvider)
+                ?.joinToString(".")
+                ?.let { schemaSelectOptions(schema, it) }
+                .orEmpty()
+
+        return copy(
+            providers = providers,
+            sttModelOptions = options(SpeechProviderSetting.STT_MODEL),
+            sttGeminiModeOptions = options(SpeechProviderSetting.STT_GEMINI_MODE),
+        )
     }
 }
