@@ -36,8 +36,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Fork (homie): guards the regrouped bot profile overview, its two sub-menus (Provider, Profil)
- * and the unchanged destinations. Labels are read from resources so the test is locale-agnostic.
+ * Fork (homie): guards the regrouped bot profile overview, its Provider sub-menu and the
+ * unchanged destinations. Labels are read from resources so the test is locale-agnostic.
  * A plain [Application] replaces HermesControlApp: the real onCreate needs the Android keystore.
  */
 @RunWith(AndroidJUnit4::class)
@@ -98,17 +98,16 @@ class BotProfileOverviewGroupingTest {
 
         val order =
             listOf(
-                hasText(s(R.string.screen_history)) and hasClickAction(),
-                hasText(s(R.string.group_list_title)),
+                hasText(s(R.string.bot_settings_personality)) and hasClickAction(),
+                hasText(s(R.string.screen_memory)) and hasClickAction(),
+                hasText(s(R.string.bot_settings_routines)) and hasClickAction(),
+                hasText(s(R.string.screen_skills)) and hasClickAction(),
                 hasText(s(R.string.grouped_provider)),
-                hasText(s(R.string.grouped_profile)),
                 hasText(s(R.string.grouped_notifications)),
             )
         val tops = order.map(::topOf)
         assertEquals("main page order", tops.sorted(), tops)
         rule.onNodeWithTag("bot_profile_notifications_switch").assertIsDisplayed()
-        // No section heading above the history row: only the clickable row carries the label.
-        rule.onNode(hasText(s(R.string.screen_history)) and hasClickAction().not()).assertDoesNotExist()
 
         val absent =
             listOf(
@@ -116,11 +115,10 @@ class BotProfileOverviewGroupingTest {
                 R.string.profile_page_model,
                 R.string.homie_speech_providers_title,
                 R.string.bot_settings_usage,
-                R.string.bot_settings_routines,
-                R.string.screen_skills,
-                R.string.screen_memory,
                 R.string.screen_projects,
-                R.string.bot_settings_personality,
+                R.string.screen_history,
+                R.string.group_list_title,
+                R.string.grouped_profile,
             )
         for (id in absent) {
             rule.onNode(hasText(s(id))).assertDoesNotExist()
@@ -134,10 +132,11 @@ class BotProfileOverviewGroupingTest {
 
         val taps =
             listOf(
-                (hasText(s(R.string.screen_history)) and hasClickAction()) to BotSettingsPage.HISTORY,
-                hasText(s(R.string.group_list_title)) to BotSettingsPage.GROUPS,
+                hasText(s(R.string.bot_settings_personality)) and hasClickAction() to BotSettingsPage.PROFILE,
+                hasText(s(R.string.screen_memory)) and hasClickAction() to BotSettingsPage.MEMORY,
+                hasText(s(R.string.bot_settings_routines)) and hasClickAction() to BotSettingsPage.ROUTINES,
+                hasText(s(R.string.screen_skills)) and hasClickAction() to BotSettingsPage.SKILLS,
                 hasText(s(R.string.grouped_provider)) to BotSettingsPage.PROVIDER_MENU,
-                hasText(s(R.string.grouped_profile)) to BotSettingsPage.PROFILE_MENU,
             )
         for ((matcher, page) in taps) {
             opened.clear()
@@ -148,17 +147,41 @@ class BotProfileOverviewGroupingTest {
     }
 
     @Test
-    fun orbitOpensHistoryAboveGroupChats() {
+    fun orbitShowsFlattenedProfileBlocksAndRoutes() {
         val opened = mutableListOf<BotSettingsPage>()
         showOverview(opened, AppDesign.ORBIT)
-        val history = hasText(s(R.string.screen_history)) and hasClickAction()
-        val groups = hasText(s(R.string.group_list_title)) and hasClickAction()
+        rule.onNodeWithTag("bot_profile_overview").assertIsDisplayed()
 
-        val tops = listOf(history, groups).map(::topOf)
-        assertEquals("history above group chats", tops.sorted(), tops)
-        rule.onNode(history).performClick()
-        rule.onNode(groups).performClick()
-        rule.runOnIdle { assertEquals(listOf(BotSettingsPage.HISTORY, BotSettingsPage.GROUPS), opened) }
+        val order =
+            listOf(
+                hasText(s(R.string.bot_settings_personality)) and hasClickAction(),
+                hasText(s(R.string.screen_memory)) and hasClickAction(),
+                hasText(s(R.string.bot_settings_routines)) and hasClickAction(),
+                hasText(s(R.string.screen_skills)) and hasClickAction(),
+                hasText(s(R.string.grouped_provider)),
+                hasText(s(R.string.grouped_notifications)),
+            )
+        val tops = order.map(::topOf)
+        assertEquals("orbit page order", tops.sorted(), tops)
+
+        for (id in listOf(R.string.screen_history, R.string.group_list_title, R.string.grouped_profile)) {
+            rule.onNode(hasText(s(id))).assertDoesNotExist()
+        }
+
+        val taps =
+            listOf(
+                s(R.string.bot_settings_personality) to BotSettingsPage.PROFILE,
+                s(R.string.screen_memory) to BotSettingsPage.MEMORY,
+                s(R.string.bot_settings_routines) to BotSettingsPage.ROUTINES,
+                s(R.string.screen_skills) to BotSettingsPage.SKILLS,
+                s(R.string.grouped_provider) to BotSettingsPage.PROVIDER_MENU,
+            )
+        for ((label, page) in taps) {
+            opened.clear()
+            rule.onNode(hasText(label) and hasClickAction()).performScrollTo().performClick()
+            rule.waitForIdle()
+            assertEquals("orbit tap $label", listOf(page), opened)
+        }
     }
 
     @Test
@@ -250,49 +273,6 @@ class BotProfileOverviewGroupingTest {
     }
 
     @Test
-    fun profileMenuListsOnlyProfileEntriesAndRoutes() {
-        val opened = mutableListOf<BotSettingsPage>()
-        rule.setContent {
-            HermesControlTheme {
-                Surface {
-                    BotProfileProfileMenu(onOpenPage = { opened += it }, onBack = {})
-                }
-            }
-        }
-        rule.waitForIdle()
-
-        rule.onNode(hasText(s(R.string.grouped_profile))).assertIsDisplayed()
-        val order =
-            listOf(
-                hasText(s(R.string.bot_settings_routines)),
-                hasText(s(R.string.screen_skills)),
-                hasText(s(R.string.screen_memory)),
-                hasText(s(R.string.bot_settings_personality)),
-            )
-        val tops = order.map(::topOf)
-        assertEquals("profile menu order", tops.sorted(), tops)
-
-        for (id in providerOnlyLabels() + singleLabels()) {
-            rule.onNode(hasText(s(id))).assertDoesNotExist()
-        }
-
-        // Persönlichkeit keeps its old destination: BotSettingsPage.PROFILE -> ProfilesScreen.
-        val taps =
-            listOf(
-                s(R.string.bot_settings_routines) to BotSettingsPage.ROUTINES,
-                s(R.string.screen_skills) to BotSettingsPage.SKILLS,
-                s(R.string.screen_memory) to BotSettingsPage.MEMORY,
-                s(R.string.bot_settings_personality) to BotSettingsPage.PROFILE,
-            )
-        for ((label, page) in taps) {
-            opened.clear()
-            rule.onNode(hasText(label)).performScrollTo().performClick()
-            rule.waitForIdle()
-            assertEquals("profile tap $label", listOf(page), opened)
-        }
-    }
-
-    @Test
     fun existingBotSettingsPagesKeepTheirNames() {
         assertEquals(
             listOf(
@@ -308,7 +288,6 @@ class BotProfileOverviewGroupingTest {
                 "PROJECTS",
                 "ANALYTICS",
                 "PROVIDER_MENU",
-                "PROFILE_MENU",
             ),
             BotSettingsPage.entries.map { it.name },
         )

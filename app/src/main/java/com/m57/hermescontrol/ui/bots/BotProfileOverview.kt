@@ -12,12 +12,9 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Schedule
@@ -90,9 +87,8 @@ internal fun BotProfileActions(
 }
 
 /**
- * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]), the card „Verlauf“ and
- * one entry each for the Provider and Profil sub-menus, plus the single rows Projekte and
- * Benachrichtigungen. Same destinations as before, regrouped.
+ * Fork (homie): GrokBot-style bot profile — [header] ([BotProfileCarousel]), the profile entries
+ * Persönlichkeit, Speicher, Routinen and Skills, the Provider sub-menu and the notification rows.
  */
 @Composable
 internal fun BotProfileOverview(
@@ -158,14 +154,24 @@ internal fun BotProfileOverview(
             header()
             OrbitGroup {
                 OrbitRow(
-                    title = stringResource(R.string.screen_history),
-                    icon = Icons.Outlined.History,
-                    onClick = { onOpenPage(BotSettingsPage.HISTORY) },
+                    title = stringResource(R.string.bot_settings_personality),
+                    icon = Icons.Outlined.Memory,
+                    onClick = { onOpenPage(BotSettingsPage.PROFILE) },
                 )
                 OrbitRow(
-                    title = stringResource(R.string.group_list_title),
-                    icon = Icons.Outlined.Group,
-                    onClick = { onOpenPage(BotSettingsPage.GROUPS) },
+                    title = stringResource(R.string.screen_memory),
+                    icon = Icons.Outlined.Psychology,
+                    onClick = { onOpenPage(BotSettingsPage.MEMORY) },
+                )
+                OrbitRow(
+                    title = stringResource(R.string.bot_settings_routines),
+                    icon = Icons.Outlined.Schedule,
+                    onClick = { onOpenPage(BotSettingsPage.ROUTINES) },
+                )
+                OrbitRow(
+                    title = stringResource(R.string.screen_skills),
+                    icon = Icons.AutoMirrored.Outlined.MenuBook,
+                    onClick = { onOpenPage(BotSettingsPage.SKILLS) },
                 )
             }
             OrbitGroup {
@@ -173,13 +179,6 @@ internal fun BotProfileOverview(
                     title = stringResource(R.string.grouped_provider),
                     icon = Icons.Outlined.Tune,
                     onClick = { onOpenPage(BotSettingsPage.PROVIDER_MENU) },
-                )
-            }
-            OrbitGroup {
-                OrbitRow(
-                    title = stringResource(R.string.grouped_profile),
-                    icon = Icons.Outlined.Person,
-                    onClick = { onOpenPage(BotSettingsPage.PROFILE_MENU) },
                 )
             }
             OrbitGroup {
@@ -264,17 +263,15 @@ internal fun BotProfileOverview(
         GroupedCard(
             rows =
                 listOf(
-                    row(R.string.screen_history, Icons.Outlined.History, BotSettingsPage.HISTORY),
-                    row(R.string.group_list_title, Icons.Outlined.Group, BotSettingsPage.GROUPS),
+                    row(R.string.bot_settings_personality, Icons.Outlined.Memory, BotSettingsPage.PROFILE),
+                    row(R.string.screen_memory, Icons.Outlined.Psychology, BotSettingsPage.MEMORY),
+                    row(R.string.bot_settings_routines, Icons.Outlined.Schedule, BotSettingsPage.ROUTINES),
+                    row(R.string.screen_skills, Icons.AutoMirrored.Outlined.MenuBook, BotSettingsPage.SKILLS),
                 ),
         )
 
         GroupedCard(
             rows = listOf(row(R.string.grouped_provider, Icons.Outlined.Tune, BotSettingsPage.PROVIDER_MENU)),
-        )
-
-        GroupedCard(
-            rows = listOf(row(R.string.grouped_profile, Icons.Outlined.Person, BotSettingsPage.PROFILE_MENU)),
         )
 
         val notificationRows =
@@ -364,47 +361,6 @@ internal fun BotProfileProviderMenu(
                             R.string.bot_settings_usage,
                             Icons.Outlined.BarChart,
                             BotSettingsPage.ANALYTICS,
-                            onOpenPage,
-                        ),
-                    ),
-            )
-        }
-    }
-}
-
-/** Fork (homie): the „Profil“ sub-menu of the bot profile (Routinen, Skills, Speicher, Persönlichkeit). */
-@Composable
-internal fun BotProfileProfileMenu(
-    onOpenPage: (BotSettingsPage) -> Unit,
-    onBack: () -> Unit,
-) {
-    BotSettingsScaffold(title = R.string.grouped_profile, onBack = onBack) {
-        SettingsPageColumn {
-            GroupedCard(
-                rows =
-                    listOf(
-                        botMenuRow(
-                            R.string.bot_settings_routines,
-                            Icons.Outlined.Schedule,
-                            BotSettingsPage.ROUTINES,
-                            onOpenPage,
-                        ),
-                        botMenuRow(
-                            R.string.screen_skills,
-                            Icons.AutoMirrored.Outlined.MenuBook,
-                            BotSettingsPage.SKILLS,
-                            onOpenPage,
-                        ),
-                        botMenuRow(
-                            R.string.screen_memory,
-                            Icons.Outlined.Psychology,
-                            BotSettingsPage.MEMORY,
-                            onOpenPage,
-                        ),
-                        botMenuRow(
-                            R.string.bot_settings_personality,
-                            Icons.Outlined.Memory,
-                            BotSettingsPage.PROFILE,
                             onOpenPage,
                         ),
                     ),
