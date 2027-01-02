@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.ui.cron.CronJobDisplayState
 import org.junit.Assert.assertEquals
@@ -177,7 +178,7 @@ class ActivityListTest {
         compose.onNodeWithTag("activity_section_watched").assertIsDisplayed()
         compose.onNodeWithText("https://example.test/price", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("activity_task_toggle_work:watch-1").performClick()
-        compose.onNodeWithText("https://example.test/price", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("https://example.test/price", substring = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("activity_task_pause_work:watch-1").performClick()
         compose.runOnIdle { assertEquals(listOf("watch-1"), toggled) }
     }

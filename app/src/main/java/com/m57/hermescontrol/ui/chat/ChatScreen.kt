@@ -550,7 +550,7 @@ fun ChatScreen(
         if (unavailable != null) {
             scrollScope.launch {
                 snackbarHostState.showSnackbar(
-                    context.getString(R.string.chat_attachment_unavailable_snackbar, unavailable.name),
+                    resources.getString(R.string.chat_attachment_unavailable_snackbar, unavailable.name),
                 )
             }
             return
@@ -1204,7 +1204,10 @@ fun ChatScreen(
                         if (attachment.draftUnavailable) {
                             scrollScope.launch {
                                 snackbarHostState.showSnackbar(
-                                    context.getString(R.string.chat_attachment_unavailable_snackbar, attachment.name),
+                                    resources.getString(
+                                        R.string.chat_attachment_unavailable_snackbar,
+                                        attachment.name,
+                                    ),
                                 )
                             }
                         } else if (attachment.isImage) {
@@ -1920,7 +1923,7 @@ fun ChatScreen(
                         Text(
                             stringResource(
                                 R.string.chat_draft_discard_body,
-                                viewModel.uiState.value.pendingAttachments.size,
+                                state.pendingAttachments.size,
                             ),
                         )
                     },
