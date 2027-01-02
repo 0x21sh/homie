@@ -16,11 +16,21 @@ class HomeAppsVisibilityTest {
     }
 
     @Test
-    fun `by default inbox and models fold below settings, profile settings and kanban`() {
+    fun `by default inbox and models fold below settings, profile settings, kanban and groups`() {
         val tiles =
-            listOf("screen_inbox", "screen_settings", "home_apps_profile_settings", "screen_kanban", "screen_models")
+            listOf(
+                "screen_inbox",
+                "screen_settings",
+                "home_apps_profile_settings",
+                "screen_kanban",
+                "group_list_title",
+                "screen_models",
+            )
         val split = splitHomeApps(tiles, HOME_APPS_DEFAULT_VISIBLE.toSet()) { it }
-        assertEquals(listOf("screen_settings", "home_apps_profile_settings", "screen_kanban"), split.visible)
+        assertEquals(
+            listOf("screen_settings", "home_apps_profile_settings", "screen_kanban", "group_list_title"),
+            split.visible,
+        )
         assertEquals(listOf("screen_inbox", "screen_models"), split.folded)
     }
 
@@ -55,8 +65,8 @@ class HomeAppsVisibilityTest {
     }
 
     @Test
-    fun `a saved choice drops the retired group chats tile and never ends up empty`() {
-        HomeAppsVisibilityStore.attach(FakePersistence(setOf("group_list_title", "screen_kanban")))
+    fun `a saved choice drops retired tiles and never ends up empty`() {
+        HomeAppsVisibilityStore.attach(FakePersistence(setOf("screen_logs", "screen_kanban")))
         assertEquals(setOf("screen_kanban"), HomeAppsVisibilityStore.visible.value)
 
         // Only removed apps chosen: the sheet must not come up empty.
@@ -65,7 +75,7 @@ class HomeAppsVisibilityTest {
         )
         assertEquals(HOME_APPS_DEFAULT_VISIBLE.toSet(), HomeAppsVisibilityStore.visible.value)
 
-        HomeAppsVisibilityStore.attach(FakePersistence(setOf("group_list_title")))
+        HomeAppsVisibilityStore.attach(FakePersistence(setOf("screen_logs")))
         assertEquals(HOME_APPS_DEFAULT_VISIBLE.toSet(), HomeAppsVisibilityStore.visible.value)
     }
 
