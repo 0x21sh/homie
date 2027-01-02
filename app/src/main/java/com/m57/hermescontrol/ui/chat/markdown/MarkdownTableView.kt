@@ -1,34 +1,55 @@
 package com.m57.hermescontrol.ui.chat.markdown
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.hrm.latex.renderer.measure.LatexMeasurerState
+import com.m57.hermescontrol.R
 import com.m57.hermescontrol.theme.SearchHighlightColors
 import com.m57.hermescontrol.ui.chat.components.excludeSwipeToReply
 import com.m57.hermescontrol.util.BidiUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun MarkdownTable(
@@ -41,6 +62,20 @@ fun MarkdownTable(
     highlights: SearchHighlightColors,
     modifier: Modifier = Modifier,
 ) {
+    val locale = LocalConfiguration.current.locales[0]
+    var sort by remember(block) { mutableStateOf<MarkdownTableSort?>(null) }
+    var rows by remember(block, locale) { mutableStateOf(block.rows) }
+    LaunchedEffect(block, sort, locale) {
+        val selected = sort
+        rows =
+            if (selected == null) {
+                block.rows
+            } else {
+                withContext(Dispatchers.Default) {
+                    selected.sortedRows(block.rows, locale)
+                }
+            }
+    }
     val isRtl =
         remember(block) {
             block.header.any { BidiUtils.isRtlText(it) } ||
@@ -72,7 +107,7 @@ fun MarkdownTable(
                         .maxOfOrNull { cell ->
                             textMeasurer.measure(text = cell.take(128), style = cellStyle, maxLines = 1).size.width
                         } ?: 0
-                val contentWidth = maxOf(headerWidth, bodyWidth)
+                val contentWidth = maxOf(headerWidth + with(density) { 16.dp.roundToPx() }, bodyWidth)
                 with(density) { (contentWidth + padding).coerceIn(minimum, maximum).toDp() }
             }
         }
@@ -104,30 +139,67 @@ fun MarkdownTable(
             ) {
                 Row(modifier = Modifier.background(headerBg), verticalAlignment = Alignment.Top) {
                     block.header.forEachIndexed { idx, cell ->
-                        MarkdownInlineText(
-                            text = cell,
-                            textColor = textColor,
-                            latexMeasurer = latexMeasurer,
-                            style =
-                                MaterialTheme.typography.bodySmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = tableTextAlign(alignments.getOrNull(idx)),
-                                ),
-                            searchQuery = searchQuery,
-                            isCurrentMatch = isCurrentMatch,
-                            linkColor = linkColor,
-                            highlights = highlights,
+                        val active = sort?.takeIf { it.column == idx }
+                        val state =
+                            stringResource(
+                                when (active?.descending) {
+                                    null -> R.string.table_unsorted
+                                    false -> R.string.table_ascending
+                                    true -> R.string.table_descending
+                                },
+                            )
+                        val action =
+                            stringResource(
+                                when (active?.descending) {
+                                    null -> R.string.table_sort_up
+                                    false -> R.string.table_sort_down
+                                    true -> R.string.table_restore
+                                },
+                            )
+                        Row(
                             modifier =
                                 Modifier
                                     .width(columnWidths[idx])
+                                    .heightIn(min = 48.dp)
                                     .testTag("markdown_table_header_$idx")
+                                    .semantics {
+                                        heading()
+                                        stateDescription = state
+                                    }.clickable(role = Role.Button, onClickLabel = action) { sort = sort.nextSort(idx) }
                                     .padding(6.dp),
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            MarkdownInlineText(
+                                text = cell,
+                                textColor = textColor,
+                                latexMeasurer = latexMeasurer,
+                                style =
+                                    MaterialTheme.typography.bodySmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = tableTextAlign(alignments.getOrNull(idx)),
+                                    ),
+                                searchQuery = searchQuery,
+                                isCurrentMatch = isCurrentMatch,
+                                linkColor = linkColor,
+                                highlights = highlights,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Icon(
+                                when (active?.descending) {
+                                    null -> Icons.Default.UnfoldMore
+                                    false -> Icons.Default.ArrowUpward
+                                    true -> Icons.Default.ArrowDownward
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = textColor,
+                            )
+                        }
                     }
                 }
                 HorizontalDivider(color = textColor.copy(alpha = 0.25f))
                 // Body rows
-                block.rows.forEachIndexed { rowIndex, row ->
+                rows.forEachIndexed { rowIndex, row ->
                     Row(verticalAlignment = Alignment.Top) {
                         row.forEachIndexed { idx, cell ->
                             MarkdownInlineText(

@@ -1,0 +1,8 @@
+<resources>
+    <string name="table_unsorted">Unsortiert</string>
+    <string name="table_ascending">Aufsteigend</string>
+    <string name="table_descending">Absteigend</string>
+    <string name="table_sort_up">Aufsteigend sortieren</string>
+    <string name="table_sort_down">Absteigend sortieren</string>
+    <string name="table_restore">Ursprüngliche Reihenfolge wiederherstellen</string>
+</resources>
