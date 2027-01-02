@@ -745,6 +745,39 @@ class Schreiben(unittest.TestCase):
         self.assertEqual(api[0], {"path": "/api/orchestration/shell", "protocol": "2",
                                   "auth": "Bearer test-read-token"})
 
+    def test_colon_project_id_from_t3_is_supported(self):
+        work = self.root / "work"
+        colon = "mcp:42d8187a-0323-4c31-9ab4-00a61dfea4d6"
+        uuid = "6f1c5c3e-7d2a-4b9e-9a11-123456789abc"
+        (work / "mcp").mkdir()
+        (work / "uuid").mkdir()
+        self.enable_t3([
+            self.t3_project(colon, work / "mcp", name="mcpneu"),
+            self.t3_project(uuid, work / "uuid", name="neu"),
+        ])
+        rc, out, err = self.run_cmd("projekte", "--json")
+        self.assertEqual(rc, 0, err)
+        body = json.loads(out)
+        self.assertTrue(body["t3Available"])
+        rows = {row["key"]: row for row in body["projects"]}
+        self.assertIn(colon, rows)
+        self.assertIn(uuid, rows)
+        self.assertEqual(rows[colon]["repo"], "0x21sh/mcpneu")
+        self.assertEqual(rows[colon]["t3Id"], colon)
+        rc, out, err = self.run_cmd("check", "--json")
+        self.assertEqual(rc, 0, err)
+        report = json.loads(out)
+        self.assertTrue(report["ok"])
+        rc, out, err = self.run_cmd("allow", colon, stdin="y\n")
+        self.assertEqual(rc, 0, err)
+        saved = json.loads(self.config.read_text())
+        self.assertEqual(saved["projects"][colon]["repo"], "0x21sh/mcpneu")
+        self.assertIs(saved["projects"][colon]["allowed"], True)
+        rc, out, err = self.run_cmd("hide", colon)
+        self.assertEqual(rc, 0, err)
+        self.assertIn(colon, json.loads(self.config.read_text())["hidden"])
+        self.assertNotIn(colon, [r["key"] for r in self.json_cmd("projects")["projects"]])
+
     def test_new_t3_project_start_and_reply_need_approval(self):
         work = self.root / "work"
         (work / "neu").mkdir()
