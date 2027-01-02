@@ -6,10 +6,14 @@ import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.nio.file.Files
 
 class ComposerDraftStoreTest {
     private val owner = DataScope("connection", "https://one.local", "main")
@@ -41,6 +45,21 @@ class ComposerDraftStoreTest {
     }
 
     private fun store(scope: CoroutineScope): ComposerDraftStore = ComposerDraftStore({ prefs }, scope, { clock })
+
+    private fun blobStore(
+        scope: CoroutineScope,
+        root: File,
+        maxAttachmentBytes: Long = 1024L,
+        maxConnectionBytes: Long = 4096L,
+    ): ComposerDraftStore =
+        ComposerDraftStore(
+            prefsProvider = { prefs },
+            scope = scope,
+            now = { clock },
+            blobRootProvider = { root },
+            maxAttachmentBytes = maxAttachmentBytes,
+            maxConnectionBytes = maxConnectionBytes,
+        )
 
     @Test
     fun `operations run in invocation order even without awaiting saves`() =
@@ -213,5 +232,250 @@ class ComposerDraftStoreTest {
             assertNull(store.load(key).await())
             store.save(key, "saved").await()
             assertEquals("saved", store.load(key).await())
+        }
+
+    @Test
+    fun `attachment bytes and metadata survive a new store instance`() =
+        runTest {
+            val root = Files.createTempDirectory("draft-store-test").toFile()
+            try {
+                val first = blobStore(backgroundScope, root)
+                first.save(key, "with photo").await()
+                val result =
+                    first
+                        .importAttachment(
+                            key = key,
+                            attachmentId = "att-1",
+                            name = "photo.png",
+                            mimeType = "image/png",
+                            declaredSize = 4,
+                            sendOriginal = true,
+                            open = { ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)) },
+                        ).await()
+                assertTrue(result is DraftAttachmentImportResult.Imported)
+
+                val restarted = blobStore(backgroundScope, root)
+                val draft = restarted.loadDraft(key).await()!!
+                assertEquals("with photo", draft.text)
+                assertEquals(listOf("photo.png"), draft.attachments.map { it.name })
+                assertEquals(4, draft.attachments.single().size)
+                assertTrue(draft.attachments.single().sendOriginal)
+                assertFalse(draft.attachments.single().unavailable)
+                assertTrue(
+                    File(
+                        draft.attachments
+                            .single()
+                            .uri
+                            .removePrefix("file://"),
+                    ).isFile,
+                )
+            } finally {
+                root.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `missing attachment copy restores as unavailable while keeping text`() =
+        runTest {
+            val root = Files.createTempDirectory("draft-store-test").toFile()
+            try {
+                val store = blobStore(backgroundScope, root)
+                store.save(key, "keep text").await()
+                store
+                    .importAttachment(
+                        key,
+                        "att-1",
+                        "photo.png",
+                        "image/png",
+                        4,
+                        false,
+                    ) { ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)) }
+                    .await()
+                val draft = store.loadDraft(key).await()!!
+                File(
+                    draft.attachments
+                        .single()
+                        .uri
+                        .removePrefix("file://"),
+                ).delete()
+
+                val restored = store.loadDraft(key).await()!!
+                assertEquals("keep text", restored.text)
+                assertTrue(restored.attachments.single().unavailable)
+            } finally {
+                root.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `oversized attachment is rejected before writing a blob`() =
+        runTest {
+            val root = Files.createTempDirectory("draft-store-test").toFile()
+            try {
+                val store = blobStore(backgroundScope, root, maxAttachmentBytes = 3)
+                store.save(key, "text").await()
+                val result =
+                    store
+                        .importAttachment(
+                            key,
+                            "att-1",
+                            "photo.png",
+                            "image/png",
+                            4,
+                            false,
+                        ) { ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)) }
+                        .await()
+                assertEquals(DraftAttachmentImportResult.TooLarge, result)
+                assertTrue(
+                    store
+                        .loadDraft(key)
+                        .await()!!
+                        .attachments
+                        .isEmpty(),
+                )
+                assertEquals(0L, root.walkTopDown().filter { it.isFile }.sumOf { it.length() })
+            } finally {
+                root.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `connection quota evicts the oldest draft blobs`() =
+        runTest {
+            val root = Files.createTempDirectory("draft-store-test").toFile()
+            try {
+                val store = blobStore(backgroundScope, root, maxAttachmentBytes = 10, maxConnectionBytes = 10)
+                val older = key.copy(sessionId = "older")
+                store.save(older, "old").await()
+                store
+                    .importAttachment(older, "old-att", "old.png", "image/png", 6, false) {
+                        ByteArrayInputStream(ByteArray(6))
+                    }.await()
+                clock = 10
+                store.save(key, "new").await()
+                store
+                    .importAttachment(key, "new-att", "new.png", "image/png", 6, false) {
+                        ByteArrayInputStream(ByteArray(6))
+                    }.await()
+
+                assertNull(store.loadDraft(older).await())
+                val latest = store.loadDraft(key).await()!!
+                assertEquals(listOf("new.png"), latest.attachments.map { it.name })
+                assertFalse(latest.attachments.single().unavailable)
+            } finally {
+                root.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `remove and clear delete their blobs without breaking later drafts`() =
+        runTest {
+            val root = Files.createTempDirectory("draft-store-test").toFile()
+            try {
+                val store = blobStore(backgroundScope, root)
+                store.save(key, "text").await()
+                store
+                    .importAttachment(key, "att-1", "photo.png", "image/png", 4, false) {
+                        ByteArrayInputStream(byteArrayOf(1, 2, 3, 4))
+                    }.await()
+                val uri =
+                    store
+                        .loadDraft(key)
+                        .await()!!
+                        .attachments
+                        .single()
+                        .uri
+                store.removeAttachment(key, "att-1").await()
+                assertEquals("text", store.loadDraft(key).await()!!.text)
+                assertFalse(File(uri.removePrefix("file://")).exists())
+
+                store
+                    .importAttachment(key, "att-2", "file.txt", "text/plain", 4, false) {
+                        ByteArrayInputStream(byteArrayOf(1, 2, 3, 4))
+                    }.await()
+                val secondUri =
+                    store
+                        .loadDraft(key)
+                        .await()!!
+                        .attachments
+                        .single()
+                        .uri
+                store.clearDraft(key, deleteBlobs = true).await()
+                assertNull(store.loadDraft(key).await())
+                assertFalse(File(secondUri.removePrefix("file://")).exists())
+
+                store.save(key, "next").await()
+                assertEquals("next", store.load(key).await())
+            } finally {
+                root.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `rekey and connection clearing move and delete attachment blobs`() =
+        runTest {
+            val root = Files.createTempDirectory("draft-store-test").toFile()
+            try {
+                val store = blobStore(backgroundScope, root)
+                val unbound = key.copy(sessionId = null)
+                store.save(unbound, "new chat").await()
+                store
+                    .importAttachment(unbound, "att-1", "photo.png", "image/png", 4, false) {
+                        ByteArrayInputStream(byteArrayOf(1, 2, 3, 4))
+                    }.await()
+                store.rekey(unbound, key).await()
+                val moved = store.loadDraft(key).await()!!
+                assertEquals("new chat", moved.text)
+                val uri = moved.attachments.single().uri
+                assertTrue(File(uri.removePrefix("file://")).isFile)
+
+                val otherKey = key.copy(scope = owner.copy(connectionProfileId = "other"))
+                store.save(otherKey, "other").await()
+                store
+                    .importAttachment(otherKey, "att-2", "other.png", "image/png", 4, false) {
+                        ByteArrayInputStream(byteArrayOf(1, 2, 3, 4))
+                    }.await()
+                val otherUri =
+                    store
+                        .loadDraft(otherKey)
+                        .await()!!
+                        .attachments
+                        .single()
+                        .uri
+                store.clearConnection(owner.connectionProfileId).await()
+                assertNull(store.loadDraft(key).await())
+                assertFalse(File(uri.removePrefix("file://")).exists())
+                assertTrue(File(otherUri.removePrefix("file://")).isFile)
+                assertEquals("other", store.load(otherKey).await())
+            } finally {
+                root.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `prune keeps blobs protected by pending sends`() =
+        runTest {
+            val root = Files.createTempDirectory("draft-store-test").toFile()
+            try {
+                val store = blobStore(backgroundScope, root)
+                store.save(key, "text").await()
+                store
+                    .importAttachment(key, "keep", "keep.png", "image/png", 4, false) {
+                        ByteArrayInputStream(byteArrayOf(1, 2, 3, 4))
+                    }.await()
+                store
+                    .importAttachment(key, "drop", "drop.png", "image/png", 4, false) {
+                        ByteArrayInputStream(byteArrayOf(1, 2, 3, 4))
+                    }.await()
+                val draft = store.loadDraft(key).await()!!
+                val keepUri = draft.attachments.first { it.id == "keep" }.uri
+                val dropUri = draft.attachments.first { it.id == "drop" }.uri
+                store.clearDraft(key, deleteBlobs = false).await()
+                store.pruneBlobs(setOf(keepUri)).await()
+                assertTrue(File(keepUri.removePrefix("file://")).isFile)
+                assertFalse(File(dropUri.removePrefix("file://")).exists())
+            } finally {
+                root.deleteRecursively()
+            }
         }
 }

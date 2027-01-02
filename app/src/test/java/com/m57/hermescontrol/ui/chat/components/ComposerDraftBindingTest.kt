@@ -1,5 +1,7 @@
 package com.m57.hermescontrol.ui.chat.components
 
+import com.m57.hermescontrol.data.local.ComposerDraft
+import com.m57.hermescontrol.data.local.ComposerDraftAttachment
 import com.m57.hermescontrol.data.local.ComposerDraftKey
 import com.m57.hermescontrol.data.local.ComposerDraftStore
 import com.m57.hermescontrol.data.local.DataScope
@@ -26,6 +28,7 @@ class ComposerDraftBindingTest {
     init {
         every { store.save(any(), any()) } answers { CompletableDeferred(Unit) }
         every { store.rekey(any(), any()) } answers { CompletableDeferred(Unit) }
+        every { store.clearDraft(any(), any()) } answers { CompletableDeferred(Unit) }
     }
 
     private fun ComposerDraftBinding.type(text: String) {
@@ -118,12 +121,15 @@ class ComposerDraftBindingTest {
     fun `new chat restore in flight survives stored identity handoff`() =
         runTest {
             val unbound = key.copy(sessionId = null)
-            val disk = CompletableDeferred<String?>()
-            every { store.load(unbound) } returns disk
+            val disk = CompletableDeferred<com.m57.hermescontrol.data.local.ComposerDraft?>()
+            every { store.loadDraft(unbound) } returns disk
             val binding = ComposerDraftBinding(store, unbound)
             val loading = binding.load()!!
             binding.bindStoredSession("session")!!.await()
-            disk.complete("saved new chat")
+            disk.complete(
+                com.m57.hermescontrol.data.local
+                    .ComposerDraft("saved new chat", emptyList()),
+            )
             binding.restore(loading.await())
             binding.save()!!.await()
             verify { store.save(key, "saved new chat") }
@@ -152,7 +158,7 @@ class ComposerDraftBindingTest {
             binding.accepted()!!.await()
             binding.restore("old disk text")
             assertEquals("", binding.input.text.toString())
-            verify(exactly = 1) { store.save(key, "") }
+            verify(exactly = 1) { store.clearDraft(key, deleteBlobs = false) }
             binding.type("next prompt")
             binding.save()!!.await()
             verify { store.save(key, "next prompt") }
@@ -177,9 +183,12 @@ class ComposerDraftBindingTest {
         assertNull(binding.save())
         assertNull(binding.bindStoredSession("session"))
         assertNull(binding.accepted())
+        assertNull(binding.discard())
         verify(exactly = 0) { store.save(any(), any()) }
         verify(exactly = 0) { store.load(any()) }
+        verify(exactly = 0) { store.loadDraft(any()) }
         verify(exactly = 0) { store.rekey(any(), any()) }
+        verify(exactly = 0) { store.clearDraft(any(), any()) }
     }
 
     @Test
@@ -200,6 +209,7 @@ class ComposerDraftBindingTest {
             var failures = 0
             val failed = CompletableDeferred<Unit>().apply { completeExceptionally(IllegalStateException("IO failed")) }
             every { store.save(any(), any()) } returns failed
+            every { store.clearDraft(any(), any()) } returns failed
             val binding = ComposerDraftBinding(store, key) { failures++ }
             binding.type("unsaved")
             binding.save()
@@ -218,4 +228,46 @@ class ComposerDraftBindingTest {
         binding.input.appendSpeechComposerDraft("from device stt", autoSend = false)
         assertEquals("hello world from device stt", binding.input.text.toString())
     }
+
+    @Test
+    fun `restores saved attachments exactly once without overwriting live text`() {
+        val attachments =
+            listOf(
+                ComposerDraftAttachment(
+                    id = "a1",
+                    name = "photo.png",
+                    mimeType = "image/png",
+                    size = 12,
+                    sendOriginal = false,
+                    uri = "file:///draft/a1",
+                    unavailable = false,
+                ),
+            )
+        var restored: List<ComposerDraftAttachment> = emptyList()
+        val binding =
+            ComposerDraftBinding(
+                store,
+                key,
+                onAttachmentsRestored = { restored = it },
+            )
+        binding.type("typed before restore")
+        binding.restore(ComposerDraft("saved", attachments))
+        assertEquals("typed before restore", binding.input.text.toString())
+        assertEquals(attachments, restored)
+
+        binding.restore(ComposerDraft("late", attachments))
+        assertEquals(attachments, restored)
+    }
+
+    @Test
+    fun `discard clears the composer and deletes stored draft blobs`() =
+        runTest {
+            val binding = ComposerDraftBinding(store, key)
+            binding.type("throw away")
+            binding.discard()!!.await()
+            assertEquals("", binding.input.text.toString())
+            verify(exactly = 1) { store.clearDraft(key, deleteBlobs = true) }
+            binding.restore(ComposerDraft("old disk", emptyList()))
+            assertEquals("", binding.input.text.toString())
+        }
 }

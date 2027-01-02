@@ -3,6 +3,7 @@ package com.m57.hermescontrol.data.model
 import com.m57.hermescontrol.ui.chat.MediaKind
 import com.m57.hermescontrol.ui.chat.classifyMedia
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 /**
  * Represents a file attached to a chat message.
@@ -32,6 +33,13 @@ data class Attachment(
     val contentOffset: Int? = null,
     /** Per-image choice captured in queued sends and retries; never changes the source URI. */
     val sendOriginal: Boolean = false,
+    /** Local draft bookkeeping; never serialized to the gateway or pending-send store. */
+    @Transient
+    val draftId: String? = null,
+    @Transient
+    val draftUnavailable: Boolean = false,
+    @Transient
+    val draftPersisted: Boolean = true,
 ) {
     val mediaKind: MediaKind
         get() = classifyMedia(mimeType = mimeType, name = name, uri = gatewayUrl ?: uri)

@@ -9,6 +9,7 @@ import com.m57.hermescontrol.data.remote.GatewayFileResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 
 /**
  * Owns gateway/host media handling for [ChatViewModel]: opening and saving
@@ -50,8 +51,28 @@ class ChatMediaDelegate(
     fun openAttachment(attachment: Attachment) {
         val ctx = getApplication().applicationContext
         if (attachment.source == AttachmentSource.LOCAL) {
+            val parsed = android.net.Uri.parse(attachment.uri)
+            if (parsed.scheme == "file") {
+                val file = parsed.path?.let(::File)
+                if (file == null || !file.isFile) {
+                    showOpenError("Attachment unavailable: ${attachment.name}")
+                    return
+                }
+                runCatching {
+                    val uri =
+                        androidx.core.content.FileProvider.getUriForFile(
+                            ctx,
+                            "${ctx.packageName}.fileprovider",
+                            file,
+                        )
+                    openWithView(ctx, uri, attachment.mimeType)
+                }.onSuccess { return }.onFailure {
+                    showOpenError("Could not open ${attachment.name}: ${it.message}")
+                    return
+                }
+            }
             // Best-effort direct open of the picked content URI.
-            runCatching { openWithView(ctx, android.net.Uri.parse(attachment.uri), attachment.mimeType) }
+            runCatching { openWithView(ctx, parsed, attachment.mimeType) }
                 .onSuccess { return }
                 .onFailure { /* fall through to cache-copy below */ }
         }

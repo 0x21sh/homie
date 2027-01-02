@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.m57.hermescontrol.data.local.ComposerDraft
+import com.m57.hermescontrol.data.local.ComposerDraftAttachment
 import com.m57.hermescontrol.data.local.ComposerDraftKey
 import com.m57.hermescontrol.data.local.ComposerDraftStore
 import com.m57.hermescontrol.data.local.DataScope
@@ -30,6 +32,7 @@ private const val DRAFT_SAVE_DELAY_MS = 350L
 internal class ComposerDraftBinding(
     private val store: ComposerDraftStore,
     initialKey: ComposerDraftKey?,
+    private val onAttachmentsRestored: (List<ComposerDraftAttachment>) -> Unit = {},
     private val onFailure: () -> Unit = {},
 ) {
     val input = TextFieldState()
@@ -55,6 +58,17 @@ internal class ComposerDraftBinding(
     }
 
     fun restore(text: String?) {
+        restore(text, emptyList())
+    }
+
+    fun restore(draft: ComposerDraft?) {
+        restore(draft?.text, draft?.attachments.orEmpty())
+    }
+
+    private fun restore(
+        text: String?,
+        attachments: List<ComposerDraftAttachment>,
+    ) {
         if (loaded) return
         // Inspect live input too: prefill/typing can precede snapshotFlow's next emission.
         if (!edited && input.text.isEmpty() && !text.isNullOrEmpty()) {
@@ -62,9 +76,10 @@ internal class ComposerDraftBinding(
         }
         observedText = input.text.toString()
         loaded = true
+        if (attachments.isNotEmpty()) onAttachmentsRestored(attachments)
     }
 
-    fun load(): Deferred<String?>? = key?.let(store::load)
+    fun load(): Deferred<ComposerDraft?>? = key?.let(store::loadDraft)
 
     fun save(): Deferred<Unit>? {
         observeText()
@@ -89,12 +104,25 @@ internal class ComposerDraftBinding(
         return operation
     }
 
+    /**
+     * Send accepted: remove the saved draft record immediately. Attachment blobs are retained
+     * until the pending send no longer references them (the ViewModel prunes them afterwards).
+     */
     fun accepted(): Deferred<Unit>? {
         edited = true
         loaded = true
         input.replaceComposerDraft("")
         observedText = ""
-        return key?.let { track(store.save(it, "")) }
+        return key?.let { track(store.clearDraft(it, deleteBlobs = false)) }
+    }
+
+    /** Explicit discard: clear text, metadata and local attachment copies for this draft. */
+    fun discard(): Deferred<Unit>? {
+        edited = true
+        loaded = true
+        input.replaceComposerDraft("")
+        observedText = ""
+        return key?.let { track(store.clearDraft(it, deleteBlobs = true)) }
     }
 }
 
@@ -104,12 +132,18 @@ internal fun rememberPersistentComposerDraft(
     generation: Long,
     sessionId: String?,
     onFailure: () -> Unit,
+    onAttachmentsRestored: (List<ComposerDraftAttachment>) -> Unit = {},
 ): ComposerDraftBinding {
     val context = LocalContext.current
     val store = remember(context) { ComposerDraftStore.get(context) }
     val binding =
         remember(scope, generation) {
-            ComposerDraftBinding(store, scope?.let { ComposerDraftKey(it, sessionId) }, onFailure)
+            ComposerDraftBinding(
+                store = store,
+                initialKey = scope?.let { ComposerDraftKey(it, sessionId) },
+                onAttachmentsRestored = onAttachmentsRestored,
+                onFailure = onFailure,
+            )
         }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // Enqueue a move during composition's successful apply, before a send can clear the new key.

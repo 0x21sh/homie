@@ -44,6 +44,7 @@ import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -166,8 +167,9 @@ fun ChatInputBar(
     // gateway's prompt.submit busy-input policy queues it as the next turn
     // (tui_gateway/server.py:_handle_busy_submit), so the message is never
     // dropped. Slash commands were already allowed; regular prompts now are too.
+    val hasUnavailableAttachments = pendingAttachments.any { it.draftUnavailable }
     val canSend =
-        !isReceivingContent && pendingReasoningLevel == null &&
+        !isReceivingContent && pendingReasoningLevel == null && !hasUnavailableAttachments &&
             ChatInputPolicy.canSend(inputText, pendingAttachments, isConnected, isSessionReady)
     val hasDraft = inputText.isNotBlank() || pendingAttachments.isNotEmpty()
 
@@ -434,6 +436,34 @@ fun ChatInputBar(
                                     onSendOriginalChange = { onSendOriginalChange(index, it) },
                                 )
                             }
+                        }
+                    }
+
+                    if (hasUnavailableAttachments) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 2.dp)
+                                    .testTag("chat_attachment_unavailable_hint"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Warning,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text =
+                                    stringResource(
+                                        R.string.chat_attachment_unavailable_count,
+                                        pendingAttachments.count { it.draftUnavailable },
+                                    ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
                         }
                     }
 
@@ -795,15 +825,35 @@ fun AttachmentChip(
     onSendOriginalChange: (Boolean) -> Unit = {},
 ) {
     val thumbnail = attachment.uri
+    val unavailableLabel = stringResource(R.string.chat_attachment_unavailable_desc, attachment.name)
     Surface(
-        modifier = modifier,
+        modifier =
+            if (attachment.draftUnavailable) {
+                modifier.semantics { contentDescription = unavailableLabel }
+            } else {
+                modifier
+            },
         shape = RoundedCornerShape(8.dp),
+        color =
+            if (attachment.draftUnavailable) {
+                MaterialTheme.colorScheme.errorContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
     ) {
         Row(
             modifier = Modifier.padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (attachment.isImage) {
+            if (attachment.draftUnavailable) {
+                Icon(
+                    imageVector = Icons.Filled.Warning,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+            } else if (attachment.isImage) {
                 AsyncImage(
                     model = thumbnail,
                     contentDescription = attachment.name,
@@ -825,14 +875,39 @@ fun AttachmentChip(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
             }
-            Text(
-                text = attachment.name,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 120.dp),
-            )
-            if (attachment.canOptimizePhoto()) {
+            Column(modifier = Modifier.widthIn(max = 132.dp)) {
+                Text(
+                    text = attachment.name,
+                    style = MaterialTheme.typography.labelSmall,
+                    color =
+                        if (attachment.draftUnavailable) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 120.dp),
+                )
+                if (attachment.draftUnavailable) {
+                    Text(
+                        text = stringResource(R.string.chat_attachment_unavailable),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                } else if (!attachment.draftPersisted) {
+                    Text(
+                        text = stringResource(R.string.chat_attachment_not_saved),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (attachment.canOptimizePhoto() && !attachment.draftUnavailable) {
                 FilterChip(
                     selected = attachment.sendOriginal,
                     onClick = { onSendOriginalChange(!attachment.sendOriginal) },
@@ -846,6 +921,12 @@ fun AttachmentChip(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.chat_attach_remove_desc),
                     modifier = Modifier.size(14.dp),
+                    tint =
+                        if (attachment.draftUnavailable) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                 )
             }
         }
