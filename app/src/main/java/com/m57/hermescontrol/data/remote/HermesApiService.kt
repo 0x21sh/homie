@@ -553,6 +553,9 @@ interface HermesApiService : KanbanApiService {
     @GET("api/plugins/homie-tickets/projects")
     suspend fun getTicketsProjectsRaw(): Response<JsonElement>
 
+    @GET("api/plugins/homie-tickets/check")
+    suspend fun getTicketsCheckRaw(): Response<JsonElement>
+
     @GET("api/plugins/homie-tickets/overview")
     suspend fun getTicketsOverviewRaw(
         @Query("project") project: String,

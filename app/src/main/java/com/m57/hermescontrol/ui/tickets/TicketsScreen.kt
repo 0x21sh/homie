@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -81,6 +82,7 @@ fun TicketsScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var showSlotsDialog by rememberSaveable { mutableStateOf(false) }
     var showProjectSheet by rememberSaveable { mutableStateOf(false) }
+    var showChecklist by rememberSaveable { mutableStateOf(false) }
     var doneExpanded by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(lifecycleOwner, viewModel) {
@@ -95,6 +97,15 @@ fun TicketsScreen(
         isRefreshing = state.isRefreshing,
         actions = {
             val project = state.selectedProject
+            HermesIconButton(
+                imageVector = Icons.Filled.Checklist,
+                label = stringResource(R.string.tickets_checklist_title),
+                onClick = {
+                    showChecklist = true
+                    viewModel.loadChecklist()
+                },
+                modifier = Modifier.testTag("tickets_checklist_button"),
+            )
             HermesIconButton(
                 imageVector = Icons.Filled.Add,
                 label = stringResource(R.string.tickets_new_ticket),
@@ -134,8 +145,12 @@ fun TicketsScreen(
                     TicketsProjectHeader(
                         project = selected,
                         canPick = state.projects.count { it.usable && it.key.isNotBlank() } > 1,
-                        legacyPlugin = state.legacyPlugin,
+                        setup = state.setup,
                         onPick = { showProjectSheet = true },
+                        onOpenChecklist = {
+                            showChecklist = true
+                            viewModel.loadChecklist()
+                        },
                     )
                     when {
                         overview == null && state.failure != null -> {
@@ -182,6 +197,16 @@ fun TicketsScreen(
                     )
                 }
             }
+        }
+        if (showChecklist) {
+            TicketsChecklistSheet(
+                setup = state.setup,
+                check = state.check,
+                loading = state.checkLoading,
+                failure = state.checkFailure,
+                onRetry = viewModel::loadChecklist,
+                onDismiss = { showChecklist = false },
+            )
         }
     }
 }
@@ -309,21 +334,19 @@ private fun TicketsOverviewList(
 private fun TicketsProjectHeader(
     project: TicketsProject,
     canPick: Boolean,
-    legacyPlugin: Boolean,
+    setup: TicketsSetupState,
     onPick: () -> Unit,
+    onOpenChecklist: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        if (legacyPlugin) {
-            Text(
-                text = stringResource(R.string.tickets_plugin_update_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = LocalHermesStatusColors.current.warning,
-                modifier = Modifier.padding(bottom = 4.dp).testTag("tickets_plugin_update_hint"),
-            )
-        }
+        TicketsSetupBanner(
+            setup = setup,
+            onClick = onOpenChecklist,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (canPick) {
                 Row(

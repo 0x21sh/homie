@@ -18,6 +18,26 @@ data class TicketsProjectsResponse(
     @SerialName("runningVersion") val runningVersion: String? = null,
     @SerialName("installedVersion") val installedVersion: String? = null,
     @SerialName("helperVersion") val helperVersion: String? = null,
+    @SerialName("requiredHelperVersion") val requiredHelperVersion: String? = null,
+)
+
+@Serializable
+data class TicketsCheckResponse(
+    val version: Int = 1,
+    val ok: Boolean = false,
+    val checks: List<TicketsCheckItem> = emptyList(),
+    @SerialName("runningVersion") val runningVersion: String? = null,
+    @SerialName("installedVersion") val installedVersion: String? = null,
+    @SerialName("helperVersion") val helperVersion: String? = null,
+    @SerialName("requiredHelperVersion") val requiredHelperVersion: String? = null,
+)
+
+@Serializable
+data class TicketsCheckItem(
+    val name: String = "",
+    val ok: Boolean = false,
+    val message: String = "",
+    @SerialName("nextStep") val nextStep: String? = null,
 )
 
 @Serializable

@@ -467,7 +467,10 @@ class PluginTest(unittest.TestCase):
         self.plan(body)
         response = self.get("/projects")
         self.assertEqual(response.status_code, 200, response.text)
-        self.assertEqual(response.json(), body | {"runningVersion": "1.2.0", "installedVersion": "1.2.0"})
+        self.assertEqual(
+            response.json(),
+            body | {"runningVersion": "1.2.0", "installedVersion": "1.2.0", "requiredHelperVersion": "0.3.0"},
+        )
         self.assertEqual([c[-1] for c in self.calls()], ["projekte --json"])
 
     def test_installed_version_changes_without_restart(self):
@@ -484,6 +487,32 @@ class PluginTest(unittest.TestCase):
     def test_projects_without_helper_version_reports_null(self):
         self.plan({"version": 1, "projects": []})
         self.assertIsNone(self.get("/projects").json()["helperVersion"])
+
+    def test_check_returns_failed_checks_and_versions(self):
+        body = {
+            "version": 1,
+            "ok": False,
+            "helperVersion": "0.3.0",
+            "checks": [{"name": "gh", "ok": False, "message": "gh ist nicht angemeldet", "nextStep": "gh auth login"}],
+        }
+        self.plan(body, exit=1)
+        response = self.get("/check")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(
+            response.json(),
+            body | {"runningVersion": "1.2.0", "installedVersion": "1.2.0", "requiredHelperVersion": "0.3.0"},
+        )
+        self.assertEqual([c[-1] for c in self.calls()], ["check --json"])
+
+    def test_check_rejects_broken_helper_output(self):
+        for number, plan in enumerate((
+            dict(stdout="Traceback", exit=1),
+            dict(body={"version": 1, "ok": True}, exit=0),
+            dict(body={"version": 2, "ok": True, "checks": []}, exit=0),
+        ), start=1):
+            with self.subTest(number=number):
+                self.plan(**plan)
+                self.assert_error(self.get("/check"), 502, "helper_failed")
 
     def test_broken_helper(self):
         cases = {
@@ -551,7 +580,7 @@ class GatewayLoginTest(unittest.TestCase):
             web_server.app.state.bound_host = None
             web_server.app.state.auth_required = False
             one = PREFIX + "/tickets/homie/1"
-            old_routes = (("GET", PREFIX + "/projects", None),
+            old_routes = (("GET", PREFIX + "/projects", None), ("GET", PREFIX + "/check", None),
                           ("GET", PREFIX + "/overview?project=homie", None), ("GET", one, None),
                           ("PUT", one + "/assignee", None), ("DELETE", one + "/assignee", None),
                           ("POST", one + "/start", {"model": "opus"}), ("POST", one + "/messages", {"text": "x"}))

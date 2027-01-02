@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -175,11 +176,20 @@ class ActivityListTest {
                 )
             }
         }
-        compose.onNodeWithTag("activity_section_watched").assertIsDisplayed()
+        compose.onNodeWithTag("activity_section_watched").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("https://example.test/price", substring = true).assertDoesNotExist()
-        compose.onNodeWithTag("activity_task_toggle_work:watch-1").performClick()
-        compose.onNodeWithText("https://example.test/price", substring = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("activity_task_pause_work:watch-1").performClick()
+        compose.onNodeWithTag("activity_task_toggle_work:watch-1").performScrollTo().performClick()
+        compose.waitUntil(5_000) {
+            compose
+                .onAllNodesWithText("https://example.test/price", substring = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        compose
+            .onNodeWithText("https://example.test/price", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithTag("activity_task_pause_work:watch-1").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(listOf("watch-1"), toggled) }
     }
 }
