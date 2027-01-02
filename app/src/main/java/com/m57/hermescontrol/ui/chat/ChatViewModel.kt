@@ -7814,9 +7814,18 @@ class ChatViewModel(
         subagentsDelegate.closeSubagentTranscript()
     }
 
-    /** Opens a fresh chat; with a [project] it runs in that project's folder (#1527). */
-    fun startNewChat(project: ProjectInfo?) {
+    /**
+     * Opens a fresh chat; with a [project] it runs in that project's folder (#1527).
+     * An [initialPrompt] (issue #199) is submitted as the first message through the normal
+     * draft send path; returns whether the chat accepted it.
+     */
+    fun startNewChat(
+        project: ProjectInfo?,
+        initialPrompt: String? = null,
+    ): Boolean {
         createNewSession(project = project?.takeIf { it.launchCwd != null })
+        val prompt = initialPrompt?.takeIf { it.isNotBlank() } ?: return true
+        return sendMessage(prompt)
     }
 
     /** Loads the projects the picker offers; an unreachable or older gateway leaves it empty (no picker). */

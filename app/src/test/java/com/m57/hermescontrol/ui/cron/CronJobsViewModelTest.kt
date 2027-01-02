@@ -1,18 +1,22 @@
 package com.m57.hermescontrol.ui.cron
 
 import android.app.Application
+import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.model.CronCancelResult
 import com.m57.hermescontrol.data.model.CronJob
 import com.m57.hermescontrol.data.model.DeliveryTarget
 import com.m57.hermescontrol.data.model.DeliveryTargetsResponse
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.HermesApiService
+import com.m57.hermescontrol.data.ws.ConnectionStatus
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -206,5 +210,102 @@ class CronJobsViewModelTest {
         coVerify(exactly = 1) {
             mockApi.updateCronJob(job.id, match { it.updates == mapOf("prompt" to JsonPrimitive("Changed")) })
         }
+    }
+
+    // ── One-sentence routine handoff (#199) ─────────────────────────────
+
+    private fun routineScope() = DataScope("gateway", "https://gateway.example", "default")
+
+    private fun prepareRoutineAsk(
+        connection: ConnectionStatus = ConnectionStatus.CONNECTED,
+    ): Pair<CronJobsViewModel, DataScope> {
+        val scope = routineScope()
+        mockkObject(AuthManager)
+        every { AuthManager.currentDataScope() } returns scope
+        val vm = createViewModel()
+        vm.scopeProvider = { scope }
+        vm.routineAskConnection = { connection }
+        return vm to scope
+    }
+
+    @Test
+    fun `routine ask keeps text and shows the note while offline`() {
+        val (vm, _) = prepareRoutineAsk(connection = ConnectionStatus.DISCONNECTED)
+        var lookedUpModel = false
+        vm.routineAskModelAvailable = {
+            lookedUpModel = true
+            true
+        }
+        vm.updateRoutineAskText("Every weekday at 8, summarize the news")
+        vm.submitRoutineAsk { "Set up a routine: $it" }
+        settle()
+
+        val state = vm.uiState.value
+        assertTrue(state.routineAskBlocked)
+        assertEquals("Every weekday at 8, summarize the news", state.routineAskText)
+        assertNull(state.routineAskHandoff)
+        assertTrue("offline must not probe the model endpoint", !lookedUpModel)
+    }
+
+    @Test
+    fun `routine ask keeps text when no model is connected`() {
+        val (vm, _) = prepareRoutineAsk()
+        vm.routineAskModelAvailable = { false }
+        vm.updateRoutineAskText("Tomorrow at 9, remind me to call the bank")
+        vm.submitRoutineAsk { "Set up a routine: $it" }
+        settle()
+
+        val state = vm.uiState.value
+        assertTrue(state.routineAskBlocked)
+        assertEquals("Tomorrow at 9, remind me to call the bank", state.routineAskText)
+        assertNull(state.routineAskHandoff)
+        assertTrue(!state.routineAskSubmitting)
+    }
+
+    @Test
+    fun `routine ask hands off the prefixed sentence and clears only after the chat accepted it`() {
+        val (vm, scope) = prepareRoutineAsk()
+        var modelProfile: String? = "unset"
+        vm.routineAskModelAvailable = { profile ->
+            modelProfile = profile
+            true
+        }
+        vm.updateRoutineAskText("Every weekday at 8, summarize the news")
+        vm.submitRoutineAsk { "Set up a routine: $it" }
+        settle()
+
+        val handoff = vm.uiState.value.routineAskHandoff
+        assertNotNull(handoff)
+        assertEquals("Set up a routine: Every weekday at 8, summarize the news", handoff?.prompt)
+        assertEquals("default", modelProfile)
+        assertEquals("Every weekday at 8, summarize the news", vm.uiState.value.routineAskText)
+
+        vm.consumeRoutineAskHandoff()
+        assertNull(vm.uiState.value.routineAskHandoff)
+        assertEquals("Every weekday at 8, summarize the news", vm.uiState.value.routineAskText)
+
+        vm.clearRoutineAsk()
+        assertEquals("", vm.uiState.value.routineAskText)
+        assertTrue(!vm.uiState.value.routineAskBlocked)
+    }
+
+    @Test
+    fun `editing the sentence during the model check drops the stale handoff`() {
+        val (vm, _) = prepareRoutineAsk()
+        val modelGate = CompletableDeferred<Boolean>()
+        vm.routineAskModelAvailable = { modelGate.await() }
+        vm.updateRoutineAskText("First sentence")
+        vm.submitRoutineAsk { "Set up a routine: $it" }
+        settle()
+        assertTrue(vm.uiState.value.routineAskSubmitting)
+
+        vm.updateRoutineAskText("Second sentence")
+        modelGate.complete(true)
+        settle()
+
+        val state = vm.uiState.value
+        assertNull(state.routineAskHandoff)
+        assertEquals("Second sentence", state.routineAskText)
+        assertTrue(!state.routineAskSubmitting)
     }
 }

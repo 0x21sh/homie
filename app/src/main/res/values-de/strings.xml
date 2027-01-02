@@ -922,6 +922,14 @@
     <string name="cron_action_run">Jetzt ausführen</string>
     <string name="cron_action_edit">Bearbeiten</string>
     <string name="cron_action_add">Routine hinzufügen</string>
+    <string name="routine_ask_prefix">Richte eine Routine ein: %1$s</string>
+    <string name="routine_ask_placeholder">Beschreibe, was wann passieren soll</string>
+    <string name="routine_ask_example_1">Jeden Werktag um 8 die ungelesenen Mails zusammenfassen</string>
+    <string name="routine_ask_example_2">Morgen um 9 daran erinnern, die Bank anzurufen</string>
+    <string name="routine_ask_example_3">Jeden Montag um 7 die Woche planen</string>
+    <string name="routine_ask_send_desc">Routine senden</string>
+    <string name="routine_ask_blocked">Kann gerade nicht senden – du bist offline oder es ist kein Modell verbunden. Dein Text bleibt hier.</string>
+    <string name="routine_ask_bot_note">Öffnet einen Chat mit %1$s</string>
     <string name="cron_edit_title">Routine bearbeiten</string>
     <string name="cron_edit_title_new">Neue Routine</string>
     <string name="cron_edit_start_from">Starten mit</string>
