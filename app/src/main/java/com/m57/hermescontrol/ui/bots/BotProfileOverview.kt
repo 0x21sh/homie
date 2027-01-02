@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.RecordVoiceOver
@@ -24,7 +25,9 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,6 +41,8 @@ import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.BotNotificationMute
+import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.LocalAppDesign
 import com.m57.hermescontrol.ui.common.GroupedCard
@@ -48,6 +53,7 @@ import com.m57.hermescontrol.ui.common.GroupedSwitchRow
 import com.m57.hermescontrol.ui.orbit.OrbitGroup
 import com.m57.hermescontrol.ui.orbit.OrbitRow
 import com.m57.hermescontrol.ui.settings.components.SettingsPageColumn
+import kotlinx.coroutines.delay
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /** Fork (homie): trailing action of the bot profile — a direct, confirmed delete button. */
@@ -93,8 +99,49 @@ internal fun BotProfileOverview(
     onOpenPage: (BotSettingsPage) -> Unit,
     header: @Composable () -> Unit,
     extraContent: @Composable () -> Unit = {},
+    owner: DataScope? = AuthManager.currentDataScope(),
 ) {
     var notify by remember { mutableStateOf(AuthManager.isNotifySessionCompletions()) }
+    var nowMs by remember(owner) { mutableLongStateOf(System.currentTimeMillis()) }
+    var muteUntil by remember(owner) {
+        mutableStateOf(owner?.let { AuthManager.botNotificationMuteUntil(it, System.currentTimeMillis()) })
+    }
+    var showMuteSheet by remember(owner) { mutableStateOf(false) }
+    LaunchedEffect(owner) {
+        if (owner == null) return@LaunchedEffect
+        while (true) {
+            delay(10_000L)
+            val now = System.currentTimeMillis()
+            nowMs = now
+            muteUntil = AuthManager.botNotificationMuteUntil(owner, now)
+        }
+    }
+    val activeMuteUntil = muteUntil?.takeIf { BotNotificationMute.isActive(it, nowMs) }
+    val applyMute: (Long?) -> Unit = { until ->
+        if (owner != null) {
+            if (until == null) {
+                AuthManager.unmuteBotNotifications(owner)
+            } else {
+                AuthManager.setBotNotificationMuteUntil(owner, until)
+            }
+            val now = System.currentTimeMillis()
+            nowMs = now
+            muteUntil = until?.takeIf { BotNotificationMute.isActive(it, now) }
+        }
+        showMuteSheet = false
+    }
+    val muteSheet: @Composable () -> Unit = {
+        if (showMuteSheet && owner != null) {
+            BotNotificationMuteSheet(
+                nowMs = nowMs,
+                muteUntil = activeMuteUntil,
+                onMuteOneHour = { applyMute(it) },
+                onMuteUntilTomorrow = { applyMute(it) },
+                onUnmute = { applyMute(null) },
+                onDismiss = { showMuteSheet = false },
+            )
+        }
+    }
     if (LocalAppDesign.current == AppDesign.ORBIT) {
         // Orbit: portrait header plus 61dp rows in 22dp surfaceContainer groups.
         Column(
@@ -141,7 +188,7 @@ internal fun BotProfileOverview(
                     subtitle = stringResource(R.string.grouped_bot_notifications_help),
                     icon = Icons.Outlined.Notifications,
                     showChevron = false,
-                    divider = false,
+                    divider = owner != null,
                     end = {
                         com.m57.hermescontrol.ui.common.ExpressiveSwitch(
                             checked = notify,
@@ -153,8 +200,46 @@ internal fun BotProfileOverview(
                         )
                     },
                 )
+                if (owner != null) {
+                    val mutedSubtitle =
+                        activeMuteUntil?.let { until ->
+                            stringResource(
+                                R.string.bot_notifications_mute_active_detail,
+                                formatBotMuteDeadline(until, nowMs),
+                                botMuteRemainingLabel(until, nowMs),
+                            )
+                        }
+                    OrbitRow(
+                        title =
+                            stringResource(
+                                if (activeMuteUntil != null) {
+                                    R.string.bot_notifications_mute_active_title
+                                } else {
+                                    R.string.bot_notifications_mute_title
+                                },
+                            ),
+                        subtitle = mutedSubtitle ?: stringResource(R.string.bot_notifications_mute_help),
+                        icon = Icons.Outlined.NotificationsOff,
+                        showChevron = activeMuteUntil == null,
+                        divider = false,
+                        onClick = { showMuteSheet = true },
+                        testTag = "bot_profile_notification_mute",
+                        end =
+                            activeMuteUntil?.let {
+                                {
+                                    TextButton(
+                                        onClick = { applyMute(null) },
+                                        modifier = Modifier.testTag("bot_profile_notification_unmute"),
+                                    ) {
+                                        Text(stringResource(R.string.bot_notifications_mute_unmute))
+                                    }
+                                }
+                            },
+                    )
+                }
             }
             extraContent()
+            muteSheet()
         }
         return
     }
@@ -192,23 +277,68 @@ internal fun BotProfileOverview(
             rows = listOf(row(R.string.grouped_profile, Icons.Outlined.Person, BotSettingsPage.PROFILE_MENU)),
         )
 
-        val notificationRow: @Composable () -> Unit = {
-            GroupedSwitchRow(
-                title = stringResource(R.string.grouped_notifications),
-                subtitle = stringResource(R.string.grouped_bot_notifications_help),
-                icon = Icons.Outlined.Notifications,
-                checked = notify,
-                onCheckedChange = {
-                    notify = it
-                    AuthManager.setNotifySessionCompletions(it)
-                },
-                modifier = Modifier.testTag("bot_profile_notifications_switch"),
-            )
-        }
+        val notificationRows =
+            buildList<@Composable () -> Unit> {
+                val notificationRow: @Composable () -> Unit = {
+                    GroupedSwitchRow(
+                        title = stringResource(R.string.grouped_notifications),
+                        subtitle = stringResource(R.string.grouped_bot_notifications_help),
+                        icon = Icons.Outlined.Notifications,
+                        checked = notify,
+                        onCheckedChange = {
+                            notify = it
+                            AuthManager.setNotifySessionCompletions(it)
+                        },
+                        modifier = Modifier.testTag("bot_profile_notifications_switch"),
+                    )
+                }
+                add(notificationRow)
+                if (owner != null) {
+                    val mutedSubtitle =
+                        activeMuteUntil?.let { until ->
+                            stringResource(
+                                R.string.bot_notifications_mute_active_detail,
+                                formatBotMuteDeadline(until, nowMs),
+                                botMuteRemainingLabel(until, nowMs),
+                            )
+                        }
+                    add {
+                        GroupedRow(
+                            title =
+                                stringResource(
+                                    if (activeMuteUntil != null) {
+                                        R.string.bot_notifications_mute_active_title
+                                    } else {
+                                        R.string.bot_notifications_mute_title
+                                    },
+                                ),
+                            subtitle = mutedSubtitle ?: stringResource(R.string.bot_notifications_mute_help),
+                            icon = Icons.Outlined.NotificationsOff,
+                            onClick = { showMuteSheet = true },
+                            showChevron = activeMuteUntil == null,
+                            modifier = Modifier.testTag("bot_profile_notification_mute"),
+                            trailing =
+                                if (activeMuteUntil != null) {
+                                    {
+                                        TextButton(
+                                            onClick = { applyMute(null) },
+                                            modifier = Modifier.testTag("bot_profile_notification_unmute"),
+                                        ) {
+                                            Text(stringResource(R.string.bot_notifications_mute_unmute))
+                                        }
+                                    }
+                                } else {
+                                    {}
+                                },
+                        )
+                    }
+                }
+            }
 
-        GroupedCard(rows = listOf(notificationRow))
+        GroupedCard(rows = notificationRows)
 
         extraContent()
+        muteSheet()
     }
 }
 

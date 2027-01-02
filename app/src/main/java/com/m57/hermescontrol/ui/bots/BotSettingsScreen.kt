@@ -188,6 +188,7 @@ private fun BotSettingsDestinationContent(destination: BotSettingsKey) {
                     }
                 BotProfileOverview(
                     onOpenPage = openPage,
+                    owner = scope,
                     header = {
                         if (LocalAppDesign.current == AppDesign.ORBIT) {
                             OrbitBotProfileHeader(

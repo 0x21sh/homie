@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.m57.hermescontrol.BotSettingsPage
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.theme.AppDesign
 import com.m57.hermescontrol.theme.HermesControlTheme
 import io.mockk.every
@@ -56,8 +57,13 @@ class BotProfileOverviewGroupingTest {
     @Before
     fun setUp() {
         mockkObject(AuthManager)
+        val owner = DataScope("gw-1", "https://hermes.lan", "default")
+        every { AuthManager.currentDataScope() } returns owner
         every { AuthManager.isNotifySessionCompletions() } returns false
         every { AuthManager.setNotifySessionCompletions(any()) } just runs
+        every { AuthManager.botNotificationMuteUntil(any(), any()) } returns null
+        every { AuthManager.setBotNotificationMuteUntil(any(), any()) } just runs
+        every { AuthManager.unmuteBotNotifications(any()) } just runs
     }
 
     @After
@@ -165,6 +171,42 @@ class BotProfileOverviewGroupingTest {
 
         verify(exactly = 1) { AuthManager.setNotifySessionCompletions(true) }
         assertEquals("switch does not navigate", emptyList<BotSettingsPage>(), opened)
+    }
+
+    @Test
+    fun mutePickerOffersBothDurationsAndCancel() {
+        val opened = mutableListOf<BotSettingsPage>()
+        showOverview(opened)
+
+        rule.onNodeWithTag("bot_profile_notification_mute").performScrollTo().performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("bot_mute_one_hour").assertIsDisplayed()
+        rule.onNodeWithTag("bot_mute_until_tomorrow").assertIsDisplayed()
+        rule.onNodeWithTag("bot_mute_cancel").assertIsDisplayed()
+        rule.onNodeWithTag("bot_mute_one_hour").performClick()
+        rule.waitForIdle()
+
+        verify(exactly = 1) { AuthManager.setBotNotificationMuteUntil(any(), any()) }
+        assertEquals("mute does not navigate", emptyList<BotSettingsPage>(), opened)
+    }
+
+    @Test
+    fun activeMuteShowsExpiryAndOneTapUnmute() {
+        every { AuthManager.botNotificationMuteUntil(any(), any()) } returns
+            System.currentTimeMillis() + 60 * 60 * 1000L
+        val opened = mutableListOf<BotSettingsPage>()
+        showOverview(opened)
+
+        rule
+            .onNodeWithTag("bot_profile_notification_unmute")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        rule.waitForIdle()
+
+        verify(exactly = 1) { AuthManager.unmuteBotNotifications(any()) }
+        assertEquals("unmute does not navigate", emptyList<BotSettingsPage>(), opened)
     }
 
     @Test

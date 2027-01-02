@@ -15,4 +15,21 @@
     <string name="bot_settings_personality">Persönlichkeit</string>
     <string name="grouped_bot_notifications_help">Benachrichtigen, wenn eine Antwort fertig ist und die App im Hintergrund läuft.</string>
     <string name="grouped_profile_picture">Profilbild</string>
+    <string name="bot_notifications_mute_title">Benachrichtigungen stumm schalten</string>
+    <string name="bot_notifications_mute_help">Diesen Bot vorübergehend stumm schalten. Er arbeitet weiter; Freigabeanfragen kommen trotzdem durch.</string>
+    <string name="bot_notifications_mute_active_title">Benachrichtigungen stumm</string>
+    <string name="bot_notifications_mute_active_detail">Bis %1$s · noch %2$s · Freigaben bleiben aktiv</string>
+    <string name="bot_notifications_mute_until">Bis %1$s</string>
+    <string name="bot_notifications_mute_sheet_title">Benachrichtigungen für diesen Bot stumm schalten</string>
+    <string name="bot_notifications_mute_sheet_desc">Der Bot arbeitet weiter. Nur seine Benachrichtigungen pausieren; andere Bots und Freigabeanfragen sind nicht betroffen.</string>
+    <string name="bot_notifications_mute_sheet_active">Aktuell stumm bis %1$s.</string>
+    <string name="bot_notifications_mute_one_hour">Für 1 Stunde</string>
+    <string name="bot_notifications_mute_one_hour_desc">Bis %1$s</string>
+    <string name="bot_notifications_mute_until_tomorrow">Bis morgen</string>
+    <string name="bot_notifications_mute_until_tomorrow_desc">Bis %1$s</string>
+    <string name="bot_notifications_mute_unmute">Jetzt wieder aktivieren</string>
+    <string name="bot_notifications_mute_cancel">Abbrechen</string>
+    <string name="bot_notifications_mute_remaining_hours">%1$d Std. %2$d Min.</string>
+    <string name="bot_notifications_mute_remaining_minutes">%1$d Min.</string>
+    <string name="bot_notifications_mute_remaining_less_minute">&lt; 1 Min.</string>
 </resources>

@@ -99,4 +99,7 @@ data class ServerStoreState(
     // App version whose post-update "What's new" dialog was already handled.
     val lastSeenVersion: String? = null,
     val chatBubbleStyle: ChatBubbleStyle = ChatBubbleStyle.SOLID,
+    // Local per-bot notification mute deadlines (epoch millis), keyed by DataScope persistent key.
+    // Expiry is evaluated on read, so a mute automatically ends across restarts without a timer.
+    val botNotificationMuteUntil: Map<String, Long> = emptyMap(),
 )
