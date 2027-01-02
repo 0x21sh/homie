@@ -2291,7 +2291,7 @@
     <string name="remote_bot_reason_unconfirmed">Joining was not confirmed.</string>
     <string name="remote_bot_reason_other">It cannot join right now.</string>
     <!-- Fork (homie): read-only Tickets app (issue #187) -->
-    <string name="screen_tickets">Tickets</string>
+    <string name="screen_tickets">T3 Code</string>
     <string name="tickets_detail_title">#%1$d</string>
     <string name="tickets_filter_all">All</string>
     <string name="tickets_filter_mine">Mine</string>
