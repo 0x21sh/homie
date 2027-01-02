@@ -9,7 +9,17 @@
   "projects": {
     "homie": {
       "path": "/path/to/homie",
-      "repo": "0x21sh/homie"
+      "repo": "0x21sh/homie",
+      "recommendation": {
+        "riskWords": {
+          "chatviewmodel": 2,
+          "viewmodel": 1,
+          "gateway contract": 2
+        },
+        "easyWords": {
+          "ktlint": 1
+        }
+      }
     }
   },
   "models": {
